@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="is-loading">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,6 +24,34 @@
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Salta al contenuto</a>
+  <!-- LOADER: progresso reale, scelta audio, uscita a onda (components/loader.js) -->
+  <div class="ldr-under" aria-hidden="true"><svg class="ldr__wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L1440,0 L1440,70 C1260,150 1080,10 900,80 C720,150 540,20 360,90 C180,160 90,50 0,100 Z"/></svg></div>
+  <div class="ldr" role="dialog" aria-modal="true" aria-labelledby="ldr-title">
+    <div class="ldr__lanes" aria-hidden="true">
+      <div class="ldr__lane"><span class="mono">01</span><i></i></div>
+      <div class="ldr__lane"><span class="mono">02</span><i></i></div>
+      <div class="ldr__lane"><span class="mono">03</span><i></i></div>
+      <div class="ldr__lane"><span class="mono">04</span><i></i></div>
+      <div class="ldr__lane"><span class="mono">05</span><i></i></div>
+    </div>
+    <div class="ldr__core">
+      <div class="ldr__logo" aria-hidden="true"><span class="ldr__logo-base"></span><span class="ldr__logo-fill"><span class="ldr__water"></span></span></div>
+      <p id="ldr-title" class="ldr__claim mono">More than skin</p>
+    </div>
+    <div class="ldr__foot">
+      <p class="ldr__count mono-title" aria-hidden="true"><span class="ldr__num">000</span><small>%</small></p>
+      <p class="ldr__status mono" data-i18n="ldr.loading">Caricamento dell’esperienza</p>
+      <div class="ldr__gate" hidden>
+        <p class="ldr__q" data-i18n="ldr.q">Pronto a rompere la superficie?</p>
+        <div class="ldr__btns">
+          <button class="btn btn--primary" type="button" data-sound="on"><span class="ldr__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="ldr.on">Entra con il suono</span></button>
+          <button class="btn btn--ghost" type="button" data-sound="off"><span data-i18n="ldr.off">Entra senza suono</span></button>
+        </div>
+        <p class="ldr__hint mono" data-i18n="ldr.hint">Meglio con le cuffie · puoi cambiare idea dal pulsante in alto</p>
+      </div>
+    </div>
+    <svg class="ldr__wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L1440,0 L1440,70 C1260,150 1080,10 900,80 C720,150 540,20 360,90 C180,160 90,50 0,100 Z"/></svg>
+  </div>
   <!-- fondale fisso dietro al canvas: colori d'ambiente e tipografia che passa dietro gli oggetti 3D -->
   <div class="backdrop" aria-hidden="true">
     <p class="show__giant mono-title"><span class="show__giant-in">KNEESKIN</span></p>
@@ -130,12 +158,22 @@
           <p class="jlab__intro" data-i18n="jlab.intro">J-LAB è la piattaforma interna a Jaked dedicata alla ricerca, sviluppo e validazione dei materiali.</p>
         </div>
 
+        <!-- fase corrente, grande: si capisce sempre dove si è nel laboratorio -->
+        <div class="jlab__now mono-title" aria-hidden="true">
+          <p class="jlab__now-i" data-phase="0"><span class="jlab__now-l">A</span><span class="jlab__now-t"><small class="mono">01 / 05</small>Product Anatomy<em>Anatomia del prodotto</em></span></p>
+          <p class="jlab__now-i" data-phase="1"><span class="jlab__now-l">B</span><span class="jlab__now-t"><small class="mono">02 / 05</small>Material Exploration<em>Esplorazione del materiale</em></span></p>
+          <p class="jlab__now-i" data-phase="2"><span class="jlab__now-l">C</span><span class="jlab__now-t"><small class="mono">03 / 05</small>Textile Architecture<em>Architettura tessile</em></span></p>
+          <p class="jlab__now-i" data-phase="3"><span class="jlab__now-l">D</span><span class="jlab__now-t"><small class="mono">04 / 05</small>Water Interaction<em>Interazione con l’acqua</em></span></p>
+          <p class="jlab__now-i" data-phase="4"><span class="jlab__now-l">E</span><span class="jlab__now-t"><small class="mono">05 / 05</small>Elasticity<em>Elasticità</em></span></p>
+        </div>
+
+        <!-- cinque fasi in una barra che si riempie con lo scroll; ogni segmento porta alla sua fase -->
         <ol class="jlab__phases mono" aria-label="Fasi J-LAB">
-          <li data-phase="0"><b>A</b> Product Anatomy</li>
-          <li data-phase="1"><b>B</b> Material Exploration</li>
-          <li data-phase="2"><b>C</b> Textile Architecture</li>
-          <li data-phase="3"><b>D</b> Water Interaction</li>
-          <li data-phase="4"><b>E</b> Elasticity</li>
+          <li data-phase="0"><button type="button" aria-label="Fase A: Product Anatomy"><b>A</b><span>Product Anatomy</span><i aria-hidden="true"></i></button></li>
+          <li data-phase="1"><button type="button" aria-label="Fase B: Material Exploration"><b>B</b><span>Material Exploration</span><i aria-hidden="true"></i></button></li>
+          <li data-phase="2"><button type="button" aria-label="Fase C: Textile Architecture"><b>C</b><span>Textile Architecture</span><i aria-hidden="true"></i></button></li>
+          <li data-phase="3"><button type="button" aria-label="Fase D: Water Interaction"><b>D</b><span>Water Interaction</span><i aria-hidden="true"></i></button></li>
+          <li data-phase="4"><button type="button" aria-label="Fase E: Elasticity"><b>E</b><span>Elasticity</span><i aria-hidden="true"></i></button></li>
         </ol>
 
         <aside class="jlab__notes mono" aria-live="polite">

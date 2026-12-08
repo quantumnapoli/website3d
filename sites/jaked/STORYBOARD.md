@@ -16,6 +16,17 @@ Le cinque aree sono collegate da cinque transizioni diverse, nessuna è una diss
 
 ---
 
+## 00 — Loading e intro d'ingresso
+
+| # | Momento | Frame | Livelli |
+|---|---|---|---|
+| 0.1 | caricamento | Fondo navy, logo Jaked che si riempie d'acqua dal basso (onda animata), cinque corsie con il nuotatore-indicatore che avanza, contatore grande 000 → 100 %. Il progresso è reale: font, poster, buffer del video hero, montaggio della scena WebGL, download della musica (byte). | HTML/CSS · `components/loader.js` |
+| 0.2 | scelta | A 100 % compare "Pronto a rompere la superficie?" con due bottoni: Entra con il suono / Entra senza suono. La musica parte solo da qui o dal bottone in header, mai in autoplay. | HTML · Web Audio |
+| 0.3 | uscita | Due tende (navy poi arancio) salgono con il bordo a onda che si appiattisce. Con il suono: tonfo d'acqua sintetico. | GSAP (morph del path SVG) |
+| 0.4 | intro | Il video hero parte da un anello d'urto che si espande con increspature e aberrazione cromatica (`uIntro` 1 → 0), zoom 1.22 → 1; le righe MORE / THAN / SKIN. salgono dalla maschera, poi header, corsie, claim, CTA e indicatore di scroll. Lo scroll si sblocca alla fine. | 3D shader hero · GSAP · Lenis |
+
+Con `navigator.webdriver` o `?nointro` il loader entra da solo, senza suono (test automatici).
+
 ## 01 — MORE THAN SKIN (pin 520 % desktop, 360 % mobile)
 
 | # | p | Frame | Livelli |
@@ -28,13 +39,17 @@ Le cinque aree sono collegate da cinque transizioni diverse, nessuna è una diss
 
 ## 02 — J-LAB (pin 620 % desktop, 420 % mobile)
 
+Lettura delle fasi: in basso una barra a 5 segmenti (A–E) che si riempie con lo scroll e segna la fase attiva;
+ogni segmento è un bottone che porta al centro della fase. A sinistra la lettera grande della fase (contorno
+arancio), "0N / 05", nome inglese e traduzione italiana; a destra la nota.
+
 | # | p | Frame | Livelli |
 |---|---|---|---|
 | 2.1 | 0.00–0.10 | La camera esce dal tessuto: zoom-out dalla trama al costume kneeskin intero. Titolo J-LAB / ENGINEERING THE SECOND SKIN. che poi si ritira lasciando solo l'occhiello. | 3D camera su percorso · HTML · GSAP |
 | 2.2 | 0.10–0.30 | **A · Product Anatomy.** Il costume ruota su un corpo invisibile (fodera scura, cuciture in rilievo, spalline, logo decal). Hotspot proiettati: Vestibilità, Tecno tessuti, Ingegneria tessile (testi solo dalla presentazione). Trascinabile. | 3D · HTML hotspot (`projectTo`) · nota laterale |
 | 2.3 | 0.30–0.44 | **B · Material Exploration.** La camera entra nel tessuto lungo la normale; il costume si dissolve in fibre con bordo azzurro, la trama 3D prende tutto lo schermo. | 3D dissolve + trama istanziata (ordito e trama, 7 fibre ritorte per filato) |
-| 2.4 | 0.44–0.76 | **C · Textile Architecture → D · Water Interaction.** I filati si separano nelle loro fibre e si aprono in profondità; poi cadono gocce a trasmissione (IOR 1.33) che il puntatore respinge; tocco/click crea nuove gocce. Avviso "Visualizzazione illustrativa, non un dato scientifico". | 3D (`uSplit`, MeshPhysicalMaterial) · interazione |
-| 2.5 | 0.76–1.00 | **E · Elasticity.** La trama si allunga e torna in forma; la camera torna al costume, che si sfila in fibre con bordo arancio mentre dietro compare il nome monumentale KNEESKIN: aggancio allo showroom. Bottone ENTER THE LAB sempre disponibile (modalità libera Prodotto / Tessuto / Wireframe / Acqua, zoom, Esc per uscire). | 3D · fondale fisso · HTML lab-ui |
+| 2.4 | 0.44–0.76 | **C · Textile Architecture → D · Water Interaction.** C: la camera si allontana e mostra la trama larga, i filati si separano nelle loro fibre e si aprono in profondità. D: la camera si inclina sulla superficie e cadono gocce a trasmissione (IOR 1.33) che il puntatore respinge; tocco/click crea nuove gocce. Avviso "Visualizzazione illustrativa, non un dato scientifico". | 3D (`uSplit`, MeshPhysicalMaterial, camera a keyframe) · interazione |
+| 2.5 | 0.76–1.00 | **E · Elasticity.** Le gocce spariscono, la camera si porta frontale e lontana; la trama si allunga e torna in forma; la camera torna al costume, che si sfila in fibre con bordo arancio mentre dietro compare il nome monumentale KNEESKIN: aggancio allo showroom. Bottone ENTER THE LAB sempre disponibile (modalità libera Prodotto / Tessuto / Wireframe / Acqua, zoom, Esc per uscire). | 3D · fondale fisso · HTML lab-ui |
 
 ## 03 — RACING & SWIMMING (pin 90 %)
 
@@ -71,7 +86,7 @@ Le cinque aree sono collegate da cinque transizioni diverse, nessuna è una diss
 ## Mobile
 
 - Hero: video a 960 px, fuoco spostato sull'atleta (`uFocus` 0.7), titolo a tutta larghezza, CTA affiancate.
-- J-LAB: fasi A–E in riga in alto (compaiono quando il titolo si ritira), note in un pannello in basso, hotspot che si
+- J-LAB: barra delle fasi in alto con le sole lettere, lettera e nome della fase sotto l'header, note in un pannello in basso, hotspot che si
   aprono verso sinistra vicino al bordo destro; gocce e particelle dimezzate.
 - Showroom: rail orizzontale scorrevole, prodotto centrato tra controlli e scheda, scheda a pannello inferiore.
 - Beyond the Pool: titoli a 24 vw, lede sotto l'occhiello, scelte in tre colonne strette.

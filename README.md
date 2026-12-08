@@ -12,6 +12,26 @@ La prima collezione contiene 11 concept per brand di burger e panini, più una h
 - **[`docs/BRIEF.md`](docs/BRIEF.md)**: regole operative, asset, test, deploy.
 - **[`CLAUDE.md`](CLAUDE.md)**: istruzioni per l'agente che lavora nella repo.
 
+## Di base in ogni sito (senza che il committente debba chiederlo)
+
+Ogni sito della repo ha **sempre** queste tre cose, qualunque sia il settore. Il README del progetto può cambiarne
+lo stile, non toglierle.
+
+1. **Loading vero.** Un loader a tema col brand (logo, colori, un gesto legato al concept), con **progresso reale**:
+   conta font, primo video, scena 3D iniziale e musica, non un timer finto. Si chiude solo quando la prima scena è
+   pronta, con un timeout di sicurezza (circa 12 s) per le reti lente. Lo scroll resta bloccato finché è aperto.
+2. **Intro d'ingresso spettacolare.** Il loader non sparisce con una dissolvenza: si apre con una transizione di regia
+   (wipe, maschera, zoom-through, onda…) che porta dentro la prima scena. Seguono il reveal del titolo, un effetto
+   WebGL d'ingresso sulla scena (increspatura, dolly, ricomposizione) e l'entrata di header e navigazione, in 2–4 s.
+   Con `prefers-reduced-motion` resta una versione breve, senza movimenti ampi.
+3. **Musica.** Un loop strumentale senza voce (ElevenLabs Sound Effects v3, `loop: true`, 20 s, una sola variante)
+   in `media/music.mp3`, a volume moderato. **Mai in autoplay**: parte solo per scelta dell'utente, di preferenza con
+   la scelta "Entra con il suono / Entra senza suono" alla fine del loader. Un pulsante audio sempre visibile la
+   spegne e la riaccende; con la scheda nascosta va in pausa. Il motore pronto è `shared/engine/audio.js`.
+
+Nei test automatici (`navigator.webdriver`) la scelta audio si salta ed entra in silenzio, così screenshot e test
+non restano fermi sul loader.
+
 ## Siti pubblicati
 
 | Brand | URL |
@@ -28,6 +48,7 @@ La prima collezione contiene 11 concept per brand di burger e panini, più una h
 | Mando Burger | https://mandofirenze-3d-concept.netlify.app |
 | Smash Tag | https://smashtag-3d-concept.netlify.app |
 | All'Antico Vinaio | https://allanticovinaio-3d-concept.netlify.app |
+| Jaked | https://jaked-3d-concept.netlify.app |
 
 Report finale con test e criticità: [`docs/REPORT.md`](docs/REPORT.md). Brief di produzione: [`docs/BRIEF.md`](docs/BRIEF.md).
 Concept: [`docs/CONCEPTS.md`](docs/CONCEPTS.md).

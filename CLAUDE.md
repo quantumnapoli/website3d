@@ -66,6 +66,8 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).
 - Effetti GSAP: prima di inventarne uno, cerca nel catalogo `docs/gsap/README.md`; per gli effetti solo mouse/hover/wheel
   prevedi la variante touch.
+- **Di base in ogni sito**, anche se il prompt non lo dice: loading con progresso reale, intro d'ingresso spettacolare
+  e musica in loop che parte solo per scelta dell'utente. Dettagli in `README.md` § "Di base in ogni sito".
 - La call to action non è obbligatoria: la decide il concept nel README del progetto. Se c'è, segue `docs/BRIEF.md` §12.2.
 - Nessun dato del brand inventato (prodotti, prezzi, premi, indirizzi, slogan): solo informazioni verificabili o fornite.
 - HTML/CSS/JS statici, nessun build step: ogni `sites/<slug>/` è pubblicabile da sola su Netlify.

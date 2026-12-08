@@ -6,6 +6,8 @@ export const en = {
   'menu.open': 'Open menu',
   'nav.racing': 'Racing', 'nav.swimming': 'Swimming', 'nav.endurance': 'Endurance', 'nav.shop': 'Shop',
   'sound.off': 'Sound off', 'sound.on': 'Sound on',
+  'ldr.loading': 'Loading the experience', 'ldr.q': 'Ready to break the surface?',
+  'ldr.on': 'Enter with sound', 'ldr.off': 'Enter without sound', 'ldr.hint': 'Best with headphones · change your mind from the button above',
   'cta.explore': 'Explore Jaked', 'cta.shopPerf': 'Shop Performance',
   scroll: 'Scroll to dive in', skipShop: 'Skip to shop →',
   'jlab.intro': 'J-LAB is Jaked’s in-house platform for the research, development and validation of materials.',

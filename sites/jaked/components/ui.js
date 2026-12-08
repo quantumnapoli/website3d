@@ -201,27 +201,78 @@ export function initStores() {
   onLang(render);
 }
 
-// ---------------- suono ambientale (solo su richiesta) ----------------
+// ---------------- musica e suoni ----------------
+// Loop strumentale (media/music.mp3, 20 s, gapless). Mai in autoplay: parte dalla scelta del loader
+// o dal pulsante dell'header, che resta l'interruttore. Con la scheda nascosta va in pausa.
+export const sound = {
+  on: false, ctx: null, gain: null, sfxGain: null, src: null, buf: null, data: null, noise: null,
+  /** dati già scaricati dal loader (ArrayBuffer o promessa) */
+  prime(data) { this.data = data; },
+  ensure() {
+    if (this.ctx) return this.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const ctx = this.ctx = new AC();
+    this.gain = ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(ctx.destination);
+    this.sfxGain = ctx.createGain(); this.sfxGain.gain.value = 0.8; this.sfxGain.connect(ctx.destination);
+    const n = ctx.sampleRate; this.noise = ctx.createBuffer(1, n, n);
+    const d = this.noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend().catch(() => {}); else if (this.on) ctx.resume().catch(() => {}); });
+    return ctx;
+  },
+  async load() {
+    if (this.buf) return this.buf;
+    let ab = await Promise.resolve(this.data);
+    if (!ab) ab = await fetch('media/music.mp3').then((r) => r.arrayBuffer()).catch(() => null);
+    if (!ab) return null;
+    this.buf = await new Promise((res) => this.ctx.decodeAudioData(ab.slice(0), res, () => res(null)));
+    return this.buf;
+  },
+  /** da chiamare dentro un gesto dell'utente */
+  async set(on) {
+    this.on = on; paintSound();
+    const ctx = this.ensure(); if (!ctx) return;
+    if (on) await ctx.resume().catch(() => {});
+    if (on && !this.src) {
+      const b = await this.load(); if (!b || !this.on) return;
+      const s = this.src = ctx.createBufferSource(); s.buffer = b; s.loop = true;
+      // loop senza buchi: salta il silenzio dell'encoder MP3 in testa e chiude a 20 s esatti
+      const d = b.getChannelData(0); let i = 0; const max = Math.min(d.length, b.sampleRate * 0.1);
+      while (i < max && Math.abs(d[i]) < 1e-4) i++;
+      const off = i / b.sampleRate;
+      if (b.duration > 20.005) { s.loopStart = off; s.loopEnd = Math.min(b.duration, off + 20); }
+      s.connect(this.gain); s.start(0, off);
+    }
+    const t = ctx.currentTime, g = this.gain.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(on ? 0.42 : 0, t + (on ? 2.4 : 0.6));
+  },
+  /** tuffo: soffio che scende e colpo sordo nell'acqua */
+  splash() {
+    const ctx = this.ctx; if (!ctx || !this.on || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const s = ctx.createBufferSource(); s.buffer = this.noise; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(260, t + 1.3);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    s.connect(f); f.connect(g); g.connect(this.sfxGain); s.start(t); s.stop(t + 1.5);
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(90, t + 0.05); o.frequency.exponentialRampToValueAtTime(34, t + 1.1);
+    const go = ctx.createGain(); go.gain.setValueAtTime(0.0001, t); go.gain.exponentialRampToValueAtTime(0.35, t + 0.1); go.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    o.connect(go); go.connect(this.sfxGain); o.start(t); o.stop(t + 1.25);
+  },
+};
+
+function paintSound() {
+  const btn = $('.sound'); if (!btn) return;
+  const on = sound.on;
+  btn.setAttribute('aria-pressed', String(on));
+  btn.querySelector('.sound__txt').textContent = t(on ? 'sound.on' : 'sound.off');
+  btn.setAttribute('aria-label', current === 'en' ? (on ? 'Turn music off' : 'Turn music on') : (on ? 'Disattiva la musica' : 'Attiva la musica'));
+}
+
 export function initSound() {
   const btn = $('.sound');
-  let ctx = null, gain = null;
-  btn.addEventListener('click', () => {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
-    btn.setAttribute('aria-pressed', String(on));
-    btn.querySelector('.sound__txt').textContent = t(on ? 'sound.on' : 'sound.off');
-    btn.setAttribute('aria-label', on ? 'Disattiva il suono ambientale' : 'Attiva il suono ambientale');
-    if (on && !ctx) {
-      // rumore "subacqueo" sintetizzato: nessun file audio, nessun autoplay
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; } }
-      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.7;
-      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.08; const lg = ctx.createGain(); lg.gain.value = 180; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
-      gain = ctx.createGain(); gain.gain.value = 0;
-      src.connect(lp); lp.connect(gain); gain.connect(ctx.destination); src.start();
-    }
-    if (ctx) { ctx.resume(); gain.gain.setTargetAtTime(on ? 0.22 : 0, ctx.currentTime, 0.4); }
-  });
-  onLang(() => { btn.querySelector('.sound__txt').textContent = t(btn.getAttribute('aria-pressed') === 'true' ? 'sound.on' : 'sound.off'); });
+  btn.addEventListener('click', () => sound.set(!sound.on));
+  onLang(paintSound);
+  paintSound();
 }

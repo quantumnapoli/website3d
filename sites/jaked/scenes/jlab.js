@@ -11,6 +11,12 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ph = (p, a, b) => clamp((p - a) / (b - a));
 const ease = (t) => t * t * (3 - 2 * t);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** interpolazione morbida tra chiavi [p, valore] ordinate */
+function keys(p, k) {
+  if (p <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++) if (p <= k[i][0]) { const t = ease((p - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * t; }
+  return k[k.length - 1][1];
+}
 
 function lights(scene, strength = 1) {
   scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x05070b, 0.35 * strength));
@@ -69,11 +75,11 @@ export function mountJLab(gl, { section, lang }) {
   });
   const dropGroup = new THREE.Group();
   weave.group.add(dropGroup);
-  const maxDrops = isMobile ? 8 : 16;
+  const maxDrops = isMobile ? 10 : 18;
   const half = weave.size / 2 * 0.82;
   function spawnDrop(x, y, fromAbove = true) {
     if (drops.length >= maxDrops) { const old = drops.shift(); dropGroup.remove(old.mesh); }
-    const r = 0.035 + Math.random() * 0.06;
+    const r = 0.06 + Math.random() * 0.08;
     const mesh = new THREE.Mesh(dropGeo, dropMat);
     const d = { mesh, r, x, y, vx: 0, vy: 0, s: 0, z: fromAbove ? 1.4 : 0, wob: 0 };
     mesh.position.set(x, y, weave.surfaceZ + d.z);
@@ -83,8 +89,8 @@ export function mountJLab(gl, { section, lang }) {
     return d;
   }
   // le gocce iniziali stanno nella porzione di trama inquadrata dalla camera
-  const view = Math.min(half, 0.55);
-  for (let i = 0; i < maxDrops * 0.7; i++) spawnDrop((Math.random() - 0.5) * 2 * view, (Math.random() - 0.5) * 2 * view, false);
+  const view = Math.min(half, 0.8);
+  for (let i = 0; i < maxDrops * 0.9; i++) spawnDrop((Math.random() - 0.5) * 2 * view, (Math.random() - 0.5) * 2 * view, false);
   dropGroup.visible = false;
 
   // ---------- stato ----------
@@ -226,7 +232,7 @@ export function mountJLab(gl, { section, lang }) {
       weave.uniforms.uSplit.value = S.split;
       weave.layout(S.sep, S.spread, t);
       const st = S.stretch;
-      weave.group.scale.set(1 + st * 0.55, 1 - st * 0.22, 1 - st * 0.35);
+      weave.group.scale.set(1 + st * 0.6, 1 - st * 0.24, 1 - st * 0.35);
       wRoot.rotation.x = S.wRotX + (S.free ? S.dragPitch : 0) * (S.mode === 'fabric' || S.mode === 'water' ? 1 : 0);
       wRoot.rotation.y = S.wRotY + (S.free && (S.mode === 'fabric' || S.mode === 'water') ? S.dragYaw : 0) + (reducedMotion ? 0 : Math.sin(t * 0.2) * 0.05);
       const wd = THREE.MathUtils.lerp(7, S.wDist + (S.free ? S.freeW : 0), easeInOut(wz));
@@ -283,13 +289,9 @@ export function mountJLab(gl, { section, lang }) {
   // ---------- narrativa guidata dallo scroll ----------
   const phases = [...section.querySelectorAll('.jlab__phases li')];
   const notes = [...section.querySelectorAll('.note')];
-  function setPhase(i) {
-    if (i === S.phase) return;
-    S.phase = i;
-    phases.forEach((li, k) => li.classList.toggle('is-on', k === i));
-    notes.forEach((n, k) => n.classList.toggle('is-on', k === i));
-  }
-  setPhase(0); phases[0].classList.add('is-on');
+  // la barra delle fasi e le note le aggiorna main.js (funziona anche senza WebGL)
+  function setPhase(i) { S.phase = i; }
+  void phases; void notes;
 
   const yaw0 = yawFace - Math.PI * 1.5;
   function setProgress(P) {
@@ -308,11 +310,14 @@ export function mountJLab(gl, { section, lang }) {
     S.split = Math.sin(c * Math.PI);
     S.sep = Math.sin(c * Math.PI) * 0.8;
     S.spread = Math.sin(c * Math.PI) * 0.35;
-    S.wRotX = -0.35 - Math.sin(c * Math.PI) * 0.45;
-    S.wRotY = 0.25 + c * 0.6 - ph(P, 0.6, 0.7) * 0.6;
-    S.wDist = 1.05 + Math.sin(c * Math.PI) * 0.9;
+    // inquadrature per fase: B macro radente → C si allontana e mostra la trama che si apre →
+    // D vista inclinata ravvicinata per le gocce → E frontale e larga, per vedere il tessuto che si allunga
+    const mob = isMobile ? 1.55 : 1;
+    S.wDist = keys(P, [[0.42, 1.05], [0.47, 1.6], [0.53, 2.7], [0.6, 2.4], [0.66, 1.75], [0.74, 1.75], [0.81, 4.6], [0.98, 4.6]]) * (P > 0.44 ? mob : 1);
+    S.wRotX = keys(P, [[0.42, -0.35], [0.53, -0.85], [0.6, -0.6], [0.66, -1.0], [0.74, -1.0], [0.8, -0.1], [0.98, -0.1]]);
+    S.wRotY = keys(P, [[0.42, 0.25], [0.53, 0.8], [0.6, 0.5], [0.66, 0.15], [0.74, 0.1], [0.8, 0], [0.98, 0]]);
     // D: gocce
-    S.drops = ph(P, 0.6, 0.64) * (1 - ph(P, 0.86, 0.9));
+    S.drops = ph(P, 0.6, 0.64) * (1 - ph(P, 0.74, 0.78));
     // E: elasticità
     const e = ph(P, 0.76, 0.9);
     S.stretch = Math.sin(e * Math.PI) * (e < 0.5 ? 1 : 1);

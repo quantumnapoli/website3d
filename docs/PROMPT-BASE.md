@@ -34,6 +34,8 @@ Ogni sito deve soddisfare tutti i punti. A fine lavoro si spunta la lista nel RE
 | Microinterazioni sofisticate | Cursore custom, hover magnetici, tilt, risposta al puntatore | `customCursor`, `docs/gsap` (es. 000, 039, 044) |
 | 60 FPS | Nessun calo su desktop recente; geometrie e texture contenute, niente layout thrashing | DevTools Performance |
 | Caricamento ottimizzato | Loader con progress reale, lazy loading sotto la piega, pesi entro i limiti del brief | `boot`, `docs/BRIEF.md` §4 |
+| Loading e intro (sempre) | Loader a tema col brand con progresso reale; uscita con transizione di regia e intro d'ingresso spettacolare (titolo, effetto WebGL, header) | `README.md` § "Di base in ogni sito" |
+| Musica (sempre) | Loop strumentale in `media/music.mp3`, mai in autoplay: parte con "Entra con il suono" o col pulsante audio | `shared/engine/audio.js`, `README.md` § "Di base in ogni sito" |
 | Fallback mobile | Su mobile meno particelle, DPR ridotto, video scrub o poster; senza WebGL la pagina resta leggibile | `isMobile`, `noWebGLFallback` |
 | Tecnicamente impeccabile | Nessun errore in console, nessun 404, `prefers-reduced-motion`, accessibilità | `scripts/test-sites.mjs`, `scripts/shots.mjs` |
 

@@ -10,7 +10,7 @@ import { noise, cover } from '../shaders/common.js';
 const frag = /* glsl */`
 precision highp float;
 uniform sampler2D uTex; uniform sampler2D uTitle;
-uniform float uTexAspect, uViewAspect, uTime, uMouseAmt, uSurface, uUnder, uFlow, uReveal, uTitleOn, uTitleOut, uTitleMask, uFocus, uZoom;
+uniform float uTexAspect, uViewAspect, uTime, uMouseAmt, uSurface, uUnder, uFlow, uReveal, uTitleOn, uTitleOut, uTitleMask, uFocus, uZoom, uIntro;
 uniform vec2 uMouse; uniform vec3 uOff; uniform vec3 uSkin; uniform vec3 uIce;
 varying vec2 vUv;
 ${noise}
@@ -18,6 +18,13 @@ ${cover}
 float luma(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
 void main(){
   vec2 uv = vUv;
+  // ingresso: onda d'urto circolare che parte dal centro (il tuffo che rompe la superficie)
+  vec2 ic = vUv - .5; ic.x *= uViewAspect; float ir = length(ic);
+  float front = (1. - uIntro) * 1.25;
+  float ring = exp(-pow((ir - front) * 7., 2.)) * smoothstep(0., .15, uIntro);
+  vec2 idir = ic / (ir + 1e-4); idir.x /= uViewAspect;
+  uv -= idir * ring * .05;
+  uv += idir * sin(ir * 46. - uTime * 7.) * .006 * uIntro * smoothstep(front + .1, front - .2, ir);
   vec2 d = uv - uMouse; d.x *= uViewAspect;
   float dist = length(d);
   float rip = sin(dist*70. - uTime*5.) * exp(-dist*10.) * uMouseAmt;
@@ -29,13 +36,15 @@ void main(){
   float band = step(.001, uSurface) * step(uSurface, .999) * exp(-pow((uv.y - bandY)*16., 2.));
   uv.y += band * .035; uv.x += band * .008 * sin(uv.y*60.);
   // lenta spinta in avanti della camera: il primo piano sequenza è quasi fermo
-  vec2 cuv = coverUV((uv - .5) / uZoom + .5, uViewAspect, uTexAspect, uFocus);
-  float ca = band*.006 + uUnder*.0012;
+  vec2 cuv = coverUV((uv - .5) / (uZoom * (1. + uIntro * .22)) + .5, uViewAspect, uTexAspect, uFocus);
+  float ca = band*.006 + uUnder*.0012 + ring*.012;
   vec3 col;
   col.r = texture2D(uTex, cuv + vec2(ca, 0.)).r;
   col.g = texture2D(uTex, cuv).g;
   col.b = texture2D(uTex, cuv - vec2(ca, 0.)).b;
   col += vec3(.55,.85,1.) * band * .22;
+  col += vec3(.6,.9,1.) * ring * .28;
+  col *= 1. - uIntro * .35;
   // linee luminose che descrivono il moto dell'acqua intorno al corpo
   float fl = 0.;
   for (int k = 0; k < 4; k++) {
@@ -53,7 +62,7 @@ void main(){
   float tR = texture2D(uTitle, tuv - vec2(uOff.x, 0.)).r;
   float tG = texture2D(uTitle, tuv - vec2(uOff.y, 0.)).g;
   float tB = texture2D(uTitle, tuv - vec2(uOff.z, 0.)).b;
-  float L = luma(texture2D(uTex, coverUV((vUv - .5) / uZoom + .5, uViewAspect, uTexAspect, uFocus)).rgb);
+  float L = luma(texture2D(uTex, coverUV((vUv - .5) / (uZoom * (1. + uIntro * .22)) + .5, uViewAspect, uTexAspect, uFocus)).rgb);
   float behind = 1. - smoothstep(.1, .26, L) * uTitleMask;
   // uscita con maschera fluida
   float fluid = fbm(vUv*vec2(3.,5.) + vec2(uTime*.12, 0.)) + (1. - vUv.y)*.35;
@@ -114,7 +123,7 @@ export function mountHero(gl, { section, chain }) {
     uMouse: { value: new THREE.Vector2(0.5, 0.5) }, uMouseAmt: { value: 0 },
     uSurface: { value: 0 }, uUnder: { value: 0 }, uFlow: { value: 0 }, uReveal: { value: 0 },
     uTitleOn: { value: 0 }, uTitleOut: { value: -0.2 }, uTitleMask: { value: 0 },
-    uOff: { value: new THREE.Vector3() }, uZoom: { value: 1 }, uFocus: { value: isMobile ? 0.7 : 0.5 },
+    uOff: { value: new THREE.Vector3() }, uZoom: { value: 1 }, uIntro: { value: 0 }, uFocus: { value: isMobile ? 0.7 : 0.5 },
     uSkin: { value: new THREE.Color('#F36B10') },
     uIce: { value: new THREE.Color('#F4F7FA') },
   };
@@ -213,6 +222,8 @@ export function mountHero(gl, { section, chain }) {
 
   return {
     layer, setProgress,
+    /** 1 = appena dietro il loader, 0 = ingresso finito */
+    setIntro(v) { u.uIntro.value = v; },
     enableTitle() { buildTitle(); u.uTitleOn.value = 1; section.classList.add('gl-title'); },
     dispose() { texes.forEach((t) => t.dispose()); mat.dispose(); pmat.dispose(); pg.dispose(); gl.remove(layer); },
   };

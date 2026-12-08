@@ -47,6 +47,8 @@
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
+- [ ] Loading con progresso reale e intro d'ingresso spettacolare (di base, vedi `README.md` della repo)
+- [ ] Musica in loop (`media/music.mp3`), mai in autoplay, con scelta audio a fine loader e pulsante sempre visibile
 - [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
 - [ ] Scena Three.js narrativa con camera movement
 - [ ] Parallax multilivello (≥ 3 piani)

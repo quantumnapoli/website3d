@@ -4,7 +4,8 @@
 import { smoothScroll, customCursor } from './_shared/engine/core.js';
 import { createGL, webglOK, isMobile, isTouch, reducedMotion } from './lib/gl.js';
 import { videoChain } from './lib/video.js';
-import { lang, onLang, initLang, initOverlays, initSearch, initStores, initSound, cart, toast, setLenis } from './components/ui.js';
+import { lang, onLang, initLang, initOverlays, initSearch, initStores, initSound, sound, cart, toast, setLenis } from './components/ui.js';
+import { createLoader, task } from './components/loader.js';
 import { worlds } from './data/content.js';
 
 const gsap = window.gsap;
@@ -21,6 +22,7 @@ if (isTouch) document.documentElement.classList.add('touch');
 
 const lenis = smoothScroll();
 setLenis(lenis);
+lenis && lenis.stop && lenis.stop(); // lo scroll parte con l'ingresso
 customCursor();
 initLang();
 initOverlays();
@@ -38,6 +40,9 @@ const pending = { product: null, universe: null };
 // 01 — MORE THAN SKIN
 const skin = $('#skin');
 const heroChain = videoChain($$('.skin__video'), { weights: [0.38, 0.44, 0.18] });
+let heroReady; const heroMounted = new Promise((r) => { heroReady = r; });
+if (!GL) heroReady();
+const introFX = { v: 1 };
 heroChain.preloadFirst();
 if (GL) {
   import('./scenes/hero.js').then(({ mountHero }) => {
@@ -47,6 +52,8 @@ if (GL) {
     const glOn = () => document.documentElement.classList.add('gl-video');
     if (v0.readyState >= 2) glOn(); else v0.addEventListener('loadeddata', glOn, { once: true });
     scenes.hero.setProgress(heroST ? heroST.progress : 0);
+    scenes.hero.setIntro(introFX.v);
+    heroReady();
     introDone.then(() => document.fonts.ready).then(() => scenes.hero.enableTitle());
   });
 }
@@ -87,8 +94,34 @@ const jlabST = ScrollTrigger.create({
     scenes.jlab && scenes.jlab.setProgress(self.progress);
     // il titolo introduce la sezione, poi lascia la scena al prodotto e al tessuto (resta solo l'occhiello)
     jlabSec.style.setProperty('--hf', (1 - ph(self.progress, 0.09, 0.13)).toFixed(3));
+    jlabPhaseUI(self.progress);
   },
 });
+// fasi A-E: limiti nella sequenza pinnata (gli stessi di scenes/jlab.js), barra che si riempie, titolo grande
+const JLAB_PH = [0.1, 0.3, 0.42, 0.6, 0.76, 0.98];
+const phLis = $$('.jlab__phases li'), phNow = $$('.jlab__now-i'), phNotes = $$('.jlab__notes .note');
+let phCur = -1;
+function jlabPhaseUI(p) {
+  let cur = 0;
+  phLis.forEach((li, i) => {
+    const f = ph(p, JLAB_PH[i], JLAB_PH[i + 1]);
+    li.style.setProperty('--f', f.toFixed(3));
+    li.classList.toggle('is-done', f >= 1);
+    if (p >= JLAB_PH[i]) cur = i;
+  });
+  if (cur === phCur) return;
+  phCur = cur;
+  phLis.forEach((li, i) => { li.classList.toggle('is-on', i === cur); li.querySelector('button').setAttribute('aria-current', i === cur ? 'step' : 'false'); });
+  phNow.forEach((el, i) => el.classList.toggle('is-on', i === cur));
+  phNotes.forEach((el, i) => el.classList.toggle('is-on', i === cur));
+}
+jlabPhaseUI(0);
+phLis.forEach((li, i) => li.querySelector('button').addEventListener('click', () => {
+  // porta a metà della fase, dove la scena la mostra meglio
+  const at = (JLAB_PH[i] + JLAB_PH[i + 1]) / 2;
+  const y = jlabST.start + (jlabST.end - jlabST.start) * at;
+  if (lenis && lenis.scrollTo) lenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: reducedMotion ? 'auto' : 'smooth' });
+}));
 gsap.fromTo('.jlab__head > *', { yPercent: 60, autoAlpha: 0 }, {
   yPercent: 0, autoAlpha: 1, stagger: 0.08, ease: 'power3.out',
   scrollTrigger: { trigger: jlabSec, start: 'top 70%', end: 'top 10%', scrub: true },
@@ -366,18 +399,51 @@ if (!isTouch && !reducedMotion) {
 onLang(() => { scenes.show && scenes.show.relabel(); scenes.jlab && scenes.jlab.labelHotspots(); cart.render(); });
 
 // ---------------------------------------------------------------------------
-// ingresso: nessun preloader, la prima schermata è subito leggibile
+// ingresso: loader con progresso reale → scelta audio → il sipario sale a onda e la scena "rompe la superficie"
 let introResolve;
 const introDone = new Promise((r) => { introResolve = r; });
 document.documentElement.classList.add('is-ready');
-const intro = gsap.timeline({ delay: 0.1, onComplete: () => introResolve() });
-if (reducedMotion) { intro.set({}, {}); }
-else {
-  intro.from('.skin__line > span', { yPercent: 105, duration: 1.2, stagger: 0.09, ease: 'expo.out' })
-    .from('.skin__tag', { autoAlpha: 0, y: 16, duration: 0.8, ease: 'power3.out' }, 0.5)
-    .from('.skin__cta .btn', { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.6)
-    .from('.hdr > *', { autoAlpha: 0, y: -12, duration: 0.8, stagger: 0.06, ease: 'power3.out' }, 0.2)
-    .from('.skin__cue, .seq, .skip-shop', { autoAlpha: 0, duration: 0.8 }, 0.9)
-    .from('.skin__media', { scale: 1.08, duration: 2.2, ease: 'expo.out' }, 0);
-}
+const music = task.fetch('media/music.mp3', 1);
+sound.prime(music.data);
+const posterImg = new Image(); posterImg.src = 'media/hero-a-poster.jpg';
+const loader = createLoader({
+  tasks: [
+    task.promise(document.fonts.ready, 1),
+    task.promise(posterImg.decode ? posterImg.decode().catch(() => {}) : null, 0.5),
+    task.video(heroChain.videos[0], 3),
+    task.promise(heroMounted, 1.5),
+    music,
+  ],
+});
+
+// stato iniziale: tutto pronto a entrare, nascosto dietro il loader
+const introEls = {
+  lines: '.skin__line > span', tag: '.skin__tag', cta: '.skin__cta .btn', hdr: '.hdr > *',
+  lanes: '.lane', cue: '.skin__cue, .seq, .skip-shop',
+};
+if (!reducedMotion) {
+  gsap.set(introEls.lines, { yPercent: 110 });
+  gsap.set([introEls.tag, introEls.cta, introEls.cue], { autoAlpha: 0, y: 18 });
+  gsap.set(introEls.hdr, { autoAlpha: 0, y: -14 });
+  gsap.set(introEls.lanes, { autoAlpha: 0, x: -24 });
+  gsap.set('.skin__media', { scale: 1.18 });
+} else introFX.v = 0;
+
+loader.choice.then((withSound) => {
+  if (withSound) { sound.set(true); setTimeout(() => sound.splash(), 380); }
+  const out = loader.exit(reducedMotion);
+  const tl = gsap.timeline({ onComplete: () => { lenis && lenis.start && lenis.start(); introResolve(); } });
+  tl.add(out, 0);
+  if (reducedMotion) return;
+  const T = loader.auto ? 0 : 0.55; // momento in cui il sipario scopre la scena
+  tl.to(introFX, { v: 0, duration: 2.6, ease: 'power2.out', onUpdate: () => scenes.hero && scenes.hero.setIntro(introFX.v) }, T)
+    .to('.skin__media', { scale: 1, duration: 2.6, ease: 'expo.out' }, T)
+    .to(introEls.lines, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: 'expo.out' }, T + 0.35)
+    .fromTo('.skin__line--accent > span', { scale: 1.25, transformOrigin: '0% 100%' }, { scale: 1, duration: 1.6, ease: 'expo.out' }, T + 0.55)
+    .to(introEls.hdr, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.05, ease: 'power3.out' }, T + 0.6)
+    .to(introEls.lanes, { autoAlpha: 1, x: 0, duration: 0.9, stagger: 0.07, ease: 'expo.out' }, T + 0.8)
+    .to(introEls.tag, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }, T + 0.9)
+    .to(introEls.cta, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, T + 1.0)
+    .to(introEls.cue, { autoAlpha: 1, y: 0, duration: 0.9 }, T + 1.3);
+});
 window.addEventListener('load', () => ScrollTrigger.refresh());

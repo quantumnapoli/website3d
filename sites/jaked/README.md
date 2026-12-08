@@ -875,6 +875,10 @@ Vedi `STORYBOARD.md` (25 frame, 5 per macroarea) e `ASSETS.md` (asset manifest).
 - [x] Microinterazioni: cursore, bottoni magnetici, hotspot, gocce respinte dal puntatore, increspatura del video al passaggio del mouse
 - [x] Fallback senza WebGL (immagini ufficiali e video DOM), `prefers-reduced-motion`, DPR adattivo, render sospeso fuori sezione
 - [x] Caricamento: scene con `import()` quando ci si avvicina, video della sequenza successiva precaricati, mobile a 960 px
+- [x] Loading con progresso reale (font, poster, buffer video, scena WebGL, musica a byte), uscita a tende con onda
+- [x] Intro d'ingresso: anello d'urto e increspature sul video hero, reveal del titolo, scroll sbloccato a fine intro
+- [x] Musica in loop (ElevenLabs, 20 s senza giunture, -18 LUFS) solo su scelta: "Entra con il suono" o bottone in header
+- [x] J-LAB leggibile: barra A–E a segmenti cliccabili, lettera e nome della fase in grande, camera diversa per ogni fase
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=jaked`: PASS desktop e mobile)
 - [x] Screenshot desktop e mobile controllati per ogni fase dei pin, più overlay, configuratore, ENTER THE LAB e fallback
 - [ ] 60 FPS da misurare su GPU reale (il container rende con SwiftShader, senza GPU)
