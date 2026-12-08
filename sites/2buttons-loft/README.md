@@ -734,6 +734,190 @@ Cosa è cambiato:
   colpo all'apparire, un fruscio all'uscita, i due «pop» dei bottoni rosso e blu, e un suono di partenza quando il
   drone parte (`media/sfx/card.mp3`, `cardOut.mp3`, `pop.mp3`, `go.mp3`).
 
+## Diciannovesima richiesta (testuale)
+
+> Abbiamo svolto un ottimo lavoro fino a questo momento e sono molto soddisfatto delle funzionalità implementate e dell'evoluzione complessiva della piattaforma.
+>
+> Tuttavia, ritengo che sia necessario effettuare una revisione approfondita dell'intera esperienza mobile, con particolare attenzione alle performance, alla fluidità e alla reattività dell'interfaccia.
+>
+> Recent Scope funziona molto bene, ma durante la navigazione da smartphone ho riscontrato rallentamenti, scatti e una generale mancanza di fluidità in alcune sezioni del software.
+>
+> Obiettivo
+>
+> Rendere l'intera piattaforma estremamente fluida, veloce e reattiva su mobile, avvicinandola il più possibile all'esperienza di un'applicazione nativa, senza compromettere le funzionalità esistenti, il design o l'esperienza desktop.
+>
+> 1. Audit completo delle performance
+>
+> Analizza approfonditamente l'intero codice e individua tutti i potenziali colli di bottiglia, verificando in particolare:
+>
+> - Rendering e re-rendering non necessari dei componenti.
+> - Gestione dello stato e aggiornamenti dell'interfaccia.
+> - Caricamento iniziale e navigazione tra le sezioni.
+> - Fluidità dello scrolling verticale e orizzontale.
+> - Animazioni, transizioni ed effetti grafici.
+> - Utilizzo di CPU, GPU e memoria.
+> - Eventuali memory leak.
+> - Dimensione dei bundle JavaScript.
+> - Caricamento di immagini, video, font e risorse.
+> - Chiamate API ridondanti o bloccanti.
+> - Gestione della cache e dei dati.
+> - Liste, tabelle e componenti particolarmente complessi.
+> - Eventuali operazioni pesanti sul main thread.
+> - Eventi touch e gestione delle interazioni.
+>
+> Non limitarti alle problematiche evidenti: analizza anche quelle che emergono dopo diversi minuti di utilizzo continuativo.
+>
+> 2. Analisi specifica dell'esperienza mobile
+>
+> Esegui una revisione sistematica di tutte le schermate, simulando il comportamento di un utente reale:
+>
+> - Apertura della piattaforma.
+> - Navigazione tra le sezioni.
+> - Apertura e chiusura di menu, modali e pannelli.
+> - Scorrimento di contenuti complessi.
+> - Interazione con filtri e componenti dinamici.
+> - Consultazione di Recent Scope.
+> - Passaggio ripetuto tra differenti funzionalità.
+>
+> Verifica il comportamento su Android e iOS, considerando anche smartphone di fascia media e dispositivi meno performanti, non esclusivamente quelli di ultima generazione.
+>
+> 3. Ottimizzazione tecnica
+>
+> Una volta individuate le cause, implementa direttamente tutte le ottimizzazioni necessarie, valutando:
+>
+> - Lazy loading e code splitting.
+> - Virtualizzazione delle liste.
+> - Riduzione dei re-rendering.
+> - Ottimizzazione delle animazioni tramite GPU.
+> - Riduzione delle operazioni sul main thread.
+> - Prefetching intelligente.
+> - Ottimizzazione delle immagini e degli asset.
+> - Miglioramento della gestione asincrona dei dati.
+> - Eliminazione di listener, observer e processi superflui.
+> - Ottimizzazione di layout, repaint e compositing.
+> - Eventuali strategie di rendering specifiche per mobile.
+>
+> Non applicare ottimizzazioni indiscriminatamente: ogni intervento deve rispondere a una problematica concreta e misurabile.
+>
+> 4. Standard qualitativi
+>
+> L'obiettivo è raggiungere, dove tecnicamente possibile:
+>
+> - Scrolling e animazioni stabili a 60 FPS.
+> - LCP inferiore a 2,5 secondi.
+> - INP inferiore a 200 millisecondi.
+> - CLS inferiore a 0,1.
+> - Assenza di scatti percepibili durante la navigazione.
+> - Risposta immediata alle interazioni.
+> - Consumo di memoria stabile durante sessioni prolungate.
+> - Transizioni fluide tra tutte le schermate.
+>
+> Non considerare sufficienti i soli punteggi Lighthouse: verifica la fluidità effettiva attraverso profiling, frame analysis e test di interazione.
+>
+> 5. Vincoli inderogabili
+>
+> - Non compromettere nessuna funzionalità esistente.
+> - Non stravolgere la UI o la UX.
+> - Non introdurre regressioni desktop.
+> - Non eliminare funzionalità per ottenere artificialmente migliori performance.
+> - Non riscrivere componenti che funzionano correttamente senza una motivazione tecnica.
+> - Preservare il corretto funzionamento di Recent Scope.
+> - Non introdurre ulteriori complessità architetturali non necessarie.
+>
+> 6. Validazione e report finale
+>
+> Prima di intervenire, registra le performance iniziali per avere una baseline confrontabile.
+>
+> Procedi autonomamente, identificando le criticità, assegnando loro una priorità, implementando le soluzioni e verificando i risultati dopo ogni intervento.
+>
+> Al termine, produci un report che evidenzi:
+>
+> - Problematiche individuate.
+> - Cause tecniche degli scatti.
+> - Interventi effettuati.
+> - File e componenti modificati.
+> - Performance prima e dopo l'ottimizzazione.
+> - Eventuali criticità residue.
+> - Test effettuati e possibili regressioni.
+>
+> Distingui chiaramente i risultati misurati da quelli stimati e segnala eventuali test che non hai potuto eseguire su dispositivi fisici.
+>
+> Non fermarti alla produzione di un audit o di una lista di suggerimenti: voglio che le ottimizzazioni vengano concretamente implementate e validate.
+>
+> La priorità assoluta è la fluidità percepita dall'utente, non semplicemente il raggiungimento di un buon punteggio nei benchmark.
+
+Nota: nella repo non esiste nulla che si chiami «Recent Scope» (cercato in tutti i file). La richiesta è stata
+applicata a questo sito, l'unico progetto in lavorazione; resta da chiarire con il committente a cosa si riferisse.
+
+Metodo. Nel container non c'è una GPU vera (Chromium con disegno software) e non ci sono telefoni: i tempi di disegno
+misurati qui non sono quelli di un telefono. Si è quindi misurato ciò che non dipende dalla GPU o che le è
+proporzionale: lavoro JavaScript per frame (profilo CPU), draw call e triangoli per frame, un indice del lavoro di
+disegno (ms per frame in raster software, a qualità e densità bloccate), caricamento con rete 4G e CPU 4×, memoria e
+risorse GPU dopo quattro giri completi, tempo dei gestori dei tocchi. Lo script è `scripts/2buttons-loft/perf-mobile.mjs`
+(profilo 390×844, tocco, `?q=mid` come sui telefoni veri); la versione di partenza è stata misurata prima di ogni modifica.
+
+Cause trovate e interventi (solo telefono, salvo dove indicato):
+- **Geometrie non indicizzate (tutti i dispositivi).** `merge()` e le scatole arrotondate producevano tre vertici per
+  triangolo: 99 MB di vertici e 3,76 milioni di vertici trasformati a frame. Ora restano indicizzate (`clay.js`): 33 MB
+  e 1,35 milioni, stessa forma al pixel.
+- **Triangoli inutili.** Bottiglie da foto sugli scaffali con una riga di profilo per ogni linea misurata (4.704
+  triangoli l'una, ~277 mila in tutto): profilo semplificato a 0,4 mm per la versione vista da lontano (tutti i
+  dispositivi). Su telefono: tubi delle scritte al neon, doghe a parete, palline della vasca, chiome e prato del parco
+  con meno segmenti. Da 1,89 a 1,32 milioni di triangoli in scena.
+- **Bagno disegnato anche a porta chiusa (tutti i dispositivi).** L'interno ora si disegna solo se la porta si muove o
+  la camera è dentro (`bath.js`); le copertine della rivista si scaricano alla prima apertura, non all'avvio.
+- **Bersagli dei clic disegnati (tutti i dispositivi).** Un centinaio di scatole invisibili entravano in ogni passata:
+  `visible: false` sul materiale, il raycast le trova lo stesso.
+- **Schermi 3D.** Canvas 1280×768 ricaricati sulla GPU 20 volte al secondo dal thread principale, anche nella vista
+  d'insieme: ora 640×384, mai due nello stesso frame, 15 al secondo da vicino e 4 da lontano, nessuno fuori inquadratura.
+- **Ombre.** Ricalcolo ogni 6 frame (uno scatto a cadenza fissa) su mappa 2048 con 16 campioni: ora mappa 1024 con 8
+  campioni, ogni 24 frame a scena ferma e ogni 6 solo quando qualcosa che fa ombra si muove.
+- **Qualità adattiva.** Due regolatori indipendenti (effetti e densità di pixel); la densità scendeva di 0,15 alla volta
+  ricreando tutti i buffer e non risaliva mai. Ora una sola scala (occlusione, densità 1,3, bloom, densità 1, ombre
+  ferme), soglia a 22 ms, e una **taratura all'avvio** dietro il caricamento che parte già dal livello giusto.
+  Corretti due difetti che valevano anche su desktop: giocando al cabinato la scala vedeva un frame su quattro e
+  toglieva gli effetti per sempre; lo stesso dopo ogni pausa del disegno (esperimento a tutto schermo).
+- **Shader compilati due volte (tutti i dispositivi).** La precompilazione avveniva per il canvas, ma la scena si
+  disegna nel buffer degli effetti (altro spazio colore e tone mapping): i programmi preparati non erano quelli usati
+  e al primo frame si ricompilava tutto, bloccando la pagina. Ora si compila per il bersaglio giusto e in parallelo
+  (`compileAsync`): programmi da 107 a 64.
+- **Interfaccia.** Su touch niente `backdrop-filter` (superfici appena più coprenti); stile dei pin riscritto solo
+  quando cambia; niente allocazioni per frame nei marcatori; anisotropia 4× invece di 16×.
+- **Caricamento.** `modulepreload` dei 53 moduli (elenco da `scripts/2buttons-loft/preload-list.mjs`).
+- **Perdita di memoria (tutti i dispositivi).** Ogni drink lasciava una decina di geometrie mai liberate (`cocktail.js`).
+
+Misure, prima → dopo (profilo telefono, disegno software):
+
+| | Prima | Dopo |
+|---|---|---|
+| JavaScript per frame, vista d'insieme | 23,4 ms | 14,5 ms |
+| JavaScript per frame, La mente | 12,1 ms | 6,8 ms |
+| JavaScript per frame, Portfolio | 16,1 ms | 11,2 ms |
+| Triangoli per frame, vista d'insieme | 2,04 M | 1,36 M |
+| Triangoli per frame, bar | 1,45 M | 0,96 M |
+| Draw call per frame, vista d'insieme | 960 | 845 |
+| Indice di disegno, vista d'insieme (qualità piena / ridotta) | 1362 / 622 | 878 / 455 |
+| Indice di disegno, bar | 1395 / 665 | 1076 / 529 |
+| Indice di disegno, La mente | 1134 / 488 | 834 / 384 |
+| Memoria delle geometrie | 99 MB | 33 MB |
+| Programmi shader | 107 | 64 |
+| Caricamento 4G + CPU 4×: byte / richieste | 1415 kB / 79 | 1127 kB / 73 |
+| Blocco più lungo del thread principale al caricamento | 16,6 s | 9,6 s |
+| FCP / LCP / CLS | 1,08 s / 1,20 s / 0,064 | 0,64 s / 2,12 s / 0,050 |
+| Geometrie dopo 4 giri completi | 877 → 917 | 877 → 884 |
+| Gestori dei tocchi (CPU 4×) | 2–32 ms | 2–40 ms |
+
+L'LCP sale perché il thread principale, non più bloccato, disegna prima un elemento più grande del caricamento; resta
+sotto 2,5 s. Il tempo al cancello d'ingresso (12,9 → 12,4 s) qui è dominato dal collegamento degli shader, che nel
+disegno software resta sincrono.
+
+Non misurabile qui, quindi **stimato**: fps reali, effetto di `backdrop-filter`, dell'anisotropia e della compilazione
+parallela degli shader su GPU di telefono; comportamento su iOS Safari. Nessuna prova su dispositivi fisici.
+
+Limiti rimasti: nella vista d'insieme restano ~850 draw call (bar e console DJ sono fatti di molti pezzi separati perché
+ognuno si clicca o si anima); 16 luci attive, due delle quali ad area, pesano su ogni pixel; il video del portfolio si
+ricarica sulla GPU a ogni fotogramma.
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.
@@ -816,6 +1000,11 @@ Cosa è cambiato:
   attorno, scoppio al cambio di forma, puntatore che scosta i punti. Nuovi controlli in `check-immersive`: tocco
   sull'ologramma (forma e categoria successive), trascinamento lungo (forma ancora successiva, camera ferma), rivista
   che si avvicina e si sfoglia. `test-sites`: PASS. `check-immersive`: 75 OK, 1 FAIL (il noto "demo play avanza").
+- **Diciannovesima richiesta:** misure prima/dopo con `scripts/2buttons-loft/perf-mobile.mjs` (tabella nella sezione).
+  Confronto visivo prima/dopo delle 8 viste a 390×844 (`?q=mid`) e a 1440×900 (`?q=high`): stesso aspetto; su desktop le
+  sole differenze sono animazioni e caricamento in istanti diversi. Taratura provata con `?q=mid&calib`. Clic sulle aree
+  dai pin verificati con i bersagli non più disegnati. `test-sites`: PASS. `check-immersive`: 75 OK, 1 FAIL (il noto
+  "demo play avanza").
 
 ## Stato e note
 

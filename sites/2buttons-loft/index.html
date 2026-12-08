@@ -22,6 +22,61 @@
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
+  <!-- I moduli di main.js, scaricati tutti insieme invece che a catena (un giro di rete per ogni livello di import).
+       Elenco generato dal grafo degli import: se si aggiunge un modulo va aggiunto anche qui (se manca, si carica comunque) -->
+  <link rel="modulepreload" href="_shared/engine/immersive/perf.js">
+  <link rel="modulepreload" href="_shared/engine/immersive/typography.js">
+  <link rel="modulepreload" href="holo.js">
+  <link rel="modulepreload" href="screens.js">
+  <link rel="modulepreload" href="post.js">
+  <link rel="modulepreload" href="controls.js">
+  <link rel="modulepreload" href="billiards.js">
+  <link rel="modulepreload" href="cocktail.js">
+  <link rel="modulepreload" href="barman.js">
+  <link rel="modulepreload" href="loftsfx.js">
+  <link rel="modulepreload" href="world.js">
+  <link rel="modulepreload" href="pinball.js">
+  <link rel="modulepreload" href="guglielmo.js">
+  <link rel="modulepreload" href="massimo.js">
+  <link rel="modulepreload" href="peoplecards.js">
+  <link rel="modulepreload" href="_shared/engine/core.js">
+  <link rel="modulepreload" href="loft.js">
+  <link rel="modulepreload" href="vendor/addons/loaders/FontLoader.js">
+  <link rel="modulepreload" href="vendor/addons/geometries/TextGeometry.js">
+  <link rel="modulepreload" href="vendor/addons/environments/RoomEnvironment.js">
+  <link rel="modulepreload" href="vendor/addons/lights/RectAreaLightUniformsLib.js">
+  <link rel="modulepreload" href="build.js">
+  <link rel="modulepreload" href="models/people.js">
+  <link rel="modulepreload" href="ik.js">
+  <link rel="modulepreload" href="models/arcade.js">
+  <link rel="modulepreload" href="models/pool.js">
+  <link rel="modulepreload" href="models/bar.js">
+  <link rel="modulepreload" href="music.js">
+  <link rel="modulepreload" href="reflect.js">
+  <link rel="modulepreload" href="park.js">
+  <link rel="modulepreload" href="bath.js">
+  <link rel="modulepreload" href="vendor/addons/postprocessing/EffectComposer.js">
+  <link rel="modulepreload" href="vendor/addons/postprocessing/RenderPass.js">
+  <link rel="modulepreload" href="vendor/addons/postprocessing/GTAOPass.js">
+  <link rel="modulepreload" href="vendor/addons/postprocessing/UnrealBloomPass.js">
+  <link rel="modulepreload" href="vendor/addons/lights/RectAreaLightTexturesLib.js">
+  <link rel="modulepreload" href="vendor/addons/geometries/RoundedBoxGeometry.js">
+  <link rel="modulepreload" href="vendor/addons/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="models/furniture.js">
+  <link rel="modulepreload" href="models/bottles.js">
+  <link rel="modulepreload" href="samples.js">
+  <link rel="modulepreload" href="vendor/addons/shaders/CopyShader.js">
+  <link rel="modulepreload" href="vendor/addons/postprocessing/ShaderPass.js">
+  <link rel="modulepreload" href="vendor/addons/postprocessing/MaskPass.js">
+  <link rel="modulepreload" href="vendor/addons/shaders/GTAOShader.js">
+  <link rel="modulepreload" href="vendor/addons/shaders/PoissonDenoiseShader.js">
+  <link rel="modulepreload" href="vendor/addons/math/SimplexNoise.js">
+  <link rel="modulepreload" href="vendor/addons/shaders/LuminosityHighPassShader.js">
+  <link rel="modulepreload" href="clay.js">
+  <link rel="modulepreload" href="sound.js">
+  <link rel="modulepreload" href="vendor/addons/postprocessing/Pass.js">
+  <link rel="modulepreload" href="_shared/vendor/three.module.min.js">
+  <link rel="modulepreload" href="i18n.js">
   <script type="module" src="main.js"></script>
 </head>
 <body>

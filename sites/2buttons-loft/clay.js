@@ -3,16 +3,21 @@
 // usare molti più triangoli senza moltiplicare le draw call.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './vendor/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from './vendor/addons/utils/BufferGeometryUtils.js';
 
 export const DETAIL = { k: 1 }; // moltiplicatore dei segmenti (più basso su telefono)
 const S = (n) => Math.max(3, Math.round(n * DETAIL.k));
 
 /* ---------------- geometrie ---------------- */
-// scatola con spigoli arrotondati
+// scatola con spigoli arrotondati. RoundedBoxGeometry esce senza indice (tre vertici per triangolo): qui i vertici
+// uguali si fondono, così ogni scatola pesa circa un quarto in memoria e nel vertex shader. La forma non cambia
+const RBOX = new Map();
 export function rbox(w, h, d, r = 0.03, seg = 4) {
   const rr = Math.max(0.0005, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
-  return new RoundedBoxGeometry(w, h, d, Math.max(2, Math.round(seg * DETAIL.k)), rr);
+  const n = Math.max(2, Math.round(seg * DETAIL.k));
+  const key = `${w}|${h}|${d}|${n}|${rr}`;
+  if (!RBOX.has(key)) RBOX.set(key, mergeVertices(new RoundedBoxGeometry(w, h, d, n, rr), 1e-6));
+  return RBOX.get(key).clone();
 }
 
 // solido di rotazione da un profilo [[raggio, y], …]
@@ -75,13 +80,15 @@ export function at(geo, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1]) {
   return g;
 }
 
-// unione di geometrie diverse (le porta tutte allo stesso formato)
+// unione di geometrie diverse (le porta tutte allo stesso formato). Le geometrie restano indicizzate: i vertici
+// condivisi tra i triangoli si caricano e si trasformano una volta sola (prima l'unione li triplicava)
 export function merge(geos) {
   const list = geos.map((g) => {
-    let x = g.index ? g.toNonIndexed() : g.clone();
+    const x = g.clone();
     for (const k of Object.keys(x.attributes)) if (!['position', 'normal', 'uv', 'aBuild'].includes(k)) x.deleteAttribute(k);
     if (!x.attributes.normal) x.computeVertexNormals();
     if (!x.attributes.uv) x.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((x.attributes.position.count) * 2), 2));
+    if (!x.index) { const n = x.attributes.position.count, a = new Uint32Array(n); for (let i = 0; i < n; i++) a[i] = i; x.setIndex(new THREE.BufferAttribute(a, 1)); }
     x.morphAttributes = {};
     x.clearGroups();
     return x;
@@ -155,7 +162,7 @@ export function bake(root, tag = null) {
   for (const b of buckets.values()) {
     const g = merge(b.geos);
     g.computeBoundingSphere();
-    tris += g.attributes.position.count / 3;
+    tris += g.index.count / 3;
     const m = new THREE.Mesh(g, b.mat);
     m.castShadow = b.cast; m.receiveShadow = b.receive;
     m.matrixAutoUpdate = false;

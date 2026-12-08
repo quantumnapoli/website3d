@@ -216,7 +216,8 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     }
   }
   const ballMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.1 });
-  const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(BR, 20, 14), ballMat, rests.length);
+  // su telefono le palline (oltre duecento, piccole) hanno meno facce: 176 triangoli l'una invece di 520
+  const balls = new THREE.InstancedMesh(quality.tier === 'high' ? new THREE.SphereGeometry(BR, 20, 14) : new THREE.SphereGeometry(BR, 12, 8), ballMat, rests.length);
   const ballCols = ['#e8202e', '#2a55ff', '#ffffff', '#e8202e', '#2a55ff', '#ffd23f'];
   const col = new THREE.Color();
   rests.forEach((_, i) => balls.setColorAt(i, col.set(ballCols[Math.floor(R() * ballCols.length)])));
@@ -437,10 +438,17 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     magSt.imgs = items.map((it, i) => {
       const im = new Image();
       im.onload = () => { if (i === 0 && magSt.i === -1) drawPage(magSt.front, -1); if (i === magSt.i) drawPage(magSt.front, i); if (i === nextOf(magSt.i)) drawPage(magSt.back, i); };
-      im.src = it.cover;
       return im;
     });
     drawPage(magSt.front, magSt.i); drawPage(magSt.back, nextOf(magSt.i));
+  }
+  // le copertine della rivista (una per progetto, ~50 kB l'una) si scaricano quando la porta del bagno si apre la
+  // prima volta, non all'avvio: prima toglievano banda a ciò che serve subito
+  let coversAsked = false;
+  function loadCovers() {
+    if (coversAsked || !magSt.imgs) return;
+    coversAsked = true;
+    magSt.imgs.forEach((im, i) => { im.src = magSt.items[i].cover; });
   }
   bendSheet(0);
   magSt.bend = bendSheet; // per le verifiche: posa del foglio a un punto preciso del giro
@@ -724,7 +732,33 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     });
   }
 
+  // L'interno del bagno è una stanza chiusa con il tetto: a porta chiusa non si vede da nessun punto, quindi non si
+  // disegna (palline della vasca, sanitari, specchio, rivista: oltre 100 mila triangoli e un centinaio di draw call
+  // in meno a ogni passata). Torna visibile appena la porta si muove o la camera è dentro. Le luci non si toccano:
+  // cambiarne il numero farebbe ricompilare tutti gli shader
+  const inner = group(g); let innerSet = false, innerOn = true, warm = 0;
+  function cull(camera) {
+    if (!innerSet) {
+      innerSet = true;
+      g.updateMatrixWorld(true);
+      const box = new THREE.Box3(), e = 0.03;
+      const room = new THREE.Box3(new THREE.Vector3(B.x0 - e, -e, B.z0 - e), new THREE.Vector3(B.x1 - B.T / 2 + e, B.h + e, B.z1 - B.T / 2 + e));
+      for (const o of [...g.children]) {
+        if (o === inner || o === door) continue;
+        let hasLight = false; o.traverse((c) => { if (c.isLight) hasLight = true; });
+        if (hasLight || box.setFromObject(o).isEmpty() || !room.containsBox(box)) continue;
+        inner.add(o); // g e inner hanno la stessa trasformazione: l'oggetto resta dov'è
+      }
+    }
+    if (warm < 30) { warm++; return; } // i primi frame tutto resta visibile: texture e shader sono già caricati alla prima apertura
+    const p = camera.position;
+    const show = st.doorK > 0 || st.doorTo > 0 || st.occ === 'user' || (p.x > B.x0 && p.x < B.x1 && p.z > B.z0 && p.z < B.z1 && p.y < B.h);
+    if (show) loadCovers();
+    if (show !== innerOn) { innerOn = show; inner.visible = show; }
+  }
+
   function update(t, dt, renderer, camera) {
+    if (camera) cull(camera); // (le verifiche automatiche fanno avanzare il bagno a mano, senza camera)
     // palline in volo
     let moving = false;
     for (const b of bs) {

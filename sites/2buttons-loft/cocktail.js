@@ -172,8 +172,8 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     const d = DRINKS.find((x) => x.id === id) || DRINKS[0];
     if (state.tl) state.tl.progress(1).kill();
     state.drink = d;
-    // il bicchiere vecchio se ne va
-    if (state.glass) { const old = state.glass; gsap.to(old.position, { x: old.position.x + 0.6, duration: 0.5, ease: 'power2.in', onComplete: () => old.removeFromParent() }); gsap.to(old.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.5, ease: 'power2.in' }); }
+    // il bicchiere vecchio se ne va (le sue geometrie sono solo sue: senza dispose ne restavano una decina in memoria a ogni drink)
+    if (state.glass) { const old = state.glass; gsap.to(old.position, { x: old.position.x + 0.6, duration: 0.5, ease: 'power2.in', onComplete: () => { old.removeFromParent(); old.traverse((o) => o.geometry?.dispose()); } }); gsap.to(old.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.5, ease: 'power2.in' }); }
     const gl = makeGlass(d);
     gl.position.set(0.12, ud.topY, -0.08);
     counter.add(gl);

@@ -422,6 +422,25 @@ function photoProf(key) {
   p.fillTo = H * 0.7;
   return p;
 }
+// profilo alleggerito per le bottiglie viste da lontano (mensole): restano i punti che spostano la sagoma di più di
+// eps metri (Douglas–Peucker). Il profilo dalla foto ha una riga per ogni linea misurata: quasi tutte stanno su un tratto dritto
+function slimProf(prof, eps = 0.0004) {
+  const keep = new Uint8Array(prof.length); keep[0] = keep[prof.length - 1] = 1;
+  const todo = [[0, prof.length - 1]];
+  while (todo.length) {
+    const [a, b] = todo.pop();
+    const [ax, ay] = prof[a], [bx, by] = prof[b], L = Math.hypot(bx - ax, by - ay) || 1e-9;
+    let worst = 0, at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const d = Math.abs((prof[i][0] - ax) * (by - ay) - (prof[i][1] - ay) * (bx - ax)) / L;
+      if (d > worst) { worst = d; at = i; }
+    }
+    if (worst > eps) { keep[at] = 1; todo.push([a, at], [at, b]); }
+  }
+  const out = prof.filter((_, i) => keep[i]);
+  out.fillTo = prof.fillTo;
+  return out;
+}
 const TEXL = new THREE.TextureLoader();
 const skinMat = (key) => mat(`s${key}`, () => {
   const alpha = !!PHOTO[key].alpha;
@@ -521,7 +540,7 @@ export function bottleParts(key, lod = 'hi') {
   const seg = (lod === 'hi' ? 56 : 24) * (DETAIL.k < 1 ? 0.6 : 1);
   if (b.photo) {
     // dalla foto: una sola superficie con la pelle (per il Gin Mare, dietro, anche il liquido chiaro)
-    const P = PHOTO[key], prof = photoProf(key), top = topOf(prof);
+    const P = PHOTO[key], full = photoProf(key), top = topOf(full), prof = lod === 'hi' ? full : slimProf(full);
     const parts = [];
     if (P.liquid) parts.push({ geo: revolve(inset(prof, 0.004, top * 0.62), { seg: seg * 0.75 }), mat: liqMat(b), ro: 1 });
     parts.push({ geo: revolve(prof, { sq: P.sq || 0, seg: seg * 1.15 }), mat: skinMat(key), ro: 2 });

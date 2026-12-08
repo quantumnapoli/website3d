@@ -5,13 +5,18 @@ import { COLORS } from './loft.js';
 
 const FONT = '"Gatega", system-ui, sans-serif';
 
+// Risoluzione dei canvas degli schermi. Ogni aggiornamento ricarica l'intero canvas sulla GPU (dal thread principale):
+// su telefono, dove lo schermo 3D occupa al massimo ~500 pixel reali, basta la risoluzione semplice (un quarto dei
+// byte a ogni caricamento). La imposta main.js prima di creare gli schermi
+export const SCREEN = { scale: 2, aniso: 16 };
+
 /* ---------- monitor 1: il codice di questo sito che si scrive da solo ---------- */
 export async function codeScreen() {
   const W = 640, H = 384;
   // canvas al doppio della risoluzione: il testo del codice resta leggibile anche da vicino
-  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
-  const ctx = cv.getContext('2d'); ctx.scale(2, 2);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const cv = document.createElement('canvas'); cv.width = W * SCREEN.scale; cv.height = H * SCREEN.scale;
+  const ctx = cv.getContext('2d'); ctx.scale(SCREEN.scale, SCREEN.scale);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = SCREEN.aniso;
   let src = '';
   try { src = await (await fetch('loft.js')).text(); } catch { src = '// two buttons\nexport const studio = { mind: "code", strategy: "plan" };\n'; }
   const lines = src.split('\n').filter((l) => l.trim().length).map((l) => l.replace(/\t/g, '  ').slice(0, 64));
@@ -64,9 +69,9 @@ export async function codeScreen() {
 /* ---------- monitor 2: anteprima con un cubo di pixel in wireframe e la timeline ---------- */
 export function previewScreen() {
   const W = 640, H = 384;
-  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
-  const ctx = cv.getContext('2d'); ctx.scale(2, 2);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const cv = document.createElement('canvas'); cv.width = W * SCREEN.scale; cv.height = H * SCREEN.scale;
+  const ctx = cv.getContext('2d'); ctx.scale(SCREEN.scale, SCREEN.scale);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = SCREEN.aniso;
   let boost = 0;
   const verts = [];
   for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) verts.push([x, y, z]);
@@ -226,9 +231,9 @@ export function crtScreen() {
 // i due bottoni cadono e si premono, il nome si scrive, sotto scorre la forma d'onda della registrazione
 export function identScreen() {
   const W = 600, H = 360;
-  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
-  const ctx = cv.getContext('2d'); ctx.scale(2, 2);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const cv = document.createElement('canvas'); cv.width = W * SCREEN.scale; cv.height = H * SCREEN.scale;
+  const ctx = cv.getContext('2d'); ctx.scale(SCREEN.scale, SCREEN.scale);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = SCREEN.aniso;
   const LOOP = 7;
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   const bounce = (x) => { x = Math.min(1, Math.max(0, x)); return 1 - Math.abs(Math.cos(x * Math.PI * 2.5)) * Math.pow(1 - x, 2.2); };

@@ -1012,3 +1012,12 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   .hud .steps__b b { font-size: 15px; }
   .hud .steps__b:hover { padding-left: 3px; }
 }
+
+/* ---------- telefono e tablet: niente sfocatura dello sfondo ---------- */
+/* Sotto bottoni, schede e pin c'è il canvas 3D, che cambia a ogni frame: con backdrop-filter il browser deve rileggere e
+   sfocare quella zona per ogni elemento, a ogni frame (sui pin della vista d'insieme anche mentre si spostano). Sulle GPU
+   dei telefoni è lavoro tolto al 3D. Le superfici diventano un po' più coprenti e restano leggibili allo stesso modo. */
+@media (hover: none) and (pointer: coarse) {
+  :root { --surface: rgb(249 248 245 / .94); }
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}

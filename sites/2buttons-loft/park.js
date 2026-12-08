@@ -93,6 +93,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
   const park = group(root);
   const R = rng(77);
   const low = quality.tier === 'low';
+  const lean = quality.tier !== 'high'; // telefono: stesso numero di alberi, ma prato e chiome con meno triangoli
   const G = PARK.ground;
 
   /* ---- cielo e nebbia: il prato sfuma nell'orizzonte ---- */
@@ -123,7 +124,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
   sky.onBeforeRender = (r, sc, cam) => { sky.position.copy(cam.position); sky.updateMatrixWorld(); };
 
   /* ---- prato: piano grande con colline basse lontane ---- */
-  const lawnGeo = new THREE.PlaneGeometry(300, 300, low ? 80 : 160, low ? 80 : 160);
+  const lawnGeo = new THREE.PlaneGeometry(300, 300, low ? 80 : lean ? 112 : 160, low ? 80 : lean ? 112 : 160);
   lawnGeo.rotateX(-Math.PI / 2);
   {
     const p = lawnGeo.attributes.position;
@@ -205,7 +206,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
       #endif`);
   };
   leaves.customProgramCacheKey = () => 'park-leaves';
-  const blob = (r, x, y, z, s = [1, 1, 1]) => at(new THREE.IcosahedronGeometry(r, low ? 2 : 3), [x, y, z], [0, 0, 0], s);
+  const blob = (r, x, y, z, s = [1, 1, 1]) => at(new THREE.IcosahedronGeometry(r, lean ? 2 : 3), [x, y, z], [0, 0, 0], s);
   const geo = {
     round: { trunk: at(cyl(0.16, 0.24, 2.4, 10), [0, 1.2, 0]), crown: merge([blob(1.5, 0, 3.4, 0, [1, 0.9, 1]), blob(1.1, 0.9, 3.0, 0.3), blob(1.05, -0.8, 3.1, -0.4), blob(0.95, 0.1, 4.3, 0.2)]) },
     pine: { trunk: at(cyl(0.12, 0.18, 1.6, 10), [0, 0.8, 0]), crown: merge([at(new THREE.ConeGeometry(1.4, 2.4, 14), [0, 2.3, 0]), at(new THREE.ConeGeometry(1.1, 2.0, 14), [0, 3.4, 0]), at(new THREE.ConeGeometry(0.75, 1.6, 14), [0, 4.4, 0])]) },

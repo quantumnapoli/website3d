@@ -61,7 +61,9 @@ function makeMaterials() {
     bulb: emi('#fff1d6', 4.5), bulbSpot: emi('#fff6e8', 6), bulbOff: std('#efece6', 0.3),
     softbox: emi('#ffffff', 2.4), coinLit: emi('#ff6a2a', 5), startLit: emi('#fff2b0', 3.5),
     led: emi('#ff3b47', 5), neonBlue: emi('#3a68ff', 5.5), neonText: emi('#ffd9dd', 4.2),
-    proxy: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+    // bersagli dei clic: servono solo al raycast. Con visible:false il renderer li salta (prima un centinaio di
+    // scatole invisibili venivano comunque disegnate a ogni passata), mentre il raycast li trova lo stesso
+    proxy: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, visible: false }),
   };
   return M;
 }
@@ -153,7 +155,8 @@ function neonText(font, lines, size, mat, { r = 0.011, lineH = 1.25 } = {}) {
         const pts = path.getPoints(6).map((p) => new THREE.Vector3(p.x + off, p.y + y, 0));
         if (pts.length < 3) continue;
         const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal', 0.2);
-        geos.push(new THREE.TubeGeometry(curve, Math.max(24, pts.length * 3), r, 8, true));
+        // tubi senza ombreggiatura (solo la sagoma conta): su telefono bastano meno segmenti, a occhio identici
+        geos.push(DETAIL.k < 1 ? new THREE.TubeGeometry(curve, Math.max(16, pts.length * 2), r, 5, true) : new THREE.TubeGeometry(curve, Math.max(24, pts.length * 3), r, 8, true));
       }
     }
     geos.forEach((geo) => mk(geo, mat, { parent: g, cast: false, receive: false }));
@@ -203,10 +206,13 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   scene.add(sun, sun.target);
   if (quality.shadows !== false) {
     sun.castShadow = true;
-    const s = quality.tier === 'high' ? 4096 : 2048;
+    // telefono: mappa 1024 con 8 campioni di sfumatura (stessa penombra in metri). Il ricalcolo costa un ottavo:
+    // era il frame lungo che tornava a cadenza fissa
+    const lean = quality.tier !== 'high';
+    const s = lean ? 1024 : 4096;
     sun.shadow.mapSize.set(s, s);
     const c = sun.shadow.camera; c.left = -15; c.right = 15; c.top = 12; c.bottom = -12; c.near = 2; c.far = 40;
-    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025; sun.shadow.radius = 5; sun.shadow.blurSamples = 16;
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025; sun.shadow.radius = lean ? 2.5 : 5; sun.shadow.blurSamples = lean ? 8 : 16;
   }
   const fill = new THREE.DirectionalLight('#e6ebff', 0.6);
   fill.position.set(12, 7, 9);
@@ -272,7 +278,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     W(mk(geo2, M.shell, { parent: root, pos: [wallRX + WALL_T / 2, -0.05, 0] }));
   }
   // doghe scure (istanziate) dove non ci sono pannelli
-  const slatGeo = rbox(0.075, WALL_H - 0.3, 0.05, 0.022, 3);
+  // su telefono una doga è larga pochi pixel: lo smusso ha un solo passo (48 triangoli invece di 588, per 220 doghe)
+  const slatGeo = rbox(0.075, WALL_H - 0.3, 0.05, 0.022, DETAIL.k < 1 ? 2 : 3);
   const slatSpots = [];
   const backRuns = [[-8.45, -3.3], [-2.45, 2.55], [3.45, XR - 0.05]];
   for (const [a, b] of backRuns) for (let x = a + 0.05; x < b; x += 0.1) slatSpots.push([x, wallZ + 0.035, 0]);

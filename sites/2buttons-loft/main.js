@@ -10,7 +10,7 @@ import { quality, adaptiveDPR } from './_shared/engine/immersive/perf.js';
 import { fontsReady } from './_shared/engine/immersive/typography.js';
 import { buildLoft, COLORS, XL, XR, ZONE_DX } from './loft.js';
 import { createHolo } from './holo.js';
-import { codeScreen, previewScreen, workScreen, crtScreen, identScreen } from './screens.js';
+import { codeScreen, previewScreen, workScreen, crtScreen, identScreen, SCREEN } from './screens.js';
 import { createPipeline } from './post.js';
 import { createRig } from './controls.js';
 import { createBilliards } from './billiards.js';
@@ -203,13 +203,18 @@ async function start() {
   // densità di pixel: nativa (fino a 2× sui Retina). Scende solo sotto i 30 fps e mai sotto 1.5× su Retina:
   // il loft deve restare nitido, anche a costo di qualche fotogramma
   const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
-  // sul telefono la fluidità viene prima: densità fino a 1.6×, scende appena un frame supera i ~22 ms
-  const dpr = quality.tier === 'low'
-    ? adaptiveDPR(stage, { min: 0.5, max: 1 })
-    : lite
-      ? adaptiveDPR(stage, { min: 1, max: Math.min(nativeDpr, 1.6), targetMs: 18 })
-      : adaptiveDPR(stage, { min: Math.min(nativeDpr, nativeDpr >= 2 ? 1.5 : 1), max: nativeDpr, targetMs: 33 });
-  void dpr;
+  // sul telefono la fluidità viene prima: densità fino a 1.6×. La abbassa, in due soli scalini, la stessa scala di
+  // qualità che spegne gli effetti (più sotto): prima c'erano due regolatori indipendenti, e quello della densità
+  // scendeva di 0,15 alla volta ricreando ogni volta tutti i buffer (uno scatto a scalino) senza mai risalire
+  const phone = lite && quality.tier !== 'low';
+  const phoneDpr = [Math.min(nativeDpr, 1.6), Math.min(nativeDpr, 1.3), Math.min(nativeDpr, 1)];
+  const setDpr = (v) => {
+    if (Math.abs(renderer.getPixelRatio() - v) < 0.01) return;
+    renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight, false);
+  };
+  if (phone) renderer.setPixelRatio(phoneDpr[0]);
+  else if (quality.tier === 'low') adaptiveDPR(stage, { min: 0.5, max: 1 });
+  else adaptiveDPR(stage, { min: Math.min(nativeDpr, nativeDpr >= 2 ? 1.5 : 1), max: nativeDpr, targetMs: 33 });
   progress(0.2);
 
   const loft = await buildLoft({ stage, quality, isMobile: lite, progress: (v) => progress(0.2 + v * 0.65) });
@@ -217,7 +222,8 @@ async function start() {
   const lens = createPipeline(renderer, scene, camera, { tier: quality.tier, mobile: lite });
   // filtro anisotropico al massimo su tutte le texture: pavimento e pareti restano definiti anche di sbieco
   {
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    // su telefono 4×: a 16× ogni pixel di pavimento visto di sbieco costa fino a 16 letture di texture
+    const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), lite ? 4 : 16);
     scene.traverse((o) => {
       const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const m of mats) for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'emissiveMap', 'aoMap']) if (m[k] && m[k].anisotropy < maxAniso) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; }
@@ -230,7 +236,8 @@ async function start() {
   holo.group.position.copy(Z.make.holoAt);
   loft.root.add(holo.group);
 
-  // schermi
+  // schermi (su telefono canvas a risoluzione semplice: vedi screens.js)
+  if (lite) { SCREEN.scale = 1; SCREEN.aniso = 4; }
   const code = await codeScreen();
   const preview = previewScreen();
   const scrMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
@@ -559,7 +566,7 @@ async function start() {
   const allPicks = [...zoneOf.keys()];
   const bath = loft.bath;
   // l'ologramma di "Cosa facciamo" si afferra: un cilindro invisibile attorno alla luce
-  const holoPick = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.35, 20), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  const holoPick = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.35, 20), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, visible: false }));
   holoPick.position.y = 0.42; holoPick.userData.noAO = true; holoPick.userData.holo = true;
   holo.group.add(holoPick);
   zoneOf.set(holoPick, 'make'); allPicks.push(holoPick);
@@ -2600,7 +2607,9 @@ async function start() {
     };
     return I;
   })();
-  let screensAcc = 0, catTimer = 0, guideOn = false;
+  let screensAcc = 0, prevAcc = 0.03, catTimer = 0, guideOn = false, booted = false;
+  // un punto è nell'inquadratura? (con un margine largo: serve solo a non aggiornare gli schermi che nessuno vede)
+  const inView = (p) => { tmpV.copy(p).project(camera); return tmpV.z < 1 && Math.abs(tmpV.x) < 1.5 && Math.abs(tmpV.y) < 1.5; };
   // qualità adattiva: se i frame restano lenti si spengono, uno alla volta, gli effetti più costosi
   const fx = { level: 0, ema: 16, last: performance.now(), since: performance.now() + 2500 };
   const shadowsOn = renderer.shadowMap.enabled;
@@ -2609,29 +2618,71 @@ async function start() {
   // nel riflesso del pavimento entra solo l'interno del loft (e il cielo): visti dall'alto, alberi, lampioni e insegna
   // del parco si specchiavano come quadrati e strisce scure sulle piastrelle
   const reflHide = [loft.floor, ...loft.park.group.children.filter((c) => c !== loft.park.sky)];
-  const DEGRADE = [
+  // sul telefono la scala comprende anche la densità di pixel; le ombre ferme vengono per ultime (un'ombra che non
+  // segue chi cammina si nota più di un'immagine appena più morbida)
+  const DEGRADE = phone ? [
+    () => { if (lens.gtao) lens.gtao.enabled = false; }, // l'occlusione ridisegna tutta la scena una seconda volta
+    () => setDpr(phoneDpr[1]),
+    () => { lens.bloom.enabled = false; }, // l'antialiasing invece resta sempre acceso
+    () => setDpr(phoneDpr[2]),
+    () => { fx.frozenShadows = true; }, // le ombre restano quelle già calcolate
+  ] : [
     () => { if (lens.gtao) lens.gtao.enabled = false; },
     () => { if (loft.reflector) loft.reflector.uniforms.uReflStrength.value = 0; },
     () => { lens.bloom.enabled = false; }, // l'antialiasing invece resta sempre acceso
     () => { fx.frozenShadows = true; }, // le ombre restano quelle già calcolate
   ];
+  const stepDown = () => { DEGRADE[fx.level++](); document.documentElement.dataset.fx = String(fx.level); };
+  // soglia: sul telefono 22 ms di media (più di un frame su tre perso a 60 Hz), su desktop 48
   function adapt() {
     const now = performance.now(), ms = now - fx.last;
     fx.last = now;
-    if (!document.hidden && ms < 5000) fx.ema += (ms - fx.ema) * 0.2;
-    if (now > fx.since && fx.ema > (lite ? 26 : 48) && fx.level < DEGRADE.length) {
-      DEGRADE[fx.level++]();
+    // contano solo gli intervalli tra due frame veri: dopo una pausa (scheda nascosta, un esperimento a tutto schermo,
+    // il gioco che ferma il loft) il primo intervallo è lungo secondi e faceva scendere la qualità senza motivo
+    if (!document.hidden && ms < 250) fx.ema += (ms - fx.ema) * 0.2;
+    if (now > fx.since && fx.ema > (lite ? 22 : 48) && fx.level < DEGRADE.length) {
+      stepDown();
       fx.since = now + 1200; fx.ema = 30;
-      document.documentElement.dataset.fx = String(fx.level);
     }
   }
+  // qualcosa che fa ombra si sta spostando? (persone in cammino, biliardo, flipper, porta del bagno, console, bar, intro)
+  const walkers = [Z.strategy.person, Z.mind.person], walkAt = walkers.map((o) => o.position.clone());
+  function sceneMoves() {
+    let m = !!(intro.on || pool.st.moving || aim.on || guideOn || pin.st.active || bath.st.doorK !== bath.st.doorTo || barCam.want || djM.on || djM.anim[0] || djM.anim[1] || state.playing);
+    for (let i = 0; i < walkers.length; i++) {
+      if (walkers[i].position.distanceToSquared(walkAt[i]) > 1e-7) { m = true; walkAt[i].copy(walkers[i].position); }
+    }
+    return m;
+  }
+  const markerList = Object.entries(loft.markers), PAPER = new THREE.Color(COLORS.paper);
+  let ovLast = -1;
   exp.fx = fx;
+  // Taratura all'avvio (solo telefono, dietro il caricamento): si disegna qualche frame della vista più pesante
+  // aspettando che la GPU finisca, e se il frame non sta nel tempo di un 60 Hz si scende subito di qualità. Così chi
+  // ha un telefono lento parte già al livello giusto, invece di vedere secondi di scatti prima che la scala reagisca
+  function calibrate() {
+    const gl = renderer.getContext(), px = new Uint8Array(4), P = poses[0];
+    camera.position.copy(P.pos); camera.lookAt(P.look); camera.fov = P.fov; camera.updateProjectionMatrix();
+    const shot = () => {
+      renderer.shadowMap.needsUpdate = false;
+      const t0 = performance.now();
+      lens.render(0.016);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // obbliga la GPU a finire: il tempo è quello vero
+      return performance.now() - t0;
+    };
+    renderer.shadowMap.needsUpdate = true; lens.render(0.016); shot(); // i primi caricano texture, buffer e ombre
+    const best = () => Math.min(shot(), shot());
+    const first = best(); let ms = first;
+    while (ms > 12 && fx.level < DEGRADE.length - 1) { stepDown(); shot(); ms = best(); }
+    fx.calib = { first: +first.toFixed(1), ms: +ms.toFixed(1), level: fx.level };
+    fx.last = performance.now(); fx.ema = 16;
+  }
 
   stage.onFrame((t, dt, pointer) => {
-    if (!rendering || covered) return;
+    if (!booted || !rendering || covered) return;
     // mentre si gioca la camera è ferma: il loft intorno si ridisegna a un quarto della frequenza, il resto va al gioco
+    adapt(); // prima del salto qui sotto: altrimenti, giocando, vedeva un frame su quattro e abbassava la qualità
     if (state.playing && arcCam.k > 0.999 && (++playSkip % 4)) return;
-    adapt();
     // posa della camera: tuffo nello schermo, volo verso un'area, oppure i controlli liberi
     cur.bank = 0;
     if (intro.on && nav.flight !== intro.F) intro.finish(false); // qualcosa ha interrotto il volo: il mondo si completa
@@ -2735,13 +2786,26 @@ async function start() {
     const ln = camera.position.distanceTo(Z.lab.anchor) < 7.5 || nav.active === IDX.lab;
     if (ln !== labNear) { labNear = ln; if (ln) { loadZone('lab'); crt.resume(); } else crt.pause(); }
     if (!workLoaded && camera.position.distanceTo(Z.work.anchor) < 7.5) loadZone('work');
-    if (screensAcc > 0.05) {
-      if (mindNear) { code.update(screensAcc, nav.active === IDX.mind ? 90 : 45); preview.update(t, screensAcc); }
-      screensAcc = 0;
+    if (!lite) {
+      if (screensAcc > 0.05) {
+        if (mindNear) { code.update(screensAcc, nav.active === IDX.mind ? 90 : 45); preview.update(t, screensAcc); }
+        screensAcc = 0;
+      }
+    } else {
+      // telefono: ogni aggiornamento è un caricamento di texture sul thread principale. Mai due nello stesso frame,
+      // 15 al secondo da vicino e 4 da lontano (nella vista d'insieme i monitor sono larghi pochi pixel), nessuno
+      // se la scrivania è fuori dall'inquadratura
+      prevAcc += dt;
+      const every = camera.position.distanceTo(Z.mind.anchor) < 9 ? 0.066 : 0.25;
+      if (!mindNear || !inView(Z.mind.anchor)) { screensAcc = Math.min(screensAcc, every); prevAcc = Math.min(prevAcc, every); }
+      else if (screensAcc >= every) { code.update(screensAcc, nav.active === IDX.mind ? 90 : 45); screensAcc = 0; }
+      else if (prevAcc >= every) { preview.update(t, prevAcc); prevAcc = 0; }
     }
     ws.update(t, workLoaded ? 1 : 0);
     wsTick++;
-    if ((wsTick & 1) === 0 && camera.position.distanceTo(Z.work.anchor) < 11) ident.update(t);
+    // monitor del podcast: 30 volte al secondo su desktop, 10 su telefono (e solo se è nell'inquadratura)
+    if (lite ? wsTick % 6 === 3 && camera.position.distanceTo(Z.work.anchor) < 11 && inView(Z.work.anchor)
+      : (wsTick & 1) === 0 && camera.position.distanceTo(Z.work.anchor) < 11) ident.update(t);
     if (workLoaded && (wsTick & 31) === 0) ws.play(camera.position.distanceTo(Z.work.anchor) < 9);
     if (memScr.obj) worlds.step(dt);
     if ((labNear || pin.st.active) && !tk.open) pin.update(dt);
@@ -2790,13 +2854,14 @@ async function start() {
     const ovT = nav.flight || dive.on || rig.st.walk || (nav.active >= 0 && STOPS[nav.active].panel) ? 0 : clamp((rig.cur.r - 7) / 5, 0, 1);
     ovS += (ovT - ovS) * Math.min(1, dt * 6);
     const ovM = ovS;
-    pinsWrap.style.opacity = String(ovS);
-    pinsWrap.classList.toggle('is-off', ovS < 0.05);
+    // lo stile si riscrive solo quando cambia (prima a ogni frame, anche a pin spenti)
+    const ovQ = Math.round(ovS * 200) / 200;
+    if (ovQ !== ovLast) { ovLast = ovQ; pinsWrap.style.opacity = String(ovQ); pinsWrap.classList.toggle('is-off', ovQ < 0.05); }
     const hoverId = hovered && (proxyOf.get(hovered) || zoneOf.get(hovered));
-    for (const [k, m] of Object.entries(loft.markers)) {
+    for (const [k, m] of markerList) {
       const target = ovM * (k === hoverId ? 0.9 : 0.28 + 0.12 * Math.sin(t * 2 + k.length));
       m.material.opacity += (target - m.material.opacity) * 0.15;
-      m.material.color.copy(k === hoverId ? loft.moodColor : new THREE.Color(COLORS.paper));
+      m.material.color.copy(k === hoverId ? loft.moodColor : PAPER);
     }
     if (ovS > 0.01) {
       camera.updateMatrixWorld();
@@ -2832,7 +2897,10 @@ async function start() {
     }
 
     // ombre: la stanza è quasi ferma, si ricalcolano un frame su tre (su uno di dieci se la qualità è scesa)
-    if (shadowsOn && !fx.frozenShadows && ++shadowTick >= (fx.level >= 2 ? 10 : lite ? 6 : 3)) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
+    // Su telefono ogni ricalcolo è un frame più lungo degli altri (uno scatto a cadenza fissa): a scena ferma basta
+    // uno ogni 24 frame, e si torna a uno ogni 6 quando qualcosa che fa ombra si muove davvero
+    const shadowEvery = !lite ? (fx.level >= 2 ? 10 : 3) : sceneMoves() ? 6 : 24;
+    if (shadowsOn && !fx.frozenShadows && ++shadowTick >= shadowEvery) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
     // la nebbia del parco comincia sempre oltre il loft: da lontano (telefono, vista d'insieme) il plastico resta nitido
     if (scene.fog) {
       const d = camera.position.distanceTo(cur.look);
@@ -2856,8 +2924,22 @@ async function start() {
   // l'intro da film: nei test automatici solo con ?intro, mai con il movimento ridotto né con un link diretto a un'area
   const qs = new URLSearchParams(location.search);
   intro.want = !startI && !reducedMotion && (!navigator.webdriver || qs.has('intro')) && !qs.has('nointro');
-  if (intro.want) intro.prepare();
-  renderer.compile(scene, camera);
+  // Gli shader (un centinaio di programmi) si compilano in parallelo, fuori dal thread principale: la pagina non resta
+  // bloccata per secondi e il caricamento continua ad animarsi. Fino ad allora non si disegna nessun frame, perché il
+  // primo disegno li pretenderebbe tutti subito, bloccando di nuovo
+  // Si compila per il bersaglio su cui la scena viene disegnata davvero (il buffer della catena di effetti): spazio
+  // colore e tone mapping fanno parte dello shader, e compilando per il canvas, come prima, i programmi preparati
+  // non erano quelli usati: al primo frame si ricompilava tutto da capo
+  renderer.setRenderTarget(lens.composer.readBuffer);
+  await renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  booted = true;
+  // nei test automatici la taratura parte solo con ?calib (così i risultati restano ripetibili)
+  if (phone && (!navigator.webdriver || qs.has('calib'))) calibrate();
+  if (intro.want) {
+    intro.prepare();
+    renderer.setRenderTarget(lens.composer.readBuffer); renderer.compile(scene, camera); renderer.setRenderTarget(null);
+  }
   if (!startI && !reducedMotion) { setActive(-1); nav.s = 0; }
   await enterGate();
   loadSamples(); // i suoni registrati arrivano in sottofondo: fino ad allora suonano quelli sintetizzati
@@ -2899,7 +2981,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { view, intro, gsap, hit, pick, holo, holoPick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { view, intro, gsap, hit, pick, renderer, holo, holoPick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 
