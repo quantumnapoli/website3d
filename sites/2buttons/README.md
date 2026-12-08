@@ -10,6 +10,24 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (13 dicembre 2026, sera): video per tutti i siti del Portfolio, Studio Croma Animation — branch `2buttons-minimal`
+
+> Quello devi fare: devi mettere i video come hai messo sull'altro sito web, di tutti i siti che noi abbiamo fatto. Quindi, ecohomespecialist e così via. ora mancano
+>
+> Poi si chiama Studio Croma Animation.
+
+**Come è stata applicata**
+
+- **Video dei cinque siti online.** Le registrazioni dello scroll di Ecohome Specialist, Speaqi Guides, Futura Dischi,
+  Studio Croma Animation e Ileven c'erano già nell'altra versione del sito (branch `vm/cool-turing-dsnuig`,
+  `sites/2buttons/media/work/`): sono state riprese da lì insieme alle loro copertine, che coincidono con il primo
+  fotogramma (960×600, H.264, 13,2 s in loop, senza audio, 0,7–1,2 MB l'uno). Verificate fotogramma per fotogramma:
+  sono i siti veri, dalla hero al footer. In `index.html` ogni immagine ha il suo `data-video`, quindi ora tutti gli
+  undici lavori (cinque del Portfolio e sei Experiment) hanno il video che gira nella card e nella scheda aperta.
+- **Nome.** "Studio Crom Animation" diventa **Studio Croma Animation** (nome, testo alternativo ed etichetta della card);
+  il link resta `studiocromanimation.com`.
+- Verificato nel browser: gli undici mp4 si caricano quando la card si avvicina allo schermo e girano, nessun errore.
+
 ### Revisione del committente (13 dicembre 2026): busti senza bordo, appoggiati sul fondo — branch `2buttons-minimal`
 
 > Devi togliere il bordo. I due busti devono partire dal basso, quindi si devono agganciare al basso, oppure gli metti una riga dove si appoggiano. Questo logo grande "2 buttons" non va bene; toglilo per un momento.
