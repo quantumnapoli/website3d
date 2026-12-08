@@ -181,13 +181,34 @@ export function createBoot({ auto = 5200 } = {}) {
       if (want || bot) { setTimeout(() => go(), bot ? 50 : 300); return; }
       autoT = setTimeout(() => go(), reduce ? 1500 : auto);
     },
-    // CRT che si spegne: la scena si richiude in una riga, poi in un punto
-    exit() {
+    // con un bersaglio: la foto della scheda vola dove compare la console 3D e ci si dissolve dentro.
+    // Senza: CRT che si spegne, la scena si richiude in una riga, poi in un punto
+    exit(target) {
       clearTimeout(autoT);
       const gsap = window.gsap;
       return new Promise((r) => {
         const crt = root.querySelector('.boot-crt');
         if (!gsap || reduce || bot) { root.remove(); r(); return; }
+        const pad = root.querySelector('.boot-pad');
+        const t = target?.();
+        if (t && pad) {
+          const a = pad.getBoundingClientRect();
+          const fly = pad.cloneNode(true);
+          fly.classList.add('boot-fly');
+          fly.querySelectorAll('button').forEach((b) => b.remove());
+          const lcd = fly.querySelector('canvas');
+          lcd?.getContext('2d').drawImage(cv, 0, 0);
+          Object.assign(fly.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, margin: 0, zIndex: 9001, transformOrigin: '50% 50%' });
+          document.body.appendChild(fly);
+          pad.style.visibility = 'hidden';
+          const k = (t.width * 0.86) / a.width;
+          const dx = t.left + t.width / 2 - (a.left + a.width / 2), dy = t.top + t.height / 2 - (a.top + a.height / 2);
+          gsap.timeline({ onComplete: () => { fly.remove(); root.remove(); r(); } })
+            .to(root, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, 0)
+            .to(fly, { x: dx, y: dy, scale: k, rotation: -6, duration: 0.85, ease: 'power3.inOut' }, 0.05)
+            .to(fly, { autoAlpha: 0, filter: 'brightness(2.2) saturate(1.4)', duration: 0.3, ease: 'power1.in' }, 0.7);
+          return;
+        }
         gsap.timeline({ onComplete: () => { root.remove(); r(); } })
           .to(crt, { scaleY: 0.012, duration: 0.28, ease: 'power3.in' })
           .to(crt, { scaleX: 0, duration: 0.22, ease: 'power3.in' })

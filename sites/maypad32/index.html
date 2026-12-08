@@ -67,6 +67,9 @@
     <button class="hud-sfx" type="button" aria-pressed="false" aria-label="Effetti sonori">
       <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="on" d="M11 5h1v1h-1zM12 6h1v4h-1zM11 10h1v1h-1z"/><path class="off" d="M11 6h1v1h-1zM13 6h1v1h-1zM12 7h1v2h-1zM11 9h1v1h-1zM13 9h1v1h-1z"/></svg>
     </button>
+    <button class="hud-mus" type="button" aria-pressed="false" aria-label="Colonna sonora chiptune">
+      <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M6 2h8v2H8v7H7v1H6v1H3v-1H2v-2h1V9h3zM12 4h2v6h-1v1h-1v1H9v-1H8V9h1V8h3z"/></svg>
+    </button>
     <a class="hud-cta" href="#loadout"><span class="hud-cta-x">Scegli il&nbsp;</span>bundle <span class="hud-cta-arr" aria-hidden="true">▸</span></a>
     <div class="hud-xp" aria-hidden="true"><i></i></div>
   </div>
@@ -90,6 +93,10 @@
       </div>
       <div class="title-pad" aria-hidden="true">
         <img class="title-fallback" src="media/official/maypad-render.webp" alt="" width="1400" height="596">
+        <p class="pad-hint">
+          <span class="pad-hint-fine"><kbd>←</kbd><kbd>→</kbd> joystick · <kbd>Spazio</kbd> spara · <kbd>Q</kbd><kbd>E</kbd> dorsali<br>oppure clicca i tasti veri, trascina per girarla</span>
+          <span class="pad-hint-touch">Tocca i tasti veri · trascina per girarla</span>
+        </p>
       </div>
       <ul class="stats" aria-label="La scheda in quattro numeri">
         <li><b data-count="32">32</b><span>bit RISC-V<br>ESP32-C6</span></li>
@@ -129,10 +136,12 @@
         <div class="lvl-pin">
           <header class="lvl-head">
             <p class="kicker">Mondo 1 · tre livelli</p>
-            <h2 id="lvl-h">Assembla la console</h2>
+            <h2 data-shuffle id="lvl-h">Assembla la console</h2>
             <p class="lvl-count"><span>Pezzi</span> <b>0</b>/3</p>
           </header>
           <div class="lvl-stage-anchor" aria-hidden="true"></div>
+          <div class="tags" aria-hidden="true"></div>
+          <p class="lvl-grab" aria-hidden="true">Trascina per girarla ⟲</p>
           <ol class="items">
             <li class="item" data-item="0">
               <p class="item-get">Item get!</p>
@@ -165,19 +174,30 @@
         <header class="boss-head">
           <p class="kicker">Mondo 2 · boss</p>
           <h2 id="boss-h" data-split="words">Sconfiggi il groviglio</h2>
-          <p class="boss-lead">A sinistra un prototipo su breadboard cablato a mano. A destra lo stesso hardware su MAYpad32. Trascina la barra verso sinistra, fino in fondo, e i fili spariscono.</p>
+          <p class="boss-lead">Il boss è il prototipo PRG32 cablato a mano su breadboard. Sopra MAYpad32 ci sono i suoi stessi fili: tagliali con un colpo veloce del mouse o strisciando il dito. Quando non ne resta nessuno, resta la scheda: i collegamenti sono già lì.</p>
         </header>
         <div class="boss-hp" aria-hidden="true">
           <span>Groviglio</span>
           <div class="boss-hp-bar"><i></i></div>
-          <b class="boss-hp-n">100</b>
+          <b class="boss-hp-n">12</b><small>fili</small>
         </div>
-        <div class="vs" data-hover>
-          <figure class="vs-after"><img src="media/official/foto-3.webp" alt="MAYpad32: lo stesso hardware già montato sulla scheda, senza fili" width="1200" height="903" loading="lazy" decoding="async"></figure>
-          <figure class="vs-before"><img src="media/official/prg32-wired.webp" alt="Prototipo PRG32 su breadboard: ESP32, display, joystick e altoparlante collegati con fili colorati" width="1200" height="900" loading="lazy" decoding="async"></figure>
-          <span class="vs-tag vs-tag--b">Prima</span><span class="vs-tag vs-tag--a">Dopo</span>
-          <div class="vs-handle" role="slider" tabindex="0" aria-label="Prima e dopo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88" aria-valuetext="Groviglio all'88%"><i aria-hidden="true">⇆</i></div>
-          <p class="vs-ko" aria-hidden="true">K.O.<small>0 fili</small></p>
+        <div class="duel">
+          <figure class="boss-card">
+            <img src="media/official/prg32-wired.webp" alt="Il boss: il prototipo PRG32 su breadboard, con ESP32, display, joystick e altoparlante collegati da fili colorati" width="1200" height="900" loading="lazy" decoding="async">
+            <figcaption><b>Boss</b> Prototipo cablato a mano</figcaption>
+          </figure>
+          <div class="wires" data-hover>
+            <img src="media/official/foto-3.webp" alt="MAYpad32: lo stesso hardware già montato sulla scheda, senza fili" width="1200" height="903" loading="lazy" decoding="async">
+            <canvas class="wires-cv" aria-hidden="true"></canvas>
+            <span class="vs-tag vs-tag--a">P1 · MAYpad32</span>
+            <p class="wires-hint" aria-hidden="true"><span class="pad-hint-fine">Colpo veloce del mouse = taglio</span><span class="pad-hint-touch">Striscia il dito sui fili</span></p>
+            <p class="vs-ko" aria-hidden="true">K.O.<small>0 fili</small></p>
+          </div>
+        </div>
+        <div class="wires-ctl">
+          <button class="wires-cut" type="button">✂ Taglia un filo</button>
+          <button class="wires-again" type="button">Rimetti i fili ↺</button>
+          <p class="sr-only wires-live" aria-live="polite"></p>
         </div>
         <ul class="perks">
           <li><b>Abilità 01</b><h3>Niente cablaggi</h3><p>Tutti i collegamenti elettrici tra i componenti sono già sulla scheda.</p></li>
@@ -215,6 +235,7 @@
             <div class="pong">
               <canvas width="320" height="200" aria-label="Pong giocabile: muovi la racchetta con le frecce, il mouse o il dito"></canvas>
               <p class="pong-hint"><kbd>←</kbd><kbd>→</kbd> o trascina · 3 punti = missione compiuta</p>
+              <p class="tw-hint">Riprogramma il gioco: trascina i <b>numeri gialli</b> nel codice, o clicca il colore della palla.</p>
             </div>
           </div>
           <button class="bit" type="button" style="--x:calc(100% - 60px);--y:12px" aria-label="Bit nascosto"></button>
@@ -242,7 +263,7 @@
       <section class="shop" id="loadout" data-world="4-1 Loadout" aria-labelledby="shop-h">
         <header class="shop-head">
           <p class="kicker">Mondo 4 · player select</p>
-          <h2 id="shop-h">Scegli il tuo loadout</h2>
+          <h2 data-shuffle id="shop-h">Scegli il tuo loadout</h2>
           <p class="shop-help"><kbd>←</kbd><kbd>→</kbd> per cambiare · <kbd>A</kbd> o <kbd>Invio</kbd> per scegliere</p>
         </header>
         <div class="sel" role="radiogroup" aria-label="Bundle">
@@ -254,6 +275,8 @@
           <button class="arena-nav arena-nav--prev" type="button" aria-label="Bundle precedente">◀</button>
           <div class="card" data-tier="1" data-hover>
             <div class="card-foil" aria-hidden="true"></div>
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="card-sparkle" aria-hidden="true"></div>
             <p class="card-badge">★ Popular</p>
             <div class="card-art">
               <div class="card-rays" aria-hidden="true"></div>
@@ -274,7 +297,11 @@
               <li class="slot" data-slot="2"><i aria-hidden="true"></i><span>Tutti i moduli</span></li>
             </ul>
             <p class="coins"><span class="coins-i" aria-hidden="true"></span><b class="coins-n">€ 40</b><small>+ IVA</small></p>
-            <button class="go" type="button"><span class="go-a" aria-hidden="true">A</span><span class="go-t">Scegli questo loadout</span></button>
+            <div class="insert">
+              <button class="token" type="button" aria-label="Gettone: trascinalo nella fessura, o premi per inserirlo e scegliere questo loadout" data-hover><span aria-hidden="true">€</span></button>
+              <button class="go" type="button"><span class="go-slot" aria-hidden="true"></span><span class="go-t">Scegli questo loadout</span></button>
+            </div>
+            <p class="insert-hint">Trascina il gettone nella fessura · oppure <kbd>A</kbd></p>
           </div>
           <button class="arena-nav arena-nav--next" type="button" aria-label="Bundle successivo">▶</button>
         </div>
@@ -285,7 +312,7 @@
       <section class="credits" id="crediti" data-world="5-1 Crediti" aria-labelledby="cred-h">
         <div class="credits-pin">
           <div class="roll">
-            <h2 id="cred-h" class="roll-h">Titoli di coda</h2>
+            <h2 data-shuffle id="cred-h" class="roll-h">Titoli di coda</h2>
             <div class="roll-block">
               <p class="roll-role">Un'idea di</p>
               <img class="roll-logo" src="media/brand/logo-may.webp" alt="MAY — Mad About You" width="300" height="206" loading="lazy" decoding="async">
@@ -325,7 +352,7 @@
     <!-- 8. CONTINUE? -->
     <footer class="cont" id="continue" data-world="5-2 Continue" aria-labelledby="cont-h">
       <p class="kicker">Final score <b class="cont-score">000000</b></p>
-      <h2 id="cont-h" class="cont-h">Continue?</h2>
+      <h2 data-shuffle id="cont-h" class="cont-h">Continue?</h2>
       <p class="cont-n" aria-hidden="true">9</p>
       <a class="coin" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener" data-hover>
         <span class="coin-slot" aria-hidden="true"></span>
@@ -333,6 +360,18 @@
         <small>Vai al sito ufficiale ↗</small>
       </a>
       <p class="cont-over" aria-live="polite"></p>
+      <section class="board" aria-labelledby="board-h">
+        <h3 id="board-h">Hall of fame</h3>
+        <p class="board-help">Le tue iniziali: tocca una lettera o usa <kbd>↑</kbd><kbd>↓</kbd></p>
+        <div class="ini-row" role="group" aria-label="Le tue iniziali">
+          <button class="ini" type="button" aria-label="Prima iniziale: A">A</button>
+          <button class="ini" type="button" aria-label="Seconda iniziale: A">A</button>
+          <button class="ini" type="button" aria-label="Terza iniziale: A">A</button>
+          <button class="board-save" type="button">Salva</button>
+        </div>
+        <ol class="board-list"></ol>
+        <p class="board-note">La classifica resta solo in questo browser.</p>
+      </section>
       <div class="cont-row">
         <a href="#top" class="cont-again">Rigioca dal titolo ↺</a>
         <a href="https://github.com/riscv-prg32" target="_blank" rel="noopener">PRG32 su GitHub ↗</a>

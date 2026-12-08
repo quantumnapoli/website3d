@@ -7,7 +7,8 @@ import {
 import { sfx } from './game/sfx.js';
 import { hud, initBits, initKonami, burst } from './game/hud.js';
 import { createBoot } from './game/boot.js';
-import { createPong, typeCode } from './game/pong.js';
+import { createPong, typeCode, bindTweaks } from './game/pong.js';
+import { createWires } from './game/wires.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -28,6 +29,12 @@ const sfxBtn = $('.hud-sfx');
 const syncSfx = () => sfxBtn.setAttribute('aria-pressed', String(sfx.on));
 syncSfx();
 sfxBtn.addEventListener('click', () => { sfx.set(!sfx.on); syncSfx(); sfx.coin(); });
+const musBtn = $('.hud-mus');
+musBtn.addEventListener('click', () => {
+  sfx.setMusic(!sfx.music);
+  musBtn.setAttribute('aria-pressed', String(sfx.music));
+  if (sfx.music) hud.achieve('music', 'Colonna sonora accesa', 50, '♪');
+});
 
 // ---------------- 0. BOOT: carico reale + Bit catcher ----------------
 const boot = createBoot();
@@ -66,12 +73,27 @@ async function fetchGLB() {
   return out.buffer;
 }
 
-let stage = null, pad = null;
+let stage = null, pad = null, glowFx = null;
 const padReady = (gl ? fetchGLB() : Promise.reject(new Error('no-webgl')))
   .then(async (buf) => {
     stage = createStage({ fov: 30, cameraPosition: [0, 0, 30], exposure: 1.12 });
     const { buildPad } = await import('./game/pad3d.js');
-    pad = await buildPad(stage, buf);
+    // bloom e CRT sul 3D: su desktop (sul telefono costa troppa GPU)
+    if (!isMobile && !location.search.includes("noglow")) { const { addGlow } = await import('./game/glow.js'); glowFx = addGlow(stage); }
+    let kills = 0;
+    pad = await buildPad(stage, buf, {
+      onGame: (type, pts) => {
+        if (type === 'kill') { sfx.hit(); hud.add(pts); kills += 1; if (kills === 10) hud.achieve('blaster', 'Bug blaster: 10 bug abbattuti sullo schermo 3D', 300, '✦'); }
+        else if (type === 'bit') { sfx.bit(); hud.add(pts); }
+        else if (type === 'hurt') sfx.hurt();
+      },
+      onPress: (kind) => {
+        if (kind === 'btn') sfx.laser();
+        else if (kind === 'lr') sfx.dash();
+        else if (kind === 'spin') hud.achieve('spin', 'Hai preso in mano la console', 100, '⟲');
+        if (kind !== 'spin') hud.achieve('press', 'Primo tasto premuto: la console risponde', 100, 'A');
+      },
+    });
     boot.ok(0);
     boot.ok(3);
   })
@@ -86,7 +108,8 @@ Promise.race([
 ]).then(() => boot.ready());
 
 boot.started.then(async ({ score }) => {
-  await boot.exit();
+  // la foto vola nella console 3D (solo se il 3D c'è)
+  await boot.exit(pad ? () => $('.title-pad').getBoundingClientRect() : null);
   html.classList.remove('is-booting');
   html.classList.add('is-played');
   lenis?.start();
@@ -191,29 +214,91 @@ const lvlSt = ScrollTrigger.create({
   trigger: lvl, start: 'top top', end: 'bottom bottom',
   onToggle: (s) => { lvlActive = s.isActive; },
 });
+// la console si stacca dal titolo mentre il testo scorre via, poi la camera si tuffa nello schermo
+// e lo schermo diventa la cutscene (il tuffo occupa i primi DIVE × viewport della cutscene)
+const titleEl = $('#title');
+const DIVE = 0.7;
+const diving = !reducedMotion;
+let glState = '';
 gsap.ticker.add(() => {
   if (!stage) return;
-  const titleIn = scrollY < innerHeight * 1.05;
+  const T = titleEl.offsetHeight, vh = innerHeight, y = scrollY;
+  const diveEnd = diving ? T + vh * DIVE : vh * 1.05;
+  const titleIn = y < diveEnd;
   const on = titleIn || lvlActive;
-  glCv.style.visibility = on ? 'visible' : 'hidden';
+  const dv = diving ? clamp01((y - T) / (vh * DIVE)) : 0;
+  const lift = diving && titleIn && y > vh * 0.25;
+  const st = `${on ? 1 : 0}${lift ? 1 : 0}`;
+  if (st !== glState) {
+    glState = st;
+    glCv.style.visibility = on ? 'visible' : 'hidden';
+    glCv.classList.toggle('is-lift', lift);
+  }
+  glCv.style.opacity = titleIn ? String(1 - smoothstep(0.86, 1, dv)) : '1';
+  // durante il tuffo la cutscene resta al buio: compare solo quando lo schermo 3D copre tutto
+  if (diving) video.style.opacity = String(smoothstep(0.8, 0.97, dv));
   stage.setActive(on);
   if (pad) {
+    pad.active = on;
     pad.lvlOn = lvlActive && !titleIn;
     pad.lvl = lvlSt.progress;
-    pad.hero = clamp01(1 - scrollY / (innerHeight * 0.9));
+    pad.hero = clamp01(1 - y / (vh * 0.9));
+    pad.float = diving ? clamp01(y / T) : 0;
+    pad.dive = dv;
   }
+  if (glowFx) {
+    glowFx.strength = titleIn ? 0.8 * (1 - smoothstep(0.25, 0.8, dv)) : 0.8;
+    // qualità adattiva: se nei primi frame col 3D acceso la macchina non regge, il bloom si spegne
+    const now = performance.now();
+    if (on && glowFx.on && !glowProbe.done) {
+      if (glowProbe.last) { const d = now - glowProbe.last; if (d < 250) glowProbe.ms.push(d); }
+      if (glowProbe.ms.length >= 90) {
+        const sorted = [...glowProbe.ms].sort((a, b) => a - b);
+        const med = sorted[Math.floor(sorted.length / 2)];
+        glowProbe.done = true;
+        if (med > 22) glowFx.on = false;
+      }
+    }
+    glowProbe.last = on ? now : 0;
+  }
+});
+const glowProbe = { ms: [], last: 0, done: false };
+function smoothstep(a, b, x) { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+
+// tastiera della console: ← → joystick, Spazio / Z / X spara (A-B-C-D), Q / E dorsali. Solo nel title screen.
+const consoleKeys = { ' ': 0, z: 1, x: 2, c: 3 };
+const held = new Set();
+const inTitle = () => html.classList.contains('is-played') && scrollY < innerHeight * 0.45 && ready.hidden;
+window.addEventListener('keydown', (e) => {
+  if (!pad || !inTitle() || e.target.closest?.('input, textarea, [role="slider"]')) return;
+  const k = e.key.toLowerCase();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault(); held.add(e.key);
+    pad.joy((held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0));
+  } else if (k in consoleKeys && !e.repeat) {
+    if (k === ' ' && e.target.closest?.('a, button')) return;
+    e.preventDefault(); pad.btn(consoleKeys[k]);
+  } else if ((k === 'q' || k === 'e') && !e.repeat) {
+    pad.lr(k === 'q' ? 0 : 1);
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (!pad || !held.has(e.key)) return;
+  held.delete(e.key);
+  pad.joy((held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0));
 });
 
 // ---------------- 2. CUTSCENE ----------------
 const cut = $('#cutscene');
 const subs = $$('.cut-subs li');
 const bars = $$('.cut-bars i');
-videoSrc.then(() => { if (!reducedMotion) scrubVideo(video, cut, { start: 'top top', end: 'bottom bottom' }); });
+const cutStart = () => (diving ? `top+=${Math.round(innerHeight * DIVE)} top` : 'top top');
+videoSrc.then(() => { if (!reducedMotion) scrubVideo(video, cut, { start: cutStart, end: 'bottom bottom' }); });
 gsap.fromTo(bars, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: cut, start: 'top 80%', end: 'top top', scrub: true } });
-gsap.fromTo(video, { scale: 1.25 }, { scale: 1.02, ease: 'none', scrollTrigger: { trigger: cut, start: 'top top', end: 'bottom bottom', scrub: true } });
+gsap.fromTo(video, { scale: 1.25 }, { scale: 1.02, ease: 'none', scrollTrigger: { trigger: cut, start: cutStart, end: 'bottom bottom', scrub: true } });
 let subI = -1;
 ScrollTrigger.create({
-  trigger: cut, start: 'top top', end: 'bottom bottom',
+  trigger: cut, start: cutStart, end: 'bottom bottom',
   onUpdate: (s) => {
     const i = s.progress < 0.04 ? -1 : Math.min(subs.length - 1, Math.floor(s.progress * subs.length));
     if (i === subI) return;
@@ -250,52 +335,56 @@ ScrollTrigger.create({
   },
 });
 
-// ---------------- 4. MONDO 2: boss ----------------
-const vs = $('.vs');
-const handle = $('.vs-handle');
+// ---------------- 4. MONDO 2: boss, taglia i fili ----------------
+const wiresBox = $('.wires');
 const hpBar = $('.boss-hp-bar i');
 const hpN = $('.boss-hp-n');
-let pos = 88, lastHit = 88, ko = false, dragging = false;
-function setPos(v) {
-  if (ko) return;
-  pos = Math.max(0, Math.min(100, v));
-  vs.style.setProperty('--pos', `${pos}%`);
-  const hp = Math.round(pos);
-  hpBar.style.transform = `scaleX(${pos / 100})`;
-  hpN.textContent = String(hp);
-  handle.setAttribute('aria-valuenow', String(hp));
-  handle.setAttribute('aria-valuetext', `Groviglio al ${hp}%`);
-  if (lastHit - pos >= 10) {
-    lastHit = Math.ceil(pos / 10) * 10;
-    sfx.hit();
-    hud.add(20);
-    gsap.fromTo(vs, { x: -6 }, { x: 0, duration: 0.25, ease: 'elastic.out(1, .3)' });
-  }
-  if (pos <= 3) {
-    ko = true;
-    vs.classList.add('is-ko');
+const wiresLive = $('.wires-live');
+const WIRES = isMobile ? 9 : 12;
+const wires = createWires($('.wires-cv'), {
+  count: WIRES,
+  reduced: reducedMotion,
+  onCut: (left, total, x, y) => {
+    const r = wiresBox.getBoundingClientRect();
+    hpBar.style.transform = `scaleX(${left / total})`;
+    hpN.textContent = String(left);
+    wiresLive.textContent = `Filo tagliato: ne restano ${left}`;
+    sfx.cut();
+    hud.add(40, { x: r.left + x, y: r.top + y - 20 });
+    if (!reducedMotion) gsap.fromTo(wiresBox, { x: -5 }, { x: 0, duration: 0.25, ease: 'elastic.out(1, .3)' });
+  },
+  onKO: () => {
+    wiresBox.classList.add('is-ko');
     sfx.ko();
-    const c = center(vs); burst(c.x, c.y, 50);
+    const c = center(wiresBox); burst(c.x, c.y, 50);
+    wiresLive.textContent = 'K.O.: zero fili, resta la scheda';
     hud.achieve('boss', 'Boss sconfitto: zero fili', 500, 'KO');
-  }
-}
-setPos(88);
-const fromEvt = (e) => { const r = vs.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
-vs.addEventListener('pointerdown', (e) => { dragging = true; vs.setPointerCapture(e.pointerId); setPos(fromEvt(e)); });
-vs.addEventListener('pointermove', (e) => { if (dragging) setPos(fromEvt(e)); });
-vs.addEventListener('pointerup', () => { dragging = false; });
-vs.addEventListener('pointercancel', () => { dragging = false; });
-handle.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setPos(pos - 5); }
-  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setPos(pos + 5); }
-  if (e.key === 'Home') { e.preventDefault(); setPos(0); }
+  },
 });
+$('.wires-cut').addEventListener('click', () => wires.cutOne());
+$('.wires-again').addEventListener('click', () => {
+  wiresBox.classList.remove('is-ko');
+  wires.reset();
+  hpBar.style.transform = 'scaleX(1)'; hpN.textContent = String(WIRES);
+  sfx.select();
+});
+hpN.textContent = String(WIRES);
 gsap.from('.perks li', { y: 50, opacity: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.perks', start: 'top 85%' } });
 
 // ---------------- 5. MONDO 3: missioni ----------------
 const term = $('.term-code');
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { typeCode(term, reducedMotion); o.disconnect(); } }, { threshold: 0.3 }).observe(term);
-createPong($('.pong canvas'), {
+let tweaks = 0;
+new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return;
+  o.disconnect();
+  typeCode(term, reducedMotion).then(() => bindTweaks(term, pong.params, (k) => {
+    pong.redraw();
+    sfx.blip();
+    tweaks += 1;
+    if (tweaks === 3) hud.achieve('hacker', 'Hai riprogrammato il Pong dal codice', 300, '</>');
+  }));
+}, { threshold: 0.3 }).observe(term);
+const pong = createPong($('.pong canvas'), {
   onPoint: (n) => { const c = center($('.pong canvas')); hud.add(25 * n, { x: c.x, y: c.y - 60 }); },
   onMiss: () => hud.hurt(center($('.pong canvas'))),
   onWin: () => hud.achieve('pong', 'Missione 01 compiuta: rally da 3', 400, 'C'),
@@ -355,8 +444,12 @@ card.addEventListener('pointermove', (e) => {
   const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`);
   card.style.setProperty('--ry', `${(x - 0.5) * 16}deg`); card.style.setProperty('--rx', `${(0.5 - y) * 12}deg`);
+  card.style.setProperty('--px', (x - 0.5).toFixed(3)); card.style.setProperty('--py', (y - 0.5).toFixed(3));
 });
-card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+card.addEventListener('pointerleave', () => {
+  card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg');
+  card.style.setProperty('--px', '0'); card.style.setProperty('--py', '0');
+});
 let sx = null;
 card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') sx = e.clientX; });
 card.addEventListener('pointerup', (e) => {
@@ -364,9 +457,18 @@ card.addEventListener('pointerup', (e) => {
   const d = e.clientX - sx; sx = null;
   if (Math.abs(d) > 40) setPick(pick + (d < 0 ? 1 : -1));
 });
-// sul telefono la carta segue l'inclinazione dello scroll
+// sul telefono la carta segue l'inclinazione del telefono (giroscopio), o lo scroll se il giroscopio non c'è
 if (!matchMedia('(pointer: fine)').matches && !reducedMotion) {
-  gsap.fromTo(card, { '--rx': '10deg' }, { '--rx': '-6deg', ease: 'none', scrollTrigger: { trigger: '.arena', start: 'top bottom', end: 'bottom top', scrub: true } });
+  let gyro = false;
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null || !shopIn) return;
+    gyro = true;
+    const gx = Math.max(-1, Math.min(1, e.gamma / 30)), gy = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 30));
+    card.style.setProperty('--ry', `${gx * 14}deg`); card.style.setProperty('--rx', `${-gy * 10}deg`);
+    card.style.setProperty('--mx', `${50 + gx * 40}%`); card.style.setProperty('--my', `${50 + gy * 40}%`);
+    card.style.setProperty('--px', (gx / 2).toFixed(3)); card.style.setProperty('--py', (gy / 2).toFixed(3));
+  });
+  gsap.fromTo(card, { '--rx': '10deg' }, { '--rx': '-6deg', ease: 'none', scrollTrigger: { trigger: '.arena', start: 'top bottom', end: 'bottom top', scrub: true, onUpdate: (st) => { if (gyro) st.animation?.pause(); } } });
 }
 
 const shop = $('#loadout');
@@ -409,11 +511,68 @@ function openReady() {
 }
 function closeReady() {
   ready.hidden = true;
+  resetCoin();
   cancelAnimationFrame(fxRaf);
   lenis?.start();
   (lastFocus || $('.go')).focus();
 }
-$('.go').addEventListener('click', openReady);
+// inserisci il gettone: trascinalo nella fessura (o premi il gettone, il pulsante, A o Invio)
+const token = $('.token');
+const goBtn = $('.go');
+const slot = $('.go-slot');
+let inserting = false;
+function insertCoin() {
+  if (inserting || !ready.hidden) return;
+  inserting = true;
+  const a = token.getBoundingClientRect(), b = slot.getBoundingClientRect();
+  const cur = { x: Number(gsap.getProperty(token, 'x')) || 0, y: Number(gsap.getProperty(token, 'y')) || 0 };
+  const tx = cur.x + (b.left + b.width / 2) - (a.left + a.width / 2);
+  const ty = cur.y + (b.top + b.height / 2) - (a.top + a.height / 2);
+  const done = () => {
+    sfx.coinIn();
+    goBtn.classList.add('is-paid');
+    setTimeout(() => { openReady(); inserting = false; }, reducedMotion ? 0 : 380);
+  };
+  if (reducedMotion) { gsap.set(token, { autoAlpha: 0 }); done(); return; }
+  gsap.timeline({ onComplete: done })
+    .to(token, { x: tx, y: ty - 26, duration: 0.32, ease: 'power2.out' })
+    .to(token, { scaleX: 0.18, duration: 0.12, ease: 'none' })
+    .to(token, { y: ty + 18, autoAlpha: 0, duration: 0.18, ease: 'power2.in' });
+}
+function resetCoin() {
+  goBtn.classList.remove('is-paid');
+  gsap.set(token, { x: 0, y: 0, scaleX: 1, autoAlpha: 1 });
+}
+goBtn.addEventListener('click', insertCoin);
+let drag = null;
+token.addEventListener('pointerdown', (e) => {
+  if (inserting) return;
+  drag = { x0: e.clientX, y0: e.clientY, moved: 0 };
+  token.setPointerCapture(e.pointerId);
+  token.classList.add('is-drag');
+});
+token.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+  gsap.set(token, { x: dx, y: dy, rotation: dx * 0.2 });
+  const b = slot.getBoundingClientRect();
+  goBtn.classList.toggle('is-near', Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2)) < 90);
+});
+const dropCoin = (e) => {
+  if (!drag) return;
+  const moved = drag.moved;
+  drag = null;
+  token.classList.remove('is-drag');
+  gsap.set(token, { rotation: 0 });
+  const near = goBtn.classList.contains('is-near');
+  goBtn.classList.remove('is-near');
+  if (near || moved < 8) insertCoin();
+  else { sfx.move(); gsap.to(token, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, .45)' }); }
+};
+token.addEventListener('pointerup', dropCoin);
+token.addEventListener('pointercancel', dropCoin);
+token.addEventListener('click', (e) => { if (e.detail === 0) insertCoin(); });   // tastiera
 $('.ready-back').addEventListener('click', closeReady);
 $('.ready-go').addEventListener('click', () => { sfx.coin(); hud.add(1000); });
 ready.addEventListener('keydown', (e) => {
@@ -425,17 +584,16 @@ ready.addEventListener('keydown', (e) => {
     f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
   }
 });
-let vsIn = false, lastKey = '';
-new IntersectionObserver(([e]) => { vsIn = e.isIntersecting; }).observe(vs);
+let lastKey = '';
 window.addEventListener('keydown', (e) => {
   const prev = lastKey; lastKey = e.key.toLowerCase();
   if (!shopIn || !ready.hidden) return;
   const tag = document.activeElement?.tagName;
-  if (vsIn && e.target.closest?.('.vs')) return;
+  if (e.target.closest?.('[role="slider"], .board')) return;
   if (e.key.toLowerCase() === 'a' && prev === 'b') return;   // fine del Konami code, non una scelta
   if (e.key === 'ArrowLeft') { e.preventDefault(); setPick(pick - 1); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); setPick(pick + 1); }
-  else if ((e.key === 'Enter' && tag !== 'A' && tag !== 'BUTTON') || e.key.toLowerCase() === 'a') { e.preventDefault(); openReady(); }
+  else if ((e.key === 'Enter' && tag !== 'A' && tag !== 'BUTTON') || e.key.toLowerCase() === 'a') { e.preventDefault(); insertCoin(); }
 });
 
 // ---------------- 7. CREDITI ----------------
@@ -500,6 +658,79 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) startCount(); else sto
 hud.onChange(() => { contScore.textContent = String(hud.state.score).padStart(6, '0'); });
 $('.coin').addEventListener('click', () => { sfx.coin(); hud.add(100); });
 $('.cont-again').addEventListener('click', () => { sfx.start(); });
+
+// ---------------- Hall of fame: tre iniziali, i cinque migliori, solo nel browser ----------------
+const BOARD_KEY = 'maypad32-board';
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const inis = $$('.ini');
+const list = $('.board-list');
+let board = [];
+try { board = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]').filter((r) => r && typeof r.n === 'string').slice(0, 5); } catch { board = []; }
+const ORD = ['Prima', 'Seconda', 'Terza'];
+function setIni(i, ch) { inis[i].textContent = ch; inis[i].setAttribute('aria-label', `${ORD[i]} iniziale: ${ch}`); sfx.move(); }
+function shiftIni(i, d) { const c = inis[i].textContent; setIni(i, AZ[(AZ.indexOf(c) + d + AZ.length) % AZ.length]); }
+function renderBoard(mark = -1) {
+  list.innerHTML = board.length
+    ? board.map((r, i) => `<li class="${i === mark ? 'is-new' : ''}"><b>${String(i + 1).padStart(2, '0')}</b><span>${r.n.replace(/[^A-Z0-9]/g, '').slice(0, 3)}</span><em>${String(r.s).padStart(6, '0')}</em></li>`).join('')
+    : '<li class="is-empty">Nessun record: sii il primo</li>';
+}
+inis.forEach((b, i) => {
+  b.addEventListener('click', () => shiftIni(i, 1));
+  b.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') { e.preventDefault(); shiftIni(i, 1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); shiftIni(i, -1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); (inis[i + 1] || $('.board-save')).focus(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); inis[Math.max(0, i - 1)].focus(); }
+    else if (/^[a-z0-9]$/i.test(e.key)) { e.preventDefault(); setIni(i, e.key.toUpperCase()); (inis[i + 1] || $('.board-save')).focus(); }
+  });
+});
+$('.board-save').addEventListener('click', () => {
+  const row = { n: inis.map((b) => b.textContent).join(''), s: hud.state.score };
+  board.push(row);
+  board.sort((a, b) => b.s - a.s);
+  board = board.slice(0, 5);
+  try { localStorage.setItem(BOARD_KEY, JSON.stringify(board)); } catch { /* storage non disponibile */ }
+  renderBoard(board.indexOf(row));
+  sfx.fanfare();
+  hud.achieve('fame', 'Il tuo nome è nella Hall of fame', 200, '★');
+});
+renderBoard();
+
+// ---------------- titoli che si decodificano (glifi a caso → testo) ----------------
+const GLYPHS = '01<>/#$%&*+=?ABCDEF';
+$$('[data-shuffle]').forEach((el) => {
+  const text = el.textContent;
+  el.setAttribute('aria-label', text);
+  if (reducedMotion) return;
+  ScrollTrigger.create({
+    trigger: el, start: 'top 85%', once: true,
+    onEnter: () => {
+      const t0 = performance.now(), dur = 900;
+      (function f(now) {
+        const k = Math.min(1, (now - t0) / dur);
+        const n = Math.floor(k * text.length);
+        el.textContent = text.slice(0, n) + Array.from(text.slice(n), (c) => (c === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+        if (k < 1) requestAnimationFrame(f); else el.textContent = text;
+      })(t0);
+    },
+  });
+});
+
+// ---------------- scia di pixel dietro al mirino ----------------
+if (!reducedMotion && matchMedia('(pointer: fine)').matches) {
+  const pool = Array.from({ length: 18 }, () => { const d = document.createElement('i'); d.className = 'trail'; document.body.appendChild(d); return d; });
+  const cols = ['#22e4ff', '#ff2bd6', '#ffd23f', '#7b2cff', '#5dff9b'];
+  let ti = 0, lastT = 0;
+  window.addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    if (now - lastT < 28) return;
+    lastT = now;
+    const d = pool[ti++ % pool.length];
+    d.style.background = cols[ti % cols.length];
+    d.style.transform = `translate3d(${e.clientX - 3}px, ${e.clientY - 3}px, 0)`;
+    d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
+  }, { passive: true });
+}
 
 // ---------------- Konami ----------------
 initKonami((on) => { if (pad) pad.god = on; });

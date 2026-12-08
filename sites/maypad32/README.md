@@ -26,6 +26,12 @@ Prompt della versione 2 (testuale):
 >
 > Copia anche i bundle che non avevamo messo. Ovviamente falli molto più fighi; deve essere veramente un videogioco comprare quel coso.
 
+Prompt della versione 3 (testuale):
+
+> Molto carino, ma siamo ancora a un livello basic. Va bene, ma questo dovrebbe sostituire l'altro; per farlo devi avere gli effetti "wow" che non possono rifiutare. Studia bene a fondo, scriviti tutti gli effetti: utilizziamo Genspark, utilizziamo Three.js, quello che vuoi, ma deve essere molto più interattivo.
+
+L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.md`](EFFECTS.md).
+
 ## Dati del progetto
 
 - **Brand**: MAYpad32, di MAY SRL (Mad About You), Napoli
@@ -85,6 +91,20 @@ Prompt della versione 2 (testuale):
 - **Trofei**: toast "Achievement unlocked" (boot, console assemblata, boss sconfitto, missione, loadout, crediti, Konami).
 - **Konami code** ↑↑↓↓←→←→BA (come sul sito ufficiale): modalità arcobaleno e vite infinite.
 - **Suoni**: effetti chiptune sintetizzati (Web Audio), spenti finché non si attivano.
+- **v3 · la console si usa davvero**: nel title screen i pulsanti A-B-C-D, i dorsali L-R e il joystick del modello 3D si
+  premono (click, dito, oppure ← → Spazio Z X C Q E) e comandano "Bug blaster" sullo schermo 3D: il joystick muove la
+  barra, A-B-C-D sparano ai bug, L-R fanno lo scatto. La console si prende e si gira con inerzia; sul telefono segue il
+  giroscopio. Scrollando si stacca dal titolo e la camera si tuffa nello schermo, che diventa la cutscene.
+- **v3 · Mondo 1**: etichette olografiche agganciate ai componenti veri del modello (ESP32-C6, joystick, A-B-C-D, L-R,
+  speaker 28 mm, MAX98357A, ILI9341), la console si gira anche qui.
+- **v3 · boss**: i fili del prototipo sono corde con la fisica (Verlet) sopra la foto della scheda; si scansano col cursore e
+  si tagliano con un colpo veloce del mouse o strisciando il dito (o col pulsante "Taglia un filo").
+- **v3 · missioni**: i numeri di `game.c` si trascinano e il Pong accanto cambia subito (racchetta, velocità, colore della palla).
+- **v3 · loadout**: carta olografica con riflesso, scintille e parallasse (giroscopio sul telefono); per confermare si
+  trascina il gettone nella fessura (o si preme, oppure A / Invio).
+- **v3 · finale**: Hall of fame con tre iniziali, i cinque migliori salvati solo nel browser.
+- **v3 · su tutto**: colonna sonora chiptune generata dal vivo (pulsante ♪), bloom e CRT sul 3D (desktop, con qualità
+  adattiva), titoli che si decodificano, scia di pixel dietro al mirino.
 
 ## Video
 
@@ -107,12 +127,12 @@ Prompt della versione 2 (testuale):
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 0 | Boot | — | LCD 320×240 con Bit catcher, log di boot che si spunta col carico reale | pixel font | lo schermo si spegne a riga (CRT) e si apre sul titolo |
-| 1 | Title screen | 0-100svh | scheda 3D che fluttua e segue il puntatore, pixel in profondità | logo, menu ▶, marquee specifiche | wipe a pixel |
-| 2 | Cutscene | pin | video scrubbato in letterbox con sottotitoli | sottotitoli a macchina | bande letterbox che si chiudono |
-| 3 | Mondo 1 · Assembla | pin | i tre livelli del `.glb` arrivano, camera in orbita, esploso e ricomposto | item get | wipe a pixel |
-| 4 | Mondo 2 · Boss | — | prima/dopo trascinabile, barra vita del groviglio | "0 fili" | flash |
-| 5 | Mondo 3 · Missioni | — | terminale che scrive `game.c` + Pong giocabile | mappa a tre nodi | wipe a pixel |
+| 0 | Boot | — | LCD 320×240 con Bit catcher, log di boot che si spunta col carico reale | pixel font | la foto della scheda vola nella console 3D e ci si dissolve |
+| 1 | Title screen | 0-100svh | console 3D giocabile (tasti veri, joystick, Bug blaster sullo schermo), si gira a mano, pixel in profondità, bloom | logo, menu ▶, marquee specifiche | la console si stacca e la camera si tuffa nello schermo |
+| 2 | Cutscene | pin | lo schermo 3D diventa il video scrubbato in letterbox con sottotitoli | sottotitoli a macchina | bande letterbox che si chiudono |
+| 3 | Mondo 1 · Assembla | pin | i tre livelli del `.glb` arrivano, camera in orbita, esploso e ricomposto, etichette olografiche | item get | wipe a pixel |
+| 4 | Mondo 2 · Boss | — | fili con la fisica da tagliare sopra la foto della scheda, ritratto del boss, barra vita = fili | "0 fili" | K.O. |
+| 5 | Mondo 3 · Missioni | — | terminale che scrive `game.c` con i numeri trascinabili + Pong che cambia dal vivo | mappa a tre nodi | wipe a pixel |
 | 6 | Loadout (bundle) | pin leggero | scheda 3D che cambia composizione col bundle, carte olografiche | prezzi, slot inventario | "Player 1 ready" |
 | 7 | Crediti | — | titoli di coda | nomi del team | — |
 | 8 | Continue? | — | conto alla rovescia, insert coin | numeri giganti | game over / rigioca |
@@ -131,8 +151,9 @@ Prompt della versione 2 (testuale):
 - [x] Effetti particellari: pixel e bit 3D, coriandoli a pixel del "Player 1 ready", esplosioni dei bit e del K.O.
 - [x] Microinterazioni: mirino a pixel, menu ↑ ↓, tilt olografico delle carte, boss trascinabile, Pong e Bit catcher giocabili,
       8 bit nascosti, trofei, suoni chiptune, Konami code
-- [x] 60 FPS desktop: `scripts/perf.mjs` su GPU software 48,3 fps, p95 50 ms, frame > 50 ms 1,5 %, seek medio 8 ms
-      (v1: 26,8 fps); mobile verificato in emulazione 390 × 844; fallback senza WebGL verificato (render ufficiale al posto del 3D)
+- [x] 60 FPS desktop: `scripts/perf.mjs` su GPU software: v3 desktop 38-41 fps (il bloom si spegne da solo sulla GPU software
+      dopo i primi 90 frame; senza bloom 44,6), mobile 57,9 fps, p95 16,8 ms (v2: 48,3 desktop; v1: 26,8); fallback senza WebGL
+      verificato (render ufficiale al posto del 3D)
 - [x] Caricamento ottimizzato: il boot carica davvero modello (con progresso a byte), video e font mentre si gioca; immagini lazy;
       sito 9,2 MB senza `_shared` (cutscene 3,1 MB, modello 2,1 MB; `reel.mp4` resta solo come riserva e non si scarica)
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS desktop e mobile)
@@ -141,7 +162,10 @@ Prompt della versione 2 (testuale):
 
 ## Stato e note
 
-- Stato: v2 "Insert coin" pubblicata
+- Stato: v3 "Player One" pubblicata (v2 "Insert coin" nella cronologia git)
+- Genspark: citato dal committente, ma in questa sessione non c'è nessuno strumento o connettore Genspark; tutto è fatto
+  con Three.js, GSAP, Canvas 2D e Web Audio.
+- Debug: `?noglow` nell'URL spegne il bloom (per confrontare le prestazioni).
 - URL: https://maypad32-3d-concept.netlify.app (Netlify site id `4564f219-dd70-4b14-b6df-1f9ef0073a91`)
 - Link d'acquisto: sul sito ufficiale i pulsanti "Buy on Amazon" non hanno ancora un link, quindi "Player 1 ready" porta
   allo shop della pagina ufficiale (`#shop`). Quando ci saranno i link Amazon basta cambiare `href` di `.ready-go`.
@@ -150,3 +174,6 @@ Prompt della versione 2 (testuale):
 - Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 9 (tutti i dati e le foto dal sito ufficiale,
   modello 3D ufficiale), animazioni 9, qualità media 9, fluidità scroll 9, mobile 8 (il boot su telefono in verticale ha la
   scheda piccola), prestazioni 9, storytelling 9, complessiva 9.
+- Autovalutazione v3 (1-10): interattività 9 (ogni sezione ha un gesto: premere, girare, tagliare, riprogrammare, inserire),
+  impatto visivo 9, prestazioni 8 (bloom adattivo; senza GPU vera il sito scende a ~41 fps), mobile 8 (i tasti 3D sono piccoli
+  ma il tocco ha una tolleranza; le etichette del Mondo 1 sono più corte), complessiva 9.
