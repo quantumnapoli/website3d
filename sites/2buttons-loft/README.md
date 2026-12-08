@@ -515,6 +515,41 @@ Cosa è cambiato:
   libreria segreta, sciacquone, paperella, accensione dell'ologramma. `samples.js` li carica dopo l'ingresso; finché un
   file non è pronto, o se manca, suona il sintetizzato di prima.
 
+## Tredicesima richiesta (testuale)
+
+> Allora, queste schermate e queste modal con i quattro metodi vanno rifatte. Sono troppo grandi e ingombranti; secondo me non vanno assolutamente bene, quindi sono da evitare. Anche le scritte sulle palline, non so a che servono. Fammi capire, poi dopo le aggiorniamo.
+>
+> Il fatto che, se vado con il mouse sopra al flipper, si alzi quella cosa che esce fuori dallo schermo non va bene: è proprio un glitch che non mi piace.
+>
+> Allora, il DJ va bene. Secondo me vanno sistemate ancora un po' di cose quando cambia il disco e quando muove le mani.
+>
+> Poi, quando ritorna al posto suo, attraversa la sedia e questa cosa non va bene. Cioè, prova a vedere tutti gli ostacoli che ci sono e cerca di evitarli.Inoltre lui ha una giacca nera con la maglietta bianca, come si vede dal fotogramma che carichi, quindi dovresti sistemarlo.
+
+(con cinque screenshot: scheda «Anyma» e richiamo col pager negli esperimenti, flipper con «Gioca a flipper», scheda
+«Quattro mosse.» con le quattro etichette sul biliardo, Massimo alla console)
+
+Cosa è cambiato:
+
+- **Schede e richiami più piccoli (desktop).** La scheda di ogni area mostra titolo, frase d'apertura e **Leggi**; il
+  resto del testo si apre solo a richiesta. Larghezza al massimo 22rem (30% dello schermo), titoli, testi, richiami,
+  pager, etichette e bottoni ridotti; velo chiaro più leggero.
+- **Etichette sulle palline: non toccate.** Sono le quattro mosse del metodo legate alle palle 1–4: toccandone una la
+  stecca mira a quella palla, imbucandola si sblocca il testo della mossa. In attesa della decisione del committente
+  (vedi la risposta di questo giro).
+- **Flipper senza "salto".** Al passaggio del mouse gli oggetti si gonfiano un poco; il flipper, che è grande, usciva
+  dall'inquadratura. Ora resta fermo (il cursore e il richiamo bastano).
+- **Massimo e la sedia.** Prima, alzandosi e risedendosi, passava dentro lo schienale. Ora la sedia scivola indietro
+  quando si alza (e torna sotto la scrivania quando si siede), lui esce di lato e rientra dallo stesso lato. Il resto
+  del percorso fino alla console è stato controllato dall'alto: nessun altro ostacolo attraversato.
+- **Il cambio disco.** Il disco lo cambia lui: se non è ancora alla console, il disco aspetta che arrivi (al massimo 8
+  secondi). La mano lo prende dal bordo, il polso segue il disco in verticale e in piano, il corpo si sposta verso la
+  cassetta dei dischi (il braccio resta piegato), l'altra mano si appoggia accanto al corpo invece di incrociare o
+  restare tesa verso il mixer; finito il cambio preme play. Le mani inseguono i bersagli con morbidezza, senza scatti.
+- **Mani con le dita.** Palmo, quattro dita appena piegate e pollice, fusi in un'unica geometria (vale per tutte le
+  figure).
+- **Giacca nera e maglietta bianca.** Come nella foto di Massimo: maglietta bianca girocollo ben visibile tra i revers
+  della giacca nera (prima era quasi tutta nascosta dentro il busto).
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.
@@ -584,8 +619,8 @@ Cosa è cambiato:
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
   pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, bath, enterBath, exitBath, openConsole, exitConsole, djM, changeRecord, ms, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
-- Suoni: musica e mixer del sito 2Buttons; effetti sintetizzati in `loftsfx.js` (interfaccia, aree, persone, arcade,
-  flipper, biliardo, bar). Nessun file audio: per campioni registrati serve il via del committente (crediti a pagamento).
+- Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con 24 campioni ElevenLabs in `media/sfx/`
+  (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
 - In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`).
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).

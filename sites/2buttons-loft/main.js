@@ -571,7 +571,8 @@ async function start() {
 
   // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
   const tip = $('.tip');
-  const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
+  // l'oggetto che si gonfia al passaggio del puntatore. Il flipper no: è grande e, gonfiandosi, usciva dall'inquadratura
+  const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (proxyOf.has(o) || o === Z.lab.pinPick || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
   const BATH_TIPS = { tub: tx('Tuffa le mani nelle palline'), duck: tx('Strizza la paperella'), wc: tx('Tira lo sciacquone'), mirror: tx('Appanna lo specchio') };
   function tipText(o) {
     if (o.userData.bath) return BATH_TIPS[o.userData.bath];
@@ -1494,6 +1495,7 @@ async function start() {
     on: false, focus: 3, rate: [0, 0], arm: [0, 0], lvl: [0, 0], energy: 0, drag: null, anim: [null, null], dispT: 0,
     last: { k: '', t: 0 }, flash: [[0, 0, 0, 0], [0, 0, 0, 0]], keyF: [{ cue: 0, play: 0, sync: 0 }, { cue: 0, play: 0, sync: 0 }],
     synced: [false, false], fxT: { sweep: 0, roll: 0 }, wantT: 0, touch: null, poke: 0,
+    pend: [null, null], pendT: [0, 0], press: null, // dischi in attesa che Massimo arrivi; il tasto play premuto a fine cambio
   };
   const TRK = (id) => bgm.TRACKS.find((t) => t.id === id) || bgm.TRACKS[0];
   const nowS = () => performance.now() / 1000;
@@ -1604,10 +1606,17 @@ async function start() {
     return new THREE.Vector3(D.side * 0.505, 0, -0.24 + (i / Math.max(1, n - 1)) * 0.48);
   };
   const PLAT_Y = 0.0745;
-  function changeRecord(k, id) {
+  function changeRecord(k, id, now = false) {
     const D = DJ.decks[k], cur = bgm.decks()[k];
     if (djM.anim[k]) return;
     if (id == null) id = otherTrack(cur.track);
+    // il disco lo cambia Massimo: se non è ancora alla console, il disco aspetta che arrivi (al massimo 8 secondi)
+    if (!now && !reducedMotion && id !== cur.track && !ms.atConsole()) {
+      djM.pend[k] = id; djM.pendT[k] = nowS() + 8; djM.wantT = nowS() + 12;
+      lsfx.pick3D();
+      live.textContent = tx('Massimo arriva alla console');
+      return;
+    }
     if (id === cur.track) { if (!cur.playing) deckPlay(k, id); else { bgm.cue(k); djM.keyF[k].cue = 1; } lsfx.pick3D(); return; }
     const tr = TRK(id);
     djM.wantT = nowS() + 9;
@@ -1657,6 +1666,7 @@ async function start() {
       if (sOld) sOld.position.y = 0.012; if (sNew) sNew.position.y = 0.012;
       djM.anim[k] = null;
       deckPlay(k, A.id);
+      djM.press = { k, t: nowS() + 0.5 }; // e preme play
       djM.rate[k] = 1.2; // il piatto riparte da fermo
     }
   }
@@ -1755,6 +1765,7 @@ async function start() {
       const dd = DJ.decks[k], play = d.playing && live, A = djM.anim[k];
       const scr = djM.drag?.kind === 'platter' && djM.drag.k === k && djM.drag.live;
       if (A) stepRecord(k);
+      else if (djM.pend[k] != null && (ms.atConsole() || nowS() > djM.pendT[k])) { const id = djM.pend[k]; djM.pend[k] = null; changeRecord(k, id, true); }
       // il piatto prende velocità e rallenta come un vero giradischi; il pitch cambia la velocità
       const r = bgm.deckBpm(k) / TRK(d.track).bpm;
       djM.rate[k] += ((play && !A ? 3.49 * r : 0) - djM.rate[k]) * Math.min(1, dt * (play ? 5 : 1.6));
@@ -1813,7 +1824,7 @@ async function start() {
   const djw = (v) => Z.bar.dj.localToWorld(v);
   const topY = DJ.size.TH + 0.008 + 0.07;
   const ms = createMassimo({
-    root: Z.mind.person, reducedMotion, onStep: () => lsfx.step?.(),
+    root: Z.mind.person, chair: Z.mind.chair, reducedMotion, onStep: () => lsfx.step?.(),
     path: msPath(), spot: (() => { const p = djw(new THREE.Vector3(0, 0, -0.66)); return [p.x, p.z]; })(),
     face: Z.bar.dj.rotation.y,
   });
@@ -1838,10 +1849,21 @@ async function start() {
     const busy = [0, 1].find((k) => djM.anim[k]);
     if (busy != null) {
       // il disco che vola: la mano dal suo lato lo accompagna
-      const D = DJ.decks[busy];
-      const w = D.fly.getWorldPosition(new THREE.Vector3());
-      Z.bar.dj.worldToLocal(w);
-      (busy ? handB : handA).copy(w); fx = D.side * 0.55;
+      const D = DJ.decks[busy], rx = D.fly.rotation.x, R = 0.15;
+      const w = D.fly.position.clone().add(new THREE.Vector3(0, R * Math.sin(rx) + 0.012, -R * Math.cos(rx)));
+      D.fly.parent.localToWorld(w); Z.bar.dj.worldToLocal(w);
+      (busy ? handB : handA).copy(w);
+      // si sposta verso la cassetta dei dischi, così il braccio non resta teso: piegato anche quando il disco è lontano
+      fx = D.side * (0.7 + 0.45 * Math.sin(rx));
+      // polso dritto quando tiene il disco in verticale, piegato quando lo posa piatto
+      if (busy) h.wL = 0.85 - 0.6 * Math.sin(rx); else h.wR = 0.85 - 0.6 * Math.sin(rx);
+      // l'altra mano si appoggia accanto al corpo, sul bordo interno del piatto: niente braccio teso verso il mixer
+      // e niente braccia che si incrociano davanti al corpo
+      (busy ? handA : handB).set(D.side * 0.42, topY + 0.03, -0.08);
+    } else if (djM.press && nowS() < djM.press.t) {
+      const D = DJ.decks[djM.press.k], w = D.play.k.getWorldPosition(new THREE.Vector3()); Z.bar.dj.worldToLocal(w);
+      const k = clamp((djM.press.t - nowS()) / 0.5, 0, 1); w.y += 0.012 + 0.03 * Math.abs(Math.sin(k * Math.PI));
+      (djM.press.k ? handB : handA).copy(w); fx = D.side * 0.5;
     } else if (d && d.o) {
       const w = d.o.getWorldPosition(new THREE.Vector3()); Z.bar.dj.worldToLocal(w); w.y = topY + 0.03;
       (w.x > 0 ? handB : handA).copy(w); fx = clamp(w.x, -0.6, 0.6);

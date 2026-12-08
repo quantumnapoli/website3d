@@ -4,7 +4,7 @@
 // Ogni figura ha uno scheletro semplice (anche, ginocchia, spalle, gomiti, collo) per le pose e
 // per le piccole animazioni da fermo (respiro, digitare, sguardo).
 import * as THREE from 'three';
-import { lathe, sph, capsule, rbox, mk, group, torus, cyl } from '../clay.js';
+import { lathe, sph, capsule, rbox, mk, group, torus, cyl, at, merge } from '../clay.js';
 
 // capsula rastremata da r0 (in alto, y=0) a r1 (in basso, y=-len)
 function taper(len, r0, r1, seg = 28) {
@@ -25,10 +25,14 @@ function limb(parent, len, r0, r1, mat, pos = [0, 0, 0]) {
   return { joint, end };
 }
 
+// la mano: palmo, quattro dita appena piegate verso il palmo e il pollice, fusi in una sola geometria (un solo draw call)
 function hand(parent, M, side) {
   const g = group(parent, [0, -0.02, 0]);
-  mk(sph(0.042, 24, 18), M.skin, { parent: g, scale: [0.78, 1.12, 0.6], pos: [0, -0.035, 0] });
-  mk(capsule(0.014, 0.03), M.skin, { parent: g, pos: [side * 0.032, -0.02, 0.012], rot: [0.3, 0, side * 0.7] });
+  const parts = [at(sph(0.04, 20, 14), [0, -0.03, 0], [0, 0, 0], [0.8, 0.92, 0.55])];
+  const fing = [[-0.019, 0.026], [-0.0065, 0.031], [0.0065, 0.03], [0.019, 0.024]];
+  for (const [x, len] of fing) parts.push(at(capsule(0.0085, len), [x * side, -0.062 - len / 2, 0.004], [-0.32, 0, 0]));
+  parts.push(at(capsule(0.011, 0.026), [side * 0.03, -0.03, 0.012], [0.35, 0, side * 0.75]));
+  mk(merge(parts), M.skin, { parent: g });
   return g;
 }
 
@@ -120,47 +124,37 @@ export function person(M, { outfit = 'jacket', hair = M.hairDark, beard = false,
   // busto da profilo di rotazione: vita stretta, petto pieno, spalle tonde
   const torsoProfile = [[0, 0], [0.15, 0.0], [0.165, 0.08], [0.175, 0.2], [0.19, 0.32], [0.18, 0.42], [0.14, 0.49], [0.07, 0.52], [0, 0.525]];
   mk(lathe(torsoProfile, 40), top, { parent: torso, scale: [1, 1, 0.68] });
+  // superfici che seguono il davanti del busto (scollo del gilet, maglia sotto la giacca aperta, revers)
+  const front = (y) => { // raggio del busto all'altezza y (profilo interpolato)
+    for (let i = 1; i < torsoProfile.length; i++) {
+      const [r1, y1] = torsoProfile[i - 1], [r2, y2] = torsoProfile[i];
+      if (y <= y2) return r1 + (r2 - r1) * ((y - y1) / (y2 - y1));
+    }
+    return torsoProfile[torsoProfile.length - 1][0];
+  };
+  const zOn = (x, y, lift) => { const r = front(y); return Math.sqrt(Math.max(0.0004, r * r - x * x)) * 0.68 + lift; };
+  // fascia tra x0(k) e x1(k), da y0 a y1, sollevata di lift sulla superficie del busto
+  const strip = (y0, y1, x0Of, x1Of, lift, rows = 22, cols = 10) => {
+    const pos = [], idx = [];
+    for (let i = 0; i <= rows; i++) {
+      const k = i / rows, y = y0 + (y1 - y0) * k, a = x0Of(k, y), b = x1Of(k, y);
+      for (let j = 0; j <= cols; j++) { const x = a + (b - a) * (j / cols); pos.push(x, y, zOn(x, y, lift)); }
+    }
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const a = i * (cols + 1) + j; idx.push(a, a + 1, a + cols + 1, a + 1, a + cols + 2, a + cols + 1); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  };
+  const dbl = (m) => { const c = m.clone(); c.side = THREE.DoubleSide; return c; };
   if (outfit === 'vest') {
     // il busto è il panciotto. La camicia si vede nello scollo a V (una fascia che segue la superficie del busto,
     // larga zero alla punta e sempre più larga verso il collo), con i bordi del gilet in rilievo e i bottoni sotto la V
-    const front = (y) => { // raggio e profondità del busto all'altezza y (profilo interpolato, schiacciato in z)
-      for (let i = 1; i < torsoProfile.length; i++) {
-        const [r1, y1] = torsoProfile[i - 1], [r2, y2] = torsoProfile[i];
-        if (y <= y2) return r1 + (r2 - r1) * ((y - y1) / (y2 - y1));
-      }
-      return torsoProfile[torsoProfile.length - 1][0];
-    };
     const V0 = 0.255, V1 = 0.5, HW = 0.092;
-    const surface = (hwOf, lift, rows = 22, cols = 10) => {
-      const pos = [], idx = [];
-      for (let i = 0; i <= rows; i++) {
-        const y = V0 + (V1 - V0) * (i / rows), r = front(y), hw = hwOf(i / rows);
-        for (let j = 0; j <= cols; j++) {
-          const x = (j / cols * 2 - 1) * hw;
-          pos.push(x, y, Math.sqrt(Math.max(0.0004, r * r - x * x)) * 0.68 + lift);
-        }
-      }
-      for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const a = i * (cols + 1) + j; idx.push(a, a + 1, a + cols + 1, a + 1, a + cols + 2, a + cols + 1); }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-      return g;
-    };
     const vw = (k) => HW * Math.pow(k, 0.85);
-    const dbl = (m) => { const c = m.clone(); c.side = THREE.DoubleSide; return c; };
     const shirtD = dbl(M.shirt), vestD = dbl(M.vest);
-    mk(surface(vw, 0.004), shirtD, { parent: torso, cast: false });
+    mk(strip(V0, V1, (k) => -vw(k), (k) => vw(k), 0.004), shirtD, { parent: torso, cast: false });
     // bordi del gilet: due fasce sottili lungo la V, in rilievo
-    for (const sd of [-1, 1]) {
-      const pos = [], idx = [], rows = 22;
-      for (let i = 0; i <= rows; i++) {
-        const k = i / rows, y = V0 + (V1 - V0) * k, r = front(y), x0 = vw(k) * sd, x1 = (vw(k) + 0.013) * sd;
-        for (const x of [x0, x1]) pos.push(x, y, Math.sqrt(Math.max(0.0004, r * r - x * x)) * 0.68 + 0.007);
-      }
-      for (let i = 0; i < rows; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-      mk(g, vestD, { parent: torso, cast: false });
-    }
+    for (const sd of [-1, 1]) mk(strip(V0, V1, (k) => vw(k) * sd, (k) => (vw(k) + 0.013) * sd, 0.007, 22, 1), vestD, { parent: torso, cast: false });
     // colletto aperto: due punte della camicia che escono dal gilet
     for (const sd of [-1, 1]) mk(rbox(0.07, 0.016, 0.07, 0.006, 3), M.shirt, { parent: neck0(torso), pos: [sd * 0.058, 0.0, 0.062], rot: [0.55, sd * -0.5, sd * -0.45] });
     // bottoni sotto la V
@@ -168,9 +162,18 @@ export function person(M, { outfit = 'jacket', hair = M.hairDark, beard = false,
     // orlo del gilet in vita
     mk(torus(front(0.02) * 0.99, 0.006, 8, 40), M.vest, { parent: torso, scale: [1, 0.68, 1], rot: [Math.PI / 2, 0, 0], pos: [0, 0.012, 0] });
   } else {
-    // giacca aperta sulla maglia scura: due revers
-    mk(lathe([[0, 0.22], [0.06, 0.24], [0.08, 0.42], [0.075, 0.5], [0, 0.52]], 24), look === 'massimo' ? M.teeWhite : M.tee, { parent: torso, scale: [1, 1, 0.8], pos: [0, 0, 0.04] });
-    for (const s of [-1, 1]) mk(rbox(0.05, 0.2, 0.02, 0.008, 3), M.jacketLapel, { parent: torso, pos: [s * 0.075, 0.37, 0.11], rot: [0.05, 0, s * 0.32] });
+    // giacca nera aperta su una t-shirt girocollo (bianca per Massimo, come nella sua foto): la maglia si vede in una
+    // fascia che dalla vita sale al collo allargandosi, chiusa ai lati dai revers della giacca, larghi sul petto
+    const T0 = 0.02, T1 = 0.5;
+    const tw = (k, y) => Math.min(0.04 + 0.075 * Math.pow(k, 1.3), front(y) * 0.78);
+    const teeM = look === 'massimo' ? M.teeWhite : M.tee;
+    mk(strip(T0, T1, (k, y) => -tw(k, y), (k, y) => tw(k, y), 0.003), dbl(teeM), { parent: torso, cast: false });
+    // revers: partono sottili all'altezza del bottone e si allargano verso le spalle, poi girano dietro il collo
+    const lw = (k) => 0.012 + 0.04 * Math.sin(Math.min(1, Math.max(0, (k - 0.3) / 0.62)) * Math.PI * 0.62);
+    const lapD = dbl(M.jacketLapel);
+    for (const sd of [-1, 1]) mk(strip(T0, T1 - 0.015, (k, y) => tw(k, y) * sd, (k, y) => (tw(k, y) + lw(k)) * sd, 0.008, 26, 4), lapD, { parent: torso, cast: false });
+    // il girocollo della maglia
+    mk(torus(0.058, 0.009, 8, 36), teeM, { parent: torso, pos: [0, 0.502, 0.006], rot: [Math.PI / 2 - 0.12, 0, 0], scale: [1, 0.86, 1], cast: false });
   }
   // collo e testa
   const neck = group(torso, [0, 0.5, 0]);

@@ -2,6 +2,8 @@
 // console (girando dietro il bar) e si mette dietro i piatti. Le mani vanno dove serve: sul disco che vola dalla
 // cassetta al piatto, sul comando che si sta toccando, altrimenti sul mixer, a tempo. Finito, torna a sedersi.
 // Stesso rig di models/people.js: alzarsi e sedersi sfumano dalla posa seduta, come per Guglielmo.
+// Niente attraversamenti: alzandosi spinge indietro la sedia, resta in piedi davanti alla scrivania ed esce di lato;
+// al ritorno rientra di lato, si siede e la sedia torna sotto di lui.
 import * as THREE from 'three';
 import { createReach } from './ik.js';
 
@@ -9,7 +11,7 @@ const HIP_Y = 0.92;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
-export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedMotion = false, onStep = null }) {
+export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedMotion = false, onStep = null, chair = null, side = -1 }) {
   const r = root.userData.rig;
   const parent = root.parent;
   const joints = [r.torso, r.neck, r.head, r.armL.sh, r.armL.el, r.armL.hand, r.armR.sh, r.armR.el, r.armR.hand,
@@ -21,9 +23,20 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
   root.updateWorldMatrix(true, false);
   const seat = { pos: root.getWorldPosition(V()), face: root.rotation.y };
   const fwd0 = V(Math.sin(seat.face), 0, Math.cos(seat.face));
-  // si alza spingendo indietro la sedia (davanti ha la scrivania)
-  const up0 = seat.pos.clone().addScaledVector(fwd0, -0.6); up0.y = floorY + HIP_Y;
-  const go = [up0, ...path.map((p) => V(p[0], floorY + HIP_Y, p[1]))];
+  const lat0 = V(Math.cos(seat.face), 0, -Math.sin(seat.face)).multiplyScalar(side);
+  // in piedi dove era seduto (la sedia intanto è scivolata indietro), poi un passo di lato e uno indietro, lontano
+  // dallo schienale: da lì il percorso nel loft
+  const up0 = seat.pos.clone().addScaledVector(fwd0, -0.05); up0.y = floorY + HIP_Y;
+  const out1 = up0.clone().addScaledVector(lat0, 0.72);
+  const out2 = out1.clone().addScaledVector(fwd0, -0.75);
+  const go = [up0, out1, out2, ...path.map((p) => V(p[0], floorY + HIP_Y, p[1]))];
+  // la sedia: scorre indietro di 45 cm quando si alza, torna sotto di lui quando si siede
+  const chair0 = chair ? chair.position.clone() : null;
+  const chairBack = chair && chair.parent ? (() => {
+    const a = chair.parent.worldToLocal(seat.pos.clone()), b = chair.parent.worldToLocal(seat.pos.clone().addScaledVector(fwd0, -1));
+    return b.sub(a).setY(0).normalize().multiplyScalar(0.45);
+  })() : null;
+  const setChair = (k) => { if (chair) chair.position.copy(chair0).addScaledVector(chairBack, k); };
   const st = { mode: 'seat', u: 0, t: 0, pos: seat.pos.clone(), face: seat.face, speed: 0, phase: 0, moved: 0, wi: 0, kH: 0, dx: 0 };
   const tmp = V(), tmp2 = V(), qT = new THREE.Quaternion(), local = V();
 
@@ -65,6 +78,7 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
     if (st.mode === 'rise') {
       st.u = Math.min(1, st.u + dt / 0.55);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u)); st.face = seat.face;
+      setChair(smooth(Math.min(1, st.u * 1.4)));
       if (want !== 'console') setMode('sit'); else if (st.u >= 1) { st.wi = 1; setMode('out'); }
     } else if (st.mode === 'out') {
       // all'andata i punti del percorso in ordine, poi il suo posto dietro i piatti
@@ -75,7 +89,7 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
       }
     } else if (st.mode === 'console') {
       const fx = hands.focusX ?? 0;
-      st.dx += (THREE.MathUtils.clamp(fx * 0.75, -0.55, 0.55) - st.dx) * Math.min(1, dt * 3);
+      st.dx += (THREE.MathUtils.clamp(fx * 0.75, -0.85, 0.85) - st.dx) * Math.min(1, dt * 3.5);
       tmp.set(spotV.x + st.dx, spotV.y, spotV.z);
       walk(tmp, dt, 1.2);
       turn(face, dt, 6);
@@ -89,6 +103,7 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
       turn(seat.face, dt, 6);
       st.u = Math.max(0, st.u - dt / 0.6);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u));
+      setChair(smooth(Math.min(1, st.u * 1.4)));
       if (want === 'console') setMode('rise');
       else if (st.u <= 0) { finishSit(); return; }
     }
@@ -116,14 +131,24 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
     root.updateMatrixWorld(true);
     // mani: sui punti che gli passa main.js (il disco, il comando toccato, il mixer); camminando oscillano
     const kH = smooth(st.kH);
-    if (hands.L) reach(r.armL, hands.L, tmp2.set(1, -0.7, -0.4), kH, 0.25); else reach(r.armL, tmp.set(0, 0, 0), tmp2.set(1, -1, 0), 0);
-    if (hands.R) reach(r.armR, hands.R, tmp2.set(-1, -0.7, -0.4), kH, 0.25); else reach(r.armR, tmp.set(0, 0, 0), tmp2.set(-1, -1, 0), 0);
+    // gomiti in fuori e un po' indietro, polsi piegati: il palmo va sui comandi invece di pendere dritto
+    // i bersagli arrivano a scatti (un comando, il disco, il mixer): la mano li insegue morbida, senza teletrasporti
+    const hL = follow('L', hands.L, dt), hR = follow('R', hands.R, dt);
+    if (hL) reach(r.armL, hL, tmp2.set(1, -0.35, -0.75), kH, hands.wL ?? 0.85); else reach(r.armL, tmp.set(0, 0, 0), tmp2.set(1, -1, 0), 0);
+    if (hR) reach(r.armR, hR, tmp2.set(-1, -0.35, -0.75), kH, hands.wR ?? 0.85); else reach(r.armR, tmp.set(0, 0, 0), tmp2.set(-1, -1, 0), 0);
     r.armL.sh.rotation.x += Math.sin(ph + Math.PI) * 0.4 * w * (1 - kH);
     r.armR.sh.rotation.x += Math.sin(ph) * 0.4 * w * (1 - kH);
     if (st.u < 1) { const e = smooth(st.u); joints.forEach((j, i) => { qT.copy(j.quaternion); j.quaternion.slerpQuaternions(seatQ[i], qT, e); }); }
   }
+  const hS = { L: new THREE.Vector3(), R: new THREE.Vector3(), on: { L: false, R: false } };
+  function follow(k, tgt, dt) {
+    if (!tgt) { hS.on[k] = false; return null; }
+    if (!hS.on[k]) { hS[k].copy(tgt); hS.on[k] = true; } else hS[k].lerp(tgt, Math.min(1, dt * 13));
+    return hS[k];
+  }
   function finishSit() {
     st.u = 0; st.speed = 0; st.kH = 0; st.dx = 0;
+    setChair(0);
     st.pos.copy(seat.pos); st.face = seat.face;
     local.copy(seat.pos); if (parent) parent.worldToLocal(local);
     root.position.copy(local); root.rotation.set(0, seat.face, 0);

@@ -313,6 +313,7 @@ const EN = {
  "Tocca la vasca, la paperella, il water e lo specchio.": "Touch the tub, the duck, the toilet and the mirror.",
  "Tocca una mossa per mirare alla sua palla.": "Tap a move to aim at its ball.",
  "Torna al loft": "Back to the loft",
+ "Massimo arriva alla console": "Massimo is coming to the decks",
  "Leggi": "Read",
  "Chiudi": "Close",
  "Torna indietro": "Step back",

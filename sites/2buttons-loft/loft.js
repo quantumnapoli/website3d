@@ -363,6 +363,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const pc = F.pencilCup(M); pc.position.set(-7.6, 0.76, 2.55); g.add(pc);
     // la sedia è accostata alla scrivania: le mani arrivano davvero sulla tastiera (IK in main.js)
     const ch = F.officeChair(M); ch.position.set(-6.68, 0, 1.6); ch.rotation.y = -Math.PI / 2; g.add(ch);
+    ch.userData.dynamic = true; // quando Massimo si alza la sedia scorre indietro (massimo.js)
     const massimo = person(M, { outfit: 'jacket', hair: M.hairBrown, pose: 'desk', look: 'massimo' });
     massimo.position.set(-6.64, 0.6, 1.6); massimo.rotation.y = -Math.PI / 2; g.add(massimo);
     // le mani stanno sulla tastiera: IK a due ossa verso i tasti, con il battere delle dita a raffiche
@@ -392,7 +393,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const proxy = proxyBox(1.9, 2.1, 3.0, [-7.0, 1.05, 1.6]);
     g.add(proxy);
     g.position.x = ZONE_DX.mind;
-    zones.mind = { group: g, anchor: new THREE.Vector3(-6.9 + ZONE_DX.mind, 2.1, 1.6), proxy, monitors, keyboard: kb, person: massimo, personPick: massimoPick, typeHands, typing: 1, lamp, picks: [monitors[0], monitors[1], kb, massimoPick] };
+    zones.mind = { group: g, anchor: new THREE.Vector3(-6.9 + ZONE_DX.mind, 2.1, 1.6), proxy, monitors, keyboard: kb, person: massimo, chair: ch, personPick: massimoPick, typeHands, typing: 1, lamp, picks: [monitors[0], monitors[1], kb, massimoPick] };
   }
   progress(0.4);
 
