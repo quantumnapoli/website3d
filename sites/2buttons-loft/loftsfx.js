@@ -380,6 +380,21 @@ export function flush() {
 // il vapore che appanna lo specchio
 export function steam() { const k = K(); if (!k) return; k.hiss(k.t, 4200, 1800, 1.0, 0.03, 0, 0.8, 0.5); }
 // il dito sul vetro: brevi stridii
+// il bagno: bussare (tre colpi), la voce di chi è dentro ("Occupato!"), la carta, le pagine, lo scratch della paperella
+export function knockDoor() {
+  const k = K(); if (!k) return;
+  if (sm(k, 'knock', { gain: 0.34, wet: 0.12, jitter: 0.03 })) return;
+  for (let i = 0; i < 3; i++) { thud(k, k.t + i * 0.2, 240, 110, 0.07, 0.16, 0.08); burst(k, k.t + i * 0.2, 1400, 2, 0.03, 0.05, 0, 0.1); }
+}
+let occI = 0;
+export function occupied(who = 'massimo') {
+  const k = K(); if (!k) return;
+  const n = (who === 'guglielmo' ? 'occG' : 'occM') + (1 + (occI++ % 2));
+  sm(k, n, { gain: 0.5, wet: 0.14, jitter: 0.01 });
+}
+export function tissue() { const k = K(); if (!k) return; sm(k, 'paper', { gain: 0.3, wet: 0.1, jitter: 0.06 }) || burst(k, k.t, 3200, 0.8, 0.5, 0.05, 0, 0.1, 'highpass'); }
+export function page() { const k = K(); if (!k) return; sm(k, 'page', { gain: 0.26, wet: 0.1, jitter: 0.05 }) || burst(k, k.t, 2600, 0.8, 0.25, 0.05, 0, 0.1, 'highpass'); }
+export function duckScratch() { const k = K(); if (!k) return; sm(k, 'scratch', { gain: 0.3, wet: 0.2, rate: 1.4, dur: 0.7 }); }
 export function squeakGlass() {
   const k = K(); if (!k) return;
   [0, 0.3, 0.62, 0.95].forEach((d, i) => zap(k, k.t + d, 1700 + i * 140, 2300 + i * 120, 0.18, 0.018, 'sine', 0, 0.3));

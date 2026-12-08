@@ -550,6 +550,50 @@ Cosa è cambiato:
 - **Giacca nera e maglietta bianca.** Come nella foto di Massimo: maglietta bianca girocollo ben visibile tra i revers
   della giacca nera (prima era quasi tutta nascosta dentro il busto).
 
+## Quattordicesima richiesta (testuale)
+
+> Allora, mi devi dare il codice della porta
+
+(risposta: **2222**)
+
+> Allora, il concetto è sbagliato: la porta sicuramente deve essere a sinistra di dove sta il codice, o di faccia, quindi dal lato di Massimo. Quando si apre, si deve poter entrare dentro senza doversi abbassare. Magari uno dei due va in bagno e si deve poter fare qualcosa. Cosa ci possiamo inventare?
+
+(proposta: porta sulla parete che guarda Massimo, ingresso camminando, i due vanno in bagno con l'insegna OCCUPATO e il
+bussare; dentro una rivista col portfolio, una paperella che fa lo scratch e un rotolo di carta con i crediti)
+
+> No, poi mi piace molto questa cosa, soprattutto il rotolo di carta con i crediti. I crediti saranno Massimo Morgante e Guglielmo Bottone.
+>
+> E poi sì, va bene tutto. Vanno entrambi: se premi magari da qualche parte sulla scrivania ci sarà un tasto, Massimo si alza e vai in bagno. Se è occupato, e nello stesso momento va Guglielmo, si trova occupato. Non mi piace il fumetto, crea un qualcosa con ElevenLabs con "occupato".
+
+Cosa è cambiato:
+
+- **La porta è la libreria sulla parete che guarda la scrivania di Massimo**, subito a sinistra del tastierino a codice
+  (che ora sta sulla parete accanto, fuori). Si apre verso lo studio come una porta vera e **si entra camminando**:
+  niente tetto che si alza, niente parete che scende, la stanza resta una stanza. Il tastierino, la libreria e
+  l'insegna sopra la porta aprono lo stesso tastierino a schermo (codice `2222`).
+- **Dentro si cammina e ci si guarda attorno.** La camera passa dalla finestra sul corridoio, si ferma davanti alla
+  porta e entra all'altezza degli occhi; trascinando (o con le frecce) si guarda attorno; Esc ripone la rivista o esce.
+- **Insegna OCCUPATO.** Sopra la porta: "WC" con i due bottoni quando è libero, rossa e accesa con "OCCUPATO" quando
+  dentro c'è qualcuno (anche noi); lo stesso scrive il tastierino. Niente fumetto: chi è dentro risponde con la voce.
+- **Massimo e Guglielmo vanno in bagno.** Un tasto rosso sulla scrivania di Massimo e uno blu sul tavolino di
+  Guglielmo. Premuto, la persona si alza, esce dalla sua postazione senza attraversare nulla (percorsi controllati
+  dall'alto), arriva alla porta, la apre, entra, resta circa dieci secondi, tira lo sciacquone, esce e la porta si
+  richiude. **Se è occupato** (da uno dei due o da noi) chi arriva **bussa** (mano sulla libreria, tre colpi), chi è
+  dentro risponde «Occupato!», e aspetta il suo turno in un punto fuori dal passaggio; quando si libera entra lui. Anche
+  noi, cliccando porta o tastierino mentre è occupato, bussiamo e ci risponde chi è dentro. Se mentre va in bagno Massimo
+  deve tornare alla console, ci va; Guglielmo non lascia il biliardo mentre sta mirando.
+- **Voci di ElevenLabs.** «Occupato!» di Massimo e di Guglielmo (due varianti ciascuno) e il bussare sono campioni in
+  `media/sfx/` (`occM1/2`, `occG1/2`, `knock`). Le voci sono voci generiche di ElevenLabs, non cloni delle persone vere:
+  si possono rigenerare con altre voci.
+- **Il rotolo dei crediti.** Un rotolo grande appeso accanto alla porta: al clic la carta scende lungo la parete, piega
+  e corre sul pavimento, e la camera scende a leggerla: **CREDITI · Massimo Morgante & Guglielmo Bottone · 2Buttons**,
+  con la riga dello strappo a ogni foglio. Un secondo clic la riavvolge.
+- **La rivista sullo sciacquone.** Dentro c'è il portfolio vero (i cinque siti online e i sette concept, con le loro
+  copertine): al clic vola davanti agli occhi, si apre, ogni clic gira pagina, dopo l'ultima torna al suo posto.
+- **La paperella fa lo scratch.** Oltre allo squittio, un giro avanti e indietro come un disco, con il campione dello
+  scratch già usato dalla console.
+- Il tetto del bagno resta chiuso e il piano di calpestio libero: la pianta si è spostata in fondo, accanto al lavabo.
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.
@@ -615,6 +659,13 @@ Cosa è cambiato:
   con presa sul bordo, corpo verso la cassetta, mano libera accanto al corpo, play finale; vista dall'alto di alzata e
   rientro con la sedia che scivola indietro, nessun attraversamento. `test-sites`: PASS. `check-immersive`: 67 OK,
   1 FAIL (il noto "demo play avanza").
+- **Quattordicesima richiesta:** screenshot del bagno visti uno per uno: porta chiusa con il tastierino alla sua
+  destra, porta aperta (si entra in piedi), interno, crediti srotolati a terra, rivista aperta con le pagine vere del
+  portfolio; vista dall'alto dei due percorsi (nessun attraversamento di scrivanie, divano e muri). Nuovi controlli in
+  `check-immersive`: codice errato e giusto, entrata, insegna OCCUPATO, sguardo col trascinamento, rotolo, rivista,
+  Esc che chiude prima la rivista e poi esce, e la simulazione del giro: Massimo va in bagno, Guglielmo lo trova
+  occupato, bussa e aspetta, poi entra lui e tornano entrambi a sedersi. `test-sites`: PASS. `check-immersive`:
+  73 OK, 1 FAIL (il noto "demo play avanza").
 
 ## Stato e note
 

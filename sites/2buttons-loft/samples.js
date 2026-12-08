@@ -4,7 +4,8 @@
 import { bus } from './sound.js';
 
 const NAMES = ['horn', 'scratch', 'laser', 'clap', 'riser', 'siren', 'rewind', 'crash', 'cue', 'pocket', 'flipper', 'bumper',
-  'launch', 'pour', 'ice', 'shake', 'stir', 'cheers', 'bell', 'coin', 'creak', 'flush', 'squeak', 'holoIn'];
+  'launch', 'pour', 'ice', 'shake', 'stir', 'cheers', 'bell', 'coin', 'creak', 'flush', 'squeak', 'holoIn',
+  'occM1', 'occM2', 'occG1', 'occG2', 'knock', 'paper', 'page'];
 const buf = {};
 let started = false;
 

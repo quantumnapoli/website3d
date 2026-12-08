@@ -14,7 +14,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const X_AXIS = V(1, 0, 0);
 
-export function createGuglielmo({ root, pool, stick, stand, arcade = null, floorY = 0.025, reducedMotion = false, onStep = null }) {
+export function createGuglielmo({ root, pool, stick, stand, arcade = null, wc = null, floorY = 0.025, reducedMotion = false, onStep = null }) {
   const r = root.userData.rig;
   const parent = root.parent;
   // posa seduta, presa com'è prima che l'IK cambi l'ordine degli angoli dei gomiti
@@ -33,6 +33,11 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
   const st = { mode: 'seat', u: 0, k: 0, t: 0, pos: seat.pos.clone(), face: seat.face, speed: 0, phase: 0, hasCue: false, hold: 0, tDist: 1.4, moved: 0, wi: 0, kA: 0, press: null };
   // il percorso fino al cabinato (dal punto in cui si alza) e il posto ai comandi
   const arcGo = arcade ? [up0, ...arcade.path.map((p) => V(p[0], floorY + HIP_Y, p[1])), V(arcade.spot[0], floorY + HIP_Y, arcade.spot[1])] : [];
+  // la gita al bagno: dal punto in cui si alza fino alla porta (knock), dove bussa o aspetta; poi soglia, dentro e ritorno
+  const P = (p) => V(p[0], floorY + HIP_Y, p[1]);
+  const wcGo = wc ? [up0, ...wc.path.map(P), P(wc.knock)] : [];
+  const wcK = wc ? P(wc.knock) : null, wcS = wc ? P(wc.sill) : null, wcI = wc ? P(wc.inside) : null, wcW = wc ? P(wc.wait) : null;
+  const WC_MODES = new Set(['toWc', 'door', 'wait', 'toDoor', 'enter', 'in', 'exit', 'fromWc']);
   const tgt = V(), tmp = V(), tmp2 = V(), qT = new THREE.Quaternion(), upV = V();
 
   /* ---------- la stecca: nel portastecche o in mano ---------- */
@@ -136,7 +141,7 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
 
   // want: 'table' | 'seat'. aiming: è chino sulla stecca (guida accesa, carica o colpo)
   // hurry: lo si aspetta per tirare, allunga il passo
-  function update(dt, want, aiming, t = 0, hurry = false) {
+  function update(dt, want, aiming, t = 0, hurry = false, wcg = {}) {
     dt = Math.min(dt, 0.1);
     if (hurry && st.mode !== 'table' && st.mode !== 'seat') dt *= 1.6;
     const free = !pool.stickBusy();
@@ -144,10 +149,10 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
     let lean = 0, look = 0;
     const m = st.mode;
     if (m === 'seat') {
-      if (want === 'table' || (want === 'arcade' && arcade)) { r.busy = true; setMode('rise'); }
+      if (want === 'table' || (want === 'arcade' && arcade) || (want === 'wc' && wc)) { r.busy = true; setMode('rise'); }
       else { if (free) { stick.position.lerp(standPos, 1 - Math.exp(-dt * 10)); stick.quaternion.slerp(standQ, 1 - Math.exp(-dt * 10)); } return; }
     }
-    if (reducedMotion) { // senza animazioni: si passa direttamente da seduto a pronto al tavolo
+    if (reducedMotion && want !== 'wc' && !WC_MODES.has(st.mode)) { // senza animazioni: si passa direttamente da seduto a pronto al tavolo
       if (want === 'table') { st.u = 1; st.hasCue = true; st.pos.copy(standFor().p); st.face = shot.face; setMode('table'); }
       else if (want === 'arcade' && arcade) { st.u = 1; st.hasCue = false; st.pos.copy(arcGo[arcGo.length - 1]); st.face = arcade.face; setMode('arc'); }
       else { finishSit(); if (free) { stick.position.copy(standPos); stick.quaternion.copy(standQ); } return; }
@@ -155,7 +160,7 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
     if (st.mode === 'rise') {
       st.u = Math.min(1, st.u + dt / 0.55);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u)); st.face = seat.face;
-      if (want === 'seat') setMode('sit'); else if (st.u >= 1) { if (want === 'arcade') { st.wi = 1; setMode('toArc'); } else setMode('toCue'); }
+      if (want === 'seat') setMode('sit'); else if (st.u >= 1) { if (want === 'wc') { st.wi = 1; setMode('toWc'); } else if (want === 'arcade') { st.wi = 1; setMode('toArc'); } else setMode('toCue'); }
     } else if (st.mode === 'toCue') {
       if (want !== 'table') setMode('toSeat');
       else if (walk(cueSpot, dt, 2.1, false) < 0.05) setMode('grab');
@@ -188,13 +193,14 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
       if (st.t > 0.62) setMode(want === 'table' ? 'grab' : 'toSeat');
     } else if (st.mode === 'toSeat') {
       if (want === 'table') setMode('toCue');
+      else if (want === 'wc' && wc) { st.wi = 1; setMode('toWc'); }
       else if (want === 'arcade' && arcade) { st.wi = 1; setMode('toArc'); }
       else if (walk(up0, dt, 1.9, false) < 0.05 && turn(seat.face, dt, 6) < 0.06) setMode('sit');
     } else if (st.mode === 'sit') {
       turn(seat.face, dt, 6);
       st.u = Math.max(0, st.u - dt / 0.6);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u));
-      if (want === 'table' || (want === 'arcade' && arcade)) setMode('rise');
+      if (want === 'table' || (want === 'arcade' && arcade) || (want === 'wc' && wc)) setMode('rise');
       else if (st.u <= 0) { finishSit(); return; }
     } else if (st.mode === 'toArc') {
       // il percorso in ordine fino ai comandi; se cambia idea torna indietro per la stessa strada
@@ -207,6 +213,8 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
     } else if (st.mode === 'fromArc') {
       if (want === 'arcade') { st.wi = Math.min(arcGo.length - 1, st.wi + 1); setMode('toArc'); }
       else if (walk(arcGo[st.wi], dt, 2.4, false) < (st.wi > 0 ? 0.25 : 0.05)) { if (st.wi > 0) st.wi--; else setMode(want === 'table' ? 'toCue' : 'toSeat'); }
+    } else if (WC_MODES.has(st.mode)) {
+      wcStep(dt, want, wcg);
     }
     if (st.mode !== 'table') st.k += (0 - st.k) * Math.min(1, dt * 5);
     lean = st.k;
@@ -265,8 +273,54 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
       r.armL.sh.rotation.x += Math.sin(ph + Math.PI) * 0.4 * w * (1 - kL);
     }
 
+    // bussa: la mano destra sulla libreria, tre colpi
+    const kk = wcg.knock;
+    if (kk != null && kk >= 0 && kk < 1.3 && wc?.knockAt) {
+      const e = Math.sin(Math.min(1, kk / 1.3) * Math.PI), tap = Math.max(0, Math.sin(kk * 15)) * 0.05;
+      tmp.copy(wc.knockAt); tmp.z += 0.04 + tap;
+      reach(r.armR, tmp, tmp2.set(-1, -0.6, -0.4), Math.min(1, e * 1.6), 0.6);
+    }
     /* ----- alzarsi e sedersi: si sfuma dalla posa seduta ----- */
     if (st.u < 1) { const e = smooth(st.u); joints.forEach((j, i) => { qT.copy(j.quaternion); j.quaternion.slerpQuaternions(seatQ[i], qT, e); }); }
+  }
+  // la gita al bagno, passo per passo (stessa logica di Massimo). g: { gate, wait, out }
+  function wcStep(dt, want, g) {
+    const giveUp = () => { st.wi = wcGo.length - 2; setMode('fromWc'); };
+    const m = st.mode;
+    if (m === 'toWc') {
+      if (want !== 'wc') { st.wi = Math.min(st.wi, wcGo.length - 2); setMode('fromWc'); return; }
+      const last = st.wi >= wcGo.length - 1;
+      if (walk(wcGo[st.wi], dt, 2.2, false) < (last ? 0.05 : 0.25)) { if (last) setMode('door'); else st.wi++; }
+    } else if (m === 'door') {
+      turn(Math.PI, dt, 6);
+      if (want !== 'wc') giveUp();
+      else if (g.wait && st.t > 1.6) setMode('wait');
+      else if (g.gate) setMode('enter');
+    } else if (m === 'wait') {
+      if (want !== 'wc') giveUp();
+      else if (!g.wait) setMode('toDoor');
+      else if (walk(wcW, dt, 1.3, false) < 0.05) turn(Math.atan2(wcK.x - wcW.x, wcK.z - wcW.z), dt, 5);
+    } else if (m === 'toDoor') {
+      if (want !== 'wc') giveUp();
+      else if (walk(wcK, dt, 1.3, false) < 0.05) setMode('door');
+    } else if (m === 'enter') {
+      const to = st.wi === 0 ? wcS : wcI;
+      if (walk(to, dt, 1.2, false) < (st.wi === 0 ? 0.12 : 0.05)) { if (st.wi === 0) st.wi = 1; else { st.wi = 0; setMode('in'); } }
+    } else if (m === 'in') {
+      turn(-Math.PI / 2, dt, 4);
+      if (g.out) setMode('exit');
+    } else if (m === 'exit') {
+      const to = st.wi === 0 ? wcS : wcK;
+      if (walk(to, dt, 1.3, false) < (st.wi === 0 ? 0.12 : 0.1)) { if (st.wi === 0) st.wi = 1; else giveUp(); }
+    } else if (m === 'fromWc') {
+      if (walk(wcGo[st.wi], dt, 2.2, false) < (st.wi > 0 ? 0.25 : 0.04)) {
+        if (st.wi > 0) st.wi--;
+        else if (want === 'table') setMode('toCue');
+        else if (want === 'arcade' && arcade) { st.wi = 1; setMode('toArc'); }
+        else if (want === 'wc') { st.wi = 1; setMode('toWc'); }
+        else setMode('toSeat');
+      }
+    }
   }
   function finishSit() {
     st.u = 0; st.k = 0; st.hasCue = false; st.hold = 0; st.speed = 0; st.kA = 0; st.press = null;
@@ -281,5 +335,5 @@ export function createGuglielmo({ root, pool, stick, stand, arcade = null, floor
   const inPlace = () => st.mode === 'table' && d2(st.pos, standFor().p) < 0.45;
   // preme il tasto i (0 = ◀, 1 = ▶) se è ai comandi
   const press = (i) => { if (st.mode === 'arc') st.press = { i, t: 0 }; };
-  return { root, st, update, press, atTable: () => st.mode === 'table', atArcade: () => st.mode === 'arc', seated: () => st.mode === 'seat', inPlace };
+  return { root, st, update, press, atTable: () => st.mode === 'table', atArcade: () => st.mode === 'arc', onWc: () => WC_MODES.has(st.mode), seated: () => st.mode === 'seat', inPlace };
 }

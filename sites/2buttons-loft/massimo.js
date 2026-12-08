@@ -11,7 +11,7 @@ const HIP_Y = 0.92;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
-export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedMotion = false, onStep = null, chair = null, side = -1 }) {
+export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedMotion = false, onStep = null, chair = null, side = -1, wc = null }) {
   const r = root.userData.rig;
   const parent = root.parent;
   const joints = [r.torso, r.neck, r.head, r.armL.sh, r.armL.el, r.armL.hand, r.armR.sh, r.armR.el, r.armR.hand,
@@ -30,6 +30,12 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
   const out1 = up0.clone().addScaledVector(lat0, 0.72);
   const out2 = out1.clone().addScaledVector(fwd0, -0.75);
   const go = [up0, out1, out2, ...path.map((p) => V(p[0], floorY + HIP_Y, p[1]))];
+  // la gita al bagno: stessa uscita dalla scrivania, poi fino alla porta (K), dove bussa o aspetta che si apra;
+  // entra passando dalla soglia, resta dentro, riesce per la stessa strada. W è dove aspetta il suo turno
+  const P = (p) => V(p[0], floorY + HIP_Y, p[1]);
+  const wcGo = wc ? [up0, out1, out2, ...(wc.path || []).map(P), P(wc.knock)] : [];
+  const wcK = wc ? P(wc.knock) : null, wcS = wc ? P(wc.sill) : null, wcI = wc ? P(wc.inside) : null, wcW = wc ? P(wc.wait) : null;
+  const WC_MODES = new Set(['toWc', 'door', 'wait', 'toDoor', 'enter', 'in', 'exit', 'fromWc']);
   // la sedia: scorre indietro di 45 cm quando si alza, torna sotto di lui quando si siede
   const chair0 = chair ? chair.position.clone() : null;
   const chairBack = chair && chair.parent ? (() => {
@@ -68,10 +74,10 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
     dt = Math.min(dt, 0.1);
     st.t += dt; st.moved = 0;
     if (st.mode === 'seat') {
-      if (want !== 'console') return;
+      if (want !== 'console' && !(want === 'wc' && wc)) return;
       r.busy = true; setMode('rise');
     }
-    if (reducedMotion) {
+    if (reducedMotion && want !== 'wc' && !WC_MODES.has(st.mode)) {
       if (want === 'console') { st.u = 1; st.pos.copy(spotV); st.face = face; setMode('console'); }
       else { finishSit(); return; }
     }
@@ -79,7 +85,7 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
       st.u = Math.min(1, st.u + dt / 0.55);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u)); st.face = seat.face;
       setChair(smooth(Math.min(1, st.u * 1.4)));
-      if (want !== 'console') setMode('sit'); else if (st.u >= 1) { st.wi = 1; setMode('out'); }
+      if (want !== 'console' && want !== 'wc') setMode('sit'); else if (st.u >= 1) { st.wi = 1; setMode(want === 'wc' ? 'toWc' : 'out'); }
     } else if (st.mode === 'out') {
       // all'andata i punti del percorso in ordine, poi il suo posto dietro i piatti
       if (want !== 'console') { st.wi = Math.max(0, st.wi - 1); setMode('back'); }
@@ -96,16 +102,19 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
       if (want !== 'console') { st.wi = go.length - 1; setMode('back'); }
     } else if (st.mode === 'back') {
       if (want === 'console') { st.wi = Math.min(go.length, st.wi + 1); setMode('out'); }
-      else if (walk(go[st.wi], dt, 2.4) < (st.wi > 0 ? 0.25 : 0.04)) { if (st.wi > 0) st.wi--; else setMode('turn'); }
+      else if (walk(go[st.wi], dt, 2.4) < (st.wi > 0 ? 0.25 : 0.04)) { if (st.wi > 0) st.wi--; else if (want === 'wc' && wc) { st.wi = 1; setMode('toWc'); } else setMode('turn'); }
     } else if (st.mode === 'turn') {
-      if (turn(seat.face, dt, 6) < 0.05) setMode('sit');
+      if (want === 'wc' && wc) { st.wi = 1; setMode('toWc'); }
+      else if (turn(seat.face, dt, 6) < 0.05) setMode('sit');
     } else if (st.mode === 'sit') {
       turn(seat.face, dt, 6);
       st.u = Math.max(0, st.u - dt / 0.6);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u));
       setChair(smooth(Math.min(1, st.u * 1.4)));
-      if (want === 'console') setMode('rise');
+      if (want === 'console' || (want === 'wc' && wc)) setMode('rise');
       else if (st.u <= 0) { finishSit(); return; }
+    } else if (WC_MODES.has(st.mode)) {
+      wcStep(dt, want, hands.wc || {});
     }
 
     /* ----- posa in piedi ----- */
@@ -136,6 +145,13 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
     const hL = follow('L', hands.L, dt), hR = follow('R', hands.R, dt);
     if (hL) reach(r.armL, hL, tmp2.set(1, -0.35, -0.75), kH, hands.wL ?? 0.85); else reach(r.armL, tmp.set(0, 0, 0), tmp2.set(1, -1, 0), 0);
     if (hR) reach(r.armR, hR, tmp2.set(-1, -0.35, -0.75), kH, hands.wR ?? 0.85); else reach(r.armR, tmp.set(0, 0, 0), tmp2.set(-1, -1, 0), 0);
+    // bussa: la mano destra sulla libreria, tre colpi
+    const kk = hands.wc?.knock;
+    if (kk != null && kk >= 0 && kk < 1.3 && wc?.knockAt) {
+      const e = Math.sin(Math.min(1, kk / 1.3) * Math.PI), tap = Math.max(0, Math.sin(kk * 15)) * 0.05;
+      tmp.copy(wc.knockAt); tmp.z += 0.04 + tap;
+      reach(r.armR, tmp, tmp2.set(-1, -0.6, -0.4), Math.min(1, e * 1.6), 0.6);
+    }
     r.armL.sh.rotation.x += Math.sin(ph + Math.PI) * 0.4 * w * (1 - kH);
     r.armR.sh.rotation.x += Math.sin(ph) * 0.4 * w * (1 - kH);
     if (st.u < 1) { const e = smooth(st.u); joints.forEach((j, i) => { qT.copy(j.quaternion); j.quaternion.slerpQuaternions(seatQ[i], qT, e); }); }
@@ -145,6 +161,46 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
     if (!tgt) { hS.on[k] = false; return null; }
     if (!hS.on[k]) { hS[k].copy(tgt); hS.on[k] = true; } else hS[k].lerp(tgt, Math.min(1, dt * 13));
     return hS[k];
+  }
+  // la gita al bagno, passo per passo. g: { gate (la porta è aperta per lui), wait (occupato: aspetta il turno),
+  // out (il tempo dentro è finito e la porta è aperta) }
+  function wcStep(dt, want, g) {
+    const giveUp = () => { st.wi = wcGo.length - 2; setMode('fromWc'); };
+    const m = st.mode;
+    if (m === 'toWc') {
+      if (want !== 'wc') { st.wi = Math.min(st.wi, wcGo.length - 2); setMode('fromWc'); return; }
+      const last = st.wi >= wcGo.length - 1;
+      if (walk(wcGo[st.wi], dt, 2.2) < (last ? 0.05 : 0.25)) { if (last) setMode('door'); else st.wi++; }
+    } else if (m === 'door') {
+      turn(Math.PI, dt, 6);
+      if (want !== 'wc') giveUp();
+      else if (g.wait && st.t > 1.6) setMode('wait');
+      else if (g.gate) setMode('enter');
+    } else if (m === 'wait') {
+      if (want !== 'wc') giveUp();
+      else if (!g.wait) setMode('toDoor');
+      else if (walk(wcW, dt, 1.3) < 0.05) turn(Math.atan2(wcK.x - wcW.x, wcK.z - wcW.z), dt, 5);
+    } else if (m === 'toDoor') {
+      if (want !== 'wc') giveUp();
+      else if (walk(wcK, dt, 1.3) < 0.05) setMode('door');
+    } else if (m === 'enter') {
+      // dalla soglia dritto dentro
+      const to = st.wi === 0 ? wcS : wcI;
+      if (walk(to, dt, 1.2) < (st.wi === 0 ? 0.12 : 0.05)) { if (st.wi === 0) st.wi = 1; else { st.wi = 0; setMode('in'); } }
+    } else if (m === 'in') {
+      turn(-Math.PI / 2, dt, 4);
+      if (g.out) setMode('exit');
+    } else if (m === 'exit') {
+      const to = st.wi === 0 ? wcS : wcK;
+      if (walk(to, dt, 1.3) < (st.wi === 0 ? 0.12 : 0.1)) { if (st.wi === 0) st.wi = 1; else giveUp(); }
+    } else if (m === 'fromWc') {
+      if (walk(wcGo[st.wi], dt, 2.2) < (st.wi > 0 ? 0.25 : 0.04)) {
+        if (st.wi > 0) st.wi--;
+        else if (want === 'console') { st.wi = 1; setMode('out'); }
+        else if (want === 'wc') { st.wi = 1; setMode('toWc'); }
+        else setMode('turn');
+      }
+    }
   }
   function finishSit() {
     st.u = 0; st.speed = 0; st.kH = 0; st.dx = 0;
@@ -156,5 +212,5 @@ export function createMassimo({ root, path, spot, face = 0, floorY = 0, reducedM
     r.busy = false;
     setMode('seat');
   }
-  return { root, st, update, atConsole: () => st.mode === 'console', seated: () => st.mode === 'seat' };
+  return { root, st, update, atConsole: () => st.mode === 'console', seated: () => st.mode === 'seat', onWc: () => WC_MODES.has(st.mode) };
 }

@@ -539,7 +539,16 @@ async function start() {
   const bath = loft.bath;
   zoneOf.set(bath.bookPick, 'make'); allPicks.push(bath.bookPick);
   zoneOf.set(bath.keyPick, 'make'); allPicks.push(bath.keyPick);
-  const bathM = { on: false, t: 0 };
+  zoneOf.set(bath.signPick, 'make'); allPicks.push(bath.signPick);
+  // i tasti "vado in bagno": uno sulla scrivania di Massimo, uno sul tavolino di Guglielmo
+  for (const [who, zone] of [['massimo', 'mind'], ['guglielmo', 'strategy']]) {
+    const b = bath.wcButtons[who]; b.pick.userData.item = b.group;
+    zoneOf.set(b.pick, zone); allPicks.push(b.pick);
+  }
+  const bathM = { on: false, ready: false, t: 0 };
+  // chi occupa il bagno (claim: 'massimo' | 'guglielmo' | 'user' | null) e lo stato della gita di ognuno
+  const mkTrip = () => ({ want: false, tIn: 0, kT: -1, lastMode: '', wasIn: false, flushed: false, opening: false, g: { gate: false, wait: false, out: false, knock: -1 } });
+  const wcTrip = { claim: null, massimo: mkTrip(), guglielmo: mkTrip() };
   const updateTargets = () => setHover(null);
   function rayAt(cx, cy) {
     const [u, v] = lensUV(cx / innerWidth, 1 - cy / innerHeight, lensK(), innerWidth / innerHeight);
@@ -558,7 +567,7 @@ async function start() {
   // le aree intere si cliccano solo da lontano (vista d'insieme), da vicino si cliccano gli oggetti
   const overview = () => !rig.st.walk && rig.cur.r > 7.5;
   function hit(cx, cy) {
-    if (bathM.on) { const b = hitIn(bath.picks, cx, cy); return b ? b.o : null; }
+    if (bathM.on) { if (!bathM.ready) return null; if (bath.magSt.on) return bath.magPick; const b = hitIn(bath.picks, cx, cy); return b ? b.o : null; }
     if (djM.on) { const c = hitIn(Z.bar.djControls, cx, cy); if (c) return c.o; }
     // al cabinato i tasti vengono prima di Guglielmo, che ci sta accanto con le mani sui comandi
     if (nav.active === IDX.lab) { const l = hitIn(Z.lab.buttons, cx, cy); if (l) return l.o; }
@@ -573,17 +582,21 @@ async function start() {
   const tip = $('.tip');
   // l'oggetto che si gonfia al passaggio del puntatore. Il flipper no: è grande e, gonfiandosi, usciva dall'inquadratura
   const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (proxyOf.has(o) || o === Z.lab.pinPick || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
-  const BATH_TIPS = { tub: tx('Tuffa le mani nelle palline'), duck: tx('Strizza la paperella'), wc: tx('Tira lo sciacquone'), mirror: tx('Appanna lo specchio') };
+  const BATH_TIPS = { tub: tx('Tuffa le mani nelle palline'), duck: tx('Strizza la paperella'), wc: tx('Tira lo sciacquone'), mirror: tx('Appanna lo specchio'), roll: tx('Srotola i crediti'), mag: tx('Sfoglia la rivista') };
   function tipText(o) {
+    if (o.userData.bath === 'mag' && bath.magSt.on) return tx('Gira pagina');
+    if (o.userData.bath === 'roll' && bath.rollSt.out) return tx('Riavvolgi i crediti');
     if (o.userData.bath) return BATH_TIPS[o.userData.bath];
+    if (o.userData.wcBtn) return o.userData.wcBtn === 'massimo' ? tx('Massimo va in bagno') : tx('Guglielmo va in bagno');
     if (o.userData.djc) return tx(o.userData.djc.label);
     const zid = proxyOf.get(o);
     if (zid) return tx('Vai a: {x}', { x: STOPS[IDX[zid]].label });
+    if (o.userData.bathDoor) return bath.st.occ && bath.st.occ !== 'user' ? tx('Occupato: bussa') : bath.st.unlocked ? tx('Entra nel bagno') : tx('Digita il codice');
     const z = zoneOf.get(o);
     if (z !== STOPS[nav.active]?.id && !near(o)) return tx('Vai a: {x}', { x: STOPS[IDX[z]].label });
     if (o.userData.person) return pcards.st.open === o.userData.person ? tx('Spegni l’ologramma') : tx('Conosci {x}', { x: o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo' });
     if (o.userData.barman) return tx('Ordina un drink');
-    if (o.userData.bathDoor) return bath.st.unlocked ? tx('Tira il libro rosso') : tx('Digita il codice');
+    if (o.userData.bathDoor) return bath.st.occ && bath.st.occ !== 'user' ? tx('Occupato: bussa') : bath.st.unlocked ? tx('Entra nel bagno') : tx('Digita il codice');
     if (holdOf.has(o)) return '';
     if (z === 'mind') return tx('Esegui il codice');
     if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || tx('Cosa facciamo');
@@ -649,7 +662,7 @@ async function start() {
     drag.moved += Math.abs(dx) + Math.abs(dy);
     if (drag.moved < 6) return;
     if (!drag.live) { drag.live = true; interrupt(); setHover(null); root.classList.add('is-dragging'); }
-    if (ptrs.size >= 2) {
+    if (ptrs.size >= 2 && !bathM.on) {
       const t = twoInfo();
       if (drag.two) {
         rig.dolly(drag.two.d / Math.max(1, t.d), focusAt(t.x, t.y));
@@ -659,6 +672,7 @@ async function start() {
       return;
     }
     const H = innerHeight;
+    if (bathM.on) { bathDrag(dx / H, dy / H); return; }
     if (drag.mode === 'pan') { rig.pan(dx, dy); learned('move'); }
     else {
       const sp = rig.st.walk ? 1.6 : 2.6; // in Walk si guarda attorno più lentamente
@@ -697,7 +711,7 @@ async function start() {
     if (ptrs.size) return;
     const d = drag; drag = null;
     root.classList.remove('is-dragging');
-    if (d && d.live && d.mode === 'orbit' && e.pointerType !== 'mouse' && !rig.st.walk && !reducedMotion && e.timeStamp - fling.ts < 80) {
+    if (d && d.live && d.mode === 'orbit' && !bathM.on && e.pointerType !== 'mouse' && !rig.st.walk && !reducedMotion && e.timeStamp - fling.ts < 80) {
       const v = Math.hypot(fling.vx, fling.vy);
       if (v > 0.35) { const c = Math.min(1, 4 / v); fling.vx *= c; fling.vy *= c; fling.on = true; }
     }
@@ -722,6 +736,7 @@ async function start() {
     // sopra pannelli e menu la rotella li fa scorrere; altrove (anche sopra pin e barra) muove la camera
     if ((e.target.closest && e.target.closest('.stop.is-on .panel__card, .menu, .play')) || state.playing || pin.st.active || dive.on || hold.i >= 0) return;
     e.preventDefault();
+    if (bathM.on) return;
     interrupt();
     const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
     if (e.ctrlKey && !rig.st.walk) { rig.dolly(Math.exp(dy * 0.01), focusAt(e.clientX, e.clientY)); learned('zoom'); return; } // pinch del trackpad
@@ -756,7 +771,14 @@ async function start() {
   const state = { cat: 0, catAuto: 0, work: 0, lab: 0, lampOn: true, mood: 'red', potted: [false, false, false, false], playing: false };
 
   function pick(o) {
-    if (o.userData.bath) { lsfx.pick3D(); bath.poke(o.userData.bath, gsap, { sfx: lsfx, reducedMotion, t: bathM.t }); return; }
+    if (o.userData.bath) {
+      lsfx.pick3D();
+      const w = o.userData.bath;
+      if (w === 'roll') bathRoll(); else if (w === 'mag') bathMag(); else bath.poke(w, gsap, { sfx: lsfx, reducedMotion, t: bathM.t });
+      return;
+    }
+    if (o.userData.wcBtn) { lsfx.pick3D(); wcCall(o.userData.wcBtn); return; }
+    if (o.userData.bathDoor) { lsfx.pick3D(); askCode(); return; }
     const zid = proxyOf.get(o);
     if (zid) { lsfx.pick3D(); go(IDX[zid]); return; }
     const id = zoneOf.get(o);
@@ -768,7 +790,6 @@ async function start() {
     // le persone: da vicino si incontrano (le foto vere, il saluto del barman)
     if (o.userData.person) { meet(o.userData.person); return; }
     if (o.userData.barman) { greet(); return; }
-    if (o.userData.bathDoor) { askCode(); return; }
     bump(visualOf(o), 0.94); setTimeout(() => bump(visualOf(o), hovered === o ? 1.05 : 1), 120);
     loadZone(id);
     if (holdOf.has(o)) focusScreen(o);
@@ -896,7 +917,8 @@ async function start() {
       stick: (out) => Z.lab.stick.getWorldPosition(out),
     };
   })();
-  const gu = createGuglielmo({ root: Z.strategy.person, pool, stick: Z.method.cue, stand: Z.method.stand, arcade: arcadeSpot, reducedMotion, onStep: () => lsfx.step?.() });
+  const gu = createGuglielmo({ root: Z.strategy.person, pool, stick: Z.method.cue, stand: Z.method.stand, arcade: arcadeSpot, reducedMotion, onStep: () => lsfx.step?.(),
+    wc: { path: [[-0.9, -1.75], [-7.2, -1.45]], knock: bath.spots.knockG, sill: bath.spots.sill, inside: bath.spots.inside, wait: bath.spots.waitG, knockAt: bath.spots.knockAt } });
   let guWant = 'seat';
   // clic su una persona: le sue foto vere compaiono accanto alla figura (peoplecards.js)
   const pcards = createPeopleCards({
@@ -1103,37 +1125,160 @@ async function start() {
   }
   $('.js-pin-exit')?.addEventListener('click', exitPin);
 
-  /* ---------------- il bagno segreto: la libreria gira, il tetto si apre, la camera entra ---------------- */
+  /* ---------------- il bagno segreto: la libreria-porta si apre, si entra camminando, trascinando si guarda attorno ---------------- */
   const bathCam = { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 46 };
+  // la posa dentro il bagno: posizione e sguardo (yaw 0 = verso +z, π = verso -z; pitch negativo = in basso)
+  const bathLook = { pos: new THREE.Vector3(), yaw: Math.PI, pitch: 0, fov: 30, tl: null };
   const bathHud = $('.js-bathhud');
-  function bathPose() {
-    const v = innerWidth < innerHeight ? bath.view.tall : bath.view.wide;
-    bathCam.pos.set(...v.pos); bathCam.look.set(...v.look); bathCam.fov = v.fov;
+  const bdir = new THREE.Vector3();
+  const unwrapTo = (from, to) => { let d = (to - from) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return from + d; };
+  function bathApply() {
+    const cp = Math.cos(bathLook.pitch);
+    bdir.set(Math.sin(bathLook.yaw) * cp, Math.sin(bathLook.pitch), Math.cos(bathLook.yaw) * cp);
+    bathCam.pos.copy(bathLook.pos);
+    bathCam.look.copy(bathLook.pos).addScaledVector(bdir, 3);
+    bathCam.fov = bathLook.fov;
+  }
+  // l'obiettivo si allarga sugli schermi stretti, per avere dentro la stanza
+  const bathFov = (v) => v.fov || (innerWidth < innerHeight ? 86 : 72);
+  const BATH_VIA = { pos: [-7.7, 2.3, 0.45], yaw: Math.PI + 0.5, pitch: -0.2, fov: 40 };
+  // una tappa del cammino: posizione, sguardo e obiettivo insieme
+  function bathStep(tl, v, dur, ease = 'power2.inOut', at = '>') {
+    const q = reducedMotion ? 0.01 : dur;
+    const yaw = unwrapTo(tl.__yaw ?? bathLook.yaw, v.yaw); tl.__yaw = yaw;
+    tl.to(bathLook.pos, { x: v.pos[0], y: v.pos[1], z: v.pos[2], duration: q, ease }, at)
+      .to(bathLook, { yaw, pitch: v.pitch, fov: bathFov(v), duration: q, ease }, '<');
+    return tl;
+  }
+  function bathMove(v, dur) {
+    bathLook.tl?.kill();
+    const tl = gsap.timeline(); bathLook.tl = tl;
+    return bathStep(tl, v, dur, 'power2.inOut', 0);
+  }
+  function bathDrag(dx, dy) {
+    if (!bathM.ready) return;
+    const sp = 2.2 * (bathLook.fov / 72);
+    const lo = Math.PI - 1.0, y0 = ((bathLook.yaw - lo) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) + lo;
+    bathLook.yaw = clamp(y0 + dx * sp, lo, Math.PI + 3.5);
+    bathLook.pitch = clamp(bathLook.pitch + dy * sp, -1.35, 0.7);
+  }
+  // chi è dentro? bussa, e chi è dentro risponde "occupato"
+  function occupiedKnock() {
+    const w = wcTrip.claim;
+    lsfx.knockDoor();
+    if (w && w !== 'user') setTimeout(() => lsfx.occupied(w), reducedMotion ? 80 : 900);
+    bath.wrong(gsap, reducedMotion);
+    live.textContent = tx('Occupato');
   }
   function enterBath() {
-    if (bathM.on || bath.st.busy) return;
+    if (bathM.on || codeM.on) return;
     stopTour();
     if (rig.st.walk) setWalk(false);
     if (nav.active !== IDX.make || nav.flight) { fly(IDX.make, enterBath); return; }
-    bathM.on = true;
-    bathPose();
+    if (wcTrip.claim && wcTrip.claim !== 'user') { occupiedKnock(); return; }
+    bathM.on = true; bathM.ready = false;
+    wcTrip.claim = 'user'; bath.setOcc('user');
     root.classList.add('is-bath');
     if (bathHud) bathHud.hidden = false;
-    bath.open(gsap, { sfx: lsfx, reducedMotion });
-    gsap.to(bathCam, { k: 1, duration: reducedMotion ? 0.01 : 2.1, delay: reducedMotion ? 0 : 0.6, ease: 'power3.inOut', overwrite: true });
+    // si parte da dove guarda ora la camera: prima dalla finestra sul corridoio, poi davanti alla porta, poi dentro
+    camera.getWorldDirection(bdir);
+    bathLook.tl?.kill();
+    bathLook.pos.copy(camera.position); bathLook.yaw = Math.atan2(bdir.x, bdir.z); bathLook.pitch = Math.asin(clamp(bdir.y, -1, 1)); bathLook.fov = camera.fov;
+    bathApply(); bathCam.k = 1;
+    const tl = gsap.timeline({ onComplete: () => { bathM.ready = true; } }); bathLook.tl = tl;
+    bathStep(tl, BATH_VIA, 1.0, 'power2.inOut', 0);
+    bathStep(tl, bath.view.out, 1.0);
+    tl.add(() => bath.setDoor(true, gsap, { sfx: lsfx, reducedMotion, onDone: () => { bath.st.open = true; } }), '<0.15');
+    bath.lightOn(true, gsap);
+    bathStep(tl, bath.view.in, 2.3, 'power2.inOut', '>0.7');
     live.textContent = tx('Il bagno segreto');
   }
-  function exitBath() {
+  function exitBath(fast = false) {
     if (!bathM.on) return;
-    bathM.on = false;
+    bathM.on = false; bathM.ready = false;
     root.classList.remove('is-bath');
     if (bathHud) bathHud.hidden = true;
+    if (bath.magSt.on) bath.magPut(gsap, { sfx: lsfx, reducedMotion });
+    if (bath.rollSt.out) bath.rollToggle(gsap, { sfx: lsfx, reducedMotion });
+    bathLook.tl?.kill();
+    const done = () => {
+      bath.setDoor(false, gsap, { sfx: lsfx, reducedMotion });
+      bath.lightOn(false, gsap);
+      bath.st.open = false;
+      if (wcTrip.claim === 'user') { wcTrip.claim = null; bath.setOcc(null); }
+    };
+    const tl = gsap.timeline(); bathLook.tl = tl;
+    if (!fast) {
+      bathStep(tl, bath.view.out, 1.6, 'power2.inOut', 0);
+      tl.add(done);
+      bathStep(tl, BATH_VIA, 1.0, 'power2.inOut', '>0.35');
+    } else done();
     const back = !nav.flight;
-    // la stanza si richiude mentre la camera arretra
-    bath.close(gsap, { sfx: lsfx, reducedMotion });
-    gsap.to(bathCam, { k: 0, duration: reducedMotion ? 0.01 : 1.4, ease: 'power3.inOut', overwrite: true, onComplete: () => { if (back && !nav.flight) land(IDX.make); } });
+    tl.to(bathCam, { k: 0, duration: reducedMotion ? 0.01 : 1.1, ease: 'power3.inOut', onComplete: () => { if (back && !nav.flight) land(IDX.make); } }, fast ? 0 : '>-0.2');
   }
-  $('.js-bath-exit')?.addEventListener('click', exitBath);
+  // il rotolo: si srotola e la camera scende a leggere i crediti; di nuovo, si riavvolge e si torna a guardare la stanza
+  function bathRoll() {
+    const out = !bath.rollSt.out;
+    bath.rollToggle(gsap, { sfx: lsfx, reducedMotion });
+    bathMove(out ? bath.view.roll : bath.view.in, out ? 1.3 : 1.1);
+  }
+  function bathMag() {
+    if (!bath.magSt.on) bath.magTake(gsap, { sfx: lsfx, reducedMotion }); else bath.magNext(gsap, { sfx: lsfx, reducedMotion });
+  }
+  bath.setWork([...WORK, ...LAB]);
+
+  /* ---------------- le gite in bagno di Massimo e Guglielmo ---------------- */
+  // si preme il tasto: la persona si alza, va alla porta, bussa se è occupato (e aspetta il suo turno), altrimenti
+  // apre ed entra; dentro resta qualche secondo, tira lo sciacquone, esce e la porta si richiude
+  function wcCall(who) {
+    const T = wcTrip[who], P = who === 'massimo' ? ms : gu;
+    bath.pressButton(who, gsap); lsfx.uiClick?.();
+    if (T.want || P.onWc()) return;
+    T.want = true; T.tIn = 0;
+    live.textContent = who === 'massimo' ? tx('Massimo va in bagno') : tx('Guglielmo va in bagno');
+  }
+  function wcRelease(who) {
+    if (wcTrip.claim !== who) return;
+    wcTrip.claim = null; bath.setOcc(null);
+    bath.setDoor(false, gsap, { sfx: lsfx, reducedMotion }); bath.lightOn(false, gsap);
+    wcTrip[who].opening = false;
+  }
+  function wcTick(dt) {
+    for (const who of ['massimo', 'guglielmo']) {
+      const T = wcTrip[who], P = who === 'massimo' ? ms : gu, g = T.g, m = P.st.mode;
+      g.gate = false; g.wait = false; g.out = false;
+      if (m === 'door' || m === 'wait') {
+        const other = wcTrip.claim && wcTrip.claim !== who;
+        if (other) {
+          g.wait = true;
+          if (m === 'door' && T.lastMode !== 'door') { T.kT = 0; T.knocked = false; }
+        } else {
+          if (!wcTrip.claim) { wcTrip.claim = who; bath.setOcc(who); }
+          if (!T.opening) { T.opening = true; bath.setDoor(true, gsap, { sfx: lsfx, reducedMotion }); bath.lightOn(true, gsap); }
+          g.gate = bath.st.doorK > 0.96 && !bath.st.busy;
+        }
+      }
+      // la mano che bussa e il suono: tre colpi, poi la voce di chi è dentro
+      if (T.kT >= 0) {
+        T.kT += dt;
+        if (!T.knocked && T.kT > 0.25) { T.knocked = true; lsfx.knockDoor(); const o = wcTrip.claim; if (o && o !== 'user') setTimeout(() => lsfx.occupied(o), reducedMotion ? 80 : 900); }
+        if (T.kT > 1.4) T.kT = -1;
+      }
+      g.knock = T.kT;
+      if (m === 'in') {
+        T.wasIn = true; T.tIn += dt;
+        if (T.tIn > 6 && !T.flushed) { T.flushed = true; bath.poke('wc', gsap, { sfx: lsfx, reducedMotion }); }
+        if (T.tIn > 9.5) g.out = true;
+      }
+      if (m === 'exit') T.want = false;
+      if (m === 'fromWc' || !P.onWc()) {
+        if (T.wasIn) { T.wasIn = false; T.tIn = 0; T.flushed = false; wcRelease(who); }
+        else if (wcTrip.claim === who) wcRelease(who);   // ci ha rinunciato prima di entrare
+      }
+      T.lastMode = m;
+    }
+  }
+  $('.js-bath-exit')?.addEventListener('click', () => exitBath());
 
   /* ---------------- la libreria segreta si apre con un codice di 4 cifre ---------------- */
   const SECRET = '2222';
@@ -1146,7 +1291,9 @@ async function start() {
     if (cls) { void codeD.offsetWidth; codeD.classList.add(cls); }
   };
   function askCode() {
-    if (bathM.on || bath.st.busy || codeM.on) return;
+    if (bathM.on || codeM.on) return;
+    if (wcTrip.claim && wcTrip.claim !== 'user') { occupiedKnock(); return; }
+    if (bath.st.busy) return;
     if (bath.st.unlocked) { enterBath(); return; }
     stopTour();
     if (rig.st.walk) setWalk(false);
@@ -1191,12 +1338,13 @@ async function start() {
     if (e.target.closest && e.target.closest('button, a, input')) return;
     if (/^(Arrow|Page|Key[WASDQE])/.test(e.code) || e.key === ' ' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
-  window.addEventListener('resize', () => { if (bathM.on) bathPose(); });
+  window.addEventListener('resize', () => { if (bathM.on && !bathLook.tl?.isActive()) bathLook.fov = bathFov(bath.view.in); });
   // dentro il bagno la tastiera serve solo per uscire
   window.addEventListener('keydown', (e) => {
     if (!bathM.on) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exitBath(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (bath.magSt.on) bath.magPut(gsap, { sfx: lsfx, reducedMotion }); else exitBath(); return; }
     if (e.target.closest && e.target.closest('button, a, input')) return;
+    if (/^Arrow/.test(e.code) && bathM.ready) { e.preventDefault(); e.stopImmediatePropagation(); bathDrag(e.code === 'ArrowLeft' ? 0.06 : e.code === 'ArrowRight' ? -0.06 : 0, e.code === 'ArrowUp' ? -0.04 : e.code === 'ArrowDown' ? 0.04 : 0); return; }
     if (/^(Arrow|Page|Digit|Key[WASDQE])/.test(e.code) || e.key === ' ' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   window.addEventListener('resize', () => { if (!pin.st.active) return; const P = pin.playerPose(); pinCam.pos.copy(P.pos); pinCam.look.copy(P.look); pinCam.fov = P.fov; });
@@ -1827,6 +1975,7 @@ async function start() {
     root: Z.mind.person, chair: Z.mind.chair, reducedMotion, onStep: () => lsfx.step?.(),
     path: msPath(), spot: (() => { const p = djw(new THREE.Vector3(0, 0, -0.66)); return [p.x, p.z]; })(),
     face: Z.bar.dj.rotation.y,
+    wc: { path: [], knock: bath.spots.knockM, sill: bath.spots.sill, inside: bath.spots.inside, wait: bath.spots.waitM, knockAt: bath.spots.knockAt },
   });
   function msPath() {
     // dalla scrivania verso il centro, dietro il bancone del bar, fino al retro della console
@@ -1836,7 +1985,7 @@ async function start() {
   }
   const handA = new THREE.Vector3(), handB = new THREE.Vector3();
   function massimoHands() {
-    const h = { L: null, R: null, focusX: 0, beat: null };
+    const h = { L: null, R: null, focusX: 0, beat: null, wc: wcTrip.massimo.g };
     if (!ms.atConsole()) return h;
     const t = nowS();
     // le mani "a riposo": sulle manopole del mixer, che si muovono un poco a tempo
@@ -2257,10 +2406,10 @@ async function start() {
     // al flipper, dal posto del giocatore
     if (pinCam.k > 0.0001) { const e = pinCam.k; cur.pos.lerp(pinCam.pos, e); cur.look.lerp(pinCam.look, e); cur.fov += (pinCam.fov - cur.fov) * e; }
     // nel bagno segreto (se intanto si va altrove, si esce)
-    if (bathM.on && (nav.flight || nav.active !== IDX.make)) exitBath();
+    if (bathM.on && (nav.flight || nav.active !== IDX.make)) exitBath(true);
     if (codeM.on && (nav.flight || nav.active !== IDX.make)) closeCode();
     if (djM.on && (nav.flight || nav.active >= 0)) leaveConsole();
-    if (bathCam.k > 0.0001) { const e = bathCam.k; cur.pos.lerp(bathCam.pos, e); cur.look.lerp(bathCam.look, e); cur.fov += (bathCam.fov - cur.fov) * e; }
+    if (bathCam.k > 0.0001) { bathApply(); const e = bathCam.k; cur.pos.lerp(bathCam.pos, e); cur.look.lerp(bathCam.look, e); cur.fov += (bathCam.fov - cur.fov) * e; }
     // davanti al cabinato mentre si gioca
     if (arcCam.k > 0.0001) { const e = arcCam.k; cur.pos.lerp(arcCam.pos, e); cur.look.lerp(arcCam.look, e); cur.fov += (arcCam.fov - cur.fov) * e; }
     // al bar, durante la preparazione del drink
@@ -2294,7 +2443,7 @@ async function start() {
 
     // scena
     loft.update(t, dt);
-    bathM.t = t; bath.update(t, dt, renderer);
+    bathM.t = t; wcTick(dt); bath.update(t, dt, renderer, camera);
     const atMake = 1 - clamp((camera.position.distanceTo(Z.make.holoAt) - 3) / 4, 0, 1);
     holo.update(t, renderer.getPixelRatio(), loft.moodColor, atMake * 0.6);
     // nella vista d'insieme l'ologramma cambia forma da solo
@@ -2336,7 +2485,8 @@ async function start() {
       else if (dest === IDX.lab && !pin.st.active) guWant = 'arcade';
       else if (dest >= 0 && !pool.st.moving) guWant = 'seat';
       const waited = aim.on || shotQ !== null;
-      gu.update(dt, guWant, gu.atTable() && (waited || pool.st.cooling || (guideOn && pool.ready())), t, waited);
+      const guGo = wcTrip.guglielmo.want && !aim.on && shotQ === null ? 'wc' : guWant;
+      gu.update(dt, guGo, gu.atTable() && (waited || pool.st.cooling || (guideOn && pool.ready())), t, waited, wcTrip.guglielmo.g);
       // la stecca sulla bianca solo con lui al suo posto; il colpo in coda parte quando si è chinato
       pool.holdStick((guideOn || shotQ !== null) && gu.inPlace());
       if (shotQ !== null && gu.inPlace() && gu.st.k > 0.6) { const pw = shotQ; shotQ = null; pool.shoot(pw); }
@@ -2349,7 +2499,7 @@ async function start() {
     if (nearDj || djM.on || djM.anim[0] || djM.anim[1]) updateConsole(dt);
     if (nearBar) barman.update(dt, camera);
     // Massimo alla console finché la console è aperta (o ha appena cambiato un disco), poi torna alla scrivania
-    ms.update(dt, djM.on || nowS() < djM.wantT || djM.anim[0] || djM.anim[1] ? 'console' : 'desk', massimoHands(), t);
+    ms.update(dt, djM.on || nowS() < djM.wantT || djM.anim[0] || djM.anim[1] ? 'console' : wcTrip.massimo.want ? 'wc' : 'desk', massimoHands(), t);
     // lo storyboard cambia schermata ogni pochi secondi
     if (!board.loaded && camera.position.distanceTo(Z.strategy.anchor) < 9) loadBoard();
     if (board.loaded) {
@@ -2461,7 +2611,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { hit, pick, bath, bathM, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { gsap, hit, pick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

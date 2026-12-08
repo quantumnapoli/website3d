@@ -316,27 +316,83 @@ export default async function (page, shot, ok) {
   await wait(800);
   ok('Esc esce da Walk', !(await rs()).walk);
 
-  // il bagno segreto: il libro rosso della libreria in fondo a "Cosa facciamo" apre la porta
+  // il bagno segreto: la libreria-porta sulla parete di fronte a Massimo (a sinistra del tastierino) chiede il codice;
+  // aperta, si entra camminando, ci si guarda attorno trascinando; dentro il rotolo dei crediti e la rivista
   await page.evaluate(() => window.__loft.go(2));
   await arrive('make', 1500);
   const book = await page.evaluate(() => window.__loft.screenOf(window.__loft.bath.bookPick, 0));
   await page.mouse.click(book[0], book[1]);
   await page.waitForFunction(() => window.__loft.codeM.on, null, { timeout: 30000 }).catch(() => {});
-  ok('clic sul libro rosso: si apre il tastierino a codice (la libreria resta chiusa)', await page.evaluate(() => window.__loft.codeM.on && !document.querySelector('.js-codehud').hidden && !window.__loft.bath.st.open && !window.__loft.bath.st.unlocked));
+  ok('clic sulla libreria-porta: si apre il tastierino a codice (la porta resta chiusa)', await page.evaluate(() => window.__loft.codeM.on && !document.querySelector('.js-codehud').hidden && !window.__loft.bath.st.open && !window.__loft.bath.st.unlocked));
   await shot('codice');
   for (const k of '1234') await page.keyboard.press(k);
   await wait(900);
-  ok('codice sbagliato: respinto, il tastierino si svuota e la libreria resta chiusa', await page.evaluate(() => window.__loft.codeM.on && window.__loft.codeM.v === '' && !window.__loft.bath.st.unlocked && Math.abs(window.__loft.bath.door.rotation.y) < 0.05));
+  ok('codice sbagliato: respinto, il tastierino si svuota e la porta resta chiusa', await page.evaluate(() => window.__loft.codeM.on && window.__loft.codeM.v === '' && !window.__loft.bath.st.unlocked && Math.abs(window.__loft.bath.door.rotation.y) < 0.05));
   for (const k of '2222') await page.keyboard.press(k);
-  await page.waitForFunction(() => window.__loft.bath.st.open, null, { timeout: 60000 }).catch(() => {});
-  const bath = await page.evaluate(() => ({ open: window.__loft.bath.st.open, cls: document.documentElement.classList.contains('is-bath'), hud: !document.querySelector('.js-bathhud').hidden, door: window.__loft.bath.door.rotation.y, leaf: window.__loft.bath.leaf.rotation.y }));
-  ok('codice 2222: la libreria si apre, la porta WC si spalanca ed entri nel bagno segreto', bath.open && bath.cls && bath.hud && Math.abs(bath.door) > 1 && Math.abs(bath.leaf) > 1, JSON.stringify(bath));
-  await page.evaluate(() => { const L = window.__loft; L.bath.poke('duck', window.gsap, { t: L.bathM.t }); L.bath.poke('wc', window.gsap, { t: L.bathM.t }); });
-  await wait(2500);
+  // in headless i tween rallentano: li si porta a fine corsa finché non si è dentro
+  for (let i = 0; i < 40; i++) {
+    if (await page.evaluate(() => window.__loft.bathM.ready && window.__loft.bath.st.doorK > 0.96)) break;
+    await wait(1000);
+    await page.evaluate(() => { const L = window.__loft; if (L.nav.flight) L.nav.flight.tween.progress(1); else L.bathLook.tl?.progress(1); });
+  }
+  await wait(800);
+  const bath = await page.evaluate(() => { const L = window.__loft; return { on: L.bathM.on, ready: L.bathM.ready, cls: document.documentElement.classList.contains('is-bath'), hud: !document.querySelector('.js-bathhud').hidden, door: L.bath.st.doorK, occ: L.bath.st.occ, z: L.bathLook.pos.z }; });
+  ok('codice 2222: la porta si apre e si entra camminando nel bagno segreto', bath.on && bath.ready && bath.cls && bath.hud && bath.door > 0.96 && bath.z < -2.5, JSON.stringify(bath));
+  ok('dentro: l\'insegna è OCCUPATO e il bagno risulta occupato da noi', bath.occ === 'user');
+  const yaw0 = await page.evaluate(() => window.__loft.bathLook.yaw);
+  await page.mouse.move(400, 300); await page.mouse.down(); await page.mouse.move(520, 310, { steps: 6 }); await page.mouse.up();
+  await wait(400);
+  ok('si guarda attorno trascinando', Math.abs((await page.evaluate(() => window.__loft.bathLook.yaw)) - yaw0) > 0.1);
   await shot('bagno');
+  await page.evaluate(() => { const L = window.__loft; L.bath.poke('duck', L.gsap, { t: L.bathM.t }); L.bath.poke('wc', L.gsap, { t: L.bathM.t }); });
+  await wait(1500);
+  await page.evaluate(() => window.__loft.bathRoll());
+  await wait(3500);
+  await page.evaluate(() => { const L = window.__loft; L.gsap.globalTimeline.getChildren().forEach((t) => t.progress?.(1)); });
+  await wait(1200);
+  ok('il rotolo si srotola sul pavimento', await page.evaluate(() => window.__loft.bath.rollSt.out && window.__loft.bath.rollSt.p > 0.9));
+  await shot('bagno-crediti');
+  await page.evaluate(() => window.__loft.bathRoll());
+  await wait(800);
+  await page.evaluate(() => window.__loft.bathMag());
+  await wait(3500);
+  await page.evaluate(() => { const L = window.__loft; L.gsap.globalTimeline.getChildren().forEach((t) => t.progress?.(1)); });
+  await wait(1200);
+  ok('la rivista si apre sul portfolio', await page.evaluate(() => window.__loft.bath.magSt.on && window.__loft.bath.magSt.open > 0.9));
+  await shot('bagno-rivista');
+  await page.keyboard.press('Escape'); // il primo Esc ripone la rivista
+  await wait(2500);
+  ok('Esc ripone la rivista senza uscire dal bagno', await page.evaluate(() => !window.__loft.bath.magSt.on && window.__loft.bathM.on));
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !window.__loft.bathM.on && !window.__loft.bath.st.busy, null, { timeout: 60000 }).catch(() => {});
-  ok('Esc esce dal bagno e la libreria si richiude', await page.evaluate(() => !window.__loft.bathM.on && !document.documentElement.classList.contains('is-bath') && Math.abs(window.__loft.bath.door.rotation.y) < 0.05));
+  for (let i = 0; i < 25; i++) {
+    if (await page.evaluate(() => !window.__loft.bathM.on && !window.__loft.bath.st.busy && window.__loft.bathCam.k < 0.01)) break;
+    await wait(1000);
+    await page.evaluate(() => { const L = window.__loft; L.bathLook.tl?.progress(1); });
+  }
+  ok('Esc esce dal bagno: la porta si richiude e torna libero', await page.evaluate(() => { const L = window.__loft; return !L.bathM.on && !document.documentElement.classList.contains('is-bath') && Math.abs(L.bath.door.rotation.y) < 0.05 && !L.bath.st.occ; }));
+  // Massimo e Guglielmo: il tasto sulla scrivania lo manda in bagno; se è occupato, chi arriva dopo bussa e aspetta
+  const trip = await page.evaluate(() => {
+    const L = window.__loft, ev = [];
+    L.gsap.ticker.lagSmoothing(0);
+    L.wcCall('massimo');
+    const sim = (n, dt = 0.05) => { for (let i = 0; i < n; i++) {
+      L.wcTick(dt);
+      L.ms.update(dt, L.wcTrip.massimo.want ? 'wc' : 'desk', { wc: L.wcTrip.massimo.g }, 0);
+      L.gu.update(dt, L.wcTrip.guglielmo.want ? 'wc' : 'seat', false, 0, false, L.wcTrip.guglielmo.g);
+      L.bath.update(0, dt, null, null);
+    } };
+    let inside = false; let sawOcc = false; let gWaited = false; let gDone = false;
+    for (let k = 0; k < 4000; k++) {
+      sim(1);
+      if (k === 100) L.wcCall('guglielmo');
+      if (L.ms.st.mode === 'in') { inside = true; sawOcc = L.bath.st.occ === 'massimo'; }
+      if (L.gu.st.mode === 'wait') gWaited = true;
+      if (L.gu.st.mode === 'in') gDone = true;
+      if (k > 200 && L.ms.seated() && L.gu.seated() && !L.wcTrip.claim && !L.wcTrip.massimo.want && !L.wcTrip.guglielmo.want) break;
+    }
+    return { inside, sawOcc, gWaited, gDone, mSeat: L.ms.seated(), gSeat: L.gu.seated(), claim: L.wcTrip.claim };
+  });
+  ok('Massimo va in bagno (insegna OCCUPATO), Guglielmo lo trova occupato e aspetta, poi ci va e tornano entrambi a sedersi', trip.inside && trip.sawOcc && trip.gWaited && trip.gDone && trip.mSeat && trip.gSeat && !trip.claim, JSON.stringify(trip));
   // lingua: italiano di base, inglese con ?lang=en
   ok('il sito è in italiano', await page.evaluate(() => document.documentElement.lang === 'it' && document.querySelector('.js-menu').textContent.trim() === 'Aree'));
   const u = new URL(page.url()); u.searchParams.set('lang', 'en');

@@ -1,12 +1,15 @@
 // Il bagno segreto, nell'angolo in fondo a sinistra, dietro la parete dei prodotti.
-// Da fuori è una stanza chiusa con il tetto: la sua porta è una libreria piena di prodotti, con un libro rosso che
-// sporge. Tirato il libro, la libreria gira sul cardine, il tetto si alza come il coperchio di una scatola e la
-// parete davanti scende nel pavimento: la stanza si apre come una casa delle bambole.
-// Dentro: una vasca piena di palline rosse e blu con una paperella, un water d'oro con lo sciacquone, uno specchio
-// tondo al neon che si appanna e su cui un dito scrive "ciao", due anelli al neon come i due bottoni, asciugamani,
-// carta igienica, una pianta. Ogni oggetto si clicca.
+// Da fuori è una stanza chiusa con il tetto. La porta è una libreria piena di prodotti, sulla parete che guarda la
+// scrivania di Massimo, subito a sinistra del tastierino a codice. Si apre verso lo studio come una porta vera e si
+// entra camminando, senza abbassarsi: niente tetto che si alza, niente pareti che scendono.
+// Sopra la porta un'insegna: "WC" quando è libero, "OCCUPATO" rossa quando dentro c'è qualcuno (anche il tastierino
+// lo scrive). Ci vanno anche Massimo e Guglielmo (main.js decide chi entra, chi bussa e chi aspetta).
+// Dentro: una vasca piena di palline rosse e blu con una paperella che fa lo scratch, un water d'oro con lo sciacquone
+// e una rivista sopra con il portfolio vero, uno specchio tondo al neon che si appanna e su cui un dito scrive "ciao",
+// due anelli al neon come i due bottoni, asciugamani, una pianta, e un rotolo di carta igienica che si srotola sul
+// pavimento con i crediti: Massimo Morgante e Guglielmo Bottone. Ogni oggetto si clicca.
 import * as THREE from 'three';
-import { rbox, lathe, sph, cyl, torus, mk, group, canvasTex, rng } from './clay.js';
+import { rbox, lathe, rcyl, sph, cyl, torus, mk, group, canvasTex, rng } from './clay.js';
 import * as F from './models/furniture.js';
 
 /* ---------------- texture ---------------- */
@@ -49,13 +52,31 @@ function plane(w, h, tex) {
   const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tex, uv.getY(i) * h / tex);
   return g;
 }
+// una texture su canvas da ridisegnare (insegna, tastierino, pagine della rivista)
+function liveTex(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { c, ctx: c.getContext('2d'), t, w, h };
+}
+// testo che va a capo entro una larghezza; torna le righe
+function wrap(ctx, text, maxW) {
+  const out = []; let line = '';
+  for (const word of String(text).split(/\s+/)) {
+    const tryL = line ? `${line} ${word}` : word;
+    if (ctx.measureText(tryL).width > maxW && line) { out.push(line); line = word; } else line = tryL;
+  }
+  if (line) out.push(line);
+  return out;
+}
 
 /**
  * @param {object} o  { root, scene, M, xl (parete sinistra), quality }
  */
 export function buildBath({ root, scene, M, xl, quality = {} }) {
-  const B = { x0: xl, x1: -8.5, z0: -5.5, z1: -2.3, h: 2.9, T: 0.14, doorZ: -4.45, doorW: 1.1, doorH: 2.35 };
+  // la porta è sulla parete davanti (z1), quella che guarda la scrivania di Massimo
+  const B = { x0: xl, x1: -8.5, z0: -5.5, z1: -2.3, h: 2.9, T: 0.14, doorX: -9.3, doorW: 1.1, doorH: 2.35 };
   const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, W = B.x1 - B.x0, D = B.z1 - B.z0;
+  const DA = B.doorX - B.doorW / 2, DB = B.doorX + B.doorW / 2; // vano della porta: da DA (cardine) a DB
   const g = group(root);
   const tileMat = new THREE.MeshPhysicalMaterial({ map: tileTexture(), roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, color: '#ffffff' });
   tileMat.map.wrapS = tileMat.map.wrapT = THREE.RepeatWrapping;
@@ -65,46 +86,40 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   const gold = new THREE.MeshPhysicalMaterial({ color: '#e7b85c', metalness: 1, roughness: 0.17, clearcoat: 0.6, clearcoatRoughness: 0.1 });
   const TILE = 1.2;
 
-  /* ---- pavimento e pareti ---- */
+  /* ---- pavimento, pareti e tetto ---- */
   mk(plane(W, D, 1.5), floorMat, { parent: g, pos: [cx, 0.004, cz], rot: [-Math.PI / 2, 0, 0], cast: false });
   // piastrelle sulle pareti del loft (fondo e sinistra), fino al soffitto del bagno
   mk(plane(W, B.h, TILE), tileMat, { parent: g, pos: [cx, B.h / 2, B.z0 + 0.004], cast: false });
   mk(plane(D, B.h, TILE), tileMat, { parent: g, pos: [B.x0 + 0.004, B.h / 2, cz], rot: [0, Math.PI / 2, 0], cast: false });
-  // parete verso lo studio, con il vano della libreria
-  const zA = B.doorZ - B.doorW / 2, zB = B.doorZ + B.doorW / 2;
-  const east = [[B.z0, zA, 0, B.h], [zB, B.z1 + B.T / 2, 0, B.h], [zA, zB, B.doorH, B.h]];
-  // il tratto tra la libreria e la parete davanti scende insieme a lei: da lì guarda la telecamera
-  const south = group(g, [0, 0, 0]); south.userData.dynamic = true;
-  east.forEach(([a, b, y0, y1], i) => {
-    const par = i === 1 ? south : g;
-    mk(rbox(B.T, y1 - y0, b - a, 0.03, 3), M.shell, { parent: par, pos: [B.x1, (y0 + y1) / 2, (a + b) / 2] });
-    mk(plane(b - a, y1 - y0, TILE), tileMat, { parent: par, pos: [B.x1 - B.T / 2 - 0.003, (y0 + y1) / 2, (a + b) / 2], rot: [0, -Math.PI / 2, 0], cast: false });
-  });
+  // parete verso lo studio (a destra): piena, con il tastierino fuori
+  mk(rbox(B.T, B.h, D + B.T / 2, 0.03, 3), M.shell, { parent: g, pos: [B.x1, B.h / 2, cz + B.T / 4] });
+  mk(plane(D, B.h, TILE), tileMat, { parent: g, pos: [B.x1 - B.T / 2 - 0.003, B.h / 2, cz], rot: [0, -Math.PI / 2, 0], cast: false });
+  // parete davanti, con il vano della porta: due tratti pieni e l'architrave
+  for (const [a, b, y0, y1] of [[B.x0, DA, 0, B.h], [DB, B.x1, 0, B.h], [DA, DB, B.doorH, B.h]]) {
+    mk(rbox(b - a, y1 - y0, B.T, 0.03, 3), M.shell, { parent: g, pos: [(a + b) / 2, (y0 + y1) / 2, B.z1] });
+    mk(plane(b - a, y1 - y0, TILE), tileMat, { parent: g, pos: [(a + b) / 2, (y0 + y1) / 2, B.z1 - B.T / 2 - 0.003], rot: [0, Math.PI, 0], cast: false });
+  }
   // stipiti neri attorno alla libreria, dal lato dello studio
-  for (const z of [zA - 0.03, zB + 0.03]) mk(rbox(0.06, B.doorH + 0.06, 0.06, 0.015, 2), M.black, { parent: g, pos: [B.x1 + B.T / 2 + 0.02, B.doorH / 2, z] });
-  mk(rbox(0.06, 0.06, B.doorW + 0.12, 0.015, 2), M.black, { parent: g, pos: [B.x1 + B.T / 2 + 0.02, B.doorH + 0.03, B.doorZ] });
+  const ZF = B.z1 + B.T / 2 + 0.02;
+  for (const x of [DA - 0.03, DB + 0.03]) mk(rbox(0.06, B.doorH + 0.06, 0.06, 0.015, 2), M.black, { parent: g, pos: [x, B.doorH / 2, ZF] });
+  mk(rbox(B.doorW + 0.12, 0.06, 0.06, 0.015, 2), M.black, { parent: g, pos: [B.doorX, B.doorH + 0.03, ZF] });
+  // il tetto, fermo, con un lucernario finto: dall'alto si capisce che lì sotto c'è qualcosa
+  mk(rbox(W + B.T + 0.08, 0.12, D + B.T + 0.06, 0.05, 4), M.shell, { parent: g, pos: [cx + B.T / 4, B.h + 0.06, cz] });
+  mk(rbox(0.9, 0.05, 0.9, 0.04, 3), M.black, { parent: g, pos: [cx + 0.1, B.h + 0.14, cz] });
 
-  // parete davanti: scende nel pavimento quando il bagno si apre
-  mk(rbox(W + B.T / 2, B.h, B.T, 0.03, 3), M.shell, { parent: south, pos: [cx + B.T / 4, B.h / 2, B.z1] });
-  mk(plane(W, B.h, TILE), tileMat, { parent: south, pos: [cx, B.h / 2, B.z1 - B.T / 2 - 0.003], rot: [0, Math.PI, 0], cast: false });
-
-  // il tetto: un coperchio incernierato sulla parete di fondo
-  const lid = group(g, [cx, B.h, B.z0]); lid.userData.dynamic = true;
-  mk(rbox(W + B.T + 0.08, 0.12, D + B.T / 2 + 0.06, 0.05, 4), M.shell, { parent: lid, pos: [B.T / 4, 0.06, (D + B.T / 2) / 2 - 0.02] });
-  // sul tetto: un lucernario finto, così dall'alto si capisce che lì sotto c'è qualcosa
-  mk(rbox(0.9, 0.05, 0.9, 0.04, 3), M.black, { parent: lid, pos: [0.1, 0.14, D / 2] });
-
-  /* ---- la libreria che fa da porta ---- */
-  const door = group(g, [B.x1, 0, zB]); door.userData.dynamic = true;
+  /* ---- la libreria che fa da porta: cardine a sinistra, si apre verso lo studio ---- */
+  const door = group(g, [DA, 0, B.z1]); door.userData.dynamic = true;
+  // dentro la porta il disegno è quello di una libreria con il fronte verso +x: la si gira di 90° sul cardine
+  const body = group(door, [0, 0, 0], [0, -Math.PI / 2, 0]);
   const DW = B.doorW - 0.02, DT = 0.2;
-  mk(rbox(DT, B.doorH - 0.02, DW, 0.02, 3), M.black, { parent: door, pos: [0.02, B.doorH / 2, -DW / 2] });
+  mk(rbox(DT, B.doorH - 0.02, DW, 0.02, 3), M.black, { parent: body, pos: [0.02, B.doorH / 2, -DW / 2] });
   // dal lato del bagno la porta è una parete di piastrelle come le altre
-  mk(plane(DW - 0.04, B.doorH - 0.06, TILE), tileMat, { parent: door, pos: [0.02 - DT / 2 - 0.003, B.doorH / 2, -DW / 2], rot: [0, -Math.PI / 2, 0], cast: false });
+  mk(plane(DW - 0.04, B.doorH - 0.06, TILE), tileMat, { parent: body, pos: [0.02 - DT / 2 - 0.003, B.doorH / 2, -DW / 2], rot: [0, -Math.PI / 2, 0], cast: false });
   const shelvesY = [0.5, 1.02, 1.54, 2.06];
   const bodyX = 0.02 + DT / 2; // faccia verso lo studio
-  for (const y of shelvesY) mk(rbox(0.24, 0.035, DW - 0.1, 0.012, 2), M.white, { parent: door, pos: [bodyX + 0.1, y, -DW / 2] });
-  mk(rbox(0.24, 0.035, DW - 0.1, 0.012, 2), M.white, { parent: door, pos: [bodyX + 0.1, 0.06, -DW / 2] });
-  const onShelf = (obj, y, z, ry = Math.PI / 2) => { obj.position.set(bodyX + 0.1, y + 0.018, z); obj.rotation.y = ry; door.add(obj); return obj; };
+  for (const y of shelvesY) mk(rbox(0.24, 0.035, DW - 0.1, 0.012, 2), M.white, { parent: body, pos: [bodyX + 0.1, y, -DW / 2] });
+  mk(rbox(0.24, 0.035, DW - 0.1, 0.012, 2), M.white, { parent: body, pos: [bodyX + 0.1, 0.06, -DW / 2] });
+  const onShelf = (obj, y, z, ry = Math.PI / 2) => { obj.position.set(bodyX + 0.1, y + 0.018, z); obj.rotation.y = ry; body.add(obj); return obj; };
   onShelf(F.books(M, { n: 6, seed: 41, lean: -0.15 }), shelvesY[0], -0.82);
   onShelf(F.books(M, { n: 5, seed: 43 }), shelvesY[2], -0.22);
   onShelf(F.books(M, { n: 3, seed: 45, stack: true }), shelvesY[3], -0.8);
@@ -113,53 +128,70 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   onShelf(F.plant(M, { h: 0.42, potR: 0.08, potH: 0.14, leaves: 12, seed: 19 }), shelvesY[0], -0.28);
   // vasi lucidi, come i prodotti della parete accanto
   const vaseMat = new THREE.MeshPhysicalMaterial({ color: '#f4f2ff', roughness: 0.1, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [180, 620], envMapIntensity: 1.5 });
-  mk(lathe([[0, 0], [0.06, 0], [0.075, 0.08], [0.05, 0.17], [0.03, 0.22], [0.034, 0.24], [0, 0.24]], 32), vaseMat, { parent: door, pos: [bodyX + 0.1, shelvesY[1] + 0.018, -0.8] });
-  mk(sph(0.07, 28, 18), vaseMat, { parent: door, pos: [bodyX + 0.1, shelvesY[2] + 0.088, -0.82] });
-  // il libro rosso: sporge un poco, ed è la maniglia
-  const red = group(door, [bodyX + 0.02, shelvesY[1] + 0.018, -0.62]);
+  mk(lathe([[0, 0], [0.06, 0], [0.075, 0.08], [0.05, 0.17], [0.03, 0.22], [0.034, 0.24], [0, 0.24]], 32), vaseMat, { parent: body, pos: [bodyX + 0.1, shelvesY[1] + 0.018, -0.8] });
+  mk(sph(0.07, 28, 18), vaseMat, { parent: body, pos: [bodyX + 0.1, shelvesY[2] + 0.088, -0.82] });
+  // il libro rosso: sporge un poco, ed è la maniglia (verso il lato libero della porta)
+  const red = group(body, [bodyX + 0.07, shelvesY[1] + 0.018, -0.62]);
   mk(rbox(0.2, 0.27, 0.05, 0.008, 2), M.red, { parent: red, pos: [0.1, 0.135, 0] });
   mk(rbox(0.006, 0.2, 0.052, 0.002, 1), M.white, { parent: red, pos: [0.2, 0.15, 0] });
-  red.position.x += 0.05;
-  const bookPick = mk(new THREE.BoxGeometry(0.34, 2.3, DW + 0.04), M.proxy, { parent: door, pos: [bodyX + 0.12, B.doorH / 2, -DW / 2], cast: false, receive: false, dynamic: true });
+  const bookPick = mk(new THREE.BoxGeometry(0.34, 2.3, DW + 0.04), M.proxy, { parent: body, pos: [bodyX + 0.12, B.doorH / 2, -DW / 2], cast: false, receive: false, dynamic: true });
   bookPick.userData.noAO = true; bookPick.userData.bathDoor = true;
+  const DOOR_OPEN = -1.42; // aperta verso lo studio, ferma prima di toccare la parete
 
-  /* ---- il tastierino a codice, sul muro accanto alla libreria (scende con il tratto di parete) ---- */
-  const KZ = zB + 0.3, KY = 1.22, KX = B.x1 + B.T / 2;
-  const keysG = group(south, [KX, KY, KZ]);
+  /* ---- l'insegna sopra la porta: WC quando è libero, OCCUPATO quando dentro c'è qualcuno ---- */
+  const sign = liveTex(512, 128);
+  const signMat = new THREE.MeshBasicMaterial({ map: sign.t, toneMapped: false });
+  const signG = group(g, [B.doorX, B.doorH + 0.25, ZF + 0.01]); signG.userData.dynamic = true;
+  mk(rbox(0.6, 0.17, 0.05, 0.02, 3), M.black, { parent: signG });
+  mk(new THREE.PlaneGeometry(0.54, 0.135), signMat, { parent: signG, pos: [0, 0, 0.0262], cast: false, receive: false });
+  const signPick = mk(new THREE.BoxGeometry(0.66, 0.24, 0.12), M.proxy, { parent: signG, cast: false, receive: false, dynamic: true });
+  signPick.userData.noAO = true; signPick.userData.bathDoor = true;
+  function drawSign(occ) {
+    const { ctx, w, h } = sign;
+    ctx.fillStyle = occ ? '#d4141f' : '#14141a'; ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (occ) {
+      ctx.fillStyle = '#fff4f0'; ctx.font = '700 68px Fustat, system-ui, sans-serif';
+      ctx.fillText('OCCUPATO', w / 2, h / 2 + 4);
+    } else {
+      ctx.fillStyle = '#e7b85c'; ctx.font = '700 64px Fustat, system-ui, sans-serif';
+      ctx.fillText('WC', w / 2, h / 2 + 4);
+      ctx.fillStyle = '#ff3b47'; ctx.beginPath(); ctx.arc(w / 2 - 110, h / 2, 13, 0, 7); ctx.fill();
+      ctx.fillStyle = '#3461ff'; ctx.beginPath(); ctx.arc(w / 2 + 110, h / 2, 13, 0, 7); ctx.fill();
+    }
+    sign.t.needsUpdate = true;
+    signMat.color.setScalar(occ ? 1.7 : 1); // rossa accesa: il bloom la fa brillare
+  }
+
+  /* ---- il tastierino a codice, fuori, sul muro a destra della porta ---- */
+  const KZ = B.z1 - 0.45, KY = 1.22, KX = B.x1 + B.T / 2;
+  const keysG = group(g, [KX, KY, KZ]); keysG.userData.dynamic = true;
   mk(rbox(0.035, 0.38, 0.26, 0.012, 2), M.black, { parent: keysG, pos: [0.0175, 0, 0] });
   const ledMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff3030'), toneMapped: false });
-  const keyTex = canvasTex(256, 380, (ctx, w, h) => {
+  const key = liveTex(256, 380);
+  function drawKeys(mode = 'code') {
+    const { ctx, w, h } = key;
     ctx.fillStyle = '#16161c'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#e7b85c'; ctx.font = '600 22px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#e7b85c'; ctx.font = '600 22px Fustat, system-ui, sans-serif';
     ctx.fillText('CODICE', w / 2, 62);
     ctx.fillStyle = '#0a0a0e'; ctx.beginPath(); ctx.roundRect(36, 84, w - 72, 44, 8); ctx.fill();
-    ctx.fillStyle = '#4d4d58'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(70 + i * 38, 106, 5, 0, 7); ctx.fill(); }
+    if (mode === 'occ') { ctx.fillStyle = '#ff4a4a'; ctx.font = '700 23px Fustat, system-ui, sans-serif'; ctx.fillText('OCCUPATO', w / 2, 107); }
+    else if (mode === 'open') { ctx.fillStyle = '#2cf06a'; ctx.font = '700 23px Fustat, system-ui, sans-serif'; ctx.fillText('APERTO', w / 2, 107); }
+    else { ctx.fillStyle = '#4d4d58'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(70 + i * 38, 106, 5, 0, 7); ctx.fill(); } }
     const lab = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
     lab.forEach((c, i) => {
       const x = 44 + (i % 3) * 70, y = 156 + Math.floor(i / 3) * 52;
       ctx.fillStyle = '#2c2c36'; ctx.beginPath(); ctx.roundRect(x, y, 56, 40, 9); ctx.fill();
       ctx.fillStyle = '#f3f2ee'; ctx.font = '600 24px Fustat, system-ui, sans-serif'; ctx.fillText(c, x + 28, y + 21);
     });
-  }, { aniso: 4 });
-  mk(new THREE.PlaneGeometry(0.22, 0.327), new THREE.MeshBasicMaterial({ map: keyTex, toneMapped: false }), { parent: keysG, pos: [0.0362, -0.012, 0], rot: [0, Math.PI / 2, 0], cast: false });
-  const led = mk(sph(0.014, 14, 10), ledMat, { parent: keysG, pos: [0.04, 0.155, 0.085], cast: false, receive: false });
+    key.t.needsUpdate = true;
+  }
+  drawKeys();
+  mk(new THREE.PlaneGeometry(0.22, 0.327), new THREE.MeshBasicMaterial({ map: key.t, toneMapped: false }), { parent: keysG, pos: [0.0362, -0.012, 0], rot: [0, Math.PI / 2, 0], cast: false });
+  mk(sph(0.014, 14, 10), ledMat, { parent: keysG, pos: [0.04, 0.155, 0.085], cast: false, receive: false });
   const keyPick = mk(new THREE.BoxGeometry(0.2, 0.55, 0.42), M.proxy, { parent: keysG, pos: [0.1, 0, 0], cast: false, receive: false, dynamic: true });
   keyPick.userData.noAO = true; keyPick.userData.bathDoor = true;
-
-  /* ---- la porta del bagno vera, bianca, nel vano dietro la libreria: si apre verso l'interno ---- */
-  const LW = B.doorW - 0.06;
-  const leaf = group(g, [B.x1 - 0.13, 0, zA + 0.03]); leaf.userData.dynamic = true;
-  mk(rbox(0.05, B.doorH - 0.05, LW, 0.012, 2), M.white, { parent: leaf, pos: [0, (B.doorH - 0.05) / 2, LW / 2] });
-  for (const [py, ph] of [[0.62, 0.78], [1.62, 0.78]]) mk(rbox(0.012, ph, LW - 0.24, 0.006, 2), M.paper || M.white, { parent: leaf, pos: [0.028, py, LW / 2] });
-  mk(sph(0.032, 16, 12), gold, { parent: leaf, pos: [0.07, 1.05, LW - 0.1], scale: [1.1, 1, 1] });
-  mk(cyl(0.012, 0.012, 0.07, 10), gold, { parent: leaf, pos: [0.035, 1.05, LW - 0.1], rot: [0, 0, Math.PI / 2] });
-  const wcTex = canvasTex(256, 128, (ctx, w, h) => {
-    ctx.fillStyle = '#1a2a6e'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#e7b85c'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
-    ctx.fillStyle = '#e7b85c'; ctx.font = '700 70px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('WC', w / 2, h / 2 + 4);
-  }, { aniso: 4 });
-  mk(new THREE.PlaneGeometry(0.26, 0.13), new THREE.MeshBasicMaterial({ map: wcTex, toneMapped: false }), { parent: leaf, pos: [0.0266, 1.85, LW / 2], rot: [0, Math.PI / 2, 0], cast: false });
 
   /* ---- la vasca piena di palline ---- */
   const tub = group(g, [B.x0 + 0.5, 0, -4.35]);
@@ -209,22 +241,181 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   duckPick.userData.noAO = true; duckPick.userData.bath = 'duck';
 
   /* ---- il water d'oro ---- */
-  const wc = group(g, [B.x0 + 0.36, 0, -2.9], [0, Math.PI / 2, 0]);
+  const WCP = [B.x0 + 0.36, -2.9];
+  const wc = group(g, [WCP[0], 0, WCP[1]], [0, Math.PI / 2, 0]);
   mk(lathe([[0, 0], [0.16, 0], [0.15, 0.04], [0.11, 0.22], [0.13, 0.3], [0, 0.3]], 40), gold, { parent: wc, pos: [0, 0, 0.04], scale: [1, 1, 1.3] });
   mk(lathe([[0, 0.26], [0.12, 0.26], [0.19, 0.31], [0.21, 0.4], [0.2, 0.415], [0.17, 0.4], [0.12, 0.33], [0, 0.31]], 48), gold, { parent: wc, pos: [0, 0, 0.08], scale: [1, 1, 1.28] });
   mk(torus(0.165, 0.024, 12, 48), gold, { parent: wc, pos: [0, 0.425, 0.08], rot: [Math.PI / 2, 0, 0], scale: [1, 1.28, 1] });
   const water = mk(new THREE.CircleGeometry(0.15, 40), new THREE.MeshPhysicalMaterial({ color: '#61b3ff', roughness: 0.04, clearcoat: 1, transmission: 0, emissive: '#1d5bd6', emissiveIntensity: 0.25 }), { parent: wc, pos: [0, 0.34, 0.08], rot: [-Math.PI / 2, 0, 0], scale: [1, 1.25, 1], cast: false, dynamic: true });
   mk(rbox(0.44, 0.38, 0.18, 0.04, 4), gold, { parent: wc, pos: [0, 0.66, -0.19] });
-  mk(cyl(0.035, 0.035, 0.02, 20), M.white, { parent: wc, pos: [0, 0.86, -0.19] });
+  mk(cyl(0.035, 0.035, 0.02, 20), M.white, { parent: wc, pos: [0.15, 0.86, -0.19] }); // il tasto dello sciacquone, di lato: sopra c'è la rivista
   const wcLid = group(wc, [0, 0.45, -0.1]); wcLid.userData.dynamic = true;
   mk(cyl(0.19, 0.19, 0.03, 40), gold, { parent: wcLid, pos: [0, 0.015, 0.19], scale: [1, 1, 1.25] });
   wcLid.rotation.x = -1.72; // aperto
-  const wcPick = mk(new THREE.BoxGeometry(0.5, 0.9, 0.75), M.proxy, { parent: wc, pos: [0, 0.45, 0], cast: false, receive: false, dynamic: true });
+  // la scatola del clic arriva sotto il coperchio dello sciacquone: sopra c'è la rivista, che si clicca da sola
+  const wcPick = mk(new THREE.BoxGeometry(0.5, 0.8, 0.75), M.proxy, { parent: wc, pos: [0, 0.4, 0], cast: false, receive: false, dynamic: true });
   wcPick.userData.noAO = true; wcPick.userData.bath = 'wc';
-  // carta igienica accanto
-  const roll = group(g, [B.x0 + 0.04, 0.62, -2.42]);
-  mk(cyl(0.012, 0.012, 0.14, 12), gold, { parent: roll, pos: [0.06, 0, 0], rot: [Math.PI / 2, 0, 0] });
-  mk(cyl(0.055, 0.055, 0.1, 28), M.white, { parent: roll, pos: [0.08, 0, 0], rot: [Math.PI / 2, 0, 0] });
+
+  /* ---- il rotolo dei crediti: un rotolo grande sulla parete accanto alla porta, si srotola sul pavimento ---- */
+  // la carta esce dal davanti del rotolo, scende lungo la parete, piega e corre sul pavimento verso il fondo:
+  // chi guarda dall'alto la legge come i titoli di coda di un film
+  const RX = -10.2, RY = 0.74, RR = 0.1, RWD = 0.34, RZ = B.z1 - B.T / 2 - 0.02 - RR;
+  const holder = group(g, [RX, RY, B.z1 - B.T / 2]);
+  mk(rbox(0.44, 0.06, 0.02, 0.008, 2), gold, { parent: holder, pos: [0, 0.07, -0.01] });
+  for (const s of [-1, 1]) mk(rbox(0.014, 0.1, RR + 0.04, 0.005, 1), gold, { parent: holder, pos: [s * (RWD / 2 + 0.02), 0.03, -(RR + 0.04) / 2] });
+  mk(cyl(0.012, 0.012, RWD + 0.06, 12), gold, { parent: holder, pos: [0, 0, -(RR + 0.02)], rot: [0, 0, Math.PI / 2] });
+  const roll = group(g, [RX, RY, RZ]); roll.userData.dynamic = true;
+  const paperMat = new THREE.MeshStandardMaterial({ color: '#fbfaf6', roughness: 0.92 });
+  mk(cyl(RR, RR, RWD, 40), paperMat, { parent: roll, rot: [0, 0, Math.PI / 2], dynamic: true });
+  for (const s of [-1, 1]) mk(new THREE.RingGeometry(0.026, RR - 0.002, 40), new THREE.MeshStandardMaterial({ color: '#ece8dc', roughness: 0.95, side: THREE.DoubleSide }), { parent: roll, pos: [s * (RWD / 2 + 0.001), 0, 0], rot: [0, Math.PI / 2, 0], cast: false, dynamic: true });
+  // il cartoncino del cuore, con i due bottoni
+  for (const s of [-1, 1]) mk(new THREE.RingGeometry(0.019, 0.026, 32), new THREE.MeshStandardMaterial({ color: s < 0 ? '#d4141f' : '#2347e0', roughness: 0.8, side: THREE.DoubleSide }), { parent: roll, pos: [s * (RWD / 2 + 0.0015), 0, 0], rot: [0, Math.PI / 2, 0], cast: false, dynamic: true });
+  // la striscia: un nastro con le sue righe lungo il percorso, la texture scorre con la carta
+  const FLOOR_Y = 0.012, BEND = 0.035;
+  const HANG = RY - (FLOOR_Y + BEND), ARC = BEND * Math.PI / 2, RUN = 1.1;
+  const LTOT = HANG + ARC + RUN;
+  const NS = 96;
+  const stripGeo = new THREE.PlaneGeometry(RWD - 0.008, LTOT, 1, NS);
+  const sPos = stripGeo.attributes.position, sUv = stripGeo.attributes.uv;
+  // punto del percorso a distanza s dal rotolo
+  const pathAt = (s, out) => {
+    const zFront = RZ - RR;
+    if (s <= HANG) return out.set(0, RY - s, zFront);
+    if (s <= HANG + ARC) { const a = (s - HANG) / BEND; return out.set(0, FLOOR_Y + BEND - Math.sin(a) * BEND, zFront - BEND + Math.cos(a) * BEND); }
+    return out.set(0, FLOOR_Y, zFront - BEND - (s - HANG - ARC));
+  };
+  const creditsTex = canvasTex(320, Math.round(320 * LTOT / (RWD - 0.008)), (ctx, w, h) => {
+    // la carta, con la riga tratteggiata dello strappo ogni foglio
+    ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, w, h);
+    const pxm = h / LTOT; // pixel per metro
+    ctx.strokeStyle = 'rgba(30,30,40,0.18)'; ctx.lineWidth = 2; ctx.setLineDash([6, 7]);
+    for (let u = 0.125; u < LTOT; u += 0.125) { ctx.beginPath(); ctx.moveTo(0, u * pxm); ctx.lineTo(w, u * pxm); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // i crediti, dall'inizio della carta (in alto nella texture = il bordo che esce per primo)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const line = (txt, u, font, color) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(txt, w / 2, u * pxm); };
+    line('CREDITI', 0.09, '700 40px Fustat, system-ui, sans-serif', '#d4141f');
+    ctx.fillStyle = '#d4141f'; ctx.beginPath(); ctx.arc(w / 2 - 16, 0.16 * pxm, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2347e0'; ctx.beginPath(); ctx.arc(w / 2 + 16, 0.16 * pxm, 9, 0, 7); ctx.fill();
+    line('Massimo', 0.29, '700 62px Gatega, Fustat, sans-serif', '#141418');
+    line('Morgante', 0.38, '700 62px Gatega, Fustat, sans-serif', '#141418');
+    line('&', 0.47, '400 46px Gatega, Fustat, sans-serif', '#2347e0');
+    line('Guglielmo', 0.57, '700 62px Gatega, Fustat, sans-serif', '#141418');
+    line('Bottone', 0.66, '700 62px Gatega, Fustat, sans-serif', '#141418');
+    line('2Buttons', 0.79, '600 36px Fustat, system-ui, sans-serif', '#d4141f');
+    line('fine', 0.9, '400 30px Gatega, Fustat, sans-serif', 'rgba(20,20,24,0.55)');
+  }, { aniso: 8 });
+  const strip = mk(stripGeo, new THREE.MeshStandardMaterial({ map: creditsTex, roughness: 0.9, side: THREE.DoubleSide }), { parent: g, pos: [RX, 0, 0], cast: false, dynamic: true });
+  strip.userData.noAO = true;
+  const rollSt = { p: 0.04, out: false, last: 0.04 };
+  const pp = new THREE.Vector3();
+  function placeStrip() {
+    // la carta srotolata è lunga p·LTOT: il bordo è lì, il resto (oltre) è ancora sul rotolo
+    const lead = rollSt.p * LTOT;
+    for (let j = 0; j <= NS; j++) {
+      const s = Math.min(lead, (1 - j / NS) * LTOT); // la riga 0 della geometria è in alto (s = LTOT dal rotolo)
+      pathAt(s, pp);
+      const v = 1 - (lead - s) / LTOT; // texture: il bordo della carta (u = 0) è in alto nella texture
+      for (const i of [j * 2, j * 2 + 1]) { sPos.setY(i, pp.y); sPos.setZ(i, pp.z); sUv.setY(i, v); }
+    }
+    sPos.needsUpdate = true; sUv.needsUpdate = true;
+    stripGeo.computeVertexNormals(); stripGeo.computeBoundingSphere();
+  }
+  placeStrip();
+  const rollPick = mk(new THREE.BoxGeometry(RWD + 0.1, 0.3, 0.3), M.proxy, { parent: g, pos: [RX, RY, RZ], cast: false, receive: false, dynamic: true });
+  rollPick.userData.noAO = true; rollPick.userData.bath = 'roll';
+  const runPick = mk(new THREE.BoxGeometry(RWD + 0.06, 0.04, RUN), M.proxy, { parent: g, pos: [RX, 0.02, RZ - RR - BEND - RUN / 2], cast: false, receive: false, dynamic: true });
+  runPick.userData.noAO = true; runPick.userData.bath = 'roll';
+
+  /* ---- la rivista sullo sciacquone: dentro, il portfolio vero ---- */
+  const MW = 0.17, MH = 0.23; // una pagina
+  const mag = group(g); mag.userData.dynamic = true;
+  const magIn = group(mag);
+  const PGW = 512, PGH = Math.round(512 * MH / MW);
+  const pg = { L: liveTex(PGW, PGH), R: liveTex(PGW, PGH), FF: liveTex(PGW, PGH), FB: liveTex(PGW, PGH) };
+  const cover = liveTex(PGW, PGH);
+  const pgMat = (t) => new THREE.MeshBasicMaterial({ map: t, color: '#e9e8e4' });
+  const pageGeo = (side, back = false) => { const q = new THREE.PlaneGeometry(MW, MH); if (back) q.rotateY(Math.PI); q.translate(side * MW / 2, 0, back ? -0.0006 : 0); return q; };
+  // pagina destra (davanti) e retro di copertina (dietro)
+  mk(pageGeo(1), pgMat(pg.R.t), { parent: magIn, cast: false, receive: false, dynamic: true });
+  mk(pageGeo(1, true), new THREE.MeshBasicMaterial({ color: '#1a2a6e' }), { parent: magIn, cast: false, receive: false, dynamic: true });
+  // pagina sinistra: davanti il contenuto, dietro la copertina; chiusa sta sopra la destra
+  const leftP = group(magIn, [0, 0, 0.0025]); leftP.userData.dynamic = true;
+  mk(pageGeo(-1), pgMat(pg.L.t), { parent: leftP, cast: false, receive: false, dynamic: true });
+  mk(pageGeo(-1, true), new THREE.MeshBasicMaterial({ map: cover.t, color: '#f2f2f2' }), { parent: leftP, cast: false, receive: false, dynamic: true });
+  leftP.rotation.y = Math.PI;
+  // la pagina che si gira
+  const flipP = group(magIn, [0, 0, 0.0015]); flipP.userData.dynamic = true; flipP.visible = false;
+  mk(pageGeo(1), pgMat(pg.FF.t), { parent: flipP, cast: false, receive: false, dynamic: true });
+  mk(pageGeo(1, true), pgMat(pg.FB.t), { parent: flipP, cast: false, receive: false, dynamic: true });
+  const magPick = mk(new THREE.BoxGeometry(MW * 2, MH, 0.03), M.proxy, { parent: mag, cast: false, receive: false, dynamic: true });
+  magPick.userData.noAO = true; magPick.userData.bath = 'mag';
+  // a riposo: chiusa, distesa sul coperchio dello sciacquone
+  const magRest = { p: new THREE.Vector3(WCP[0] - 0.19, 0.856, WCP[1] + 0.04), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0.18, 'YXZ')) };
+  mag.position.copy(magRest.p); mag.quaternion.copy(magRest.q);
+  const magSt = { k: 0, open: 0, i: 0, items: [], imgs: [], busy: false, on: false };
+  magIn.position.x = -MW / 2;
+  function drawCover() {
+    const { ctx, w, h } = cover;
+    ctx.fillStyle = '#1a2a6e'; ctx.fillRect(0, 0, w, h);
+    const im = magSt.imgs[0];
+    if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 34, 170, w - 68, h - 330);
+    else { ctx.fillStyle = '#24378a'; ctx.fillRect(34, 170, w - 68, h - 330); }
+    ctx.fillStyle = '#f3f2ee'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 104px Gatega, Fustat, sans-serif'; ctx.fillText('2Buttons', 30, 134);
+    ctx.fillStyle = '#e7b85c'; ctx.font = '600 34px Fustat, system-ui, sans-serif'; ctx.fillText('PORTFOLIO', 34, h - 100);
+    ctx.fillStyle = '#f3f2ee'; ctx.font = '400 26px Fustat, system-ui, sans-serif';
+    ctx.fillText(magSt.items.map((x) => x.name).slice(0, 3).join(' · '), 34, h - 60, w - 68);
+    ctx.fillStyle = '#ff3b47'; ctx.beginPath(); ctx.arc(w - 82, 92, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3461ff'; ctx.beginPath(); ctx.arc(w - 44, 92, 16, 0, 7); ctx.fill();
+    cover.t.needsUpdate = true;
+  }
+  function coverFit(ctx, im, x, y, w, h) {
+    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / s, sh = h / s;
+    ctx.drawImage(im, (im.naturalWidth - sw) / 2, 0, sw, sh, x, y, w, h);
+  }
+  // pagina sinistra: la copertina del progetto, a tutta pagina con il numero
+  function drawLeft(P, i) {
+    const { ctx, w, h } = P, it = magSt.items[i];
+    ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
+    if (!it) { P.t.needsUpdate = true; return; }
+    const im = magSt.imgs[i];
+    if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 30, 30, w - 60, h - 190);
+    else { ctx.fillStyle = '#dcdbe4'; ctx.fillRect(30, 30, w - 60, h - 190); }
+    ctx.fillStyle = '#141418'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 96px Gatega, Fustat, sans-serif'; ctx.fillText(String(i + 1).padStart(2, '0'), 30, h - 50);
+    ctx.fillStyle = 'rgba(20,20,24,0.5)'; ctx.font = '500 22px Fustat, system-ui, sans-serif';
+    ctx.fillText(`/ ${String(magSt.items.length).padStart(2, '0')}`, 160, h - 56);
+    P.t.needsUpdate = true;
+  }
+  // pagina destra: nome, tipo e indirizzo del progetto
+  function drawRight(P, i) {
+    const { ctx, w, h } = P, it = magSt.items[i];
+    ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
+    if (!it) { P.t.needsUpdate = true; return; }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#d4141f'; ctx.font = '600 22px Fustat, system-ui, sans-serif'; ctx.fillText('2BUTTONS · PORTFOLIO', 40, 70);
+    ctx.fillStyle = '#141418'; ctx.font = '700 64px Gatega, Fustat, sans-serif';
+    const lines = wrap(ctx, it.name, w - 80);
+    lines.forEach((l, k) => ctx.fillText(l, 40, 190 + k * 70));
+    let y = 190 + lines.length * 70 + 20;
+    ctx.fillStyle = '#e7b85c'; ctx.fillRect(40, y, 90, 5); y += 60;
+    ctx.fillStyle = '#3c3c46'; ctx.font = '500 30px Fustat, system-ui, sans-serif'; ctx.fillText(it.kind || '', 40, y); y += 50;
+    ctx.fillStyle = '#2347e0'; ctx.font = '600 28px Fustat, system-ui, sans-serif'; ctx.fillText(it.domain || '', 40, y, w - 80);
+    ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 22px Fustat, system-ui, sans-serif';
+    ctx.fillText(i < magSt.items.length - 1 ? 'tocca per girare pagina →' : 'tocca per chiudere', 40, h - 50);
+    P.t.needsUpdate = true;
+  }
+  function setWork(items) {
+    magSt.items = items.slice();
+    magSt.imgs = items.map((it, i) => {
+      const im = new Image();
+      im.onload = () => { if (i === 0) drawCover(); if (i === magSt.i) drawLeft(pg.L, i); };
+      im.src = it.cover;
+      return im;
+    });
+    drawCover(); drawLeft(pg.L, 0); drawRight(pg.R, 0);
+  }
 
   /* ---- lavabo e specchio al neon sul fondo ---- */
   const SX = -9.75;
@@ -234,7 +425,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   mk(cyl(0.018, 0.018, 0.2, 14), gold, { parent: sink, pos: [0, 1.0, 0.08] });
   mk(cyl(0.016, 0.016, 0.18, 14), gold, { parent: sink, pos: [0, 1.1, 0.16], rot: [Math.PI / 2, 0, 0] });
   mk(rbox(0.06, 0.05, 0.04, 0.012, 2), M.white, { parent: sink, pos: [0.22, 0.95, 0.16] });
-  // specchio: riflette davvero il bagno (una camera cubica scatta quando la stanza si apre)
+  // specchio: riflette davvero il bagno (una camera cubica scatta quando ci si entra)
   const MR = 0.4, MY = 1.72;
   const cubeRT = new THREE.WebGLCubeRenderTarget(quality.tier === 'low' ? 128 : 256, { type: THREE.HalfFloatType });
   const cubeCam = new THREE.CubeCamera(0.05, 12, cubeRT);
@@ -260,23 +451,50 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   mk(torus(0.17, 0.016, 10, 64), neonRed, { parent: g, pos: [B.x0 + 0.04, 2.05, -4.62], rot: [0, Math.PI / 2, 0], cast: false, receive: false, dynamic: true });
   mk(torus(0.17, 0.016, 10, 64), neonBlue, { parent: g, pos: [B.x0 + 0.04, 2.05, -4.08], rot: [0, Math.PI / 2, 0], cast: false, receive: false, dynamic: true });
   // portasciugamani d'oro sulla parete verso lo studio, con un asciugamano rosso e uno blu
-  const rail = group(g, [B.x1 - B.T / 2 - 0.06, 1.25, -2.95], [0, -Math.PI / 2, 0]);
+  const rail = group(g, [B.x1 - B.T / 2 - 0.06, 1.25, -3.25], [0, -Math.PI / 2, 0]);
   mk(cyl(0.014, 0.014, 0.8, 14), gold, { parent: rail, rot: [0, 0, Math.PI / 2] });
   for (const s of [-1, 1]) mk(cyl(0.012, 0.012, 0.06, 10), gold, { parent: rail, pos: [s * 0.4, 0, -0.03], rot: [Math.PI / 2, 0, 0] });
   const towel = (mat, x) => { mk(rbox(0.3, 0.62, 0.035, 0.015, 2), mat, { parent: rail, pos: [x, -0.29, 0.03] }); mk(rbox(0.3, 0.5, 0.035, 0.015, 2), mat, { parent: rail, pos: [x, -0.23, -0.02] }); };
   towel(new THREE.MeshStandardMaterial({ color: '#d81b28', roughness: 0.95 }), -0.19);
   towel(new THREE.MeshStandardMaterial({ color: '#2347e0', roughness: 0.95 }), 0.19);
-  const pl = F.plant(M, { h: 1.05, potR: 0.17, potH: 0.36, leaves: 24, seed: 23 }); pl.position.set(B.x1 - 0.4, 0, B.z1 - 0.42); g.add(pl);
+  // la pianta in fondo a destra, accanto al lavabo: davanti alla porta deve restare il passaggio
+  const pl = F.plant(M, { h: 1.05, potR: 0.17, potH: 0.36, leaves: 24, seed: 23 }); pl.position.set(B.x1 - 0.4, 0, B.z0 + 0.42); g.add(pl);
   // tappetino tondo davanti alla vasca
   mk(cyl(0.42, 0.42, 0.018, 48), new THREE.MeshStandardMaterial({ color: '#f4c6cc', roughness: 1 }), { parent: g, pos: [B.x0 + 1.32, 0.012, -4.3], scale: [1, 1, 1.4], cast: false });
 
-  // luce del bagno: accesa solo quando è aperto
+  // luce del bagno: accesa quando la porta è aperta o dentro c'è qualcuno
   const light = new THREE.PointLight('#ffe6c8', 0, 4.2, 1.6);
   light.position.set(cx + 0.2, 2.3, cz + 0.2);
   scene.add(light);
 
+  /* ---- i due tasti "vado in bagno": rosso sulla scrivania di Massimo, blu sul tavolino di Guglielmo ---- */
+  const btnTex = canvasTex(128, 128, (ctx, w) => {
+    ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.clearRect(0, 0, w, w);
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 50px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('WC', w / 2, w / 2 + 3);
+  }, { aniso: 4 });
+  const wcButtons = {};
+  function callButton(who, pos, color, ry = 0) {
+    const b = group(g, pos, [0, ry, 0]); b.userData.dynamic = true;
+    mk(rcyl(0.055, 0.022, 0.008, 32), M.black, { parent: b });
+    const capG = group(b, [0, 0.022, 0]); capG.userData.dynamic = true;
+    const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 });
+    mk(lathe([[0, 0], [0.04, 0], [0.04, 0.012], [0.033, 0.026], [0.018, 0.033], [0, 0.035]], 40), mat, { parent: capG, dynamic: true });
+    mk(new THREE.CircleGeometry(0.022, 32), new THREE.MeshBasicMaterial({ map: btnTex, transparent: true, depthWrite: false }), { parent: capG, pos: [0, 0.0356, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false, dynamic: true });
+    const pick = mk(new THREE.BoxGeometry(0.16, 0.12, 0.16), M.proxy, { parent: b, pos: [0, 0.04, 0], cast: false, receive: false, dynamic: true });
+    pick.userData.noAO = true; pick.userData.wcBtn = who;
+    wcButtons[who] = { group: b, cap: capG, pick, mat };
+  }
+  callButton('massimo', [-10.66, 0.76, 0.86], '#e8202e', -Math.PI / 2);
+  callButton('guglielmo', [0.5, 0.405, -3.22], '#2a55ff', 0.4);
+  function pressButton(who, gsap) {
+    const b = wcButtons[who]; if (!b) return;
+    gsap.killTweensOf(b.cap.position);
+    gsap.timeline().to(b.cap.position, { y: 0.012, duration: 0.08, ease: 'power2.in' }).to(b.cap.position, { y: 0.022, duration: 0.35, ease: 'back.out(3)' });
+  }
+
   /* ---------------- comportamento ---------------- */
-  const st = { open: false, busy: false, flush: 0, fogT: -1, wcOpen: true, unlocked: false };
+  const st = { open: false, busy: false, flush: 0, fogT: -1, wcOpen: true, unlocked: false, doorK: 0, doorTo: 0, doorFast: false, occ: null };
   function fogDraw(a, write) {
     const w = 512;
     fctx.clearRect(0, 0, w, w);
@@ -307,7 +525,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   }
   fogDraw(0, 0);
   let snapDone = false;
-  // lo specchio "si accende": la camera cubica riprende il bagno (una volta, a stanza aperta)
+  // lo specchio "si accende": la camera cubica riprende il bagno (una volta, a luce accesa)
   function snapMirror(renderer) {
     if (!renderer) return;
     mirror.visible = false; fog.visible = false;
@@ -317,43 +535,40 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   }
 
   // codice giusto: il led diventa verde; sbagliato: il tastierino trema e il led lampeggia
-  function unlock() { st.unlocked = true; ledMat.color.set('#2cf06a'); }
+  function unlock() { st.unlocked = true; ledMat.color.set('#2cf06a'); if (!st.occ) drawKeys('open'); }
   function wrong(gsap, reducedMotion = false) {
     gsap.killTweensOf([ledMat.color, keysG.position]);
     ledMat.color.set('#ff3030');
     if (reducedMotion) return;
-    gsap.fromTo(ledMat.color, { r: 1, g: 0.05, b: 0.05 }, { r: 0.25, g: 0, b: 0, duration: 0.16, repeat: 5, yoyo: true, ease: 'none', onComplete: () => ledMat.color.set('#ff3030') });
+    gsap.fromTo(ledMat.color, { r: 1, g: 0.05, b: 0.05 }, { r: 0.25, g: 0, b: 0, duration: 0.16, repeat: 5, yoyo: true, ease: 'none', onComplete: () => ledMat.color.set(st.unlocked ? '#2cf06a' : '#ff3030') });
     gsap.fromTo(keysG.position, { z: KZ - 0.014 }, { z: KZ, duration: 0.5, ease: 'elastic.out(1, 0.25)' });
   }
-  function open(gsap, { sfx, reducedMotion = false, onOpen } = {}) {
-    if (st.open || st.busy) return;
-    st.busy = true;
-    const q = reducedMotion ? 0.01 : 1;
-    const tl = gsap.timeline({ onComplete: () => { st.busy = false; st.open = true; onOpen?.(); } });
-    tl.to(red.rotation, { z: -0.42, duration: 0.35 * q, ease: 'back.out(2)', onStart: () => sfx?.latch?.() })
-      .add(() => sfx?.creak?.(), '+=0.05')
-      .to(door.rotation, { y: -1.32, duration: 1.6 * q, ease: 'power2.inOut' }, '<')
-      .to(leaf.rotation, { y: -1.5, duration: 1.1 * q, ease: 'power2.inOut', onStart: () => sfx?.latch?.() }, '<0.9')
-      .to(light, { intensity: 2.6, duration: 0.8 * q }, '<0.3')
-      .to(lid.rotation, { x: -1.5, duration: 1.3 * q, ease: 'power3.inOut', onStart: () => sfx?.rumble?.() }, '<0.2')
-      .to(south.position, { y: -B.h * 0.76, duration: 1.2 * q, ease: 'power3.inOut' }, '<');
-    return tl;
+  // chi è dentro: insegna, tastierino e luce
+  function setOcc(who) {
+    st.occ = who || null;
+    drawSign(!!st.occ);
+    drawKeys(st.occ ? 'occ' : st.unlocked ? 'open' : 'code');
   }
-  function close(gsap, { sfx, reducedMotion = false } = {}) {
-    if (!st.open && !st.busy) return;
-    const q = reducedMotion ? 0.01 : 1;
-    st.busy = true; st.open = false;
-    gsap.killTweensOf([red.rotation, door.rotation, leaf.rotation, lid.rotation, south.position, light]);
-    const tl = gsap.timeline({ onComplete: () => { st.busy = false; } });
-    tl.to(leaf.rotation, { y: 0, duration: 0.7 * q, ease: 'power2.inOut' })
-      .to(south.position, { y: 0, duration: 1.0 * q, ease: 'power3.inOut', onStart: () => sfx?.rumble?.() }, '<0.2')
-      .to(lid.rotation, { x: 0, duration: 1.0 * q, ease: 'power3.inOut' }, '<')
-      .to(door.rotation, { y: 0, duration: 1.2 * q, ease: 'power2.inOut', onStart: () => sfx?.creak?.() }, '<0.2')
-      .to(red.rotation, { z: 0, duration: 0.3 * q }, '>-0.2')
-      .add(() => sfx?.latch?.())
-      .to(light, { intensity: 0, duration: 0.5 * q }, '<');
-    return tl;
+  drawSign(false);
+  // la porta: apre e chiude, il libro rosso fa da maniglia. doorK va da 0 (chiusa) a 1 (aperta) e avanza con il tempo
+  // (update), non con un tween: così anche le persone, che aspettano la porta aperta, dipendono solo dal tempo
+  const doorQ = { cb: null };
+  let lastLatch = null;
+  function setDoor(open, gsap, { sfx, reducedMotion = false, onDone } = {}) {
+    st.doorTo = open ? 1 : 0; st.busy = true; st.doorFast = reducedMotion; doorQ.cb = onDone || null;
+    lastLatch = open ? null : () => sfx?.latch?.();
+    if (open) {
+      gsap.killTweensOf(red.rotation);
+      gsap.timeline().to(red.rotation, { z: -0.42, duration: 0.3, ease: 'back.out(2)', onStart: () => sfx?.latch?.() })
+        .add(() => sfx?.creak?.(), '+=0.03').to(red.rotation, { z: 0, duration: 0.3 }, '+=0.5');
+    } else sfx?.creak?.();
+    if (st.doorK === st.doorTo) { st.busy = false; const cb = doorQ.cb; doorQ.cb = null; cb?.(); }
   }
+  const lightOn = (on, gsap) => gsap.to(light, { intensity: on ? 2.6 : 0, duration: 0.6, overwrite: true });
+  // (compatibilità) aprire e chiudere = la porta
+  const open = (gsap, o = {}) => setDoor(true, gsap, { ...o, onDone: () => { st.open = true; o.onOpen?.(); } });
+  const close = (gsap, o = {}) => { st.open = false; return setDoor(false, gsap, o); };
+
   // un oggetto del bagno toccato
   function poke(what, gsap, { sfx, reducedMotion = false, t = 0 } = {}) {
     if (what === 'tub') {
@@ -368,16 +583,22 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
         b.t0 = now + Math.random() * 0.25; b.d = 0.6 + Math.random() * 0.5; b.k = 0;
       });
       pokeDuck(gsap, 0.3);
-    } else if (what === 'duck') { sfx?.squeak?.(); pokeDuck(gsap, 0.55); }
+    } else if (what === 'duck') {
+      // la paperella fa lo scratch: un giro sul posto, avanti e indietro come un disco
+      sfx?.squeak?.(); setTimeout(() => sfx?.duckScratch?.(), 180);
+      pokeDuck(gsap, 0.55, true);
+    }
     else if (what === 'wc') flush(gsap, sfx);
     else if (what === 'mirror') writeMirror(gsap, sfx);
   }
-  function pokeDuck(gsap, hgt) {
+  function pokeDuck(gsap, hgt, scratch = false) {
     gsap.killTweensOf(duck.position); gsap.killTweensOf(duck.rotation);
-    gsap.timeline()
+    const y0 = duck.rotation.y;
+    const tl = gsap.timeline()
       .to(duck.position, { y: 0.71 + hgt, duration: 0.32, ease: 'power2.out' })
-      .to(duck.position, { y: 0.71, duration: 0.45, ease: 'bounce.out' })
-      .to(duck.rotation, { y: duck.rotation.y + Math.PI * 2, duration: 0.75, ease: 'power2.inOut' }, 0);
+      .to(duck.position, { y: 0.71, duration: 0.45, ease: 'bounce.out' });
+    if (scratch) tl.to(duck.rotation, { keyframes: [{ y: y0 + 1.1, duration: 0.14 }, { y: y0 - 0.5, duration: 0.12 }, { y: y0 + 1.4, duration: 0.14 }, { y: y0 + Math.PI * 2, duration: 0.4, ease: 'power2.out' }] }, 0);
+    else tl.to(duck.rotation, { y: y0 + Math.PI * 2, duration: 0.75, ease: 'power2.inOut' }, 0);
   }
   function flush(gsap, sfx) {
     if (st.flush > 0) return;
@@ -403,8 +624,52 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       .to(f, { w: 1.35, duration: 0.9, ease: 'none' })
       .to(f, { a: 0, duration: 1.4, ease: 'power1.in' }, '+=1.8');
   }
+  // il rotolo: srotola fino in fondo (i crediti corrono sul pavimento), poi si riavvolge
+  function rollToggle(gsap, { sfx, reducedMotion = false } = {}) {
+    rollSt.out = !rollSt.out;
+    gsap.killTweensOf(rollSt);
+    sfx?.tissue?.();
+    const n = rollSt.out ? 3 : 2;
+    for (let i = 1; i < n; i++) setTimeout(() => sfx?.tissue?.(), i * 900);
+    return gsap.to(rollSt, { p: rollSt.out ? 1 : 0.04, duration: reducedMotion ? 0.01 : rollSt.out ? 3.2 : 2.1, ease: rollSt.out ? 'power1.inOut' : 'power2.inOut' });
+  }
+  // la rivista: si prende (vola davanti agli occhi), si apre, si sfoglia; dopo l'ultima pagina torna al suo posto
+  function magTake(gsap, { sfx, reducedMotion = false } = {}) {
+    if (magSt.busy || !magSt.items.length) return;
+    magSt.on = true; magSt.busy = true; magSt.i = 0;
+    drawLeft(pg.L, 0); drawRight(pg.R, 0);
+    const q = reducedMotion ? 0.01 : 1;
+    gsap.timeline({ onComplete: () => { magSt.busy = false; } })
+      .to(magSt, { k: 1, duration: 0.9 * q, ease: 'power3.inOut' })
+      .add(() => sfx?.page?.(), '-=0.1')
+      .to(magSt, { open: 1, duration: 0.7 * q, ease: 'power2.inOut' }, '-=0.15');
+  }
+  function magPut(gsap, { sfx, reducedMotion = false } = {}) {
+    if (!magSt.on) return;
+    magSt.busy = true;
+    const q = reducedMotion ? 0.01 : 1;
+    gsap.killTweensOf(magSt);
+    gsap.timeline({ onComplete: () => { magSt.busy = false; magSt.on = false; flipP.visible = false; } })
+      .add(() => sfx?.page?.())
+      .to(magSt, { open: 0, duration: 0.5 * q, ease: 'power2.inOut' })
+      .to(magSt, { k: 0, duration: 0.8 * q, ease: 'power3.inOut' }, '-=0.1');
+  }
+  function magNext(gsap, o = {}) {
+    if (magSt.busy) return;
+    if (magSt.i >= magSt.items.length - 1) { magPut(gsap, o); return; }
+    const i = magSt.i, j = i + 1;
+    magSt.busy = true;
+    drawRight(pg.FF, i); drawLeft(pg.FB, j); drawRight(pg.R, j);
+    flipP.visible = true; flipP.rotation.y = 0;
+    o.sfx?.page?.();
+    gsap.to(flipP.rotation, {
+      y: -Math.PI, duration: o.reducedMotion ? 0.01 : 0.7, ease: 'power2.inOut',
+      onComplete: () => { drawLeft(pg.L, j); flipP.visible = false; magSt.i = j; magSt.busy = false; },
+    });
+  }
 
-  function update(t, dt, renderer) {
+  const camQ = new THREE.Quaternion(), held = new THREE.Vector3(), fwd = new THREE.Vector3(), heldQ = new THREE.Quaternion(), tiltQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.08, 0, 0));
+  function update(t, dt, renderer, camera) {
     // palline in volo
     let moving = false;
     for (const b of bs) {
@@ -414,20 +679,58 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       if (b.k >= 1) b.a.copy(b.b);
     }
     if (moving) placeBalls();
-    if (st.open) {
+    // la porta gira verso il suo obiettivo (1,15 s ad aprirsi, 1 s a chiudersi)
+    if (st.doorK !== st.doorTo) {
+      const was = st.doorK;
+      st.doorK += Math.sign(st.doorTo - st.doorK) * Math.min(1, dt / (st.doorFast ? 0.01 : st.doorTo ? 1.15 : 1.0));
+      if (Math.abs(st.doorTo - st.doorK) < 1e-4 || (st.doorK - st.doorTo) * (was - st.doorTo) < 0) st.doorK = st.doorTo;
+      const e = st.doorK * st.doorK * (3 - 2 * st.doorK);
+      door.rotation.y = DOOR_OPEN * e;
+      if (st.doorK === st.doorTo) { st.busy = false; if (!st.doorTo) lastLatch?.(); const cb = doorQ.cb; doorQ.cb = null; cb?.(); }
+    }
+    const lit = light.intensity > 0.05;
+    if (lit) {
       duck.rotation.z = Math.sin(t * 1.7) * 0.06;
       if (st.flush > 0) { st.flush -= dt; water.rotation.z += dt * 9 * Math.min(1, st.flush); }
-      if (!snapDone && !st.busy) snapMirror(renderer);
+      if (!snapDone && st.occ === 'user' && light.intensity > 2.4 && st.doorK > 0.9) snapMirror(renderer);
     }
+    // il rotolo gira mentre la carta esce o rientra
+    if (rollSt.p !== rollSt.last) { roll.rotation.x -= ((rollSt.p - rollSt.last) * LTOT) / RR; rollSt.last = rollSt.p; placeStrip(); }
+    // la rivista: tra il coperchio dello sciacquone e davanti agli occhi
+    if (magSt.k > 0.0001 && camera) {
+      camera.getWorldQuaternion(camQ);
+      fwd.set(0, 0, -1).applyQuaternion(camQ);
+      const th = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const d = Math.max(MH / 0.66 / (2 * th), (2 * MW) / 0.86 / (2 * th * camera.aspect));
+      held.copy(camera.position).addScaledVector(fwd, d);
+      heldQ.copy(camQ).multiply(tiltQ);
+      const e = magSt.k;
+      mag.position.lerpVectors(magRest.p, held, e);
+      mag.position.y += Math.sin(e * Math.PI) * 0.18;
+      mag.quaternion.slerpQuaternions(magRest.q, heldQ, e);
+    } else if (magSt.k <= 0.0001) { mag.position.copy(magRest.p); mag.quaternion.copy(magRest.q); }
+    magIn.position.x = -MW / 2 * (1 - magSt.open);
+    leftP.rotation.y = Math.PI * (1 - magSt.open);
+    magPick.scale.x = 0.5 + 0.5 * magSt.open;
   }
 
-  const picks = [tubPick, duckPick, wcPick, mirrorPick];
+  const picks = [tubPick, duckPick, wcPick, mirrorPick, rollPick, runPick, magPick];
+  // dove stanno le persone: K davanti alla porta (fuori dal giro della libreria) per bussare e aspettare che si apra,
+  // E sulla soglia, I dentro, W1/W2 i posti dove si aspetta il proprio turno
+  const spots = {
+    knockM: [-9.4, -1.45], knockG: [-8.85, -1.45], sill: [-9.3, -2.0], inside: [-9.3, -3.4],
+    waitM: [-10.2, -0.6], waitG: [-8.15, -0.95],
+    knockAt: new THREE.Vector3(-9.2, 1.42, -1.93),
+  };
   return {
-    group: g, B, door, leaf, lid, south, light, bookPick, keyPick, picks, st, open, close, poke, update, snapMirror, unlock, wrong,
-    // dove guarda la camera dentro il bagno
+    group: g, B, door, light, bookPick, keyPick, signPick, magPick, picks, st, spots, wcButtons,
+    open, close, setDoor, setOcc, lightOn, poke, update, snapMirror, unlock, wrong,
+    rollToggle, rollSt, magTake, magPut, magNext, magSt, setWork, pressButton, drawKeys,
+    // dove guarda la camera: fuori davanti alla porta, poi dentro all'altezza degli occhi (yaw 0 = verso +z)
     view: {
-      wide: { pos: [-7.25, 3.15, 0.35], look: [-10.05, 0.95, -3.95], fov: 46 },
-      tall: { pos: [-8.45, 4.7, 1.9], look: [-10.0, 0.75, -3.9], fov: 64 },
+      out: { pos: [B.doorX, 1.6, -0.35], yaw: Math.PI, pitch: -0.04 },
+      in: { pos: [B.doorX + 0.05, 1.6, -2.95], yaw: Math.PI + 0.66, pitch: -0.2 },
+      roll: { pos: [-9.45, 1.55, -2.72], yaw: Math.PI + 0.95, pitch: -1.06, fov: 52 },
     },
   };
 }
