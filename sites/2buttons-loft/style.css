@@ -636,7 +636,9 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .stop.is-on [data-anchor] { opacity: 1; scale: 1; transition-delay: calc(.4s + var(--i, 0) * .07s); }
 [data-anchor].is-off { visibility: hidden; }
 [data-anchor]::before { content: ''; position: absolute; left: var(--lx, 0px); top: var(--ly, 0px); width: var(--len, 0px); height: 1.5px; margin-top: -.75px; background: var(--fg); opacity: .5; transform-origin: 0 50%; rotate: var(--ang, 0rad); pointer-events: none; }
-[data-anchor]::after { content: ''; position: absolute; left: var(--dx, 0px); top: var(--dy, 0px); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(255 255 255 / .78), 0 2px 8px rgb(0 0 0 / .3); pointer-events: none; transition: background .5s; animation: dot 2.4s var(--ease) infinite; animation-delay: calc(var(--i, 0) * .3s); }
+[data-anchor]::after { content: ''; position: absolute; left: var(--dx, 0px); top: var(--dy, 0px); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(255 255 255 / .78), 0 2px 8px rgb(0 0 0 / .3); pointer-events: none; transition: background .5s; }
+/* il punto respira due volte quando l'area si apre, poi resta fermo: indica dove guardare senza fingere un dato vivo */
+.stop.is-on [data-anchor]::after { animation: dot 1.2s var(--ease) calc(.5s + var(--i, 0) * .14s) 2; }
 @keyframes dot { 50% { box-shadow: 0 0 0 7px rgb(255 255 255 / .42), 0 2px 8px rgb(0 0 0 / .3); } }
 [data-anchor].is-docked::before, [data-anchor].is-docked::after { display: none; }
 .co { width: max-content; max-width: 250px; padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(1.2); font-size: 14px; line-height: 1.4; }

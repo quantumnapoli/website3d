@@ -247,7 +247,7 @@ Le dieci migliorie della ricognizione (oltre alle richieste):
 
 | # | Ambito | Miglioria |
 |---|---|---|
-| 1 | UI | Richiami ancorati agli oggetti con filo e punto che pulsa, al posto delle schede |
+| 1 | UI | Richiami ancorati agli oggetti con filo e punto (due respiri all’arrivo, poi fermo), al posto delle schede |
 | 2 | UI | Barra delle azioni in basso, una per area, con l'azione principale in evidenza |
 | 3 | UI | Sul telefono: fila di richiami che scorre, con sfumatura finché c'è altro da vedere |
 | 4 | UX | Tasti 1–7 per saltare a un'area, 0 per la vista d'insieme |
