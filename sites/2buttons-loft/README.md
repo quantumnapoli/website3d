@@ -485,6 +485,7 @@ Cosa è cambiato:
 
 ## Verifiche
 
+- Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.
 - Ottavo giro: giro completo di `check-immersive` dopo il deploy: 58 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: il clic sul libro apre il tastierino, il codice sbagliato è respinto, 2222 apre libreria e porta WC, Esc richiude. `test-sites` passa.
 - Settimo giro: 57 controlli (nuovi: bagno segreto, Esc dal bagno, sito in italiano, versione inglese; i test che
   leggevano testi inglesi ora leggono quelli italiani). Giro completo: 55 verdi e 2 rossi. Uno è il noto "demo play
