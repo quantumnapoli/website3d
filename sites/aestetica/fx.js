@@ -26,7 +26,7 @@
     gsap.set(c, { opacity: 0 });
     addEventListener('pointermove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); gsap.to(c, { opacity: 1, duration: 0.3, overwrite: 'auto' }); }, { passive: true });
     document.addEventListener('pointerleave', () => gsap.to(c, { opacity: 0, duration: 0.3 }));
-    let last = null;
+    let last = null, offT = 0;
     document.addEventListener('pointerover', (e) => {
       const t = e.target.closest('a, button, input, [data-act]');
       if (t === last) return;
@@ -34,10 +34,15 @@
       let txt = '';
       if (t && t.matches('.cl, .row__link, .tile a')) txt = 'Apri';
       else if (t && t.matches('a[target="_blank"]')) txt = 'Vai ↗';
-      label.textContent = txt;
-      c.classList.toggle('is-text', !!txt);
-      c.classList.toggle('is-link', !!t && !txt);
-      c.classList.toggle('is-input', !!t && t.matches('input'));
+      // piccolo ritardo in uscita: i loghi che si muovono sotto il puntatore non fanno lampeggiare l'etichetta
+      clearTimeout(offT);
+      const apply = () => {
+        if (txt) label.textContent = txt;
+        c.classList.toggle('is-text', !!txt);
+        c.classList.toggle('is-link', !!t && !txt);
+        c.classList.toggle('is-input', !!t && t.matches('input'));
+      };
+      if (!txt && c.classList.contains('is-text')) offT = setTimeout(apply, 160); else apply();
     });
     addEventListener('pointerdown', () => gsap.to(ring, { scale: 0.8, duration: 0.15 }));
     addEventListener('pointerup', () => gsap.to(ring, { scale: 1, duration: 0.4, ease: 'back.out(3)' }));
@@ -45,7 +50,8 @@
 
   // ---------- transizione tra sezioni: card arrotondata che si allarga ----------
   const ins = mobile ? 3 : 5, r = mobile ? 28 : 48;
-  ['.cloud', '.events', '.orbit', '.ticket', '.cta'].forEach((sel) => {
+  // la nuvola dei loghi è esclusa: un clip-path su una sezione pinnata con 32 tessere in movimento costringe a ridisegnare tutto a ogni frame
+  ['.events', '.orbit', '.ticket', '.cta'].forEach((sel) => {
     const s = document.querySelector(sel);
     if (!s) return;
     gsap.fromTo(s, { clipPath: `inset(4% ${ins}% 0% ${ins}% round ${r}px)` }, {

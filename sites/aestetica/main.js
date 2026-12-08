@@ -1,4 +1,4 @@
-// Aestetica — homepage solo GSAP (niente 3D, niente video).
+// Aestetica — homepage solo GSAP (niente 3D; un video nell'hero, scrubbato dallo scroll).
 // Effetti dal catalogo docs/gsap, riscritti qui:
 //   hero               → il logo è una finestra sulle foto della fiera: con lo scroll si vola dentro le lettere
 //                         (maschera "a buco" scalata in transform), poi Nails / Make-up / Hair sulle foto
@@ -221,12 +221,28 @@
   const heroEl = document.querySelector('.hero');
   const shade = document.querySelector('.hero__shade');
   const media = document.querySelector('.hero__media');
-  const phs = gsap.utils.toArray('.hero__ph');
-  // la foto dentro le lettere respira piano (Ken Burns) e segue il puntatore
-  const kb = gsap.fromTo(phs[0], { scale: 1.12 }, { scale: 1.02, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true });
+  // video unico (Nails → Make-up → Hair, piano sequenza) scrubbato dallo scroll; versione leggera su mobile
+  const vid = document.querySelector('.hero__vid');
+  vid.src = mobile ? vid.dataset.srcM : vid.dataset.src;
+  vid.load();
+  const vDur = () => (vid.duration && isFinite(vid.duration) ? vid.duration : 10);
+  let vWant = 0, vBusy = false;
+  const seek = (t) => {
+    vWant = t;
+    if (vBusy || vid.readyState < 1) return;
+    if (Math.abs(vid.currentTime - t) < 0.02) return;
+    vBusy = true;
+    vid.currentTime = t;
+  };
+  vid.addEventListener('seeked', () => { vBusy = false; if (Math.abs(vid.currentTime - vWant) > 0.02) seek(vWant); });
+  vid.addEventListener('loadedmetadata', () => seek(vWant));
+  // iOS: un play/pausa muto sblocca il seek
+  GO.then(() => { const pr = vid.play(); if (pr && pr.then) pr.then(() => { vid.pause(); seek(vWant); }).catch(() => {}); });
+  // il video dentro le lettere respira piano (Ken Burns) e segue il puntatore
+  const kb = gsap.fromTo(vid, { scale: 1.12 }, { scale: 1.02, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true });
   if (matchMedia('(hover: hover)').matches) {
     const mv = { rx: gsap.quickTo('.hero__rings', 'x', { duration: 1.4, ease: 'power3.out' }), ry: gsap.quickTo('.hero__rings', 'y', { duration: 1.4, ease: 'power3.out' }),
-      mx: gsap.quickTo(phs[0], 'xPercent', { duration: 1.2, ease: 'power3.out' }), my: gsap.quickTo(phs[0], 'yPercent', { duration: 1.2, ease: 'power3.out' }) };
+      mx: gsap.quickTo(vid, 'xPercent', { duration: 1.2, ease: 'power3.out' }), my: gsap.quickTo(vid, 'yPercent', { duration: 1.2, ease: 'power3.out' }) };
     heroEl.addEventListener('pointermove', (e) => {
       const px = e.clientX / innerWidth - 0.5, py = e.clientY / innerHeight - 0.5;
       mv.rx(px * -50); mv.ry(py * -36); mv.mx(px * -6); mv.my(py * -6);
@@ -276,6 +292,9 @@
   const cnt = { v: 0 };
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } })
     .from(media, { scale: 1.3, duration: 2.4, ease: 'expo.out' }, 0)
+    // dopo il loading il logo "esce": il viola si chiude dal fuori verso il logo (lo zoom dello scroll, al contrario)
+    .fromTo(zoom, { z: 7 }, { z: 1, duration: 2.1, ease: 'expo.inOut', onUpdate: () => setZoom(zoom.z) }, 0)
+    .fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
     .from('.glow', { scale: 0.4, duration: 2.6, stagger: 0.12, ease: 'expo.out' }, 0)
     .from('.hero__chip', { autoAlpha: 0, y: 18, duration: 0.9 }, 0.3)
     .from(tagWords, { yPercent: 110, duration: 1, stagger: 0.035 }, 0.6)
@@ -294,13 +313,13 @@
   });
   const zoomTo = mobile ? 70 : 48;
   const htl = gsap.timeline({
-    scrollTrigger: { trigger: heroEl, start: 'top top', end: () => '+=' + innerHeight * (mobile ? 3.4 : 4.2), pin: '.hero__pin', scrub: 0.8, invalidateOnRefresh: true,
+    scrollTrigger: { trigger: heroEl, start: 'top top', end: () => '+=' + innerHeight * (mobile ? 4 : 5), pin: '.hero__pin', scrub: 0.8, invalidateOnRefresh: true,
       onToggle: (self) => { if (self.isActive) kb.pause(); else if (self.progress === 0) kb.play(); } },
     defaults: { ease: 'none' },
   });
   htl.to('.hero__copy', { opacity: 0, y: -40, duration: 0.5, ease: 'power2.in' }, 0)
     .to(['.hero__hint', '.badge'], { opacity: 0, duration: 0.3 }, 0)
-    .to(zoom, { z: zoomTo, duration: 1.6, ease: 'power3.in', onUpdate: () => setZoom(zoom.z) }, 0)
+    .fromTo(zoom, { z: 1 }, { z: zoomTo, duration: 1.6, ease: 'power3.in', onUpdate: () => setZoom(zoom.z), immediateRender: false }, 0)
     .to('.hero__shade .glow, .hero__rings', { opacity: 0, duration: 0.6 }, 0.4)
     .to(shade, { opacity: 0, duration: 0.35 }, 1.25)
     .fromTo(media, { scale: 1.18 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 0)
@@ -311,12 +330,16 @@
       .fromTo(li.children, { yPercent: 70, opacity: 0, filter: 'blur(14px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.45, stagger: 0.03, ease: 'power3.out' }, at);
     if (i < wordsEls.length - 1) htl.to(li.children, { yPercent: -60, opacity: 0, filter: 'blur(10px)', duration: 0.3, stagger: 0.015, ease: 'power2.in' }, at + 0.8);
   };
-  showWord(0, 1.55);
-  htl.fromTo(phs[1], { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.5 }, 2.45);
-  showWord(1, 2.85);
-  htl.fromTo(phs[2], { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.5 }, 3.75);
-  showWord(2, 4.15);
-  htl.to({}, { duration: 0.6 }, 4.6);   // pausa sull'ultima parola prima di uscire
+  // il video scorre da 1.0 a 5.0 della timeline; fasi del video: unghie 0-3,3 s, make-up 3,3-6 s, capelli 6-10 s
+  const V0 = 1.0, V1 = 5.0, vAt = (sec) => V0 + (sec / 10) * (V1 - V0);
+  // il fotogramma si ricava dal tempo della timeline (non da un tween proprio, che un refresh di ScrollTrigger può riportare a 0)
+  const syncVid = () => seek(gsap.utils.clamp(0, 1, (htl.time() - V0) / (V1 - V0)) * (vDur() - 0.05));
+  htl.eventCallback('onUpdate', syncVid);
+  ScrollTrigger.addEventListener('refresh', syncVid);
+  showWord(0, vAt(0.5));
+  showWord(1, vAt(3.4));
+  showWord(2, vAt(6.2));
+  htl.to({}, { duration: 0.4 }, V1);   // pausa sull'ultima parola prima di uscire
 
   // ---------- 006 · manifesto che si accende parola per parola ----------
   const words = splitWords(document.querySelector('[data-highlight]'));

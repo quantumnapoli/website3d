@@ -36,6 +36,11 @@ Richieste successive:
 > migliora anche la scheda espositore con altri effetti
 > Ma non è svoltato, diciamo, in homepage. Sembra sempre uguale, quindi non saprei.
 
+> Ho notato questo glitch quando si ritorna sopra. Quello che possiamo fare, secondo me, è un'unica immagine. Fai un video di 9 o 10 secondi, dove metti le tre aree in modo consecutivo. Crea un video in cui le inserisci Nails, MakeUp e Hair, consecutivi...  e i titoli che scorrono come ora
+
+> Quando si arriva a questa parte ci sono molti glitch: i loghi non sono fluidi e non va bene. Inoltre, pure il tasto caricata fa una sorta di glitch.
+> Non è bello che carichi il logo con il loading e poi tagli in due lo schermo: apri e c'è di nuovo il logo. Ci dobbiamo mettere qualcos'altro, quindi magari prova a capire se fare qualcosa e poi dopo esce il logo.
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -70,21 +75,24 @@ Richieste successive:
 
 - **Idea portante**: chi espone è lo sfondo della fiera. Il logo ufficiale di Aestetica sta davanti a un muro dei loghi
   degli espositori 2026 in movimento continuo; poi i padiglioni, il catalogo completo ricercabile, sponsor e partner.
-- **Deroghe a PROMPT-BASE** (richieste dal committente): niente 3D, niente video, niente WebGL. Solo GSAP + ScrollTrigger + Lenis.
+- **Deroghe a PROMPT-BASE** (richieste dal committente): niente 3D e niente WebGL; un solo video, quello dell'hero (richiesto dopo). Solo GSAP + ScrollTrigger + Lenis.
   Il `body` dichiara `data-no-webgl`.
 - **Palette e font** (ultima richiesta: viola che spacca): nero violaceo `#0c0618`, bianco, lilla `#f3effc` per le superfici, viola elettrico `#7b2ff7`,
   `#a855f7`, magenta `#d946ef`; l'azzurro Aestetica `#2ea8ff` resta come controcolore nei gradienti. Testo su chiaro `#6226d9` (contrasto AA). Inter Tight per tutto.
 - **Hero, "il logo è una finestra"**: il viola copre lo schermo e il logo ufficiale è ritagliato nel viola (maschera CSS):
-  dentro le lettere si vedono le foto della fiera in Ken Burns. Scorrendo (sezione pinnata) si entra nel logo: lo zoom punta
-  a una lettera finché le foto riempiono lo schermo, poi passano "Nails.", "Make-up.", "Hair." lettera per lettera mentre le
-  foto cambiano. Il muro dei loghi è stato tolto dall'hero.
+  dentro le lettere si vede il video. Scorrendo (sezione pinnata) si entra nel logo: lo zoom punta a una lettera finché il video
+  riempie lo schermo, poi il video (un piano sequenza di 10 s: unghie → make-up → capelli) scorre con lo scroll e sopra passano
+  "Nails.", "Make-up.", "Hair." allineati alle tre fasi. Lo zoom anima la maschera (dimensione e posizione), non il livello:
+  scalare il livello mascherato faceva ridisegnare Chrome a tasselli tornando su.
 - **Pagine**: solo `index.html`. La scheda dell'espositore è un livello a schermo intero sopra la homepage (`scheda.js`, nessun cambio pagina):
   `index.html?e=<slug>` (slug di aestetica.it) si apre direttamente e il tasto indietro del browser la chiude. `espositore.html` è un semplice reindirizzamento.
 - **Una sola scheda, sempre quella**: qualunque azienda si clicchi (nuvola o catalogo) si apre la scheda completa di **Lakshmi**
   (`dettagli.js`); le altre sono segnaposto. Durante il volo il logo cliccato sfuma in quello di Lakshmi.
   La versione con tutte le 144 schede è archiviata in `archive/aestetica-schede-complete/` (README con le istruzioni per ripristinarla).
-- **Loading** (`loader.js`): il logo ufficiale tagliato in strisce si forma dal centro, un riflesso lo attraversa mentre il contatore arriva a 100
-  (aspetta anche il caricamento vero, al massimo 6 s), poi una linea di luce taglia lo schermo e le due metà si aprono sul sito: l'hero entra in quel momento.
+- **Loading** (`loader.js`): niente logo (il committente non voleva vederlo due volte). "Beauty", "Wellness", "Exhibition" (dal nome
+  ufficiale) entrano lettera per lettera dal fuori fuoco mentre una linea di luce si riempie e il contatore arriva a 100 (aspetta anche il
+  caricamento vero, al massimo 6 s); poi una linea taglia lo schermo e le due metà si aprono. Solo dopo, nell'hero, esce il logo: il viola
+  si chiude attorno alle lettere (lo zoom dello scroll al contrario).
   Niente loading con `?e=<slug>` o con `prefers-reduced-motion`.
 - **Sfoltita**: tolte la sezione padiglione per padiglione (sostituita dalla nuvola di marchi), Milano Beauty Matching e il capitolo Cosmoprof.
 - **Call to action**: "Esponi" nel menu e "Diventa espositore" in chiusura (pagina ufficiale).
@@ -93,7 +101,9 @@ Richieste successive:
 
 | Sezione | Effetto | Note |
 |---|---|---|
-| Hero | logo come finestra + zoom nella lettera | maschera CSS (`mask-composite`) sul livello viola, `scale` fino a 48× (70× su mobile) con `transform-origin` calcolato sul pixel pieno del logo più vicino al centro; foto in Ken Burns; parole Nails/Make-up/Hair dal fuori fuoco |
+| Hero | logo come finestra + zoom nella lettera + video scrubbato | maschera CSS (`mask-composite`) sul livello viola; zoom fino a 48× (70× su mobile) animando `mask-size`/`mask-position` attorno al pixel pieno del logo più vicino al centro; `currentTime` del video ricavato dal tempo della timeline; parole Nails/Make-up/Hair dal fuori fuoco |
+| Nuvola di marchi | resa più fluida | tolto il `clip-path` di sezione sulla nuvola pinnata, titolo su un suo livello, ombre delle tessere più leggere |
+| Cursore | solo `scale` | l'anello non anima più larghezza e altezza; l'etichetta "Apri" esce con 160 ms di ritardo, così non lampeggia quando i loghi scorrono sotto il puntatore |
 | Manifesto | 006 paragraph_highlight | parole che si accendono nella sezione pinnata |
 | Loading | logo a strisce + apertura in due | strisce in `transform`, riflesso con una variabile CSS, metà ritagliate con `clip-path` che si separano |
 | Espositori | nuvola di marchi | 32 loghi (20 su mobile) sparsi in profondità che con lo scroll, nella sezione pinnata, si compongono in griglia |
@@ -121,6 +131,30 @@ Richieste successive:
 | Scheda: marchi, CTA, fascia | tilt delle carte, CTA magnetiche (solo mouse), fascia loghi inclinata dalla velocità dello scroll | |
 
 Tutti gli effetti funzionano col touch. Con `prefers-reduced-motion` la pagina è statica e completa.
+
+## Video
+
+**Deroga alla regola "niente video"**: il committente ha chiesto esplicitamente un video per l'hero
+("Fai un video di 9 o 10 secondi, dove metti le tre aree in modo consecutivo. Crea un video in cui le inserisci Nails,
+MakeUp e Hair, consecutivi... e i titoli che scorrono come ora"). La deroga vale solo per questa clip.
+
+Scena prevista: una sola ripresa in piano sequenza, scrubbata dallo scroll nell'hero, con i titoli HTML sopra.
+Mani e smalto viola (Nails), poi la camera risale lungo il braccio fino al viso (Make-up) e gira attorno alla testa
+fino ai capelli (Hair). Stessa modella, stesso salone, stessa luce (key calda + rim viola/magenta, fondo nero violaceo).
+
+| clip | scena | prompt (sintesi) | durata | crediti | esito check-video | file |
+|---|---|---|---|---|---|---|
+| keyframe | mani, smalto viola-lilla, cuscino di velluto nero | `gpt_image_2_6_flare`, 16:9 2k, key calda da sinistra + rim viola/magenta, fondo `#0c0618`, nessuna scritta/etichetta | – | ~2,25 | revisionato: nessun testo, flacone senza etichetta | `raw/aestetica/video/key-nails.png` |
+| hero-beauty | Nails → Make-up → Hair in un'unica ripresa | `magi_2`, start_image = keyframe, 16:9, senza audio: macro sulle mani mentre il pennellino stende lo smalto; la camera sale lungo il braccio fino al viso, un pennello sfuma ombretto e blush viola; la camera gira attorno alla testa, spazzola tonda + phon sui capelli lunghi e lucidi; stessa luce, nessun taglio/dissolvenza/testo | 10 s | 25 | OK al primo tentativo (nessun taglio, salto o dissolvenza; contact sheet e fotogrammi fitti controllati) | `media/video/hero-beauty.mp4` (1600×900, 24 fps all-intra, crf 30, 4,8 MB), `media/video/hero-beauty-mobile.mp4` (720×406 all-intra, 1,4 MB), `media/video/hero-beauty-poster.webp` |
+
+Tempi delle fasi (da allineare ai titoli HTML), letti sui fotogrammi:
+- **Nails**: 0 – 3,2 s (mani e pennellino; da ~2,6 s la camera comincia a salire verso le spalle).
+- **Make-up**: dal pennello che entra in campo a **~3,2 s**; viso intero con ombretto e pennello sulla guancia da **3,4 s**.
+- **Hair**: la spazzola tonda entra in alto a destra a **~6,0 s** (il pennello del make-up esce a ~6,1 s); da ~8 s profilo, phon
+  e capelli in movimento fino alla fine (10 s).
+
+Crediti spesi: ~27,25 (1 immagine + 1 video). Clip rigenerate: nessuna. Originale MAGI-2 (1920×1080, 25 fps) in
+`raw/aestetica/video/hero-beauty-v1.mp4`.
 
 ## Stato e note
 
