@@ -25,7 +25,7 @@ export const INGREDIENTS = {
 };
 // i nomi sono quelli delle bottiglie di marca (models/bottles.js)
 for (const k of Object.keys(INGREDIENTS)) if (BRANDS[k]) INGREDIENTS[k].name = BRANDS[k].name;
-// le dodici bottiglie degli otto cocktail del menu, in prima fila sul mobile: il barman prende queste
+// le dodici bottiglie dei nove cocktail del menu, in prima fila sul mobile: il barman prende queste
 export const HERO_ORDER = ['gin', 'vermouth', 'bitter', 'aperol', 'whisky', 'rum', 'tequila', 'triple', 'vodka', 'coffee', 'prosecco', 'elder'];
 
 /* ---------------- profili delle bottiglie ---------------- */
@@ -276,12 +276,13 @@ export function buildBar(M, B) {
   mk(lathe([[0, 0], [0.05, 0], [0.09, 0.04], [0.1, 0.06], [0.098, 0.062]], 36), M.white, { parent: bowl });
   const fruitMat = { lime: new THREE.MeshStandardMaterial({ color: '#7cc23a', roughness: 0.55 }), orange: new THREE.MeshStandardMaterial({ color: '#f08a1c', roughness: 0.55 }) };
   [[0.03, 0.06, 0.02, 'lime'], [-0.035, 0.065, 0.01, 'orange'], [0, 0.07, -0.04, 'lime'], [0.02, 0.1, -0.005, 'orange']].forEach(([x, y, z, k]) => mk(sph(0.032, 18, 14), fruitMat[k], { parent: bowl, pos: [x, y, z], scale: [1, 0.92, 1] }));
-  // tonica e soda da versare, un lime
+  // tonica, Coca-Cola e soda da versare, un lime
   const small = {};
   small.tonic = brandBottle('tonic'); small.tonic.position.set(0.3, 0, -0.16); tools.add(small.tonic);
+  small.cola = brandBottle('cola'); small.cola.position.set(0.16, 0, -0.19); tools.add(small.cola);
   small.soda = mk(lathe([[0, 0], [0.026, 0], [0.027, 0.085], [0.013, 0.125], [0.012, 0.16], [0, 0.16]], 24), new THREE.MeshPhysicalMaterial({ color: '#dfeaf2', roughness: 0.06, transparent: true, opacity: 0.55, clearcoat: 1, depthWrite: false }), { parent: tools, pos: [0.44, 0, -0.18], cast: false });
   small.lime = mk(sph(0.03, 18, 12), fruitMat.lime, { parent: tools, pos: [0.66, 0.028, -0.14], scale: [1, 0.85, 1] });
-  Object.entries(small).forEach(([k, o]) => { o.userData.dynamic = true; o.userData.home = o.position.clone(); o.userData.neck = { tonic: small.tonic.userData.neck, soda: 0.16, lime: 0.03 }[k]; if (k === 'soda') o.userData.gripR = 0.027; });
+  Object.entries(small).forEach(([k, o]) => { o.userData.dynamic = true; o.userData.home = o.position.clone(); o.userData.neck = { tonic: small.tonic.userData.neck, cola: small.cola.userData.neck, soda: 0.16, lime: 0.03 }[k]; if (k === 'soda') o.userData.gripR = 0.027; });
   // segnaposto del bicchiere servito
   const serve = new THREE.Vector3(-0.1, topY, 0.2);
 

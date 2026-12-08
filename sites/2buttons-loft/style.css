@@ -47,23 +47,36 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 /* ---------- loader: tutto piatto. Su inchiostro si disegna la pianta del loft, il numero cresce,
    due barre (rossa e blu) corrono in basso; a caricamento finito si entra (con o senza suono) ---------- */
 .loader { --ink: #131317; --paper: #f6f5f1; --dim: rgb(246 245 241 / .56); background: var(--ink); color: var(--paper);
-  display: grid; grid-template-rows: auto 1fr auto; place-items: stretch; padding: var(--pad); overflow: hidden; }
+  display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); place-items: stretch; padding: var(--pad); overflow: hidden; }
 .is-ready .loader { pointer-events: none; }
 .loader__top { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
 .loader__brand { margin: 0; font: 400 clamp(20px, 2vw, 26px)/1 var(--display); word-spacing: .1em; }
 .loader__brand span { margin-left: .4em; color: var(--dim); }
 .loader__tag { margin: 0; font: 500 14px/1.2 var(--font); color: var(--dim); text-align: right; }
 .loader__tag::before { content: ''; display: inline-block; width: 28px; height: 2px; margin-right: 12px; vertical-align: middle; background: var(--red); }
-.loader__plan { align-self: center; justify-self: center; width: min(100%, 980px); max-height: 58svh; overflow: visible; }
-.loader__plan .pg { fill: none; stroke: rgb(246 245 241 / .06); stroke-width: .25; }
-.loader__plan .pl { fill: none; stroke: var(--paper); stroke-width: .42; stroke-linecap: square; stroke-linejoin: miter;
-  stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - clamp(0, (var(--p, 0) - var(--a)) / (var(--b) - var(--a)), 1)); transition: stroke-dashoffset .45s var(--ease); }
-.loader__plan .pl--thin { stroke-width: .26; stroke: var(--dim); }
-.loader__plan .pl--thick { stroke-width: 1.1; }
-.loader__plan .pl--red { stroke: var(--red); }
-.loader__plan .pl--blue { stroke: var(--blue); }
-.loader__plan .pt { font: 600 3.1px/1 var(--font); letter-spacing: .28em; fill: var(--dim); text-anchor: middle;
-  opacity: clamp(0, (var(--p, 0) - var(--a)) * 8, 1); transition: opacity .4s; }
+.loader__plan { align-self: center; justify-self: center; width: min(100%, 1040px); max-height: 56svh; overflow: visible; }
+/* la pianta vera del loft (vista dall'alto della scena) e il percorso a piedi tra le tappe, come una traccia di Strava:
+   la traccia si disegna col caricamento, la pianta si accende dove si è passati, le tappe si spuntano */
+.loader__plan .pi { opacity: 1; }
+.loader__plan .pi--dim { opacity: .26; }
+.loader__plan .rt-mask { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p, 0)); }
+.loader__plan .ow { fill: none; stroke: rgb(246 245 241 / .7); stroke-width: .07; }
+.loader__plan .bw { fill: none; stroke: rgb(246 245 241 / .7); stroke-width: .12; }
+.loader__plan .bd { fill: none; stroke: rgb(246 245 241 / .4); stroke-width: .04; }
+.loader__plan .rt { fill: none; stroke: var(--red); stroke-width: .15; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p, 0)); }
+.loader__plan .rt--case { stroke: var(--ink); stroke-width: .36; }
+.loader__plan .rt-head { fill: var(--red); stroke: var(--paper); stroke-width: .07; }
+.loader__plan .cp circle { fill: var(--ink); stroke: rgb(246 245 241 / .45); stroke-width: .06; }
+.loader__plan .cp text, .loader__plan .pt { font: 600 .3px/1 var(--font); letter-spacing: .14em; fill: rgb(246 245 241 / .5); }
+.loader__plan .cp { --on: clamp(0, (var(--p, 0) - var(--f)) * 400, 1); }
+.loader__plan .cp circle { fill: color-mix(in srgb, var(--paper) calc(var(--on) * 100%), var(--ink)); }
+.loader__plan .cp text { fill: color-mix(in srgb, var(--paper) calc(var(--on) * 100%), rgb(246 245 241 / .45)); }
+.loader__plan .cp--start circle { fill: var(--blue); stroke: var(--paper); }
+.loader__plan .cp--end circle { fill: var(--ink); stroke: var(--red); stroke-width: .08; }
+.loader__stats { display: flex; gap: clamp(20px, 4vw, 56px); margin: 22px 0 0; }
+.loader__stats div { display: grid; gap: 4px; }
+.loader__stats dt { font: 600 11px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.loader__stats dd { margin: 0; font: 600 clamp(20px, 2.2vw, 28px)/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .loader__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 18px; }
 .loader__pct { margin: 0; font: 700 clamp(96px, 17vw, 240px)/.8 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .loader__pct::after { content: '%'; margin-left: .06em; font-size: .28em; font-weight: 400; letter-spacing: 0; color: var(--red); vertical-align: top; }
@@ -84,8 +97,15 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 @media (max-width: 700px) {
   .loader__top { flex-direction: column; gap: 10px; }
   .loader__tag { text-align: left; }
-  .loader__plan { max-height: 46svh; }
+  /* sul telefono in verticale la pianta gira di 90°: occupa l'altezza invece di restare una striscia; le scritte restano dritte */
+  .loader__plan { max-height: none; }
+  .loader__pct { font-size: 76px; }
+  .loader__stats { margin-top: 16px; gap: 22px; }
   .loader__enter, .enter { width: 100%; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .loader__plan { width: min(calc(100svh - 310px), 150vw); max-width: none; justify-self: start; margin-left: 50%; translate: -50% 0; rotate: 90deg; }
+  .loader__plan text { transform-box: fill-box; transform-origin: center; rotate: -90deg; }
 }
 
 /* ---------- l'intro da film: schede su nero in formato cinema, poi il drone ---------- */

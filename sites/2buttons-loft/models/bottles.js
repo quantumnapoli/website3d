@@ -1,4 +1,4 @@
-// Le bottiglie di marca del bar: quelle che servono per gli otto cocktail del menu (Gin Mare, Martini Rosso, Campari,
+// Le bottiglie di marca del bar: quelle che servono per i nove cocktail del menu (Gin Mare, Martini Rosso, Campari,
 // Aperol, Jack Daniel's, Bacardí, Patrón, Cointreau, Absolut, Kahlúa, Mionetto, St-Germain e la tonica Fever-Tree).
 // Ogni bottiglia ha il suo profilo (tonda, quadrata, sfaccettata), il vetro col suo colore, il liquido al suo livello,
 // il tappo giusto (a vite, sughero, sfera, capsula) e l'etichetta disegnata in canvas: niente immagini scaricate,
@@ -381,6 +381,11 @@ const LBL = {
     T(ctx, 'fleurs de sureau', W / 2, H * 0.88, { size: H * 0.065, italic: true, family: SERIF, color: '#c9a253' });
   },
   /* ---- Fever-Tree: bianco, l'albero e il nastro dorato ---- */
+  /* ---- Coca-Cola in vetro: la scritta bianca stampata sul vetro, sotto una fascia ---- */
+  cola(ctx, W, H) {
+    T(ctx, 'Coca-Cola', W / 2, H * 0.62, { size: H * 0.5, weight: 700, family: SERIF, italic: true, color: '#f6f4ef', maxW: W * 0.86 });
+    ctx.fillStyle = '#f6f4ef'; ctx.fillRect(W * 0.2, H * 0.78, W * 0.6, H * 0.035);
+  },
   fevertree(ctx, W, H) {
     paper(ctx, W, H, '#fbfaf6', 19);
     ctx.fillStyle = '#c9a253'; ctx.fillRect(0, H * 0.06, W, H * 0.04); ctx.fillRect(0, H * 0.9, W, H * 0.04);
@@ -391,27 +396,62 @@ const LBL = {
   },
 };
 
+/* ============================ le bottiglie dalle foto ============================ */
+// Aperol, Campari, Gin Mare, Martini Rosso e Jack Daniel's: sagoma e grafica vengono dalle foto frontali che ci ha
+// mandato il committente. La sagoma è il profilo di rivoluzione (r e y in frazioni dell'altezza, dal fondo, tappo
+// compreso); la "pelle" (media/bottles/<chiave>.webp) è la foto srotolata sul cilindro: il fronte (±74°) viene dalla
+// foto, il retro e i fianchi dal colore della bottiglia. Dove la foto mostra vetro chiaro (collo dell'Aperol e del
+// Campari, tutto il Gin Mare) la pelle è trasparente. Le altezze sono provvisorie finché non arrivano le misure.
+const PHOTO_PROF = {
+  aperol: [.0000,.0000,.1278,.0000,.1283,.0104,.1325,.0208,.1325,.0312,.1309,.0417,.1299,.0521,.1309,.0625,.1309,.0729,.1309,.0833,.1341,.0938,.1367,.1042,.1388,.1146,.1383,.1250,.1362,.1354,.1304,.1458,.1151,.1562,.1136,.1667,.1141,.1771,.1151,.1875,.1088,.1979,.1057,.2083,.1057,.2188,.1057,.2292,.1067,.2396,.1088,.2500,.1073,.2604,.1073,.2708,.1073,.2812,.1094,.2917,.1104,.3021,.1104,.3125,.1104,.3229,.1104,.3333,.1104,.3438,.1136,.3542,.1136,.3646,.1136,.3750,.1136,.3854,.1136,.3958,.1141,.4062,.1157,.4167,.1167,.4271,.1167,.4375,.1167,.4479,.1167,.4583,.1183,.4688,.1183,.4792,.1199,.4896,.1199,.5000,.1199,.5104,.1199,.5208,.1204,.5312,.1230,.5417,.1230,.5521,.1230,.5625,.1209,.5729,.1199,.5833,.1157,.5938,.1073,.6042,.0973,.6146,.0852,.6250,.0757,.6354,.0663,.6458,.0573,.6562,.0536,.6667,.0536,.6771,.0547,.6875,.0557,.6979,.0568,.7083,.0568,.7188,.0552,.7292,.0552,.7396,.0547,.7500,.0531,.7604,.0510,.7708,.0489,.7812,.0500,.7917,.0505,.8021,.0489,.8125,.0489,.8229,.0489,.8333,.0489,.8438,.0484,.8542,.0473,.8646,.0473,.8750,.0473,.8854,.0478,.8958,.0505,.9062,.0500,.9167,.0468,.9271,.0457,.9375,.0473,.9479,.0489,.9583,.0489,.9688,.0463,.9792,.0216,.9896,.0032,1.0000,.0000,1.0000],
+  bitter: [.0000,.0000,.0908,.0000,.1132,.0104,.1211,.0208,.1226,.0312,.1226,.0417,.1215,.0521,.1190,.0625,.1170,.0729,.1161,.0833,.1161,.0938,.1161,.1042,.1164,.1146,.1164,.1250,.1164,.1354,.1164,.1458,.1164,.1562,.1164,.1667,.1164,.1771,.1164,.1875,.1164,.1979,.1164,.2083,.1168,.2188,.1168,.2292,.1168,.2396,.1168,.2500,.1168,.2604,.1168,.2708,.1168,.2812,.1168,.2917,.1168,.3021,.1168,.3125,.1174,.3229,.1175,.3333,.1175,.3438,.1175,.3542,.1175,.3646,.1175,.3750,.1175,.3854,.1175,.3958,.1175,.4062,.1175,.4167,.1175,.4271,.1179,.4375,.1179,.4479,.1179,.4583,.1182,.4688,.1182,.4792,.1182,.4896,.1182,.5000,.1182,.5104,.1182,.5208,.1182,.5312,.1182,.5417,.1182,.5521,.1184,.5625,.1189,.5729,.1194,.5833,.1204,.5938,.1204,.6042,.1204,.6146,.1192,.6250,.1171,.6354,.1134,.6458,.1088,.6562,.1019,.6667,.0930,.6771,.0811,.6875,.0682,.6979,.0596,.7083,.0548,.7188,.0529,.7292,.0523,.7396,.0518,.7500,.0515,.7604,.0510,.7708,.0508,.7812,.0505,.7917,.0511,.8021,.0512,.8125,.0508,.8229,.0508,.8333,.0508,.8438,.0508,.8542,.0508,.8646,.0505,.8750,.0505,.8854,.0502,.8958,.0506,.9062,.0512,.9167,.0515,.9271,.0495,.9375,.0498,.9479,.0501,.9583,.0505,.9688,.0505,.9792,.0494,.9896,.0400,1.0000,.0000,1.0000],
+  gin: [.0000,.0000,.0440,.0000,.0666,.0104,.2097,.0208,.2304,.0312,.2319,.0417,.2321,.0521,.2318,.0625,.2317,.0729,.2314,.0833,.2312,.0938,.2307,.1042,.2306,.1146,.2304,.1250,.2301,.1354,.2297,.1458,.2290,.1562,.2288,.1667,.2283,.1771,.2278,.1875,.2273,.1979,.2267,.2083,.2258,.2188,.2251,.2292,.2244,.2396,.2236,.2500,.2229,.2604,.2219,.2708,.2209,.2812,.2201,.2917,.2192,.3021,.2181,.3125,.2170,.3229,.2161,.3333,.2151,.3438,.2142,.3542,.2130,.3646,.2119,.3750,.2107,.3854,.2097,.3958,.2084,.4062,.2071,.4167,.2059,.4271,.2045,.4375,.2031,.4479,.2020,.4583,.2005,.4688,.1991,.4792,.1976,.4896,.1962,.5000,.1948,.5104,.1929,.5208,.1914,.5312,.1898,.5417,.1880,.5521,.1864,.5625,.1843,.5729,.1826,.5833,.1807,.5938,.1789,.6042,.1770,.6146,.1750,.6250,.1732,.6354,.1711,.6458,.1690,.6562,.1671,.6667,.1651,.6771,.1632,.6875,.1609,.6979,.1573,.7083,.1446,.7188,.1273,.7292,.1105,.7396,.0934,.7500,.0777,.7604,.0698,.7708,.0676,.7812,.0646,.7917,.0671,.8021,.0680,.8125,.0686,.8229,.0687,.8333,.0690,.8438,.0693,.8542,.0697,.8646,.0700,.8750,.0706,.8854,.0708,.8958,.0714,.9062,.0718,.9167,.0721,.9271,.0724,.9375,.0728,.9479,.0743,.9583,.0757,.9688,.0761,.9792,.0741,.9896,.0528,1.0000,.0000,1.0000],
+  vermouth: [.0000,.0000,.1397,.0000,.1414,.0104,.1411,.0208,.1406,.0312,.1403,.0417,.1394,.0521,.1406,.0625,.1394,.0729,.1346,.0833,.1269,.0938,.1263,.1042,.1252,.1146,.1212,.1250,.1210,.1354,.1176,.1458,.1150,.1562,.1150,.1667,.1150,.1771,.1192,.1875,.1261,.1979,.1269,.2083,.1266,.2188,.1252,.2292,.1261,.2396,.1235,.2500,.1261,.2604,.1275,.2708,.1278,.2812,.1269,.2917,.1269,.3021,.1272,.3125,.1286,.3229,.1261,.3333,.1261,.3438,.1244,.3542,.1249,.3646,.1275,.3750,.1269,.3854,.1261,.3958,.1258,.4062,.1269,.4167,.1278,.4271,.1278,.4375,.1278,.4479,.1286,.4583,.1286,.4688,.1286,.4792,.1286,.4896,.1295,.5000,.1354,.5104,.1357,.5208,.1388,.5312,.1388,.5417,.1406,.5521,.1388,.5625,.1386,.5729,.1397,.5833,.1397,.5938,.1403,.6042,.1368,.6146,.1374,.6250,.1397,.6354,.1406,.6458,.1377,.6562,.1286,.6667,.1261,.6771,.1207,.6875,.1141,.6979,.1053,.7083,.0920,.7188,.0784,.7292,.0605,.7396,.0556,.7500,.0531,.7604,.0477,.7708,.0460,.7812,.0477,.7917,.0480,.8021,.0486,.8125,.0486,.8229,.0486,.8333,.0474,.8438,.0460,.8542,.0477,.8646,.0469,.8750,.0463,.8854,.0471,.8958,.0488,.9062,.0545,.9167,.0545,.9271,.0539,.9375,.0545,.9479,.0537,.9583,.0537,.9688,.0514,.9792,.0460,.9896,.0315,1.0000,.0000,1.0000],
+  whisky: [.0000,.0000,.1422,.0000,.1494,.0104,.1540,.0208,.1562,.0312,.1570,.0417,.1573,.0521,.1577,.0625,.1579,.0729,.1568,.0833,.1533,.0938,.1517,.1042,.1517,.1146,.1517,.1250,.1517,.1354,.1517,.1458,.1517,.1562,.1517,.1667,.1517,.1771,.1517,.1875,.1517,.1979,.1517,.2083,.1517,.2188,.1517,.2292,.1517,.2396,.1517,.2500,.1517,.2604,.1517,.2708,.1517,.2812,.1517,.2917,.1517,.3021,.1517,.3125,.1517,.3229,.1517,.3333,.1517,.3438,.1517,.3542,.1517,.3646,.1517,.3750,.1517,.3854,.1517,.3958,.1517,.4062,.1517,.4167,.1517,.4271,.1517,.4375,.1517,.4479,.1517,.4583,.1517,.4688,.1517,.4792,.1517,.4896,.1514,.5000,.1516,.5104,.1543,.5208,.1573,.5312,.1582,.5417,.1581,.5521,.1568,.5625,.1547,.5729,.1484,.5833,.1365,.5938,.1283,.6042,.1138,.6146,.0925,.6250,.0787,.6354,.0709,.6458,.0706,.6562,.0714,.6667,.0675,.6771,.0693,.6875,.0719,.6979,.0738,.7083,.0750,.7188,.0755,.7292,.0756,.7396,.0753,.7500,.0740,.7604,.0722,.7708,.0701,.7812,.0677,.7917,.0654,.8021,.0631,.8125,.0612,.8229,.0596,.8333,.0583,.8438,.0573,.8542,.0565,.8646,.0559,.8750,.0555,.8854,.0598,.8958,.0594,.9062,.0589,.9167,.0583,.9271,.0583,.9375,.0583,.9479,.0583,.9583,.0583,.9688,.0583,.9792,.0540,.9896,.0446,1.0000,.0000,1.0000],
+};
+const PHOTO = {
+  aperol: { h: 0.3, alpha: true },
+  bitter: { h: 0.295, alpha: true },
+  gin: { h: 0.25, alpha: true, liquid: true },
+  vermouth: { h: 0.305 },
+  whisky: { h: 0.26, sq: 1 },
+};
+function photoProf(key) {
+  const a = PHOTO_PROF[key], H = PHOTO[key].h, p = [];
+  for (let i = 0; i < a.length; i += 2) p.push([a[i] * H, a[i + 1] * H]);
+  p.fillTo = H * 0.7;
+  return p;
+}
+const TEXL = new THREE.TextureLoader();
+const skinMat = (key) => mat(`s${key}`, () => {
+  const alpha = !!PHOTO[key].alpha;
+  const map = TEXL.load(`media/bottles/${key}.webp`);
+  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  return new THREE.MeshPhysicalMaterial({ map, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.2,
+    transparent: alpha, depthWrite: !alpha, side: alpha ? THREE.DoubleSide : THREE.FrontSide, alphaTest: alpha ? 0.01 : 0 });
+});
+
 /* ============================ le marche ============================ */
 // liquid/fill: colore e livello (frazione di corpo + spalla); glass: colore e opacità del vetro
 export const BRANDS = {
-  gin: { name: 'Gin Mare', liquid: '#e9f4f4', clear: true, fill: 0.86, glass: ['#cfe9ea', 0.34],
+  gin: { photo: true, name: 'Gin Mare', liquid: '#e9f4f4', clear: true, fill: 0.86, glass: ['#cfe9ea', 0.34],
     prof: P({ r: 0.04, h: 0.175, sh: 0.05, nr: 0.0145, nh: 0.058 }),
     label: { draw: 'ginmare', y: 0.098, h: 0.11, ang: 2.3 },
     cap: { kind: 'cork', color: '#cfa679', top: '#1e3d5c', h: 0.034 } },
-  vermouth: { name: 'Martini Rosso', liquid: '#5a1210', fill: 0.84, glass: ['#e9e4d6', 0.3],
+  vermouth: { photo: true, name: 'Martini Rosso', liquid: '#5a1210', fill: 0.84, glass: ['#e9e4d6', 0.3],
     prof: P({ r: 0.038, h: 0.165, sh: 0.095, nr: 0.0135, nh: 0.07, shoulder: 'long' }),
     label: { draw: 'martini', y: 0.09, h: 0.1, ang: 2.5 },
     sleeve: { from: -0.07, color: '#c8102e', band: '#0d2240' } },
-  bitter: { name: 'Campari', liquid: '#cf101e', fill: 0.82, glass: ['#f0e6e2', 0.3],
+  bitter: { photo: true, name: 'Campari', liquid: '#cf101e', fill: 0.82, glass: ['#f0e6e2', 0.3],
     prof: P({ r: 0.041, h: 0.15, sh: 0.075, nr: 0.0152, nh: 0.048, shoulder: 'cone' }),
     label: { draw: 'campari', y: 0.088, h: 0.095, ang: 1.85 },
     cap: { kind: 'screw', color: '#a8121b', h: 0.03 } },
-  aperol: { name: 'Aperol', liquid: '#ff5a0a', fill: 0.84, glass: ['#f4ece2', 0.3],
+  aperol: { photo: true, name: 'Aperol', liquid: '#ff5a0a', fill: 0.84, glass: ['#f4ece2', 0.3],
     prof: P({ r: 0.043, h: 0.14, sh: 0.062, nr: 0.016, nh: 0.05, bulge: 0.002 }),
     label: { draw: 'aperol', y: 0.084, h: 0.1, ang: 2.2 },
     neck: { draw: 'aperolNeck', y0: 0.215, y1: 0.236 },
     cap: { kind: 'screw', color: '#e3561b', h: 0.032 } },
-  whisky: { name: "Jack Daniel's", liquid: '#8c4410', fill: 0.86, glass: ['#ece6d8', 0.3], sq: 1,
+  whisky: { photo: true, name: "Jack Daniel's", liquid: '#8c4410', fill: 0.86, glass: ['#ece6d8', 0.3], sq: 1,
     prof: P({ r: 0.046, h: 0.17, sh: 0.045, nr: 0.0145, nh: 0.06, shoulder: 'round' }),
     label: { draw: 'jack', y: 0.092, w: 0.066, h: 0.07, flat: true },
     neck: { draw: 'jackNeck', y0: 0.238, y1: 0.258 },
@@ -445,6 +485,11 @@ export const BRANDS = {
     prof: P({ r: 0.041, r0: 0.034, h: 0.2, sh: 0.03, nr: 0.016, nh: 0.042, shoulder: 'tight' }),
     label: { draw: 'stgermain', y: 0.165, h: 0.05, ang: 1.5 },
     cap: { kind: 'screw', color: '#c9a253', metal: true, h: 0.04 } },
+  // la bottiglietta di vetro sagomata, con le scanalature e la vita stretta
+  cola: { name: 'Coca-Cola', liquid: '#3a1a0c', fill: 0.86, glass: ['#cfe0d0', 0.3], flutes: 16, fk: 0.03,
+    prof: Object.assign([[0, 0], [0.026, 0], [0.0285, 0.006], [0.029, 0.03], [0.0305, 0.06], [0.031, 0.08], [0.027, 0.1], [0.0245, 0.115], [0.0255, 0.13], [0.028, 0.145], [0.026, 0.16], [0.019, 0.18], [0.0135, 0.2], [0.0125, 0.215], [0.0145, 0.218], [0.0145, 0.222], [0.0105, 0.224], [0, 0.224]], { fillTo: 0.19 }),
+    label: { draw: 'cola', y: 0.052, h: 0.03, ang: 2.4, alpha: true },
+    cap: { kind: 'crown', color: '#c8102e', metal: true, h: 0.012 } },
   tonic: { name: 'Fever-Tree Indian Tonic', liquid: '#e9f4f2', clear: true, fill: 0.85, glass: ['#e8f1ef', 0.3],
     prof: P({ r: 0.026, h: 0.08, sh: 0.038, nr: 0.0115, nh: 0.035, base: 0.005 }),
     label: { draw: 'fevertree', y: 0.05, h: 0.055, ang: 2.4 },
@@ -474,6 +519,16 @@ export function bottleParts(key, lod = 'hi') {
   if (PARTS.has(id)) return PARTS.get(id);
   const b = BRANDS[key];
   const seg = (lod === 'hi' ? 56 : 24) * (DETAIL.k < 1 ? 0.6 : 1);
+  if (b.photo) {
+    // dalla foto: una sola superficie con la pelle (per il Gin Mare, dietro, anche il liquido chiaro)
+    const P = PHOTO[key], prof = photoProf(key), top = topOf(prof);
+    const parts = [];
+    if (P.liquid) parts.push({ geo: revolve(inset(prof, 0.004, top * 0.62), { seg: seg * 0.75 }), mat: liqMat(b), ro: 1 });
+    parts.push({ geo: revolve(prof, { sq: P.sq || 0, seg: seg * 1.15 }), mat: skinMat(key), ro: 2 });
+    const out = { parts, meta: { key, h: top, neck: top * 0.93, r: Math.max(...prof.map((q) => q[0])), liquid: b.liquid } };
+    PARTS.set(id, out);
+    return out;
+  }
   const sq = b.sq || 0;
   const opt = { sq, flutes: b.flutes, fk: b.fk, seg };
   const prof = b.prof, top = topOf(prof);
@@ -585,7 +640,7 @@ export function shelfRow({ x0, x1, y, z, seed = 1, step = 0.118, jitter = 0.05 }
     if (k === last) k = bag[Math.floor(R() * bag.length)];
     last = k;
     const n = 2 + (R() > 0.55 ? 1 : 0);
-    const w = (BRANDS[k].sq ? 0.105 : BRANDS[k].prof[3][0] * 2 + 0.028);
+    const w = BRANDS[k].photo ? Math.max(...photoProf(k).map((q) => q[0])) * 2 + 0.02 : (BRANDS[k].sq ? 0.105 : BRANDS[k].prof[3][0] * 2 + 0.028);
     for (let i = 0; i < n && x < x1 - step * 0.4; i++) { out.push({ key: k, x, y, z, ry: (R() - 0.5) * jitter }); x += Math.max(step * 0.82, w); }
     x += step * 0.25;
   }

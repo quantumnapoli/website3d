@@ -115,8 +115,24 @@ async function start() {
   const tagEl = $('.js-loader-tag');
   // la pianta del loft si disegna col caricamento, le due barre corrono in basso; in alto, cosa si sta accendendo
   const TAGS = [[0, tx('Apriamo lo studio')], [0.2, tx('Accendiamo le lampade')], [0.42, tx('Prepariamo il biliardo')], [0.6, tx('Piantiamo il parco')], [0.75, tx('Mettiamo in fresco il gin')], [0.88, tx('Accendiamo la sala giochi')]];
+  // la traccia: distanza percorsa (in metri veri della pianta), tempo dall'apertura, tappe toccate; la testa sta
+  // sul punto raggiunto
+  const stats = $('.loader__stats'), route = $('.js-route'), head = $('.js-route-head');
+  const RT = stats ? { total: +stats.dataset.routeTotal, stops: stats.dataset.routeStops.split(',').map(Number), len: route?.getTotalLength?.() || 0, t0: performance.now(), v: 0 } : null;
+  const stDist = $('.js-st-dist'), stTime = $('.js-st-time'), stStops = $('.js-st-stops');
+  const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const drawRoute = () => {
+    if (!RT) return;
+    const v = RT.v;
+    loader.style.setProperty('--p', v.toFixed(4));
+    if (route && head && RT.len) { const q = route.getPointAtLength(v * RT.len); head.setAttribute('cx', q.x.toFixed(2)); head.setAttribute('cy', q.y.toFixed(2)); }
+    if (stDist) stDist.textContent = (v * RT.total).toFixed(1).replace('.', document.documentElement.lang === 'en' ? '.' : ',');
+    if (stStops) stStops.textContent = String(RT.stops.filter((f) => f <= v + 0.002).length);
+  };
+  if (RT && stTime) { const tick = () => { if (!document.body.contains(stTime) || loader.classList.contains('is-loaded')) return; stTime.textContent = fmtT((performance.now() - RT.t0) / 1000); setTimeout(tick, 250); }; tick(); }
   const progress = (v) => {
-    if (loader) loader.style.setProperty('--p', v.toFixed(3));
+    if (loader && RT) { RT.v = v; drawRoute(); } // subito: mentre si carica il thread è occupato e un'animazione resterebbe indietro
+    else if (loader) loader.style.setProperty('--p', v.toFixed(3));
     if (pct) pct.textContent = pad(Math.round(v * 100));
     if (tagEl) { const t = TAGS.filter(([k]) => v >= k).pop()[1]; if (tagEl.textContent !== t) tagEl.textContent = t; }
   };

@@ -656,6 +656,50 @@ Cosa è cambiato:
 - Verificato con screenshot su desktop (800×450) e telefono (390×844): ricordi in movimento per 9 s, stecca nascosta
   durante la vista e di nuovo al suo posto dopo il rilascio, cornice dello schermo intatta, nessun errore.
 
+## Diciassettesima richiesta (testuale)
+
+(con le foto di Aperol, Campari, Gin Mare, Martini Rosso e Jack Daniel's, e lo screenshot della pianta del caricamento)
+
+> Ora nel frattempo ti metto questa. Poi tu segnami un attimo tutti i cocktail che dobbiamo fare e in più devi mettere anche Jack e Coca, che ci manca. Scrivimi tutti i cocktail, così prendo tutte le bottiglie che servono.
+>
+> Inoltre questa mappa, così com'è fatta, non rispecchia. Quindi o la fai su Strava, secondo me che si carica, oppure così fa schifo.
+
+(poi sono arrivate anche le foto di Mionetto Prosecco e Jim Beam, solo come immagini in chat: nessun file da cui
+ricavare la grafica, da rimandare come file)
+
+Cosa è cambiato:
+- **Bottiglie dalle foto.** Aperol, Campari, Gin Mare, Martini Rosso e Jack Daniel's non sono più disegnate: la sagoma è
+  il profilo misurato riga per riga sulla foto (tappo compreso) e la grafica è la foto stessa srotolata sul cilindro
+  (`media/bottles/*.webp`, il fronte a ±74°; retro e fianchi del colore della bottiglia). Dove la foto mostra vetro
+  chiaro (collo di Aperol e Campari, tutto il Gin Mare) la pelle è trasparente. Jack Daniel's resta quadrata. Le
+  altezze (Aperol 30 cm, Campari 29,5, Gin Mare 25, Martini 30,5, Jack 26) sono provvisorie: servono le misure vere.
+  Il Gin Mare della foto è il formato da 1,75 l: la forma è la stessa del 70 cl.
+- **Jack e Coca** nel menu (nono cocktail): Jack Daniel's e Coca-Cola nel bicchiere alto, ghiaccio, spicchio di lime.
+  Sul bancone c'è la bottiglietta di vetro della Coca-Cola, che il barman prende e versa.
+- Ricette rese complete: l'Espresso Martini ha l'espresso, il Mojito lo zucchero di canna.
+- **Caricamento stile Strava.** La pianta non è più disegnata a mano: è la vista dall'alto della scena vera, tagliata a
+  1,7 m come una pianta d'architetto (`media/plan.webp`, generata dalle mappe di altezza del loft). Sopra corre la
+  traccia di una visita a piedi tra le nove tappe (Bar, La mente, Bagno, Cosa facciamo, La strategia, Portfolio,
+  Esperimenti, Biliardo, Console), calcolata con A* tra gli arredi veri, con un leggero tremolio da GPS. La traccia si
+  disegna con la percentuale, la pianta si accende dove si è passati, le tappe si spuntano; in alto Distanza (41 m,
+  la lunghezza vera della traccia), Tempo dall'apertura e Tappe. Sul telefono in verticale la pianta gira di 90°.
+- Se il loft cambia, pianta e traccia si rigenerano con `scripts/2buttons-loft/plan-render.mjs` e `plan-build.py`;
+  le bottiglie con `scripts/2buttons-loft/bottle-skins.py` (foto in `SRC`).
+
+### I cocktail e le bottiglie da comprare
+
+| Cocktail | Bottiglie | Altro |
+|---|---|---|
+| Negroni | Gin Mare, Martini Rosso, Campari | arancia |
+| Spritz | Mionetto Prosecco, Aperol | soda, arancia |
+| Gin Tonic | Gin Mare, Fever-Tree Indian Tonic | lime |
+| Hugo Spritz | Mionetto Prosecco, St-Germain | soda, menta |
+| Margarita | Patrón Silver, Cointreau | lime |
+| Espresso Martini | Absolut Vodka, Kahlúa | espresso, chicchi di caffè |
+| Boulevardier | Jack Daniel's (o un bourbon: Jim Beam), Martini Rosso, Campari | arancia |
+| Jack e Coca | Jack Daniel's, Coca-Cola | lime |
+| Mojito | Bacardí Carta Blanca | lime, zucchero di canna, soda, menta |
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.

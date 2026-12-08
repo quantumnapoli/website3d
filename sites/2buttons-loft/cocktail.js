@@ -1,4 +1,4 @@
-// I cocktail del bar: Negroni, Spritz, Gin Tonic, Hugo Spritz, Margarita, Espresso Martini, Boulevardier e Mojito, preparati davvero sul bancone dal barman.
+// I cocktail del bar: Negroni, Spritz, Gin Tonic, Hugo Spritz, Margarita, Espresso Martini, Boulevardier, Jack e Coca e Mojito, preparati davvero sul bancone dal barman.
 // Il barman si gira, prende la bottiglia dalla parete, la porta sopra lo shaker (o il mixing glass, o il bicchiere),
 // la inclina e versa: il getto è un cilindro sottile del colore del liquido. Poi si agita o si mescola,
 // si versa nel bicchiere giusto (tumbler, highball, coppa), entra la guarnizione e il bicchiere scivola verso
@@ -13,9 +13,10 @@ export const DRINKS = [
   { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', clear: true, parts: [['gin', 1], ['tonic', 2.5]], recipe: tx('Gin e acqua tonica, tanto ghiaccio, una rondella di lime.') },
   { id: 'hugo', name: 'Hugo Spritz', glass: 'wine', method: 'build', color: '#eee9a6', ice: 3, garnish: 'mint', parts: [['prosecco', 3], ['elder', 1], ['soda', 1]], recipe: tx('Prosecco, liquore ai fiori di sambuco, uno spruzzo di soda. Sul ghiaccio, con menta fresca.') },
   { id: 'margarita', name: 'Margarita', glass: 'coupe', method: 'shake', color: '#d7e69a', ice: 0, garnish: 'lime', parts: [['tequila', 2], ['triple', 1], ['lime', 1]], recipe: tx('Tequila, triple sec, succo di lime. Shakerato, in coppa, con una rondella di lime.') },
-  { id: 'espresso', name: 'Espresso Martini', glass: 'coupe', method: 'shake', color: '#1c0d06', foam: '#c8a165', ice: 0, garnish: 'beans', parts: [['vodka', 2], ['coffee', 1]], recipe: tx('Vodka e liquore al caffè. Shakerato forte, con la sua schiuma e tre chicchi di caffè.') },
+  { id: 'espresso', name: 'Espresso Martini', glass: 'coupe', method: 'shake', color: '#1c0d06', foam: '#c8a165', ice: 0, garnish: 'beans', parts: [['vodka', 2], ['coffee', 1]], recipe: tx('Vodka, liquore al caffè e un espresso. Shakerato forte, con la sua schiuma e tre chicchi di caffè.') },
   { id: 'boulevardier', name: 'Boulevardier', glass: 'rocks', method: 'stir', color: '#8c1d1a', ice: 1, garnish: 'orange', parts: [['whisky', 1], ['vermouth', 1], ['bitter', 1]], recipe: tx('Whisky, vermouth rosso, bitter. Mescolato, con ghiaccio e scorza d’arancia.') },
-  { id: 'mojito', name: 'Mojito', glass: 'highball', method: 'build', color: '#e3f1d2', ice: 4, garnish: 'mint', clear: true, parts: [['rum', 2], ['lime', 1], ['soda', 2]], recipe: tx('Rum bianco, lime, soda e tanta menta. Sul ghiaccio, nel bicchiere alto.') },
+  { id: 'jackcoke', name: 'Jack e Coca', glass: 'highball', method: 'build', color: '#4a2412', ice: 4, garnish: 'lime', parts: [['whisky', 1], ['cola', 3]], recipe: tx('Jack Daniel’s e Coca-Cola, tanto ghiaccio, uno spicchio di lime.') },
+  { id: 'mojito', name: 'Mojito', glass: 'highball', method: 'build', color: '#e3f1d2', ice: 4, garnish: 'mint', clear: true, parts: [['rum', 2], ['lime', 1], ['soda', 2]], recipe: tx('Rum bianco, lime, zucchero di canna, soda e tanta menta. Sul ghiaccio, nel bicchiere alto.') },
 ];
 
 const NOSFX = new Proxy({}, { get: () => () => {} });
@@ -130,7 +131,7 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     const small = ud.small[key];
     const obj = hero || small;
     if (!obj) return at;
-    const color = (INGREDIENTS[key] && INGREDIENTS[key].liquid) || { tonic: '#e9f4f2', soda: '#eef6f8', lime: '#d8ea8a' }[key] || '#ffffff';
+    const color = (INGREDIENTS[key] && INGREDIENTS[key].liquid) || { tonic: '#e9f4f2', cola: '#3a1a0c', soda: '#eef6f8', lime: '#d8ea8a' }[key] || '#ffffff';
     const parent = wallOf(obj);
     const home = obj.userData.home.clone();
     const dur = 0.45 + Math.min(1, amount) * 0.5;
