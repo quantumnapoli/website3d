@@ -748,6 +748,19 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   (prima c'era ileven.net; gli indirizzi email info@ileven.net restano, sono quelli dell'azienda).
 - Il nome `window.__ileven` è dei test (stato condiviso): la diagnostica `?debug` ora usa `window.__ileDbg`.
 
+### Cursore con il nome; "ileven" sempre minuscolo (richiesta del committente)
+
+- Il cursore non è più la barra obliqua (e la sua replica: due barre come il segno //, marchio registrato): ora
+  è il nome, **"ileven"** con la i minuscola, che segue il puntatore in basso a destra, con la replica grigia che lo
+  insegue in ritardo (tutto ha un gemello). Sono solo le lettere del logo ufficiale, tolti il segno // e l'ornamento
+  sul puntino della i (qui un puntino pieno): `media/brand/ileven-wordmark.png`, usato come maschera così il colore è
+  quello arancio del sito e regge sia sul fondo scuro sia sulla carta chiara. Ingrandisce sui link, si rimpicciolisce
+  durante il "tieni premuto", cade in rosso nella simulazione di failover.
+- Il nome si scrive **sempre minuscolo** in tutto il testo visibile: prologo ("We are ileven."), sezioni, schede,
+  piè di pagina ("ileven S.r.l.s."), console SQL, titolo, descrizioni e meta di condivisione. Restano com'erano il
+  JSON-LD (nome registrato per i motori di ricerca), gli indirizzi email e i commenti nel codice.
+- La console SQL ora dice "Connesso a ileven.it" (prima ileven.net).
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

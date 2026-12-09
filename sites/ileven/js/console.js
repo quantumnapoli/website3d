@@ -108,7 +108,7 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
     if (q === 'clear' || q === 'cls') { out.innerHTML = ''; sound && sound.clear(); return; }
     if (q === 'exit' || q === 'quit' || q === '\\q') return close();
     if (q === 'show tables' || q === '\\dt') return print(render({ cols: ['tabella', 'righe'], rows: Object.entries(T).map(([k, v]) => [k, String(v.rows.length)]) }));
-    if (q === 'select version()') return print('Ileven · dal 2005 · Napoli\nmotore: Three.js + GSAP, nessun dato personale raccolto da questa console');
+    if (q === 'select version()') return print('ileven · dal 2005 · Napoli\nmotore: Three.js + GSAP, nessun dato personale raccolto da questa console');
     if (q === 'select now()') return print(new Date().toLocaleString('it-IT', { timeZone: 'Europe/Rome', dateStyle: 'full', timeStyle: 'medium' }) + ' (Europe/Rome)');
     if (/^(drop|delete|truncate|update|insert|alter|create|grant)\b/.test(q)) {
       return print('ERRORE 42501: permesso negato. Questa console è in sola lettura.\nE in ogni caso: i backup esistono, ma non serve metterli alla prova.', 'is-err');
@@ -164,7 +164,7 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
     document.documentElement.classList.add('console-open');
     if (!booted) {
       booted = true;
-      print('Ileven SQL console · sola lettura\nConnesso a ileven.net. Digita help, oppure scegli un comando qui sotto.', 'is-ok');
+      print('ileven SQL console · sola lettura\nConnesso a ileven.it. Digita help, oppure scegli un comando qui sotto.', 'is-ok');
     }
     onOpen && onOpen();
     sound && sound.consoleOpen();

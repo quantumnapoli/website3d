@@ -365,11 +365,13 @@ em { font-style: normal; color: var(--orange); }
 .footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; margin-top: 64px; font: 400 0.75rem var(--f-mono); color: var(--mute); }
 .footer__legal a { color: var(--fg); text-decoration-color: var(--orange); text-underline-offset: 3px; }
 
-/* ---------- cursore: una barra obliqua, come il segno ---------- */
-.cursor { position: fixed; left: 0; top: 0; z-index: 120; width: 6px; height: 22px; margin: -11px 0 0 -3px; pointer-events: none; transform-origin: center; opacity: 0; transition: opacity .3s; }
-.cursor i { display: block; width: 100%; height: 100%; background: var(--orange); transform: skewX(-26deg); transition: transform .4s var(--ease-out); }
+/* ---------- cursore: il nome, "ileven" con la i minuscola, che segue il puntatore ----------
+   Solo le lettere del logo (media/brand/ileven-wordmark.png): il segno // è un marchio registrato e non si usa
+   come decorazione. Il colore è quello del sito, a maschera, così regge sia sul fondo scuro sia sulla carta chiara. */
+.cursor { position: fixed; left: 0; top: 0; z-index: 120; width: 58px; height: 22px; margin: 18px 0 0 16px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.cursor i { display: block; width: 100%; height: 100%; background: var(--orange); -webkit-mask: url(media/brand/ileven-wordmark.png) left center / contain no-repeat; mask: url(media/brand/ileven-wordmark.png) left center / contain no-repeat; transform-origin: left center; transition: transform .4s var(--ease-out), opacity .3s; }
 .has-cursor .cursor { opacity: 1; }
-.cursor.is-hover i { transform: skewX(-26deg) scale(1.8, 1.6); }
+.cursor.is-hover i { transform: scale(1.3); }
 
 /* ---------- strumenti nella nav: console e suono ---------- */
 .nav__tools { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
@@ -396,9 +398,9 @@ em { font-style: normal; color: var(--orange); }
 .no-webgl .hero__hint { display: none; }
 .is-pulling, .is-pulling * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .hero { -webkit-touch-callout: none; }
-.cursor b { position: absolute; left: 20px; top: 0; padding: 5px 7px; background: rgba(6, 10, 18, 0.82); white-space: nowrap; font: 500 0.6875rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg); opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .4s var(--ease-out); }
+.cursor b { position: absolute; left: calc(100% + 10px); top: -2px; padding: 5px 7px; background: rgba(6, 10, 18, 0.82); white-space: nowrap; font: 500 0.6875rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg); opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .4s var(--ease-out); }
 .cursor.has-label b { opacity: 1; transform: none; }
-.is-pulling .cursor i { transform: skewX(-26deg) scale(0.6, 2.4); }
+.is-pulling .cursor i { transform: scale(0.78); }
 
 /* inclinazione dei titoli con la velocità dello scroll: l'angolo del logo */
 .w, .hero__title .ln { transform: skewX(var(--lean, 0deg)); }
