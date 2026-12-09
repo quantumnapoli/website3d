@@ -10,6 +10,42 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (9 dicembre 2026, sera): Neue Helvena, titoli più grandi, lo Showreel 3D — branch `2buttons-minimal`
+
+> [allegati: Neue_Helvena_Variable.woff, .woff2, .ttf] metti questo
+>
+> Per tutti i titoli, fallo un po' più grande.
+>
+> Poi, dopo la presentazione di noi due, in realtà, o prima? Dobbiamo creare l'effetto wow: il famoso effetto con delle immagini che si cambiano con lo scroll. Ora non cambierei niente. Se si riesce a fare qualcosa in 3D che scorre, fighissimo, di design. Proviamo un attimo a capire quello che si può fare senza generare video al momento.
+
+**Come è stata applicata**
+
+1. **Neue Helvena** (file del committente) è il font di tutto il sito al posto di Fustat (e di Galano Grotesque, chiesto
+   prima ma mai arrivato): `fonts/NeueHelvena-Variable.woff2` con il `.woff` di riserva (il `.ttf` non serve sul web).
+   È variabile su due assi, peso 200–900 e larghezza 75–125: un solo file per tutto. Anche i testi su canvas (i nomi
+   delle categorie dietro il vetro) lo usano. Tolti i file di Fustat; Gatega resta solo nella versione senza WebGL.
+2. **Titoli più grandi del 12%**: in tutte le regole dei titoli (minimo, valore fluido e massimo di ogni `clamp`, desktop
+   e telefono). Restano uguali etichette, testi correnti e le scritte giganti a nastro. Controllato fermata per
+   fermata su desktop e telefono: niente righe che escono o che si sovrappongono.
+3. **Lo Showreel (`reel.js`), subito dopo Guglielmo e prima del manifesto**: "dopo" perché la presentazione di voi due
+   resta l'apertura, e il lampo con cui finisce apre direttamente la nuova sezione. Nessun video generato: un volo in
+   3D (Three.js, canvas suo) fra gli undici lavori veri, con le copertine e i dati del Portfolio (nome, tipo, link):
+   - i lavori sono fogli sospesi lungo un corridoio in profondità, alternati a sinistra e a destra; **ogni scroll porta
+     al lavoro successivo** (una fermata per lavoro, anche con un gesto veloce);
+   - il lavoro a fuoco ha i colori pieni e fa girare **la registrazione dello scroll del sito vero**; gli altri restano
+     spenti e quasi in bianco e nero nella nebbia;
+   - in volo i fogli si piegano nel verso della corsa, i colori si separano in blu e rosso, la polvere si allunga in
+     scie; il lavoro superato scivola di lato e dietro la camera; il mouse inclina appena la camera;
+   - dall'altra parte il nome del lavoro cambia lettera per lettera e **in volo si allarga** (asse della larghezza di
+     Neue Helvena, da 100 a 125), poi torna stretto quando si ferma; sotto il tipo e "Apri il sito" / "Apri il
+     progetto"; in alto "Showreel 01 — 11";
+   - sul telefono i lavori sono al centro e il testo sotto; senza WebGL o con movimento ridotto resta un elenco di
+     card con le stesse immagini;
+   - nel menu a destra c'è la voce "Showreel" (02), le altre scalano di uno.
+   Altre strade possibili sempre senza video, se si vuole provare: la sequenza di immagini a tutto schermo che si
+   sostituiscono con un'onda liquida (una per scroll), un anello di immagini che ruota attorno alla camera, o le
+   immagini che si compongono in particelle come i volti.
+
 ### Revisione del committente (9 dicembre 2026): logo definitivo "Two Buttons", Galano Grotesque per i testi — branch `2buttons-minimal`
 
 > [allegato: Two_Buttons_logo_definitivo.pdf] per i testi del sito Galano Grotesque
@@ -806,7 +842,7 @@ Come è stata applicata:
 - Busti e trascinamento 3D tolti. In hero ci sono i due **volti interi** con l'inquadratura del caricamento (testa e
   spalle, non mezzo busto), su richiesta successiva del committente: "Le immagini devono essere ricostruite per intero;
   i volti devono essere ricostruiti." (Con la revisione successiva il riempimento avviene già al click.)
-- Font **Fustat** (Google Fonts, OFL; dall'11 dicembre 2026, prima Gatega del committente): Light per il nome e i titoli, Regular per i testi, Bold per gli accenti; titoli a -0.05em. Il logo 2Buttons resta in **Gatega**.
+- Font **Neue Helvena** (Zippie Letras, file variabili forniti dal committente il 9 dicembre 2026; prima Fustat e Gatega): assi wght 200–900 e wdth 75–125, un file solo (`fonts/NeueHelvena-Variable.woff2`, con `.woff` di riserva); titoli a -0.05em. Il logo è il vettoriale definitivo "Two Buttons" (SVG).
 - Presentazione riscritta (poi rifatta senza musica, vedi sotto): le parole nascono **a tempo con la musica** (timeline GSAP sugli stessi tempi della partitura
   in `sound.js`).
 - Tutto il sito è in **inglese** (`lang="en"`).

@@ -15,6 +15,7 @@ import { setupMixer } from './mixer.js';
 import { createWork } from './work.js';
 import { createTunnel } from './tunnel.js';
 import { createGlass } from './glass.js';
+import { createReel } from './reel.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Reopen in red' },
@@ -1673,7 +1674,7 @@ function setupSnap() {
    della sezione; toccando il nome si apre l'elenco. */
 function setupDock() {
   if ($('.dock')) return;
-  const S2 = [['#top', 'Home'], ['#manifesto', 'Manifesto'], ['#categorie', 'What we make'], ['#esperienze', 'Work'],
+  const S2 = [['#top', 'Home'], ['#reel', 'Showreel'], ['#manifesto', 'Manifesto'], ['#categorie', 'What we make'], ['#esperienze', 'Work'],
     ['#territori', 'Worlds'], ['#metodo', 'Method'], ['#percorso', 'Journey'], ['#contatti', 'Contact']]
     .map(([id, name]) => ({ id, name: T(name), el: id === '#top' ? null : $(id) })).filter((s) => s.id === '#top' || (s.el && !s.el.hidden));
   const dock = document.createElement('nav');
@@ -2090,6 +2091,62 @@ function setupSections() {
     if (!reducedMotion) gsap.from(w, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: el, start: 'top 85%' } });
   });
   if (!reducedMotion) $$('.js-fade').forEach((el) => gsap.from(el, { autoAlpha: 0, y: 24, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+
+  // SHOWREEL — dopo la presentazione di Massimo e Guglielmo (richiesta del committente, 9 dicembre 2026: "l'effetto
+  // wow… immagini che si cambiano con lo scroll… qualcosa in 3D che scorre… senza generare video"). I lavori sono quelli
+  // del Portfolio (stesse copertine, nomi, tipo, link e registrazioni dello scroll): niente dati nuovi. La sezione è alta
+  // un tratto per lavoro; il palco è fermo e la camera di reel.js vola da un lavoro al successivo, una fermata per lavoro.
+  const rl = $('.rl');
+  if (rl) {
+    const works = $$('.pfc').map((a) => {
+      const img = $('img', a), li = a.closest('li');
+      return { src: img.getAttribute('src'), video: img.dataset.video || null, name: $('.pfm__name', li)?.textContent.trim() || '',
+        cat: $('.pfm__cat', li)?.textContent.trim() || '', href: a.getAttribute('href'), live: a.dataset.cat === 'portfolio', alt: img.getAttribute('alt') || '' };
+    });
+    const pad = (k) => String(k + 1).padStart(2, '0');
+    $('.js-rl-tot', rl).textContent = pad(works.length - 1);
+    // l'elenco (senza WebGL, movimento ridotto, lettori di schermo)
+    $('.rl__list', rl).innerHTML = works.map((w) => `<li><a href="${w.href}" target="_blank" rel="noopener"><img src="${w.src}" alt="${w.alt}" width="1200" height="750" loading="lazy" decoding="async"><b>${w.name}</b><span>${w.cat}</span></a></li>`).join('');
+    if (useGL && !reducedMotion && works.length > 1) {
+      rl.classList.add('is-gl');
+      rl.style.height = `${100 + (works.length - 1) * (isMobile ? 46 : 52)}vh`;
+      const nameEl = $('.js-rl-name', rl), catEl = $('.js-rl-cat', rl), go = $('.js-rl-go', rl), goT = $('.js-rl-go-t', rl), nEl = $('.js-rl-n', rl);
+      let shown = -1, rollTl = null;
+      // il nome cambia lettera per lettera: il vecchio sale e sparisce, il nuovo arriva da sotto
+      const show = (k) => {
+        if (k === shown || !works[k]) return;
+        const dir = k > shown ? 1 : -1, w = works[k];
+        shown = k;
+        nEl.textContent = pad(k);
+        rl.classList.toggle('is-r', k % 2 === 1);
+        catEl.textContent = w.cat;
+        go.href = w.href;
+        goT.textContent = T(w.live ? 'Open the site' : 'Open the project');
+        if (rollTl) rollTl.kill();
+        const old = $$('.rc', nameEl);
+        rollTl = gsap.timeline();
+        if (old.length) rollTl.to(old, { yPercent: -110 * dir, duration: 0.28, ease: 'power2.in', stagger: 0.008 });
+        rollTl.add(() => {
+          nameEl.innerHTML = w.name.split(' ').map((word) => `<span class="rw">${[...word].map((c) => `<span class="rc">${c}</span>`).join('')}</span>`).join(' ');
+          gsap.fromTo($$('.rc', nameEl), { yPercent: 110 * dir }, { yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.018 });
+        });
+        gsap.fromTo([catEl, go], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: 0.25, ease: 'power2.out', stagger: 0.06, overwrite: true });
+        sfx.letter && sfx.letter();
+      };
+      const reel = createReel({ cv: $('.rl__cv', rl), items: works, isMobile,
+        getColors: () => { const th = THEMES[current || 'blue']; return [th.c1, THEMES[th.other].c1]; }, onChange: show });
+      // in volo il nome si allarga (asse della larghezza di Neue Helvena) e torna stretto quando si ferma
+      const stretch = gsap.quickSetter(nameEl, 'fontStretch');
+      gsap.ticker.add(() => { reel.frame(); if (rl.classList.contains('is-on')) stretch(`${100 + Math.min(25, Math.abs(reel.vel()) * 22)}%`); });
+      ScrollTrigger.create({ trigger: rl, start: 'top bottom', end: 'bottom top', onToggle: (s) => { reel.active(s.isActive); rl.classList.toggle('is-on', s.isActive); } });
+      ScrollTrigger.create({ trigger: rl, start: 'top top', end: 'bottom bottom', pin: '.rl__stage', pinSpacing: false,
+        onUpdate: (s) => reel.set(s.progress) });
+      // entrata: il palco si apre come una finestra che cresce dal lampo della hero
+      gsap.fromTo($('.rl__stage', rl), { clipPath: 'inset(18% 22% 18% 22% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+        scrollTrigger: { trigger: rl, start: 'top bottom', end: 'top top', scrub: true } });
+      snapAdd(() => { const t = absTop(rl), H = rl.offsetHeight - window.innerHeight; return works.map((_, k) => t + (H * k) / (works.length - 1)); });
+    } else snapEl(rl, 0.04);
+  }
 
   // 02 RACCONTO — subito dopo i busti, pinnato: un quadro alla volta a tutto schermo.
   // La promessa (lettere che cadono, 027), il posizionamento che si accende parola per parola (006),
@@ -3069,7 +3126,7 @@ async function start() {
   const lb = loadImage('media/loader-b.png');
   const fa = loadImage('media/face-a.png');
   const fb = loadImage('media/face-b.png');
-  const fonts = document.fonts ? Promise.all([document.fonts.load('300 1em Fustat'), document.fonts.load('400 1em Fustat'), document.fonts.load('700 1em Fustat'), document.fonts.load('300 1em Gatega'), document.fonts.load('400 1em Gatega')]).then(() => document.fonts.ready) : Promise.resolve();
+  const fonts = document.fonts ? Promise.all(["300 1em 'Neue Helvena'", "400 1em 'Neue Helvena'", "700 1em 'Neue Helvena'"].map((f) => document.fonts.load(f))).then(() => document.fonts.ready) : Promise.resolve();
   // fase 1: avanzamento reale dei file (fino al 50%); fase 2: le mezze facce si compongono (50 → 100%, almeno 2,2 s)
   track([la, lb, fa, fb, fonts]);
   const PH1 = 0.5;

@@ -100,6 +100,8 @@
     'Touch and hold': 'Tocca e tieni premuto',
     'Create something they’ll talk about.': 'Crea qualcosa di cui parleranno.',
     'Scroll': 'Scorri',
+    'Open the site': 'Apri il sito',
+    'Open the project': 'Apri il progetto',
     // 02 racconto e manifesto
     'Create something they’ll': 'Crea qualcosa',
     'talk about.': 'di cui parleranno.',
