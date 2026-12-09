@@ -1042,11 +1042,22 @@ Cosa è cambiato:
   quadrato e si perdevano i lati. La copertina ha il logo Two Buttons al posto della scritta. La camera che si
   avvicina al calendario calcola la distanza dalla sua misura e dallo schermo, così entra tutto anche sul telefono.
 - `media/thumb.jpg` (l'anteprima per i social) rifatta con il loft di oggi: quella vecchia aveva il primo logo.
+- Sul telefono il riquadro del bagno ("Il bagno segreto", Esci) prende tutta la larghezza: centrato con `left: 50%`
+  aveva a disposizione mezzo schermo e andava a capo a ogni parola.
+
+Aggiunta arrivata durante il lavoro (testuale):
+
+> Allora, devi fare anche un'altra cosa: devi aggiungere un codino a Guglielmo, che c'ha un codino.
+
+- **Il codino di Guglielmo** (`models/people.js`): i capelli pettinati all'indietro si raccolgono sulla nuca, un
+  elastico scuro e una coda corta che si assottiglia e scende quasi aderente alla testa. Lo porta ovunque compaia la
+  figura: in poltrona, al cabinato, al biliardo, in bagno.
 
 ## Verifiche
 
 - **Ventiquattresima richiesta:** `test-sites` passa; `check-immersive`: ESITO. Calendario sfogliato su desktop
   (1440×900) e telefono (390×844): schermate intere, testi che non si sovrappongono, calendario tutto nell'inquadratura.
+  Codino guardato da dietro, di lato e di tre quarti.
 - **Ventitreesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo play avanza". Loader misurato
   sugli otto formati elencati sopra. Vista d'insieme guardata su desktop (1440×900), telefono in verticale (390×844) e
   in orizzontale (844×390): l'insegna non si sovrappone al loft né ai controlli. Calendario sfogliato pagina per

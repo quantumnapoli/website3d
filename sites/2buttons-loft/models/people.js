@@ -1,6 +1,6 @@
 // Figure clay dei due soci, stilizzate come designer toy ma riconoscibili dalle loro foto: Massimo ha capelli
 // castani corti a spazzola, stempiato, barba corta brizzolata, giacca nera su maglietta bianca; Guglielmo capelli
-// scuri pettinati all'indietro, barba piena e curata, camicia bianca e gilet blu. Proporzioni morbide, mani, scarpe.
+// scuri pettinati all'indietro raccolti in un codino, barba piena e curata, camicia bianca e gilet blu. Proporzioni morbide, mani, scarpe.
 // Ogni figura ha uno scheletro semplice (anche, ginocchia, spalle, gomiti, collo) per le pose e
 // per le piccole animazioni da fermo (respiro, digitare, sguardo).
 import * as THREE from 'three';
@@ -93,6 +93,12 @@ function buildHead(head, M, hair, look, beard) {
       for (const s of [-1, 1]) put(sph(0.03, 14, 10), hair, { scale: [0.24, 1.9, 0.85], pos: [s * 0.1, 0.11, 0.012], rot: [0, 0, s * 0.08] });
       // ciuffo sollevato sulla fronte, pettinato all'indietro
       put(sph(0.078, 24, 14), hair, { scale: [1.05, 0.4, 1.0], pos: [0, 0.213, 0.026], rot: [-0.3, 0, 0] });
+      // il codino: i capelli tirati indietro si raccolgono sulla nuca, un elastico scuro e una coda corta che scende
+      // (la coda si assottiglia verso la punta e scende quasi aderente alla nuca)
+      put(sph(0.024, 18, 12), hair, { scale: [1.1, 0.85, 0.8], pos: [0, 0.14, -0.122] });
+      const tie = group(head, [0, 0.128, -0.134], [0.32, 0, 0]);
+      put(torus(0.0148, 0.0048, 8, 24), M.black, { parent: tie, rot: [Math.PI / 2, 0, 0] });
+      put(taper(0.082, 0.0145, 0.0045), hair, { parent: tie, pos: [0, 0.004, 0], scale: [1.05, 1, 0.8] });
       mouthZ = 0.111;
     } else for (const s of [-1, 1]) put(sph(0.03, 14, 10), hair, { scale: [0.22, 1.25, 0.8], pos: [s * 0.0965, 0.125, 0.018] });
     const m = arcUp(look === 'guglielmo' ? 0.026 : 0.03, look === 'guglielmo' ? 0.0105 : 0.0095, Math.PI * (look === 'guglielmo' ? 0.66 : 0.62)); // baffi
