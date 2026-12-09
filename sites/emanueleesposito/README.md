@@ -97,10 +97,11 @@ al sito esterno.** In pratica:
   Tutto è DOM + SVG + Canvas 2D + GSAP, con due eccezioni chieste nelle revisioni:
   - revisione 7, "effetto wow" nell'hero: un solo shader WebGL **piatto** (`hero-fx.js`, un quad, nessuna libreria)
     che disegna solchi e foto dell'hero. Senza WebGL o con "riduci movimento" restano i cerchi SVG e la foto normale;
-  - revisione 11, tre oggetti 3D che seguono il puntatore (`fx3d.js`, Three.js da `_shared/vendor`): il vinile della bio,
-    la busta con il disco nella tracklist, i laser del club. Un solo renderer: il suo canvas si sposta nella sezione
+  - revisioni 11-12, quattro oggetti 3D che seguono il puntatore (`fx3d.js`, Three.js da `_shared/vendor`): il vinile
+    della bio, il mixer dello studio, la busta con il disco nella tracklist, i laser del club. Un solo renderer: il suo canvas si sposta nella sezione
     a schermo e disegna solo lì (al massimo due contesti WebGL in pagina, hero compreso); si carica a pagina pronta,
-    dopo i font, senza pesare sul loader. Senza WebGL o con "riduci movimento" restano il cerchio rosso e la copertina 2D.
+    dopo i font, senza pesare sul loader. Senza WebGL o con "riduci movimento" restano il cerchio rosso, i fader piatti
+    e la copertina 2D.
 - **Particelle in Canvas 2D** (richieste nella revisione): solchi del vinile fatti di punti quadrati che si formano
   all'apertura del Lato B, e ritratto a mezzatinta nel booking composto da particelle che si "stampano" con lo scroll
   e si spostano al passaggio del puntatore o del dito.
@@ -289,6 +290,12 @@ al sito esterno.** In pratica:
 - Revisione 12: la busta non si gira più (con passaggi veloci finiva sulla copertina sbagliata): la copertina è sempre
   quella del brano sotto il puntatore e cambia con un piccolo scatto. Il vinile della bio è sempre di scorcio
   (almeno ~29 gradi, il puntatore non lo riporta mai di fronte), con spessore, camera più vicina e ombra sul fondo.
+  Aggiunto anche il mixer (proposta 3), chiesto in questa revisione: nello Studio i quattro fader piatti diventano un
+  banco in metallo spazzolato di scorcio (riflessi da una stanza finta con PMREM), per ogni canale tre manopole, il fader
+  e un meter a LED, con l'etichetta di nastro del ruolo. Il puntatore è una lampada che scorre sul metallo, le manopole
+  lo guardano, il fader sotto il puntatore sale (con il suono "slide"); i fader seguono lo scroll leggendo i fader 2D,
+  che restano nel DOM nascosti (`has-mixer`), e i cursori dei ruoli attivi diventano rossi; i meter saltano sulle casse.
+  Tocco: giroscopio o oscillazione lenta.
 - Revisione 11: tre oggetti 3D che seguono il puntatore (`fx3d.js`):
   - bio: il cerchio rosso diventa un vinile rosso in 3D, spostato dietro la testa come un'aureola (con `has-vinyl`);
     si inclina verso il puntatore, il riflesso dei solchi segue la luce, gira a 33⅓ giri, pulsa sulle casse e a ogni

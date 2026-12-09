@@ -10,6 +10,10 @@
 //    il brano al centro dello schermo.
 // 3. CLUB: laser rossi e bianchi nella nebbia, da un'americana in alto, sopra lo slow motion. Inseguono il puntatore
 //    (o il dito) come un tecnico delle luci, si accendono sulle casse; senza puntatore spazzano da soli.
+// 4. STUDIO: al posto dei quattro fader piatti, un pezzo di banco mixer in metallo spazzolato, di scorcio: per ogni
+//    canale tre manopole, il fader e il meter a LED, sotto un'etichetta di nastro con il ruolo. Il puntatore è una
+//    lampada che scorre sul metallo, le manopole lo guardano, il fader sotto il puntatore sale; i fader seguono lo
+//    scroll come prima e i meter saltano sulle casse. Sul tocco: giroscopio o oscillazione lenta.
 // Un solo contesto WebGL (oltre a quello dell'hero): il canvas si sposta nella sezione a schermo e disegna solo lì.
 // Si carica dopo la pagina; con "riduci movimento" o senza WebGL restano il cerchio rosso e la copertina 2D.
 
@@ -134,6 +138,52 @@ function glowTexture(inner, outer) {
   gr.addColorStop(0, inner); gr.addColorStop(1, outer);
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
+}
+
+// metallo spazzolato del banco: righe sottili verticali, nella direzione dei canali
+function brushedTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#bdb9b4'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1400; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, h = 20 + Math.random() * 120;
+    g.fillStyle = Math.random() < 0.5 ? `rgba(255,255,255,${0.03 + Math.random() * 0.07})` : `rgba(0,0,0,${0.02 + Math.random() * 0.05})`;
+    g.fillRect(x, y, 1, h);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 2.5); t.anisotropy = 4;
+  return t;
+}
+// etichetta di nastro di carta sotto il canale: numero e ruolo, come si scrivono a mano sui banchi
+function tapeTexture(strip) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 116;
+  const g = c.getContext('2d');
+  g.fillStyle = PAPER; g.fillRect(0, 0, 256, 116);
+  g.fillStyle = 'rgba(5,2,3,.06)'; for (let i = 0; i < 256; i += 3) g.fillRect(i, 0, 1, 116);
+  const n = strip.querySelector('.strip__n').textContent.trim();
+  const lbl = strip.querySelector('.strip__lbl').textContent.trim().toUpperCase();
+  g.fillStyle = RED; g.font = '500 26px "Martian Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
+  g.fillText(n, 14, 34);
+  g.fillStyle = INK; g.font = '800 44px "Anybody", "Arial Narrow", sans-serif';
+  let size = 44;
+  while (g.measureText(lbl).width > 228 && size > 18) { size -= 2; g.font = `800 ${size}px "Anybody", "Arial Narrow", sans-serif`; }
+  g.fillText(lbl, 14, 80);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+// stanza finta per i riflessi del metallo: pareti scure e qualche pannello di luce
+function studioRoom() {
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x3a3634, side: THREE.BackSide })));
+  const panel = (w, h, x, y, z, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  panel(10, 3, 0, 9, 2, 0xffffff);
+  panel(4, 8, -9, 2, 3, 0xe7e4e0);
+  panel(3, 6, 9, -1, 4, 0xff5a40);
+  panel(12, 2, 0, -4, 9, 0x8a8580);
+  return s;
 }
 
 /* ================================================================== */
@@ -355,6 +405,172 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
         lightFaces(d.faces, s.light, 1.1);
       },
       live: () => s.show > 0.01 || s.hover || touchOn,
+    });
+  }
+
+  /* ---------------- 4. STUDIO: il mixer ---------------- */
+  {
+    const desk = document.querySelector('.studio__desk');
+    const strips2d = [...desk.querySelectorAll('.strip')];
+    const knobs2d = strips2d.map((s) => s.querySelector('.strip__knob'));
+    const slot = document.createElement('div');
+    slot.className = 'studio__mixer';
+    desk.appendChild(slot);
+    const scene = new THREE.Scene();
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(studioRoom(), 0.04).texture; // riflessi del metallo
+    pm.dispose();
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    const key = new THREE.DirectionalLight(0xffffff, 0.9);
+    key.position.set(-2, 4, 6);
+    scene.add(key);
+    const rig = new THREE.Group();     // inclinazione dal puntatore
+    const deskG = new THREE.Group();   // il banco, inclinato all'indietro come visto dal fonico
+    deskG.rotation.x = -0.74;
+    rig.add(deskG); scene.add(rig);
+
+    const PW = 4.4, PH = 9.8, XS = [-1.575, -0.525, 0.525, 1.575];
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.3),
+      new THREE.MeshStandardMaterial({ map: brushedTexture(), metalness: 0.85, roughness: 0.34 }));
+    plate.position.z = -0.15;
+    deskG.add(plate);
+    const dark = new THREE.MeshStandardMaterial({ color: 0x121010, roughness: 0.5, metalness: 0.1 });
+    const red = new THREE.MeshStandardMaterial({ color: RED, roughness: 0.42, metalness: 0.05 });
+    const paperM = new THREE.MeshBasicMaterial({ color: PAPER });
+    [-1.05, 0, 1.05].forEach((x) => { const sep = new THREE.Mesh(new THREE.BoxGeometry(0.025, PH * 0.97, 0.02), dark); sep.position.set(x, 0, 0.01); deskG.add(sep); });
+
+    // manopole (3 per canale), fessura e cursore del fader, meter a LED, etichetta di nastro
+    const knobGeo = new THREE.CylinderGeometry(0.26, 0.3, 0.3, 40); knobGeo.rotateX(Math.PI / 2);
+    const skirtGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.04, 40); skirtGeo.rotateX(Math.PI / 2);
+    const tickGeo = new THREE.BoxGeometry(0.05, 0.2, 0.02);
+    const capGeo = new THREE.BoxGeometry(0.62, 0.34, 0.34);
+    const lineGeo = new THREE.BoxGeometry(0.5, 0.045, 0.01);
+    const FMIN = -3.55, FMAX = 0.55;
+    const knobs = [], faders = [];
+    XS.forEach((x, i) => {
+      [3.75, 2.75, 1.75].forEach((y, j) => {
+        const skirt = new THREE.Mesh(skirtGeo, j === 0 ? red : dark);
+        skirt.position.set(x, y, 0.02);
+        const spin = new THREE.Group();
+        spin.position.set(x, y, 0.17);
+        const body = new THREE.Mesh(knobGeo, dark);
+        const tick = new THREE.Mesh(tickGeo, paperM);
+        tick.position.set(0, 0.14, 0.16);
+        spin.add(body, tick);
+        deskG.add(skirt, spin);
+        knobs.push({ spin, x, y, a: Math.PI / 2, rest: Math.PI / 2 + (j - 1) * 0.9 - i * 0.3 });
+      });
+      const slotM = new THREE.Mesh(new THREE.BoxGeometry(0.07, FMAX - FMIN + 0.5, 0.02), dark);
+      slotM.position.set(x - 0.08, (FMIN + FMAX) / 2, 0.005);
+      deskG.add(slotM);
+      const cap = new THREE.Group();
+      const capBody = new THREE.Mesh(capGeo, dark);
+      const capLine = new THREE.Mesh(lineGeo, paperM);
+      capLine.position.z = 0.176;
+      cap.add(capBody, capLine);
+      cap.position.set(x - 0.08, FMIN, 0.17);
+      deskG.add(cap);
+      const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.44), new THREE.MeshBasicMaterial({ map: tapeTexture(strips2d[i]) }));
+      tape.position.set(x, -4.42, 0.012);
+      tape.rotation.z = (i % 2 ? 1 : -1) * 0.03;
+      deskG.add(tape);
+      faders.push({ cap, capBody, v: 0, x });
+    });
+    const NL = 14;
+    const leds = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.2, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }), XS.length * NL);
+    const _m = new THREE.Matrix4();
+    XS.forEach((x, i) => { for (let j = 0; j < NL; j++) { _m.makeTranslation(x + 0.36, FMIN + j * 0.3, 0.03); leds.setMatrixAt(i * NL + j, _m); } });
+    deskG.add(leds);
+    const C_OFF = new THREE.Color('#2b2523'), C_ON = new THREE.Color(PAPER), C_HOT = new THREE.Color('#ff3424');
+    const meter = XS.map(() => 0);
+
+    // la lampada: una luce che segue il puntatore sopra il banco
+    const lamp = new THREE.PointLight(0xfff1e6, 7, 7, 1.2);
+    deskG.add(lamp);
+    const ray = new THREE.Raycaster();
+    const _ndc = new THREE.Vector2(), _inv = new THREE.Matrix4(), _p = new THREE.Vector3();
+    const deskPlane = new THREE.Plane();
+    const s = { rx: 0, ry: 0, hov: -1, px: 0, py: 0, painted: false, fit: false };
+
+    // la camera si allontana quanto basta perché il banco stia tutto nel riquadro
+    const box = new THREE.Box3();
+    function fit() {
+      rig.rotation.set(0, 0, 0);
+      scene.updateMatrixWorld();
+      box.setFromObject(deskG);
+      const corners = [];
+      for (let k = 0; k < 8; k++) corners.push(new THREE.Vector3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z));
+      const cy = (box.min.y + box.max.y) / 2;
+      let lo = 4, hi = 80;
+      for (let it = 0; it < 24; it++) {
+        const z = (lo + hi) / 2;
+        cam.position.set(0, cy, z); cam.lookAt(0, cy, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+        const ok = corners.every((c) => { const p = c.clone().project(cam); return Math.abs(p.x) < 0.9 && Math.abs(p.y) < 0.9; });
+        if (ok) hi = z; else lo = z;
+      }
+      cam.position.set(0, cy, hi); cam.lookAt(0, cy, 0);
+    }
+
+    views.push({
+      name: 'studio', section: document.getElementById('studio'), slot, scene, cam,
+      dpr: () => Math.min(devicePixelRatio || 1, isMobile() ? 1.5 : 2),
+      resize(w, h) { cam.aspect = w / h; cam.updateProjectionMatrix(); fit(); },
+      update(dt, t) {
+        const r = slot.getBoundingClientRect();
+        const inside = !ptr.touch && fresh() && ptr.x > r.left && ptr.x < r.right && ptr.y > r.top && ptr.y < r.bottom;
+        const live = !ptr.touch && fresh();
+        // inclinazione: verso il puntatore, col giroscopio sul tocco, altrimenti un'oscillazione lenta
+        let nx, ny;
+        if (live) { nx = clamp((ptr.x - (r.left + r.width / 2)) / (innerWidth * 0.5), -1, 1); ny = clamp((ptr.y - (r.top + r.height / 2)) / (innerHeight * 0.5), -1, 1); }
+        else if (performance.now() - gyro.t < 1500) { nx = gyro.x; ny = gyro.y; }
+        else { nx = Math.sin(t * 0.4) * 0.5; ny = Math.cos(t * 0.33) * 0.4; }
+        s.ry = damp(s.ry, nx * 0.28, 3.5, dt);
+        s.rx = damp(s.rx, ny * 0.16, 3.5, dt);
+        rig.rotation.set(s.rx, s.ry, 0);
+        scene.updateMatrixWorld();
+        // dove punta il puntatore sul banco (coordinate del banco); senza puntatore la lampada gira da sola
+        let lx = Math.sin(t * 0.5) * 1.6, ly = Math.cos(t * 0.37) * 3;
+        let hov = -1;
+        if (live) {
+          _ndc.set(((ptr.x - r.left) / r.width) * 2 - 1, -((ptr.y - r.top) / r.height) * 2 + 1);
+          ray.setFromCamera(_ndc, cam);
+          deskPlane.setFromNormalAndCoplanarPoint(_p.set(0, 0, 1).transformDirection(deskG.matrixWorld), new THREE.Vector3().setFromMatrixPosition(deskG.matrixWorld));
+          if (ray.ray.intersectPlane(deskPlane, _p)) {
+            _p.applyMatrix4(_inv.copy(deskG.matrixWorld).invert());
+            lx = clamp(_p.x, -PW, PW); ly = clamp(_p.y, -PH, PH);
+            if (inside && Math.abs(_p.x) < PW / 2 && Math.abs(_p.y) < PH / 2) hov = clamp(Math.round((_p.x + 1.575) / 1.05), 0, 3);
+          }
+        }
+        s.px = damp(s.px, lx, 6, dt); s.py = damp(s.py, ly, 6, dt);
+        lamp.position.set(s.px, s.py, 1.7);
+        if (hov !== s.hov) { if (hov >= 0) snd.fx('slide', true); s.hov = hov; }
+        // le manopole guardano il puntatore (a riposo, ognuna al suo valore)
+        knobs.forEach((k) => {
+          const target = live ? Math.atan2(s.py - k.y, s.px - k.x) : k.rest + Math.sin(t * 0.6 + k.x) * 0.25;
+          let d = target - k.a; d = Math.atan2(Math.sin(d), Math.cos(d));
+          k.a += d * (1 - Math.exp(-6 * dt));
+          k.spin.rotation.z = k.a - Math.PI / 2;
+        });
+        // i fader seguono lo scroll (gli stessi dei fader 2D, nascosti) e quello sotto il puntatore sale
+        const kick = getKick();
+        faders.forEach((f, i) => {
+          const kn = knobs2d[i];
+          const travel = Math.max(1, kn.parentElement.clientHeight - kn.clientHeight);
+          const base = clamp(-(+gsap.getProperty(kn, 'y') || 0) / travel, 0, 1);
+          const v = clamp(base + (s.hov === i ? 0.22 : 0), 0, 1);
+          f.v = damp(f.v, v, 8, dt);
+          f.cap.position.y = FMIN + f.v * (FMAX - FMIN);
+          f.capBody.material = strips2d[i].classList.contains('is-on') || s.hov === i ? red : dark;
+          // meter: segue il fader e salta sulle casse
+          const lvl = f.v * (0.45 + 0.55 * kick) + (Math.random() - 0.5) * 0.08 * f.v;
+          meter[i] = lvl > meter[i] ? lvl : damp(meter[i], lvl, 5, dt);
+          const lit = Math.round(meter[i] * NL);
+          for (let j = 0; j < NL; j++) leds.setColorAt(i * NL + j, j < lit ? (j >= NL - 3 ? C_HOT : C_ON) : C_OFF);
+        });
+        leds.instanceColor.needsUpdate = true;
+        if (!s.painted) { s.painted = true; html.classList.add('has-mixer'); }
+      },
     });
   }
 

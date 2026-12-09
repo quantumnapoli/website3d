@@ -1,7 +1,8 @@
 // Emanuele Esposito — Lato A / Lato B
 // Sito flat: GSAP + ScrollTrigger + Lenis, particelle su canvas 2D; nell'hero un solo shader WebGL piatto
 // (hero-fx.js) per lo scratch del disco, la luce sui solchi e l'onda del basso. Tre oggetti 3D che seguono il
-// puntatore (fx3d.js, Three.js caricato dopo la pagina): il vinile della bio, la busta della tracklist, i laser del club.
+// puntatore (fx3d.js, Three.js caricato dopo la pagina): il vinile della bio, il mixer dello studio, la busta della
+// tracklist, i laser del club.
 // Si animano transform, opacity, clip-path inset e l'asse wdth del font variabile (Anybody 50–150).
 // Effetti dal catalogo docs/gsap riscritti qui: 006 (paragrafi parola per parola), 046 (lettere mescolate),
 // 011 (scroll orizzontale), 024 (marquee opposti), 030 (copertina sulla voce della lista).
