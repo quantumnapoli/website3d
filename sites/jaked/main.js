@@ -316,9 +316,12 @@ cTitle.innerHTML = cTitle.innerHTML.split(/<br\s*\/?>/i).map((ln) => {
 cTitle.setAttribute('aria-label', 'More than a website. More than a product. More than skin.');
 $$('.ct-l', cTitle).forEach((l) => l.setAttribute('aria-hidden', 'true'));
 if (!reducedMotion) {
-  gsap.fromTo('.contacts', { '--ct': isMobile ? '5%' : '12%', '--cx': isMobile ? '3%' : '7%' }, {
-    '--ct': '0%', '--cx': '0%', ease: 'none',
-    scrollTrigger: { trigger: '.contacts', start: 'top bottom', end: 'top 35%', scrub: true },
+  const cSec = $('.contacts');
+  gsap.fromTo(cSec, {
+    '--bt': () => cSec.offsetHeight * (isMobile ? 0.05 : 0.12) + 'px', '--bx': () => cSec.offsetWidth * (isMobile ? 0.03 : 0.07) + 'px',
+  }, {
+    '--bt': '0px', '--bx': '0px', ease: 'none',
+    scrollTrigger: { trigger: cSec, start: 'top bottom', end: 'top 35%', scrub: true, invalidateOnRefresh: true },
   });
   gsap.timeline({ scrollTrigger: { trigger: cTitle, start: 'top 92%', end: isMobile ? 'top 35%' : 'top 40%', scrub: 0.6 } })
     .fromTo($$('.ct-l:not(:last-child) .ch', cTitle), { yPercent: -140, rotate: () => gsap.utils.random(-28, 28), autoAlpha: 0 },

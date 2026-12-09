@@ -462,8 +462,9 @@ html.no-webgl .world[data-world="endurance"] .world__img img { opacity: 1; }
 .map__card-h { color: #b5c0cc; font-size: 14px; line-height: 1.45; }
 
 /* ---------- contatti: pannello chiaro che si apre, titolo a lettere, SKIN che si riempie ---------- */
-.contacts { --ct: 0%; --cx: 0%; position: relative; isolation: isolate; padding: 16vh var(--m) 14vh calc(var(--m) + 70px); overflow: hidden; background: var(--navy); }
-.contacts::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ice); clip-path: inset(var(--ct) var(--cx) 0 var(--cx)); }
+.contacts { --bt: 0px; --bx: 0px; position: relative; isolation: isolate; padding: 16vh var(--m) 14vh calc(var(--m) + 70px); overflow: hidden; }
+/* cornice navy che si ritira: il pannello chiaro sembra aprirsi fino a tutto schermo */
+.contacts::before { content: ''; position: absolute; inset: 0; z-index: -1; border: solid var(--navy); border-width: var(--bt) var(--bx) 0; pointer-events: none; }
 .contacts__title { margin: 0 0 9vh; font-family: var(--f-display); font-weight: 900; font-size: clamp(48px, 7.8vw, 150px); line-height: .86; text-transform: uppercase; }
 .ct-l { display: block; }
 .ct-in { display: inline-block; }
