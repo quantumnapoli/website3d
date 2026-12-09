@@ -10,6 +10,31 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (9 dicembre 2026, notte): titoli bold, manifesto in tre aree subito dopo i busti — branch `2buttons-minimal`
+
+> Prima devono andare ovunque il font nuovo, soprattutto bold. Poi devi cambiare nei 3 blocchi: devono diventare 3 e non 7, praticamente 6.2, praticamente crea qualcosa di..
+>
+> Quel blocco lì va subito dopo le due foto dei principali. Ma devono diventare tre aree: lì sotto immagina un video dove, scorrendo, cambiano; praticamente lo potremmo anche fare.
+>
+> Allora, dobbiamo rifarlo. Quindi fai un'altra copia.
+>
+> All'inizio, come prima cosa, ci deve essere qualcosa come la terza foto: creiamo un video di 10 secondi con immagini. In mezzo non serve essere belli, lo mettiamo con il testo scrollando, quello che già c'è, quindi il loading del sito. Togliamo i due bottoni e le nostre foto. Facciamo apparire un video con effetti psichedelici, così scrollando si crea qualcosa di stratosferico. C'è un loading minimale, poi entri.
+>
+> Non dobbiamo essere belli, metti la freccia sotto e si scrolla. Si muove questa cosa incredibile, anzi, si muove prima di arrivare, in modo che i primi 2 secondi escano fighissimi. Dopodiché si scrolla e si continua. Magari si entra in una specie di griglia, di rete, cercando di fare la migliore cosa. Poi cambi il font e, dopo, inseriamo il "chi siamo" dove usciamo io e Guiglielmo
+
+**Come è stata applicata** (la parte "rifarlo… fai un'altra copia" è un sito nuovo, `sites/2buttons-wow`; qui le prime
+due richieste, che valgono anche per la copia)
+
+1. **Neue Helvena Bold ovunque nei titoli**: tutte le regole dei titoli passano a peso 700 (testi correnti, etichette e
+   menu restano Regular). Il contorno di "di cui parleranno." resta, in bold.
+2. **Manifesto da sette fermate a tre aree**, e di nuovo **subito dopo le due foto** (prima dello Showreel):
+   - "Crea qualcosa di cui parleranno." (blu);
+   - "Siti ed esperienze digitali immersive che trasformano le emozioni in azioni." con sotto "Esperienze che danno alle
+     persone un motivo per" e i quattro verbi che **si alternano da soli** ogni 1,7 s (fermarsi, esplorare, ricordare,
+     condividere; uno alla volta, bianchi), senza fermate di scroll (rosso);
+   - "Scopri cosa possiamo fare" con la freccia (i due colori), che ora porta allo Showreel, subito dopo.
+   Nel menu: 02 Manifesto, 03 Showreel. Sul telefono la promessa è più grande.
+
 ### Revisione del committente (9 dicembre 2026, sera): Neue Helvena, titoli più grandi, lo Showreel 3D — branch `2buttons-minimal`
 
 > [allegati: Neue_Helvena_Variable.woff, .woff2, .ttf] metti questo

@@ -1674,7 +1674,7 @@ function setupSnap() {
    della sezione; toccando il nome si apre l'elenco. */
 function setupDock() {
   if ($('.dock')) return;
-  const S2 = [['#top', 'Home'], ['#reel', 'Showreel'], ['#manifesto', 'Manifesto'], ['#categorie', 'What we make'], ['#esperienze', 'Work'],
+  const S2 = [['#top', 'Home'], ['#manifesto', 'Manifesto'], ['#reel', 'Showreel'], ['#categorie', 'What we make'], ['#esperienze', 'Work'],
     ['#territori', 'Worlds'], ['#metodo', 'Method'], ['#percorso', 'Journey'], ['#contatti', 'Contact']]
     .map(([id, name]) => ({ id, name: T(name), el: id === '#top' ? null : $(id) })).filter((s) => s.id === '#top' || (s.el && !s.el.hidden));
   const dock = document.createElement('nav');
@@ -2092,7 +2092,141 @@ function setupSections() {
   });
   if (!reducedMotion) $$('.js-fade').forEach((el) => gsap.from(el, { autoAlpha: 0, y: 24, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
 
-  // SHOWREEL — dopo la presentazione di Massimo e Guglielmo (richiesta del committente, 9 dicembre 2026: "l'effetto
+  // 02 RACCONTO — subito dopo i busti, pinnato: un quadro alla volta a tutto schermo.
+  // La promessa (lettere che cadono, 027), il posizionamento che si accende parola per parola (006),
+  // le tre frasi se la presentazione è stata saltata (009), "pochi secondi", i quattro verbi che ruotano in 3D (031), la CTA
+  const mf = $('.mf');
+  if (mf) {
+    const leadW = splitWords($('.mf__lead', mf), 'mw');
+    if (!reducedMotion) {
+      mf.classList.add('is-pinned');
+      const withLines = !html.classList.contains('gl-orbs') || html.classList.contains('pres-skipped');
+      mf.style.height = `${(withLines ? 1080 : 860) * (isMobile ? 0.9 : 1)}svh`;
+      const prom = $('.mf__promise', mf);
+      // lettere della promessa, parola per parola senza spezzarle a capo
+      const walk = (node) => [...node.childNodes].forEach((n) => {
+        if (n.nodeType !== 3) { walk(n); return; }
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((w) => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.append(' '); return; }
+          const ws = document.createElement('span'); ws.className = 'pw';
+          ws.innerHTML = [...w].map((c) => `<span class="pl"><span>${c}</span></span>`).join('');
+          frag.append(ws);
+        });
+        n.replaceWith(frag);
+      });
+      walk(prom);
+      const letters = $$('.pl > span', prom);
+      const verbs = $$('.mf__v', mf);
+      const F = (k) => $(`.mf__f--${k}`, mf);
+      const wide = window.innerWidth > 760;
+      gsap.set($$('.mf__f', mf), { autoAlpha: 0 });
+      gsap.set(verbs, { yPercent: 105, autoAlpha: 0 });
+      ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.mf__stage', pinSpacing: false });
+      ScrollTrigger.create({ trigger: mf, start: 'top bottom', end: 'bottom top', onToggle: (self) => dots.run(self.isActive) });
+      // A SCATTI, non in scrub. Revisione del committente: quattro aree, ognuna col suo colore a tutto schermo
+      // (tema, l'altro colore, nero, i due colori dei bottoni affiancati); il colore nuovo sale come una tenda
+      // nel verso dello scroll. Uno scroll = un blocco (il blocco degli scatti è in setupSnap).
+      const fields = $('.mf__fields', mf);
+      // ultima area: "Scopri cosa possiamo fare" (porta alle categorie, subito dopo)
+      const goLink = $('.mf__go', mf), goT = $('.mf__go-t', mf), goArrow = $('.mf__go-a', mf);
+      goLink.setAttribute('aria-label', goT.textContent.trim());
+      const goChars = setText(goT, goT.textContent.trim()).chars;
+      goT.setAttribute('aria-hidden', 'true');
+      // al passaggio del mouse le lettere fanno un'onda e la freccia rimbalza
+      goLink.addEventListener('pointerenter', () => {
+        gsap.fromTo(goChars, { y: 0 }, { y: -14, duration: 0.22, ease: 'power2.out', yoyo: true, repeat: 1, stagger: 0.018, overwrite: 'auto' });
+        gsap.fromTo(goArrow, { y: 0 }, { y: 12, duration: 0.25, ease: 'power2.out', yoyo: true, repeat: 3 });
+      });
+      const dotsCv = document.createElement('canvas');
+      dotsCv.className = 'mf__dots';
+      fields.append(dotsCv);
+      const dots = fieldDots(dotsCv, { orbs: () => [[$('.mf__prog .oa', mf), 'blue'], [$('.mf__prog .ob', mf), 'red']] });
+      // la barra con i due bottoni (spostata qui dai Mondi): il blu resta all'inizio, il rosso segue la punta
+      const bar = $('.mf__prog', mf), barOb = $('.ob', bar);
+      const steps = [];
+      steps.push({ f: 'promise', area: 0,
+        in: () => {
+          gsap.fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 40, rotationX: -80, autoAlpha: 0 },
+            { yPercent: 0, rotation: 0, rotationX: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.014, overwrite: true });
+          scramble(letters.filter((l) => l.closest('em')), 0.8, 0.35);
+        } });
+      // revisione del committente (9 dicembre 2026, notte): "devono diventare 3 e non 7". Il posizionamento e i quattro
+      // verbi stanno nella stessa area; i verbi si alternano da soli (uno alla volta, mai due insieme) finché l'area è
+      // a schermo, senza fermate di scroll
+      let verbK = -1, verbCall = null;
+      const verbShow = (k) => {
+        const out = verbs.filter((x, j) => j !== k && gsap.getProperty(x, 'autoAlpha') > 0);
+        out.forEach((x) => gsap.to(x, { yPercent: -105, duration: 0.3, ease: 'power3.in', overwrite: true, onComplete: () => gsap.set(x, { autoAlpha: 0 }) }));
+        gsap.fromTo(verbs[k], { yPercent: 105, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', delay: out.length ? 0.32 : 0, overwrite: true,
+          onStart: () => gsap.set(verbs[k], { autoAlpha: 1 }) });
+        verbK = k;
+        verbCall = gsap.delayedCall(1.7, () => verbShow((verbK + 1) % verbs.length));
+      };
+      const verbStop = () => { if (verbCall) verbCall.kill(); verbCall = null; };
+      steps.push({ f: 'lead', area: 1,
+        in: () => {
+          gsap.fromTo(leadW, { opacity: 0, yPercent: 90, rotationX: -75, filter: 'blur(8px)' },
+            { opacity: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: 0.03, overwrite: true,
+              onComplete: () => gsap.set(leadW, { clearProps: 'filter' }) });
+          verbStop(); gsap.set(verbs, { yPercent: 105, autoAlpha: 0 });
+          verbCall = gsap.delayedCall(0.6, () => verbShow(0));
+        } });
+      steps.push({ f: 'cta', area: 3,
+        in: (dir = 1) => {
+          // le lettere salgono girando su sé stesse una dopo l'altra; poi la freccia entra e continua a indicare giù
+          gsap.fromTo(goChars, { yPercent: dir > 0 ? 120 : -120, rotationX: dir > 0 ? -95 : 95, autoAlpha: 0 },
+            { yPercent: 0, rotationX: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.028, overwrite: true });
+          gsap.fromTo(goArrow, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(2)', delay: 0.35, overwrite: true });
+        } });
+      // i colori delle quattro aree (tema, l'altro colore, quasi spento, blu e rosso affiancati), fatti di particelle
+      let areaNow = -1;
+      const paintArea = (a, dir) => {
+        if (a === areaNow) return;
+        areaNow = a;
+        mf.dataset.area = a;
+        dots.paint(a, dir);
+      };
+      const N = steps.length;
+      const STEP = isMobile ? 70 : 85; // vh di scroll per blocco (tre blocchi in tutto)
+      mf.style.height = `calc(${N * STEP}vh + 100svh)`;
+      snapAdd(() => { const t = absTop(mf), sp = window.innerHeight * STEP / 100; return steps.map((_, k) => t + k * sp + sp * 0.05); });
+      const eye = $('.js-mf-eye', mf), eyeTxt = eye.textContent;
+      let cur = -1;
+      const go = (k) => {
+        if (k === cur) return;
+        const dir = k > cur ? 1 : -1, prev = cur >= 0 ? steps[cur] : null, st = k >= 0 ? steps[k] : null;
+        cur = k;
+        if (!st || st.f !== 'lead') verbStop();
+        if (prev && (!st || prev.f !== st.f)) gsap.to(F(prev.f), { autoAlpha: 0, y: dir > 0 ? -40 : 40, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true });
+        const eyeNew = k <= 1 ? eyeTxt : 'Manifesto';
+        if (eye.dataset.t !== eyeNew) { eye.dataset.t = eyeNew; scramble([eye], 0.5); }
+        gsap.to($('.mf__fill', bar), { scaleX: (k + 1) / N, duration: 0.7, ease: 'power3.inOut', overwrite: true });
+        gsap.to(barOb, { x: () => bar.offsetWidth * (k + 1) / N, duration: 0.7, ease: 'power3.inOut', overwrite: true });
+        if (!st) { gsap.to(fields, { autoAlpha: 0, duration: 0.4, overwrite: true }); areaNow = -1; return; }
+        if (!prev || prev.f !== st.f) {
+          gsap.fromTo(F(st.f), { autoAlpha: 0, y: dir > 0 ? 40 : -40, filter: 'blur(6px)' },
+            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', delay: prev ? 0.15 : 0, overwrite: true });
+          gsap.delayedCall(prev ? 0.15 : 0, st.in, [dir]);
+        } else st.in(dir);
+        gsap.to(fields, { autoAlpha: 1, duration: 0.3, overwrite: true });
+        paintArea(st.area, dir);
+        sfx.change(k, dir, current || 'blue');
+      };
+      ScrollTrigger.create({ trigger: mf, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          // prima che la sezione arrivi in cima si vede già il primo blocco; poi un blocco ogni STEP vh
+          const into = -mf.getBoundingClientRect().top;
+          const k = into < 0 ? 0 : Math.min(N - 1, Math.floor(into / (window.innerHeight * STEP / 100)));
+          go(k);
+        },
+        onLeaveBack: () => go(-1),
+      });
+    }
+  }
+
+  // SHOWREEL — dopo il manifesto (prima era subito dopo la presentazione di Massimo e Guglielmo) (richiesta del committente, 9 dicembre 2026: "l'effetto
   // wow… immagini che si cambiano con lo scroll… qualcosa in 3D che scorre… senza generare video"). I lavori sono quelli
   // del Portfolio (stesse copertine, nomi, tipo, link e registrazioni dello scroll): niente dati nuovi. La sezione è alta
   // un tratto per lavoro; il palco è fermo e la camera di reel.js vola da un lavoro al successivo, una fermata per lavoro.
@@ -2146,133 +2280,6 @@ function setupSections() {
         scrollTrigger: { trigger: rl, start: 'top bottom', end: 'top top', scrub: true } });
       snapAdd(() => { const t = absTop(rl), H = rl.offsetHeight - window.innerHeight; return works.map((_, k) => t + (H * k) / (works.length - 1)); });
     } else snapEl(rl, 0.04);
-  }
-
-  // 02 RACCONTO — subito dopo i busti, pinnato: un quadro alla volta a tutto schermo.
-  // La promessa (lettere che cadono, 027), il posizionamento che si accende parola per parola (006),
-  // le tre frasi se la presentazione è stata saltata (009), "pochi secondi", i quattro verbi che ruotano in 3D (031), la CTA
-  const mf = $('.mf');
-  if (mf) {
-    const leadW = splitWords($('.mf__lead', mf), 'mw');
-    if (!reducedMotion) {
-      mf.classList.add('is-pinned');
-      const withLines = !html.classList.contains('gl-orbs') || html.classList.contains('pres-skipped');
-      mf.style.height = `${(withLines ? 1080 : 860) * (isMobile ? 0.9 : 1)}svh`;
-      const prom = $('.mf__promise', mf);
-      // lettere della promessa, parola per parola senza spezzarle a capo
-      const walk = (node) => [...node.childNodes].forEach((n) => {
-        if (n.nodeType !== 3) { walk(n); return; }
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach((w) => {
-          if (!w) return;
-          if (/^\s+$/.test(w)) { frag.append(' '); return; }
-          const ws = document.createElement('span'); ws.className = 'pw';
-          ws.innerHTML = [...w].map((c) => `<span class="pl"><span>${c}</span></span>`).join('');
-          frag.append(ws);
-        });
-        n.replaceWith(frag);
-      });
-      walk(prom);
-      const letters = $$('.pl > span', prom);
-      const verbs = $$('.mf__v', mf);
-      const F = (k) => $(`.mf__f--${k}`, mf);
-      const wide = window.innerWidth > 760;
-      gsap.set($$('.mf__f', mf), { autoAlpha: 0 });
-      gsap.set(verbs, { yPercent: 105, autoAlpha: 0 });
-      ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.mf__stage', pinSpacing: false });
-      ScrollTrigger.create({ trigger: mf, start: 'top bottom', end: 'bottom top', onToggle: (self) => dots.run(self.isActive) });
-      // A SCATTI, non in scrub. Revisione del committente: quattro aree, ognuna col suo colore a tutto schermo
-      // (tema, l'altro colore, nero, i due colori dei bottoni affiancati); il colore nuovo sale come una tenda
-      // nel verso dello scroll. Uno scroll = un blocco (il blocco degli scatti è in setupSnap).
-      const fields = $('.mf__fields', mf), vn = $('.js-vn', mf);
-      // ultima area: "Scopri cosa possiamo fare" (porta alle categorie, subito dopo)
-      const goLink = $('.mf__go', mf), goT = $('.mf__go-t', mf), goArrow = $('.mf__go-a', mf);
-      goLink.setAttribute('aria-label', goT.textContent.trim());
-      const goChars = setText(goT, goT.textContent.trim()).chars;
-      goT.setAttribute('aria-hidden', 'true');
-      // al passaggio del mouse le lettere fanno un'onda e la freccia rimbalza
-      goLink.addEventListener('pointerenter', () => {
-        gsap.fromTo(goChars, { y: 0 }, { y: -14, duration: 0.22, ease: 'power2.out', yoyo: true, repeat: 1, stagger: 0.018, overwrite: 'auto' });
-        gsap.fromTo(goArrow, { y: 0 }, { y: 12, duration: 0.25, ease: 'power2.out', yoyo: true, repeat: 3 });
-      });
-      const dotsCv = document.createElement('canvas');
-      dotsCv.className = 'mf__dots';
-      fields.append(dotsCv);
-      const dots = fieldDots(dotsCv, { orbs: () => [[$('.mf__prog .oa', mf), 'blue'], [$('.mf__prog .ob', mf), 'red']] });
-      // la barra con i due bottoni (spostata qui dai Mondi): il blu resta all'inizio, il rosso segue la punta
-      const bar = $('.mf__prog', mf), barOb = $('.ob', bar);
-      const steps = [];
-      steps.push({ f: 'promise', area: 0,
-        in: () => {
-          gsap.fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 40, rotationX: -80, autoAlpha: 0 },
-            { yPercent: 0, rotation: 0, rotationX: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.014, overwrite: true });
-          scramble(letters.filter((l) => l.closest('em')), 0.8, 0.35);
-        } });
-      steps.push({ f: 'lead', area: 1,
-        in: () => gsap.fromTo(leadW, { opacity: 0, yPercent: 90, rotationX: -75, filter: 'blur(8px)' },
-          { opacity: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: 0.03, overwrite: true,
-            onComplete: () => gsap.set(leadW, { clearProps: 'filter' }) }) });
-      // le quattro parole: una sola alla volta, in una riga a maschera. Revisione del committente: mai due parole
-      // insieme. Prima la vecchia esce del tutto (in alto, o in basso risalendo), poi la nuova sale da sotto
-      verbs.forEach((v, k) => steps.push({ f: 'verbs', area: 2, verb: k,
-        in: (dir = 1) => {
-          vn.textContent = String(k + 1).padStart(2, '0');
-          const out = verbs.filter((x, j) => j !== k && gsap.getProperty(x, 'autoAlpha') > 0);
-          out.forEach((x) => gsap.to(x, { yPercent: dir > 0 ? -105 : 105, duration: 0.3, ease: 'power3.in', overwrite: true, onComplete: () => gsap.set(x, { autoAlpha: 0 }) }));
-          gsap.fromTo(verbs[k], { yPercent: dir > 0 ? 105 : -105, autoAlpha: 0 },
-            { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', delay: out.length ? 0.32 : 0, overwrite: true,
-              onStart: () => gsap.set(verbs[k], { autoAlpha: 1 }) });
-        } }));
-      steps.push({ f: 'cta', area: 3,
-        in: (dir = 1) => {
-          // le lettere salgono girando su sé stesse una dopo l'altra; poi la freccia entra e continua a indicare giù
-          gsap.fromTo(goChars, { yPercent: dir > 0 ? 120 : -120, rotationX: dir > 0 ? -95 : 95, autoAlpha: 0 },
-            { yPercent: 0, rotationX: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.028, overwrite: true });
-          gsap.fromTo(goArrow, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(2)', delay: 0.35, overwrite: true });
-        } });
-      // i colori delle quattro aree (tema, l'altro colore, quasi spento, blu e rosso affiancati), fatti di particelle
-      let areaNow = -1;
-      const paintArea = (a, dir) => {
-        if (a === areaNow) return;
-        areaNow = a;
-        mf.dataset.area = a;
-        dots.paint(a, dir);
-      };
-      const N = steps.length;
-      const STEP = isMobile ? 55 : 70; // vh di scroll per blocco: circa il 2% della pagina
-      mf.style.height = `calc(${N * STEP}vh + 100svh)`;
-      snapAdd(() => { const t = absTop(mf), sp = window.innerHeight * STEP / 100; return steps.map((_, k) => t + k * sp + sp * 0.05); });
-      const eye = $('.js-mf-eye', mf), eyeTxt = eye.textContent;
-      let cur = -1;
-      const go = (k) => {
-        if (k === cur) return;
-        const dir = k > cur ? 1 : -1, prev = cur >= 0 ? steps[cur] : null, st = k >= 0 ? steps[k] : null;
-        cur = k;
-        if (prev && (!st || prev.f !== st.f)) gsap.to(F(prev.f), { autoAlpha: 0, y: dir > 0 ? -40 : 40, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true });
-        const eyeNew = k <= 1 ? eyeTxt : 'Manifesto';
-        if (eye.dataset.t !== eyeNew) { eye.dataset.t = eyeNew; scramble([eye], 0.5); }
-        gsap.to($('.mf__fill', bar), { scaleX: (k + 1) / N, duration: 0.7, ease: 'power3.inOut', overwrite: true });
-        gsap.to(barOb, { x: () => bar.offsetWidth * (k + 1) / N, duration: 0.7, ease: 'power3.inOut', overwrite: true });
-        if (!st) { gsap.to(fields, { autoAlpha: 0, duration: 0.4, overwrite: true }); areaNow = -1; return; }
-        if (!prev || prev.f !== st.f) {
-          gsap.fromTo(F(st.f), { autoAlpha: 0, y: dir > 0 ? 40 : -40, filter: 'blur(6px)' },
-            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', delay: prev ? 0.15 : 0, overwrite: true });
-          gsap.delayedCall(prev ? 0.15 : 0, st.in, [dir]);
-        } else st.in(dir);
-        gsap.to(fields, { autoAlpha: 1, duration: 0.3, overwrite: true });
-        paintArea(st.area, dir);
-        sfx.change(k, dir, current || 'blue');
-      };
-      ScrollTrigger.create({ trigger: mf, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          // prima che la sezione arrivi in cima si vede già il primo blocco; poi un blocco ogni STEP vh
-          const into = -mf.getBoundingClientRect().top;
-          const k = into < 0 ? 0 : Math.min(N - 1, Math.floor(into / (window.innerHeight * STEP / 100)));
-          go(k);
-        },
-        onLeaveBack: () => go(-1),
-      });
-    }
   }
 
   // marquee legati allo scroll (024): le righe scorrono in versi opposti
