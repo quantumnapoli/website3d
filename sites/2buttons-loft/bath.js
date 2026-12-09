@@ -413,18 +413,23 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     } else {
       const it = magSt.items[i];
       ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
-      const im = magSt.imgs[i], ih = Math.round(h * 0.5);
+      // un nome su due righe (es. Studio Crom Animation) prende un corpo più piccolo e un'immagine più bassa:
+      // altrimenti il dominio finiva sopra "tocca: pagina dopo"
+      ctx.font = '700 56px Gatega, Fustat, sans-serif';
+      const two = wrap(ctx, it.name, w - 68).length > 1;
+      const im = magSt.imgs[i], ih = Math.round(h * (two ? 0.44 : 0.5));
       if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 30, 30, w - 60, ih); else { ctx.fillStyle = '#dcdbe4'; ctx.fillRect(30, 30, w - 60, ih); }
       let y = ih + 110;
       ctx.fillStyle = '#141418'; ctx.font = '700 84px Gatega, Fustat, sans-serif'; ctx.fillText(String(i + 1).padStart(2, '0'), 34, y);
       ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 24px Fustat, system-ui, sans-serif'; ctx.fillText(`/ ${String(n).padStart(2, '0')}`, 150, y - 6);
       ctx.fillStyle = '#d4141f'; ctx.font = '600 21px Fustat, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(tx('2BUTTONS · PORTFOLIO'), w - 34, y - 8); ctx.textAlign = 'left';
       y += 72;
-      ctx.fillStyle = '#141418'; ctx.font = '700 56px Gatega, Fustat, sans-serif';
+      ctx.fillStyle = '#141418'; ctx.font = `700 ${two ? 46 : 56}px Gatega, Fustat, sans-serif`;
       const lines = wrap(ctx, it.name, w - 68).slice(0, 2);
-      lines.forEach((l, k) => ctx.fillText(l, 34, y + k * 60));
-      y += lines.length * 60 + 4;
-      ctx.fillStyle = '#e7b85c'; ctx.fillRect(34, y, 84, 5); y += 48;
+      const lh = two ? 48 : 60;
+      lines.forEach((l, k) => ctx.fillText(l, 34, y + k * lh));
+      y += lines.length * lh + 4;
+      ctx.fillStyle = '#e7b85c'; ctx.fillRect(34, y, 84, 5); y += two ? 40 : 48;
       ctx.fillStyle = '#3c3c46'; ctx.font = '500 28px Fustat, system-ui, sans-serif'; ctx.fillText(it.kind || '', 34, y, w - 68); y += 42;
       ctx.fillStyle = '#2347e0'; ctx.font = '600 26px Fustat, system-ui, sans-serif'; ctx.fillText(it.domain || '', 34, y, w - 68);
       ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 22px Fustat, system-ui, sans-serif';

@@ -1000,8 +1000,37 @@ Cosa è cambiato:
 - Tolto `media/type/gatega-bold.json` (32 kB): serviva solo alla vecchia scritta in rilievo.
 - Il logo dice "Two Buttons", i testi del sito "2Buttons" (titolo della pagina, barra, didascalie): non li ho cambiati.
 
+## Ventitreesima richiesta (testuale)
+
+(con tre screenshot: il loader con le barre sopra i pulsanti, il calendario del bagno, l'insegna del parco sopra la
+parete del logo)
+
+> Il loading va praticamente sui bottoni. Nel calendario non ci sono ancora le immagini dei siti e, inoltre, il
+> pannello dei bottoni sta sotto l'altro pannello dei bottoni: sposta quello in alto e mettilo da un'altra parte.
+
+Cosa è cambiato:
+- **Loader.** Su finestre basse (per esempio 1000×512) la pianta e il numero spingevano i pulsanti "Entra con il
+  suono" ed "Entra in silenzio" sotto le barre rosso e blu. Ora la pianta prende solo lo spazio che avanza (al massimo
+  il 56% dell'altezza) e il numero si scala anche sull'altezza della finestra. Sul telefono in verticale la pianta
+  girata non sconfina più sulle statistiche e sul numero. Provato a 1000×512, 1280×640, 1440×900, 1600×760, 390×844,
+  844×390, 375×667 e 412×915: i pulsanti restano sempre sopra le barre.
+- **Calendario del bagno (e portfolio).** Ecohome Specialist, Speaqi Guides, Futura Dischi, Studio Croma e Testudo
+  avevano un cartello col nome: ora c'è la home vera di ogni sito, fotografata a 1440×900 e salvata a 1200×750 in
+  `media/work/`. Di Futura Dischi è nascosto il banner dei cookie, senza accettarlo. Ileven viene dal primo
+  fotogramma del suo video: ileven.it oggi mostra la pagina provvisoria dell'hosting. Nella pagina del calendario un
+  nome troppo lungo per una riga (Studio Crom Animation) prende un corpo più piccolo e un'immagine più bassa: prima il
+  dominio finiva sopra "tocca: pagina dopo".
+- **Insegna del parco.** Stava dietro la parete di fondo e nella vista d'insieme finiva proprio sopra il logo in
+  rilievo. Ora è un'insegna d'ingresso sul prato davanti al loft: più bassa, girata verso la camera, un po' a
+  sinistra del centro (al centro in basso ci sono i pallini delle tappe). Dietro la parete del logo non spunta più
+  niente, neanche gli alberi.
+
 ## Verifiche
 
+- **Ventitreesima richiesta:** `test-sites` passa; `check-immersive`: VERDI. Loader misurato
+  sugli otto formati elencati sopra. Vista d'insieme guardata su desktop (1440×900), telefono in verticale (390×844) e
+  in orizzontale (844×390): l'insegna non si sovrappone al loft né ai controlli. Calendario sfogliato pagina per
+  pagina: ogni progetto ha la sua schermata.
 - **Ventiduesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo play avanza". Screenshot guardati su desktop (1440×900)
   e nel profilo telefono: parete di fondo di fronte e di tre quarti, insegna dal prato e da vicino, barra in alto,
   loader, area La strategia con i due richiami; nessun errore in console. Clic sugli anelli: centro e bordo del blu →

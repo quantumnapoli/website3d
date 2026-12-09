@@ -167,7 +167,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
     if (r < 13) return false;
     if (Math.abs(r - RING) < 2.4) return false; // non sull'anello
     if (z > 4 && Math.abs(x) < 11 && r < 30) return false; // davanti al loft resta libero (vista dalla camera)
-    if (z < -6 && Math.abs(x) < 6.5 && r < 15) return false; // l'insegna dietro la parete di fondo
+    if (z < -6 && Math.abs(x) < 6.5 && r < 15) return false; // dietro la parete del logo non spunta niente
     for (const t of trees) if ((t.x - x) ** 2 + (t.z - z) ** 2 < 6) return false;
     return true;
   };
@@ -265,22 +265,23 @@ export function buildPark({ scene, root, M, quality, outline }) {
     park.add(lp);
   }
 
-  /* ---- l'insegna 2Buttons dietro il loft ---- */
-  const sign = group(park, [0, G, -8.4]);
-  // il bordo basso resta dov'era (sopra il tetto del loft), il logo è più alto che largo rispetto al segnaposto
-  const SH = 2.7, SW = SH * LOGO_RATIO, SY = 4.35 + SH / 2;
-  for (const x of [-SW / 2 + 0.5, SW / 2 - 0.5]) {
-    // i montanti stanno dietro il pannello (prima lo attraversavano e coprivano il logo)
-    mk(rbox(0.22, SY + SH / 2, 0.22, 0.05, 3), M.black, { parent: sign, pos: [x, (SY + SH / 2) / 2, -0.32] });
-    mk(cyl(0.3, 0.36, 0.25, 20), M.black, { parent: sign, pos: [x, 0.12, -0.32] });
+  /* ---- l'insegna Two Buttons sul prato davanti al loft ---- */
+  // prima stava dietro la parete di fondo e nella vista d'insieme finiva proprio sopra il logo in rilievo:
+  // ora è un'insegna d'ingresso bassa, girata verso la camera, che non si sovrappone al plastico
+  const sign = group(park, [-3.6, G, 8.6], [0, 0.16, 0]); // un po' a sinistra: al centro in basso ci sono i pallini delle tappe
+  const SH = 1.5, SW = SH * LOGO_RATIO, SY = 0.45 + SH / 2;
+  for (const x of [-SW / 2 + 0.45, SW / 2 - 0.45]) {
+    // i montanti stanno dietro il pannello
+    mk(rbox(0.18, SY, 0.18, 0.04, 3), M.black, { parent: sign, pos: [x, SY / 2, -0.26] });
+    mk(cyl(0.24, 0.3, 0.2, 20), M.black, { parent: sign, pos: [x, 0.1, -0.26] });
   }
-  mk(rbox(SW + 0.3, SH + 0.3, 0.22, 0.08, 4), M.black, { parent: sign, pos: [0, SY, -0.08] });
+  mk(rbox(SW + 0.24, SH + 0.24, 0.2, 0.07, 4), M.black, { parent: sign, pos: [0, SY, -0.08] });
   // nero finché la texture non arriva, poi bianco pieno (non risente delle luci né del tone mapping)
   const logoMat = new THREE.MeshBasicMaterial({ toneMapped: false, color: 0x000000 });
   const logo = mk(new THREE.PlaneGeometry(SW, SH), logoMat, { parent: sign, pos: [0, SY, 0.04], cast: false, receive: false });
   logo.userData.noAO = true;
   // faretti dal basso sull'insegna
-  for (const x of [-SW * 0.32, 0, SW * 0.32]) mk(cyl(0.12, 0.16, 0.22, 14), M.black, { parent: sign, pos: [x, SY - SH / 2 - 0.4, 0.45], rot: [-0.5, 0, 0] });
+  for (const x of [-SW * 0.3, SW * 0.3]) mk(cyl(0.1, 0.14, 0.2, 14), M.black, { parent: sign, pos: [x, 0.1, 0.7], rot: [-0.5, 0, 0] });
   new THREE.TextureLoader().load(LOGO_URL, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; logoMat.map = t; logoMat.color.setScalar(1.05); logoMat.needsUpdate = true; });
 
   return {
