@@ -68,7 +68,7 @@ arancio), "0N / 05", nome inglese e traduzione italiana; a destra la nota.
 | 4.1 | 0.00–0.30 | Mare aperto: la camera risale e attraversa la superficie dietro il triatleta. "NO / LANES." sale a sinistra, lede "Triathlon e open water: estensione naturale del DNA Performance." | VIDEO end-water · GSAP reveal |
 | 4.2 | 0.30–0.36 | Panoramica a frusta: il mare scorre via verso sinistra con scia di movimento e la ruota in carbonio entra da destra, come una camera girata di scatto. | 3D shader (`uMode` 1) |
 | 4.3 | 0.36–0.64 | Strada costiera in luce dorata. "NO BOUNDARIES." scorre orizzontale come una corsia senza fine. | VIDEO end-bike · GSAP `xPercent` |
-| 4.4 | 0.64–0.86 | Wipe direzionale con scia di movimento: dalla bici alla corsa sul sentiero. "NO / LIMITS." a destra. Indicatore capitoli Water · Bike · Run. | VIDEO end-run · 3D wipe |
+| 4.4 | 0.64–0.86 | Panoramica a frusta, la stessa del passaggio acqua → bici: dalla bici alla corsa sul sentiero. "NO / LIMITS." a destra. Indicatore capitoli Water · Bike · Run. | VIDEO end-run · 3D whip pan |
 | 4.5 | 0.86–1.00 | La ripresa rallenta, vira in bicromia e si chiude nel riquadro della card Endurance. Compare "Choose your water." con le tre scelte Open Water / Triathlon / Endurance; il click apre il pannello con i collegamenti ai prodotti. | 3D `uRect` + `uDuo` · HTML · GSAP clip-path |
 
 ## 05 — ICON (pin 470 % desktop, 380 % mobile) e Jaked Experience
@@ -80,6 +80,8 @@ arancio), "0N / 05", nome inglese e traduzione italiana; a destra la nota.
 | 5.3 | 0.21–0.64 | DOMENICO ACERENZA, poi GIULIO MOLINARI: il nome precedente si scompone, il nuovo si compone, la persona entra e chi era già in scena resta in penombra. Ordine dal più avanti al più indietro: chi entra dopo ha le parti nascoste già coperte. | HTML · GSAP (`filter` sulle figure) |
 | 5.4 | 0.64–1.00 | FABIO SCOZZOLI, poi il finale: i quattro insieme in piena luce, il gruppo si avvicina appena e compare l'elenco dei quattro nomi. Nota: "Foto ufficiale ICON Team, dalla presentazione Jaked. Ritratti individuali in arrivo." | HTML · GSAP |
 | 5.5 | Experience → Shop | Jaked Experience × Nuotopiù: lista (Community, Formazione, Eventi, Giovani talenti, Cultura sportiva, Dentro e fuori dall'acqua) che accende le foto ufficiali. Poi MORE / THAN / SKIN. si ricompone nel titolo dello Shop, categorie, store locator, contatti, footer. | HTML · GSAP |
+| 5.6 | Store locator | Sezione navy: STORE LOCATOR, ricerca e filtri a sinistra, lista dei 14 punti sotto; a destra l'Italia fatta di ~2.700 particelle (contorno Natural Earth 1:50m), ferma durante la lista. Entrando, le particelle arrivano a spirale e si posano da nord a sud dietro una linea di scansione arancio (scrub); poi compaiono i 14 punti vendita in ordine, con anelli che pulsano. Lista e pin si accendono a vicenda (mirino, coordinate, scheda con indicazioni); filtri e ricerca spengono i pin. Il mouse sposta le particelle, un clic o un tocco manda un'onda. Posizioni indicative per città. Mobile: mappa tra intestazione e lista, scheda sotto la mappa. | Canvas2D · GSAP ScrollTrigger |
+| 5.7 | Contatti | Il pannello chiaro si apre fino a tutto schermo sopra al navy; le lettere di MORE THAN A WEBSITE. / MORE THAN A PRODUCT. cadono in ordine casuale e si posano (effetto 027 random_letter_drop); MORE THAN SKIN. sale a contorno e si riempie d'arancio lettera per lettera; poi i filetti si disegnano e testi e pulsante salgono. Con riduci movimento: titolo fermo. | HTML · GSAP |
 
 ---
 

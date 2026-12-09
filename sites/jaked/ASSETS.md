@@ -75,6 +75,8 @@ sequenza in corso e quella successiva.
 | Testi J-LAB | `index.html` | Solo affermazioni della presentazione; nessun dato scientifico |
 | Bio, risultati, citazioni degli atleti | ICON | **Provvisorio**: "In approvazione Jaked" |
 | Negozi (diretti, affiliati, outlet, corner) | `data/content.js` | Dalla presentazione; indirizzi completi solo dove presenti |
+| Posizioni dei negozi sulla mappa | `data/content.js` (`ll`) | **Indicative**: centro del comune (geografia pubblica), non l'indirizzo del negozio; dichiarato in pagina |
+| Contorno dell'Italia a particelle | `data/italy-dots.js` | Natural Earth 1:50m, pubblico dominio (naturalearthdata.com), campionato in punti |
 | Jaked Experience × Nuotopiù | `index.html` | Dalla presentazione |
 | Contatti e wholesale | `index.html` | Dalla presentazione; il link porta a jaked.com |
 | Fatturato e dati economici della presentazione | — | Esclusi: riservati |

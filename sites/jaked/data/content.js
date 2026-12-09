@@ -1,20 +1,22 @@
 // Contenuti verificati (presentazione Jaked) e indice di ricerca.
 
+// ll: posizione indicativa del comune (centro città, geografia pubblica), non l'indirizzo del negozio.
+// Valdichiana Village si trova a Foiano della Chiana (AR).
 export const stores = [
-  { city: 'Milano', addr: 'Corso Vercelli', type: 'diretto' },
-  { city: 'Napoli', addr: 'Via Scarlatti', type: 'diretto' },
-  { city: 'San Giuliano Milanese', addr: '', type: 'diretto' },
-  { city: 'Bologna', addr: '', type: 'diretto' },
-  { city: 'Ferrara', addr: '', type: 'diretto' },
-  { city: 'Bolzano', addr: '', type: 'diretto' },
-  { city: 'Roma', addr: '', type: 'affiliato' },
-  { city: 'Ostia', addr: '', type: 'affiliato' },
-  { city: 'Camaiore', addr: '', type: 'affiliato' },
-  { city: 'Genova', addr: '', type: 'affiliato' },
-  { city: 'Livigno', addr: '', type: 'affiliato' },
-  { city: 'Valdichiana Village', addr: 'Land of Fashion', type: 'outlet' },
-  { city: 'Corridonia', addr: 'Corner Jaked in negozio Miriade', type: 'corner' },
-  { city: 'Vibo Valentia', addr: 'Corner Jaked in negozio Miriade', type: 'corner' },
+  { city: 'Milano', addr: 'Corso Vercelli', type: 'diretto', ll: [45.464, 9.190] },
+  { city: 'Napoli', addr: 'Via Scarlatti', type: 'diretto', ll: [40.852, 14.268] },
+  { city: 'San Giuliano Milanese', addr: '', type: 'diretto', ll: [45.395, 9.291] },
+  { city: 'Bologna', addr: '', type: 'diretto', ll: [44.495, 11.343] },
+  { city: 'Ferrara', addr: '', type: 'diretto', ll: [44.838, 11.620] },
+  { city: 'Bolzano', addr: '', type: 'diretto', ll: [46.498, 11.355] },
+  { city: 'Roma', addr: '', type: 'affiliato', ll: [41.903, 12.496] },
+  { city: 'Ostia', addr: '', type: 'affiliato', ll: [41.732, 12.281] },
+  { city: 'Camaiore', addr: '', type: 'affiliato', ll: [43.941, 10.304] },
+  { city: 'Genova', addr: '', type: 'affiliato', ll: [44.406, 8.946] },
+  { city: 'Livigno', addr: '', type: 'affiliato', ll: [46.539, 10.136] },
+  { city: 'Valdichiana Village', addr: 'Land of Fashion', type: 'outlet', ll: [43.260, 11.820] },
+  { city: 'Corridonia', addr: 'Corner Jaked in negozio Miriade', type: 'corner', ll: [43.249, 13.509] },
+  { city: 'Vibo Valentia', addr: 'Corner Jaked in negozio Miriade', type: 'corner', ll: [38.676, 16.100] },
 ];
 
 export const worlds = {

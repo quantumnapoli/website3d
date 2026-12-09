@@ -171,25 +171,59 @@ export function initSearch(onProduct, onUniverse) {
 }
 
 // ---------------- store locator ----------------
-export function initStores() {
-  const list = $('.stores__list'), input = $('.stores__search input');
-  let filter = 'all';
-  const label = { diretto: 'Diretto', affiliato: 'Affiliato', outlet: 'Outlet', corner: 'Corner' };
-  const labelEn = { diretto: 'Direct', affiliato: 'Affiliated', outlet: 'Outlet', corner: 'Corner' };
+const typeLabel = () => (current === 'en'
+  ? { diretto: 'Direct', affiliato: 'Affiliated', outlet: 'Outlet', corner: 'Corner' }
+  : { diretto: 'Diretto', affiliato: 'Affiliato', outlet: 'Outlet', corner: 'Corner' });
+const n2 = (i) => String(i + 1).padStart(2, '0');
+/** etichetta accessibile di un punto vendita (pin della mappa) */
+export const storeLabel = (i) => n2(i) + ' ' + stores[i].city + ', ' + typeLabel()[stores[i].type];
+
+// Lista, filtri, ricerca e scheda del punto attivo. Con la mappa (components/storemap.js) i pin seguono
+// filtri e ricerca, e lista e pin si accendono a vicenda. Il numero di ogni negozio è fisso: pin = riga.
+export function initStores(map) {
+  const list = $('.stores__list'), input = $('.stores__search input'), card = $('.map__card');
+  let filter = 'all', active = -1;
+  const go = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(('Jaked ' + s.city + ' ' + s.addr).trim());
+  function renderCard() {
+    if (!card) return;
+    if (active < 0) {
+      card.innerHTML = '<span class="map__card-n">' + stores.length + '</span><span class="map__card-k mono">' + t('stores.count') + '</span><span class="map__card-h">' + t('stores.hint') + '</span>';
+      return;
+    }
+    const s = stores[active];
+    card.innerHTML = '<span class="map__card-k mono">' + n2(active) + ' · ' + typeLabel()[s.type] + '</span>'
+      + '<strong class="map__card-c">' + s.city + '</strong>'
+      + (s.addr ? '<span class="map__card-a">' + s.addr + '</span>' : '')
+      + '<a class="store__go" href="' + go(s) + '" target="_blank" rel="noopener">' + t('stores.dir1') + '</a>';
+  }
+  function activate(i) {
+    if (i === active) return;
+    active = i;
+    $$('.store', list).forEach((li) => li.classList.toggle('is-active', +li.dataset.i === i));
+    if (map) map.setActive(i);
+    renderCard();
+  }
   function render() {
     const q = input.value.trim().toLowerCase();
     list.innerHTML = '';
-    stores.filter((s) => (filter === 'all' || s.type === filter) && (!q || `${s.city} ${s.addr}`.toLowerCase().includes(q))).forEach((s, i) => {
+    const shown = new Set();
+    stores.forEach((s, i) => {
+      if (!((filter === 'all' || s.type === filter) && (!q || (s.city + ' ' + s.addr).toLowerCase().includes(q)))) return;
+      shown.add(i);
       const li = document.createElement('li');
-      li.className = 'store';
-      const query = encodeURIComponent(`Jaked ${s.city} ${s.addr}`.trim());
-      li.innerHTML = `<span class="store__n mono">${String(i + 1).padStart(2, '0')}</span>
-        <span class="store__city">${s.city}</span>
-        <span class="store__addr">${s.addr || '&nbsp;'}</span>
-        <span class="store__type mono">${(current === 'en' ? labelEn : label)[s.type]}</span>
-        <a class="store__go" href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener">${t('stores.dir1')}</a>`;
+      li.className = 'store' + (i === active ? ' is-active' : '');
+      li.dataset.i = i;
+      li.innerHTML = '<span class="store__n mono">' + n2(i) + '</span>'
+        + '<span class="store__city">' + s.city + '</span>'
+        + '<span class="store__addr">' + (s.addr || '&nbsp;') + '</span>'
+        + '<span class="store__type mono">' + typeLabel()[s.type] + '</span>'
+        + '<a class="store__go" href="' + go(s) + '" target="_blank" rel="noopener">' + t('stores.dir1') + '</a>';
+      li.addEventListener('mouseenter', () => activate(i));
+      li.addEventListener('focusin', () => activate(i));
       list.appendChild(li);
     });
+    if (map) { map.setFilter(shown); map.relabel(); }
+    if (active >= 0 && !shown.has(active)) activate(-1); else renderCard();
   }
   $$('.stores__filters .chip').forEach((b) => b.addEventListener('click', () => {
     filter = b.dataset.f;
@@ -197,6 +231,7 @@ export function initStores() {
     render();
   }));
   input.addEventListener('input', render);
+  if (map) map.onPick = (i) => activate(i);
   render();
   onLang(render);
 }

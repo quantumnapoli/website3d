@@ -36,7 +36,8 @@ export const en = {
   'shop.sub': 'Direct shopping navigation. Each category opens the 3D showroom or the official store.',
   'cat.racing': 'Racing suits', 'cat.training': 'Training suits', 'cat.goggles': 'Goggles', 'cat.caps': 'Caps', 'cat.acc': 'Accessories',
   'stores.ph': 'Search a city', 'stores.all': 'All', 'stores.dir': 'Direct', 'stores.aff': 'Affiliated',
-  'stores.note': 'List from the company presentation. Full addresses and opening hours: check Google Maps or jaked.com.',
+  'stores.note': 'List from the company presentation. Map positions are indicative, by city. Full addresses and opening hours: check Google Maps or jaked.com.',
+  'stores.map': 'Map of the stores', 'stores.hint': 'Hover over or tap a point on the map, or a city in the list.', 'stores.count': 'points of sale in Italy',
   'stores.dir1': 'Directions ↗',
   'contacts.k': 'Contacts', 'contacts.p': 'Customer care, online orders, wholesale and partnerships: all official channels are on jaked.com.',
   'contacts.cta': 'Contact Jaked ↗', 'contacts.w': 'Jaked works with three kinds of wholesalers: general, sport & swim focused, specialist.',
@@ -50,5 +51,6 @@ export const en = {
 
 export const it = {
   'sound.off': 'Suono off', 'sound.on': 'Suono on', 'stores.dir1': 'Indicazioni ↗',
+  'stores.hint': 'Passa o tocca un punto sulla mappa, oppure una città nella lista.', 'stores.count': 'punti vendita in Italia',
   'bag.added': 'Aggiunto alla borsa', 'bag.remove': 'Rimuovi',
 };

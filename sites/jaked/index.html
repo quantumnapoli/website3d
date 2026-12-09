@@ -403,10 +403,10 @@
     </section>
 
     <!-- STORE LOCATOR (dati dalla presentazione Jaked) -->
-    <section class="stores" id="stores" data-tone="light" aria-labelledby="stores-title">
+    <section class="stores" id="stores" data-tone="dark" aria-labelledby="stores-title">
       <div class="stores__head">
-        <h2 id="stores-title" class="stores__title">Store Locator</h2>
         <p class="stores__sub mono">ITALIA — 13 PUNTI VENDITA + CORNER</p>
+        <h2 id="stores-title" class="stores__title">Store<br>Locator</h2>
         <label class="stores__search"><span class="sr-only">Cerca una città</span>
           <input type="search" placeholder="Cerca una città" data-i18n-ph="stores.ph" autocomplete="off">
         </label>
@@ -418,8 +418,14 @@
           <button class="chip" data-f="corner" aria-pressed="false">Corner</button>
         </div>
       </div>
+      <div class="stores__map" role="group" aria-label="Mappa dei punti vendita" data-i18n-aria="stores.map">
+        <canvas class="map__cv" aria-hidden="true"></canvas>
+        <div class="map__pins"></div>
+        <p class="map__coords mono" aria-hidden="true"></p>
+        <div class="map__card" aria-live="polite"></div>
+      </div>
       <ul class="stores__list" aria-live="polite"></ul>
-      <p class="stores__note mono" data-i18n="stores.note">Elenco dalla presentazione aziendale. Indirizzi completi e orari: verifica su Google Maps o su jaked.com.</p>
+      <p class="stores__note mono" data-i18n="stores.note">Elenco dalla presentazione aziendale. Sulla mappa le posizioni sono indicative, per città. Indirizzi completi e orari: verifica su Google Maps o su jaked.com.</p>
     </section>
 
     <!-- CONTATTI -->

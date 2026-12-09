@@ -4,9 +4,10 @@
 import { smoothScroll, customCursor } from './_shared/engine/core.js';
 import { createGL, webglOK, isMobile, isTouch, reducedMotion } from './lib/gl.js';
 import { videoChain } from './lib/video.js';
-import { lang, onLang, initLang, initOverlays, initSearch, initStores, initSound, sound, cart, toast, setLenis } from './components/ui.js';
+import { lang, onLang, initLang, initOverlays, initSearch, initStores, storeLabel, initSound, sound, cart, toast, setLenis } from './components/ui.js';
+import { mountStoreMap } from './components/storemap.js';
 import { createLoader, task } from './components/loader.js';
-import { worlds } from './data/content.js';
+import { worlds, stores } from './data/content.js';
 
 const gsap = window.gsap;
 const ScrollTrigger = window.ScrollTrigger;
@@ -27,7 +28,8 @@ customCursor();
 initLang();
 initOverlays();
 cart.load();
-initStores();
+const storeMap = mountStoreMap({ box: $('.stores__map'), stores, reduced: reducedMotion, label: storeLabel });
+initStores(storeMap);
 initSound();
 
 // ---------------------------------------------------------------------------
@@ -280,7 +282,55 @@ gsap.timeline({ scrollTrigger: { trigger: '.shop', start: 'top bottom', end: 'to
   .fromTo(rc, { xPercent: (i) => [-30, 20, -10][i], scale: 1.25 }, { xPercent: 0, scale: 1, ease: 'none' }, 0)
   .fromTo('.shop__head, .cats', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, ease: 'none' }, 0.55);
 gsap.from('.cat', { yPercent: 40, autoAlpha: 0, stagger: 0.05, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.cats', start: 'top 85%' } });
-gsap.from('.contacts__title', { yPercent: 20, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.contacts', start: 'top 80%' } });
+
+// ---------------------------------------------------------------------------
+// STORE LOCATOR: l'Italia si compone di particelle mentre la mappa entra (scrub), il titolo sale dal basso,
+// le righe della lista entrano a cascata. Con reduced motion la mappa è già composta.
+if (storeMap) {
+  ScrollTrigger.create({
+    trigger: '.stores__map', start: 'top 88%', end: isMobile ? 'top 12%' : 'top 8%', scrub: 0.7,
+    onUpdate: (self) => storeMap.setProgress(self.progress),
+  });
+}
+gsap.timeline({ scrollTrigger: { trigger: '.stores', start: 'top 85%', end: 'top 25%', scrub: 0.6 } })
+  .fromTo('.stores__title', { yPercent: 40, autoAlpha: 0, clipPath: 'inset(0 0 100% 0)' }, { yPercent: 0, autoAlpha: 1, clipPath: 'inset(0 0 0% 0)', ease: 'power2.out' }, 0)
+  .fromTo('.stores__sub, .stores__search, .stores__filters', { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, ease: 'power2.out' }, 0.25);
+ScrollTrigger.batch('.store', {
+  start: 'top 92%',
+  onEnter: (els) => gsap.fromTo(els, { x: -40, autoAlpha: 0 }, { x: 0, autoAlpha: 1, stagger: 0.05, duration: 0.7, ease: 'power3.out', overwrite: true }),
+});
+
+// ---------------------------------------------------------------------------
+// CONTATTI: il pannello chiaro si apre fino a tutto schermo sopra al navy dello store locator; le lettere
+// del titolo cadono in ordine casuale e si posano (effetto 027 random_letter_drop, riscritto qui);
+// "MORE THAN SKIN." nasce a contorno e si riempie d'arancio lettera per lettera, da sinistra; poi la griglia: filetto che si
+// disegna, etichette, testi e pulsante.
+const cTitle = $('.contacts__title');
+cTitle.innerHTML = cTitle.innerHTML.split(/<br\s*\/?>/i).map((ln) => {
+  const em = /<em>/i.test(ln);
+  const txt = ln.replace(/<\/?em>/gi, '').trim();
+  // lettere raggruppate per parola: si va a capo solo tra le parole
+  const chars = txt.split(' ').map((w) => '<span class="cw">' + [...w].map((c) => '<span class="ch">' + c + '</span>').join('') + '</span>').join(' ');
+  return '<span class="ct-l"><span class="ct-in">' + (em ? '<em>' + chars + '</em>' : chars) + '</span></span>';
+}).join('');
+cTitle.setAttribute('aria-label', 'More than a website. More than a product. More than skin.');
+$$('.ct-l', cTitle).forEach((l) => l.setAttribute('aria-hidden', 'true'));
+if (!reducedMotion) {
+  gsap.fromTo('.contacts', { '--ct': isMobile ? '5%' : '12%', '--cx': isMobile ? '3%' : '7%' }, {
+    '--ct': '0%', '--cx': '0%', ease: 'none',
+    scrollTrigger: { trigger: '.contacts', start: 'top bottom', end: 'top 35%', scrub: true },
+  });
+  gsap.timeline({ scrollTrigger: { trigger: cTitle, start: 'top 92%', end: isMobile ? 'top 35%' : 'top 40%', scrub: 0.6 } })
+    .fromTo($$('.ct-l:not(:last-child) .ch', cTitle), { yPercent: -140, rotate: () => gsap.utils.random(-28, 28), autoAlpha: 0 },
+      { yPercent: 0, rotate: 0, autoAlpha: 1, ease: 'back.out(1.6)', duration: 0.35, stagger: { each: 0.012, from: 'random' } }, 0)
+    .fromTo($$('.ct-l:last-child .ch', cTitle), { yPercent: 120, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 0.25, stagger: 0.02 }, 0.45)
+    .fromTo($$('.ct-l:last-child .ch', cTitle), { color: 'rgba(224, 90, 0, 0)' }, { color: 'rgba(224, 90, 0, 1)', ease: 'none', duration: 0.06, stagger: 0.02 }, 0.68);
+}
+gsap.timeline({ scrollTrigger: { trigger: '.contacts__grid', start: 'top 88%' } })
+  .fromTo('.contacts__grid > div', { '--rule': 0 }, { '--rule': 1, duration: 1, ease: 'expo.inOut', stagger: 0.12 }, 0)
+  .fromTo('.contacts__grid .contacts__k, .contacts__grid p:not(.contacts__k), .contacts__grid .btn', { y: 28, autoAlpha: 0 },
+    { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power3.out', stagger: 0.07 }, 0.25);
 
 // ---------------------------------------------------------------------------
 // attivazione delle scene e caricamento dinamico (un solo renderer, mai scene nascoste che girano)

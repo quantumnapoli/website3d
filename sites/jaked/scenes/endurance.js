@@ -1,7 +1,7 @@
 // 04 — BEYOND THE POOL · NO LANES. NO LIMITS.
 // Tre clip (acqua, bici, corsa) scrubbate in sequenza. I match cut avvengono in WebGL, mai nel video:
 // acqua → bici: una panoramica a frusta (whip pan) orizzontale, con scia di movimento;
-// bici → corsa: un wipe direzionale con scia di movimento, nel verso della corsa.
+// bici → corsa: la stessa panoramica a frusta, così i due match cut parlano la stessa lingua.
 // Ingresso: la superficie riflettente dello showroom si increspa e diventa il mare.
 // Uscita: il movimento rallenta, l'immagine vira in bicromia e si chiude in un riquadro editoriale (ICON).
 import * as THREE from 'three';
@@ -27,32 +27,19 @@ void main(){
   vec3 a = samp(uA, uv, uAspA);
   vec3 col = a;
   if (uMix > 0.) {
-    if (uMode < 1.5) {
-      // panoramica a frusta: l'inquadratura scorre verso sinistra come una camera girata di scatto,
-      // la clip successiva entra da destra; la scia orizzontale è massima a metà e nulla ai bordi
-      float e = uMix * uMix * (3. - 2. * uMix);
-      float blur = sin(e * 3.14159) * .09;
-      float sx = uv.x + e;
-      vec3 acc = vec3(0.);
-      for (int i = 0; i < 12; i++) {
-        float o = (float(i) / 11. - .5) * blur;
-        float x = sx + o;
-        acc += x < 1. ? samp(uA, vec2(x, uv.y), uAspA) : samp(uB, vec2(x - 1., uv.y), uAspB);
-      }
-      col = acc / 12.;
-    } else {
-      // wipe direzionale con scia
-      float x = uv.x + (vnoise(vec2(uv.y*6., uTime))-.5)*.05;
-      float m = smoothstep(uMix*1.2 - .15, uMix*1.2, 1. - x);
-      m = 1. - m;
-      vec3 b = vec3(0.);
-      for (int i = 0; i < 6; i++) { b += samp(uB, uv + vec2(float(i)*.012*(1.-m), 0.), uAspB); }
-      b /= 6.;
-      vec3 a2 = vec3(0.);
-      for (int i = 0; i < 6; i++) { a2 += samp(uA, uv - vec2(float(i)*.012*m, 0.), uAspA); }
-      a2 /= 6.;
-      col = mix(a2, b, smoothstep(0., 1., m));
+    // panoramica a frusta (stessa per acqua → bici e bici → corsa): l'inquadratura scorre verso sinistra
+    // come una camera girata di scatto, la clip successiva entra da destra; la scia orizzontale è massima
+    // a metà e nulla ai bordi
+    float e = uMix * uMix * (3. - 2. * uMix);
+    float blur = sin(e * 3.14159) * .09;
+    float sx = uv.x + e;
+    vec3 acc = vec3(0.);
+    for (int i = 0; i < 12; i++) {
+      float o = (float(i) / 11. - .5) * blur;
+      float x = sx + o;
+      acc += x < 1. ? samp(uA, vec2(x, uv.y), uAspA) : samp(uB, vec2(x - 1., uv.y), uAspB);
     }
+    col = acc / 12.;
   }
   col = mix(col, col * uTint * 1.6, uRipple * .45);
   // bicromia editoriale navy/ice

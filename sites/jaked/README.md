@@ -879,6 +879,9 @@ Vedi `STORYBOARD.md` (25 frame, 5 per macroarea) e `ASSETS.md` (asset manifest).
 - [x] Intro d'ingresso: anello d'urto e increspature sul video hero, reveal del titolo, scroll sbloccato a fine intro
 - [x] Musica in loop (ElevenLabs, 20 s senza giunture, -18 LUFS) solo su scelta: "Entra con il suono" o bottone in header
 - [x] J-LAB leggibile: barra A–E a segmenti cliccabili, lettera e nome della fase in grande, camera diversa per ogni fase
+- [x] Store locator con mappa dell'Italia a particelle (Natural Earth) che si compone entrando, pin collegati a lista e filtri
+- [x] Contatti con ingresso GSAP: pannello che si apre, lettere che cadono, MORE THAN SKIN. che si riempie
+- [x] Endurance: acqua → bici e bici → corsa con la stessa panoramica a frusta
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=jaked`: PASS desktop e mobile)
 - [x] Screenshot desktop e mobile controllati per ogni fase dei pin, più overlay, configuratore, ENTER THE LAB e fallback
 - [ ] 60 FPS da misurare su GPU reale (il container rende con SwiftShader, senza GPU)
