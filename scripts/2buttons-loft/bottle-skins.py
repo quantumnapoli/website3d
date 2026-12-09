@@ -30,7 +30,8 @@ DBG = os.environ.get('DBG')  # cartella dove salvare maschera e sagoma sovrappos
 # restano opache fino a x raggi dal centro (1 = tutta la fascia, anche dietro); fillblur: quante righe mescolare nel
 # colore del retro (bottiglie illustrate); side 'R': la sagoma si misura solo sul lato destro; smooth: righe su cui lisciare la sagoma (foto rumorose).
 SPEC = {
-  'aperol':   dict(f='aperol.png',   thr=22, bot=336, clear=[(0.115, 0.31)], sq=0, back=[(0.36, 0.86, 0.9)]),
+  # Aperol: dalla foto del committente con l'etichetta di oggi (fascia blu, "Ricetta Originale"); prima aperol.png
+  'aperol':   dict(f='aperol2.webp', thr=22, bot=1440, clear=[(0.158, 0.19)], sq=0, back=[(0.40, 0.66, 0.82)]),
   'bitter':   dict(f='campari.webp', thr=28, clear=[(0.165, 0.275)], sq=0, back=[(0.42, 0.66, 0.72)]),
   'gin':      dict(f='ginmare.webp', thr=6,  clear=[(0.2, 1.0)], sq=0),
   'vermouth': dict(f='martini.png',  thr=12, clear=[], sq=0, back=[(0.08, 0.27, 0.06), (0.32, 0.88, 0.9)], edge=(0.35, 0.55)),
@@ -39,11 +40,12 @@ SPEC = {
 NEW = {
   'prosecco':    dict(f='sanmartino.png', thr=20, clear=[], size=(512, 1024)),
   'coffee':      dict(f='kahlua2.png', thr=14, bot=758, clear=[], back=[(0.4, 0.89, 0.31)], size=(512, 1024)),
-  'vodka':       dict(f='absolut.png', thr=6, clear=[(0.09, 1.0)], size=(256, 1024)),
+  'vodka':       dict(f='absolut2.png', thr=6, clear=[(0.09, 1.0)], size=(256, 1024)),          # foto del committente (1 L)
   'rum':         dict(f='bacardi.png', thr=20, clear=[(0.19, 1.0)], solid=[(0.365, 0.705, 1), (0.775, 0.875, 0.86)], size=(256, 1024)),
   'triple':      dict(f='cointreau.webp', thr=18, clear=[], sq=1, size=(512, 1024)),
-  'elder':       dict(f='stgermain.png', thr=8, clear=[(0.12, 1.0)], smooth=21, size=(256, 1024)),
-  'sabatini0':   dict(f='sabatini0.png', thr=16, clear=[], fillblur=90, size=(512, 512)),
+  'elder':       dict(f='stgermain2.webp', thr=20, clear=[(0.12, 1.0)], smooth=21, size=(256, 1024)),  # foto del committente
+  # Sabatini Gino° (foto del committente, PNG scontornato con il riflesso sotto: bot lo taglia); prima Sabatini 0.0
+  'sabatini0':   dict(f='gino.png', thr=16, bot=1045, clear=[], fillblur=90, size=(512, 512)),
   'moskovskaya': dict(f='moskovskaya.png', thr=5, clear=[(0.1, 1.0)], solid=[(0.415, 0.6, 1)], size=(256, 1024)),
   'sabatini':    dict(f='gins.webp', crop=(60, 60, 560, 1080), thr=70, clear=[], fillblur=40, size=(512, 1024)),
   'oldtom':      dict(f='gins.webp', crop=(560, 60, 1010, 1080), thr=70, clear=[(0.16, 1.0)], solid=[(0.33, 0.935, 0.9)], size=(512, 1024)),

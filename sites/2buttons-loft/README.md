@@ -1053,8 +1053,24 @@ Aggiunta arrivata durante il lavoro (testuale):
   elastico scuro e una coda corta che si assottiglia e scende quasi aderente alla testa. Lo porta ovunque compaia la
   figura: in poltrona, al cabinato, al biliardo, in bagno.
 
+## Venticinquesima richiesta (testuale)
+
+(con quattro foto: Aperol, Absolut Vodka, Sabatini Gino°, St-Germain)
+
+> L'esperienza da mobile attualmente è pessima. Da un lato c'è poca qualità, nel senso che non so come viene definita la qualità. Dall'altro Potremmo anche immaginare di ridurre il numero di interazioni che possiamo fare da mobile. Dimmi tu, fammi un elenco di cose che secondo te possono andare bene. Guardati questa esperienza che hanno fatto dei ragazzi con questo sito e dimmi che ne pensi. Non dobbiamo farla uguale, assolutamente, perché è proprio un'altra cosa. La nostra è molto più complessa e questa dovrebbe essere la differenza. Però spesso la semplicità paga. https://www.caffe.design/ Se mi fai la lista di tutte le bottiglie che ci sono, ti mando le misure.
+
+Cosa è cambiato:
+- **Bottiglie dalle foto nuove.** Aperol (etichetta di oggi), Absolut Vodka, St-Germain e Sabatini Gino° rifatte dalle
+  foto del committente con `scripts/2buttons-loft/bottle-skins.py`: pelle e sagoma (`PHOTO_PROF` in `models/bottles.js`).
+  In vetrina il Sabatini analcolico ora è il **Gino°** (prima la pelle era del Sabatini 0.0).
+- **Telefono:** proposte in risposta al committente, da decidere prima di toccare il codice. caffe.design non si apre
+  da questa sessione (rete bloccata), quindi non è stato guardato.
+- Elenco delle 21 bottiglie con le misure usate oggi, consegnato al committente per avere quelle vere.
+
 ## Verifiche
 
+- **Venticinquesima richiesta:** `test-sites` passa. Bottiglie nuove guardate in 3D sulle mensole e da vicino
+  (Aperol, Absolut, St-Germain, Gino°).
 - **Ventiquattresima richiesta:** `test-sites` passa; `check-immersive`: 74 verdi e 2 rossi. Uno è il noto "demo play
   avanza"; l'altro era il test del barman, che aspettava ancora "Benvenuto da 2Buttons" mentre il sito diceva già
   "Benvenuto da Two Buttons": aggiornata la frase attesa in `scripts/actions/2buttons-loft.mjs`. Calendario sfogliato su desktop
@@ -1180,7 +1196,5 @@ Aggiunta arrivata durante il lavoro (testuale):
 - Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
-- In attesa: le misure vere delle bottiglie; le
-  foto di Aperol, Absolut, Sabatini Gino°, St-Germain e Moskovskaya come file allegati (incollate nel messaggio non
-  arrivano al disco).
+- In attesa: le misure vere delle bottiglie; la foto di Moskovskaya; la scelta delle proposte per il telefono.
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).
