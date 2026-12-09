@@ -172,7 +172,7 @@ Da qui la versione 2 (clay):
 - **Parco intorno al loft** (`park.js`): piazza in pietra, prato fino all'orizzonte con colline, vialetti in ghiaia,
   alberi mossi dal vento, siepi, aiuole nei colori dei due bottoni, panchine rivolte verso il loft, lampioni, cielo con
   nuvole e nebbia di distanza: da nessuna inquadratura si vede il vuoto. Insegna 2Buttons su due montanti dietro la
-  parete di fondo, con un logo segnaposto in attesa del file del committente (`LOGO_URL` in `park.js`).
+  parete di fondo, con un logo segnaposto in attesa del file del committente (arrivato con la ventiduesima richiesta).
 
 ## Sesta richiesta (testuale)
 
@@ -974,8 +974,38 @@ Cosa è cambiato:
 - **Coca-Cola**: bottiglia di vetro, collo trasparente sopra il livello della bibita.
 - **Misure provvisorie** in `PHOTO`: Patrón 20,5 cm, Fever-Tree 16,5, Coca-Cola 22,4.
 
+## Ventiduesima richiesta (testuale)
+
+(con il PDF `Two_Buttons_logo_definitivo.pdf` allegato: il logo in tre versioni, bianco su nero, nero, icone per app)
+
+> ecco il logo
+
+Cosa è cambiato:
+- **Il logo definitivo è in tutti i punti dove c'era il marchio.** `scripts/2buttons-loft/logo.py` legge il PDF
+  (vettoriale) e scrive `media/logo/`: i tracciati per il 3D (`logo.json`), la scritta con lettere nere e con lettere
+  bianche (`logo-nero.svg`, `logo-bianco.svg`), i due anelli (`anelli.svg`), la texture dell'insegna
+  (`insegna.webp`, 2048 px, e `insegna-s.webp` per i telefoni). Per rifarli:
+  `python3 scripts/2buttons-loft/logo.py percorso/del/logo.pdf`.
+- **Parete del loft.** Il logo in rilievo è la versione bianco su nero: lastra nera, lettere bianche estruse dai
+  tracciati del PDF. La "o" di "Two" è fatta dai due anelli, il rosso dietro e il blu davanti, nei colori esatti del
+  logo: sono i due bottoni che cambiano l'atmosfera, come prima. Un clic dentro il cerchio blu (foro compreso) prende
+  il blu, la mezzaluna rossa che sporge prende il rosso. La lastra serve anche al contrasto: i pannelli ai lati
+  diventano rossi o blu con l'atmosfera e gli anelli ci sparirebbero sopra. I richiami "Strategia" ed "Esecuzione"
+  stanno ai lati della lastra, con il filo verso il loro anello: accanto agli anelli coprivano la parola "Two".
+- **Insegna del parco.** Il riquadro bianco su nero al posto del segnaposto, con le proporzioni del logo (più alta e
+  meno larga di prima, il bordo basso è rimasto sopra il tetto). I montanti ora passano dietro il pannello: prima lo
+  attraversavano e coprivano parte della scritta.
+- **Barra in alto**: il logo intero su desktop, i due anelli sui telefoni (dove prima c'erano i due pallini).
+  **Loader**: il logo con lettere bianche, sul fondo scuro. **Icona del browser**: i due anelli.
+- Tolto `media/type/gatega-bold.json` (32 kB): serviva solo alla vecchia scritta in rilievo.
+- Il logo dice "Two Buttons", i testi del sito "2Buttons" (titolo della pagina, barra, didascalie): non li ho cambiati.
+
 ## Verifiche
 
+- **Ventiduesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo play avanza". Screenshot guardati su desktop (1440×900)
+  e nel profilo telefono: parete di fondo di fronte e di tre quarti, insegna dal prato e da vicino, barra in alto,
+  loader, area La strategia con i due richiami; nessun errore in console. Clic sugli anelli: centro e bordo del blu →
+  atmosfera blu, mezzaluna rossa → atmosfera rossa.
 - **Ventunesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo
   play avanza". Screenshot guardati uno per uno
   su desktop (1440×900) e nel profilo telefono (390×844): le quattro bottiglie da vicino (di fronte e di tre quarti),
@@ -1088,7 +1118,7 @@ Cosa è cambiato:
 - Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
-- In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`); le misure vere delle bottiglie; le
+- In attesa: le misure vere delle bottiglie; se il nome nei testi del sito diventa "Two Buttons" come nel logo; le
   foto di Aperol, Absolut, Sabatini Gino°, St-Germain e Moskovskaya come file allegati (incollate nel messaggio non
   arrivano al disco).
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).
