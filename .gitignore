@@ -11,3 +11,6 @@ deploy-*.zip
 .taste-skill/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# copie di pubblicazione compresse (scripts/deploy-min.mjs)
+/.deploy/

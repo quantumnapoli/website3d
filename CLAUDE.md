@@ -69,5 +69,8 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 - La call to action non è obbligatoria: la decide il concept nel README del progetto. Se c'è, segue `docs/BRIEF.md` §12.2.
 - Nessun dato del brand inventato (prodotti, prezzi, premi, indirizzi, slogan): solo informazioni verificabili o fornite.
 - HTML/CSS/JS statici, nessun build step: ogni `sites/<slug>/` è pubblicabile da sola su Netlify.
+  Eccezione su richiesta del committente: `node scripts/deploy-min.mjs <slug>` crea in `.deploy/<slug>/` (ignorata da git)
+  una copia compressa da pubblicare al posto della cartella; il sorgente in `sites/<slug>/` resta leggibile e senza build.
+  Oggi la usa `maypad32` (vedi il suo README).
 - Non modificare cartelle di altri siti né `_shared/` a mano.
 - Testi e commenti in italiano.

@@ -176,6 +176,10 @@ L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.
   con Three.js, GSAP, Canvas 2D e Web Audio.
 - Debug: `?noglow` nell'URL spegne il bloom (per confrontare le prestazioni).
 - URL: https://maypad32-3d-concept.netlify.app (Netlify site id `4564f219-dd70-4b14-b6df-1f9ef0073a91`)
+- Pubblicazione compressa (richiesta del committente: "c'è modo di comprimere il codice in modo che le persone non possano
+  copiarlo?", poi "si"): su Netlify va la copia di `node scripts/deploy-min.mjs maypad32`, cioè `.deploy/maypad32/`
+  (JS e CSS minificati con esbuild, HTML senza commenti, senza README.md ed EFFECTS.md). Il deploy si lancia da dentro
+  `.deploy/maypad32/`. Il sorgente leggibile resta qui. Rende il codice difficile da leggere, non impossibile da copiare.
 - Link d'acquisto: sul sito ufficiale i pulsanti "Buy on Amazon" non hanno ancora un link, quindi "Player 1 ready" porta
   allo shop della pagina ufficiale (`#shop`). Quando ci saranno i link Amazon basta cambiare `href` di `.ready-go`.
 - Modello 3D: `vendor/loaders/GLTFLoader.js` e `vendor/utils/BufferGeometryUtils.js` da three 0.170.0 (stessa versione di `_shared`).
