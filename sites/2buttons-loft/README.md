@@ -1067,8 +1067,41 @@ Cosa è cambiato:
   da questa sessione (rete bloccata), quindi non è stato guardato.
 - Elenco delle 21 bottiglie con le misure usate oggi, consegnato al committente per avere quelle vere.
 
+## Ventiseiesima richiesta (testuale)
+
+> Fai la 1, 2, 3 e 7 sul telefono
+
+Le quattro proposte scelte (dall'elenco consegnato al giro 25): 1 percorso guidato, 2 un solo gesto per tappa,
+3 meno scena e più qualità, 7 qualità che si adatta partendo alta.
+
+Cosa è cambiato (solo su telefono e tablet a tocco; il computer resta com'era):
+- **1. Percorso guidato.** Scorrendo col dito (a sinistra o in su) si va alla tappa dopo, a destra o in giù a quella
+  prima; uno swipe corto non cambia tappa e la camera torna al suo posto. Durante il trascinamento la scena segue appena
+  il dito, così si sente che risponde. Niente orbita, zoom, due dita, doppio tocco né "Cammina" (il bottone sparisce).
+  Restano frecce, puntini, menu Aree e tour automatico. Per le prove: `?free` rimette i controlli liberi sul telefono,
+  `?guided` accende il percorso anche sul computer (la rotella cambia tappa).
+- **2. Un solo gesto per tappa.** Un tocco sulla scena, dovunque cada, fa l'azione della tappa, scritta in un cartellino
+  sotto la barra: la mente "conosci Massimo" (le foto; il codice sullo schermo parte da solo), cosa facciamo "cambia
+  esperienza", la strategia "conosci Guglielmo", il metodo "Guglielmo tira", portfolio "progetto successivo", esperimenti
+  "gioca a flipper", il bar "un cocktail" (la console, toccata, cambia il disco). Il biliardo si guarda: niente mira né
+  potenza, un tocco sulla scena o su una mossa e Guglielmo tira alla palla di quella mossa (con tutte in buca le palle si
+  rimettono). Il cabinato si guarda (niente "Premi start"), i tasti del bagno non rispondono; la porta del bagno sì.
+- **3. Meno scena, più qualità.** Sul telefono le bottiglie del bancone usano il profilo alleggerito (tolleranza di un
+  decimo di millimetro), fiori del parco a 20 triangoli invece di 80, foglie delle piante con metà dei segmenti: circa
+  100-150 mila triangoli in meno per vista (es. il bar da 1,09 a 0,95 milioni, la vista d'insieme da 1,49 a 1,33). Il
+  risparmio va nella densità di pixel (punto 7).
+- **7. Qualità che parte alta.** Densità di pixel di partenza fino a 2× (prima 1,6×). La scala scende un gradino alla
+  volta solo se il telefono perde frame: 2× → 1,6×, poi l'occlusione, 1,3×, il bagliore, 1×, le ombre ferme. Dopo una
+  discesa, se per 8 secondi non si perde nemmeno un frame, riprova una volta il gradino sopra; se scatta ancora, resta
+  giù. La taratura all'avvio (dietro il caricamento) parte anch'essa da 2×.
+
 ## Verifiche
 
+- **Ventiseiesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso (il noto "demo play avanza"). Telefono simulato (390×844, tocco):
+  swipe tra le tappe (anche partendo sopra le etichette delle aree), swipe corto che torna al posto, tocco su Massimo
+  (foto aperte e richiuse), biliardo (Guglielmo mira e tira), bar (Negroni in preparazione), flipper (si apre),
+  cartellino del tocco per tappa, "Cammina" nascosto. Misure prima/dopo di triangoli e draw call per tappa.
+  Non provato su un telefono vero: la fluidità reale e la taratura vanno confermate dal committente.
 - **Venticinquesima richiesta:** `test-sites` passa. Bottiglie nuove guardate in 3D sulle mensole e da vicino
   (Aperol, Absolut, St-Germain, Gino°).
 - **Ventiquattresima richiesta:** `test-sites` passa; `check-immersive`: 74 verdi e 2 rossi. Uno è il noto "demo play
@@ -1196,5 +1229,5 @@ Cosa è cambiato:
 - Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
-- In attesa: le misure vere delle bottiglie; la foto di Moskovskaya; la scelta delle proposte per il telefono.
+- In attesa: le misure vere delle bottiglie; la foto di Moskovskaya; una prova del percorso guidato su un telefono vero.
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).

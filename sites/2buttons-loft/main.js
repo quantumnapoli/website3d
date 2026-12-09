@@ -105,6 +105,13 @@ window.__exp = exp;
 const bgm = createMusic({ sfx, isMobile });
 // dispositivo leggero: telefono o tablet a tocco (anche dentro i browser delle app, come Instagram): profilo di render più snello
 const lite = isMobile || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+// telefono: percorso guidato (venticinquesima richiesta). Da una tappa all'altra si passa scorrendo col dito, la
+// camera la porta il sito (niente orbita, zoom, due dita, doppio tocco, Cammina) e un tocco sulla scena, dovunque
+// cada, fa l'azione di quella tappa. ?free rimette i controlli liberi sul telefono; ?guided accende il percorso anche
+// sul computer (per le prove)
+const QS0 = new URLSearchParams(location.search);
+const GUIDED = QS0.has('guided') || (lite && !QS0.has('free'));
+root.classList.toggle('is-guided', GUIDED);
 
 async function start() {
   fillLists();
@@ -203,11 +210,11 @@ async function start() {
   // densità di pixel: nativa (fino a 2× sui Retina). Scende solo sotto i 30 fps e mai sotto 1.5× su Retina:
   // il loft deve restare nitido, anche a costo di qualche fotogramma
   const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
-  // sul telefono la fluidità viene prima: densità fino a 1.6×. La abbassa, in due soli scalini, la stessa scala di
-  // qualità che spegne gli effetti (più sotto): prima c'erano due regolatori indipendenti, e quello della densità
-  // scendeva di 0,15 alla volta ricreando ogni volta tutti i buffer (uno scatto a scalino) senza mai risalire
+  // sul telefono si parte dalla qualità piena: densità fino a 2× (prima 1.6×, e l'immagine era morbida). La abbassa,
+  // in pochi scalini, la stessa scala di qualità che spegne gli effetti (più sotto), solo se il telefono non ce la fa;
+  // quando torna largo la scala riprova il gradino sopra (vedi adapt)
   const phone = lite && quality.tier !== 'low';
-  const phoneDpr = [Math.min(nativeDpr, 1.6), Math.min(nativeDpr, 1.3), Math.min(nativeDpr, 1)];
+  const phoneDpr = [Math.min(nativeDpr, 2), Math.min(nativeDpr, 1.6), Math.min(nativeDpr, 1.3), Math.min(nativeDpr, 1)];
   const setDpr = (v) => {
     if (Math.abs(renderer.getPixelRatio() - v) < 0.01) return;
     renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight, false);
@@ -406,7 +413,7 @@ async function start() {
   function hint() {
     if (!hintEl) return;
     const walk = rig.st.walk;
-    const rows = touchUI
+    const rows = GUIDED && !walk ? [[tx('Scorri'), tx('tappa dopo')], [tx('Tocca'), tx('la scena')]] : touchUI
       ? (walk ? [[tx('Trascina'), tx('guardati intorno')], [tx('Pizzica'), tx('fai un passo')], [tx('Doppio tocco'), tx('cammina lì')]] : [[tx('Trascina'), tx('ruota')], [tx('Pizzica'), 'zoom'], [tx('Due dita'), tx('sposta')], [tx('Doppio tocco'), tx('vai lì')]])
       : (walk ? [['W A S D', tx('cammina')], [tx('Trascina'), tx('guardati intorno')], [tx('Doppio clic'), tx('cammina lì')], ['Esc', tx('esci')]] : [[tx('Trascina'), tx('ruota')], [tx('Rotellina'), 'zoom'], [tx('Trascina col destro'), tx('sposta')], [tx('Doppio clic'), tx('vai lì')], ['W A S D', tx('muoviti')]]);
     hintEl.innerHTML = rows.map(([k, v]) => `<li><kbd>${k}</kbd> ${v}</li>`).join('');
@@ -420,6 +427,17 @@ async function start() {
   const dots = $$('.js-dot');
   panels.forEach((p) => { if (p) { p.inert = true; p.setAttribute('aria-hidden', 'true'); } });
 
+  // percorso guidato: sotto la barra, cosa fa un tocco sulla scena in questa tappa
+  const gtip = $('.js-gtip');
+  const GTIP = {
+    mind: tx('Tocca la scena: conosci Massimo'),
+    make: tx('Tocca la scena: cambia esperienza'),
+    strategy: tx('Tocca la scena: conosci Guglielmo'),
+    method: tx('Tocca la scena: Guglielmo tira'),
+    work: tx('Tocca la scena: progetto successivo'),
+    lab: tx('Tocca la scena: gioca a flipper'),
+    bar: tx('Tocca la scena: un cocktail'),
+  };
   function setActive(i) {
     if (i === nav.active) return;
     const prev = nav.active;
@@ -434,6 +452,7 @@ async function start() {
       label.textContent = i === 0 ? tx('Two Buttons · Il loft') : `${pad(i)} / ${pad(N - 2)} · ${s.label}`;
       if (i === N - 1) label.textContent = s.label;
       live.textContent = s.label;
+      if (gtip) { gtip.textContent = GUIDED ? GTIP[s.id] || '' : ''; gtip.classList.toggle('is-on', GUIDED && !!GTIP[s.id]); }
       dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
       root.dataset.stop = s.id;
       const hash = i === 0 ? location.pathname + location.search : `#${s.id}`;
@@ -441,6 +460,7 @@ async function start() {
       updateTargets();
     } else {
       root.dataset.stop = '';
+      gtip?.classList.remove('is-on');
       updateTargets();
     }
   }
@@ -698,7 +718,16 @@ async function start() {
     if (!drag) return;
     drag.moved += Math.abs(dx) + Math.abs(dy);
     if (drag.moved < 6) return;
-    if (!drag.live) { drag.live = true; interrupt(); setHover(null); root.classList.add('is-dragging'); }
+    if (!drag.live) { drag.live = true; if (!GUIDED || bathM.on) interrupt(); setHover(null); root.classList.add('is-dragging'); drag.th0 = rig.goal.theta; drag.ph0 = rig.goal.phi; }
+    // percorso guidato: il dito non gira la camera, la sposta appena (si sente che la scena lo segue) e al rilascio
+    // decide: oltre la soglia la tappa dopo o quella prima, altrimenti la camera torna dov'era
+    if (GUIDED && !bathM.on) {
+      if (ptrs.size >= 2 || nav.flight) return;
+      const W = Math.min(innerWidth, innerHeight), sx = (e.clientX - drag.x) / W, sy = (e.clientY - drag.y) / W;
+      rig.goal.theta = drag.th0 - clamp(sx, -0.6, 0.6) * 0.22;
+      rig.goal.phi = clamp(drag.ph0 - clamp(sy, -0.6, 0.6) * 0.1, 0.1, Math.PI / 2.05);
+      return;
+    }
     if (ptrs.size >= 2 && !bathM.on) {
       const t = twoInfo();
       if (drag.two) {
@@ -720,16 +749,18 @@ async function start() {
     }
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
-    if (isUI(e.target) || state.playing || pin.st.active || dive.on || !menu.hidden || hold.i >= 0) return;
+    // nel percorso guidato uno swipe può partire anche sopra le etichette delle aree (un tocco resta un clic sull'etichetta)
+    if ((isUI(e.target) && !(GUIDED && e.target.closest('.pin'))) || state.playing || pin.st.active || dive.on || !menu.hidden || hold.i >= 0) return;
     if (!ptrs.size && (e.button === 0 || e.pointerType !== 'mouse')) {
       // 1) gli schermi da tenere premuti
       const o = hit(e.clientX, e.clientY);
       // 0) la console DJ: fader, manopole, tasti e dischi si toccano e si trascinano direttamente nel 3D
       if (o && o.userData.djc && djM.on) { stopTour(); interrupt(); djDown(e, o); return; }
-      if (o === holoPick && (nav.active === IDX.make || near(o))) { stopTour(); interrupt(); holoDown(e); return; }
-      if (o && holdOf.has(o) && canHold(o)) { stopTour(); holdPress(holdOf.get(o), o, e.clientX, e.clientY, e.pointerType === 'touch'); return; }
+      const free = !GUIDED || bathM.on;
+      if (free && o === holoPick && (nav.active === IDX.make || near(o))) { stopTour(); interrupt(); holoDown(e); return; }
+      if (free && o && holdOf.has(o) && canHold(o)) { stopTour(); holdPress(holdOf.get(o), o, e.clientX, e.clientY, e.pointerType === 'touch'); return; }
       // 2) il biliardo: si preme sul panno e si tira indietro
-      if (atTable() && pool.ready() && !e.shiftKey) {
+      if (free && atTable() && pool.ready() && !e.shiftKey) {
         const f = feltAt(e.clientX, e.clientY);
         if (f) { stopTour(); interrupt(); aimStart(e, f); return; }
       }
@@ -749,6 +780,16 @@ async function start() {
     if (ptrs.size) return;
     const d = drag; drag = null;
     root.classList.remove('is-dragging');
+    if (GUIDED && !bathM.on && d && d.live) {
+      const W = Math.min(innerWidth, innerHeight), sx = (e.clientX - d.x) / W, sy = (e.clientY - d.y) / W;
+      const s = Math.abs(sx) >= Math.abs(sy) ? sx : sy, fast = e.timeStamp - d.t < 350;
+      const base = nav.flight && nav.flight.to >= 0 ? nav.flight.to : atIdx(), to = clamp(base + (s < 0 ? 1 : -1), 0, N - 1);
+      if (e.type !== 'pointercancel' && Math.abs(s) > (fast ? 0.07 : 0.18) && to !== base) {
+        stopTour(); if (pcards.isOpen()) pcards.hide(); // le foto di Massimo o Guglielmo non seguono nella tappa dopo
+        go(to); learned('orbit'); learned('zoom');
+      } else if (!nav.flight) { rig.goal.theta = d.th0; rig.goal.phi = d.ph0; }
+      return;
+    }
     if (d && d.live && d.mode === 'orbit' && !bathM.on && e.pointerType !== 'mouse' && !rig.st.walk && !reducedMotion && e.timeStamp - fling.ts < 80) {
       const v = Math.hypot(fling.vx, fling.vy);
       if (v > 0.35) { const c = Math.min(1, 4 / v); fling.vx *= c; fling.vy *= c; fling.on = true; }
@@ -756,6 +797,7 @@ async function start() {
     if (!d || e.type === 'pointercancel' || isUI(e.target)) return;
     if (d.live || d.moved > 6 || e.timeStamp - d.t > 600 || nav.flight) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (GUIDED && !bathM.on) { guidedTap(hit(e.clientX, e.clientY)); return; }
     // tocco singolo = clic; due tocchi ravvicinati su touch = "vai lì"
     const now = performance.now();
     if (e.pointerType !== 'mouse' && now - lastTap < 320) { lastTap = 0; goThere(e.clientX, e.clientY); return; }
@@ -768,13 +810,19 @@ async function start() {
   window.addEventListener('pointercancel', endPtr);
   // il canvas lascia passare gli eventi: li riceve la pagina, tranne quelli sopra l'interfaccia
   window.addEventListener('contextmenu', (e) => { if (!isUI(e.target)) e.preventDefault(); });
-  window.addEventListener('dblclick', (e) => { if (!isUI(e.target) && !state.playing && !atTable() && !djM.on) goThere(e.clientX, e.clientY); });
+  window.addEventListener('dblclick', (e) => { if (!GUIDED && !isUI(e.target) && !state.playing && !atTable() && !djM.on) goThere(e.clientX, e.clientY); });
   // rotella: avvicina verso il punto sotto il cursore (in Walk cammina avanti)
+  let wheelT = 0;
   window.addEventListener('wheel', (e) => {
     // sopra pannelli e menu la rotella li fa scorrere; altrove (anche sopra pin e barra) muove la camera
     if ((e.target.closest && e.target.closest('.stop.is-on .panel__card, .menu, .play')) || state.playing || pin.st.active || dive.on || hold.i >= 0) return;
     e.preventDefault();
     if (bathM.on) return;
+    if (GUIDED) {
+      const now = performance.now();
+      if (Math.abs(e.deltaY) > 12 && now - wheelT > 900 && !nav.flight) { wheelT = now; stopTour(); go(atIdx() + (e.deltaY > 0 ? 1 : -1)); }
+      return;
+    }
     interrupt();
     const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
     if (e.ctrlKey && !rig.st.walk) { rig.dolly(Math.exp(dy * 0.01), focusAt(e.clientX, e.clientY)); learned('zoom'); return; } // pinch del trackpad
@@ -848,6 +896,25 @@ async function start() {
       else openPlay(state.lab);
     }
     if (tip && hovered === o) tip.textContent = tipText(o);
+  }
+  // percorso guidato: un tocco sulla scena fa l'azione della tappa, dovunque cada (niente bersagli piccoli da
+  // centrare col dito). Restano gli oggetti che portano altrove: le aree nella vista d'insieme, la porta del bagno,
+  // la console (cambia il disco). Il biliardo, gli esperimenti del cabinato e i tasti del bagno si guardano
+  function guidedTap(o) {
+    if (o && (proxyOf.has(o) || o.userData.bathDoor)) { pick(o); return; }
+    const i = atIdx(), id = STOPS[i]?.id;
+    if (o === Z.bar.djPick) { lsfx.pick3D(); changeRecord(0); return; }
+    if (pcards.isOpen()) { pcards.hide(); if (nav.active < 0) go(i); return; }
+    if (!GTIP[id]) return;
+    lsfx.pick3D();
+    loadZone(id);
+    if (id === 'mind') meet('massimo');
+    else if (id === 'strategy') meet('guglielmo');
+    else if (id === 'make') holoTap();
+    else if (id === 'method') autoShot();
+    else if (id === 'work') showWork(state.work + 1);
+    else if (id === 'lab') pinballPlay();
+    else if (id === 'bar') pickDrink(state.drink);
   }
   function press(obj, depth = 0.025, axis = 'y') {
     if (reducedMotion) return;
@@ -947,6 +1014,13 @@ async function start() {
   // 04 il metodo: un biliardo vero. Tira l'utente (trascinando indietro sul panno, o con potenza e "Shoot");
   // ogni palla del metodo (1…4) che va in buca accende il suo passo
   const stepEls = $$('.js-step');
+  if (GUIDED) {
+    const lead = $('[data-stop="method"] .panel__note--lead');
+    if (lead) lead.textContent = tx('Guglielmo prende la stecca. Tocca una mossa, o la scena, e lui tira alla sua palla: in buca, la mossa è sbloccata.');
+    const msg = $('.js-pool-msg');
+    if (msg) msg.textContent = tx('Tocca una mossa: Guglielmo tira alla sua palla.');
+    $$('.js-mem').forEach((b) => { const t = b.parentElement?.querySelector('.co__t'); if (t) t.textContent = b.dataset.world === '0' ? tx('Tieni premuto il bottone per entrare nei ricordi di Massimo.') : tx('Tieni premuto il bottone per entrare nei ricordi di Guglielmo.'); });
+  }
   const powerEl = $('.js-power');
   const poolMsg = $('.js-pool-msg');
   function markStep(i, v) {
@@ -1016,9 +1090,21 @@ async function start() {
   }
   // i passi del pannello mirano alla loro palla (il tiro resta tuo)
   stepEls.forEach((b, i) => b.addEventListener('click', () => {
+    if (GUIDED) { autoShot(i); return; }
     if (pool.isIn(i)) { say(tx('{x} già in buca.', { x: STEPS[i][0] })); return; }
     if (pool.aimBall(i)) { pool.showGuide(true); say(tx('Mira alla palla {n}. Regola la potenza e tira.', { n: i + 1 })); }
   }));
+  // percorso guidato: il biliardo si guarda. Un tocco (sulla scena o su una mossa) e Guglielmo mira alla palla di
+  // quella mossa (o alla prossima ancora in gioco) e tira; con tutte e quattro in buca le palle si rimettono
+  function autoShot(i = [0, 1, 2, 3].find((k) => !pool.isIn(k))) {
+    if (i === undefined) { rerack(); return; }
+    if (!pool.ready() || shotQ !== null) { say(tx('Aspetta che le palle si fermino.')); return; }
+    if (pool.isIn(i)) { say(tx('{x} già in buca.', { x: STEPS[i][0] })); return; }
+    if (!pool.aimBall(i)) return;
+    pool.showGuide(true);
+    say(tx('Guglielmo mira alla palla {n}.', { n: i + 1 }));
+    setTimeout(() => { if (pool.ready()) fire(0.6); }, reducedMotion ? 0 : 700);
+  }
   // il tiro lo fa Guglielmo: se non è ancora al suo posto (sta arrivando, o deve girare attorno al tavolo) il colpo
   // resta in coda e parte appena si è chinato sulla stecca. La stecca non va mai da sola sulla bianca
   let shotQ = null;
@@ -2336,6 +2422,7 @@ async function start() {
   }
   function enterZone(id) {
     loadZone(id);
+    if (GUIDED && id === 'mind') setTimeout(() => { if (nav.active === IDX.mind) runCode(); }, reducedMotion ? 0 : 900);
     if (id === 'make') selectCat(state.cat);
     if (id === 'bar') setTimeout(() => { if (nav.active === IDX.bar) greet(); }, reducedMotion ? 0 : 700);
   }
@@ -2558,7 +2645,7 @@ async function start() {
       else if (landed) land(0);
       if (sun.castShadow) gsap.to(sun.shadow, { intensity: 1, duration: 1.2, ease: 'power2.out' });
       renderer.shadowMap.needsUpdate = true;
-      if (lens.gtao && fx.level === 0) lens.gtao.enabled = true;
+      if (lens.gtao && fx.level < (phone ? 2 : 1)) lens.gtao.enabled = true; // se la scala non l'ha già spenta
       root.classList.remove('is-film');
       window.removeEventListener('keydown', onKey, true);
       gsap.to($$('.film__bar', film), { scaleY: 0, duration: 0.9, ease: 'expo.inOut' });
@@ -2639,21 +2726,26 @@ async function start() {
   // nel riflesso del pavimento entra solo l'interno del loft (e il cielo): visti dall'alto, alberi, lampioni e insegna
   // del parco si specchiavano come quadrati e strisce scure sulle piastrelle
   const reflHide = [loft.floor, ...loft.park.group.children.filter((c) => c !== loft.park.sky)];
-  // sul telefono la scala comprende anche la densità di pixel; le ombre ferme vengono per ultime (un'ombra che non
-  // segue chi cammina si nota più di un'immagine appena più morbida)
+  // ogni gradino: [scendi, risali]. Sul telefono la scala comprende anche la densità di pixel, che costa più di tutto:
+  // il primo gradino è passare da 2× a 1.6×. Le ombre ferme vengono per ultime (un'ombra che non segue chi cammina si
+  // nota più di un'immagine appena più morbida)
+  const ao = (v) => () => { if (lens.gtao) lens.gtao.enabled = v; };
+  const refl0 = loft.reflector ? loft.reflector.uniforms.uReflStrength.value : 0;
   const DEGRADE = phone ? [
-    () => { if (lens.gtao) lens.gtao.enabled = false; }, // l'occlusione ridisegna tutta la scena una seconda volta
-    () => setDpr(phoneDpr[1]),
-    () => { lens.bloom.enabled = false; }, // l'antialiasing invece resta sempre acceso
-    () => setDpr(phoneDpr[2]),
-    () => { fx.frozenShadows = true; }, // le ombre restano quelle già calcolate
+    [() => setDpr(phoneDpr[1]), () => setDpr(phoneDpr[0])],
+    [ao(false), ao(true)], // l'occlusione ridisegna tutta la scena una seconda volta
+    [() => setDpr(phoneDpr[2]), () => setDpr(phoneDpr[1])],
+    [() => { lens.bloom.enabled = false; }, () => { lens.bloom.enabled = true; }], // l'antialiasing invece resta sempre acceso
+    [() => setDpr(phoneDpr[3]), () => setDpr(phoneDpr[2])],
+    [() => { fx.frozenShadows = true; }, () => { fx.frozenShadows = false; }], // le ombre restano quelle già calcolate
   ] : [
-    () => { if (lens.gtao) lens.gtao.enabled = false; },
-    () => { if (loft.reflector) loft.reflector.uniforms.uReflStrength.value = 0; },
-    () => { lens.bloom.enabled = false; }, // l'antialiasing invece resta sempre acceso
-    () => { fx.frozenShadows = true; }, // le ombre restano quelle già calcolate
+    [ao(false), ao(true)],
+    [() => { if (loft.reflector) loft.reflector.uniforms.uReflStrength.value = 0; }, () => { if (loft.reflector) loft.reflector.uniforms.uReflStrength.value = refl0; }],
+    [() => { lens.bloom.enabled = false; }, () => { lens.bloom.enabled = true; }],
+    [() => { fx.frozenShadows = true; }, () => { fx.frozenShadows = false; }],
   ];
-  const stepDown = () => { DEGRADE[fx.level++](); document.documentElement.dataset.fx = String(fx.level); };
+  const stepDown = () => { DEGRADE[fx.level++][0](); document.documentElement.dataset.fx = String(fx.level); };
+  const stepUp = () => { DEGRADE[--fx.level][1](); document.documentElement.dataset.fx = String(fx.level); };
   // soglia: sul telefono 22 ms di media (più di un frame su tre perso a 60 Hz), su desktop 48
   function adapt() {
     const now = performance.now(), ms = now - fx.last;
@@ -2664,7 +2756,17 @@ async function start() {
     if (now > fx.since && fx.ema > (lite ? 22 : 48) && fx.level < DEGRADE.length) {
       stepDown();
       fx.since = now + 1200; fx.ema = 30;
+      if (fx.probe) fx.noUp = true; // il gradino riprovato non reggeva: da qui in poi si resta giù
+      fx.probe = false; fx.okT = 0;
+      return;
     }
+    // telefono: dopo una discesa, se per 8 secondi di fila non si perde nemmeno un frame (media sotto i 18 ms, cioè
+    // pieni 60 Hz) si riprova il gradino sopra, una volta: se scatta di nuovo, la discesa qui sopra lo toglie e basta
+    if (!phone || fx.noUp || fx.level === 0 || now < fx.since) { fx.okT = 0; return; }
+    if (fx.ema < 18) {
+      if (!fx.okT) fx.okT = now;
+      else if (now - fx.okT > 8000) { stepUp(); fx.probe = true; fx.since = now + 2500; fx.okT = 0; fx.ema = 16; }
+    } else fx.okT = 0;
   }
   // qualcosa che fa ombra si sta spostando? (persone in cammino, biliardo, flipper, porta del bagno, console, bar, intro)
   const walkers = [Z.strategy.person, Z.mind.person], walkAt = walkers.map((o) => o.position.clone());
@@ -3002,7 +3104,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { view, intro, gsap, hit, pick, renderer, holo, holoPick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { camera, scene, view, intro, gsap, hit, pick, renderer, holo, holoPick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

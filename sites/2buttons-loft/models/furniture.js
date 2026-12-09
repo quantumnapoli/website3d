@@ -1,7 +1,7 @@
 // Arredo clay del loft. Ogni funzione restituisce un THREE.Group con l'origine a terra.
 // Forme morbide: profili di rotazione, estrusioni con bisello, scatole arrotondate ad alta risoluzione.
 import * as THREE from 'three';
-import { rbox, lathe, rcyl, rrect, extrude, tube, sph, cyl, torus, capsule, mk, group, rng, canvasTex } from '../clay.js';
+import { rbox, lathe, rcyl, rrect, extrude, tube, sph, cyl, torus, capsule, mk, group, rng, canvasTex, DETAIL } from '../clay.js';
 
 /* ---------------- scrivania con cassettiera rossa ---------------- */
 export function desk(M, { w = 2.3, d = 0.78, h = 0.76 } = {}) {
@@ -287,7 +287,7 @@ function leafGeo() {
   s.moveTo(0, 0);
   s.bezierCurveTo(0.09, 0.08, 0.1, 0.25, 0, 0.36);
   s.bezierCurveTo(-0.1, 0.25, -0.09, 0.08, 0, 0);
-  const g = new THREE.ShapeGeometry(s, 14);
+  const g = new THREE.ShapeGeometry(s, DETAIL.k < 1 ? 6 : 14); // sul telefono metà dei triangoli: la sagoma resta
   // la foglia si incurva e si piega lungo la nervatura
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {

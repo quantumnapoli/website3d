@@ -364,6 +364,13 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .tip.is-on { opacity: 1; }
 @media (hover: none) { .tip { display: none; } }
 
+/* percorso guidato (telefono): cosa fa un tocco sulla scena, sotto la barra; i comandi della camera libera spariscono */
+.gtip { display: none; }
+.is-guided .gtip { display: block; position: fixed; z-index: 7; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 72px); margin: 0; padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--fg); background: var(--surface); border-radius: 999px; backdrop-filter: blur(12px); box-shadow: var(--shadow); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate3d(-50%, -6px, 0); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.is-guided .gtip.is-on { opacity: 1; transform: translate3d(-50%, 0, 0); }
+.is-guided:is(.is-film, .is-pin, .is-bath, .is-dj, .is-playing, .is-code, .is-dragging) .gtip { opacity: 0; }
+.is-guided .bar__walk, .is-guided .pool__shot, .is-guided .js-play, .is-guided .js-run { display: none !important; }
+
 @media (max-width: 1099px) { .bar__label { display: none; } }
 @media (min-width: 900px) and (max-width: 1279px) {
   /* il cartello di benvenuto occupa il basso a sinistra: i puntini delle aree tornano quando si entra in un'area */

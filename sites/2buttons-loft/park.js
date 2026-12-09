@@ -229,8 +229,9 @@ export function buildPark({ scene, root, M, quality, outline }) {
   const beds = [[-13.2, 9.2], [12.2, 9.2], [-16.4, -11.2], [15.2, -10.8], [-6.5, 11.8], [6.5, 11.8]];
   const bedGeo = new THREE.CircleGeometry(1.5, 32).rotateX(-Math.PI / 2);
   const soil = new THREE.MeshStandardMaterial({ color: '#5b4231', roughness: 0.95 });
-  const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.08, 1), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }), beds.length * 70);
-  const fstem = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.12, 1), new THREE.MeshStandardMaterial({ color: '#4f8f37', roughness: 0.8 }), beds.length * 70);
+  // telefono: fiori a 20 triangoli invece di 80 (sono grandi pochi pixel)
+  const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.08, lean ? 0 : 1), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }), beds.length * 70);
+  const fstem = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.12, lean ? 0 : 1), new THREE.MeshStandardMaterial({ color: '#4f8f37', roughness: 0.8 }), beds.length * 70);
   let n = 0;
   beds.forEach(([bx, bz], b) => {
     mk(bedGeo, soil, { parent: park, pos: [bx, G + 0.02, bz], cast: false });

@@ -204,7 +204,9 @@ export function bottleParts(key, lod = 'hi') {
   const seg = (lod === 'hi' ? 56 : 24) * (DETAIL.k < 1 ? 0.6 : 1);
   // una sola superficie con la pelle; nei vetri chiari, solo da vicino, anche il liquido dentro (in vetrina è un velo
   // che non si vede e costerebbe un disegno in più per marca)
-  const P = PHOTO[key], full = photoProf(key), top = topOf(full), prof = lod === 'hi' ? full : slimProf(full);
+  // sul telefono anche le bottiglie di servizio prendono il profilo alleggerito, ma con una tolleranza di un decimo di
+  // millimetro: la sagoma resta quella, i triangoli scendono a meno della metà (erano quasi 16 mila per bottiglia)
+  const P = PHOTO[key], full = photoProf(key), top = topOf(full), prof = lod === 'hi' ? (DETAIL.k < 1 ? slimProf(full, 0.0001) : full) : slimProf(full);
   const parts = [];
   const shape = { sq: P.sq || 0, poly: P.poly || 0, sz: P.sz || 1 };
   if (P.liquid && lod === 'hi') parts.push({ geo: revolve(inset(prof, 0.004, top * 0.62), { ...shape, seg: seg * 0.75 }), mat: liqMat(b), ro: 1 });
