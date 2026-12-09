@@ -106,4 +106,4 @@ Note:
 
 ## Stato e note
 
-- Pubblicato su Netlify (sito separato dalla versione minimal).
+- Pubblicato su Netlify: https://duebuttons-wow.netlify.app (sito `duebuttons-wow`, separato dalla versione minimal).
