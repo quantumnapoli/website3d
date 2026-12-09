@@ -1,14 +1,13 @@
 // Il loft di 2Buttons come diorama clay, sul modello dell'immagine di riferimento del committente:
 // pedana ottagonale con LED, pavimento scuro lucido, pareti con il bordo bianco spesso, doghe scure,
-// pannelli rossi, finestra industriale, logo "Two buttons" in rilievo con i due bottoni, salotto,
+// pannelli rossi, finestra industriale, logo Two Buttons in rilievo (gli anelli della "o" sono i due bottoni), salotto,
 // scrivania, libreria, set video con neon blu, cabinato arcade e flipper, biliardo al centro.
 import * as THREE from 'three';
 import { FontLoader } from './vendor/addons/loaders/FontLoader.js';
-import { TextGeometry } from './vendor/addons/geometries/TextGeometry.js';
 import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from './vendor/addons/lights/RectAreaLightUniformsLib.js';
 import { createBuild } from './build.js';
-import { DETAIL, rbox, lathe, rcyl, rrect, extrude, tube, sph, cyl, torus, mk, group, canvasTex, rng, bake } from './clay.js';
+import { DETAIL, rbox, lathe, rcyl, rrect, extrude, tube, sph, cyl, torus, mk, group, canvasTex, rng, bake, merge } from './clay.js';
 import * as F from './models/furniture.js';
 import { person, animatePerson } from './models/people.js';
 import { createReach } from './ik.js';
@@ -319,28 +318,41 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   progress(0.2);
 
   /* ---------- logo in rilievo e faretti ---------- */
-  const fontBold = await loadFont('media/type/gatega-bold.json');
-  const fontLight = await loadFont('media/type/gatega-light.json');
-  const logo = group(root, [0.15, 2.35, wallZ + 0.1]);
-  const tOpts = { font: fontBold, size: 0.56, depth: 0.08, curveSegments: Math.round(10 * DETAIL.k), bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.014, bevelSegments: Math.round(5 * DETAIL.k) };
-  const tTwo = new TextGeometry('Two', tOpts); tTwo.computeBoundingBox();
-  const tBut = new TextGeometry('buttons', tOpts); tBut.computeBoundingBox();
-  const wBut = tBut.boundingBox.max.x - tBut.boundingBox.min.x;
-  const x0 = -wBut / 2;
-  mk(tTwo, M.white, { parent: logo, pos: [x0 + 0.02, 0.28, 0] });
-  mk(tBut, M.white, { parent: logo, pos: [x0, -0.48, 0] });
-  const wTwo = tTwo.boundingBox.max.x;
-  const mkButton = (color, x, mood) => {
+  // il logo definitivo del committente, versione bianco su nero: lastra nera, lettere bianche estruse dai tracciati
+  // del PDF (media/logo/logo.json, generato da scripts/2buttons-loft/logo.py), e la "o" di "Two" fatta dai due anelli,
+  // il rosso dietro e il blu davanti: sono i due bottoni che cambiano l'atmosfera della stanza
+  const [fontLight, LOGO] = await Promise.all([loadFont('media/type/gatega-light.json'), fetch('media/logo/logo.json').then((r) => r.json())]);
+  const logo = group(root, [0.15, 2.4, wallZ + 0.1]);
+  const PW = 2.7, ls = PW / LOGO.box[0], PH = LOGO.box[1] * ls;
+  // "M x y L x y C x1 y1 x2 y2 x y Z" in punti, y verso il basso → forma three centrata sulla lastra, y verso l'alto
+  const svgPath = (d, P = THREE.Shape) => {
+    const sh = new P(), n = d.match(/-?\d*\.?\d+/g).map(Number);
+    const X = (v) => (v - LOGO.box[0] / 2) * ls, Y = (v) => (LOGO.box[1] / 2 - v) * ls;
+    let k = 0;
+    for (const c of d.match(/[MLCZ]/g)) {
+      if (c === 'M') { sh.moveTo(X(n[k]), Y(n[k + 1])); k += 2; }
+      else if (c === 'L') { sh.lineTo(X(n[k]), Y(n[k + 1])); k += 2; }
+      else if (c === 'C') { sh.bezierCurveTo(X(n[k]), Y(n[k + 1]), X(n[k + 2]), Y(n[k + 3]), X(n[k + 4]), Y(n[k + 5])); k += 6; }
+    }
+    return sh;
+  };
+  const logoShape = (q) => { const sh = svgPath(q.o); for (const h of q.h) sh.holes.push(svgPath(h, THREE.Path)); return sh; };
+  const lOpts = (depth) => ({ depth, curveSegments: Math.round(8 * DETAIL.k), bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.005, bevelSegments: Math.max(1, Math.round(2 * DETAIL.k)) });
+  mk(rbox(PW, PH, 0.05, 0.035, 4), M.black, { parent: logo, pos: [0, 0, -0.03] });
+  const letters = LOGO.shapes.filter((q) => q.c === 'w').map((q) => new THREE.ExtrudeGeometry(logoShape(q), lOpts(0.04)));
+  mk(merge(letters), M.white, { parent: logo, pos: [0, 0, -0.005] });
+  letters.forEach((g) => g.dispose());
+  const mkButton = (color, c, z, mood) => {
     const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, emissive: color, emissiveIntensity: 0.15 });
-    const b = group(logo, [x, 0.5, 0.02]);
-    mk(rcyl(0.21, 0.03, 0.012, 48), M.black, { parent: b, rot: [Math.PI / 2, 0, 0], pos: [0, 0, -0.01] });
-    const cap = mk(lathe([[0, 0], [0.19, 0.0], [0.185, 0.045], [0.15, 0.09], [0.08, 0.115], [0, 0.12]], 56), mat, { parent: b, rot: [Math.PI / 2, 0, 0], pos: [0, 0, 0.02], dynamic: true, cast: false });
+    const b = group(logo, [0, 0, 0]);
+    const cap = mk(new THREE.ExtrudeGeometry(logoShape(LOGO.shapes.find((q) => q.c === c)), lOpts(0.035)), mat, { parent: b, pos: [0, 0, z], dynamic: true, cast: false });
     cap.userData.mood = mood; cap.userData.mat = mat;
     b.userData.dynamic = true;
     return cap;
   };
-  const btnRed = mkButton(COLORS.red, x0 + wTwo + 0.34, 'red');
-  const btnBlue = mkButton(COLORS.blue, x0 + wTwo + 0.78, 'blue');
+  // i colori esatti degli anelli del logo (quelli del sito sono un poco diversi)
+  const btnRed = mkButton('#ff304f', 'r', -0.005, 'red');
+  const btnBlue = mkButton('#2438d9', 'b', 0.04, 'blue');
   // binario con tre faretti
   const rail = group(root, [0.15, WALL_H - 0.25, -4.75]);
   mk(rbox(3.4, 0.06, 0.06, 0.02, 3), M.black, { parent: rail });

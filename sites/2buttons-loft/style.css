@@ -50,8 +50,9 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
   display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); place-items: stretch; padding: var(--pad); overflow: hidden; }
 .is-ready .loader { pointer-events: none; }
 .loader__top { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
-.loader__brand { margin: 0; font: 400 clamp(20px, 2vw, 26px)/1 var(--display); word-spacing: .1em; }
-.loader__brand span { margin-left: .4em; color: var(--dim); }
+.loader__brand { display: flex; align-items: flex-end; gap: .55em; margin: 0; font: 400 clamp(20px, 2vw, 26px)/1 var(--display); word-spacing: .1em; }
+.loader__logo { display: block; height: 1.7em; width: auto; }
+.loader__brand span { color: var(--dim); }
 .loader__tag { margin: 0; font: 500 14px/1.2 var(--font); color: var(--dim); text-align: right; }
 .loader__tag::before { content: ''; display: inline-block; width: 28px; height: 2px; margin-right: 12px; vertical-align: middle; background: var(--red); }
 .loader__plan { align-self: center; justify-self: center; width: min(100%, 1040px); max-height: 56svh; overflow: visible; }
@@ -147,7 +148,9 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .bar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(var(--pad) * .7) var(--pad); pointer-events: none; }
 .bar > * { pointer-events: auto; }
 .bar__logo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 14px; font: 400 18px/1 var(--display); color: var(--fg); background: var(--surface); border-radius: 999px; box-shadow: var(--shadow); backdrop-filter: blur(14px); word-spacing: .1em; }
-.bar__logo span { margin-left: 6px; }
+/* il logo definitivo (media/logo/): intero su desktop, i soli due anelli sui telefoni */
+.bar__mark { display: block; height: 30px; width: auto; }
+.bar__ring { display: none; width: 24px; height: 24px; }
 /* nel flusso tra logo e pulsanti: se lo spazio non basta si accorcia, non finisce sotto i pulsanti */
 .bar__label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin: 0; padding: 8px 14px; font-size: 14px; color: var(--fg); background: var(--surface); border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; backdrop-filter: blur(14px); }
 .bar__right { display: flex; align-items: center; gap: 10px; }
@@ -381,7 +384,8 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
   .hint li { font-size: 12px; }
 }
 @media (max-width: 430px) {
-  .bar__logo span { display: none; }
+  .bar__mark { display: none; }
+  .bar__ring { display: block; }
   .bar__logo { padding: 0 12px; }
   .panel__card { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 46svh; transform: none; padding: 22px 20px 16px; border-radius: 18px; }
   .panel__card::before { left: 20px; }

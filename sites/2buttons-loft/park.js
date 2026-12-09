@@ -3,13 +3,14 @@
 // (un anello e quattro raggi), alberi (latifoglie e conifere, istanziati, mossi dal vento), siepi, aiuole con fiori
 // nei colori dei due bottoni, panchine rivolte verso il loft, lampioni, cielo con nuvole e nebbia di distanza
 // che fondono il prato col cielo: da nessuna inquadratura si vede il bordo del mondo.
-// Dietro la parete di fondo, un'insegna 2Buttons su due montanti: il logo è un segnaposto (two dots + scritta),
-// da sostituire col file definitivo del committente (vedi LOGO_URL).
+// Dietro la parete di fondo, un'insegna su due montanti col logo definitivo del committente, versione bianco su nero
+// (media/logo/insegna.webp, generata da scripts/2buttons-loft/logo.py; i telefoni caricano insegna-s.webp).
 import * as THREE from 'three';
-import { rbox, cyl, sph, mk, group, canvasTex, rng, merge, at } from './clay.js';
+import { DETAIL, rbox, cyl, sph, mk, group, canvasTex, rng, merge, at } from './clay.js';
 
-// logo definitivo: quando il committente lo passa, metterlo in media/ e scrivere qui il percorso (png/webp/svg)
-export const LOGO_URL = null;
+// logo definitivo: il riquadro bianco su nero del PDF, 2048×1187 (1024 sui telefoni)
+export const LOGO_URL = `media/logo/insegna${DETAIL.k < 1 ? '-s' : ''}.webp`;
+const LOGO_RATIO = 2048 / 1187;
 export const PARK = { ground: -0.32, plaza: -0.3 };
 
 const SKY_TOP = new THREE.Color('#7ea7ee'), SKY_HORIZON = new THREE.Color('#e4ebf5');
@@ -51,20 +52,6 @@ function gravelTexture() {
     for (let i = 0; i < 5000; i++) { const v = 170 + R() * 70; ctx.fillStyle = `rgba(${v},${v - 12},${v - 35},0.6)`; ctx.beginPath(); ctx.arc(R() * w, R() * h, 0.6 + R() * 1.4, 0, 7); ctx.fill(); }
   }, { repeat: [1, 1] });
 }
-// logo segnaposto: i due bottoni e la scritta, su fondo bianco
-function logoTexture() {
-  return canvasTex(2048, 640, (ctx, w, h) => {
-    ctx.fillStyle = '#f7f6f2'; ctx.fillRect(0, 0, w, h);
-    const r = h * 0.2, cy = h / 2;
-    const ball = (x, c0, c1) => { const g = ctx.createRadialGradient(x - r * 0.3, cy - r * 0.35, r * 0.1, x, cy, r); g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, r, 0, 7); ctx.fill(); };
-    ball(w * 0.13, '#ff8a92', '#d81b28');
-    ball(w * 0.13 + r * 2.3, '#8fa7ff', '#2346e0');
-    ctx.fillStyle = '#131317'; ctx.textBaseline = 'middle';
-    ctx.font = `300 ${Math.round(h * 0.42)}px Gatega, system-ui, sans-serif`;
-    ctx.fillText('2Buttons', w * 0.13 + r * 3.6, cy + h * 0.02);
-  });
-}
-
 /* ---------------- elementi ---------------- */
 function bench(M, wood) {
   const g = new THREE.Group();
@@ -280,18 +267,21 @@ export function buildPark({ scene, root, M, quality, outline }) {
 
   /* ---- l'insegna 2Buttons dietro il loft ---- */
   const sign = group(park, [0, G, -8.4]);
-  const SW = 7.2, SH = 2.1, SY = 5.4;
+  // il bordo basso resta dov'era (sopra il tetto del loft), il logo è più alto che largo rispetto al segnaposto
+  const SH = 2.7, SW = SH * LOGO_RATIO, SY = 4.35 + SH / 2;
   for (const x of [-SW / 2 + 0.5, SW / 2 - 0.5]) {
-    mk(rbox(0.22, SY + SH / 2, 0.22, 0.05, 3), M.black, { parent: sign, pos: [x, (SY + SH / 2) / 2, -0.05] });
-    mk(cyl(0.3, 0.36, 0.25, 20), M.black, { parent: sign, pos: [x, 0.12, -0.05] });
+    // i montanti stanno dietro il pannello (prima lo attraversavano e coprivano il logo)
+    mk(rbox(0.22, SY + SH / 2, 0.22, 0.05, 3), M.black, { parent: sign, pos: [x, (SY + SH / 2) / 2, -0.32] });
+    mk(cyl(0.3, 0.36, 0.25, 20), M.black, { parent: sign, pos: [x, 0.12, -0.32] });
   }
   mk(rbox(SW + 0.3, SH + 0.3, 0.22, 0.08, 4), M.black, { parent: sign, pos: [0, SY, -0.08] });
-  const logoMat = new THREE.MeshBasicMaterial({ map: logoTexture(), toneMapped: false, color: new THREE.Color(1.05, 1.05, 1.05) });
+  // nero finché la texture non arriva, poi bianco pieno (non risente delle luci né del tone mapping)
+  const logoMat = new THREE.MeshBasicMaterial({ toneMapped: false, color: 0x000000 });
   const logo = mk(new THREE.PlaneGeometry(SW, SH), logoMat, { parent: sign, pos: [0, SY, 0.04], cast: false, receive: false });
   logo.userData.noAO = true;
   // faretti dal basso sull'insegna
-  for (const x of [-2.2, 0, 2.2]) mk(cyl(0.12, 0.16, 0.22, 14), M.black, { parent: sign, pos: [x, SY - SH / 2 - 0.4, 0.45], rot: [-0.5, 0, 0] });
-  if (LOGO_URL) new THREE.TextureLoader().load(LOGO_URL, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; logoMat.map = t; logoMat.needsUpdate = true; });
+  for (const x of [-SW * 0.32, 0, SW * 0.32]) mk(cyl(0.12, 0.16, 0.22, 14), M.black, { parent: sign, pos: [x, SY - SH / 2 - 0.4, 0.45], rot: [-0.5, 0, 0] });
+  new THREE.TextureLoader().load(LOGO_URL, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; logoMat.map = t; logoMat.color.setScalar(1.05); logoMat.needsUpdate = true; });
 
   return {
     group: park, sky, sign, logo, benches,
