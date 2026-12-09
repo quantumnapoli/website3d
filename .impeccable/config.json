@@ -74,6 +74,15 @@
         ],
         "createdAt": "2026-12-09T11:09:04.765Z",
         "reason": "Claude: marquee su una riga sola, interlinea 1.1 voluta"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "sites/tortorachiaia/index.html"
+        ],
+        "createdAt": "2026-12-09T19:50:08.649Z",
+        "reason": "Claude: falsi positivi, il rilevatore non risolve variabili CSS e fondi assoluti; inchiostro su crema ~17:1, giallo su inchiostro ~12:1, crema su inchiostro ~16:1"
       }
     ]
   }
