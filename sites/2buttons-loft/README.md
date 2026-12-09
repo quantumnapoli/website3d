@@ -1,6 +1,6 @@
-# 2Buttons — The Loft
+# Two Buttons — The Loft
 
-Il sito di 2Buttons raccontato come uno spazio da visitare: un loft-studio di design in 3D, visto dall'alto come un
+Il sito di Two Buttons raccontato come uno spazio da visitare: un loft-studio di design in 3D, visto dall'alto come un
 plastico. Ogni area della stanza è una sezione del sito: la si clicca, la telecamera ci vola dentro e partono le
 interazioni di quell'area.
 
@@ -24,7 +24,7 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
 
 ## Dati del progetto
 
-- **Brand**: 2Buttons, agenzia del committente (stesso brand di `sites/2buttons/`, di cui questo è una seconda versione).
+- **Brand**: Two Buttons (fino al giro 24 scritto "2Buttons"), agenzia del committente (stesso brand di `sites/2buttons/`, di cui questo è una seconda versione).
 - **Settore** (`sector`): `agency`
 - **Sito ufficiale**: non ancora
 - **Materiali usati** (tutti già presenti in `sites/2buttons/`, copiati qui):
@@ -1025,8 +1025,28 @@ Cosa è cambiato:
   sinistra del centro (al centro in basso ci sono i pallini delle tappe). Dietro la parete del logo non spunta più
   niente, neanche gli alberi.
 
+## Ventiquattresima richiesta (testuale)
+
+(con lo screenshot della pagina 08 del calendario, Stadio Maradona, con la schermata tagliata ai lati)
+
+> Sì, usa "Two Buttons" in tutti i testi del sito poi il calendario taglia tutto, allungalo
+
+Cosa è cambiato:
+- **"Two Buttons" in tutti i testi**, come nel logo: titolo della pagina e anteprima social, barra in alto, intro
+  ("Benvenuti da Two Buttons"), bar e conto, sala giochi, testo senza JavaScript, versione inglese (`i18n.js`),
+  calendario e crediti del bagno, display e campo del flipper, sigla del monitor di montaggio, etichetta del disco
+  sulla console. Anche il nome del loft in `sites.json`. Restano "2buttons" solo dove non si legge: lo slug, l'indirizzo
+  `2buttons-loft.netlify.app`, i nomi dei file e le chiavi salvate nel browser.
+- **Calendario più grande, schermate intere.** Il calendario è passato da 30×42 a 40×56 cm e ogni schermata si vede
+  intera, a tutta larghezza nelle sue proporzioni (16:10): prima veniva ritagliata per riempire un riquadro quasi
+  quadrato e si perdevano i lati. La copertina ha il logo Two Buttons al posto della scritta. La camera che si
+  avvicina al calendario calcola la distanza dalla sua misura e dallo schermo, così entra tutto anche sul telefono.
+- `media/thumb.jpg` (l'anteprima per i social) rifatta con il loft di oggi: quella vecchia aveva il primo logo.
+
 ## Verifiche
 
+- **Ventiquattresima richiesta:** `test-sites` passa; `check-immersive`: ESITO. Calendario sfogliato su desktop
+  (1440×900) e telefono (390×844): schermate intere, testi che non si sovrappongono, calendario tutto nell'inquadratura.
 - **Ventitreesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo play avanza". Loader misurato
   sugli otto formati elencati sopra. Vista d'insieme guardata su desktop (1440×900), telefono in verticale (390×844) e
   in orizzontale (844×390): l'insegna non si sovrappone al loft né ai controlli. Calendario sfogliato pagina per
@@ -1147,7 +1167,7 @@ Cosa è cambiato:
 - Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
-- In attesa: le misure vere delle bottiglie; se il nome nei testi del sito diventa "Two Buttons" come nel logo; le
+- In attesa: le misure vere delle bottiglie; le
   foto di Aperol, Absolut, Sabatini Gino°, St-Germain e Moskovskaya come file allegati (incollate nel messaggio non
   arrivano al disco).
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).

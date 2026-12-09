@@ -1,4 +1,4 @@
-// 2Buttons — The Loft. Lo studio come plastico 3D navigabile: ogni area è una pagina del sito.
+// Two Buttons — The Loft. Lo studio come plastico 3D navigabile: ogni area è una pagina del sito.
 // Navigazione libera come nell'esempio pmndrs (CameraControls): trascina per ruotare, rotella/pinch per avvicinarti,
 // tasto destro o due dita per spostarti, doppio clic per andare in un punto, WASD o "Walk" per camminare dentro il loft.
 // Click su un'area (o sul suo segnaposto, o dal menu) → la camera vola lì e partono le interazioni dell'area.
@@ -245,7 +245,7 @@ async function start() {
   Z.mind.monitors[1].material = scrMat(preview.texture);
   const ws = workScreen(renderer);
   Z.work.screen.material = ws.material;
-  // il monitor della scrivania di montaggio: la sigla 2Buttons in loop
+  // il monitor della scrivania di montaggio: la sigla Two Buttons in loop
   const ident = identScreen();
   Z.work.editMonitor.material = new THREE.MeshBasicMaterial({ map: ident.texture, toneMapped: false });
   const crt = crtScreen();
@@ -431,7 +431,7 @@ async function start() {
       enterZone(STOPS[i].id);
       requestAnimationFrame(() => traysMore());
       const s = STOPS[i];
-      label.textContent = i === 0 ? tx('2Buttons · Il loft') : `${pad(i)} / ${pad(N - 2)} · ${s.label}`;
+      label.textContent = i === 0 ? tx('Two Buttons · Il loft') : `${pad(i)} / ${pad(N - 2)} · ${s.label}`;
       if (i === N - 1) label.textContent = s.label;
       live.textContent = s.label;
       dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
@@ -1296,7 +1296,16 @@ async function start() {
   }
   // la rivista appesa: il primo tocco avvicina la camera, poi ogni tocco gira la pagina all'insù come un calendario;
   // tornati alla copertina (o con Esc) la camera torna a guardare la stanza
-  const magView = () => (innerWidth < innerHeight ? { ...bath.view.mag, fov: 64 } : bath.view.mag);
+  // davanti al calendario: la camera si mette alla distanza a cui entra tutto, con un po' di margine, su qualsiasi schermo
+  const magView = () => {
+    const v = bath.view.mag, [mw, mh] = bath.view.magSize, fov = innerWidth < innerHeight ? 64 : v.fov;
+    const t = Math.tan((fov * Math.PI) / 360), aspect = innerWidth / innerHeight, tall = aspect < 1;
+    // in alto c'è la barra, in basso il riquadro del bagno: in altezza resta libero circa il 70% dello schermo
+    const d = Math.max((mh * 1.45) / 2 / t, (mw * 1.12) / 2 / (t * aspect), 0.6);
+    // la camera scende un po': il calendario sale nello spazio libero (sul telefono il riquadro in basso è più alto)
+    const yOff = d * t * (tall ? 0.15 : 0.06);
+    return { ...v, fov, pos: [v.pos[0] - 0.84 + d, v.pos[1] - yOff, v.pos[2]] };
+  };
   function magClose() {
     if (!bath.magSt.on) return;
     bath.magPut(gsap, { sfx: lsfx, reducedMotion });
@@ -1651,7 +1660,7 @@ async function start() {
   slipBtn?.addEventListener('click', () => openSlip(!orderEl.classList.contains('is-open')));
   $('.js-slip-x')?.addEventListener('click', () => openSlip(false));
   orderEl?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); openSlip(false); } });
-  // "Benvenuti in 2Buttons": il barman alza la mano e suona il campanello del bancone
+  // "Benvenuti da Two Buttons": il barman alza la mano e suona il campanello del bancone
   function greet() {
     if (nav.active !== IDX.bar) { go(IDX.bar); return; }
     barman.greet();

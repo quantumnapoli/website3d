@@ -90,13 +90,13 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
     const arrow = (x, z, rot, c) => { const [px, py] = toPx(x, z); ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(16, 10); ctx.lineTo(-16, 10); ctx.fill(); ctx.restore(); };
     for (let i = 0; i < 4; i++) arrow(CX, 0.08 + i * 0.045, 0, ['#ff3b47', '#ffcf3a', '#3be0ff', '#ff3b47'][i]);
     arrow(CX - 0.17, 0.02, -0.5, '#3be0ff'); arrow(CX + 0.17, 0.0, 0.5, '#ffcf3a');
-    // il fulmine 2Buttons tra le alette
+    // il fulmine Two Buttons tra le alette
     ctx.fillStyle = '#fff6c2';
     const [fx, fy] = toPx(CX, 0.25);
     ctx.save(); ctx.translate(fx, fy); ctx.scale(0.55, 0.55);
     ctx.beginPath(); ctx.moveTo(40, -150); ctx.lineTo(-55, 40); ctx.lineTo(2, 40); ctx.lineTo(-60, 220); ctx.lineTo(70, -10); ctx.lineTo(8, -10); ctx.lineTo(70, -150); ctx.closePath(); ctx.fill();
     ctx.restore();
-    const t2 = '2BUTTONS', px = 5;
+    const t2 = 'TWO BUTTONS', px = 4;
     pixelText(ctx, t2, toPx(CX, 0)[0] - pixelWidth(t2, px) / 2, toPx(0, 0.555)[1], px, '#ffffff');
     // corsie in alto
     ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3;
@@ -436,7 +436,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
       // attesa: il display alterna i messaggi e le luci girano
       attractT += dt;
       const k = Math.floor(attractT / 2.2) % 3;
-      dmd(['2BUTTONS', 'PINBALL', tx('RECORD {x}', { x: fmt(st.best) })][k], k === 1 ? tx('CLICCA E GIOCA') : '');
+      dmd(['TWO BUTTONS', 'PINBALL', tx('RECORD {x}', { x: fmt(st.best) })][k], k === 1 ? tx('CLICCA E GIOCA') : '');
       if (!reducedMotion) {
         const c = Math.floor(attractT * 6);
         laneLamps.forEach((m, i) => { m.emissiveIntensity = (c % 3) === i ? 2.4 : 0.15; });
@@ -471,6 +471,6 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
     const look = pf.localToWorld(new THREE.Vector3(CX, lookY, lookZ));
     return { pos, look, fov };
   }
-  dmd('2BUTTONS');
+  dmd('TWO BUTTONS');
   return { update, setFlipper, plunge, start, setActive, playerPose, st, ball, flips, award: add, get inLane() { return st.inLane; } };
 }

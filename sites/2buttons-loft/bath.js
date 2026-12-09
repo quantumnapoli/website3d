@@ -308,7 +308,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     line('&', 0.47, '400 46px Gatega, Fustat, sans-serif', '#2347e0');
     line('Guglielmo', 0.57, '700 62px Gatega, Fustat, sans-serif', '#141418');
     line('Bottone', 0.66, '700 62px Gatega, Fustat, sans-serif', '#141418');
-    line('2Buttons', 0.79, '600 36px Fustat, system-ui, sans-serif', '#d4141f');
+    line('Two Buttons', 0.79, '600 36px Fustat, system-ui, sans-serif', '#d4141f');
     line('fine', 0.9, '400 30px Gatega, Fustat, sans-serif', 'rgba(20,20,24,0.55)');
   }, { aniso: 8 });
   const strip = mk(stripGeo, new THREE.MeshStandardMaterial({ map: creditsTex, roughness: 0.9, side: THREE.DoubleSide }), { parent: g, pos: [RX, 0, 0], cast: false, dynamic: true });
@@ -337,7 +337,8 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   // resta al suo posto: ci si avvicina e ogni tocco solleva la pagina dal basso. La pagina gira attorno alla spirale
   // in alto, si incurva mentre sale, passa sopra e svanisce; sotto c'è già il progetto dopo. Dopo l'ultimo progetto
   // torna la copertina.
-  const MW = 0.3, MH = 0.42, NSEG = 18;
+  // più largo e più alto di prima: le schermate dei siti (16:10) si vedono intere, senza tagli ai lati
+  const MW = 0.4, MH = 0.56, NSEG = 18;
   const MZ = -3.5, MYC = 1.5; // sulla parete sinistra, tra la vasca e il water: si vede appena si entra
   const mag = group(g, [B.x0 + 0.012, MYC, MZ], [0, Math.PI / 2, 0]); mag.userData.dynamic = true;
   const top = group(mag, [0, MH / 2, 0]); // la spirale: le pagine pendono da qui
@@ -364,7 +365,8 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   for (const o of [under, sheet, sheetBack]) o.userData.noAO = true;
   // la spirale metallica e il chiodo con il cordino
   const wire = new THREE.MeshStandardMaterial({ color: '#c9ccd6', metalness: 1, roughness: 0.25 });
-  for (let i = 0; i < 13; i++) mk(torus(0.0085, 0.0014, 6, 16), wire, { parent: top, pos: [-MW / 2 + 0.02 + i * (MW - 0.04) / 12, 0.001, 0.002], rot: [0, Math.PI / 2, 0], cast: false });
+  const RINGS = 17;
+  for (let i = 0; i < RINGS; i++) mk(torus(0.0085, 0.0014, 6, 16), wire, { parent: top, pos: [-MW / 2 + 0.02 + i * (MW - 0.04) / (RINGS - 1), 0.001, 0.002], rot: [0, Math.PI / 2, 0], cast: false });
   mk(cyl(0.006, 0.006, 0.02, 12), gold, { parent: top, pos: [0, 0.075, -0.002], rot: [Math.PI / 2, 0, 0], cast: false });
   for (const s of [-1, 1]) {
     const len = Math.hypot(0.07, 0.075);
@@ -391,21 +393,32 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     const fade = f > 0.72 ? 1 - (f - 0.72) / 0.28 : 1;
     frontMat.opacity = backMat.opacity = fade;
   }
-  function coverFit(ctx, im, x, y, w, h) {
-    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / s, sh = h / s;
-    ctx.drawImage(im, (im.naturalWidth - sw) / 2, 0, sw, sh, x, y, w, h);
+  // la schermata intera a tutta larghezza: restituisce l'altezza occupata (16:10 finché l'immagine non arriva)
+  const ok = (im) => im && im.complete && im.naturalWidth;
+  function wideFit(ctx, im, x, y, w, bg) {
+    const h = Math.round(w * (ok(im) ? im.naturalHeight / im.naturalWidth : 0.625));
+    if (ok(im)) ctx.drawImage(im, x, y, w, h); else { ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); }
+    ctx.strokeStyle = 'rgba(20,20,24,0.12)'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    return h;
   }
-  const dots = (ctx, x, y, r) => { ctx.fillStyle = '#ff3b47'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = '#3461ff'; ctx.beginPath(); ctx.arc(x + r * 2.4, y, r, 0, 7); ctx.fill(); };
+  // il logo con le lettere bianche per la copertina: l'SVG non dichiara width/height e alcuni browser non lo
+  // disegnerebbero su canvas, quindi glieli si aggiunge prima di caricarlo
+  const LOGO_AR = 543.8 / 235.5;
+  const logoIm = new Image();
+  fetch('media/logo/logo-bianco.svg').then((r) => r.text()).then((svg) => {
+    logoIm.onload = () => { if (magSt.i === -1) drawPage(magSt.front, -1); };
+    logoIm.src = URL.createObjectURL(new Blob([svg.replace('<svg ', '<svg width="544" height="236" ')], { type: 'image/svg+xml' }));
+  }).catch(() => {});
   // una pagina: i = -1 la copertina, altrimenti un progetto
   function drawPage(P, i) {
     const { ctx, w, h } = P, n = magSt.items.length;
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     if (i < 0) {
       ctx.fillStyle = '#16245e'; ctx.fillRect(0, 0, w, h);
-      const im = magSt.imgs[0];
-      if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 36, 200, w - 72, h - 400); else { ctx.fillStyle = '#24378a'; ctx.fillRect(36, 200, w - 72, h - 400); }
-      ctx.fillStyle = '#f3f2ee'; ctx.font = '700 118px Gatega, Fustat, sans-serif'; ctx.fillText('2Buttons', 32, 150);
-      dots(ctx, w - 104, 104, 17);
+      // in alto il logo Two Buttons (finché non arriva, il nome scritto), sotto la prima schermata intera
+      if (ok(logoIm)) ctx.drawImage(logoIm, 36, 40, 150 * LOGO_AR, 150);
+      else { ctx.fillStyle = '#f3f2ee'; ctx.font = '700 92px Gatega, Fustat, sans-serif'; ctx.fillText('Two Buttons', 36, 150, w - 72); }
+      wideFit(ctx, magSt.imgs[0], 36, 240, w - 72, '#24378a');
       ctx.fillStyle = '#e7b85c'; ctx.font = '600 38px Fustat, system-ui, sans-serif'; ctx.fillText(tx('PORTFOLIO'), 38, h - 140);
       ctx.fillStyle = 'rgba(243,242,238,0.85)'; ctx.font = '400 27px Fustat, system-ui, sans-serif';
       ctx.fillText(magSt.items.map((x) => x.name).slice(0, 3).join(' · '), 38, h - 96, w - 76);
@@ -413,16 +426,14 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     } else {
       const it = magSt.items[i];
       ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
-      // un nome su due righe (es. Studio Crom Animation) prende un corpo più piccolo e un'immagine più bassa:
-      // altrimenti il dominio finiva sopra "tocca: pagina dopo"
+      // un nome su due righe prende un corpo più piccolo, così il dominio non finisce sopra "tocca: pagina dopo"
       ctx.font = '700 56px Gatega, Fustat, sans-serif';
       const two = wrap(ctx, it.name, w - 68).length > 1;
-      const im = magSt.imgs[i], ih = Math.round(h * (two ? 0.44 : 0.5));
-      if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 30, 30, w - 60, ih); else { ctx.fillStyle = '#dcdbe4'; ctx.fillRect(30, 30, w - 60, ih); }
-      let y = ih + 110;
+      const ih = wideFit(ctx, magSt.imgs[i], 30, 30, w - 60, '#dcdbe4');
+      let y = ih + 30 + 100;
       ctx.fillStyle = '#141418'; ctx.font = '700 84px Gatega, Fustat, sans-serif'; ctx.fillText(String(i + 1).padStart(2, '0'), 34, y);
       ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 24px Fustat, system-ui, sans-serif'; ctx.fillText(`/ ${String(n).padStart(2, '0')}`, 150, y - 6);
-      ctx.fillStyle = '#d4141f'; ctx.font = '600 21px Fustat, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(tx('2BUTTONS · PORTFOLIO'), w - 34, y - 8); ctx.textAlign = 'left';
+      ctx.fillStyle = '#d4141f'; ctx.font = '600 21px Fustat, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(tx('TWO BUTTONS · PORTFOLIO'), w - 34, y - 8); ctx.textAlign = 'left';
       y += 72;
       ctx.fillStyle = '#141418'; ctx.font = `700 ${two ? 46 : 56}px Gatega, Fustat, sans-serif`;
       const lines = wrap(ctx, it.name, w - 68).slice(0, 2);
@@ -811,6 +822,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       roll: { pos: [-9.45, 1.55, -2.72], yaw: Math.PI + 0.95, pitch: -1.06, fov: 52 },
       // davanti alla rivista appesa sopra il water
       mag: { pos: [B.x0 + 0.84, MYC + 0.02, MZ], yaw: -Math.PI / 2, pitch: -0.02, fov: 46 },
+      magSize: [MW, MH],
     },
   };
 }

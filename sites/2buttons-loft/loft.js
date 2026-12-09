@@ -1,4 +1,4 @@
-// Il loft di 2Buttons come diorama clay, sul modello dell'immagine di riferimento del committente:
+// Il loft di Two Buttons come diorama clay, sul modello dell'immagine di riferimento del committente:
 // pedana ottagonale con LED, pavimento scuro lucido, pareti con il bordo bianco spesso, doghe scure,
 // pannelli rossi, finestra industriale, logo Two Buttons in rilievo (gli anelli della "o" sono i due bottoni), salotto,
 // scrivania, libreria, set video con neon blu, cabinato arcade e flipper, biliardo al centro.

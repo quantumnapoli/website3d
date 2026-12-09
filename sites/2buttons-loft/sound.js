@@ -1,5 +1,5 @@
 import { t as tx } from './i18n.js';
-// 2Buttons — suoni sintetizzati con Web Audio: nessun file da scaricare.
+// Two Buttons — suoni sintetizzati con Web Audio: nessun file da scaricare.
 // La musica prova a partire da sola. Quasi tutti i browser però sbloccano l'audio solo dopo un gesto
 // (click, tap, tasto): in quel caso parte al primo gesto, e la presentazione riprende dal punto in cui è arrivata.
 // Catena: sorgenti → bus asciutto + riverbero generato → carattere (soft, hard, rock) → compressore → uscita.

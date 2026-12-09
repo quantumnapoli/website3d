@@ -300,7 +300,7 @@ export function buildBar(M, B) {
 // FILTER per canale, fader con misuratori a LED, MASTER, ECHO e SPACE, quattro pad degli effetti e il crossfader.
 // Ai lati due casse. Tutto si muove dalla musica (main.js) e tutto si tocca: ogni comando ha un proxy con userData.djc.
 const MOOD_LABEL = { soft: '#3461ff', hard: '#ff3b47', rock: '#f0c24a' };
-export const DECK_COL = ['#3461ff', '#ff3b47']; // deck A blu, deck B rosso: i due bottoni di 2Buttons
+export const DECK_COL = ['#3461ff', '#ff3b47']; // deck A blu, deck B rosso: i due bottoni di Two Buttons
 export const PADS = [
   [['horn', 'HORN', '#3461ff'], ['scratch', 'SCRATCH', '#22c3ee'], ['laser', 'LASER', '#7b5cff'], ['clap', 'CLAP', '#19d38a']],
   [['riser', 'RISER', '#ff3b47'], ['siren', 'SIREN', '#ff8a1e'], ['rewind', 'REWIND', '#f0c24a'], ['crash', 'CRASH', '#ff4fb3']],
@@ -320,7 +320,7 @@ function recordTexture(label, text) {
     }
     ctx.fillStyle = label; ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.font = '700 30px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text.toUpperCase().slice(0, 11), 0, -34);
+    ctx.fillText(text.toUpperCase().slice(0, 11), 0, -34, 160);
     ctx.fillRect(-28, 6, 56, 3);
     ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
   }, { aniso: 4 });
@@ -434,7 +434,7 @@ export function djConsole(M, B, tracks = []) {
     const dots = [];
     for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; dots.push(at(new THREE.BoxGeometry(0.006, 0.004, 0.004), [Math.cos(a) * 0.181, 0.012, Math.sin(a) * 0.181], [0, -a, 0])); }
     mk(merge(dots), M.black, { parent: plat, cast: false });
-    const recMat = new THREE.MeshStandardMaterial({ map: recordTexture(MOOD_LABEL.soft, '2buttons'), roughness: 0.28, metalness: 0.2 });
+    const recMat = new THREE.MeshStandardMaterial({ map: recordTexture(MOOD_LABEL.soft, 'two buttons'), roughness: 0.28, metalness: 0.2 });
     const vinyl = new THREE.MeshStandardMaterial({ color: '#0c0c10', roughness: 0.4 });
     const recGeo = new THREE.CylinderGeometry(0.162, 0.162, 0.005, 64);
     const rec = new THREE.Mesh(recGeo, [vinyl, recMat, vinyl]);
@@ -538,7 +538,7 @@ export function djConsole(M, B, tracks = []) {
       ctx.fillText('CROSSFADER', X(0), Z(0.33));
       ctx.strokeStyle = 'rgba(207,211,218,0.5)'; ctx.lineWidth = 3;
       for (const x of [-CX, CX]) for (let i = 0; i <= 8; i++) { const z = 0.085 + i * 0.02; ctx.beginPath(); ctx.moveTo(X(x) + 26, Z(z)); ctx.lineTo(X(x) + 38, Z(z)); ctx.stroke(); }
-      // il segno 2Buttons in basso: i due punti
+      // il segno Two Buttons in basso: i due punti
       ctx.fillStyle = DECK_COL[1]; ctx.beginPath(); ctx.arc(X(-0.012), Z(0.352), 7, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = DECK_COL[0]; ctx.beginPath(); ctx.arc(X(0.012), Z(0.352), 7, 0, Math.PI * 2); ctx.fill();
     }, { aniso: 4 }), transparent: true, toneMapped: false, depthWrite: false,

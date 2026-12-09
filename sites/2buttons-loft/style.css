@@ -1,4 +1,4 @@
-/* 2Buttons — The Loft (tema chiaro, come il diorama clay del riferimento) */
+/* Two Buttons — The Loft (tema chiaro, come il diorama clay del riferimento) */
 /* Fustat per i testi (variabile 200–800), Gatega per i titoli */
 @font-face { font-family: 'Fustat'; src: url('fonts/Fustat-latin.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Fustat'; src: url('fonts/Fustat-latin-ext.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -700,7 +700,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .bathhud__t span { opacity: .78; }
 @keyframes bathIn { from { opacity: 0; translate: -50% 12px; } }
 @media (min-width: 900px) { .bathhud { left: 24px; translate: none; } @keyframes bathIn { from { opacity: 0; translate: 0 12px; } } }
-@media (max-width: 899px) { .bathhud { border-radius: 24px; padding: 10px 8px 10px 18px; } .bathhud__t span { display: block; font-size: 13px; } }
+/* centrato con left: 50% il riquadro avrebbe a disposizione mezzo schermo e andrebbe a capo a ogni parola */
+@media (max-width: 899px) { .bathhud { border-radius: 24px; padding: 10px 8px 10px 18px; width: calc(100vw - 24px); } .bathhud__t { flex: 1; } .bathhud__t span { display: block; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .bathhud { animation: none; } }
 /* selettore della parte di console da inquadrare: tutta, deck A, mixer, deck B */
 .djfocus { position: fixed; left: 50%; bottom: 212px; z-index: 41; translate: -50% 0; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(20 20 24 / .86); backdrop-filter: blur(10px); }

@@ -33,7 +33,7 @@ export async function codeScreen() {
     ctx.fillStyle = '#0b0c10'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#15161c'; ctx.fillRect(0, 0, W, 26);
     ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(16 + i * 16, 13, 5, 0, Math.PI * 2); ctx.fill(); });
-    ctx.fillStyle = '#9a9cab'; ctx.font = `400 13px ${FONT}`; ctx.fillText('loft.js — 2buttons', 70, 17);
+    ctx.fillStyle = '#9a9cab'; ctx.font = `400 13px ${FONT}`; ctx.fillText('loft.js — two buttons', 70, 17);
     ctx.font = '400 14px ui-monospace, Menlo, Consolas, monospace';
     const rows = shown.slice(-19);
     rows.forEach((l, i) => {
@@ -227,7 +227,7 @@ export function crtScreen() {
   };
 }
 
-/* ---------- monitor della scrivania di montaggio (set video e podcast): la sigla 2Buttons che gira in loop ---------- */
+/* ---------- monitor della scrivania di montaggio (set video e podcast): la sigla Two Buttons che gira in loop ---------- */
 // i due bottoni cadono e si premono, il nome si scrive, sotto scorre la forma d'onda della registrazione
 export function identScreen() {
   const W = 600, H = 360;
@@ -256,7 +256,7 @@ export function identScreen() {
       if (press > 0.05) { ctx.strokeStyle = col; ctx.globalAlpha = 1 - press; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 8 + press * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     });
     // il nome si scrive da sinistra
-    const name = '2Buttons';
+    const name = 'Two Buttons';
     const n = Math.floor(ease((u - 1.3) / 1.1) * name.length + 0.001);
     const fade = 1 - ease((u - (LOOP - 0.6)) / 0.5);
     ctx.font = `400 62px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';

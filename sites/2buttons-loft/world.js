@@ -1,5 +1,5 @@
 import { t as tx } from './i18n.js';
-// 2Buttons — i due mondi paralleli: tenendo premuto su un volto della hero, il volto si scompone ed escono i ricordi.
+// Two Buttons — i due mondi paralleli: tenendo premuto su un volto della hero, il volto si scompone ed escono i ricordi.
 // Massimo è la mente, il codice, tutto il resto: screenshot veri del codice del sito e della libreria di effetti.
 // Guglielmo è la strategia: l'indice dei progetti, i documenti di concept e storyboard, le schermate dei progetti.
 // Le immagini (media/mem/, già un po' rovinate) si sciolgono una nell'altra con un fronte liquido (morph della serie

@@ -1,6 +1,6 @@
 import { t as tx } from './i18n.js';
 import { playSample } from './samples.js';
-// 2Buttons — musica sintetizzata con Web Audio: nessun file da scaricare, sette basi originali e un mixer vero.
+// Two Buttons — musica sintetizzata con Web Audio: nessun file da scaricare, sette basi originali e un mixer vero.
 //
 // Ogni base è descritta da pochi dati (tempo, accordi, pattern a 16 passi per battuta, strumenti, arrangiamento)
 // e la suona un sequencer che pianifica le note poco in anticipo (look-ahead di 120 ms), così il tempo resta esatto
