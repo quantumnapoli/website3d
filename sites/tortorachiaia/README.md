@@ -136,5 +136,5 @@ del taglio x ≈ 44,5-54,5% (largo ~10% del frame, centrato a ~49,5%), attravers
 
 ## Stato e note
 
-- Stato: v2.1 (panini demo + giradischi 3D) pronta, test PASS; online c'è ancora la v2 del 9/12/2026
+- Stato: v2.1 online (panini demo + giradischi 3D; deploy Netlify del 9/12/2026, test remoto PASS)
 - URL: https://tortorachiaia-3d-concept.netlify.app
