@@ -134,10 +134,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document
 
 // ---------------------------------------------------------------------------
 // 03 — SHOWROOM
-const showSec = $('#showroom');
+const showSec = $('#showroom'), showPin = showSec.querySelector('.show__pin');
 const showST = ScrollTrigger.create({
   trigger: showSec, pin: true, start: 'top top', end: `+=${isMobile ? 60 : 90}%`, scrub: true,
-  onUpdate(self) { scenes.show && scenes.show.setExit(ph(self.progress, 0.35, 1)); },
+  onUpdate(self) {
+    scenes.show && scenes.show.setExit(ph(self.progress, 0.35, 1));
+    // con il WebGL l'interfaccia esce con la discesa della camera nel pavimento: niente testi fantasma sopra il mare
+    if (GL) { const ui = ph(self.progress, 0.4, 0.62); showPin.style.opacity = (1 - ui).toFixed(3); showPin.style.visibility = ui >= 1 ? 'hidden' : ''; }
+  },
 });
 const showEntryST = ScrollTrigger.create({
   trigger: showSec, start: 'top bottom', end: 'top top', scrub: true,
@@ -279,7 +283,7 @@ function load(name) {
     scenes.show = mountShowroom(gl, { section: showSec, lang, cart, toast, setTone: tone });
     scenes.show.init();
     // la scena può arrivare dopo che lo scroll ha già superato l'ingresso (link diretti, salti): allinea lo stato
-    scenes.show.setEntry(1 - showEntryST.progress);
+    scenes.show.setEntry(1 - ph(showEntryST.progress, 0.12, 0.7));
     scenes.show.setExit(ph(showST.progress, 0.35, 1));
     if (pending.universe) scenes.show.setUniverse(pending.universe);
     if (pending.product) scenes.show.select(pending.product);
@@ -320,19 +324,24 @@ gsap.ticker.add(() => {
   const sc = y >= heroEnd - H * 0.05 && y < jlabST.end - H * 0.2 ? 'jlab' : (y >= jlabST.end - H * 0.2 && y < showST.end + H * 0.5 ? 'show' : '');
   if (document.documentElement.dataset.scene !== sc) document.documentElement.dataset.scene = sc;
   if (scenes.endu) {
-    const on = y > showST.end + 1 - H && y < enduST.end + H;
+    // il mare compare mentre la camera dello showroom scende nel pavimento riflettente: la superficie diventa il mare
+    const dive = ph(showST.progress, 0.55, 0.82);
+    const on = (dive > 0 || y > showST.end) && y < enduST.end + H;
+    scenes.endu.uniforms.uFade.value = y > showST.end ? 1 : dive;
     scenes.endu.setActive(on);
     if (on) {
       const top = enduSec.getBoundingClientRect().top;
       const u = scenes.endu.uniforms.uRect.value;
       // ingresso: il mare sale dal basso seguendo il bordo della sezione, con l'increspatura dello specchio
       const enter = clamp(1 - top / H);
+      const veil = ph(enter, 0.85, 1);
+      enduSec.style.setProperty('--in', (veil * veil).toFixed(3));
       scenes.endu.setRipple(Math.pow(1 - clamp(enduP / 0.08), 1.5) * (enduP < 0.08 ? 1 : 0) + (1 - enter) * 0.8, scenes.show ? scenes.show.state.variant?.env.accent : null);
       // uscita: rallenta, bicromia e chiusura nel riquadro editoriale della card "Endurance"
       const o = ph(enduP, 0.86, 0.95);
       const s = rectFrom(slot());
       const ease = o * o * (3 - 2 * o);
-      if (top > 0) u.set(0, 0, 1, 1 - top / H);
+      if (top > 0) u.set(0, 0, 1, 1);
       else u.set(s.x0 * ease, s.y0 * ease, 1 + (s.x1 - 1) * ease, 1 + (s.y1 - 1) * ease);
       scenes.endu.uniforms.uDuo.value = ease * 0.85;
     }

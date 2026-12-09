@@ -10,7 +10,7 @@ Le cinque aree sono collegate da cinque transizioni diverse, nessuna è una diss
 |---|---|---|
 | 01 → 02 | il tessuto del costume si sfila lungo la trama e lascia vedere le fibre 3D | maschera a trama (fbm + sin×sin) nell'alpha del quad video, scena J-LAB renderizzata sotto |
 | 02 → 03 | il costume si dissolve in fibre con bordo arancio mentre il nome monumentale del prodotto compare dietro | dissolve a rumore (`patchDissolve`), fondale fisso con il nome |
-| 03 → 04 | la camera scende sotto il prodotto e il mare sale dal basso con un'increspatura tinta del colore scelto | `setExit` dello showroom + quad endurance con `uRect` e `uRipple` |
+| 03 → 04 | la camera scende nel pavimento riflettente e la superficie diventa il mare, già increspato e tinto del colore scelto; l'interfaccia dello showroom esce con la discesa | `setExit` dello showroom + quad endurance con `uFade` e `uRipple` |
 | 04 → ICON | la ripresa rallenta, diventa bicromia e si chiude nel riquadro della card "Endurance" | `uDuo` + `uRect` interpolato sul rettangolo DOM della card |
 | ICON → Shop | la tipografia monumentale si ricompone nel titolo commerciale "MORE THAN SKIN." | GSAP scrub su `xPercent` e `scale` delle tre parole |
 
@@ -59,14 +59,14 @@ arancio), "0N / 05", nome inglese e traduzione italiana; a destra la nota.
 | 3.2 | colore | Cambiando colore cambia tutto l'ambiente: fondale, luci, esposizione, nome monumentale, accento dei bottoni e tono dell'header. | 3D luci + CSS variables tweenate da GSAP |
 | 3.3 | universo | Racing → Swimming: ambiente chiaro e luminoso, claim dell'universo, il prodotto ruota via e si dissolve mentre il nuovo entra e si ricompone. | 3D dissolve · GSAP |
 | 3.4 | occhialini | Occhialini da gara: bottone "Vista esplosa" → lenti, guarnizioni e cinturino si separano lungo i loro assi con hotspot. Zoom dettagli. | 3D explode |
-| 3.5 | uscita | Scorrendo oltre, la camera scende sotto il prodotto verso il basso: il mare di Beyond the Pool sale dal bordo inferiore con un'increspatura tinta dell'accento scelto. | 3D `setExit` · quad endurance `uRipple` |
+| 3.5 | uscita | Scorrendo oltre, la camera scende nel pavimento riflettente e l'interfaccia esce; mentre il pavimento riempie lo schermo il mare di Beyond the Pool compare in dissolvenza, increspato e tinto dell'accento scelto, poi si calma. Nessuno schermo vuoto. | 3D `setExit` · quad endurance `uRipple` |
 
 ## 04 — BEYOND THE POOL (pin 560 % desktop, 380 % mobile)
 
 | # | p | Frame | Livelli |
 |---|---|---|---|
 | 4.1 | 0.00–0.30 | Mare aperto: la camera risale e attraversa la superficie dietro il triatleta. "NO / LANES." sale a sinistra, lede "Triathlon e open water: estensione naturale del DNA Performance." | VIDEO end-water · GSAP reveal |
-| 4.2 | 0.30–0.36 | Match cut a iride: il cerchio della ruota in carbonio si apre dal centro del movimento della bracciata. | 3D shader `uIris` |
+| 4.2 | 0.30–0.36 | Panoramica a frusta: il mare scorre via verso sinistra con scia di movimento e la ruota in carbonio entra da destra, come una camera girata di scatto. | 3D shader (`uMode` 1) |
 | 4.3 | 0.36–0.64 | Strada costiera in luce dorata. "NO BOUNDARIES." scorre orizzontale come una corsia senza fine. | VIDEO end-bike · GSAP `xPercent` |
 | 4.4 | 0.64–0.86 | Wipe direzionale con scia di movimento: dalla bici alla corsa sul sentiero. "NO / LIMITS." a destra. Indicatore capitoli Water · Bike · Run. | VIDEO end-run · 3D wipe |
 | 4.5 | 0.86–1.00 | La ripresa rallenta, vira in bicromia e si chiude nel riquadro della card Endurance. Compare "Choose your water." con le tre scelte Open Water / Triathlon / Endurance; il click apre il pannello con i collegamenti ai prodotti. | 3D `uRect` + `uDuo` · HTML · GSAP clip-path |

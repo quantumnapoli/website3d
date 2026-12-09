@@ -1,6 +1,6 @@
 // 04 — BEYOND THE POOL · NO LANES. NO LIMITS.
 // Tre clip (acqua, bici, corsa) scrubbate in sequenza. I match cut avvengono in WebGL, mai nel video:
-// acqua → bici: un'iride circolare che ruota come un'onda e diventa la ruota;
+// acqua → bici: una panoramica a frusta (whip pan) orizzontale, con scia di movimento;
 // bici → corsa: un wipe direzionale con scia di movimento, nel verso della corsa.
 // Ingresso: la superficie riflettente dello showroom si increspa e diventa il mare.
 // Uscita: il movimento rallenta, l'immagine vira in bicromia e si chiude in un riquadro editoriale (ICON).
@@ -11,7 +11,7 @@ import { noise, cover } from '../shaders/common.js';
 const frag = /* glsl */`
 precision highp float;
 uniform sampler2D uA; uniform sampler2D uB;
-uniform float uAspA, uAspB, uView, uMix, uMode, uTime, uRipple, uDuo, uFocus;
+uniform float uAspA, uAspB, uView, uMix, uMode, uTime, uRipple, uDuo, uFocus, uFade;
 uniform vec3 uTint; uniform vec4 uRect; uniform vec2 uIris;
 varying vec2 vUv;
 ${noise}
@@ -28,17 +28,18 @@ void main(){
   vec3 col = a;
   if (uMix > 0.) {
     if (uMode < 1.5) {
-      // iride rotante: l'onda circolare diventa la ruota
-      vec2 c = (uv - uIris) * vec2(uView, 1.);
-      float ang = atan(c.y, c.x);
-      float r = length(c);
-      float R = uMix * 1.35;
-      float edge = R + .025*sin(ang*9. + uTime*4.) + .02*sin(ang*3. - uTime*2.);
-      vec2 sw = uv + vec2(cos(ang+1.57), sin(ang+1.57)) * .03 * exp(-abs(r-edge)*18.) * (1.-uMix);
-      vec3 b = samp(uB, sw, uAspB);
-      float m = 1. - smoothstep(edge - .015, edge + .015, r);
-      col = mix(samp(uA, sw, uAspA), b, m);
-      col += vec3(.7,.9,1.) * exp(-abs(r-edge)*90.) * .35 * (1.-uMix);
+      // panoramica a frusta: l'inquadratura scorre verso sinistra come una camera girata di scatto,
+      // la clip successiva entra da destra; la scia orizzontale è massima a metà e nulla ai bordi
+      float e = uMix * uMix * (3. - 2. * uMix);
+      float blur = sin(e * 3.14159) * .09;
+      float sx = uv.x + e;
+      vec3 acc = vec3(0.);
+      for (int i = 0; i < 12; i++) {
+        float o = (float(i) / 11. - .5) * blur;
+        float x = sx + o;
+        acc += x < 1. ? samp(uA, vec2(x, uv.y), uAspA) : samp(uB, vec2(x - 1., uv.y), uAspB);
+      }
+      col = acc / 12.;
     } else {
       // wipe direzionale con scia
       float x = uv.x + (vnoise(vec2(uv.y*6., uTime))-.5)*.05;
@@ -61,7 +62,7 @@ void main(){
   vec2 vv = vUv - .5; col *= 1. - dot(vv, vv)*.5;
   // riquadro editoriale finale
   float inR = step(uRect.x, vUv.x) * step(vUv.x, uRect.z) * step(uRect.y, vUv.y) * step(vUv.y, uRect.w);
-  gl_FragColor = vec4(col, inR);
+  gl_FragColor = vec4(col, inR * uFade);
   #include <colorspace_fragment>
 }`;
 
@@ -71,7 +72,7 @@ export function mountEndurance(gl, { section, chain }) {
     uA: { value: texes[0] }, uB: { value: texes[1] }, uAspA: { value: 16 / 9 }, uAspB: { value: 16 / 9 },
     uView: { value: 1 }, uMix: { value: 0 }, uMode: { value: 1 }, uTime: { value: 0 }, uRipple: { value: 0 },
     uDuo: { value: 0 }, uFocus: { value: 0.5 }, uTint: { value: new THREE.Color(0x35D9FF) },
-    uRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uIris: { value: new THREE.Vector2(0.5, 0.42) },
+    uRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uIris: { value: new THREE.Vector2(0.5, 0.42) }, uFade: { value: 1 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthTest: false, depthWrite: false,

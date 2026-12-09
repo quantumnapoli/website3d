@@ -299,8 +299,9 @@ html.no-webgl .jlab__fb { display: grid; grid-template-columns: 1fr 1fr; }
 html.gl-endu .endu__media { visibility: hidden; }
 .endu__shade { position: absolute; inset: 0; }
 /* velo di lettura sopra il video (anche quando il video lo disegna il WebGL) */
-.endu__pin::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(3, 6, 9, .55) 0%, rgba(3, 6, 9, 0) 28%), linear-gradient(0deg, rgba(3, 6, 9, .5) 0%, rgba(3, 6, 9, 0) 40%); transition: opacity .6s; }
-.endu.is-worlds .endu__pin::before { opacity: 0; }
+.endu__pin::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(3, 6, 9, .55) 0%, rgba(3, 6, 9, 0) 28%), linear-gradient(0deg, rgba(3, 6, 9, .5) 0%, rgba(3, 6, 9, 0) 40%); opacity: var(--in, 1); }
+/* il velo compare man mano che la sezione arriva (--in da main.js): nessun bordo netto che sale sopra il mare */
+.endu.is-worlds .endu__pin::before { opacity: 0; transition: opacity .6s; }
 .endu__eye { position: absolute; left: calc(var(--m) + 70px); top: calc(var(--hdr) + 3vh); z-index: 3; color: var(--ice); }
 .endu__t { position: absolute; z-index: 3; color: var(--ice); font-size: clamp(90px, 17vw, 300px); }
 .endu__t .ln { display: block; overflow: hidden; padding: .1em 0 .12em; margin: -.1em 0 -.1em; }
