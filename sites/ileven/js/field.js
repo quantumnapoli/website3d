@@ -100,7 +100,7 @@ void main() {
 // m = variante mobile (schermo verticale, testo sopra e sotto).
 const VIEWS = [
   { name: 'chaos', x: 0.6, y: 0, rx: 0, ry: 0, sc: 1, sway: 0.25, cz: 11, chaos: 1, m: { x: 0, y: 0.6, sc: 0.75 } },
-  { name: 'mark', x: 2.55, y: -0.05, rx: 0, ry: -0.32, sc: 1, sway: 0.1, cz: 10, m: { x: 0, y: 1.98, sc: 0.4, ry: -0.2 } },
+  { name: 'mark', x: 2.35, y: -0.05, rx: 0, ry: -0.2, sc: 1, sway: 0.08, cz: 10, m: { x: 0, y: 1.98, sc: 0.52, ry: -0.12 } },
   { name: 'data', x: 2.45, y: 0.55, rx: 0.42, ry: 0, sc: 0.86, sway: 0.7, cz: 10, m: { x: 0, y: 0.42, sc: 0.54 } },
   { name: 'twins', x: 2.4, y: 0.55, rx: 0.3, ry: -0.2, sc: 0.79, sway: 0.35, cz: 10, m: { x: 0, y: 0.55, sc: 0.5 } },
   { name: 'lattice', x: 2.45, y: 0.55, rx: 0.5, ry: 0.6, sc: 0.84, sway: 0.6, cz: 10, m: { x: 0, y: 0.55, sc: 0.6 } },
@@ -246,7 +246,7 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       // sosta nella hero (state.markTurn 0..1): il segno ruota verso chi guarda e si avvicina un poco
       const mt = ease(state.markTurn || 0);
       r.ry = lerp(r.ry, 0, mt * 0.9);
-      r.cz = lerp(r.cz, r.cz - (mobile ? 0.6 : 1.1), mt);
+      r.cz = lerp(r.cz, r.cz - (mobile ? 0.3 : 0.5), mt);
       const h = ease(Math.max(state.hero, state.pro || 0));
       r.cz = lerp(r.cz, mobile ? 3.4 : 3.2, h);
       r.x = lerp(r.x, mobile ? 0 : 0.6, h);
@@ -401,22 +401,25 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     return [((px / innerWidth) * 2 - 1) * hh * (innerWidth / innerHeight), -((py / innerHeight) * 2 - 1) * hh, 0];
   }
 
-  // tre punti veri del segno (particelle, non pulviscolo) per i richiami della hero: cima della barra destra,
-  // piede della barra sinistra, fianco esterno della barra sinistra a metà altezza
+  // tre punti veri del nome in particelle (non pulviscolo) per i richiami della hero: la cima della "l", il piede
+  // della "v" e la cima della "n"
   let anchors = null;
   function markAnchors() {
     if (anchors) return anchors;
     const { p, c } = shapes[1];
-    let top = -1e9, bot = 1e9, side = 1e9, iT = 0, iB = 0, iS = 0;
-    for (let i = 0; i < N; i++) {
-      if (c[i] < 0 || Math.abs(p[i * 3 + 2]) > 0.3) continue;
-      const x = p[i * 3], y = p[i * 3 + 1], d = 0.3 * x + y;
-      if (d > top) { top = d; iT = i; }
-      if (d < bot) { bot = d; iB = i; }
-      if (Math.abs(y) < 0.4 && x < side) { side = x; iS = i; }
-    }
-    const pt = (i) => [p[i * 3], p[i * 3 + 1], 0];
-    return (anchors = [pt(iT), pt(iB), pt(iS)]);
+    let minX = 1e9, maxX = -1e9;
+    for (let i = 0; i < N; i++) { if (c[i] < 0) continue; minX = Math.min(minX, p[i * 3]); maxX = Math.max(maxX, p[i * 3]); }
+    const w = maxX - minX;
+    const pick = (fx, top) => {
+      let best = top ? -1e9 : 1e9, bi = 0;
+      for (let i = 0; i < N; i++) {
+        if (c[i] < 0 || Math.abs(p[i * 3] - (minX + fx * w)) > w * 0.025) continue;
+        const y = p[i * 3 + 1];
+        if (top ? y > best : y < best) { best = y; bi = i; }
+      }
+      return [p[bi * 3], p[bi * 3 + 1], 0];
+    };
+    return (anchors = [pick(0.11, true), pick(0.46, false), pick(0.88, true)]);
   }
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.documentElement.classList.add('no-webgl'); });

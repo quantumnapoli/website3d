@@ -86,31 +86,44 @@ export function sampleLogo(img) {
   return { w, h, all, mark };
 }
 
-/** 1 — Il segno: le due barre parallele del logo, in particelle. */
-export function mark(n, R, logo) {
-  const s = make(n);
-  const pts = logo.mark;
+/** Le lettere del logo ("ileven", i minuscola), senza il segno // (marchio registrato) e senza l'ornamento sul
+ *  puntino della i, che qui è un puntino pieno. Punti in pixel del PNG del logo. */
+function letters(logo) {
+  if (logo._letters) return logo._letters;
+  const pts = [];
+  for (const [x, y, o] of logo.all) {
+    if (o || x > 456 || (x < 49 && y < 72)) continue; // via il segno //, il suo antialias e il vecchio puntino
+    pts.push([x, y]);
+  }
+  for (let y = 33; y <= 63; y++) for (let x = 15; x <= 45; x++) if ((x - 30) ** 2 + (y - 48) ** 2 <= 15 * 15) pts.push([x, y]);
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   for (const [x, y] of pts) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
-  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, sc = 4.1 / (maxY - minY);
+  return (logo._letters = { pts, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, w: maxX - minX, h: maxY - minY });
+}
+
+/** 1 — Il segno: il nome "ileven" (solo le lettere del logo), in particelle. */
+export function mark(n, R, logo) {
+  const s = make(n);
+  const L = letters(logo);
+  const sc = 4.2 / L.w;
   for (let i = 0; i < n; i++) {
     if (i % 6 === 0) { dust(s, i, R, 3.5, 9); continue; }
-    const [x, y] = pts[Math.floor(R() * pts.length)];
-    const depth = (R() - 0.5) * 0.5 * (R() < 0.15 ? 3 : 1);
-    put(s, i, (x + R() - cx) * sc, -(y + R() - cy) * sc, depth, i % 9 === 0 ? 0 : 1);
+    const [x, y] = L.pts[Math.floor(R() * L.pts.length)];
+    const depth = (R() - 0.5) * 0.3 * (R() < 0.15 ? 3 : 1); // sottile: le lettere devono restare leggibili
+    put(s, i, (x + R() - L.cx) * sc, -(y + R() - L.cy) * sc, depth, i % 9 === 0 ? 0 : 1);
   }
   return s;
 }
 
-/** Wordmark completo "ileven //" per il finale. */
+/** Wordmark per il finale: "ileven", lettere chiare con qualche punto arancio. */
 export function wordmark(n, R, logo) {
   const s = make(n);
-  const pts = logo.all;
-  const sc = 6.6 / logo.w;
+  const L = letters(logo);
+  const sc = 6.6 / L.w;
   for (let i = 0; i < n; i++) {
     if (i % 7 === 0) { dust(s, i, R, 4, 10); continue; }
-    const [x, y, o] = pts[Math.floor(R() * pts.length)];
-    put(s, i, (x + R() - logo.w / 2) * sc, -(y + R() - logo.h / 2) * sc, (R() - 0.5) * 0.18, o);
+    const [x, y] = L.pts[Math.floor(R() * L.pts.length)];
+    put(s, i, (x + R() - L.cx) * sc, -(y + R() - L.cy) * sc, (R() - 0.5) * 0.18, i % 5 === 0 ? 1 : 0);
   }
   return s;
 }

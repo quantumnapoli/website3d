@@ -661,7 +661,7 @@ gsap.ticker.add(() => {
   if (mobile) {
     const r = pPin.getBoundingClientRect();
     const behind = state.markY != null && state.s < 1.6 && !root.classList.contains('is-pulling');
-    state.visible = r.top < window.innerHeight * 0.6 && r.bottom > window.innerHeight * 0.4 ? 0.28 : behind ? 0.42 : 1;
+    state.visible = r.top < window.innerHeight * 0.6 && r.bottom > window.innerHeight * 0.4 ? 0.28 : behind ? 0.26 : 1;
   }
 });
 cards.forEach((c, k) => {
@@ -919,8 +919,8 @@ if (!reduced) {
 // veri del segno di particelle. Entrano all'arrivo, seguono il segno mentre si gira e se ne vanno con l'uscita
 const hudMark = $('[data-hud]');
 const hudTags = $$('[data-hud-tag]', hudMark), hudLines = $$('[data-hud-line]', hudMark);
-// direzione dell'etichetta rispetto al punto (px): tutte verso sinistra, nello spazio vuoto accanto al segno
-const HUD_OFF = [[-64, -24], [-80, 46], [-72, 78]];
+// direzione dell'etichetta rispetto al punto (px): sopra la "l" e la "n", sotto la "v"
+const HUD_OFF = [[40, -62], [44, 62], [-48, -62]];
 const hudIn = { v: 0 };
 let hudOn = false;
 function hudShow() {
