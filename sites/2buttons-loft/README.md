@@ -692,7 +692,7 @@ Cosa è cambiato:
 |---|---|---|
 | Negroni | Gin Mare, Martini Rosso, Campari | arancia |
 | Spritz | San Martino Prosecco, Aperol | soda, arancia |
-| Gin Tonic | Gin Mare, Fever-Tree Indian Tonic | lime |
+| Gin Tonic | Gin Mare, Fever-Tree Mediterranean Tonic | lime |
 | Hugo Spritz | San Martino Prosecco, St-Germain | soda, menta |
 | Margarita | Patrón Silver, Cointreau | lime |
 | Espresso Martini | Absolut Vodka, Kahlúa | espresso, chicchi di caffè |
@@ -934,7 +934,8 @@ Cosa è cambiato:
   e St-Germain. Sagoma misurata sulla foto, grafica dalla foto srotolata sul cilindro. Le ricette non cambiano.
 - **Sette bottiglie nuove solo in vetrina** (non entrano nelle ricette): Roku Gin (sezione esagonale), Sabatini Gin,
   Sabatini 0.0, Old Tom Gin Winestillery, Grand Tour, Ginepraio e Moskovskaya. Il gin dei cocktail resta Gin Mare.
-- Restano disegnate in codice solo Patrón Silver, Fever-Tree e Coca-Cola: le loro foto non sono arrivate.
+- Restano disegnate in codice solo Patrón Silver, Fever-Tree e Coca-Cola: le loro foto non sono arrivate
+  (arrivate con la ventunesima richiesta).
 - **Vetro chiaro.** Dove la foto mostra vetro trasparente la pelle è trasparente e dentro c'è il liquido; le etichette
   di carta restano opache (zone `solid` nello script). Queste bottiglie si disegnano in due passaggi (prima le parti
   piene, che scrivono la profondità, poi il velo del vetro): senza, una bottiglia della fila dietro copriva
@@ -946,15 +947,40 @@ Cosa è cambiato:
 - **Misure provvisorie**, tipiche del formato, in `PHOTO` (`models/bottles.js`): prosecco 30,5 cm, Kahlúa 25,
   Absolut 22,5, Bacardí 29,5, Cointreau 23,5, St-Germain 31, Roku 20,5, Sabatini 22, Sabatini 0.0 22, Old Tom 23,5,
   Grand Tour 22,5, Ginepraio 21, Moskovskaya 30. Si correggono quando arrivano le misure vere.
-- **Limiti delle foto.** Kahlúa è 155×310 px e ha il tappo tagliato dal bordo: il tappo è prolungato ripetendo la
-  zigrinatura nera che si vede, e da vicino l'etichetta è sgranata. Absolut, Moskovskaya, Sabatini 0.0 e St-Germain
+- **Limiti delle foto.** Kahlúa era 155×310 px col tappo tagliato dal bordo (sostituita con la ventunesima
+  richiesta). Absolut, Moskovskaya, Sabatini 0.0 e St-Germain
   sono sotto i 600 px di altezza: bene sulle mensole, morbide da molto vicino. I quattro gin vengono da un collage su
   fondo arancio: il vetro lì è reso bianco, quindi nel 3D è trasparente come per le foto su fondo bianco.
 - `scripts/2buttons-loft/bottle-skins.py` rifà pelli e profili: `SRC=cartella/ python3 scripts/2buttons-loft/bottle-skins.py [chiave]`.
   Le foto originali non stanno nella repo.
 
+## Ventunesima richiesta (testuale)
+
+(quattro foto di bottiglie, mandate come file e senza testo: Patrón Silver, Fever-Tree Mediterranean Tonic Water,
+una Kahlúa più grande e intera, Coca-Cola in vetro. A lavoro in corso sono arrivate altre cinque foto, sempre senza
+testo ma incollate nel messaggio e quindi non salvate come file: Aperol, Absolut Vodka, Sabatini Gino°, St-Germain e
+Moskovskaya. Queste cinque non sono ancora usate: vanno rimandate come allegati.)
+
+Cosa è cambiato:
+- **Tutte le bottiglie ora vengono dalle foto.** Patrón Silver, Fever-Tree e Coca-Cola erano le ultime disegnate in
+  codice. `models/bottles.js` contiene solo bottiglie da foto: tolti i profili a mano, le etichette su canvas e i
+  materiali di vetro e tappo.
+- **Patrón Silver**: sezione squadrata e schiacciata in profondità (`sz` in `PHOTO`, come la bottiglia vera, più larga
+  che profonda). La sagoma è misurata sul lato destro perché a sinistra sporge il nastro verde.
+- **Fever-Tree**: la bottiglia della foto è la Mediterranean Tonic Water, quindi il nome nel menu passa da Indian a
+  Mediterranean Tonic. Il tappo, tagliato dal bordo della foto, è prolungato ripetendo le righe che si vedono.
+- **Kahlúa**: foto 800×800 al posto di quella piccola. È l'etichetta "Licor Delicioso"; il riflesso sotto la bottiglia
+  è tagliato via.
+- **Coca-Cola**: bottiglia di vetro, collo trasparente sopra il livello della bibita.
+- **Misure provvisorie** in `PHOTO`: Patrón 20,5 cm, Fever-Tree 16,5, Coca-Cola 22,4.
+
 ## Verifiche
 
+- **Ventunesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo
+  play avanza". Screenshot guardati uno per uno
+  su desktop (1440×900) e nel profilo telefono (390×844): le quattro bottiglie da vicino (di fronte e di tre quarti),
+  mensole, bottiglie di servizio, tonica e Coca-Cola sul banco; nessun errore in console. Gin Tonic, Jack e Coca,
+  Margarita ed Espresso Martini preparati con le bottiglie nuove: nessun errore.
 - **Ventesima richiesta:** `test-sites` passa; giro completo di `check-immersive`: 75 verdi e 1 rosso, il noto
   "demo play avanza". Screenshot guardati uno per uno su desktop (1440×900) e nel profilo telefono
   (390×844): mensole intere, tre tratti di mensola da vicino, fila sul cappello, bottiglie di servizio sul mobile;
@@ -1062,6 +1088,7 @@ Cosa è cambiato:
 - Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
-- In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`); le foto di Patrón Silver e
-  Fever-Tree, una foto più grande e intera del Kahlúa, le misure vere delle bottiglie.
+- In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`); le misure vere delle bottiglie; le
+  foto di Aperol, Absolut, Sabatini Gino°, St-Germain e Moskovskaya come file allegati (incollate nel messaggio non
+  arrivano al disco).
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).
