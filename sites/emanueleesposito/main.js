@@ -34,7 +34,7 @@ if (!reduced && window.Lenis) {
   gsap.ticker.lagSmoothing(0);
   lenis.stop();
 }
-$$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+$$('a[href^="#"]:not([data-sec])').forEach((a) => a.addEventListener('click', (e) => {
   const t = $(a.getAttribute('href'));
   if (!t) return;
   e.preventDefault();
@@ -254,7 +254,7 @@ if (!reduced) {
 /* ---------------- 2. BIO (gsap 006) + tre look scontornati ---------------- */
 const paras = $$('.bio__p');
 const paraWords = paras.map((p) => splitWords(p));
-gsap.set(paraWords.flat(), { yPercent: 105 });
+gsap.set(paraWords.flat(), { yPercent: 130 }); // ben sotto la maschera: nessuna punta di lettera resta visibile
 const bioCuts = $$('.bio__cut');
 gsap.set(bioCuts, { clipPath: 'inset(100% 0% 0% 0%)' });
 gsap.set(bioCuts[0], { clipPath: 'inset(0% 0% 0% 0%)' });
@@ -271,8 +271,10 @@ const bioTl = gsap.timeline({
 });
 bioTl.to(paraWords[0], { yPercent: 0, duration: 1, stagger: 0.06, ease: 'power3.out' }, 0);
 let at = 1.8;
+const bioStops = []; // tempi della timeline in cui un paragrafo è tutto a schermo: lo scroll si ferma lì
 for (let i = 0; i < paras.length - 1; i++) {
-  bioTl.to(paraWords[i], { yPercent: -105, duration: 0.8, stagger: 0.03, ease: 'power3.in' }, at)
+  bioStops.push(at - 0.05);
+  bioTl.to(paraWords[i], { yPercent: -130, duration: 0.8, stagger: 0.03, ease: 'power3.in' }, at)
     .to(paraWords[i + 1], { yPercent: 0, duration: 1, stagger: 0.06, ease: 'power3.out' }, at + 0.7)
     // il look cambia con il paragrafo: quello vecchio si chiude verso l'alto, il nuovo sale dal basso
     .to(bioCuts[i], { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'power3.inOut' }, at + 0.2)
@@ -283,6 +285,7 @@ for (let i = 0; i < paras.length - 1; i++) {
   at += 2.4;
 }
 bioTl.to({}, { duration: 0.8 });
+bioStops.push(bioTl.duration());
 gsap.fromTo('.bio__rule i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#bio', start: 'top top', end: () => '+=' + window.innerHeight * 2.4, scrub: true } });
 
 /* ---------------- 3. NUMERI ---------------- */
@@ -377,6 +380,7 @@ roles.forEach((r, i) => {
   if (i < roles.length - 1) studioTl.to(shuffle(roleLetters[i]), { yPercent: -110, duration: 0.5, stagger: 0.035, ease: 'power3.in' }, t + 1.5);
 });
 studioTl.to({}, { duration: 0.6 });
+const studioStops = roles.map((_, i) => (i < roles.length - 1 ? i * 2 + 1.3 : studioTl.duration())); // un ruolo intero per volta
 // ingresso: i look salgono dal basso mentre la sezione arriva
 gsap.fromTo('.studio__cuts', { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 10 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: '#studio', start: 'top 80%', end: 'top top', scrub: true } });
 gsap.fromTo('.studio__disc', { rotation: -90 }, { rotation: 90, ease: 'none', scrollTrigger: { trigger: '#studio', start: 'top bottom', end: () => '+=' + window.innerHeight * 3.6, scrub: true } });
@@ -634,6 +638,7 @@ caps.forEach((c, i) => {
   clubTl.fromTo(c, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out' }, t);
   if (i < caps.length - 1) clubTl.to(c, { autoAlpha: 0, y: -30, duration: 0.35, ease: 'power3.in' }, t + 1);
 });
+const clubStops = caps.map((_, i) => (i < caps.length - 1 ? 0.8 + i * 1.3 + 0.7 : clubTl.duration())); // una didascalia per volta
 // un seek per frame al massimo, mai mentre il video sta già cercando
 ScrollTrigger.create({ trigger: '#club', start: 'top 250%', once: true, onEnter: () => { video.preload = 'auto'; video.load(); } });
 gsap.ticker.add(() => {
@@ -1108,19 +1113,102 @@ gsap.ticker.add((time) => {
   }
 });
 
-/* ---------------- fader, indicatore Lato A/B ---------------- */
+/* ---------------- fader = menu, indicatore Lato A/B, aggancio delle sezioni ---------------- */
+const fader = $('.fader');
 const knob = $('.fader__knob');
 const rail = $('.fader__rail');
+const faderHit = $('.fader__hit');
+const faderTip = $('.fader__tip');
+const faderLinks = $$('.fader__marks a');
 const navSide = $('.nav__side');
 const navDot = $('.nav__track i');
 const navTrack = $('.nav__track');
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const maxScroll = () => Math.max(1, ScrollTrigger.maxScroll(window));
+const curScroll = () => (lenis ? lenis.scroll : window.scrollY);
+function scrollToY(y, opts = {}) {
+  if (lenis) lenis.scrollTo(y, { force: true, ...opts });
+  else window.scrollTo(0, y);
+}
+
+// mappa della pagina, rifatta a ogni refresh di ScrollTrigger (i pin cambiano le altezze):
+// - punti di arrivo: dove una sezione sta intera a schermo (per bio, studio e club: un paragrafo / ruolo / didascalia per volta)
+// - tratti liberi: sezioni più alte dello schermo e la striscia orizzontale del Mondo, dove si scorre senza aggancio
+const tl2y = (tl, time) => { const st = tl.scrollTrigger; return st.start + (time / tl.duration()) * (st.end - st.start); };
+const SECTIONS = [
+  { id: 'hero', stops: () => [0] },
+  { id: 'bio', stops: () => bioStops.map((t) => tl2y(bioTl, t)) },
+  { id: 'numbers' },
+  { id: 'studio', stops: () => studioStops.map((t) => tl2y(studioTl, t)) },
+  { id: 'tracks' },
+  { id: 'flip', cut: true },
+  { id: 'club', stops: () => clubStops.map((t) => tl2y(clubTl, t)) },
+  { id: 'cut-world', cut: true },
+  { id: 'world', free: () => [worldMove.scrollTrigger.start + 2, worldMove.scrollTrigger.end - 2] },
+  { id: 'cut-booking', cut: true },
+  { id: 'booking' },
+];
+let pagePts = [], pageFree = [], pageSecs = [];
+function mapPage() {
+  const H = window.innerHeight, Y = window.scrollY, M = maxScroll();
+  const pts = [0, M], free = [];
+  pageSecs = SECTIONS.map((d) => {
+    const el = document.getElementById(d.id);
+    if (!el) return null;
+    const top = el.getBoundingClientRect().top + Y;
+    const bot = Math.max(top, top + el.offsetHeight - H); // sezione allineata in fondo allo schermo
+    let stops;
+    if (d.stops) stops = d.stops();
+    else if (d.cut) stops = [top, bot];
+    else stops = bot - top > 8 ? [top, bot] : [top];
+    if (d.free) { stops = [top, bot]; free.push(d.free()); }
+    else if (!d.stops && !d.cut && bot - top > 8) free.push([top + 2, bot - 2]); // sezione alta: dentro si scorre libero
+    stops = stops.map((v) => Math.min(M, Math.max(0, v)));
+    pts.push(...stops);
+    return { id: d.id, top, end: top + el.offsetHeight, entry: stops[0] };
+  }).filter(Boolean);
+  pagePts = [...new Set(pts.map((v) => Math.round(v)))].sort((a, b) => a - b);
+  pageFree = free;
+  // tacche del menu alla quota di arrivo di ogni sezione
+  faderLinks.forEach((a) => {
+    const sec = pageSecs.find((x) => x.id === a.dataset.sec);
+    if (sec) a.parentElement.style.setProperty('--at', (clamp01(sec.entry / M) * 100).toFixed(2) + '%');
+  });
+  // etichette troppo vicine (sezioni corte): la tacca resta al suo posto, il nome si sposta quanto basta
+  const RH = rail.clientHeight, GAP = 27;
+  let prevY = -1e9;
+  faderLinks.forEach((a) => {
+    const y = (parseFloat(a.parentElement.style.getPropertyValue('--at')) || 0) / 100 * RH;
+    const ny = Math.max(y, prevY + GAP);
+    a.style.setProperty('--dy', (ny - y).toFixed(1) + 'px');
+    prevY = ny;
+  });
+}
+ScrollTrigger.addEventListener('refresh', mapPage);
+function secAt(y) {
+  const mid = y + window.innerHeight * 0.5;
+  let cur = pageSecs[0];
+  for (const sx of pageSecs) if (mid >= sx.top) cur = sx;
+  return cur;
+}
+const secName = (id) => { const a = faderLinks.find((x) => x.dataset.sec === id); return a ? a.textContent : ''; };
+
+let curSec = '';
 ScrollTrigger.create({
   start: 0, end: 'max',
-  onUpdate: (s) => {
-    const p = s.progress;
-    if (isMobile()) gsap.set(knob, { scaleX: p, y: 0 });
+  onUpdate: (st) => {
+    const p = st.progress;
+    if (isMobile()) { gsap.set(knob, { scaleX: p, y: 0 }); gsap.set(faderTip, { x: Math.min(rail.clientWidth - faderTip.offsetWidth / 2 - 8, Math.max(faderTip.offsetWidth / 2 + 8, p * rail.clientWidth)), xPercent: -50 }); }
     else gsap.set(knob, { y: p * (rail.clientHeight), scaleX: 1 });
     gsap.set(navDot, { x: p * navTrack.clientWidth - 4 });
+    const sx = pageSecs.length ? secAt(curScroll()) : null;
+    if (sx && sx.id !== curSec) {
+      curSec = sx.id;
+      faderLinks.forEach((a) => a.classList.toggle('is-on', a.dataset.sec === sx.id || (sx.id === 'flip' && a.dataset.sec === 'tracks') || (sx.id === 'cut-world' && a.dataset.sec === 'club') || (sx.id === 'cut-booking' && a.dataset.sec === 'world')));
+      const on = faderLinks.find((a) => a.classList.contains('is-on'));
+      if (on) { faderTip.textContent = on.textContent; knob.setAttribute('aria-valuetext', on.textContent); }
+    }
+    knob.setAttribute('aria-valuenow', String(Math.round(p * 100)));
   },
 });
 ScrollTrigger.create({
@@ -1128,6 +1216,88 @@ ScrollTrigger.create({
   onToggle: (s) => { navSide.classList.toggle('is-b', s.isActive); navSide.classList.toggle('is-a', !s.isActive); },
 });
 navSide.classList.add('is-a');
+
+// trascinare la levetta (o toccare la barra sul telefono) porta la pagina in quel punto
+let faderDrag = false;
+const railP = (e) => { const r = rail.getBoundingClientRect(); return isMobile() ? clamp01((e.clientX - r.left) / r.width) : clamp01((e.clientY - r.top) / r.height); };
+function dragTo(e) { scrollToY(railP(e) * maxScroll(), { lerp: 0.22 }); }
+[faderHit, knob].forEach((el) => {
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || document.documentElement.classList.contains('player-open')) return;
+    faderDrag = true; fader.classList.add('is-drag');
+    el.setPointerCapture(e.pointerId);
+    dragTo(e); e.preventDefault();
+    snd.fx('slide', true);
+  });
+  el.addEventListener('pointermove', (e) => { if (faderDrag) dragTo(e); });
+  const end = () => { if (!faderDrag) return; faderDrag = false; fader.classList.remove('is-drag'); snapper.arm(); };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+});
+// le voci del menu portano al punto di arrivo della sezione (paragrafo intero, non l'inizio vuoto del pin)
+faderLinks.forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const sx = pageSecs.find((x) => x.id === a.dataset.sec);
+  if (!sx) return;
+  const d = Math.abs(sx.entry - curScroll()) / window.innerHeight;
+  snapper.hold();
+  scrollToY(sx.entry, { duration: Math.min(2.4, 0.8 + d * 0.12), easing: (t) => 1 - Math.pow(1 - t, 4), onComplete: () => snapper.release() });
+}));
+// tastiera sulla levetta: frecce = sezione precedente / successiva, Home / Fine
+knob.addEventListener('keydown', (e) => {
+  const y = curScroll();
+  let to = null;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') to = pageSecs.map((x) => x.entry).find((v) => v > y + 4);
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') to = pageSecs.map((x) => x.entry).reverse().find((v) => v < y - 4);
+  else if (e.key === 'Home') to = 0;
+  else if (e.key === 'End') to = maxScroll();
+  if (to == null) return;
+  e.preventDefault();
+  snapper.hold();
+  scrollToY(to, { duration: 1.1, onComplete: () => snapper.release() });
+});
+
+// aggancio: quando lo scroll si ferma a metà tra due blocchi (o a metà di un paragrafo), la pagina si porta
+// al punto di arrivo più vicino nella direzione in cui si stava andando, così il testo non resta tagliato.
+// Nei tratti liberi (sezioni lunghe, striscia del Mondo) non interviene. Con "riduci movimento" non c'è.
+const snapper = (() => {
+  const api = { arm() {}, hold() {}, release() {} };
+  if (!lenis) return api;
+  let last = 0, lastY = 0, dir = 1, armed = false, busy = false, held = false, touching = false;
+  const poke = () => { last = performance.now(); armed = true; busy = false; };
+  lenis.on('scroll', (l) => {
+    const y = l.scroll;
+    if (!busy && !held && Math.abs(y - lastY) > 0.5) { dir = y > lastY ? 1 : -1; armed = true; last = performance.now(); }
+    lastY = y;
+  });
+  addEventListener('wheel', poke, { passive: true });
+  addEventListener('touchstart', () => { touching = true; busy = false; }, { passive: true });
+  addEventListener('touchend', () => { touching = false; poke(); }, { passive: true });
+  addEventListener('keydown', (e) => { if (/Arrow|Page|Space|Home|End/.test(e.code || e.key)) poke(); });
+  function snap() {
+    const y = lenis.scroll;
+    if (!pagePts.length || pageFree.some(([a, b]) => y > a && y < b)) return;
+    let prev = 0, next = maxScroll();
+    for (const v of pagePts) { if (v <= y + 1) prev = v; else { next = v; break; } }
+    if (Math.abs(y - prev) < 2 || Math.abs(next - y) < 2) return;
+    // un po' di spinta nella direzione del gesto: basta un quarto del tratto per passare al blocco dopo
+    const push = Math.min((next - prev) * 0.25, window.innerHeight * 0.14); // basta un colpo di rotellina
+    const to = dir > 0 ? (y - prev > push ? next : prev) : (next - y > push ? prev : next);
+    const d = Math.abs(to - y) / window.innerHeight;
+    busy = true;
+    lenis.scrollTo(to, { duration: Math.min(1.2, 0.45 + d * 0.6), easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: () => { busy = false; lastY = lenis.scroll; } });
+  }
+  gsap.ticker.add(() => {
+    if (!armed || busy || held || touching || faderDrag || document.documentElement.classList.contains('player-open')) return;
+    if (performance.now() - last < 240 || lenis.isScrolling) return;
+    armed = false;
+    snap();
+  });
+  api.arm = () => { last = performance.now(); armed = true; };
+  api.hold = () => { held = true; armed = false; };
+  api.release = () => { held = false; armed = false; lastY = lenis.scroll; };
+  return api;
+})();
 
 /* ---------------- microinterazioni ---------------- */
 // crocino a tutta pagina con coordinate (solo puntatore fine)

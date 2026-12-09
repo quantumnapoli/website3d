@@ -21,6 +21,7 @@
   --pad: clamp(18px, 3.2vw, 48px);
   --ease: cubic-bezier(.2, .8, .2, 1);
   --nav-fg: var(--paper);
+  --nav-inv: var(--ink);
   --loader-bg: var(--ink);
   --loader-fg: var(--paper);
 }
@@ -34,7 +35,7 @@ body {
   font-size: 17px;
   line-height: 1.5;
 }
-body.is-light, body.is-red { --nav-fg: var(--ink); }
+body.is-light, body.is-red { --nav-fg: var(--ink); --nav-inv: var(--paper); }
 ::selection { background: var(--red-deep); color: var(--paper); }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -176,6 +177,23 @@ body.is-red .btn--nav:hover > span { color: var(--paper); }
 /* ---------- fader di avanzamento ---------- */
 .fader { position: fixed; right: calc(var(--pad) * .55); top: 50%; z-index: 40; transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--nav-fg); transition: color .5s var(--ease); pointer-events: none; }
+/* il fader è anche il menu: area di presa larga, tacche delle sezioni, nomi che compaiono passandoci sopra */
+.fader__hit { position: absolute; left: -18px; right: -18px; top: -14px; bottom: -14px; pointer-events: auto; cursor: grab; touch-action: none; }
+.fader.is-drag .fader__hit { cursor: grabbing; }
+.fader__marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.fader__marks li { position: absolute; right: 0; top: var(--at, 0%); width: 0; height: 0; }
+.fader__marks a { position: absolute; right: 16px; top: var(--dy, 0px); transform: translate(6px, -50%); display: block; padding: 6px 10px; white-space: nowrap;
+  font: 700 10px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .18em; text-transform: uppercase; text-decoration: none;
+  color: var(--nav-inv); background: var(--nav-fg); border-radius: 2px; opacity: 0; pointer-events: none;
+  transition: opacity .25s var(--ease), transform .35s var(--ease); }
+.fader__marks li::after { content: ""; position: absolute; right: -6px; top: 0; width: 11px; height: 1px; background: currentColor; }
+.fader:hover .fader__marks a, .fader:focus-within .fader__marks a, .fader.is-drag .fader__marks a { opacity: .9; transform: translate(0, -50%); pointer-events: auto; }
+.fader__marks a.is-on { color: var(--paper); background: var(--red); opacity: 1; }
+body.is-red .fader__marks a.is-on { background: var(--ink); }
+.fader__marks a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.fader__knob { pointer-events: auto; cursor: grab; touch-action: none; }
+.fader__knob:focus-visible { outline: 2px solid var(--nav-fg); outline-offset: 3px; }
+.fader__tip { display: none; }
 .fader__label { font: 700 11px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .1em; }
 .fader__rail { position: relative; width: 1px; height: 34vh; background: currentColor; }
 .fader__ticks { position: absolute; left: -5px; right: -5px; top: 0; bottom: 0;
@@ -208,6 +226,7 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .hero__row--1 { top: 12vh; z-index: 1; }
 .hero__row--2 { bottom: 13vh; z-index: 3; color: transparent; -webkit-text-stroke: 1.5px var(--paper); }
 .hero__row .c { display: inline-block; }
+.hero__row .w { padding-top: .3em; margin-top: -.3em; } /* la maschera dell'ingresso resta sotto, sopra c'è spazio per i salti */
 .hero__figure { position: absolute; left: 50%; bottom: 0; z-index: 2; margin: 0; width: min(64vh, 44vw); aspect-ratio: 1179 / 1600; transform: translateX(-50%); }
 .hero__img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 /* effetti WebGL dell'hero: il canvas disegna solchi e foto, l'img resta per il loader e come ripiego */
@@ -529,6 +548,14 @@ html.player-open { overflow: hidden; }
   .fader__ticks { display: none; }
   .fader__knob { left: 0; top: 0; width: 100%; height: 3px; border-radius: 0; transform-origin: left; }
   .fader__knob::after { display: none; }
+  /* telefono: la barra in fondo si trascina col dito; il nome della sezione compare sopra mentre la porti */
+  .fader__hit { left: 0; right: 0; top: -22px; bottom: 0; cursor: auto; }
+  .fader__knob { pointer-events: none; } /* sul telefono il gesto lo prende tutta la fascia, non la barretta */
+  .fader__marks { display: none; }
+  .fader__tip { display: block; position: absolute; bottom: 14px; left: 0; padding: 7px 10px; border-radius: 2px; white-space: nowrap;
+    font: 700 10px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .18em; text-transform: uppercase;
+    color: var(--paper); background: var(--red); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .fader.is-drag .fader__tip { opacity: 1; }
 
   .hero__title { font-size: 26vw; }
   .hero__row--1 { top: 15vh; }

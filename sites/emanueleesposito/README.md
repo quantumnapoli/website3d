@@ -95,6 +95,10 @@ pieni, illuminati da una luce in alto a sinistra (riflesso satinato), che stanno
 vera, morbida, in basso a destra** (shadow map VSM su un piano che mostra solo l'ombra); seguono il puntatore con un po'
 di ritardo (si spostano e si inclinano, non solo ruotano). Senza ombra sotto l'oggetto non si legge come 3D.
 
+### Revisione 15 del committente (testuale, con uno screenshot dell'hero: "ESPOSITO" con le lettere tagliate in alto)
+
+> Inoltre devi aggiungere una sorta di menu: devi far funzionare la levetta a fianco, sulla destra, che posso scorrere. E poi, quando arrivi ai vari blocchi, soprattutto quelli con il testo, quando scorri si dovrebbero bloccare alla sezione intera. Quindi, quando finisci il testo, il blocco si deve fermare; altrimenti, mentre scorro, il testo rimane tagliato. Le lettere sono tagliate sopra quando scorrono.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -305,6 +309,23 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 15:
+  - **menu sul fader**: la levetta a destra (A/B) ora si usa. Si trascina (o si clicca sulla guida) e la pagina va in quel
+    punto; passandoci sopra compaiono le voci Inizio, Biografia, Numeri, Studio, Tracce, Club, Mondo, Booking, ognuna sulla
+    sua tacca (alla quota della sezione) e la voce della sezione a schermo resta accesa in rosso. Cliccando una voce si
+    arriva al punto in cui la sezione è leggibile (per la bio il primo paragrafo intero, non l'inizio vuoto del pin).
+    Tastiera: la levetta è uno slider (frecce = sezione precedente/successiva, Home/Fine). Telefono: la barra di
+    avanzamento in fondo si trascina col dito (fascia di presa di 22 px) e sopra compare il nome della sezione;
+  - **aggancio delle sezioni**: quando lo scroll si ferma (240 ms dopo l'ultimo gesto) la pagina si porta al punto di
+    arrivo più vicino nella direzione del gesto (basta un quarto del tratto, al massimo il 14% dello schermo, per passare al
+    blocco dopo): un paragrafo della bio per volta, un ruolo dello studio per volta, una didascalia del club per volta,
+    inizio/fine delle sezioni e dei tagli. Nelle sezioni più alte dello schermo (numeri, tracce, booking) e nella striscia
+    orizzontale del Mondo si scorre libero. Niente aggancio durante il trascinamento del fader, con il player aperto e con
+    "riduci movimento". La mappa dei punti si rifà a ogni refresh di ScrollTrigger;
+  - **lettere tagliate**: le parole del nome nell'hero hanno una maschera (`overflow: hidden`) per l'ingresso dal basso;
+    quando le lettere saltano o si stirano uscivano dal bordo alto e venivano tagliate. La maschera ora ha 0,3 em di spazio
+    in più sopra (compensato, il nome non si sposta). Nella bio le parole nascoste restano al 130% (prima 105%): sotto il
+    paragrafo spuntavano le punte delle lettere degli altri paragrafi.
 - Revisione 14: tutti gli oggetti 3D nello stile "lattina" (vedi sopra), con ombre vere (`shadowLight`/`shadowFloor` in
   `fx3d.js`, `VSMShadowMap`):
   - Mondo: il globo a punti diventa un **mappamondo pieno** davanti alle clip, in basso a destra (raggio ~0,19 dell'altezza;

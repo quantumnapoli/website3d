@@ -75,12 +75,27 @@
     </div>
   </header>
 
-  <!-- fader di avanzamento (mixer) -->
-  <div class="fader" aria-hidden="true">
-    <span class="fader__label">A</span>
-    <div class="fader__rail"><div class="fader__ticks"></div><span class="fader__knob"></span></div>
-    <span class="fader__label">B</span>
-  </div>
+  <!-- fader di avanzamento (mixer) = menu: si trascina, si clicca, e passandoci sopra mostra le sezioni -->
+  <nav class="fader" aria-label="Sezioni">
+    <span class="fader__label" aria-hidden="true">A</span>
+    <div class="fader__rail">
+      <div class="fader__ticks" aria-hidden="true"></div>
+      <span class="fader__hit" aria-hidden="true"></span>
+      <ol class="fader__marks">
+        <li><a href="#hero" data-sec="hero">Inizio</a></li>
+        <li><a href="#bio" data-sec="bio">Biografia</a></li>
+        <li><a href="#numbers" data-sec="numbers">Numeri</a></li>
+        <li><a href="#studio" data-sec="studio">Studio</a></li>
+        <li><a href="#tracks" data-sec="tracks">Tracce</a></li>
+        <li><a href="#club" data-sec="club">Club</a></li>
+        <li><a href="#world" data-sec="world">Mondo</a></li>
+        <li><a href="#booking" data-sec="booking">Booking</a></li>
+      </ol>
+      <span class="fader__knob" role="slider" tabindex="0" aria-label="Posizione nella pagina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Inizio"></span>
+      <span class="fader__tip" aria-hidden="true">Inizio</span>
+    </div>
+    <span class="fader__label" aria-hidden="true">B</span>
+  </nav>
 
   <main id="top">
 
