@@ -47,7 +47,7 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 /* ---------- loader: tutto piatto. Su inchiostro si disegna la pianta del loft, il numero cresce,
    due barre (rossa e blu) corrono in basso; a caricamento finito si entra (con o senza suono) ---------- */
 .loader { --ink: #131317; --paper: #f6f5f1; --dim: rgb(246 245 241 / .56); background: var(--ink); color: var(--paper);
-  display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); place-items: stretch; padding: var(--pad); overflow: hidden; }
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); place-items: stretch; padding: var(--pad); overflow: hidden; }
 .is-ready .loader { pointer-events: none; }
 .loader__top { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
 .loader__brand { display: flex; align-items: flex-end; gap: .55em; margin: 0; font: 400 clamp(20px, 2vw, 26px)/1 var(--display); word-spacing: .1em; }
@@ -55,7 +55,9 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .loader__brand span { color: var(--dim); }
 .loader__tag { margin: 0; font: 500 14px/1.2 var(--font); color: var(--dim); text-align: right; }
 .loader__tag::before { content: ''; display: inline-block; width: 28px; height: 2px; margin-right: 12px; vertical-align: middle; background: var(--red); }
-.loader__plan { align-self: center; justify-self: center; width: min(100%, 1040px); max-height: 56svh; overflow: visible; }
+/* la pianta prende solo lo spazio che resta: su finestre basse si rimpicciolisce invece di spingere i pulsanti
+   sotto le barre in fondo */
+.loader__plan { align-self: center; justify-self: center; width: min(100%, 1040px); height: 100%; min-height: 0; max-height: 56svh; overflow: visible; }
 /* la pianta vera del loft (vista dall'alto della scena) e il percorso a piedi tra le tappe, come una traccia di Strava:
    la traccia si disegna col caricamento, la pianta si accende dove si è passati, le tappe si spuntano */
 .loader__plan .pi { opacity: 1; }
@@ -78,8 +80,8 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .loader__stats div { display: grid; gap: 4px; }
 .loader__stats dt { font: 600 11px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
 .loader__stats dd { margin: 0; font: 600 clamp(20px, 2.2vw, 28px)/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.loader__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 18px; }
-.loader__pct { margin: 0; font: 700 clamp(96px, 17vw, 240px)/.8 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.loader__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 30px; }
+.loader__pct { margin: 0; font: 700 clamp(64px, min(17vw, 24svh), 240px)/.8 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .loader__pct::after { content: '%'; margin-left: .06em; font-size: .28em; font-weight: 400; letter-spacing: 0; color: var(--red); vertical-align: top; }
 .loader__enter { display: flex; flex-wrap: wrap; gap: 10px; }
 .loader__enter[hidden] { display: none; }
@@ -105,7 +107,7 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
   .loader__enter, .enter { width: 100%; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  .loader__plan { width: min(calc(100svh - 310px), 150vw); max-width: none; justify-self: start; margin-left: 50%; translate: -50% 0; rotate: 90deg; }
+  .loader__plan { height: auto; width: min(calc(100svh - 390px), 150vw); max-width: none; justify-self: start; margin-left: 50%; translate: -50% 0; rotate: 90deg; }
   .loader__plan text { transform-box: fill-box; transform-origin: center; rotate: -90deg; }
 }
 
