@@ -28,7 +28,7 @@ DBG = os.environ.get('DBG')  # cartella dove salvare maschera e sagoma sovrappos
 # warp: (mezzo angolo del fronte in gradi, quota di larghezza che occupa); cap: tappo tagliato dalla foto, da
 # prolungare di h (frazione dell'altezza misurata); solid: [(da, a, x)] etichette di carta sul vetro chiaro, che
 # restano opache fino a x raggi dal centro (1 = tutta la fascia, anche dietro); fillblur: quante righe mescolare nel
-# colore del retro (bottiglie illustrate); smooth: righe su cui lisciare la sagoma (foto rumorose).
+# colore del retro (bottiglie illustrate); side 'R': la sagoma si misura solo sul lato destro; smooth: righe su cui lisciare la sagoma (foto rumorose).
 SPEC = {
   'aperol':   dict(f='aperol.png',   thr=22, bot=336, clear=[(0.115, 0.31)], sq=0, back=[(0.36, 0.86, 0.9)]),
   'bitter':   dict(f='campari.webp', thr=28, clear=[(0.165, 0.275)], sq=0, back=[(0.42, 0.66, 0.72)]),
@@ -38,7 +38,7 @@ SPEC = {
 }
 NEW = {
   'prosecco':    dict(f='sanmartino.png', thr=20, clear=[], size=(512, 1024)),
-  'coffee':      dict(f='kahlua.png', thr=30, clear=[], size=(256, 512), cap=0.075, back=[(0.36, 0.9, 0.3)]),
+  'coffee':      dict(f='kahlua2.png', thr=14, bot=758, clear=[], back=[(0.4, 0.89, 0.31)], size=(512, 1024)),
   'vodka':       dict(f='absolut.png', thr=6, clear=[(0.09, 1.0)], size=(256, 1024)),
   'rum':         dict(f='bacardi.png', thr=20, clear=[(0.19, 1.0)], solid=[(0.365, 0.705, 1), (0.775, 0.875, 0.86)], size=(256, 1024)),
   'triple':      dict(f='cointreau.webp', thr=18, clear=[], sq=1, size=(512, 1024)),
@@ -49,6 +49,9 @@ NEW = {
   'oldtom':      dict(f='gins.webp', crop=(560, 60, 1010, 1080), thr=70, clear=[(0.16, 1.0)], solid=[(0.33, 0.935, 0.9)], size=(512, 1024)),
   'grandtour':   dict(f='gins.webp', crop=(1010, 60, 1450, 1080), thr=70, clear=[(0.07, 1.0)], solid=[(0.385, 0.925, 0.8)], size=(512, 1024)),
   'ginepraio':   dict(f='gins.webp', crop=(1450, 60, 1950, 1080), thr=70, clear=[(0.07, 1.0)], solid=[(0.4, 0.79, 1)], size=(512, 1024)),
+  'tequila':     dict(f='patron.png', thr=8, clear=[(0.28, 1.0)], solid=[(0.5, 0.585, 0.5), (0.6, 0.955, 0.74)], sq=1, side='R', size=(512, 1024)),
+  'tonic':       dict(f='fevertree.png', thr=6, cap=0.03, clear=[(0.06, 1.0)], solid=[(0.185, 0.3, 1), (0.575, 0.855, 0.8)], size=(256, 512)),
+  'cola':        dict(f='cocacola.png', thr=10, clear=[(0.06, 0.2)], size=(256, 512)),
   'roku':        dict(f='roku.webp', thr=5, clear=[(0.13, 1.0)], solid=[(0.305, 0.605, 1)], poly=6, size=(512, 1024)),
 }
 for k, S in NEW.items():
@@ -120,7 +123,8 @@ def build(key, S):
         hw = ndimage.median_filter((R - L) / 2, size=max(5, (y1 - y0) // 120 * 2 + 1))
     else:
         # il lato più largo dei due: una scritta bianca o un riflesso sul bordo non scavano la sagoma
-        hw = ndimage.median_filter(np.maximum(cx - L, R - cx), size=max(7, (y1 - y0) // 60 * 2 + 1))
+        half = R - cx if S.get('side') == 'R' else np.maximum(cx - L, R - cx)   # side R: a sinistra sporge un nastro
+        hw = ndimage.median_filter(half, size=max(7, (y1 - y0) // 60 * 2 + 1))
     hw = ndimage.uniform_filter1d(hw, size=S.get('smooth') or max(3, (y1 - y0) // 300 * 2 + 1))
     W, H = S.get('size', (1024, 1024))
     # profilo: [r/H, y/H] dal fondo
@@ -138,7 +142,7 @@ def build(key, S):
     white = bg if bg.min() > 200 else np.array([255, 255, 255], np.float32)   # collage su fondo colorato: il vetro è bianco
     def edge_at(tt):
         row = int(min(a.shape[0] - 1, max(0, round(y0 + (1 - tt) * Hp)))); r = float(hw[min(Hp, max(0, int(round((1 - tt) * Hp))))]); line = img[row]
-        e0, e1 = S.get('edge', (0.74, 0.86)); e = np.concatenate([line[int(cx - r * e1):int(cx - r * e0) + 1], line[int(cx + r * e0):int(cx + r * e1) + 1]])
+        e0, e1 = S.get('edge', (0.74, 0.86)); e = np.concatenate([line[int(cx - r * e1):int(cx - r * e0) + 1] if S.get('side') != 'R' else line[:0], line[int(cx + r * e0):int(cx + r * e1) + 1]])
         return e.mean(0) if len(e) else line[int(cx)]
     FILL = np.zeros((H, 4), np.float32)
     for j in range(H):

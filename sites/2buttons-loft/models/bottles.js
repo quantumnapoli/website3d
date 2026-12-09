@@ -1,50 +1,21 @@
-// Le bottiglie di marca del bar. Quasi tutte vengono dalle foto frontali mandate dal committente: la sagoma è il
-// profilo misurato sulla foto e la grafica è la foto stessa srotolata sul cilindro (media/bottles/, generate da
-// scripts/2buttons-loft/bottle-skins.py). Restano disegnate in codice solo Patrón, Fever-Tree e Coca-Cola, di cui la
-// foto non è arrivata. Le stesse parti servono alle bottiglie "di servizio" (mesh singole che il barman prende) e a
-// quelle in vetrina, istanziate a centinaia con pochi draw call.
+// Le bottiglie di marca del bar, tutte ricavate dalle foto frontali mandate dal committente: la sagoma è il profilo
+// misurato sulla foto e la grafica è la foto stessa srotolata sul cilindro (media/bottles/, generate da
+// scripts/2buttons-loft/bottle-skins.py). Le stesse parti servono alle bottiglie "di servizio" (mesh singole che il
+// barman prende) e a quelle in vetrina, istanziate a centinaia con pochi draw call.
 import * as THREE from 'three';
-import { DETAIL, canvasTex, sph, cyl } from '../clay.js';
-
-const SERIF = 'Georgia, "Times New Roman", "Liberation Serif", "Noto Serif", serif';
-const SANS = 'Fustat, "Helvetica Neue", Arial, sans-serif';
-const PXM = () => (DETAIL.k < 1 ? 2800 : 6200); // pixel per metro delle etichette
+import { DETAIL } from '../clay.js';
 
 /* ============================ geometria ============================ */
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-// profilo di una bottiglia: fondo smussato, corpo, spalla (tonda, a cono o stretta), collo e labbro
-function P({ r, h, sh, nr, nh, base = 0.007, shoulder = 'round', lip = 0.0022, r0 = r, bulge = 0 }) {
-  const p = [[0, 0], [r0 - base, 0], [r0 - base * 0.35, base * 0.18], [r0, base]];
-  const n = 6;
-  for (let i = 1; i <= n; i++) { const t = i / n; p.push([r0 + (r - r0) * t + Math.sin(Math.PI * t) * bulge, base + (h - base) * t]); }
-  const m = 10;
-  for (let i = 1; i <= m; i++) {
-    const t = i / m;
-    let e;
-    if (shoulder === 'cone') e = t < 0.15 ? (t / 0.15) ** 2 * 0.15 : t;
-    else if (shoulder === 'tight') e = 1 - (1 - t) ** 3;
-    else if (shoulder === 'long') e = 0.5 - 0.5 * Math.cos(Math.PI * t ** 0.8);
-    else e = 0.5 - 0.5 * Math.cos(Math.PI * t);
-    p.push([r + (nr - r) * e, h + sh * t]);
-  }
-  const top = h + sh + nh;
-  p.push([nr, top - 0.012], [nr + lip, top - 0.009], [nr + lip, top - 0.002], [nr * 0.8, top], [0, top]);
-  p.fillTo = h + sh; // altezza utile per il livello del liquido (corpo + spalla)
-  return p;
-}
 const topOf = (p) => p[p.length - 1][1];
-const rAt = (p, y) => {
-  for (let i = 1; i < p.length; i++) if (p[i][1] >= y && p[i - 1][1] <= y && p[i][1] > p[i - 1][1]) { const k = (y - p[i - 1][1]) / (p[i][1] - p[i - 1][1]); return p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k; }
-  return p[p.length - 2][0];
-};
-
 // solido di rivoluzione con la sezione a superellisse: sq 0 tonda, 1 quadrata con gli spigoli arrotondati (si
-// arrotonda da sola verso il collo); flutes: scanalature verticali; poly: sezione a n lati con una faccia davanti
-// (esagono del Roku), tonda verso il collo. u = 0,5 è il fronte (+z), la cucitura sta dietro.
+// arrotonda da sola verso il collo); poly: sezione a n lati con una faccia davanti
+// (esagono del Roku), tonda verso il collo; sz: profondità rispetto alla larghezza nelle bottiglie piatte (Patrón), solo
+// dove la sezione è quadrata. u = 0,5 è il fronte (+z), la cucitura sta dietro.
 // warp [mezzo angolo in gradi, quota]: il fronte occupa quella quota della larghezza della texture (pelli dalle
 // foto): il cambio di passo cade a ±90° o ±45°, dove c'è sempre un vertice, quindi l'immagine non si deforma.
-function revolve(prof, { sq = 0, flutes = 0, fk = 0, poly = 0, warp = null, seg = 48, sx = 1 } = {}) {
+function revolve(prof, { sq = 0, poly = 0, sz = 1, warp = null, seg = 48 } = {}) {
   const N = poly ? (seg > 32 ? 48 : 24) : Math.max(8, Math.ceil(seg / 8) * 8);
   const ta = warp ? warp[0] / 360 : 0, F = warp ? warp[1] : 0;
   const uOf = (t) => (!warp ? t : t < 0.5 - ta ? (t / (0.5 - ta)) * (1 - F) / 2 : t <= 0.5 + ta ? (1 - F) / 2 + ((t - 0.5 + ta) / (2 * ta)) * F : (1 + F) / 2 + ((t - 0.5 - ta) / (0.5 - ta)) * (1 - F) / 2);
@@ -60,9 +31,8 @@ function revolve(prof, { sq = 0, flutes = 0, fk = 0, poly = 0, warp = null, seg 
       const a = (j / N - 0.5) * Math.PI * 2;
       const c = Math.cos(a), s = Math.sin(a);
       let rr = r * (e === 2 ? 1 : Math.pow(Math.abs(c) ** e + Math.abs(s) ** e, -1 / e));
-      if (flutes) rr *= 1 + fk * Math.cos(a * flutes) * sstep(0.4, 0.8, r / rMax);
       if (poly) { const am = ((((a + hp) % (2 * hp)) + 2 * hp) % (2 * hp)) - hp; rr *= 1 + (Math.cos(hp) / Math.cos(am) - 1) * sstep(0.4, 0.8, r / rMax); }
-      pos.push(rr * s * sx, y, rr * c);
+      pos.push(rr * s, y, rr * c * (1 + (sz - 1) * k));
       uv.push(uOf(j / N), y / yTop);
     }
   }
@@ -95,100 +65,12 @@ function inset(p, d, top) {
   q.push([0, q[q.length - 1][1]]);
   return q;
 }
-// una fascia del profilo tra y0 e y1, allargata di g (capsule, collarini, etichette sul collo)
-function band(p, y0, y1, g = 0.0012, close = false) {
-  const q = [[rAt(p, y0) + g, y0]];
-  for (const [r, y] of p) if (y > y0 && y < y1) q.push([r + g, y]);
-  q.push([rAt(p, y1) + g, y1]);
-  if (close) q.push([Math.max(0.002, rAt(p, y1) * 0.6), y1 + 0.002], [0, y1 + 0.002]);
-  return q;
-}
-// etichetta avvolta su un corpo tondo: segmento di cilindro aperto, centrato sul fronte
-function wrapGeo(R, h, ang, y) {
-  return new THREE.CylinderGeometry(R, R, h, Math.max(12, Math.round(28 * DETAIL.k)), 1, true, -ang / 2, ang).translate(0, y, 0);
-}
-
-/* ============================ disegno delle etichette ============================ */
-// testo con spaziatura manuale (tracking in em), contorno opzionale sotto il riempimento, larghezza massima
-function T(ctx, s, x, y, o = {}) {
-  const { size = 60, weight = 400, family = SERIF, color = '#000', align = 'center', track = 0, italic = false, stroke = null, sw = 0, maxW = 0 } = o;
-  let fs = size;
-  const set = () => { ctx.font = `${italic ? 'italic ' : ''}${weight} ${fs}px ${family}`; };
-  set();
-  const chars = [...s];
-  const wOf = () => (track ? chars.reduce((w, ch) => w + ctx.measureText(ch).width, 0) + track * fs * (chars.length - 1) : ctx.measureText(s).width);
-  let w = wOf();
-  if (maxW && w > maxW) { fs *= maxW / w; set(); w = wOf(); }
-  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const pass = (fn) => {
-    if (!track) { fn(s, x0); return; }
-    let cx = x0;
-    for (const ch of chars) { fn(ch, cx); cx += ctx.measureText(ch).width + track * fs; }
-  };
-  if (stroke) { ctx.lineWidth = sw; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; pass((c, cx) => ctx.strokeText(c, cx, y)); }
-  ctx.fillStyle = color; pass((c, cx) => ctx.fillText(c, cx, y));
-  return w;
-}
-// texture di un'etichetta larga wm × hm metri: si disegna in un riquadro largo 1000 unità
-function labelTex(wm, hm, draw, { alpha = false } = {}) {
-  const px = PXM();
-  const w = Math.max(64, Math.min(1024, Math.round((wm * px) / 8) * 8));
-  const h = Math.max(64, Math.min(1024, Math.round((hm * px) / 8) * 8));
-  const H = (1000 * hm) / wm;
-  return canvasTex(w, h, (ctx) => {
-    ctx.scale(w / 1000, h / H);
-    if (!alpha) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1000, H); }
-    draw(ctx, 1000, H);
-  }, { aniso: 8 });
-}
-// carta con un velo di grana: l'etichetta non sembra un adesivo di plastica
-function paper(ctx, W, H, col, seed = 1) {
-  ctx.fillStyle = col; ctx.fillRect(0, 0, W, H);
-  let s = seed * 9301;
-  const R = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  ctx.globalAlpha = 0.05;
-  for (let i = 0; i < 900; i++) { ctx.fillStyle = R() > 0.5 ? '#000' : '#fff'; ctx.fillRect(R() * W, R() * H, 2 + R() * 3, 1 + R() * 2); }
-  ctx.globalAlpha = 1;
-}
-const frame = (ctx, x, y, w, h, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.strokeRect(x, y, w, h); };
-const LBL = {
-  /* ---- Patrón Silver: l'etichetta piccola con l'ape ---- */
-  patron(ctx, W, H) {
-    paper(ctx, W, H, '#efe8d8', 13);
-    frame(ctx, 18, 18, W - 36, H - 36, '#2f6b3a', 5);
-    // ape
-    const bx = W / 2, by = H * 0.3;
-    ctx.fillStyle = 'rgba(160,190,200,0.7)';
-    for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(bx + d * 36, by - 30, 40, 22, d * -0.5, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = '#e8b62a'; ctx.beginPath(); ctx.ellipse(bx, by, 26, 44, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1a1a1a'; for (let i = -1; i <= 1; i++) ctx.fillRect(bx - 26, by + i * 22 - 5, 52, 10);
-    ctx.beginPath(); ctx.arc(bx, by - 48, 16, 0, Math.PI * 2); ctx.fill();
-    T(ctx, 'PATRÓN', W / 2, H * 0.72, { size: H * 0.2, weight: 700, family: SERIF, color: '#1a1a1a', track: 0.1, maxW: W - 90 });
-    T(ctx, 'SILVER', W / 2, H * 0.88, { size: H * 0.1, weight: 700, family: SANS, color: '#2f6b3a', track: 0.4 });
-  },
-  /* ---- Coca-Cola in vetro: la scritta bianca stampata sul vetro, sotto una fascia ---- */
-  cola(ctx, W, H) {
-    T(ctx, 'Coca-Cola', W / 2, H * 0.62, { size: H * 0.5, weight: 700, family: SERIF, italic: true, color: '#f6f4ef', maxW: W * 0.86 });
-    ctx.fillStyle = '#f6f4ef'; ctx.fillRect(W * 0.2, H * 0.78, W * 0.6, H * 0.035);
-  },
-  /* ---- Fever-Tree: bianco, l'albero e il nastro dorato ---- */
-  fevertree(ctx, W, H) {
-    paper(ctx, W, H, '#fbfaf6', 19);
-    ctx.fillStyle = '#c9a253'; ctx.fillRect(0, H * 0.06, W, H * 0.04); ctx.fillRect(0, H * 0.9, W, H * 0.04);
-    ctx.fillStyle = '#1f3b2c'; ctx.fillRect(W / 2 - 8, H * 0.24, 16, H * 0.14);
-    for (const [x, y, r] of [[0, 0, 60], [-60, 18, 44], [60, 18, 44], [-30, -30, 40], [30, -30, 40]]) { ctx.beginPath(); ctx.arc(W / 2 + x, H * 0.2 + y, r, 0, Math.PI * 2); ctx.fill(); }
-    T(ctx, 'FEVER-TREE', W / 2, H * 0.58, { size: H * 0.13, weight: 700, family: SERIF, color: '#1f2f4a', track: 0.06, maxW: W - 120 });
-    T(ctx, 'INDIAN TONIC WATER', W / 2, H * 0.74, { size: H * 0.065, weight: 700, family: SANS, color: '#1f2f4a', track: 0.18, maxW: W - 120 });
-  },
-};
-
 /* ============================ le bottiglie dalle foto ============================ */
 // La sagoma è il profilo di rivoluzione (r e y in frazioni dell'altezza, dal fondo, tappo compreso); la "pelle"
 // (media/bottles/<chiave>.webp, e <chiave>-s.webp a metà lato per i telefoni) è la foto srotolata sul cilindro: il
 // fronte viene dalla foto, il retro e i fianchi dal colore della bottiglia. Dove la foto mostra vetro chiaro la pelle
 // è trasparente (alpha) e dentro c'è il liquido (liquid); le etichette di carta restano opache. sq: sezione quadrata;
-// poly: a n lati; flutes: scanalata; warp: pelle a fronte largo (vedi revolve). Le altezze h, in metri, sono quelle
+// poly: a n lati; sz: profondità ridotta; warp: pelle a fronte largo (vedi revolve). Le altezze h, in metri, sono quelle
 // tipiche del formato e restano provvisorie finché non arrivano le misure vere.
 const PHOTO_PROF = {
   aperol: [.0000,.0000,.1278,.0000,.1283,.0104,.1325,.0208,.1325,.0312,.1309,.0417,.1299,.0521,.1309,.0625,.1309,.0729,.1309,.0833,.1341,.0938,.1367,.1042,.1388,.1146,.1383,.1250,.1362,.1354,.1304,.1458,.1151,.1562,.1136,.1667,.1141,.1771,.1151,.1875,.1088,.1979,.1057,.2083,.1057,.2188,.1057,.2292,.1067,.2396,.1088,.2500,.1073,.2604,.1073,.2708,.1073,.2812,.1094,.2917,.1104,.3021,.1104,.3125,.1104,.3229,.1104,.3333,.1104,.3438,.1136,.3542,.1136,.3646,.1136,.3750,.1136,.3854,.1136,.3958,.1141,.4062,.1157,.4167,.1167,.4271,.1167,.4375,.1167,.4479,.1167,.4583,.1183,.4688,.1183,.4792,.1199,.4896,.1199,.5000,.1199,.5104,.1199,.5208,.1204,.5312,.1230,.5417,.1230,.5521,.1230,.5625,.1209,.5729,.1199,.5833,.1157,.5938,.1073,.6042,.0973,.6146,.0852,.6250,.0757,.6354,.0663,.6458,.0573,.6562,.0536,.6667,.0536,.6771,.0547,.6875,.0557,.6979,.0568,.7083,.0568,.7188,.0552,.7292,.0552,.7396,.0547,.7500,.0531,.7604,.0510,.7708,.0489,.7812,.0500,.7917,.0505,.8021,.0489,.8125,.0489,.8229,.0489,.8333,.0489,.8438,.0484,.8542,.0473,.8646,.0473,.8750,.0473,.8854,.0478,.8958,.0505,.9062,.0500,.9167,.0468,.9271,.0457,.9375,.0473,.9479,.0489,.9583,.0489,.9688,.0463,.9792,.0216,.9896,.0032,1.0000,.0000,1.0000],
@@ -197,7 +79,7 @@ const PHOTO_PROF = {
   vermouth: [.0000,.0000,.1397,.0000,.1414,.0104,.1411,.0208,.1406,.0312,.1403,.0417,.1394,.0521,.1406,.0625,.1394,.0729,.1346,.0833,.1269,.0938,.1263,.1042,.1252,.1146,.1212,.1250,.1210,.1354,.1176,.1458,.1150,.1562,.1150,.1667,.1150,.1771,.1192,.1875,.1261,.1979,.1269,.2083,.1266,.2188,.1252,.2292,.1261,.2396,.1235,.2500,.1261,.2604,.1275,.2708,.1278,.2812,.1269,.2917,.1269,.3021,.1272,.3125,.1286,.3229,.1261,.3333,.1261,.3438,.1244,.3542,.1249,.3646,.1275,.3750,.1269,.3854,.1261,.3958,.1258,.4062,.1269,.4167,.1278,.4271,.1278,.4375,.1278,.4479,.1286,.4583,.1286,.4688,.1286,.4792,.1286,.4896,.1295,.5000,.1354,.5104,.1357,.5208,.1388,.5312,.1388,.5417,.1406,.5521,.1388,.5625,.1386,.5729,.1397,.5833,.1397,.5938,.1403,.6042,.1368,.6146,.1374,.6250,.1397,.6354,.1406,.6458,.1377,.6562,.1286,.6667,.1261,.6771,.1207,.6875,.1141,.6979,.1053,.7083,.0920,.7188,.0784,.7292,.0605,.7396,.0556,.7500,.0531,.7604,.0477,.7708,.0460,.7812,.0477,.7917,.0480,.8021,.0486,.8125,.0486,.8229,.0486,.8333,.0474,.8438,.0460,.8542,.0477,.8646,.0469,.8750,.0463,.8854,.0471,.8958,.0488,.9062,.0545,.9167,.0545,.9271,.0539,.9375,.0545,.9479,.0537,.9583,.0537,.9688,.0514,.9792,.0460,.9896,.0315,1.0000,.0000,1.0000],
   whisky: [.0000,.0000,.1422,.0000,.1494,.0104,.1540,.0208,.1562,.0312,.1570,.0417,.1573,.0521,.1577,.0625,.1579,.0729,.1568,.0833,.1533,.0938,.1517,.1042,.1517,.1146,.1517,.1250,.1517,.1354,.1517,.1458,.1517,.1562,.1517,.1667,.1517,.1771,.1517,.1875,.1517,.1979,.1517,.2083,.1517,.2188,.1517,.2292,.1517,.2396,.1517,.2500,.1517,.2604,.1517,.2708,.1517,.2812,.1517,.2917,.1517,.3021,.1517,.3125,.1517,.3229,.1517,.3333,.1517,.3438,.1517,.3542,.1517,.3646,.1517,.3750,.1517,.3854,.1517,.3958,.1517,.4062,.1517,.4167,.1517,.4271,.1517,.4375,.1517,.4479,.1517,.4583,.1517,.4688,.1517,.4792,.1517,.4896,.1514,.5000,.1516,.5104,.1543,.5208,.1573,.5312,.1582,.5417,.1581,.5521,.1568,.5625,.1547,.5729,.1484,.5833,.1365,.5938,.1283,.6042,.1138,.6146,.0925,.6250,.0787,.6354,.0709,.6458,.0706,.6562,.0714,.6667,.0675,.6771,.0693,.6875,.0719,.6979,.0738,.7083,.0750,.7188,.0755,.7292,.0756,.7396,.0753,.7500,.0740,.7604,.0722,.7708,.0701,.7812,.0677,.7917,.0654,.8021,.0631,.8125,.0612,.8229,.0596,.8333,.0583,.8438,.0573,.8542,.0565,.8646,.0559,.8750,.0555,.8854,.0598,.8958,.0594,.9062,.0589,.9167,.0583,.9271,.0583,.9375,.0583,.9479,.0583,.9583,.0583,.9688,.0583,.9792,.0540,.9896,.0446,1.0000,.0000,1.0000],
   prosecco: [.0000,.0000,.1428,.0000,.1477,.0104,.1567,.0208,.1609,.0312,.1634,.0521,.1656,.1458,.1696,.2188,.1721,.3021,.1721,.3438,.1743,.3854,.1743,.4271,.1730,.4375,.1665,.4688,.1595,.4896,.1493,.5104,.1350,.5312,.0990,.5729,.0848,.5938,.0694,.6250,.0630,.6458,.0581,.6771,.0581,.7188,.0570,.7396,.0548,.7500,.0550,.8333,.0567,.8438,.0621,.8542,.0635,.8646,.0634,.8750,.0570,.9167,.0559,.9375,.0559,.9792,.0505,.9896,.0472,1.0000,.0000,1.0000],
-  coffee: [.0000,.0000,.0948,.0000,.1040,.0104,.1254,.0208,.1284,.0312,.1315,.0521,.1315,.0833,.1346,.1042,.1335,.1146,.1274,.1250,.1223,.1562,.1223,.1667,.1254,.1771,.1254,.3438,.1284,.3542,.1284,.4896,.1315,.5104,.1315,.6146,.1203,.6562,.1111,.6771,.0989,.6979,.0765,.7292,.0703,.7396,.0703,.7604,.0642,.7708,.0551,.7812,.0489,.7917,.0489,.8021,.0520,.8125,.0520,.8542,.0459,.8750,.0459,.9167,.0428,.9271,.0459,.9479,.0459,.9896,.0413,1.0000,.0000,1.0000],
+  coffee: [.0000,.0000,.1275,.0000,.1373,.0312,.1387,.0417,.1387,.0625,.1401,.0729,.1393,.0938,.1328,.1042,.1303,.1146,.1275,.1458,.1275,.1875,.1289,.2083,.1275,.2396,.1275,.3750,.1289,.3854,.1289,.5000,.1303,.5104,.1303,.5729,.1252,.6354,.1199,.6667,.1165,.6771,.1148,.6875,.1109,.6979,.1061,.7188,.0928,.7604,.0866,.7708,.0770,.7917,.0754,.8021,.0751,.8125,.0675,.8229,.0570,.8333,.0528,.8438,.0514,.8646,.0514,.8854,.0522,.8958,.0565,.9062,.0585,.9271,.0570,.9479,.0570,.9688,.0528,1.0000,.0000,1.0000],
   vodka: [.0000,.0000,.1376,.0000,.1411,.0104,.1681,.0208,.1752,.0312,.1799,.0417,.1817,.0521,.1799,.0625,.1799,.1042,.1769,.1146,.1764,.1250,.1764,.1354,.1781,.1458,.1817,.1562,.1817,.1771,.1799,.1875,.1799,.2292,.1781,.2500,.1799,.2604,.1799,.3021,.1781,.3125,.1781,.3333,.1799,.3438,.1799,.3750,.1781,.3854,.1781,.3958,.1817,.4062,.1817,.4167,.1769,.4271,.1764,.4375,.1764,.4583,.1799,.4896,.1769,.5104,.1764,.5521,.1781,.5729,.1817,.5938,.1817,.6146,.1799,.6250,.1817,.6354,.1793,.6562,.1699,.6667,.1652,.6875,.1417,.7083,.1264,.7292,.0988,.7396,.0864,.7500,.0794,.7604,.0706,.7708,.0670,.7917,.0670,.8021,.0653,.8125,.0658,.8438,.0688,.8646,.0670,.8854,.0682,.8958,.0799,.9062,.0811,.9167,.0794,.9271,.0794,.9479,.0776,.9583,.0776,.9792,.0811,1.0000,.0000,1.0000],
   rum: [.0000,.0000,.0813,.0000,.0954,.0104,.1213,.0208,.1267,.0312,.1291,.0521,.1261,.0833,.1261,.6042,.1285,.6250,.1291,.6562,.1261,.6667,.1198,.6771,.1088,.6875,.0673,.7188,.0560,.7292,.0482,.7396,.0455,.7500,.0440,.7812,.0440,.9688,.0425,1.0000,.0000,1.0000],
   triple: [.0000,.0000,.1758,.0000,.1804,.0104,.1915,.0208,.1957,.0312,.1960,.0417,.1960,.0938,.1950,.1146,.1950,.5729,.1935,.5938,.1883,.6146,.1799,.6354,.1743,.6458,.1649,.6562,.1543,.6667,.1410,.6771,.1206,.6875,.0965,.6979,.0843,.7083,.0788,.7188,.0758,.7292,.0697,.8021,.0707,.9792,.0674,.9896,.0657,1.0000,.0000,1.0000],
@@ -209,6 +91,9 @@ const PHOTO_PROF = {
   grandtour: [.0000,.0000,.1645,.0000,.1692,.0104,.1809,.0208,.1847,.0417,.1840,.6458,.1794,.6562,.1666,.6667,.0768,.7292,.0673,.7396,.0671,.8021,.0683,.8438,.0671,.8542,.0671,.8750,.0678,.8854,.0707,.8958,.0707,.9375,.0730,.9583,.0718,1.0000,.0000,1.0000],
   ginepraio: [.0000,.0000,.1224,.0000,.1252,.0104,.1332,.0312,.1422,.0417,.1730,.0625,.1817,.0729,.1918,.0938,.1958,.1042,.1981,.1146,.1983,.1250,.1983,.4062,.1994,.4271,.1994,.4688,.2006,.4792,.2006,.5833,.2017,.5938,.2017,.6875,.2001,.6979,.1944,.7188,.1852,.7396,.1785,.7500,.1590,.7708,.1454,.7812,.1270,.7917,.1036,.8021,.0868,.8125,.0771,.8229,.0721,.8333,.0663,.8542,.0649,.8646,.0638,.8958,.0686,.9062,.0764,.9167,.0810,.9375,.0810,.9792,.0776,1.0000,.0000,1.0000],
   roku: [.0000,.0000,.1742,.0000,.1873,.0104,.2387,.0208,.2558,.0312,.2548,.0729,.2512,.0938,.2493,.1250,.2480,.2396,.2480,.6667,.2490,.6875,.2561,.7188,.2566,.7292,.2563,.7396,.2523,.7500,.2323,.7604,.1731,.7812,.1089,.8021,.0879,.8125,.0783,.8229,.0724,.8438,.0699,.8646,.0717,.9271,.0711,.9792,.0628,.9896,.0589,1.0000,.0000,1.0000],
+  tequila: [.0000,.0000,.2639,.0000,.2694,.0104,.2855,.0208,.2886,.0312,.2917,.0625,.2917,.1146,.2935,.1250,.2935,.2083,.2917,.2188,.2917,.2500,.2898,.2604,.2898,.2812,.2861,.3125,.2880,.3438,.2861,.3542,.2806,.3646,.2806,.3750,.2756,.3854,.2750,.4062,.2719,.4271,.2688,.4375,.2639,.4479,.2602,.4688,.2565,.4792,.2491,.4896,.2435,.5000,.2343,.5104,.2299,.5208,.2157,.5312,.2120,.5417,.2022,.5521,.1861,.5625,.1657,.5729,.1540,.5833,.1306,.5938,.1164,.6042,.0991,.6250,.0991,.6458,.0972,.6562,.0972,.6667,.0898,.6875,.0880,.6979,.0880,.7083,.0843,.7396,.0843,.7812,.0954,.7917,.1028,.8021,.1262,.8125,.1268,.8333,.1176,.8438,.1120,.8542,.1120,.9167,.0948,.9583,.0781,.9792,.0713,.9896,.0546,1.0000,.0000,1.0000],
+  tonic: [.0000,.0000,.1206,.0000,.1250,.0104,.1338,.0208,.1382,.0417,.1360,.0521,.1360,.0625,.1338,.0729,.1338,.0938,.1301,.1042,.1228,.1354,.1250,.1458,.1243,.1667,.1228,.1771,.1228,.1875,.1250,.1979,.1250,.2292,.1286,.2396,.1294,.2812,.1338,.2917,.1360,.3021,.1316,.3229,.1316,.3542,.1338,.3646,.1338,.3750,.1294,.3854,.1294,.3958,.1316,.4062,.1316,.4375,.1294,.4583,.1286,.4896,.1272,.5000,.1206,.5208,.1206,.5312,.1184,.5521,.1162,.5625,.1082,.5729,.1016,.5938,.0950,.6042,.0885,.6250,.0877,.6354,.0855,.6458,.0811,.6562,.0790,.6667,.0811,.6771,.0943,.6979,.0943,.7188,.0870,.7292,.0811,.7604,.0790,.7812,.0731,.8021,.0724,.8229,.0680,.8438,.0680,.8542,.0658,.8646,.0658,.8854,.0673,.8958,.0746,.9062,.0746,.9167,.0709,.9271,.0702,.9375,.0702,.9896,.0632,1.0000,.0000,1.0000],
+  cola: [.0000,.0000,.0889,.0000,.1000,.0104,.1179,.0208,.1296,.0312,.1327,.0417,.1370,.0938,.1370,.1042,.1352,.1146,.1352,.1458,.1333,.1667,.1296,.1875,.1241,.1979,.1179,.2188,.1167,.2396,.1204,.2708,.1296,.3229,.1303,.3438,.1333,.3542,.1315,.3646,.1333,.3750,.1333,.3854,.1358,.3958,.1407,.4062,.1407,.4167,.1426,.4271,.1401,.4479,.1352,.4583,.1321,.4688,.1315,.4896,.1296,.5000,.1315,.5104,.1315,.5208,.1278,.5521,.1278,.5833,.1296,.5938,.1259,.6250,.1259,.6458,.1241,.6562,.1173,.6771,.1136,.6979,.1130,.7083,.1049,.7188,.1000,.7292,.0982,.7396,.0944,.7500,.0846,.7708,.0815,.7812,.0803,.7917,.0741,.8021,.0710,.8125,.0630,.8438,.0593,.8646,.0574,.9062,.0593,.9167,.0630,.9271,.0667,.9479,.0667,.9792,.0630,1.0000,.0000,1.0000],
 };
 const FRONT = [90, 0.8], FACE = [45, 0.7];
 const PHOTO = {
@@ -230,11 +115,13 @@ const PHOTO = {
   grandtour: { h: 0.225, alpha: true, liquid: true, warp: FRONT },
   ginepraio: { h: 0.21, alpha: true, liquid: true, warp: FRONT },
   roku: { h: 0.205, alpha: true, liquid: true, poly: 6, warp: FRONT },
+  tequila: { h: 0.205, alpha: true, liquid: true, sq: 1, sz: 0.66, warp: FACE },
+  tonic: { h: 0.165, alpha: true, liquid: true, warp: FRONT },
+  cola: { h: 0.224, alpha: true, warp: FRONT },
 };
 function photoProf(key) {
   const a = PHOTO_PROF[key], H = PHOTO[key].h, p = [];
   for (let i = 0; i < a.length; i += 2) p.push([a[i] * H, a[i + 1] * H]);
-  p.fillTo = H * 0.7;
   return p;
 }
 // profilo alleggerito per le bottiglie viste da lontano (mensole): restano i punti che spostano la sagoma di più di
@@ -252,9 +139,7 @@ function slimProf(prof, eps = 0.0004) {
     }
     if (worst > eps) { keep[at] = 1; todo.push([a, at], [at, b]); }
   }
-  const out = prof.filter((_, i) => keep[i]);
-  out.fillTo = prof.fillTo;
-  return out;
+  return prof.filter((_, i) => keep[i]);
 }
 const TEXL = new THREE.TextureLoader();
 const skinTex = (key) => mat(`x${key}`, () => {
@@ -274,42 +159,30 @@ const skinMat = (key) => mat(`s${key}`, () => {
 const skinCut = (key) => mat(`k${key}`, () => new THREE.MeshPhysicalMaterial({ map: skinTex(key), ...SKIN, alphaTest: 0.5 }));
 
 /* ============================ le marche ============================ */
+// nome e colore del liquido (per la versata e, nei vetri chiari, per il liquido dentro)
 export const BRANDS = {
-  // dalle foto: nome e colore del liquido (per la versata e, nei vetri chiari, per il liquido dentro)
-  gin: { photo: true, name: 'Gin Mare', liquid: '#e9f4f4', clear: true },
-  vermouth: { photo: true, name: 'Martini Rosso', liquid: '#5a1210' },
-  bitter: { photo: true, name: 'Campari', liquid: '#cf101e' },
-  aperol: { photo: true, name: 'Aperol', liquid: '#ff5a0a' },
-  whisky: { photo: true, name: "Jack Daniel's", liquid: '#8c4410' },
-  rum: { photo: true, name: 'Bacardí Carta Blanca', liquid: '#f3efe2', clear: true },
-  triple: { photo: true, name: 'Cointreau', liquid: '#e7862a' },
-  vodka: { photo: true, name: 'Absolut Vodka', liquid: '#f2f5f7', clear: true },
-  coffee: { photo: true, name: 'Kahlúa', liquid: '#24100a' },
-  prosecco: { photo: true, name: 'San Martino Prosecco', liquid: '#efe0a0' },
-  elder: { photo: true, name: 'St-Germain', liquid: '#ecd585' },
+  gin: { name: 'Gin Mare', liquid: '#e9f4f4', clear: true },
+  vermouth: { name: 'Martini Rosso', liquid: '#5a1210' },
+  bitter: { name: 'Campari', liquid: '#cf101e' },
+  aperol: { name: 'Aperol', liquid: '#ff5a0a' },
+  whisky: { name: "Jack Daniel's", liquid: '#8c4410' },
+  rum: { name: 'Bacardí Carta Blanca', liquid: '#f3efe2', clear: true },
+  triple: { name: 'Cointreau', liquid: '#e7862a' },
+  vodka: { name: 'Absolut Vodka', liquid: '#f2f5f7', clear: true },
+  coffee: { name: 'Kahlúa', liquid: '#24100a' },
+  prosecco: { name: 'San Martino Prosecco', liquid: '#efe0a0' },
+  elder: { name: 'St-Germain', liquid: '#ecd585' },
+  tequila: { name: 'Patrón Silver', liquid: '#f2ead0', clear: true },
+  tonic: { name: 'Fever-Tree Mediterranean Tonic', liquid: '#e9f4f2', clear: true },
+  cola: { name: 'Coca-Cola', liquid: '#3a1a0c' },
   // solo in vetrina: non entrano nelle ricette del menu
-  sabatini0: { photo: true, name: 'Sabatini 0.0', liquid: '#e9f4f4', clear: true },
-  moskovskaya: { photo: true, name: 'Moskovskaya', liquid: '#f2f5f7', clear: true },
-  sabatini: { photo: true, name: 'Sabatini Gin', liquid: '#e9f4f4', clear: true },
-  oldtom: { photo: true, name: 'Old Tom Gin Winestillery', liquid: '#f3e6dc', clear: true },
-  grandtour: { photo: true, name: 'Grand Tour', liquid: '#e9f4f4', clear: true },
-  ginepraio: { photo: true, name: 'Ginepraio', liquid: '#e9f4f4', clear: true },
-  roku: { photo: true, name: 'Roku Gin', liquid: '#e9f4f4', clear: true },
-  // disegnate: liquid/fill colore e livello (frazione di corpo + spalla); glass: colore e opacità del vetro
-  tequila: { name: 'Patrón Silver', liquid: '#f2ead0', clear: true, fill: 0.8, glass: ['#e6f0ee', 0.36],
-    prof: P({ r: 0.05, h: 0.13, sh: 0.034, nr: 0.018, nh: 0.028, shoulder: 'tight', base: 0.01 }),
-    label: { draw: 'patron', y: 0.078, h: 0.05, ang: 1.15 },
-    neck: { color: '#2f6b3a', y0: 0.17, y1: 0.18 },
-    cap: { kind: 'ball', color: '#cfa679', h: 0.05 } },
-  // la bottiglietta di vetro sagomata, con le scanalature e la vita stretta
-  cola: { name: 'Coca-Cola', liquid: '#3a1a0c', fill: 0.86, glass: ['#cfe0d0', 0.3], flutes: 16, fk: 0.03,
-    prof: Object.assign([[0, 0], [0.026, 0], [0.0285, 0.006], [0.029, 0.03], [0.0305, 0.06], [0.031, 0.08], [0.027, 0.1], [0.0245, 0.115], [0.0255, 0.13], [0.028, 0.145], [0.026, 0.16], [0.019, 0.18], [0.0135, 0.2], [0.0125, 0.215], [0.0145, 0.218], [0.0145, 0.222], [0.0105, 0.224], [0, 0.224]], { fillTo: 0.19 }),
-    label: { draw: 'cola', y: 0.052, h: 0.03, ang: 2.4, alpha: true },
-    cap: { kind: 'crown', color: '#c8102e', metal: true, h: 0.012 } },
-  tonic: { name: 'Fever-Tree Indian Tonic', liquid: '#e9f4f2', clear: true, fill: 0.85, glass: ['#e8f1ef', 0.3],
-    prof: P({ r: 0.026, h: 0.08, sh: 0.038, nr: 0.0115, nh: 0.035, base: 0.005 }),
-    label: { draw: 'fevertree', y: 0.05, h: 0.055, ang: 2.4 },
-    cap: { kind: 'crown', color: '#c9a253', metal: true, h: 0.012 } },
+  sabatini0: { name: 'Sabatini 0.0', liquid: '#e9f4f4', clear: true },
+  moskovskaya: { name: 'Moskovskaya', liquid: '#f2f5f7', clear: true },
+  sabatini: { name: 'Sabatini Gin', liquid: '#e9f4f4', clear: true },
+  oldtom: { name: 'Old Tom Gin Winestillery', liquid: '#f3e6dc', clear: true },
+  grandtour: { name: 'Grand Tour', liquid: '#e9f4f4', clear: true },
+  ginepraio: { name: 'Ginepraio', liquid: '#e9f4f4', clear: true },
+  roku: { name: 'Roku Gin', liquid: '#e9f4f4', clear: true },
 };
 // le bottiglie in vetrina: quante di ciascuna (più Jack Daniel's, come chiesto)
 const SHELF_MIX = { whisky: 5, gin: 3, vermouth: 3, bitter: 3, aperol: 3, rum: 2, tequila: 2, triple: 2, vodka: 2, coffee: 2, prosecco: 3, elder: 2,
@@ -318,16 +191,9 @@ const SHELF_MIX = { whisky: 5, gin: 3, vermouth: 3, bitter: 3, aperol: 3, rum: 2
 /* ============================ materiali e parti ============================ */
 const MATS = new Map();
 const mat = (key, fn) => { if (!MATS.has(key)) MATS.set(key, fn()); return MATS.get(key); };
-// vetro: velo sottile e scuro (sul pannello d'onice un vetro chiaro e opaco sbiancherebbe i liquidi), riflessi dal
-// clearcoat; i vetri colorati (Cointreau, prosecco) restano più pieni
-const glassMat = (col, op) => mat(`g${col}${op}`, () => {
-  const dark = op > 0.5;
-  return new THREE.MeshPhysicalMaterial({ color: new THREE.Color(col).multiplyScalar(dark ? 1 : 0.62), roughness: 0.03, metalness: 0, transparent: true, opacity: dark ? op : op * 0.42, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: dark ? 1.6 : 2.6, depthWrite: false, specularIntensity: 1 });
-});
 const liqMat = (b) => mat(`l${b.liquid}${b.clear ? 1 : 0}`, () => b.clear
   ? new THREE.MeshPhysicalMaterial({ color: b.liquid, roughness: 0.05, transparent: true, opacity: 0.1, depthWrite: false })
   : new THREE.MeshStandardMaterial({ color: b.liquid, roughness: 0.1, emissive: b.liquid, emissiveIntensity: new THREE.Color(b.liquid).getHSL({}).l < 0.3 ? 0.06 : 0.16 }));
-const capMat = (col, metal) => mat(`c${col}${metal ? 1 : 0}`, () => new THREE.MeshStandardMaterial({ color: col, roughness: metal ? 0.22 : 0.38, metalness: metal ? 1 : 0.15 }));
 
 const PARTS = new Map();
 // le parti di una bottiglia: [{ geo, mat, ro }] con le geometrie già al loro posto (origine: fondo, al centro)
@@ -336,53 +202,16 @@ export function bottleParts(key, lod = 'hi') {
   if (PARTS.has(id)) return PARTS.get(id);
   const b = BRANDS[key];
   const seg = (lod === 'hi' ? 56 : 24) * (DETAIL.k < 1 ? 0.6 : 1);
-  if (b.photo) {
-    // dalla foto: una sola superficie con la pelle; nei vetri chiari, solo da vicino, anche il liquido dentro
-    // (in vetrina è un velo che non si vede e costerebbe un disegno in più per marca)
-    const P = PHOTO[key], full = photoProf(key), top = topOf(full), prof = lod === 'hi' ? full : slimProf(full);
-    const parts = [];
-    const shape = { sq: P.sq || 0, poly: P.poly || 0, flutes: P.flutes || 0, fk: P.fk || 0 };
-    if (P.liquid && lod === 'hi') parts.push({ geo: revolve(inset(prof, 0.004, top * 0.62), { ...shape, seg: seg * 0.75 }), mat: liqMat(b), ro: 1 });
-    const skin = revolve(prof, { ...shape, warp: P.warp, seg: seg * 1.15 });
-    if (P.alpha) parts.push({ geo: skin, mat: skinCut(key), ro: 0, own: true });
-    parts.push({ geo: skin, mat: skinMat(key), ro: 2 });
-    const out = { parts, meta: { key, h: top, neck: top * 0.93, r: Math.max(...prof.map((q) => q[0])), liquid: b.liquid } };
-    PARTS.set(id, out);
-    return out;
-  }
-  const sq = b.sq || 0;
-  const opt = { sq, flutes: b.flutes, fk: b.fk, seg };
-  const prof = b.prof, top = topOf(prof);
+  // una sola superficie con la pelle; nei vetri chiari, solo da vicino, anche il liquido dentro (in vetrina è un velo
+  // che non si vede e costerebbe un disegno in più per marca)
+  const P = PHOTO[key], full = photoProf(key), top = topOf(full), prof = lod === 'hi' ? full : slimProf(full);
   const parts = [];
-  // liquido e vetro
-  const fillY = Math.max(0.03, prof.fillTo * b.fill);
-  parts.push({ geo: revolve(inset(prof, 0.0035, fillY), { ...opt, seg: seg * 0.75 }), mat: liqMat(b), ro: 1 });
-  parts.push({ geo: revolve(prof, opt), mat: glassMat(...b.glass), ro: 2 });
-  // etichetta
-  const L = b.label;
-  if (L) {
-    const R = rAt(prof, L.y) * (b.flutes ? 1 + b.fk : 1);
-    const tex = mat(`t${key}`, () => labelTex(L.ang * R, L.h, LBL[L.draw], { alpha: L.alpha }));
-    const m = mat(`m${key}`, () => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, transparent: !!L.alpha, depthWrite: !L.alpha, alphaTest: L.alpha ? 0.02 : 0 }));
-    parts.push({ geo: wrapGeo(R + 0.0008, L.h, L.ang, L.y), mat: m, ro: L.alpha ? 3 : 0 });
-  }
-  // collarino sul collo
-  if (b.neck) parts.push({ geo: revolve(band(prof, b.neck.y0, b.neck.y1, 0.0009), { ...opt, sq: sq * 0.5 }), mat: capMat(b.neck.color, false), ro: 0 });
-  // tappo
-  if (b.cap) {
-    const C = b.cap, nr = rAt(prof, top - 0.004);
-    const cm = capMat(C.color, C.metal);
-    if (C.kind === 'screw' || C.kind === 'crown') {
-      const r = nr + 0.0026;
-      const cp = [[0, 0], [r, 0], [r, C.h - 0.003], [r - 0.002, C.h], [0, C.h]];
-      parts.push({ geo: revolve(cp, { seg: seg * 0.8, flutes: C.kind === 'crown' ? 21 : 36, fk: 0.03 }).translate(0, top - C.h * 0.72, 0), mat: cm, ro: 0 });
-    } else if (C.kind === 'ball') {
-      parts.push({ geo: cyl(nr - 0.002, nr - 0.002, 0.016, 18).translate(0, top + 0.006, 0), mat: capMat('#d8c4a0', false), ro: 0 });
-      parts.push({ geo: sph(C.h * 0.5, 28, 20).translate(0, top + 0.012 + C.h * 0.46, 0), mat: cm, ro: 0 });
-    }
-  }
-  const capTop = b.cap ? top + (b.cap.kind === 'ball' ? 0.012 + b.cap.h * 0.96 : b.cap.h * 0.28) : top;
-  const out = { parts, meta: { key, h: capTop, neck: top, r: Math.max(...prof.map((q) => q[0])), liquid: b.liquid } };
+  const shape = { sq: P.sq || 0, poly: P.poly || 0, sz: P.sz || 1 };
+  if (P.liquid && lod === 'hi') parts.push({ geo: revolve(inset(prof, 0.004, top * 0.62), { ...shape, seg: seg * 0.75 }), mat: liqMat(b), ro: 1 });
+  const skin = revolve(prof, { ...shape, warp: P.warp, seg: seg * 1.15 });
+  if (P.alpha) parts.push({ geo: skin, mat: skinCut(key), ro: 0, own: true });
+  parts.push({ geo: skin, mat: skinMat(key), ro: 2 });
+  const out = { parts, meta: { key, h: top, neck: top * 0.93, r: Math.max(...prof.map((q) => q[0])), liquid: b.liquid } };
   PARTS.set(id, out);
   return out;
 }
@@ -436,7 +265,7 @@ export function shelfRow({ x0, x1, y, z, seed = 1, step = 0.118, jitter = 0.05 }
     if (k === last) k = bag[Math.floor(R() * bag.length)];
     last = k;
     const n = 2 + (R() > 0.55 ? 1 : 0);
-    const w = BRANDS[k].photo ? Math.max(...photoProf(k).map((q) => q[0])) * 2 + 0.02 : (BRANDS[k].sq ? 0.105 : BRANDS[k].prof[3][0] * 2 + 0.028);
+    const w = Math.max(...photoProf(k).map((q) => q[0])) * 2 + 0.02;
     for (let i = 0; i < n && x < x1 - step * 0.4; i++) { out.push({ key: k, x, y, z, ry: (R() - 0.5) * jitter }); x += Math.max(step * 0.82, w); }
     x += step * 0.25;
   }
