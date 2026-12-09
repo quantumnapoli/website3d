@@ -550,7 +550,8 @@ p { margin: 0; }
   .shop { height: 100svh; min-height: 560px; padding: calc(var(--hud-h) + 12px) 16px 14px; display: flex; flex-direction: column; gap: 10px; }
   .shop-head .kicker, .shop-help, .loot-h { display: none; }
   .shop-head h2 { font-size: clamp(22px, 7vw, 30px); }
-  .sel { margin: 0; gap: 8px; }
+  .shop-head h2 { line-height: 1; }
+  .sel { margin: 8px 0 0; gap: 8px; }   /* spazio per l'etichetta P1 sopra la tessera scelta */
   .sel-tile { flex: 1; width: auto; padding: 6px 4px 7px; gap: 4px; }
   .sel-tile img { height: 30px; }
   .sel-tile span { font-size: 11px; }
