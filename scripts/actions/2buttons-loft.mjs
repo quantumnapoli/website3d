@@ -1,4 +1,4 @@
-// Azioni di verifica per 2Buttons — The Loft: navigazione con pin, click 3D, tastiera, menu, Esc,
+// Azioni di verifica per Two Buttons — The Loft: navigazione con pin, click 3D, tastiera, menu, Esc,
 // e le interazioni di ogni area (bottoni del mood, biliardo del metodo, portfolio, cabinato con tuffo nello schermo, flipper giocabile, barman, ologramma).
 export default async function (page, shot, ok) {
   const active = () => page.evaluate(() => window.__loft.STOPS[window.__loft.nav.active]?.id || null);
@@ -254,7 +254,7 @@ export default async function (page, shot, ok) {
   await page.mouse.click(bm[0], bm[1]);
   await wait(1200);
   const hi = await page.evaluate(() => ({ t: document.querySelector('.js-order-t').textContent, greet: window.__loft.barman.st.greet }));
-  ok('clic sul barman: “Benvenuto da 2Buttons. Cosa ti preparo?”', hi.t === 'Benvenuto da 2Buttons. Cosa ti preparo?', JSON.stringify(hi));
+  ok('clic sul barman: “Benvenuto da Two Buttons. Cosa ti preparo?”', hi.t === 'Benvenuto da Two Buttons. Cosa ti preparo?', JSON.stringify(hi));
   // il conto (modulo di contatto) esce solo quando lo si chiede
   ok('il modulo resta nascosto finché non lo si chiede', await page.evaluate(() => !document.querySelector('.js-order').classList.contains('is-open')));
   await page.click('.stop[data-stop="bar"] .js-slip');

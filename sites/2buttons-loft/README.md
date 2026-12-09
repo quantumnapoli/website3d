@@ -1055,7 +1055,9 @@ Aggiunta arrivata durante il lavoro (testuale):
 
 ## Verifiche
 
-- **Ventiquattresima richiesta:** `test-sites` passa; `check-immersive`: ESITO. Calendario sfogliato su desktop
+- **Ventiquattresima richiesta:** `test-sites` passa; `check-immersive`: 74 verdi e 2 rossi. Uno è il noto "demo play
+  avanza"; l'altro era il test del barman, che aspettava ancora "Benvenuto da 2Buttons" mentre il sito diceva già
+  "Benvenuto da Two Buttons": aggiornata la frase attesa in `scripts/actions/2buttons-loft.mjs`. Calendario sfogliato su desktop
   (1440×900) e telefono (390×844): schermate intere, testi che non si sovrappongono, calendario tutto nell'inquadratura.
   Codino guardato da dietro, di lato e di tre quarti.
 - **Ventitreesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo play avanza". Loader misurato
