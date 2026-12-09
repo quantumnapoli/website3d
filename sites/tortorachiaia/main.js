@@ -1,6 +1,6 @@
 // Tortora Chiaia — BURGY TALK (v2)
-// Il panino è l'unico protagonista: esplode (video), si divide (video), si ricompone in tipografia,
-// viene schiacciato, lo componi tu; alla fine le briciole diventano il logo (particelle Three.js).
+// Il panino è l'unico protagonista: esplode (video) e si divide (video);
+// cinque panini demo volano tra i colori, cinque scatole girano sul piatto (spin.js); alla fine le briciole diventano il logo.
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll,
   createStage, splitText, autoReveal, boot, mediaReady, customCursor, noWebGLFallback,
@@ -343,48 +343,79 @@ if (!reducedMotion) {
 }
 
 /* =========================================================================
-   03 · I CONSIGLI: orizzontale, ogni panino si ricompone e poi esplode di nuovo
+   03 · I PANINI DEMO (stile Wild Hop): colore pieno che entra in diagonale,
+   nome gigante dietro, foto scontornata che vola dentro e fuori
    ========================================================================= */
-const consigli = $('.consigli');
-const track = $('.consigli__track');
-const panels = $$('.burger', track);
-const dots = $$('.consigli__dots li');
+const BURGERS = [
+  { name: 'Vesuvio', bg: '#BF2D3E', fg: '#F4EBDD', ink: '#F4EBDD', stage: '#BF2D3E', cut: 'media/demo/demo-1-cut.webp' },
+  { name: 'Friariello Bomb', bg: '#F4EBDD', fg: '#0E0B0A', ink: '#BF2D3E', stage: '#EDE1CF', cut: 'media/demo/demo-2-cut.webp' },
+  { name: 'Chiaia Night', bg: '#1A1412', fg: '#F4EBDD', ink: '#FFC144', stage: '#2A211D', cut: 'media/demo/demo-3-cut.webp' },
+  { name: 'Pistacchio Club', bg: '#62BDAA', fg: '#0E0B0A', ink: '#0E0B0A', stage: '#62BDAA', cut: 'media/demo/demo-4-cut.webp' },
+  { name: 'Lava Cheese', bg: '#FFC144', fg: '#0E0B0A', ink: '#BF2D3E', stage: '#FFC144', cut: 'media/demo/demo-5-cut.webp' },
+];
+const demo = $('.demo');
+const dms = $$('.dm');
+const dmNames = dms.map((d) => $('.dm__name', d));
+
+/* il nome gigante occupa al massimo il 94% della larghezza */
+function fitName(el, max = 0.94, cap = 0.24) {
+  el.style.setProperty('--fs', '100px');
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  const w = r.getBoundingClientRect().width || 1;
+  const vw = window.innerWidth;
+  el.style.setProperty('--fs', `${Math.min(vw * cap, (vw * max * 100) / w)}px`);
+}
+const refitNames = () => { dmNames.forEach((el) => fitName(el)); };
+if (document.fonts) document.fonts.ready.then(() => { refitNames(); ScrollTrigger.refresh(); });
+window.addEventListener('resize', refitNames);
+const dmChars = dmNames.map((el) => { fitName(el); return splitText(el, 'chars'); });
+
 if (!reducedMotion) {
-  const dist = () => track.scrollWidth - window.innerWidth;
-  const hz = gsap.to(track, {
-    x: () => -dist(), ease: 'none',
-    scrollTrigger: {
-      trigger: consigli, start: 'top top', end: () => `+=${dist() * 1.35}`, pin: true, scrub: true, invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        const i = Math.round(self.progress * (panels.length - 1));
-        dots.forEach((d, j) => d.classList.toggle('on', j === i));
-      },
-    },
-  });
-  panels.forEach((panel, pi) => {
-    const layers = $$('.l', panel);
-    const n = layers.length;
-    const spread = (i) => (i - (n - 1) / 2) * (isMobile ? 26 : 46);
-    const rnd = layers.map(() => ({ r: (Math.random() - 0.5) * 24, x: (Math.random() - 0.5) * 70 }));
-    // entrata: dagli strati sparsi al panino chiuso (con schiacciata finale)
-    const inTl = gsap.timeline({
-      scrollTrigger: { trigger: panel, containerAnimation: pi === 0 ? undefined : hz, start: pi === 0 ? 'top 70%' : 'left 85%', end: pi === 0 ? 'top top' : 'left 10%', scrub: true },
-    });
-    layers.forEach((l, i) => {
-      inTl.fromTo(l, { y: spread(i) * 2.2 - 60, x: rnd[i].x, rotate: rnd[i].r, opacity: 0 },
-        { y: 0, x: 0, rotate: 0, opacity: 1, duration: 1, ease: 'power3.out' }, (n - 1 - i) * 0.08);
-    });
-    inTl.fromTo($('.stack', panel), { scaleY: 1 }, { scaleY: 0.9, scaleX: 1.04, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, '>-0.1');
-    inTl.fromTo($('.burger__name', panel), { xPercent: 18 }, { xPercent: 0, duration: 1.2, ease: 'none' }, 0);
-    if (pi < panels.length - 1) {
-      // uscita: gli strati si separano verso l'alto come nell'esplosione dell'hero
-      const outTl = gsap.timeline({ scrollTrigger: { trigger: panel, containerAnimation: hz, start: 'right 55%', end: 'right 0%', scrub: true } });
-      layers.forEach((l, i) => {
-        outTl.to(l, { y: spread(i) * 1.6 - 40, rotate: -rnd[i].r * 0.7, duration: 1, ease: 'power2.in' }, i * 0.04);
-      });
-      outTl.to($('.burger__name', panel), { xPercent: -14, duration: 1 }, 0);
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: demo, start: 'top top', end: 'bottom bottom', scrub: true } });
+  const n = dms.length;
+  dms.forEach((dm, i) => {
+    const bg = $('.dm__bg', dm), img = $('.dm__img', dm), shadow = $('.dm__shadow', dm);
+    const info = [$('.dm__info', dm), $('.dm__ing', dm)];
+    const t0 = i;
+    const side = i % 2 ? 1 : -1;
+    if (i > 0) {
+      // colore pieno che entra con un taglio diagonale da destra
+      const w = { x: 115 };
+      const paint = () => {
+        const top = Math.min(100, Math.max(0, w.x + 16)), bot = Math.min(100, Math.max(0, w.x - 16));
+        bg.style.clipPath = `polygon(${top}% 0%, 100% 0%, 100% 100%, ${bot}% 100%)`;
+      };
+      paint();
+      tl.to(w, { x: -17, duration: 0.42, ease: 'power2.inOut', onUpdate: paint }, t0 - 0.38);
+    }
+    const tIn = Math.max(0, t0 - 0.12);
+    tl.fromTo(dmChars[i], { yPercent: 105 }, { yPercent: 0, duration: 0.3, stagger: 0.025, ease: 'power3.out' }, tIn)
+      .fromTo(img, { yPercent: 70, rotate: 14 * side, scale: 0.78, opacity: 0 }, { yPercent: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.42, ease: 'power3.out' }, tIn)
+      .fromTo(shadow, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'power3.out' }, tIn)
+      .fromTo(info, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, stagger: 0.05, ease: 'power3.out' }, tIn + 0.18);
+    if (i < n - 1) {
+      // uscita: la foto vola via in alto ruotando, il nome sale e sparisce
+      tl.to(img, { yPercent: -95, xPercent: -side * 30, rotate: -18 * side, scale: 0.85, duration: 0.36, ease: 'power2.in' }, t0 + 0.6)
+        .to(shadow, { scale: 0.2, opacity: 0, duration: 0.25 }, t0 + 0.6)
+        .to(dmChars[i], { yPercent: -105, duration: 0.25, stagger: 0.015, ease: 'power2.in' }, t0 + 0.66)
+        .to(info, { y: -30, opacity: 0, duration: 0.15 }, t0 + 0.6);
     }
   });
+  tl.to({}, { duration: 0.45 }, n - 0.5);
+  tl.fromTo('.demo__bar i', { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: 'none' }, 0);
+  tl.fromTo('.demo__stamp', { rotate: -20 }, { rotate: 200, duration: tl.duration(), ease: 'none' }, 0);
+  // tilt della foto col puntatore
+  if (finePointer) {
+    const shots = $$('.dm__shot');
+    gsap.set(shots, { transformPerspective: 1000 });
+    const ry = shots.map((el) => gsap.quickTo(el, 'rotationY', { duration: 0.8, ease: 'power3' }));
+    const rx = shots.map((el) => gsap.quickTo(el, 'rotationX', { duration: 0.8, ease: 'power3' }));
+    window.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+      ry.forEach((f) => f(nx * 14)); rx.forEach((f) => f(-ny * 10));
+    }, { passive: true });
+  }
 }
 
 /* =========================================================================
@@ -421,61 +452,26 @@ $$('.marquee__row').forEach((row, k) => {
 });
 
 /* =========================================================================
-   05 · COMPONI IL TUO PANINO (voci dal menu ufficiale)
+   05 · GIRA: scatole Tortora su un piatto girevole (spin.js)
    ========================================================================= */
-const MENU = {
-  pane: [['Brioche', '#D9913F'], ['Tipo pane', '#E2B271'], ['Bun al sesamo', '#C98034'], ['Senza glutine', '#E8C48A']],
-  carne: [['Hamburger', '#3B2016'], ['Doppio hamburger', '#2E180F'], ['Hamburger di Chianina 200 gr.', '#4A2418'], ['Polpettine', '#5A3020'], ['Salsiccia', '#7A3A26'], ['Porchetta artigianale D’Alterio', '#B9774C'], ['Pulled pork artigianale D’Alterio', '#8A4A2C'], ['Pollo', '#D9A86A'], ['Cotoletta di pollo', '#C8893F'], ['Würstel', '#C0604A'], ['Hamburger vegetariano', '#5E6B34'], ['Salsiccia vegetariana', '#6E5A34']],
-  formaggio: [['Cheddar', '#F2A51A'], ['Jalapenos cheddar', '#E9A23B'], ['Provola di Agerola', '#EFDDB4'], ['Formaggio senza lattosio', '#F4E7C4'], ['Bacon U.S.A.', '#8E2E21'], ['Prosciutto cotto', '#E7A3A0'], ['Prosciutto crudo', '#A63E48']],
-  contorno: [['Friarielli', '#3F5E2A'], ['Melanzane e zucchine arrostite', '#4B3A5A'], ['Melanzane a funghetto', '#5B3A4E'], ['Funghi', '#74563A'], ['Patata fritta', '#F2C14E'], ['Patata al forno', '#E9C27A'], ['Parmigiana rossa', '#B8332A'], ['Cipolla caramellata', '#92531F'], ['Insalata', '#7FAE3E'], ['Pomodoro', '#B8261F'], ['Pomodorini', '#E0453A'], ['Crema di pistacchio', '#9DB55A'], ['Crauti', '#E6DDA0']],
-};
-const DARK = new Set(['#3B2016', '#2E180F', '#4A2418', '#5A3020', '#7A3A26', '#8A4A2C', '#5E6B34', '#6E5A34', '#8E2E21', '#A63E48', '#3F5E2A', '#4B3A5A', '#5B3A4E', '#74563A', '#B8332A', '#92531F', '#B8261F']);
-const pick = { pane: 0, carne: 1, formaggio: 0, contorno: 0 };
-const slots = $$('.builder .slot');
-const recipe = $('.componi__recipe');
-
-function paint(slot, animate) {
-  let kind = slot.dataset.kind;
-  if (kind === 'pane-b') kind = 'pane';
-  const [name, color] = MENU[kind][pick[kind]];
-  slot.style.setProperty('--c', color);
-  slot.style.setProperty('--t', DARK.has(color) ? '#F4EBDD' : '#0E0B0A');
-  if (slot.dataset.kind !== 'pane-b') {
-    slot.textContent = name;
-    slot.setAttribute('aria-label', `${slot.dataset.label}: ${name}. Tocca per cambiare`);
-  }
-  if (animate && !reducedMotion) {
-    gsap.fromTo(slot, { y: -70, opacity: 0, rotate: (Math.random() - 0.5) * 8 }, { y: 0, opacity: 1, rotate: 0, duration: 0.5, ease: 'power3.in' });
-    gsap.fromTo(slot, { scaleY: 1 }, { scaleY: 0.82, scaleX: 1.05, duration: 0.09, delay: 0.5, yoyo: true, repeat: 1, ease: 'power2.out' });
-  }
+const spinSec = $('.spin');
+const spinName = $('.spin__name');
+const spinNow = $('.spin__now');
+function spinPaint(i) {
+  const b = BURGERS[i];
+  spinSec.style.setProperty('--spin-bg', b.stage);
+  spinSec.style.setProperty('--spin-fg', b.fg);
+  spinName.textContent = b.name;
+  fitName(spinName, 0.96, 0.22);
+  $('b', spinNow).textContent = `0${i + 1}`;
+  $('span', spinNow).textContent = b.name;
+  if (!reducedMotion) gsap.fromTo(spinName, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' });
 }
-function writeRecipe() {
-  recipe.textContent = ['pane', 'carne', 'formaggio', 'contorno'].map((k) => MENU[k][pick[k]][0]).join(' · ');
-}
-slots.forEach((s) => paint(s, false));
-writeRecipe();
-slots.forEach((s) => {
-  if (s.tagName !== 'BUTTON') return;
-  s.addEventListener('click', () => {
-    const k = s.dataset.kind;
-    pick[k] = (pick[k] + 1) % MENU[k].length;
-    paint(s, true);
-    if (k === 'pane') paint($('.slot.bun-bot'), true);
-    writeRecipe();
-    window.w3dAudio?.sfx?.('pop');
-  });
-});
-$('.componi__shuffle').addEventListener('click', () => {
-  Object.keys(pick).forEach((k) => { pick[k] = (Math.random() * MENU[k].length) | 0; });
-  slots.forEach((s, i) => gsap.delayedCall(i * 0.08, () => paint(s, true)));
-  writeRecipe();
-  window.w3dAudio?.sfx?.('whoosh');
-});
-if (!reducedMotion) {
-  gsap.from(slots, {
-    y: -220, opacity: 0, rotate: () => (Math.random() - 0.5) * 20, duration: 0.7, ease: 'power3.in', stagger: { each: 0.1, from: 'end' },
-    scrollTrigger: { trigger: '.builder', start: 'top 75%' },
-  });
+spinPaint(0);
+if (hasGL) {
+  import('./spin.js')
+    .then(({ initSpin }) => initSpin(spinSec, BURGERS, { gsap, isMobile, reducedMotion, onChange: spinPaint }))
+    .catch((err) => { console.warn(err); document.documentElement.classList.add('no-webgl-logo'); });
 }
 
 /* =========================================================================

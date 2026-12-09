@@ -14,6 +14,28 @@ Prompt del committente (9/12/2026), testuale:
 Lettura: "Immagine 2" = **MAGI-2** (dettatura vocale); "un paio di animazioni" = due clip nuove di pochi secondi:
 il panino che **esplode** negli strati e il panino che si **divide** in due.
 
+Secondo prompt del committente (9/12/2026), testuale:
+
+> Ma i panini non li puoi fare in 3D, fanno cagare. Inventati dei panini e scrivi "demo" sopra, magari, per far capire che... Però belle foto di panini. Poi aggiungi qualche elemento figo, magari in 3D, fatto bene e sullo stile di Wild Hope. Altrimenti non va bene.
+
+"Wild Hope" = https://wildhop-3d-concept.netlify.app/ (indicato dal committente).
+
+## Panini demo (deroga esplicita)
+
+La regola "nessun dato del brand inventato" qui ha una deroga chiesta dal committente: i cinque panini
+**Vesuvio, Friariello Bomb, Chiaia Night, Pistacchio Club, Lava Cheese** sono inventati, con descrizione e ingredienti inventati.
+Per non confonderli col menu vero, ovunque compaiono sono marcati **DEMO**: timbro rotante "PANINO DEMO · NON È NEL MENU",
+titolo di sezione "Cinque panini / tutti demo", badge DEMO sulle scatole 3D, bottone "Il menu vero" verso il menu ufficiale.
+
+- Foto: generate con Higgsfield (`gpt_image_2_6`), poi scontornate (`remove_background`); nel sito solo `media/demo/demo-N-cut.webp`
+  (1000×1250, trasparente; gli originali a fondo pieno restano su Higgsfield). Costo 16,25 crediti. Nessun testo né logo nelle foto.
+- Sezione `#demo` (stile Wild Hop): pin 640vh, un panino per "pagina" con fondo a tinta piena che entra con una tendina diagonale,
+  nome gigante condensato dietro al panino, panino che entra/esce in volo, contatore "01 / 05" e ingredienti con filetti.
+- Elemento 3D `#spin` (`spin.js`): cinque scatole Tortora modellate in Three.js (spigoli arrotondati, materiale fisico con clearcoat,
+  environment da studio con softbox, ombre morbide) su un giradischi da trascinare o con le frecce. La scatola davanti si apre
+  sulla cerniera e ne esce la foto del panino; lo sfondo e il nome gigante seguono il panino davanti. Grafiche delle scatole
+  disegnate su canvas (logo ufficiale sul coperchio). Senza WebGL: griglia di foto statiche.
+
 ## Dati del progetto
 
 - **Brand**: Tortora Burgers & Co. (Tortora Chiaia), Napoli
@@ -88,9 +110,9 @@ del taglio x ≈ 44,5-54,5% (largo ~10% del frame, centrato a ~49,5%), attravers
 |---|---|---|---|---|---|
 | 01 | **Big bang** `#bang` | pin 420vh | `explode.mp4` scrubbato; scintille/briciole Three.js davanti al video (si allargano e si scaldano con l'esplosione) | "burgy talk" in Bricolage 800: le lettere esplodono insieme al panino; poi diagramma esploso con le etichette degli strati | pannello rosso che sale e si apre in due ante |
 | 02 | **Split** `#split` | pin 380vh | `split.mp4` scrubbato | "I Consigli di Tortora" si apre dal centro mentre le metà si separano | due ante rosse si richiudono dai lati → rosso pieno |
-| 03 | **I Consigli** `#consigli` | pin orizzontale | panini tipografici: gli strati cadono e si schiacciano in entrata, si separano in uscita | nomi giganti, parallasse orizzontale | colore pieno per panino |
+| 03 | **Panini demo** `#demo` | pin 640vh | foto scontornate dei 5 panini demo, inclinazione col puntatore | nome gigante dietro al panino, timbro DEMO rotante | tendina diagonale di colore pieno per panino |
 | 04 | **Smash** `#smash` | pin 320vh | `smash.mp4` (v1) | "SMASH" cade e resta schiacciato (squash) | maschera circolare dal centro |
-| 05 | **Componi il tuo** `#componi` | flusso | pila interattiva (tap per cambiare strato, "Rimescola"), voci del menu | | gli strati cadono in vista |
+| 05 | **Gira** `#spin` | 100vh | giradischi 3D di scatole Tortora (drag, frecce, click), la scatola davanti si apre e ne esce il panino | nome gigante dietro alle scatole | lo sfondo cambia colore col panino davanti |
 | 06 | **Sedi** `#sedi` | pin 300vh | `night.mp4` (v1) | Chiaia / Nazionale con orari (in sequenza su mobile) | |
 | 07 | **Glovo** `#glovo` | flusso | marquee che segue la velocità e il verso dello scroll | | |
 | 08 | **Finale** `#fine` | pin 260vh | le particelle diventano il logo ufficiale (morph, colori del logo) | "Pick your friends, it's time to — Burger & Co." | |
@@ -99,14 +121,14 @@ del taglio x ≈ 44,5-54,5% (largo ~10% del frame, centrato a ~49,5%), attravers
 
 - [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
 - [x] Scena Three.js narrativa con camera movement (parallasse camera col puntatore, particelle che seguono la storia)
-- [x] Parallax multilivello (video, particelle, testo; nomi dei panini in orizzontale)
+- [x] Parallax multilivello (video, particelle, testo; nomi giganti dietro ai panini)
 - [x] Morphing (particelle → logo)
 - [x] Transizioni non banali (ante rosse, maschera circolare, colore pieno)
 - [x] Reveal tipografici (esplosione lettere, clip dal centro, squash)
 - [x] Sezioni pinned
 - [x] Illuminazione dinamica e profondità (scintille che virano dall'arancio al rosso, vignetta)
 - [x] Effetti particellari
-- [x] Microinterazioni (cursore, bottoni magnetici, builder interattivo)
+- [x] Microinterazioni (cursore, bottoni magnetici, giradischi 3D trascinabile, inclinazione dei panini)
 - [x] Fluidità: `perf.mjs` 52 fps su GPU software, 1 long task; mobile verificato a screenshot (390×844); fallback senza WebGL (logo statico)
 - [x] Pesi: media 15 MB totali, hero 2,4 MB
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
@@ -114,5 +136,5 @@ del taglio x ≈ 44,5-54,5% (largo ~10% del frame, centrato a ~49,5%), attravers
 
 ## Stato e note
 
-- Stato: v2 online (deploy Netlify del 9/12/2026, test remoto PASS)
+- Stato: v2.1 (panini demo + giradischi 3D) pronta, test PASS; online c'è ancora la v2 del 9/12/2026
 - URL: https://tortorachiaia-3d-concept.netlify.app

@@ -27,6 +27,7 @@
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
@@ -44,8 +45,8 @@
       <img src="media/brand/logo.svg" alt="" width="84" height="54">
     </a>
     <nav class="nav__links" aria-label="Sezioni">
-      <a href="#consigli">I Consigli</a>
-      <a href="#componi">Componi</a>
+      <a href="#demo">I panini</a>
+      <a href="#spin">Gira</a>
       <a href="#sedi">Sedi</a>
     </nav>
     <a class="nav__order magnet" href="https://glovoapp.com/it/it/napoli/tortora-house/" target="_blank" rel="noopener">
@@ -98,100 +99,97 @@
         <div class="split__curtain split__curtain--l" aria-hidden="true"></div>
         <div class="split__curtain split__curtain--r" aria-hidden="true"></div>
         <h2 class="split__title">
-          <span class="split__line split__line--1">I Consigli</span>
-          <span class="split__line split__line--2">di Tortora</span>
+          <span class="split__line split__line--1">Cinque panini</span>
+          <span class="split__line split__line--2">tutti demo</span>
         </h2>
-        <p class="split__sub">Cinque panini scelti dalla casa. Si aprono da soli.</p>
+        <p class="split__sub">Inventati per questo concept: non sono nel menu Tortora. Quelli veri sono sul menu ufficiale.</p>
         <div class="split__door split__door--l" aria-hidden="true"></div>
         <div class="split__door split__door--r" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- 03 · I CONSIGLI: panini tipografici in orizzontale -->
-    <section class="consigli" id="consigli" aria-label="I Consigli di Tortora">
-      <div class="consigli__track">
-        <article class="burger" style="--bg:#BF2D3E;--fg:#F4EBDD">
-          <div class="burger__copy">
-            <h3 class="burger__name">SMaSH<br>BACON<br>TORTORA</h3>
-            <p class="burger__desc">Doppio hamburger smash, bacon USA, doppio cheddar e salsa smokey bacon Heinz.</p>
+    <!-- 03 · I PANINI DEMO (stile Wild Hop): colore pieno, nome gigante, foto davanti -->
+    <section class="demo" id="demo" aria-label="Cinque panini dimostrativi">
+      <div class="demo__pin">
+        <article class="dm" style="--bg:#BF2D3E;--fg:#F4EBDD" data-i="0">
+          <div class="dm__bg" aria-hidden="true"></div>
+          <p class="dm__name" aria-hidden="true">Vesuvio</p>
+          <div class="dm__shot">
+            <div class="dm__shadow" aria-hidden="true"></div>
+            <img class="dm__img" src="media/demo/demo-1-cut.webp" alt="Vesuvio: doppio smash, provola affumicata, ’nduja e peperoncini fritti nel bun al carbone vegetale (panino dimostrativo)" width="1000" height="1250" decoding="async">
           </div>
-          <ul class="stack" aria-label="Strati">
-            <li class="l bun-top" style="--c:#D9913F"><span>Brioche</span></li>
-            <li class="l" style="--c:#6E2414;--t:#F4EBDD"><span>Salsa smokey bacon</span></li>
-            <li class="l" style="--c:#F2A51A"><span>Doppio cheddar</span></li>
-            <li class="l wavy" style="--c:#8E2E21;--t:#F4EBDD"><span>Bacon USA</span></li>
-            <li class="l thick" style="--c:#3B2016;--t:#F4EBDD"><span>Doppio smash</span></li>
-            <li class="l bun-bot" style="--c:#C98034"><span>Brioche</span></li>
-          </ul>
-        </article>
-
-        <article class="burger" style="--bg:#F4EBDD;--fg:#0E0B0A">
-          <div class="burger__copy">
-            <h3 class="burger__name">Il <br>Tortora</h3>
-            <p class="burger__desc">Tipo pane con le famose polpettine Tortora, formaggio fuso, patate al forno e pestato di friarielli.</p>
+          <div class="dm__info">
+            <p class="dm__count"><b>01</b> / 05</p>
+            <h3 class="dm__title">Vesuvio</h3>
+            <p class="dm__desc">Doppio smash, provola affumicata, ’nduja e peperoncini fritti nel bun al carbone vegetale.</p>
           </div>
-          <ul class="stack" aria-label="Strati">
-            <li class="l bun-top flat" style="--c:#E2B271"><span>Tipo pane</span></li>
-            <li class="l wavy" style="--c:#3F5E2A;--t:#F4EBDD"><span>Pestato di friarielli</span></li>
-            <li class="l" style="--c:#E9C27A"><span>Patate al forno</span></li>
-            <li class="l" style="--c:#F6DFA4"><span>Formaggio fuso</span></li>
-            <li class="l balls" style="--c:#5A3020;--t:#F4EBDD"><span>Polpettine Tortora</span></li>
-            <li class="l bun-bot" style="--c:#D7A262"><span>Tipo pane</span></li>
-          </ul>
+          <ul class="dm__ing" aria-label="Ingredienti"><li>Doppio smash</li><li>Provola affumicata</li><li>’Nduja</li><li>Peperoncini fritti</li><li>Bun al carbone</li></ul>
         </article>
-
-        <article class="burger" style="--bg:#0E0B0A;--fg:#F4EBDD">
-          <div class="burger__copy">
-            <h3 class="burger__name">Porco<br>smash</h3>
-            <p class="burger__desc">Hamburger smash, porchetta artigianale D’Alterio, provola d’Agerola, pestato di friarielli e maionese Heinz.</p>
+        <article class="dm" style="--bg:#F4EBDD;--fg:#0E0B0A" data-i="1">
+          <div class="dm__bg" aria-hidden="true"></div>
+          <p class="dm__name" aria-hidden="true">Friariello Bomb</p>
+          <div class="dm__shot">
+            <div class="dm__shadow" aria-hidden="true"></div>
+            <img class="dm__img" src="media/demo/demo-2-cut.webp" alt="Friariello Bomb: salsiccia schiacciata sulla piastra, friarielli saltati e provola che fila, dentro il pane cafone (panino dimostrativo)" width="1000" height="1250" decoding="async" loading="lazy">
           </div>
-          <ul class="stack" aria-label="Strati">
-            <li class="l bun-top" style="--c:#D9913F"><span>Pane</span></li>
-            <li class="l" style="--c:#F1E6C2"><span>Maionese Heinz</span></li>
-            <li class="l wavy" style="--c:#3F5E2A;--t:#F4EBDD"><span>Pestato di friarielli</span></li>
-            <li class="l" style="--c:#EFDDB4"><span>Provola d’Agerola</span></li>
-            <li class="l thick" style="--c:#B9774C;--t:#0E0B0A"><span>Porchetta D’Alterio</span></li>
-            <li class="l" style="--c:#3B2016;--t:#F4EBDD"><span>Hamburger smash</span></li>
-            <li class="l bun-bot" style="--c:#C98034"><span>Pane</span></li>
-          </ul>
-        </article>
-
-        <article class="burger" style="--bg:#62BDAA;--fg:#0E0B0A">
-          <div class="burger__copy">
-            <h3 class="burger__name">Apoca<br>lypse <br>Now</h3>
-            <p class="burger__desc">Triplo hamburger, doppia provola d’Agerola, insalata e pomodoro.</p>
+          <div class="dm__info">
+            <p class="dm__count"><b>02</b> / 05</p>
+            <h3 class="dm__title">Friariello Bomb</h3>
+            <p class="dm__desc">Salsiccia schiacciata sulla piastra, friarielli saltati e provola che fila, dentro il pane cafone.</p>
           </div>
-          <ul class="stack" aria-label="Strati">
-            <li class="l bun-top" style="--c:#D9913F"><span>Pane</span></li>
-            <li class="l wavy" style="--c:#7FAE3E"><span>Insalata</span></li>
-            <li class="l" style="--c:#B8261F;--t:#F4EBDD"><span>Pomodoro</span></li>
-            <li class="l" style="--c:#EFDDB4"><span>Doppia provola d’Agerola</span></li>
-            <li class="l" style="--c:#3B2016;--t:#F4EBDD"><span>Hamburger</span></li>
-            <li class="l" style="--c:#43251A;--t:#F4EBDD"><span>Hamburger</span></li>
-            <li class="l" style="--c:#3B2016;--t:#F4EBDD"><span>Hamburger</span></li>
-            <li class="l bun-bot" style="--c:#C98034"><span>Pane</span></li>
-          </ul>
+          <ul class="dm__ing" aria-label="Ingredienti"><li>Salsiccia</li><li>Friarielli saltati</li><li>Provola filante</li><li>Pane cafone</li></ul>
         </article>
-
-        <article class="burger" style="--bg:#FFC144;--fg:#0E0B0A">
-          <div class="burger__copy">
-            <h3 class="burger__name">Ameri<br>cano</h3>
-            <p class="burger__desc">Hamburger di Chianina 200 gr., bacon USA, uova, provola d’Agerola e patatine.</p>
+        <article class="dm" style="--bg:#0E0B0A;--fg:#F4EBDD" data-i="2">
+          <div class="dm__bg" aria-hidden="true"></div>
+          <p class="dm__name" aria-hidden="true">Chiaia Night</p>
+          <div class="dm__shot">
+            <div class="dm__shadow" aria-hidden="true"></div>
+            <img class="dm__img" src="media/demo/demo-3-cut.webp" alt="Chiaia Night: smash, cheddar, cipolla caramellata, bacon croccante e salsa scura nel bun al sesamo nero (panino dimostrativo)" width="1000" height="1250" decoding="async" loading="lazy">
           </div>
-          <ul class="stack" aria-label="Strati">
-            <li class="l bun-top" style="--c:#C98034;--t:#0E0B0A"><span>Pane</span></li>
-            <li class="l fries" style="--c:#F7D25E"><span>Patatine</span></li>
-            <li class="l egg" style="--c:#FBF5E6"><span>Uova</span></li>
-            <li class="l" style="--c:#EFDDB4"><span>Provola d’Agerola</span></li>
-            <li class="l wavy" style="--c:#8E2E21;--t:#F4EBDD"><span>Bacon USA</span></li>
-            <li class="l thick" style="--c:#3B2016;--t:#F4EBDD"><span>Chianina 200 gr.</span></li>
-            <li class="l bun-bot" style="--c:#B8722D;--t:#0E0B0A"><span>Pane</span></li>
-          </ul>
+          <div class="dm__info">
+            <p class="dm__count"><b>03</b> / 05</p>
+            <h3 class="dm__title">Chiaia Night</h3>
+            <p class="dm__desc">Smash, cheddar, cipolla caramellata, bacon croccante e salsa scura nel bun al sesamo nero.</p>
+          </div>
+          <ul class="dm__ing" aria-label="Ingredienti"><li>Smash</li><li>Cheddar</li><li>Cipolla caramellata</li><li>Bacon croccante</li><li>Sesamo nero</li></ul>
         </article>
-      </div>
-      <div class="consigli__ui">
-        <ol class="consigli__dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
-        <a class="btn btn--line magnet" href="https://www.tortorachiaia.com/menu-2/" target="_blank" rel="noopener">Tutto il menu <svg width="16" height="16"><use href="#i-arrow"/></svg></a>
+        <article class="dm" style="--bg:#62BDAA;--fg:#0E0B0A" data-i="3">
+          <div class="dm__bg" aria-hidden="true"></div>
+          <p class="dm__name" aria-hidden="true">Pistacchio Club</p>
+          <div class="dm__shot">
+            <div class="dm__shadow" aria-hidden="true"></div>
+            <img class="dm__img" src="media/demo/demo-4-cut.webp" alt="Pistacchio Club: cotoletta di pollo croccante, mortadella, burrata e crema di pistacchio con la granella sopra (panino dimostrativo)" width="1000" height="1250" decoding="async" loading="lazy">
+          </div>
+          <div class="dm__info">
+            <p class="dm__count"><b>04</b> / 05</p>
+            <h3 class="dm__title">Pistacchio Club</h3>
+            <p class="dm__desc">Cotoletta di pollo croccante, mortadella, burrata e crema di pistacchio con la granella sopra.</p>
+          </div>
+          <ul class="dm__ing" aria-label="Ingredienti"><li>Cotoletta di pollo</li><li>Mortadella</li><li>Burrata</li><li>Crema di pistacchio</li><li>Granella</li></ul>
+        </article>
+        <article class="dm" style="--bg:#FFC144;--fg:#0E0B0A" data-i="4">
+          <div class="dm__bg" aria-hidden="true"></div>
+          <p class="dm__name" aria-hidden="true">Lava Cheese</p>
+          <div class="dm__shot">
+            <div class="dm__shadow" aria-hidden="true"></div>
+            <img class="dm__img" src="media/demo/demo-5-cut.webp" alt="Lava Cheese: triplo smash sotto una cascata di cheddar, cetrioli e salsa della casa nel bun al sesamo (panino dimostrativo)" width="1000" height="1250" decoding="async" loading="lazy">
+          </div>
+          <div class="dm__info">
+            <p class="dm__count"><b>05</b> / 05</p>
+            <h3 class="dm__title">Lava Cheese</h3>
+            <p class="dm__desc">Triplo smash sotto una cascata di cheddar, cetrioli e salsa della casa nel bun al sesamo.</p>
+          </div>
+          <ul class="dm__ing" aria-label="Ingredienti"><li>Triplo smash</li><li>Cascata di cheddar</li><li>Cetrioli</li><li>Salsa della casa</li></ul>
+        </article>
+        <div class="demo__stamp" aria-hidden="true">
+          <svg viewBox="0 0 200 200"><defs><path id="stamp-c" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+            <circle cx="100" cy="100" r="98"/>
+            <text><textPath href="#stamp-c">PANINO DEMO · NON È NEL MENU · PANINO DEMO · NON È NEL MENU ·</textPath></text>
+          </svg>
+          <b>DEMO</b>
+        </div>
+        <div class="demo__bar" aria-hidden="true"><i></i></div>
+        <a class="btn btn--line magnet demo__menu" href="https://www.tortorachiaia.com/menu-2/" target="_blank" rel="noopener">Il menu vero <svg width="16" height="16"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
 
@@ -208,20 +206,26 @@
       </div>
     </section>
 
-    <!-- 05 · COMPONI IL TUO PANINO -->
-    <section class="componi" id="componi">
-      <div class="componi__copy">
-        <h2 class="componi__title" data-split="words">Componi il tuo panino</h2>
-        <p class="componi__text">Tocca uno strato per cambiarlo. Pane, carne, formaggio e contorno: le voci sono quelle del menu Tortora.</p>
-        <p class="componi__recipe" aria-live="polite"></p>
-        <button class="btn btn--ink magnet componi__shuffle" type="button"><svg width="18" height="18"><use href="#i-shuffle"/></svg> Rimescola</button>
+    <!-- 05 · GIRA: le scatole Tortora su un piatto girevole (Three.js) -->
+    <section class="spin" id="spin" aria-label="Le scatole dei panini demo: trascina per girare">
+      <p class="spin__name" aria-hidden="true">Vesuvio</p>
+      <canvas class="spin__gl" aria-hidden="true"></canvas>
+      <div class="spin__copy">
+        <h2 class="spin__title">Gira.<br> Apri.<br> Addenta.</h2>
+        <p class="spin__text">Trascina per far girare le scatole. Quella davanti si apre da sola.</p>
       </div>
-      <div class="builder" role="group" aria-label="Il tuo panino">
-        <button class="slot bun-top" type="button" data-kind="pane" data-label="Scegli il pane"></button>
-        <button class="slot" type="button" data-kind="contorno" data-label="Contorno"></button>
-        <button class="slot" type="button" data-kind="formaggio" data-label="Formaggio"></button>
-        <button class="slot thick" type="button" data-kind="carne" data-label="Carne"></button>
-        <div class="slot bun-bot" data-kind="pane-b" aria-hidden="true"></div>
+      <div class="spin__ui">
+        <p class="spin__now" aria-live="polite"><b>01</b> / 05 · <span>Vesuvio</span> <em>demo</em></p>
+        <div class="spin__ctrl">
+          <button class="spin__btn magnet" type="button" data-dir="-1" aria-label="Scatola precedente"><svg width="18" height="18" style="transform:scaleX(-1)"><use href="#i-next"/></svg></button>
+          <span>Trascina</span>
+          <button class="spin__btn magnet" type="button" data-dir="1" aria-label="Scatola successiva"><svg width="18" height="18"><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+      <div class="spin__fallback nogl">
+        <img src="media/demo/demo-1-cut.webp" alt="" width="1000" height="1250" loading="lazy">
+        <img src="media/demo/demo-3-cut.webp" alt="" width="1000" height="1250" loading="lazy">
+        <img src="media/demo/demo-5-cut.webp" alt="" width="1000" height="1250" loading="lazy">
       </div>
     </section>
 
