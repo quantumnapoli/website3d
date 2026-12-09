@@ -1027,7 +1027,7 @@ Cosa è cambiato:
 
 ## Verifiche
 
-- **Ventitreesima richiesta:** `test-sites` passa; `check-immersive`: VERDI. Loader misurato
+- **Ventitreesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso, il noto "demo play avanza". Loader misurato
   sugli otto formati elencati sopra. Vista d'insieme guardata su desktop (1440×900), telefono in verticale (390×844) e
   in orizzontale (844×390): l'insegna non si sovrappone al loft né ai controlli. Calendario sfogliato pagina per
   pagina: ogni progetto ha la sua schermata.
