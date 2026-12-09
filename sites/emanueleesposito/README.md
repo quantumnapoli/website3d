@@ -64,6 +64,16 @@ videoclip ufficiali, podcast).
 
 > mettiamo qualcosa di suo+
 
+### Revisione 11 del committente (testuale, due messaggi)
+
+> Se dovessi aggiungere 5 elementi wow in 3D che seguono il mouse, magari dopo la hero page, che cosa faresti? Altri punti dove potresti metterli
+
+Proposte: 1 vinile nella bio, 2 pavimento di luci nei numeri, 3 mixer nello studio, 4 copertine che escono dalla cassa
+nella tracklist, 5 laser nel club; altri punti: globo nel mondo, ritratto a profondità nel booking, lastre 3D nei tagli,
+cursore a puntina.
+
+> fai la 4, la 1 e la 5
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -77,10 +87,14 @@ al sito esterno.** In pratica:
 
 ## Deroghe (decise dal prompt del committente)
 
-- **Niente Three.js né oggetti 3D**: il committente chiede esplicitamente un sito *flat*, "senza il 3D becero".
-  Tutto è DOM + SVG + Canvas 2D + GSAP. Unica eccezione (revisione 7, "effetto wow" nell'hero): un solo shader WebGL
-  **piatto** (`hero-fx.js`, un quad, nessuna libreria) che disegna solchi e foto dell'hero; nessun oggetto o camera 3D.
-  Senza WebGL o con "riduci movimento" restano i cerchi SVG e la foto normale (il `body` non dichiara più `data-no-webgl`).
+- **Sito flat, con tre oggetti 3D chiesti dal committente**: il prompt iniziale chiede un sito *flat*, "senza il 3D becero".
+  Tutto è DOM + SVG + Canvas 2D + GSAP, con due eccezioni chieste nelle revisioni:
+  - revisione 7, "effetto wow" nell'hero: un solo shader WebGL **piatto** (`hero-fx.js`, un quad, nessuna libreria)
+    che disegna solchi e foto dell'hero. Senza WebGL o con "riduci movimento" restano i cerchi SVG e la foto normale;
+  - revisione 11, tre oggetti 3D che seguono il puntatore (`fx3d.js`, Three.js da `_shared/vendor`): il vinile della bio,
+    la busta con il disco nella tracklist, i laser del club. Un solo renderer: il suo canvas si sposta nella sezione
+    a schermo e disegna solo lì (al massimo due contesti WebGL in pagina, hero compreso); si carica a pagina pronta,
+    dopo i font, senza pesare sul loader. Senza WebGL o con "riduci movimento" restano il cerchio rosso e la copertina 2D.
 - **Particelle in Canvas 2D** (richieste nella revisione): solchi del vinile fatti di punti quadrati che si formano
   all'apertura del Lato B, e ritratto a mezzatinta nel booking composto da particelle che si "stampano" con lo scroll
   e si spostano al passaggio del puntatore o del dito.
@@ -266,6 +280,18 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 11: tre oggetti 3D che seguono il puntatore (`fx3d.js`):
+  - bio: il cerchio rosso diventa un vinile rosso in 3D, spostato dietro la testa come un'aureola (con `has-vinyl`);
+    si inclina verso il puntatore, il riflesso dei solchi segue la luce, gira a 33⅓ giri, pulsa sulle casse e a ogni
+    paragrafo si gira (etichette Lato A / Lato B disegnate in canvas). Tocco: giroscopio dove il browser lo dà senza
+    permesso, altrimenti ondeggia da solo e con lo scroll;
+  - tracklist: la busta del brano sotto il mouse esce in 3D (copertina vera, ombra, luce), segue il puntatore con
+    inerzia, si inclina con la velocità, si gira per cambiare brano e il vinile (etichetta = copertina) scivola fuori;
+    al click il disco esce del tutto mentre si apre il player. Sostituisce la copertina 2D. Tocco: busta più piccola
+    nell'angolo in basso a destra, mezza fuori dallo schermo, con il brano al centro dello schermo;
+  - club: 7 laser (rossi e bianchi) da un'americana appena sopra lo schermo, cilindri con nebbia in shader, sommati
+    alla slow motion con `mix-blend-mode: screen`; inseguono il puntatore o il dito con ritardi diversi, si accendono
+    sulle casse (modulazione morbida, niente lampeggi pieni), senza puntatore spazzano da soli.
 - Revisione 10: sottofondo = loop dell'audio del suo video "Typical Day" (vedi sopra). Da fare: confermare titolo e diritti
   della musica, o sostituirla con un master pulito;
   rimozione della `concept-note` se il sito diventa quello ufficiale.

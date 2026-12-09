@@ -1,6 +1,7 @@
 // Emanuele Esposito — Lato A / Lato B
-// Sito flat: nessun oggetto 3D. GSAP + ScrollTrigger + Lenis, particelle su canvas 2D; nell'hero un solo shader
-// WebGL piatto (hero-fx.js) per lo scratch del disco, la luce sui solchi e l'onda del basso.
+// Sito flat: GSAP + ScrollTrigger + Lenis, particelle su canvas 2D; nell'hero un solo shader WebGL piatto
+// (hero-fx.js) per lo scratch del disco, la luce sui solchi e l'onda del basso. Tre oggetti 3D che seguono il
+// puntatore (fx3d.js, Three.js caricato dopo la pagina): il vinile della bio, la busta della tracklist, i laser del club.
 // Si animano transform, opacity, clip-path inset e l'asse wdth del font variabile (Anybody 50–150).
 // Effetti dal catalogo docs/gsap riscritti qui: 006 (paragrafi parola per parola), 046 (lettere mescolate),
 // 011 (scroll orizzontale), 024 (marquee opposti), 030 (copertina sulla voce della lista).
@@ -256,9 +257,11 @@ gsap.set(paraWords.flat(), { yPercent: 105 });
 const bioCuts = $$('.bio__cut');
 gsap.set(bioCuts, { clipPath: 'inset(100% 0% 0% 0%)' });
 gsap.set(bioCuts[0], { clipPath: 'inset(0% 0% 0% 0%)' });
-gsap.fromTo('.bio__cuts', { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 12 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: '#bio', start: 'top 75%', end: 'top top', scrub: true } });
+// il ritaglio finale lascia margine sopra e ai lati: il vinile 3D, inclinato, esce un po' dal riquadro
+gsap.fromTo('.bio__cuts', { clipPath: 'inset(100% -12% 0% -12%)', yPercent: 12 }, { clipPath: 'inset(-16% -12% 0% -12%)', yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: '#bio', start: 'top 75%', end: 'top top', scrub: true } });
 gsap.fromTo('.bio__ring', { scale: 0.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#bio', start: 'top 70%', end: 'top top', scrub: true } });
 const bioCounter = $('.bio__counter b');
+const bio3d = { flip: 0 }; // il vinile 3D della bio si gira a ogni paragrafo (fx3d.js)
 const bioTl = gsap.timeline({
   scrollTrigger: {
     trigger: '#bio', start: 'top top', end: () => '+=' + window.innerHeight * 2.4, pin: '.bio__pin', scrub: 0.6,
@@ -274,6 +277,7 @@ for (let i = 0; i < paras.length - 1; i++) {
     .to(bioCuts[i], { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'power3.inOut' }, at + 0.2)
     .fromTo(bioCuts[i + 1], { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 8 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.9, ease: 'power3.out', immediateRender: false }, at + 0.55)
     .fromTo('.bio__ring', { scale: 1 }, { scale: 0.82, duration: 0.45, ease: 'power2.in', yoyo: true, repeat: 1, immediateRender: false }, at + 0.3)
+    .to(bio3d, { flip: i + 1, duration: 1.1, ease: 'power3.inOut' }, at + 0.15)
     .call(() => snd.fx('swish', 0.5), null, at + 0.25);
   at += 2.4;
 }
@@ -1328,4 +1332,14 @@ function enter(mode) {
 }
 
 window.addEventListener('load', () => ScrollTrigger.refresh());
+
+/* ---------------- oggetti 3D (fx3d.js): si caricano a pagina pronta, senza pesare sul loader ---------------- */
+if (!reduced) {
+  const start3d = () => (document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => import('./fx3d.js'))
+    .then((m) => m.fx3d({ gsap, snd, isMobile, finePointer, getKick: () => kick, getPulse: () => pulse, tracks: TRACKS, bio: bio3d }))
+    .catch(() => {}); // senza WebGL restano il cerchio rosso e la copertina 2D
+  const later = () => (window.requestIdleCallback ? requestIdleCallback(start3d, { timeout: 1500 }) : setTimeout(start3d, 300));
+  if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+}
 mq.addEventListener('change', () => ScrollTrigger.refresh());
