@@ -99,11 +99,13 @@ function makeCrumbs(logoPts) {
       uTime: { value: 0 }, uBurst: { value: 0 }, uSpread: { value: 1 }, uMorph: { value: 0 },
       uHeat: { value: 0 }, uOpacity: { value: 1 }, uVel: { value: 0 },
       uLogoPos: { value: new THREE.Vector2(0, 0) }, uLogoScale: { value: new THREE.Vector2(3, 1.9) },
+      uMouse: { value: new THREE.Vector2(99, 99) }, uMouseAmt: { value: 0 }, uMouseVel: { value: 0 },
+      uTilt: { value: new THREE.Vector2(0, 0) }, uRad: { value: isMobile ? 0.32 : 0.42 },
       uSize: { value: isMobile ? 34 : 42 }, uPx: { value: Math.min(window.devicePixelRatio || 1, 1.5) },
     },
     vertexShader: /* glsl */`
-      uniform float uTime, uBurst, uSpread, uMorph, uVel, uSize, uPx;
-      uniform vec2 uLogoPos, uLogoScale;
+      uniform float uTime, uBurst, uSpread, uMorph, uVel, uSize, uPx, uMouseAmt, uMouseVel, uRad;
+      uniform vec2 uLogoPos, uLogoScale, uMouse, uTilt;
       attribute vec2 aLogo; attribute vec3 aCol; attribute float aSeed;
       varying float vA; varying vec3 vCol; varying float vM;
       void main() {
@@ -118,9 +120,23 @@ function makeCrumbs(logoPts) {
         m = m * m * (3.0 - 2.0 * m);
         vec3 L = vec3(uLogoPos + aLogo * uLogoScale, 0.0);
         p = mix(p, L, m);
+        // logo formato: si inclina in 3D verso il puntatore, come una targa sospesa
+        vec2 o = p.xy - uLogoPos;
+        float ry = uTilt.x * m, rx = -uTilt.y * m;
+        p.z += o.x * sin(ry) - o.y * sin(rx);
+        p.x = uLogoPos.x + o.x * cos(ry);
+        p.y = uLogoPos.y + o.y * cos(rx);
+        // il puntatore scansa le briciole: le spinge via e verso la camera, con un vortice; più forte se ti muovi veloce
+        vec2 dm = p.xy - uMouse;
+        float dl = length(dm) + 1e-4;
+        float rad = uRad * (1.0 + uMouseVel * 0.35);
+        float f = exp(-(dl * dl) / (rad * rad)) * uMouseAmt * m;
+        vec2 dir = dm / dl;
+        p.xy += dir * f * (0.16 + aSeed * 0.2) + vec2(-dir.y, dir.x) * f * 0.1 * (aSeed - 0.3);
+        p.z += f * (0.6 + aSeed * 1.4);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        float s = mix(0.35 + aSeed * 0.9, 0.8, m);
+        float s = mix(0.35 + aSeed * 0.9, 0.8, m) * (1.0 + f * 0.9);
         gl_PointSize = uSize * s * uPx / -mv.z;
         vA = mix(0.35 + aSeed * 0.65, 1.0, m);
         vCol = aCol; vM = m;
@@ -184,6 +200,18 @@ if (hasGL && !reducedMotion) {
   });
   const canvas = stage.renderer.domElement;
   let vel = 0;
+  let mouseSeen = false, lastPx = 0, lastPy = 0, mX = 0, mY = 0, touchOff = 0;
+  const track = (e) => {
+    mX = (e.clientX / window.innerWidth) * 2 - 1;
+    mY = -(e.clientY / window.innerHeight) * 2 + 1;
+    mouseSeen = true;
+    clearTimeout(touchOff);
+    // col dito l'effetto resta un attimo dopo il tocco, poi le briciole tornano al loro posto
+    if (e.pointerType !== 'mouse') touchOff = setTimeout(() => { mouseSeen = false; }, 900);
+  };
+  window.addEventListener('pointermove', track, { passive: true });
+  window.addEventListener('pointerdown', track, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { mouseSeen = false; });
   stage.onFrame((t, dt, ptr) => {
     if (!crumbs) return;
     const u = crumbs.material.uniforms;
@@ -202,6 +230,21 @@ if (hasGL && !reducedMotion) {
     stage.camera.position.y = ptr.sy * 0.3 * k;
     stage.camera.lookAt(0, 0, 0);
     crumbs.rotation.y = Math.sin(t * 0.1) * 0.15 * k;
+    // interazione col logo: mouse (o dito) che scansa le briciole e inclina la targa
+    const vhW = 2 * stage.camera.position.z * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2));
+    const live = glState.morph > 0.4 && mouseSeen;
+    const tx = live ? mX * vhW * 0.5 * stage.camera.aspect : 99;
+    const ty = live ? mY * vhW * 0.5 : 99;
+    const mu = u.uMouse.value;
+    if (Math.abs(mu.x) > 50 || !live) mu.set(tx, ty); else { mu.x += (tx - mu.x) * 0.22; mu.y += (ty - mu.y) * 0.22; }
+    u.uMouseAmt.value += ((live ? 1 : 0) - u.uMouseAmt.value) * 0.08;
+    const sp = Math.hypot(mX - lastPx, mY - lastPy) / Math.max(dt, 0.008);
+    lastPx = mX; lastPy = mY;
+    u.uMouseVel.value += (Math.min(sp * 0.25, 1.5) - u.uMouseVel.value) * 0.1;
+    // inclinazione: segue il puntatore su desktop, oscilla piano da sola sul touch
+    const ax = finePointer ? ptr.sx * 0.28 : Math.sin(t * 0.7) * 0.18;
+    const ay = finePointer ? ptr.sy * 0.2 : Math.cos(t * 0.55) * 0.1;
+    u.uTilt.value.set(ax, ay);
     canvas.style.opacity = String(glState.opacity > 0.01 ? 1 : 0);
   });
 }
