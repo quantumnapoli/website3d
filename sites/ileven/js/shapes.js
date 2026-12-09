@@ -86,44 +86,61 @@ export function sampleLogo(img) {
   return { w, h, all, mark };
 }
 
-/** Le lettere del logo ("ileven", i minuscola), senza il segno // (marchio registrato) e senza l'ornamento sul
- *  puntino della i, che qui è un puntino pieno. Punti in pixel del PNG del logo. */
-function letters(logo) {
-  if (logo._letters) return logo._letters;
-  const pts = [];
-  for (const [x, y, o] of logo.all) {
-    if (o || x > 456 || (x < 49 && y < 72)) continue; // via il segno //, il suo antialias e il vecchio puntino
-    pts.push([x, y]);
+/** Il marchio ileven: i due "1" inclinati di 30°, ricalcati dal logo registrato (coordinate SVG, viewBox 0 0 123 134). */
+export const MARK_POLY = [
+  [[51, 11.8], [79.9, 28.5], [19, 134], [0, 123], [50.7, 35.1], [29.6, 22.9]],
+  [[93.4, 0], [122.3, 16.7], [61.4, 122.2], [42.4, 111.2], [93.1, 23.3], [72, 11.1]],
+];
+function inPoly(poly, x, y) {
+  let a = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) a = !a;
   }
-  for (let y = 33; y <= 63; y++) for (let x = 15; x <= 45; x++) if ((x - 30) ** 2 + (y - 48) ** 2 <= 15 * 15) pts.push([x, y]);
-  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-  for (const [x, y] of pts) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
-  return (logo._letters = { pts, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, w: maxX - minX, h: maxY - minY });
+  return a;
+}
+/** Un punto del marchio: dentro la superficie o, con probabilità `edge`, sul contorno (che così si legge netto). */
+export function markPoint(R, edge = 0.35) {
+  if (R() < edge) {
+    const poly = MARK_POLY[R() < 0.5 ? 0 : 1];
+    let per = 0;
+    const len = poly.map((p, i) => { const q = poly[(i + 1) % poly.length]; const l = Math.hypot(q[0] - p[0], q[1] - p[1]); per += l; return l; });
+    let t = R() * per, k = 0;
+    while (t > len[k]) t -= len[k++];
+    const p = poly[k], q = poly[(k + 1) % poly.length], f = t / len[k];
+    return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+  }
+  for (;;) {
+    const x = R() * 123, y = R() * 134;
+    if (inPoly(MARK_POLY[0], x, y) || inPoly(MARK_POLY[1], x, y)) return [x, y];
+  }
 }
 
-/** 1 — Il segno: il nome "ileven" (solo le lettere del logo), in particelle. */
+/** 1 — Il segno: le due barre parallele del logo, in particelle. */
 export function mark(n, R, logo) {
   const s = make(n);
-  const L = letters(logo);
-  const sc = 4.2 / L.w;
+  const pts = logo.mark;
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (const [x, y] of pts) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, sc = 4.1 / (maxY - minY);
   for (let i = 0; i < n; i++) {
     if (i % 6 === 0) { dust(s, i, R, 3.5, 9); continue; }
-    const [x, y] = L.pts[Math.floor(R() * L.pts.length)];
-    const depth = (R() - 0.5) * 0.3 * (R() < 0.15 ? 3 : 1); // sottile: le lettere devono restare leggibili
-    put(s, i, (x + R() - L.cx) * sc, -(y + R() - L.cy) * sc, depth, i % 9 === 0 ? 0 : 1);
+    const [x, y] = pts[Math.floor(R() * pts.length)];
+    const depth = (R() - 0.5) * 0.5 * (R() < 0.15 ? 3 : 1);
+    put(s, i, (x + R() - cx) * sc, -(y + R() - cy) * sc, depth, i % 9 === 0 ? 0 : 1);
   }
   return s;
 }
 
-/** Wordmark per il finale: "ileven", lettere chiare con qualche punto arancio. */
+/** Wordmark completo "ileven //" per il finale. */
 export function wordmark(n, R, logo) {
   const s = make(n);
-  const L = letters(logo);
-  const sc = 6.6 / L.w;
+  const pts = logo.all;
+  const sc = 6.6 / logo.w;
   for (let i = 0; i < n; i++) {
     if (i % 7 === 0) { dust(s, i, R, 4, 10); continue; }
-    const [x, y] = L.pts[Math.floor(R() * L.pts.length)];
-    put(s, i, (x + R() - L.cx) * sc, -(y + R() - L.cy) * sc, (R() - 0.5) * 0.18, i % 5 === 0 ? 1 : 0);
+    const [x, y, o] = pts[Math.floor(R() * pts.length)];
+    put(s, i, (x + R() - logo.w / 2) * sc, -(y + R() - logo.h / 2) * sc, (R() - 0.5) * 0.18, o);
   }
   return s;
 }

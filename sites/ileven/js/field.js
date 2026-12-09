@@ -9,6 +9,7 @@ attribute vec3 aTo;
 attribute float aCF;
 attribute float aCT;
 attribute vec4 aRnd;
+attribute vec2 aMark;
 uniform float uMorph, uTime, uSize, uPR, uScatter, uMotion, uPulse, uChaos, uFade;
 uniform vec3 uPtr; uniform float uPtrR, uPtrF;
 uniform vec3 uHi; uniform float uHiR;
@@ -57,17 +58,17 @@ void main() {
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
 
-  // varco //: tra un capitolo e l'altro le particelle si radunano nelle due barre del segno (26° dalla verticale),
-  // che arrivano da lontano e lasciano passare la camera nello spazio tra l'una e l'altra. Coordinate di vista.
+  // varco: tra un capitolo e l'altro le particelle si radunano nel marchio ileven (i due "1" inclinati, aMark),
+  // che arriva da lontano e lascia passare la camera nello spazio tra l'uno e l'altro. Coordinate di vista.
   float vg = 0.0;
   if (uGate > 0.001) {
     vg = smoothstep(0.0, 1.0, clamp(uGate * 1.7 - aRnd.w * 0.7, 0.0, 1.0));
-    float bar = step(0.5, aRnd.x) * 2.0 - 1.0;
-    float al = fract(aRnd.y + uTime * 0.05 * uMotion) * 2.0 - 1.0; // il dato scorre lungo le barre
-    float ac = (aRnd.z - 0.5) * 0.74 + bar * 0.62;
-    vec2 g = vec2(0.4384, 0.8988) * al * 1.9 + vec2(0.8988, -0.4384) * ac;
+    // il dato scorre lungo i due "1": un leggero respiro nella direzione dell'asta (30° dalla verticale)
+    vec2 g = aMark + vec2(0.5, 0.866) * sin(uTime * 0.9 * uMotion + aRnd.y * 6.2831853) * 0.03;
     float gz = -mix(26.0, 0.9, pow(uGateZ, 0.6)) + (aRnd.x - 0.5) * 0.3;
-    mv.xyz = mix(mv.xyz, vec3(g.x + uGateX * (1.0 - uGateZ), g.y, gz), vg);
+    // da lontano il marchio sta più in basso, così le bandierine dei due "1" si vedono già sotto il taglio della sezione
+    float gl = pow(1.0 - uGateZ, 1.5);
+    mv.xyz = mix(mv.xyz, vec3(g.x + uGateX * (1.0 - uGateZ), g.y - 2.2 * gl, gz), vg);
   }
   gl_Position = projectionMatrix * mv;
   vec3 wp = (modelMatrix * vec4(p, 1.0)).xyz;
@@ -100,7 +101,7 @@ void main() {
 // m = variante mobile (schermo verticale, testo sopra e sotto).
 const VIEWS = [
   { name: 'chaos', x: 0.6, y: 0, rx: 0, ry: 0, sc: 1, sway: 0.25, cz: 11, chaos: 1, m: { x: 0, y: 0.6, sc: 0.75 } },
-  { name: 'mark', x: 2.35, y: -0.05, rx: 0, ry: -0.2, sc: 1, sway: 0.08, cz: 10, m: { x: 0, y: 1.98, sc: 0.52, ry: -0.12 } },
+  { name: 'mark', x: 2.55, y: -0.05, rx: 0, ry: -0.32, sc: 1, sway: 0.1, cz: 10, m: { x: 0, y: 1.98, sc: 0.4, ry: -0.2 } },
   { name: 'data', x: 2.45, y: 0.55, rx: 0.42, ry: 0, sc: 0.86, sway: 0.7, cz: 10, m: { x: 0, y: 0.42, sc: 0.54 } },
   { name: 'twins', x: 2.4, y: 0.55, rx: 0.3, ry: -0.2, sc: 0.79, sway: 0.35, cz: 10, m: { x: 0, y: 0.55, sc: 0.5 } },
   { name: 'lattice', x: 2.45, y: 0.55, rx: 0.5, ry: 0.6, sc: 0.84, sway: 0.6, cz: 10, m: { x: 0, y: 0.55, sc: 0.6 } },
@@ -165,6 +166,10 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
   geo.setAttribute('aCF', new THREE.BufferAttribute(aCF, 1));
   geo.setAttribute('aCT', new THREE.BufferAttribute(aCT, 1));
   geo.setAttribute('aRnd', new THREE.BufferAttribute(aRnd, 4));
+  // il marchio del varco: ogni particella ha il suo posto nei due "1", centrati sullo spazio tra l'uno e l'altro
+  const aMark = new Float32Array(N * 2), RM = S.rng(1111), msc = 3.8 / 134;
+  for (let i = 0; i < N; i++) { const [x, y] = S.markPoint(RM); aMark[i * 2] = (x - 62.7) * msc; aMark[i * 2 + 1] = -(y - 67) * msc; }
+  geo.setAttribute('aMark', new THREE.BufferAttribute(aMark, 2));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 30);
 
   const uniforms = {
@@ -246,7 +251,7 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       // sosta nella hero (state.markTurn 0..1): il segno ruota verso chi guarda e si avvicina un poco
       const mt = ease(state.markTurn || 0);
       r.ry = lerp(r.ry, 0, mt * 0.9);
-      r.cz = lerp(r.cz, r.cz - (mobile ? 0.3 : 0.5), mt);
+      r.cz = lerp(r.cz, r.cz - (mobile ? 0.6 : 1.1), mt);
       const h = ease(Math.max(state.hero, state.pro || 0));
       r.cz = lerp(r.cz, mobile ? 3.4 : 3.2, h);
       r.x = lerp(r.x, mobile ? 0 : 0.6, h);
@@ -401,25 +406,22 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     return [((px / innerWidth) * 2 - 1) * hh * (innerWidth / innerHeight), -((py / innerHeight) * 2 - 1) * hh, 0];
   }
 
-  // tre punti veri del nome in particelle (non pulviscolo) per i richiami della hero: la cima della "l", il piede
-  // della "v" e la cima della "n"
+  // tre punti veri del segno (particelle, non pulviscolo) per i richiami della hero: cima della barra destra,
+  // piede della barra sinistra, fianco esterno della barra sinistra a metà altezza
   let anchors = null;
   function markAnchors() {
     if (anchors) return anchors;
     const { p, c } = shapes[1];
-    let minX = 1e9, maxX = -1e9;
-    for (let i = 0; i < N; i++) { if (c[i] < 0) continue; minX = Math.min(minX, p[i * 3]); maxX = Math.max(maxX, p[i * 3]); }
-    const w = maxX - minX;
-    const pick = (fx, top) => {
-      let best = top ? -1e9 : 1e9, bi = 0;
-      for (let i = 0; i < N; i++) {
-        if (c[i] < 0 || Math.abs(p[i * 3] - (minX + fx * w)) > w * 0.025) continue;
-        const y = p[i * 3 + 1];
-        if (top ? y > best : y < best) { best = y; bi = i; }
-      }
-      return [p[bi * 3], p[bi * 3 + 1], 0];
-    };
-    return (anchors = [pick(0.11, true), pick(0.46, false), pick(0.88, true)]);
+    let top = -1e9, bot = 1e9, side = 1e9, iT = 0, iB = 0, iS = 0;
+    for (let i = 0; i < N; i++) {
+      if (c[i] < 0 || Math.abs(p[i * 3 + 2]) > 0.3) continue;
+      const x = p[i * 3], y = p[i * 3 + 1], d = 0.3 * x + y;
+      if (d > top) { top = d; iT = i; }
+      if (d < bot) { bot = d; iB = i; }
+      if (Math.abs(y) < 0.4 && x < side) { side = x; iS = i; }
+    }
+    const pt = (i) => [p[i * 3], p[i * 3 + 1], 0];
+    return (anchors = [pt(iT), pt(iB), pt(iS)]);
   }
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.documentElement.classList.add('no-webgl'); });

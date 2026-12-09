@@ -761,22 +761,19 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   JSON-LD (nome registrato per i motori di ricerca), gli indirizzi email e i commenti nel codice.
 - La console SQL ora dice "Connesso a ileven.it" (prima ileven.net).
 
-### Il segno di particelle diventa il nome "ileven" (correzione del committente)
+### Il marchio ileven ovunque: i due "1" inclinati (correzione del committente)
 
-- Il segno // è un marchio registrato: il campo di particelle non lo disegna più. Nella hero (e nel finale) le
-  particelle compongono **"ileven"**, con la i minuscola: solo le lettere del logo ufficiale, senza il segno e con un
-  puntino pieno sulla i (`letters()` in `js/shapes.js`, campionate dal PNG del logo). Larghezza 4,2 unità, camera e
-  rotazione adattate perché resti leggibile; su telefono sta sopra il testo (o dietro il titolo, più tenue, sui
-  telefoni bassi).
-- Prologo: il video si dissolve lungo la linea obliqua e, dove c'era il segno, restano le particelle che formano il
-  nome, che poi scivola nella posizione della hero (nessuno zoom).
-- I tre richiami della hero ora sono agganciati alla cima della "l", al piede della "v" e alla cima della "n".
-- Il cursore **non ha più scritte**: torna un anello arancio con il suo gemello grigio (ingrandisce sui link, pieno
-  durante il "tieni premuto", rosso nella simulazione di failover). Rimosso `media/brand/ileven-wordmark.png`.
-- Ancora con il segno // (da decidere con il committente): il video (il pannello del server e l'ultimo fotogramma;
-  serve rigenerarlo con una chiusura neutra e senza testo, regola della repo), il logo nella barra e nel footer (è il
-  logo ufficiale), le piccole icone `//` accanto alle etichette, il segno del caricamento, la favicon e l'effetto
-  "varco" tra i capitoli (due barre che passano davanti alla camera).
+- Annullata la versione col nome "ileven" in particelle: il segno della hero, del prologo e del finale torna quello di
+  prima (il marchio campionato dal logo ufficiale), con i richiami della hero agganciati alle sue aste.
+- Dove c'erano **due barre generiche** ora c'è il **marchio vero**: i due "1" inclinati di 30° con la bandierina,
+  ricalcati dal logo registrato e verificati in sovrapposizione al PNG (`media/brand/ileven-mark.svg`, viewBox
+  0 0 123 134; gli stessi poligoni sono in `MARK_POLY` di `js/shapes.js`).
+  - **Varco** tra i capitoli: le particelle compongono i due "1" (attributo `aMark`, 35% sul contorno perché la forma
+    si legga netta), arrivano da lontano un po' più in basso così le bandierine si vedono già sotto il taglio della
+    sezione, e la camera passa nello spazio tra l'uno e l'altro.
+  - **Cursore**: il marchio arancio con la replica grigia che lo segue (maschera CSS dello stesso SVG).
+  - Segno del caricamento, favicon, icone accanto alle etichette, firma di "Chi siamo" (didascalia "Due 1, in
+    parallelo."), centro della sezione partner e footer.
 
 ## Checklist
 
