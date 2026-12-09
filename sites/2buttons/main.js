@@ -1416,7 +1416,7 @@ function presentation(theme) {
     .to(MOVE, { a: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 2.1)
     .to(MOVE, { b: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 3.35)
     .add(() => { S.center = 1; MOVE.a = 0; MOVE.b = 0; }, out + 6.7)
-    .add(() => { wordmarkIn(); say(T('2Buttons. Design strategy agency.')); }, out + 5.6);
+    .add(() => { wordmarkIn(); say(T('Two Buttons. Design strategy agency.')); }, out + 5.6);
   for (let k = 0; k < 10; k++) ev.push({ t: out + 0.05 + k * 0.05, kind: 'glitch', pan: (Math.random() - 0.5) * 0.6, r: Math.random() });
   ev.push({ t: out + 0.6, kind: 'shatter', pan: 0 });
   ev.push({ t: out + 0.85, kind: 'stream', pan: -0.6, dur: 1.1 });
@@ -2693,10 +2693,10 @@ function setupSections() {
   // chiusura
   const foot = $('.foot__big');
   if (foot) {
-    foot.setAttribute('aria-label', foot.textContent.trim());
-    foot.innerHTML = [...foot.textContent.trim()].map((c) => `<span class="fl" aria-hidden="true"><span>${c}</span></span>`).join('');
-    gsap.from($$('.fl > span', foot), { yPercent: 105, duration: 1.2, ease: 'expo.out', stagger: 0.04,
-      scrollTrigger: { trigger: foot, start: 'top 90%', onEnter: () => [...foot.getAttribute('aria-label')].forEach((_, k) => gsap.delayedCall(k * 0.04, sfx.letter)) } });
+    // logo definitivo in SVG: sale da sotto il suo bordo, e le lettere suonano una dopo l'altra come prima
+    const lg = $('.foot__logo .tb-logo', foot);
+    gsap.from(lg, { yPercent: 105, duration: 1.4, ease: 'expo.out',
+      scrollTrigger: { trigger: foot, start: 'top 90%', onEnter: () => [...'TwoButtons'].forEach((_, k) => gsap.delayedCall(k * 0.04, sfx.letter)) } });
   }
 }
 

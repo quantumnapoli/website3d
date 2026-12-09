@@ -1,4 +1,4 @@
-// 2Buttons — lingue. Italiano per i browser italiani, inglese per tutti gli altri (richiesta del committente).
+// Two Buttons — lingue. Italiano per i browser italiani, inglese per tutti gli altri (richiesta del committente).
 // Si può forzare con ?lang=it / ?lang=en (o dai link IT · EN in fondo alla pagina): la scelta resta salvata.
 // L'HTML è scritto in inglese; con l'italiano questo script, classico e caricato in fondo al body (quindi eseguito
 // prima dei moduli, che dividono i testi in lettere e parole), sostituisce testi e attributi cercando la frase inglese
@@ -19,9 +19,9 @@
 
   var IT = {
     // head
-    '2Buttons, immersive digital experience studio. Two people, one agency: press blue or red and step in.':
-      '2Buttons, immersive digital experience studio. Due persone, un’agenzia: premi il blu o il rosso ed entra.',
-    '2Buttons — Create something they’ll talk about.': '2Buttons — Crea qualcosa di cui parleranno.',
+    'Two Buttons, immersive digital experience studio. Two people, one agency: press blue or red and step in.':
+      'Two Buttons, immersive digital experience studio. Due persone, un’agenzia: premi il blu o il rosso ed entra.',
+    'Two Buttons — Create something they’ll talk about.': 'Two Buttons — Crea qualcosa di cui parleranno.',
     // suono e mixer
     'Skip the animated intro': 'Salta l’introduzione animata',
     'Sound: open the mixer': 'Suono: apri il mixer',
@@ -53,9 +53,9 @@
     'beautiful.': 'belli.',
     'You have to be': 'Bisogna essere',
     'unforgettable.': 'indimenticabili.',
-    '2Buttons. Design strategy agency.': '2Buttons. Agenzia di design e strategia.',
+    'Two Buttons. Design strategy agency.': 'Two Buttons. Agenzia di design e strategia.',
     // barra in alto
-    '2Buttons, back to top': '2Buttons, torna all’inizio',
+    'Two Buttons, back to top': 'Two Buttons, torna all’inizio',
     'Sections': 'Sezioni',
     'Work': 'Lavori',
     'Worlds': 'Mondi',

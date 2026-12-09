@@ -1149,3 +1149,12 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
 .hero__pin::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; z-index: 0; pointer-events: none;
   background: linear-gradient(to top, rgb(6 6 7 / .92), rgb(6 6 7 / .55) 45%, rgb(6 6 7 / 0)); }
 .hero__name, .hero__bio, .hero__cue { z-index: 3; }
+
+/* Revisione del committente (9 dicembre 2026): logo definitivo "Two Buttons" in SVG (dal PDF), al posto della scritta.
+   Le proporzioni sono quelle del file (540 × 231); l'altezza decide la misura. */
+.tb-logo { display: block; height: 100%; width: auto; overflow: visible; }
+.nav__logo { height: 30px; gap: 0; color: var(--paper); }
+.intro__brand { height: clamp(64px, 8.4vw, 124px); display: flex; justify-content: center; margin-bottom: clamp(14px, 1.6vw, 24px); }
+.foot__big { height: clamp(120px, 21vw, 360px); line-height: 1; }
+.foot__logo { display: block; height: 100%; overflow: hidden; }
+.foot__logo .tb-logo { height: 100%; }

@@ -10,6 +10,25 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (9 dicembre 2026): logo definitivo "Two Buttons", Galano Grotesque per i testi — branch `2buttons-minimal`
+
+> [allegato: Two_Buttons_logo_definitivo.pdf] per i testi del sito Galano Grotesque
+
+**Come è stata applicata**
+
+- **Logo definitivo.** Dal PDF (Illustrator, lettere già in curve) è stato estratto il logo su due righe "Two / Buttons"
+  con le due "o" sovrapposte blu (#2438d9) e rossa (#ff304f), come vettoriale puro. Nella pagina è un solo `<symbol
+  id="tb-logo">` riusato con `<use>`: le lettere prendono il colore del testo, le due "o" restano blu e rossa. Sostituisce
+  la scritta "2Buttons" in Gatega nell'intestazione (30 px di altezza), nel caricamento e nel grande logo del footer, che
+  ora sale intero da sotto il suo bordo. La favicon sono le due "o" del logo. Il file è anche in
+  `media/logo-two-buttons.svg`.
+- **Nome.** Il nome scritto nei testi (titolo della pagina, descrizioni, frase finale della presentazione, etichette di
+  accessibilità) diventa "Two Buttons", come nel logo, in italiano e in inglese.
+- **Galano Grotesque: non ancora applicato.** È un carattere commerciale: nel progetto non c'è e la rete dell'ambiente non
+  permette di scaricarlo (né sarebbe corretto prenderlo da fonti non autorizzate). Appena il committente carica i file
+  della licenza (woff2/woff/otf/ttf dei pesi Light, Regular, Medium, Bold) si mettono in `fonts/` e si sostituisce
+  Fustat in `--font`: è una sola variabile. Fino ad allora i testi restano in Fustat.
+
 ### Revisione del committente (13 dicembre 2026, sera): video per tutti i siti del Portfolio, Studio Croma Animation — branch `2buttons-minimal`
 
 > Quello devi fare: devi mettere i video come hai messo sull'altro sito web, di tutti i siti che noi abbiamo fatto. Quindi, ecohomespecialist e così via. ora mancano
