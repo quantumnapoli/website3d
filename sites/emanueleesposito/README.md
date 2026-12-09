@@ -84,6 +84,17 @@ cursore a puntina.
 
 > fai anche il globo 3D nella sezione mondo
 
+### Revisione 14 del committente (testuale, con un audio allegato, "It's Not Right feat Helen Tesfazghi", e lo screenshot di una lattina 3D come riferimento)
+
+> No, non devi farla così. Dovresti fare una palla che sta... è proprio una palla, con l'ombra che sta in 3D sopra. Ti faccio un esempio. stile lattinaCosì devono essere tutti i 3D che fai. Ho uno stile che segue il mouse, con un po' di movimento e il disco sotto la testa. O gli metti un'ombra sotto o non si capisce.
+
+> Poi la musica di fondo dovrebbe essere: o provi a fare un loop con questa canzone, o la metti... non lo so, metti un minuto al loop, vedi tu.
+
+**Stile fisso per tutti gli oggetti 3D di questo sito (dalla revisione 14):** come la lattina di riferimento. Oggetti
+pieni, illuminati da una luce in alto a sinistra (riflesso satinato), che stanno davanti alla pagina con un'**ombra portata
+vera, morbida, in basso a destra** (shadow map VSM su un piano che mostra solo l'ombra); seguono il puntatore con un po'
+di ritardo (si spostano e si inclinano, non solo ruotano). Senza ombra sotto l'oggetto non si legge come 3D.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -123,14 +134,17 @@ al sito esterno.** In pratica:
 - Gli ingredienti del PROMPT-BASE si traducono in flat: profondità = piani tipografici e scontorni a velocità diverse;
   morphing = la pagina che si spezza in due e rivela il colore della sezione dopo; particelle = solchi e ritratto
   in Canvas 2D più lo spettro di barre; luce dinamica = cambio di blocco cromatico (carta → nero → rosso → nero).
-- **Sottofondo = audio del video "Typical Day" di Emanuele** (revisione 10; nelle revisioni 3-9 era un groove sintetizzato,
-  perché nel materiale non c'era un master pulito). Da `007 - Emanuele Esposito (Typical Day).mp4` (122 bpm, musica pulita
-  nei primi ~27 s) è ricavato `media/loop.mp3`: 32 battiti = 15,74 s, inizio su una cassa, coda raccordata alla testa con
-  una dissolvenza di 120 ms, MP3 160 kb/s (316 KB). In `sound.js` entra nello stesso percorso del vecchio groove (filtro DJ
-  Lato A ovattato / Lato B aperto, salite di tensione, abbassamento col player, mano sul disco) e le animazioni battono sulle
-  sue casse. Il groove sintetizzato resta come ripiego se il file non si carica. **Da verificare con il committente:**
-  che quella musica sia sua (o con diritti liberi per il web) e non un brano di terzi usato nel video; se non lo è,
-  si sostituisce `media/loop.mp3` con un suo master (stessa lunghezza multipla di 32 battiti a 122 bpm).
+- **Sottofondo = loop di "It's Not Right" (feat. Helen Tesfazghi)**, il suo brano più noto (revisione 14; nelle revisioni
+  3-9 era un groove sintetizzato, nelle 10-13 un loop dell'audio del video "Typical Day"). Dal file passato dal committente
+  (`It's Not Right feat Helen Tesfazghi`, AAC 48 kb/s, 6:22, 123 bpm) è ricavato `media/loop.mp3`: 128 battiti = 62,44 s,
+  dalla battuta 448 (3:39) alla 576 (4:41): drop con la voce, groove e pausa che riporta al drop, quindi il punto in cui
+  il loop riparte è lo stesso passaggio che c'è già nella canzone. La testa è raccordata alla coda con 120 ms presi dal
+  brano subito dopo il taglio; loudness allineata al loop precedente (−11,8 LUFS), MP3 128 kb/s (1,0 MB, caricato solo
+  quando si accende l'audio). Chromium lo decodifica a 62,440 s esatti (niente buco al giro). In `sound.js` entra nello
+  stesso percorso di prima (filtro DJ Lato A ovattato / Lato B aperto, salite di tensione, abbassamento col player, mano
+  sul disco) e le animazioni battono sulle sue casse (`LOOP_BEATS = 128`, `BPM = 123` anche per il groove di ripiego).
+  **Da verificare con il committente:** il file viene da un download di YouTube a 48 kb/s; per il sito ufficiale meglio
+  lo stesso taglio da un master (WAV), e la conferma dei diritti per l'uso sul web.
   I brani veri e propri suonano solo nel player Spotify integrato.
   Non si usano librerie di effetti con licenza "per video" (es. Epidemic Sound tramite Higgsfield): non coprono un sito web.
 
@@ -291,6 +305,23 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 14: tutti gli oggetti 3D nello stile "lattina" (vedi sopra), con ombre vere (`shadowLight`/`shadowFloor` in
+  `fx3d.js`, `VSMShadowMap`):
+  - Mondo: il globo a punti diventa un **mappamondo pieno** davanti alle clip, in basso a destra (raggio ~0,19 dell'altezza;
+    sul telefono ~1/4 della larghezza). Oceano carta e terre inchiostro (maschera `media/land.png` rifatta a 2048×1024,
+    21 KB, sempre da Natural Earth), meridiani e paralleli leggeri, vernice satinata (clearcoat + riflessi da una stanza
+    finta). Galleggia appena sopra la pagina: l'ombra morbida cade in basso a destra, anche sulle clip che gli passano
+    sotto, e respira mentre la palla sale e scende. Segue il puntatore con inerzia (si sposta e ruota); con lo scroll gira
+    sulla città della clip a schermo, le rotte rosse si disegnano (e fanno ombra), la città attiva pianta uno spillo rosso
+    che pulsa sulle casse;
+  - bio: il vinile ha un'ombra portata vera sulla pagina (prima era un alone quasi invisibile); va un po' verso il
+    puntatore oltre a inclinarsi e si stacca dalla pagina sulle casse. Canvas più grande (`inset: -35%`) e ritaglio della
+    foto allargato a destra perché l'ombra non venga tagliata;
+  - tracklist: la busta e il disco proiettano un'ombra vera che li segue (prima una macchia sfocata); l'ombra si allontana
+    quando la busta si stacca o parte verso il player;
+  - studio: il banco fa ombra sulla pagina e manopole e cursori fanno ombra sul metallo; si sposta un poco verso il puntatore;
+  - club: invariato (i laser sono luce, non hanno ombra).
+  Sottofondo: loop di un minuto da "It's Not Right" (vedi sopra).
 - Revisione 13: globo 3D nel Mondo, dietro le clip (`.world__globe`, tra la scritta delle città e il binario). Le terre
   emerse sono ~17.000 punti (11.000 sul telefono) su una spirale di Fibonacci, tenuti dove la maschera `media/land.png`
   è terra: 720×360 a 1 bit (5 KB), rasterizzata da Natural Earth 1:50m (pubblico dominio) tramite il pacchetto

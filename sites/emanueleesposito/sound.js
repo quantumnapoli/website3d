@@ -1,6 +1,6 @@
 // Emanuele Esposito — il suono del sito
-// Sottofondo: un loop di 32 battiti (122 bpm) preso dall'audio del video ufficiale "Typical Day" di Emanuele
-// (media/loop.mp3). Se il file non si carica, al suo posto suona un groove house sintetizzato dal vivo con Web Audio.
+// Sottofondo: un loop di 128 battiti (123 bpm, 62,4 s) dal suo brano "It's Not Right" (feat. Helen Tesfazghi):
+// drop con la voce, groove e pausa che riporta al drop (media/loop.mp3). Se il file non si carica, al suo posto suona un groove house sintetizzato dal vivo con Web Audio.
 // Gli effetti restano tutti sintetizzati. Il resto della sua musica suona solo nel player Spotify integrato,
 // e quando il player è aperto questo strato tace.
 // Strati:
@@ -39,12 +39,12 @@
   let scene = 'A', spd = 0, ducked = false, grainT = 0, held = false;
   let scrGain, scrBp, scrOsc, scrPan;
   const kicks = [];
-  // loop del video "Typical Day": 32 battiti, riparte da capo senza stacco (raccordo già nel file)
-  const LOOP_URL = 'media/loop.mp3', LOOP_BEATS = 32;
+  // loop di "It's Not Right": 128 battiti, riparte da capo senza stacco (raccordo già nel file)
+  const LOOP_URL = 'media/loop.mp3', LOOP_BEATS = 128;
   let loopOn = false, loopT0 = 0, loopDur = 0;
 
   // ---------- tempo e armonia ----------
-  const BPM = 122;
+  const BPM = 123;
   const S16 = 60 / BPM / 4;     // durata di un sedicesimo
   const SWING = 0.016;          // i sedicesimi dispari arrivano un filo in ritardo
   // quattro battute: La minore, Fa, Sol, Mi minore

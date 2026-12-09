@@ -259,7 +259,7 @@ const bioCuts = $$('.bio__cut');
 gsap.set(bioCuts, { clipPath: 'inset(100% 0% 0% 0%)' });
 gsap.set(bioCuts[0], { clipPath: 'inset(0% 0% 0% 0%)' });
 // il ritaglio finale lascia margine sopra e ai lati: il vinile 3D, inclinato, esce un po' dal riquadro
-gsap.fromTo('.bio__cuts', { clipPath: 'inset(100% -12% 0% -12%)', yPercent: 12 }, { clipPath: 'inset(-16% -12% 0% -12%)', yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: '#bio', start: 'top 75%', end: 'top top', scrub: true } });
+gsap.fromTo('.bio__cuts', { clipPath: 'inset(100% -30% 0% -12%)', yPercent: 12 }, { clipPath: 'inset(-24% -30% 0% -12%)', yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: '#bio', start: 'top 75%', end: 'top top', scrub: true } });
 gsap.fromTo('.bio__ring', { scale: 0.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#bio', start: 'top 70%', end: 'top top', scrub: true } });
 const bioCounter = $('.bio__counter b');
 const bio3d = { flip: 0 }; // il vinile 3D della bio si gira a ogni paragrafo (fx3d.js)
