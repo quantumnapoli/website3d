@@ -2,7 +2,7 @@
 // Ambiente 3D navigabile in due "scale": il costume (anatomia) e la trama (fibre instanziate, gocce, elasticità).
 // Lo scroll guida le fasi A-E; ENTER THE LAB passa all'esplorazione libera (rotazione, zoom, hotspot, modalità).
 import * as THREE from 'three';
-import { studioEnv, projectTo, isMobile, isTouch, reducedMotion, disposeTree } from '../lib/gl.js';
+import { studioEnv, projectTo, declutterHotspots, isMobile, isTouch, reducedMotion, disposeTree } from '../lib/gl.js';
 import { buildSuit } from '../models/suit.js';
 import { buildWeave } from '../models/weave.js';
 
@@ -263,6 +263,11 @@ export function mountJLab(gl, { section, lang }) {
       const showHS = (S.free ? (S.mode === 'product' || S.mode === 'wire') : (S.p > 0.11 && S.p < 0.29)) && S.z < 0.1;
       hsWrap.classList.toggle('is-on', showHS);
       if (showHS) {
+        // durante lo scroll gli hotspot non scendono sull'interfaccia in basso: pannello delle note su mobile
+        // (sta sotto al prodotto), barra delle fasi su desktop
+        const floor = !S.free && section.querySelector(isMobile ? '.jlab__notes .note.is-on' : '.jlab__phases');
+        const lim = floor ? floor.getBoundingClientRect().top - 18 : Infinity;
+        const wds = hsEls.map((el) => el.offsetWidth), items = [];
         HS.forEach((h, i) => {
           const a = suit.anchors[h.a];
           tmpV.copy(a.pos); suit.group.localToWorld(tmpV);
@@ -271,10 +276,14 @@ export function mountJLab(gl, { section, lang }) {
           const s = projectTo(tmpV, suitCam);
           const el = hsEls[i];
           el.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`;
-          el.classList.toggle('is-flip', s.x > window.innerWidth * 0.58);
-          el.classList.toggle('is-hidden', facing < 0.15);
-          el.tabIndex = facing < 0.15 ? -1 : 0;
+          const flip = s.x + wds[i] > window.innerWidth - 8 && s.x > window.innerWidth - s.x;
+          el.classList.toggle('is-flip', flip);
+          const off = facing < 0.15 || s.y > lim;
+          el.classList.toggle('is-hidden', off);
+          el.tabIndex = off ? -1 : 0;
+          items.push({ el, x: s.x, y: s.y, w: wds[i], flip, off });
         });
+        declutterHotspots(items);
       }
     },
     render(r) {

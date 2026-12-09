@@ -96,8 +96,10 @@ const jlabST = ScrollTrigger.create({
   trigger: jlabSec, pin: true, start: 'top top', end: `+=${isMobile ? 420 : 620}%`, scrub: true,
   onUpdate(self) {
     scenes.jlab && scenes.jlab.setProgress(self.progress);
-    // il titolo introduce la sezione, poi lascia la scena al prodotto e al tessuto (resta solo l'occhiello)
-    jlabSec.style.setProperty('--hf', (1 - ph(self.progress, 0.09, 0.13)).toFixed(3));
+    // il titolo introduce la sezione, poi lascia la scena al prodotto e al tessuto (resta solo l'occhiello);
+    // l'interfaccia delle fasi entra solo dopo, così su mobile (stesso punto dello schermo) non si sovrappongono
+    jlabSec.style.setProperty('--hf', (1 - ph(self.progress, 0.09, 0.12)).toFixed(3));
+    jlabSec.style.setProperty('--uf', ph(self.progress, 0.12, 0.145).toFixed(3));
     jlabPhaseUI(self.progress);
   },
 });

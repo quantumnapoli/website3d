@@ -154,6 +154,19 @@ export function videoTexture(video) {
 }
 
 /** Proietta punti 3D sullo schermo e posiziona i bottoni hotspot HTML. */
+/** Etichette degli hotspot senza accavallamenti: chi coprirebbe un'etichetta già mostrata resta solo punto
+ *  (l'etichetta torna al passaggio, al focus o aperta). items in ordine di priorità: { el, x, y, w, flip, off } */
+export function declutterHotspots(items) {
+  const taken = [];
+  items.forEach((it) => {
+    if (it.off) { it.el.classList.remove('is-dot'); return; }
+    const a = it.flip ? it.x - it.w + 11 : it.x - 11, b = a + it.w;
+    const hit = taken.some((t) => Math.abs(t.y - it.y) < 38 && a < t.b && b > t.a);
+    it.el.classList.toggle('is-dot', hit);
+    taken.push(hit ? { y: it.y, a: it.x - 14, b: it.x + 14 } : { y: it.y, a, b });
+  });
+}
+
 export function projectTo(v3, camera, out = { x: 0, y: 0, z: 0 }) {
   const p = v3.clone().project(camera);
   out.x = (p.x * 0.5 + 0.5) * window.innerWidth;

@@ -177,7 +177,7 @@ html:not(.is-ready) .skin__phase, html:not(.is-ready) .endu__t { visibility: hid
 .jlab__phases li.is-done b { border-color: var(--orange); color: var(--orange); }
 
 /* fase corrente in grande */
-.jlab__now { position: absolute; left: calc(var(--m) + 70px); bottom: 96px; z-index: 3; width: min(720px, 52vw); height: clamp(110px, 12vw, 190px); pointer-events: none; filter: opacity(calc(1 - var(--hf, 1))); }
+.jlab__now { position: absolute; left: calc(var(--m) + 70px); bottom: 96px; z-index: 3; width: min(720px, 52vw); height: clamp(110px, 12vw, 190px); pointer-events: none; filter: opacity(var(--uf, 0)); }
 .jlab__now-i { position: absolute; left: 0; bottom: 0; margin: 0; display: flex; align-items: flex-end; gap: 22px; }
 .jlab__now-l { font-size: clamp(110px, 12vw, 190px); line-height: .78; color: transparent; -webkit-text-stroke: 2px var(--orange); }
 .jlab__now-t { display: grid; gap: 8px; padding-bottom: .3em; font-size: clamp(30px, 3vw, 48px); line-height: .9; color: var(--ice); text-shadow: 0 2px 24px rgba(3, 6, 9, .6); }
@@ -208,6 +208,8 @@ html.is-lab .jlab__now { opacity: 0; }
 @keyframes ping { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
 .hs__lbl { padding: 6px 10px; background: rgba(3, 6, 9, .78); white-space: nowrap; }
 .hs:hover .hs__lbl, .hs:focus-visible .hs__lbl { background: var(--orange); color: var(--navy); }
+.hs.is-dot .hs__lbl { visibility: hidden; pointer-events: none; }
+.hs.is-dot:hover .hs__lbl, .hs.is-dot:focus-visible .hs__lbl, .hs.is-dot[aria-expanded="true"] .hs__lbl { visibility: visible; }
 .hs.is-flip { flex-direction: row-reverse; translate: calc(-100% + 22px) 0; }
 .hs.is-flip .hs__tip { left: auto; right: 32px; }
 .hs__tip { display: none; position: absolute; left: 32px; top: 44px; width: 230px; padding: 12px 14px; background: var(--s-fg); color: var(--s-bg); font: 500 14px/1.45 var(--f-ui); text-align: left; }
@@ -566,7 +568,7 @@ html.no-webgl .world[data-world="endurance"] .world__img img { opacity: 1; }
   .jlab__title { font-size: 72px; margin-top: 8px; }
   .jlab__sub { font-size: 26px; }
   .jlab__intro { display: none; }
-  .jlab__phases { left: var(--m); right: var(--m); bottom: auto; top: calc(var(--hdr) + 26px); gap: 6px; filter: opacity(calc(1 - var(--hf, 1))); }
+  .jlab__phases { left: var(--m); right: var(--m); bottom: auto; top: calc(var(--hdr) + 26px); gap: 6px; filter: opacity(var(--uf, 0)); }
   .jlab__phases button { grid-template-columns: 1fr; justify-items: center; padding: 6px 0 10px; }
   .jlab__phases button span { display: none; }
   .jlab__now { left: var(--m); right: var(--m); width: auto; bottom: auto; top: calc(var(--hdr) + 86px); height: 96px; }
@@ -654,6 +656,24 @@ html.no-webgl .world[data-world="endurance"] .world__img img { opacity: 1; }
 }
 
 /* ---------- movimento ridotto ---------- */
+/* touch: area di tocco di almeno 44 px (dove la grafica resta più piccola, la allarga uno pseudo-elemento) */
+@media (pointer: coarse) {
+  .chip { min-height: 44px; }
+  .lang__opt { position: relative; height: 40px; }
+  .lang__opt::before { content: ''; position: absolute; inset: -2px 0; }
+  .swatch::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+  .panel__link { padding: 13px 0; }
+  .foot__nav a { display: inline-block; padding: 12px 0; }
+  .map__pin { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .map__tag { left: 30px; }
+}
+/* senza hover vero (telefoni) l'effetto delle categorie non resta acceso dopo il tocco e non sposta il testo */
+@media (hover: none) {
+  .cat:hover:not(:focus-visible) { color: inherit; }
+  .cat:hover:not(:focus-visible)::before { transform: scaleY(0); }
+  .cat:hover:not(:focus-visible) .cat__n { color: var(--orange-ink); }
+  .cat:hover .cat__t { transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 }

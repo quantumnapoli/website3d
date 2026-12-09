@@ -88,9 +88,13 @@ arancio), "0N / 05", nome inglese e traduzione italiana; a destra la nota.
 ## Mobile
 
 - Hero: video a 960 px, fuoco spostato sull'atleta (`uFocus` 0.7), titolo a tutta larghezza, CTA affiancate.
-- J-LAB: barra delle fasi in alto con le sole lettere, lettera e nome della fase sotto l'header, note in un pannello in basso, hotspot che si
-  aprono verso sinistra vicino al bordo destro; gocce e particelle dimezzate.
+- J-LAB: barra delle fasi in alto con le sole lettere, lettera e nome della fase sotto l'header, note in un pannello in basso; il titolo
+  J-LAB esce prima che entri la barra delle fasi (stesso punto dello schermo); gocce e particelle dimezzate.
 - Showroom: rail orizzontale scorrevole, prodotto centrato tra controlli e scheda, scheda a pannello inferiore.
+- Hotspot (J-LAB e showroom): l'etichetta si apre dal lato con più spazio; quelli che cadrebbero sul pannello in basso si nascondono;
+  se due etichette si coprono, la seconda resta solo punto (si apre al tocco).
+- Tocco: bersagli di almeno 44 px (chip, pin della mappa, campioni colore, lingua, link del footer); senza hover vero le categorie dello
+  shop non restano accese dopo il tocco.
 - Beyond the Pool: titoli a 24 vw, lede sotto l'occhiello, scelte in tre colonne strette.
 - ICON: nome in alto sotto il titolo, gruppo centrato in basso; stessa sequenza nome → persona → tutti insieme.
 - Le corsie laterali spariscono; menu fullscreen senza immagini.

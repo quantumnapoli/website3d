@@ -3,7 +3,7 @@
 // e della grafica. Cambio prodotto senza ricaricare: il precedente ruota e si allontana sfilandosi in fibre,
 // il nuovo entra ricomponendosi.
 import * as THREE from 'three';
-import { studioEnv, projectTo, isMobile, reducedMotion, disposeTree } from '../lib/gl.js';
+import { studioEnv, projectTo, declutterHotspots, isMobile, reducedMotion, disposeTree } from '../lib/gl.js';
 import { buildSuit } from '../models/suit.js';
 import { buildGoggles, buildCap, buildPullBuoy } from '../models/gear.js';
 import { products, textureNames, universes, formatPrice, cartItem } from '../data/products.js';
@@ -287,6 +287,10 @@ export function mountShowroom(gl, { section, lang, cart, toast, setTone }) {
       ui.hs.classList.toggle('is-on', showHS);
       if (showHS) {
         S.current.wrap.updateMatrixWorld(true);
+        // su mobile la scheda prodotto sta sotto al modello: gli hotspot non ci scendono sopra
+        const pnl = mob && document.querySelector('#showroom .panel');
+        const lim = pnl ? pnl.getBoundingClientRect().top - 12 : Infinity;
+        const wds = hsEls.map((el) => (el ? el.offsetWidth : 0)), items = [];
         S.product.hotspots.forEach((h, i) => {
           const a = S.current.anchors[h.at]; if (!a || !hsEls[i]) return;
           tmp.copy(a.pos); S.current.group.localToWorld(tmp);
@@ -294,10 +298,15 @@ export function mountShowroom(gl, { section, lang, cart, toast, setTone }) {
           const facing = tn.dot(cam.position.clone().sub(tmp).normalize());
           const s = projectTo(tmp, cam);
           hsEls[i].style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`;
-          hsEls[i].classList.toggle('is-flip', s.x > window.innerWidth * 0.58);
-          hsEls[i].classList.toggle('is-hidden', facing < 0.1);
-          hsEls[i].tabIndex = facing < 0.1 ? -1 : 0;
+          // l'etichetta si gira verso sinistra quando a destra non entra e a sinistra c'è più spazio
+          const flip = s.x + wds[i] > window.innerWidth - 8 && s.x > window.innerWidth - s.x;
+          hsEls[i].classList.toggle('is-flip', flip);
+          const off = facing < 0.1 || s.y > lim;
+          hsEls[i].classList.toggle('is-hidden', off);
+          hsEls[i].tabIndex = off ? -1 : 0;
+          items.push({ el: hsEls[i], x: s.x, y: s.y, w: wds[i], flip, off });
         });
+        declutterHotspots(items);
       }
     },
     render(r) { r.render(scene, cam); },
