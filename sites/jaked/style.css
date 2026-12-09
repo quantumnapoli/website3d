@@ -354,31 +354,23 @@ html.no-webgl .world[data-world="endurance"] .world__img img { opacity: 1; }
 .icon__bg { position: absolute; inset: -4%; }
 .icon__bg img { width: 100%; height: 100%; object-fit: cover; opacity: .22; filter: grayscale(1) contrast(1.2) brightness(.6); }
 .icon__bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 60%, transparent 0%, var(--navy) 85%); }
-.icon__names { position: absolute; inset: 0; display: grid; place-items: center; padding: 15svh 14vw 0 0; pointer-events: none; }
-.icon__name { grid-area: 1 / 1; text-align: center; font-size: clamp(80px, min(12vw, 26svh), 260px); color: transparent; -webkit-text-stroke: 2px rgba(244, 247, 250, .78); }
-.icon__name .ln { display: block; overflow: hidden; }
-.icon__name .ln > span { display: block; }
-.icon__name .ln:last-child > span { color: var(--orange); -webkit-text-stroke: 0; }
-/* strato davanti agli atleti: il cognome solo a contorno, il nome nascosto */
-.icon__names--front .icon__name { -webkit-text-stroke: 0; }
-.icon__names--front .ln:first-child > span { -webkit-text-stroke: 1.5px rgba(244, 247, 250, .5); }
-.icon__names--front .ln:last-child > span { color: transparent; -webkit-text-stroke: 2px var(--orange); }
-.icon__team { position: absolute; left: 50%; bottom: 0; height: min(88svh, 960px); aspect-ratio: 660 / 993; margin: 0 0 0 calc(min(88svh, 960px) * -0.3323); }
-.icon__team img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+/* nomi a sinistra, atleti a destra: il nome non è mai coperto dalle persone */
+.icon__names { position: absolute; left: calc(var(--m) + 70px); top: 50%; transform: translateY(-38%); z-index: 2; pointer-events: none; display: grid; }
+.icon__name { grid-area: 1 / 1; margin: 0; font-family: var(--f-display); font-weight: 900; font-size: clamp(64px, min(9.4vw, 17svh), 200px); line-height: .86; text-transform: uppercase; }
+.icon__n { display: block; margin-bottom: .6em; font-size: 13px; font-weight: 500; line-height: 1; color: var(--orange); letter-spacing: .12em; }
+.icon__first, .icon__last { display: block; white-space: nowrap; }
+.icon__first { color: transparent; -webkit-text-stroke: 2px rgba(244, 247, 250, .9); }
+.icon__last { color: var(--orange); }
+.icon__name .ch { display: inline-block; }
+.icon__roll { position: absolute; left: calc(var(--m) + 70px); top: 50%; transform: translateY(-38%); z-index: 2; margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 3.4vw, 60px); line-height: 1; text-transform: uppercase; visibility: hidden; }
+.icon__roll li { display: flex; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(244, 247, 250, .16); }
+.icon__roll .mono { font-size: 13px; font-weight: 500; color: var(--orange); letter-spacing: .12em; }
+.icon__team { position: absolute; right: calc(var(--m) + 7vw); bottom: 0; height: min(90svh, 980px); aspect-ratio: 660 / 993; margin: 0; }
+.icon__p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; visibility: hidden; }
 .icon__head { position: absolute; left: calc(var(--m) + 70px); top: calc(var(--hdr) + 3vh); z-index: 3; }
 .icon__h-team { display: block; margin-bottom: 6px; color: var(--orange); }
 .icon__h { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 3vw, 52px); line-height: .95; text-transform: uppercase; }
-.icon__cards { position: absolute; right: var(--m); bottom: 40px; z-index: 3; width: min(360px, 30vw); height: 300px; }
-.athlete { position: absolute; inset: auto 0 0 0; padding: 22px 24px; background: var(--ice); color: var(--navy); }
-.athlete + .athlete { clip-path: inset(100% 0 0 0); }
-.athlete__n { margin: 0; color: var(--orange-ink); }
-.athlete__name { margin: 6px 0 12px; font-family: var(--f-display); font-weight: 900; font-size: 36px; line-height: .95; text-transform: uppercase; }
-.athlete__dl { margin: 0 0 12px; display: grid; gap: 6px; }
-.athlete__dl div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 6px; border-top: 1px solid rgba(11, 17, 32, .15); }
-.athlete__dl dt { color: #4b5866; }
-.athlete__dl dd { margin: 0; }
 .pending { color: #4b5866; font-style: italic; text-transform: none; letter-spacing: .02em; }
-.athlete__prod { font-weight: 700; font-size: 14px; text-decoration: none; border-bottom: 2px solid var(--orange); padding: 6px 0; display: inline-block; }
 .icon__credit { position: absolute; left: calc(var(--m) + 70px); bottom: 40px; z-index: 3; margin: 0; max-width: 34ch; color: var(--ti-hi); text-transform: none; letter-spacing: .02em; }
 
 /* ---------- Jaked Experience ---------- */
@@ -510,7 +502,6 @@ html.no-webgl .world[data-world="endurance"] .world__img img { opacity: 1; }
   .hdr { grid-template-columns: auto 1fr; }
   .hdr__actions { justify-self: end; }
   .panel { width: min(340px, 38vw); }
-  .icon__cards { width: min(340px, 40vw); }
 }
 @media (max-width: 760px) {
   :root { --hdr: 60px; }
@@ -586,13 +577,12 @@ html.no-webgl .world[data-world="endurance"] .world__img img { opacity: 1; }
   .worlds__quote { display: none; }
   .icon__head { left: var(--m); }
   .icon__h { font-size: 26px; }
-  .icon__team { height: 64svh; margin-left: calc(64svh * -0.3323); bottom: 150px; }
-  .icon__name { font-size: 22vw; }
-  .icon__names { align-items: start; padding: 30svh 0 0; }
-  .icon__cards { left: var(--m); right: var(--m); width: auto; bottom: 14px; height: 150px; }
-  .athlete { padding: 12px 14px; }
-  .athlete__name { font-size: 24px; margin: 2px 0 6px; }
-  .athlete__dl { display: none; }
+  .icon__team { right: auto; left: 50%; height: 60svh; transform: translateX(-50%); }
+  .icon__names, .icon__roll { left: var(--m); right: var(--m); top: calc(var(--hdr) + 3vh + 118px); transform: none; }
+  .icon__name { font-size: min(15vw, 8svh); }
+  .icon__n { font-size: 11px; }
+  .icon__roll { font-size: 22px; gap: 0; }
+  .icon__roll li { padding: 6px 0; }
   .icon__credit { display: none; }
   .exp { grid-template-columns: 1fr; padding: 12vh var(--m); }
   .exp__photos { grid-column: 1; grid-row: auto; position: relative; top: 0; height: 90vw; }

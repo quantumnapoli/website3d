@@ -199,41 +199,51 @@ $$('.world').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // ---------------------------------------------------------------------------
-// 05 — ICON
+// 05 — ICON: un atleta alla volta. Il nome si compone lettera per lettera, poi la persona entra nel suo posto
+// della foto di gruppo; chi è già stato presentato resta in penombra. Alla fine i quattro insieme, in piena luce.
+// Ordine dal più avanti al più indietro (Carolina, Domenico, Giulio, Fabio): chi entra dopo ha le parti nascoste
+// già coperte da chi è in scena, quindi le figure ritagliate dalla foto di gruppo non mostrano mai tagli.
 const iconSec = $('#icon');
-const names = $$('.icon__name'), cards = $$('.athlete');
-// ogni riga del nome scorre dentro una maschera
-names.forEach((n) => [...n.children].forEach((sp) => { const w = document.createElement('span'); w.className = 'ln'; sp.replaceWith(w); w.appendChild(sp); }));
-// copia dei nomi davanti agli atleti: solo il contorno del cognome, così resta leggibile dove le persone lo coprono
-const namesFront = $('.icon__names').cloneNode(true);
-namesFront.classList.add('icon__names--front');
-$('.icon__team').after(namesFront);
-const nameRows = (n) => $$(`.icon__name[data-i="${n.dataset.i}"] .ln > span`);
+const names = $$('.icon__name'), people = $$('.icon__p'), roll = $('.icon__roll');
+names.forEach((n) => n.querySelectorAll('.icon__first, .icon__last').forEach((w) => {
+  w.innerHTML = [...w.textContent].map((c) => '<span class="ch">' + c + '</span>').join('');
+}));
+gsap.set(names.slice(1), { autoAlpha: 0 });
+gsap.set(people, { autoAlpha: 0, filter: 'brightness(1) saturate(1)' });
 const iconTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-const teamX = isMobile ? [0, -14, 10, -6] : [-14, 8, -6, 14];
 names.forEach((n, i) => {
-  const at = i;
-  if (i > 0) {
-    // entra solo quando il nome precedente è uscito del tutto: mai due nomi sovrapposti
-    iconTl.fromTo(nameRows(n), { yPercent: 105 }, { yPercent: 0, duration: 0.28, stagger: 0.05, ease: 'power2.out' }, at - 0.14);
-    iconTl.fromTo(cards[i], { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.28, ease: 'power2.out' }, at - 0.12);
-    iconTl.to('.icon__team', { xPercent: teamX[i], duration: 0.55, ease: 'power1.inOut' }, at - 0.4);
+  const chs = n.querySelectorAll('.ch'), tag = n.querySelector('.icon__n'), at = i;
+  const charsIn = [{ yPercent: 70, autoAlpha: 0, scaleY: 1.6, transformOrigin: '50% 100%' },
+    { yPercent: 0, autoAlpha: 1, scaleY: 1, stagger: { amount: 0.26 }, ease: 'power3.out' }];
+  if (i === 0) {
+    // il primo nome si compone mentre la sezione sale: all'aggancio è già lì e la persona entra subito
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: iconSec, start: 'top 70%', end: 'top top', scrub: true } })
+      .fromTo(tag, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.2 }, 0)
+      .fromTo(chs, charsIn[0], { ...charsIn[1], duration: 0.4 }, 0.05);
+  } else {
+    iconTl.set(n, { autoAlpha: 1 }, at)
+      .fromTo(tag, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.12 }, at)
+      .fromTo(chs, charsIn[0], { ...charsIn[1], duration: 0.16 }, at + 0.02);
   }
-  if (i < names.length - 1) {
-    iconTl.to(nameRows(n), { yPercent: -105, duration: 0.25, stagger: 0.05, ease: 'power2.in' }, at + 0.55);
-    iconTl.to(cards[i], { clipPath: 'inset(0 0 100% 0)', duration: 0.25, ease: 'power2.in' }, at + 0.58);
-  }
+  // la persona entra quando il nome è quasi composto
+  iconTl.fromTo(people[i], { autoAlpha: 0, yPercent: 4, clipPath: 'inset(100% 0% 0% 0%)' },
+    { autoAlpha: 1, yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.3, ease: 'power2.out' }, i === 0 ? 0.02 : at + 0.28);
+  // chi era già in scena va in penombra
+  if (i > 0) iconTl.to(people.slice(0, i), { filter: 'brightness(0.3) saturate(0.35)', duration: 0.25 }, at + 0.28);
+  // il nome si scompone prima che arrivi il successivo
+  iconTl.to(chs, { yPercent: -60, autoAlpha: 0, duration: 0.1, stagger: { amount: 0.1 }, ease: 'power2.in' }, at + 0.8)
+    .to(tag, { autoAlpha: 0, duration: 0.08 }, at + 0.82)
+    .set(n, { autoAlpha: 0 }, at + 0.99);
 });
-iconTl.set({}, {}, names.length - 0.4);
-gsap.set('.icon__team', { xPercent: teamX[0] });
+// finale: i quattro insieme in piena luce e l'elenco dei nomi
+iconTl.to(people, { filter: 'brightness(1) saturate(1)', duration: 0.3 }, 4)
+  .fromTo('.icon__team', { scale: 1 }, { scale: 1.04, transformOrigin: '50% 100%', duration: 0.5 }, 4)
+  .fromTo(roll, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 4.02)
+  .fromTo([...roll.children], { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.2, stagger: 0.06, ease: 'power3.out' }, 4.04)
+  .set({}, {}, 4.7);
 ScrollTrigger.create({
-  trigger: iconSec, pin: true, start: 'top top', end: `+=${isMobile ? 260 : 340}%`, scrub: true,
+  trigger: iconSec, pin: true, start: 'top top', end: '+=' + (isMobile ? 380 : 470) + '%', scrub: true,
   onUpdate(self) { iconTl.progress(self.progress); },
-});
-// ingresso ICON: la composizione fotografica si apre dal riquadro editoriale
-gsap.fromTo('.icon__team img', { clipPath: 'inset(18% 30% 18% 30%)', scale: 1.15 }, {
-  clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ease: 'none',
-  scrollTrigger: { trigger: iconSec, start: 'top bottom', end: 'top top', scrub: true },
 });
 gsap.fromTo('.icon__bg img', { yPercent: -8, scale: 1.2 }, { yPercent: 8, scale: 1.1, ease: 'none', scrollTrigger: { trigger: iconSec, start: 'top bottom', end: 'bottom top', scrub: true } });
 // parallasse controllata col puntatore su tre piani (proprietà CSS translate, separata dal transform di GSAP)

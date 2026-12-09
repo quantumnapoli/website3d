@@ -37,7 +37,8 @@ sequenza in corso e quella successiva.
 
 | Asset | File | Stato | Dove |
 |---|---|---|---|
-| Team ICON (scontornato) | `media/official/icon-team-cutout.webp` | Ufficiale | ICON, piano frontale della parallasse; scontorno con Higgsfield |
+| Team ICON (scontornato) | `media/official/icon-team-cutout.webp` | Ufficiale | sorgente delle quattro figure; scontorno con Higgsfield |
+| Figure ICON separate | `media/official/icon-carolina.webp`, `icon-giulio.webp`, `icon-domenico.webp`, `icon-fabio.webp` | Ufficiale (derivato) | ICON, una per atleta. Ritagliate dalla foto di gruppo sulla stessa tela 660×993: sovrapposte la ricompongono identica (nessun pixel perso o doppio). Ordine da sinistra confermato dal committente: Carolina, Giulio, Domenico, Fabio |
 | Team ICON (originale) | `media/official/icon-team.webp` | Ufficiale | menu (voce ICON) |
 | Corsie della piscina | `media/official/pool-lanes.webp` | Ufficiale | ICON, piano di fondo |
 | Racing kneeskin | `media/official/racing-kneeskin.webp` | Ufficiale | menu (voce Racing & Swimming), fallback showroom |

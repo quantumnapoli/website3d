@@ -30,8 +30,6 @@ export const en = {
   'show.demo': 'Names, prices, colours and sizes from jaked.com; availability and prices may change. 3D model and on-screen colours are indicative.',
   'endu.lede': 'Triathlon and open water: a natural extension of the Performance DNA.',
   'endu.shop': 'Discover the collection on jaked.com ↗', 'endu.show': 'Open the Racing showroom',
-  'ath.disc': 'Discipline', 'ath.res': 'Verified results', 'ath.quote': 'Quote', pending: 'Awaiting Jaked approval',
-  'ath.prod': 'Associated Racing products →',
   'icon.credit': 'Official ICON Team photo, from the Jaked presentation. Individual portraits coming soon.',
   'exp.p': 'With Jaked Experience athletes don’t only train in the water, but grow as people: they learn to combine discipline, awareness and values to become an example in and out of the pool.',
   'exp.l2': 'Training', 'exp.l3': 'Events', 'exp.l4': 'Young talent', 'exp.l5': 'Sporting culture', 'exp.l6': 'In and out of the water',

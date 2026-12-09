@@ -333,60 +333,29 @@
     <section class="icon" id="icon" data-tone="dark" data-area="5" aria-labelledby="icon-title">
       <div class="icon__pin">
         <div class="icon__bg" data-depth="0.2" aria-hidden="true"><img src="media/official/pool-lanes.webp" alt="" loading="lazy" decoding="async"></div>
-        <div class="icon__names" data-depth="0.5" aria-hidden="true">
-          <p class="icon__name mono-title" data-i="0"><span>CAROLINA</span><span>MARCIALIS</span></p>
-          <p class="icon__name mono-title" data-i="1"><span>DOMENICO</span><span>ACERENZA</span></p>
-          <p class="icon__name mono-title" data-i="2"><span>GIULIO</span><span>MOLINARI</span></p>
-          <p class="icon__name mono-title" data-i="3"><span>FABIO</span><span>SCOZZOLI</span></p>
-        </div>
-        <figure class="icon__team" data-depth="1">
-          <img src="media/official/icon-team-cutout.webp" alt="Il team ICON Jaked: Carolina Marcialis, Domenico Acerenza, Giulio Molinari e Fabio Scozzoli" loading="lazy" decoding="async">
-        </figure>
         <div class="icon__head">
           <h2 id="icon-title" class="icon__h"><span class="icon__h-team">ICON Team. </span>The human side<br>of performance.</h2>
         </div>
-        <div class="icon__cards">
-          <article class="athlete" data-i="0">
-            <p class="athlete__n mono">01 / 04</p>
-            <h3 class="athlete__name">Carolina Marcialis</h3>
-            <dl class="athlete__dl mono">
-              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-            </dl>
-            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
-          </article>
-          <article class="athlete" data-i="1">
-            <p class="athlete__n mono">02 / 04</p>
-            <h3 class="athlete__name">Domenico Acerenza</h3>
-            <dl class="athlete__dl mono">
-              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-            </dl>
-            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
-          </article>
-          <article class="athlete" data-i="2">
-            <p class="athlete__n mono">03 / 04</p>
-            <h3 class="athlete__name">Giulio Molinari</h3>
-            <dl class="athlete__dl mono">
-              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-            </dl>
-            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
-          </article>
-          <article class="athlete" data-i="3">
-            <p class="athlete__n mono">04 / 04</p>
-            <h3 class="athlete__name">Fabio Scozzoli</h3>
-            <dl class="athlete__dl mono">
-              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
-            </dl>
-            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
-          </article>
+        <!-- un atleta alla volta: il nome si compone lettera per lettera, poi entra la persona; alla fine i quattro insieme -->
+        <div class="icon__names" data-depth="0.5" aria-hidden="true">
+          <p class="icon__name" data-i="0"><span class="icon__n mono">01 / 04 · ICON Team</span><span class="icon__first">CAROLINA</span><span class="icon__last">MARCIALIS</span></p>
+          <p class="icon__name" data-i="1"><span class="icon__n mono">02 / 04 · ICON Team</span><span class="icon__first">DOMENICO</span><span class="icon__last">ACERENZA</span></p>
+          <p class="icon__name" data-i="2"><span class="icon__n mono">03 / 04 · ICON Team</span><span class="icon__first">GIULIO</span><span class="icon__last">MOLINARI</span></p>
+          <p class="icon__name" data-i="3"><span class="icon__n mono">04 / 04 · ICON Team</span><span class="icon__first">FABIO</span><span class="icon__last">SCOZZOLI</span></p>
         </div>
+        <ol class="icon__roll">
+          <li><span class="mono">01</span>Carolina Marcialis</li>
+          <li><span class="mono">02</span>Domenico Acerenza</li>
+          <li><span class="mono">03</span>Giulio Molinari</li>
+          <li><span class="mono">04</span>Fabio Scozzoli</li>
+        </ol>
+        <figure class="icon__team" data-depth="1">
+          <img class="icon__p" data-i="0" src="media/official/icon-carolina.webp" alt="" loading="lazy" decoding="async">
+          <img class="icon__p" data-i="1" src="media/official/icon-domenico.webp" alt="" loading="lazy" decoding="async">
+          <img class="icon__p" data-i="2" src="media/official/icon-giulio.webp" alt="" loading="lazy" decoding="async">
+          <img class="icon__p" data-i="3" src="media/official/icon-fabio.webp" alt="" loading="lazy" decoding="async">
+          <figcaption class="sr-only">Il team ICON Jaked, da sinistra: Carolina Marcialis, Giulio Molinari, Domenico Acerenza e Fabio Scozzoli</figcaption>
+        </figure>
         <p class="icon__credit mono" data-i18n="icon.credit">Foto ufficiale ICON Team, dalla presentazione Jaked. Ritratti individuali in arrivo.</p>
       </div>
     </section>

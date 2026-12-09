@@ -71,14 +71,14 @@ arancio), "0N / 05", nome inglese e traduzione italiana; a destra la nota.
 | 4.4 | 0.64–0.86 | Wipe direzionale con scia di movimento: dalla bici alla corsa sul sentiero. "NO / LIMITS." a destra. Indicatore capitoli Water · Bike · Run. | VIDEO end-run · 3D wipe |
 | 4.5 | 0.86–1.00 | La ripresa rallenta, vira in bicromia e si chiude nel riquadro della card Endurance. Compare "Choose your water." con le tre scelte Open Water / Triathlon / Endurance; il click apre il pannello con i collegamenti ai prodotti. | 3D `uRect` + `uDuo` · HTML · GSAP clip-path |
 
-## 05 — ICON (pin 340 % desktop, 260 % mobile) e Jaked Experience
+## 05 — ICON (pin 470 % desktop, 380 % mobile) e Jaked Experience
 
 | # | p | Frame | Livelli |
 |---|---|---|---|
-| 5.1 | ingresso | La foto ufficiale del team ICON si apre dal riquadro editoriale (clip-path), lo sfondo a corsie scorre in parallasse. | HTML · GSAP · 3 piani: fondale corsie, nomi, team |
-| 5.2 | 0.00–0.25 | CAROLINA / MARCIALIS: nome in contorno e in arancio dietro il gruppo, card a destra con campi "In approvazione Jaked" e link ai prodotti Racing. | HTML · GSAP |
-| 5.3 | 0.25–0.75 | DOMENICO ACERENZA → GIULIO MOLINARI: i nomi scorrono in maschera, il gruppo trasla per portare in primo piano l'atleta, la card cambia con un clip-path verticale. Puntatore: parallasse su tre piani. | HTML · GSAP · `translate` CSS |
-| 5.4 | 0.75–1.00 | FABIO SCOZZOLI, poi uscita. Nota: "Foto ufficiale ICON Team, dalla presentazione Jaked. Ritratti individuali in arrivo." | HTML |
+| 5.1 | ingresso | Titolo ICON TEAM. / THE HUMAN SIDE OF PERFORMANCE. in alto a sinistra, sfondo a corsie in parallasse. Il palco è vuoto. | HTML · GSAP · 3 piani di parallasse |
+| 5.2 | 0.00–0.21 | CAROLINA / MARCIALIS si compone lettera per lettera a sinistra (nome a contorno, cognome arancio), poi Carolina entra nel suo posto della foto di gruppo, a destra. Nome e persona non si coprono mai. | HTML · GSAP (lettere, clip-path) |
+| 5.3 | 0.21–0.64 | DOMENICO ACERENZA, poi GIULIO MOLINARI: il nome precedente si scompone, il nuovo si compone, la persona entra e chi era già in scena resta in penombra. Ordine dal più avanti al più indietro: chi entra dopo ha le parti nascoste già coperte. | HTML · GSAP (`filter` sulle figure) |
+| 5.4 | 0.64–1.00 | FABIO SCOZZOLI, poi il finale: i quattro insieme in piena luce, il gruppo si avvicina appena e compare l'elenco dei quattro nomi. Nota: "Foto ufficiale ICON Team, dalla presentazione Jaked. Ritratti individuali in arrivo." | HTML · GSAP |
 | 5.5 | Experience → Shop | Jaked Experience × Nuotopiù: lista (Community, Formazione, Eventi, Giovani talenti, Cultura sportiva, Dentro e fuori dall'acqua) che accende le foto ufficiali. Poi MORE / THAN / SKIN. si ricompone nel titolo dello Shop, categorie, store locator, contatti, footer. | HTML · GSAP |
 
 ---
@@ -90,5 +90,5 @@ arancio), "0N / 05", nome inglese e traduzione italiana; a destra la nota.
   aprono verso sinistra vicino al bordo destro; gocce e particelle dimezzate.
 - Showroom: rail orizzontale scorrevole, prodotto centrato tra controlli e scheda, scheda a pannello inferiore.
 - Beyond the Pool: titoli a 24 vw, lede sotto l'occhiello, scelte in tre colonne strette.
-- ICON: card ridotta (nome e link), dettagli nascosti.
+- ICON: nome in alto sotto il titolo, gruppo centrato in basso; stessa sequenza nome → persona → tutti insieme.
 - Le corsie laterali spariscono; menu fullscreen senza immagini.
