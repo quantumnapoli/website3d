@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/tortorachiaia/index.html"
+        ],
+        "createdAt": "2026-12-09T11:09:04.758Z",
+        "reason": "Claude: bande-ingrediente a altezza fissa con etichetta centrata (panini tipografici) e pannelli a tutto schermo; il rientro c'è, il rilevatore non vede il centraggio in griglia"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "sites/tortorachiaia/index.html"
+        ],
+        "createdAt": "2026-12-09T11:09:04.765Z",
+        "reason": "Claude: marquee su una riga sola, interlinea 1.1 voluta"
       }
     ]
   }

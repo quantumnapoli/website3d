@@ -426,10 +426,10 @@ $$('.marquee__row').forEach((row, k) => {
 const MENU = {
   pane: [['Brioche', '#D9913F'], ['Tipo pane', '#E2B271'], ['Bun al sesamo', '#C98034'], ['Senza glutine', '#E8C48A']],
   carne: [['Hamburger', '#3B2016'], ['Doppio hamburger', '#2E180F'], ['Hamburger di Chianina 200 gr.', '#4A2418'], ['Polpettine', '#5A3020'], ['Salsiccia', '#7A3A26'], ['Porchetta artigianale D’Alterio', '#B9774C'], ['Pulled pork artigianale D’Alterio', '#8A4A2C'], ['Pollo', '#D9A86A'], ['Cotoletta di pollo', '#C8893F'], ['Würstel', '#C0604A'], ['Hamburger vegetariano', '#5E6B34'], ['Salsiccia vegetariana', '#6E5A34']],
-  formaggio: [['Cheddar', '#F2A51A'], ['Jalapenos cheddar', '#E9A23B'], ['Provola di Agerola', '#EFDDB4'], ['Formaggio senza lattosio', '#F4E7C4'], ['Bacon U.S.A.', '#8E2E21'], ['Prosciutto cotto', '#E7A3A0'], ['Prosciutto crudo', '#C4515A']],
-  contorno: [['Friarielli', '#3F5E2A'], ['Melanzane e zucchine arrostite', '#4B3A5A'], ['Melanzane a funghetto', '#5B3A4E'], ['Funghi', '#8A6A4A'], ['Patata fritta', '#F2C14E'], ['Patata al forno', '#E9C27A'], ['Parmigiana rossa', '#B8332A'], ['Cipolla caramellata', '#A8652E'], ['Insalata', '#7FAE3E'], ['Pomodoro', '#D2322B'], ['Pomodorini', '#E0453A'], ['Crema di pistacchio', '#9DB55A'], ['Crauti', '#E6DDA0']],
+  formaggio: [['Cheddar', '#F2A51A'], ['Jalapenos cheddar', '#E9A23B'], ['Provola di Agerola', '#EFDDB4'], ['Formaggio senza lattosio', '#F4E7C4'], ['Bacon U.S.A.', '#8E2E21'], ['Prosciutto cotto', '#E7A3A0'], ['Prosciutto crudo', '#A63E48']],
+  contorno: [['Friarielli', '#3F5E2A'], ['Melanzane e zucchine arrostite', '#4B3A5A'], ['Melanzane a funghetto', '#5B3A4E'], ['Funghi', '#74563A'], ['Patata fritta', '#F2C14E'], ['Patata al forno', '#E9C27A'], ['Parmigiana rossa', '#B8332A'], ['Cipolla caramellata', '#92531F'], ['Insalata', '#7FAE3E'], ['Pomodoro', '#B8261F'], ['Pomodorini', '#E0453A'], ['Crema di pistacchio', '#9DB55A'], ['Crauti', '#E6DDA0']],
 };
-const DARK = new Set(['#3B2016', '#2E180F', '#4A2418', '#5A3020', '#7A3A26', '#8A4A2C', '#5E6B34', '#6E5A34', '#8E2E21', '#C4515A', '#3F5E2A', '#4B3A5A', '#5B3A4E', '#8A6A4A', '#B8332A', '#A8652E', '#D2322B', '#E0453A', '#C0604A']);
+const DARK = new Set(['#3B2016', '#2E180F', '#4A2418', '#5A3020', '#7A3A26', '#8A4A2C', '#5E6B34', '#6E5A34', '#8E2E21', '#A63E48', '#3F5E2A', '#4B3A5A', '#5B3A4E', '#74563A', '#B8332A', '#92531F', '#B8261F']);
 const pick = { pane: 0, carne: 1, formaggio: 0, contorno: 0 };
 const slots = $$('.builder .slot');
 const recipe = $('.componi__recipe');
