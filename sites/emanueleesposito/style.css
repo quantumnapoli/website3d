@@ -183,7 +183,7 @@ body.is-red .btn--nav:hover > span { color: var(--paper); }
 .fader__marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .fader__marks li { position: absolute; right: 0; top: var(--at, 0%); width: 0; height: 0; }
 .fader__marks a { position: absolute; right: 16px; top: var(--dy, 0px); transform: translate(6px, -50%); display: block; padding: 6px 10px; white-space: nowrap;
-  font: 700 10px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .18em; text-transform: uppercase; text-decoration: none;
+  font: 700 11px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
   color: var(--nav-inv); background: var(--nav-fg); border-radius: 2px; opacity: 0; pointer-events: none;
   transition: opacity .25s var(--ease), transform .35s var(--ease); }
 .fader__marks li::after { content: ""; position: absolute; right: -6px; top: 0; width: 11px; height: 1px; background: currentColor; }
@@ -553,7 +553,7 @@ html.player-open { overflow: hidden; }
   .fader__knob { pointer-events: none; } /* sul telefono il gesto lo prende tutta la fascia, non la barretta */
   .fader__marks { display: none; }
   .fader__tip { display: block; position: absolute; bottom: 14px; left: 0; padding: 7px 10px; border-radius: 2px; white-space: nowrap;
-    font: 700 10px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .18em; text-transform: uppercase;
+    font: 700 11px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase;
     color: var(--paper); background: var(--red); opacity: 0; transition: opacity .2s; pointer-events: none; }
   .fader.is-drag .fader__tip { opacity: 1; }
 
