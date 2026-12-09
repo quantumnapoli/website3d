@@ -80,6 +80,10 @@ cursore a puntina.
 
 > inoltre il mixer 3d non lo vedo
 
+### Revisione 13 del committente (testuale)
+
+> fai anche il globo 3D nella sezione mondo
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -93,15 +97,15 @@ al sito esterno.** In pratica:
 
 ## Deroghe (decise dal prompt del committente)
 
-- **Sito flat, con tre oggetti 3D chiesti dal committente**: il prompt iniziale chiede un sito *flat*, "senza il 3D becero".
+- **Sito flat, con oggetti 3D chiesti dal committente**: il prompt iniziale chiede un sito *flat*, "senza il 3D becero".
   Tutto è DOM + SVG + Canvas 2D + GSAP, con due eccezioni chieste nelle revisioni:
   - revisione 7, "effetto wow" nell'hero: un solo shader WebGL **piatto** (`hero-fx.js`, un quad, nessuna libreria)
     che disegna solchi e foto dell'hero. Senza WebGL o con "riduci movimento" restano i cerchi SVG e la foto normale;
-  - revisioni 11-12, quattro oggetti 3D che seguono il puntatore (`fx3d.js`, Three.js da `_shared/vendor`): il vinile
-    della bio, il mixer dello studio, la busta con il disco nella tracklist, i laser del club. Un solo renderer: il suo canvas si sposta nella sezione
+  - revisioni 11-13, cinque oggetti 3D che seguono il puntatore (`fx3d.js`, Three.js da `_shared/vendor`): il vinile
+    della bio, il mixer dello studio, la busta con il disco nella tracklist, i laser del club, il globo del Mondo. Un solo renderer: il suo canvas si sposta nella sezione
     a schermo e disegna solo lì (al massimo due contesti WebGL in pagina, hero compreso); si carica a pagina pronta,
-    dopo i font, senza pesare sul loader. Senza WebGL o con "riduci movimento" restano il cerchio rosso, i fader piatti
-    e la copertina 2D.
+    dopo i font, senza pesare sul loader. Senza WebGL o con "riduci movimento" restano il cerchio rosso, i fader piatti,
+    la copertina 2D e il Mondo senza globo.
 - **Particelle in Canvas 2D** (richieste nella revisione): solchi del vinile fatti di punti quadrati che si formano
   all'apertura del Lato B, e ritratto a mezzatinta nel booking composto da particelle che si "stampano" con lo scroll
   e si spostano al passaggio del puntatore o del dito.
@@ -287,6 +291,15 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 13: globo 3D nel Mondo, dietro le clip (`.world__globe`, tra la scritta delle città e il binario). Le terre
+  emerse sono ~17.000 punti (11.000 sul telefono) su una spirale di Fibonacci, tenuti dove la maschera `media/land.png`
+  è terra: 720×360 a 1 bit (5 KB), rasterizzata da Natural Earth 1:50m (pubblico dominio) tramite il pacchetto
+  `world-atlas` (ISC). Le coordinate delle 16 città stanno nell'HTML (`data-geo` su ogni `.clip`). Con lo scroll il
+  globo ruota sulla città della clip a schermo, che sta in alto sul globo (dove le clip lasciano spazio), e disegna la
+  rotta verso la successiva (archi di cerchio massimo, con una scia di luce in testa); la città attiva alza un perno e
+  un anello, che pulsano sulle casse. Entrando il globo arriva girando. Il mouse lo inclina; sul tocco giroscopio o
+  oscillazione lenta. Desktop: a destra, raggio ~0,42 dell'altezza; telefono: mezzo globo che sale dal fondo, con i
+  punti più leggeri per non disturbare le didascalie.
 - Revisione 12: la busta non si gira più (con passaggi veloci finiva sulla copertina sbagliata): la copertina è sempre
   quella del brano sotto il puntatore e cambia con un piccolo scatto. Il vinile della bio è sempre di scorcio
   (almeno ~29 gradi, il puntatore non lo riporta mai di fronte), con spessore, camera più vicina e ombra sul fondo.

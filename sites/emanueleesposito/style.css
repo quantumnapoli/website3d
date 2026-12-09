@@ -356,6 +356,7 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .studio__mixer { position: absolute; inset: -4% -22%; pointer-events: none; }
 .has-mixer .studio__desk { border-left-color: transparent; }
 .has-mixer .studio__desk .strip { visibility: hidden; }
+.world__globe { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .club__fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen; }
 .tl-cover { position: fixed; left: 0; top: 0; z-index: 45; width: 210px; aspect-ratio: 1; margin: -105px 0 0 -105px; pointer-events: none; opacity: 0; transform: scale(.6); }
 .tl-cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 10px var(--ink); }

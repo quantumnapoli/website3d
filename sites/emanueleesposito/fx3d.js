@@ -1,4 +1,4 @@
-// Emanuele Esposito — tre oggetti 3D che seguono il puntatore (Three.js, un solo renderer per tutti)
+// Emanuele Esposito — cinque oggetti 3D che seguono il puntatore (Three.js, un solo renderer per tutti)
 // 1. BIO: il cerchio rosso dietro il look scontornato diventa un vinile rosso in 3D, sempre un po' inclinato
 //    (si vede di scorcio, con lo spessore e l'ombra sul fondo). Si inclina ancora di più verso il puntatore,
 //    il riflesso dei solchi segue la luce (il puntatore), gira a 33⅓ giri, pulsa sulle casse e a ogni paragrafo
@@ -14,6 +14,9 @@
 //    canale tre manopole, il fader e il meter a LED, sotto un'etichetta di nastro con il ruolo. Il puntatore è una
 //    lampada che scorre sul metallo, le manopole lo guardano, il fader sotto il puntatore sale; i fader seguono lo
 //    scroll come prima e i meter saltano sulle casse. Sul tocco: giroscopio o oscillazione lenta.
+// 5. MONDO: un globo a punti (terre emerse da Natural Earth) dietro le clip. Con lo scroll ruota sulla città della
+//    clip a schermo e disegna la rotta verso la successiva; la città attiva alza un perno e pulsa sulle casse.
+//    Il mouse lo inclina; sul tocco giroscopio o oscillazione lenta.
 // Un solo contesto WebGL (oltre a quello dell'hero): il canvas si sposta nella sezione a schermo e disegna solo lì.
 // Si carica dopo la pagina; con "riduci movimento" o senza WebGL restano il cerchio rosso e la copertina 2D.
 
@@ -671,6 +674,198 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
         spot.position.copy(target);
         spot.scale.setScalar(2.2 + k * 1.2);
         spot.material.opacity = s.on * 0.35;
+      },
+    });
+  }
+
+  /* ---------------- 5. MONDO: globo a punti con le rotte ---------------- */
+  {
+    const pin = document.querySelector('.world__pin');
+    const section = document.getElementById('world');
+    const figs = [...document.querySelectorAll('.world .clip[data-geo]')];
+    const slot = document.createElement('div');
+    slot.className = 'world__globe';
+    pin.insertBefore(slot, pin.querySelector('.world__track'));
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+    const globe = new THREE.Group();
+    scene.add(globe);
+    // lat/lon (gradi) -> punto sulla sfera unitaria; lon 0 guarda la camera (+z)
+    const toV = (lat, lon, r = 1) => {
+      const f = THREE.MathUtils.degToRad(lat), l = THREE.MathUtils.degToRad(lon);
+      return new THREE.Vector3(Math.cos(f) * Math.sin(l) * r, Math.sin(f) * r, Math.cos(f) * Math.cos(l) * r);
+    };
+    const geo = figs.map((f) => f.dataset.geo.split(',').map(Number));
+
+    // corpo: rosso più scuro verso il bordo, filo d'inchiostro sul contorno, un velo di luce in alto a sinistra
+    const body = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.ShaderMaterial({
+      uniforms: { uBody: { value: rgb('#d8271c') }, uRim: { value: rgb('#9a170f') }, uInk: { value: rgb(INK) }, uHi: { value: rgb('#ff8a70') } },
+      vertexShader: `
+        varying vec3 vN; varying vec3 vV;
+        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `
+        varying vec3 vN; varying vec3 vV; uniform vec3 uBody; uniform vec3 uRim; uniform vec3 uInk; uniform vec3 uHi;
+        void main() {
+          vec3 n = normalize(vN);
+          float f = clamp(dot(n, normalize(vV)), 0.0, 1.0);
+          float l = clamp(dot(n, normalize(vec3(-0.5, 0.6, 0.65))), 0.0, 1.0);
+          vec3 c = mix(uRim, uBody, pow(f, 0.7));
+          c += uHi * pow(l, 5.0) * 0.16;
+          c = mix(uInk, c, smoothstep(0.0, 0.09, f));
+          gl_FragColor = vec4(c, 1.0);
+        }`,
+    }));
+    globe.add(body);
+
+    // reticolo ogni 30°, appena accennato
+    const grat = [];
+    for (let lat = -60; lat <= 60; lat += 30) for (let lon = 0; lon < 360; lon += 4) grat.push(toV(lat, lon, 1.002), toV(lat, lon + 4, 1.002));
+    for (let lon = 0; lon < 360; lon += 30) for (let lat = -84; lat < 84; lat += 4) grat.push(toV(lat, lon, 1.002), toV(lat + 4, lon, 1.002));
+    globe.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(grat),
+      new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.14, depthWrite: false })));
+
+    // terre emerse: punti su una spirale di Fibonacci, tenuti solo dove la maschera (Natural Earth) è terra
+    const dotMat = new THREE.ShaderMaterial({
+      uniforms: { uSize: { value: 4 }, uInk: { value: rgb(INK) }, uA: { value: isMobile() ? 0.62 : 1 } }, // sul telefono i punti stanno sotto le didascalie: più leggeri
+      transparent: true, depthWrite: false,
+      vertexShader: `
+        uniform float uSize; varying float vF;
+        void main() {
+          vec4 w = modelMatrix * vec4(position, 1.0);
+          vF = clamp(dot(normalize(mat3(modelMatrix) * position), normalize(cameraPosition - w.xyz)), 0.0, 1.0);
+          gl_PointSize = uSize * (0.45 + 0.55 * vF);
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: `
+        uniform vec3 uInk; uniform float uA; varying float vF;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          float a = 1.0 - smoothstep(0.36, 0.5, d);
+          gl_FragColor = vec4(uInk, uA * a * (0.35 + 0.55 * smoothstep(0.0, 0.5, vF)));
+        }`,
+    });
+    const NDOTS = isMobile() ? 11000 : 17000;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height).data;
+      const pos = [], golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < NDOTS; i++) {
+        const y = 1 - ((i + 0.5) / NDOTS) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
+        const x = Math.cos(th) * r, z = Math.sin(th) * r;
+        const lat = Math.asin(y) * 180 / Math.PI, lon = Math.atan2(x, z) * 180 / Math.PI;
+        const u = Math.min(c.width - 1, Math.floor((lon + 180) / 360 * c.width)), v = Math.min(c.height - 1, Math.floor((90 - lat) / 180 * c.height));
+        if (px[(v * c.width + u) * 4] > 127) pos.push(x * 1.004, y * 1.004, z * 1.004);
+      }
+      const bg = new THREE.BufferGeometry();
+      bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      globe.add(new THREE.Points(bg, dotMat));
+    };
+    img.src = 'media/land.png';
+
+    // città: un punto carta per ognuna, il perno che si alza su quella della clip a schermo
+    const PAPER_C = new THREE.Color(PAPER);
+    const dotGeo = new THREE.CircleGeometry(0.016, 20);
+    const ringGeo = new THREE.RingGeometry(0.034, 0.042, 40);
+    const spikeGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 1, 8, 1, true).translate(0, 0.5, 0).rotateX(Math.PI / 2);
+    const pts = geo.map(([la, lo]) => toV(la, lo));
+    const marks = pts.map((p) => {
+      const g = new THREE.Group();
+      g.position.copy(p).multiplyScalar(1.006);
+      g.lookAt(p.clone().multiplyScalar(2));
+      const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: PAPER_C, transparent: true, depthWrite: false }));
+      const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: PAPER_C, transparent: true, opacity: 0, depthWrite: false }));
+      const spike = new THREE.Mesh(spikeGeo, new THREE.MeshBasicMaterial({ color: PAPER_C, transparent: true, opacity: 0, depthWrite: false }));
+      g.add(dot, ring, spike);
+      globe.add(g);
+      return { g, dot, ring, spike, on: 0 };
+    });
+
+    // rotte: archi di cerchio massimo tra una città e la successiva, si disegnano con lo scroll
+    const routes = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], ang = a.angleTo(b);
+      const lift = 0.025 + ang * 0.16, path = [];
+      for (let k = 0; k <= 48; k++) {
+        const t = k / 48;
+        // slerp tra i due punti, sollevato a metà strada
+        const s0 = Math.sin((1 - t) * ang) / Math.sin(ang || 1e-6), s1 = Math.sin(t * ang) / Math.sin(ang || 1e-6);
+        const p = ang < 1e-4 ? a.clone() : a.clone().multiplyScalar(s0).add(b.clone().multiplyScalar(s1));
+        path.push(p.normalize().multiplyScalar(1.006 + lift * Math.sin(Math.PI * t)));
+      }
+      const curve = new THREE.CatmullRomCurve3(path);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.0055, 5, false),
+        new THREE.MeshBasicMaterial({ color: PAPER_C, transparent: true, opacity: 0.92, depthWrite: false }));
+      tube.geometry.setDrawRange(0, 0);
+      globe.add(tube);
+      routes.push({ tube, curve, total: tube.geometry.index.count, same: ang < 1e-4 });
+    }
+    const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,248,240,1)', 'rgba(255,240,230,0)'), transparent: true, depthWrite: false }));
+    head.scale.setScalar(0.11);
+    globe.add(head);
+
+    const s = { c: 0, lat: geo[0][0], lon: geo[0][1], yaw: 0, pitch: 0, idle: 0, cx: 0.7, cy: 0.54, vo: 0.7 };
+    const _v = new THREE.Vector3();
+    views.push({
+      name: 'world', section, slot, scene, cam,
+      dpr: () => Math.min(devicePixelRatio || 1, 1.5),
+      resize(w, h) {
+        const mob = isMobile();
+        // desktop: a destra, dietro le clip; telefono: mezzo globo che sale dal fondo
+        s.cx = mob ? 0.5 : 0.7; s.cy = mob ? 1.0 : 0.56;
+        s.vo = mob ? 0.62 : 0.72; // la città attiva sta in alto sul globo, dove le clip lasciano spazio
+        const R = mob ? w * 0.66 : Math.min(h * 0.42, w * 0.3);
+        const tf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+        cam.position.set(0, 0, 1 / Math.sin(Math.atan((R / (h / 2)) * tf)));
+        cam.aspect = w / h;
+        cam.setViewOffset(w, h, w * (0.5 - s.cx), h * (0.5 - s.cy), w, h);
+        cam.updateProjectionMatrix();
+        dotMat.uniforms.uSize.value = R * Math.sqrt(4 * Math.PI / NDOTS) * 0.5 * renderer.getPixelRatio();
+      },
+      update(dt, t) {
+        const r = section.getBoundingClientRect();
+        const p = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
+        const intro = clamp(1 - r.top / innerHeight, 0, 1); // il globo gira entrando
+        const n = pts.length;
+        s.c = damp(s.c, clamp(p * n - 0.5, 0, n - 1), 6, dt);
+        const i = Math.min(n - 2, Math.floor(s.c)), f = s.c - i;
+        const e = f * f * (3 - 2 * f);
+        // la camera guarda il punto della rotta in corso
+        const a = geo[i], b = geo[i + 1];
+        s.lat = a[0] + (b[0] - a[0]) * e; s.lon = a[1] + (b[1] - a[1]) * e;
+        // puntatore (mouse) o giroscopio/oscillazione (tocco)
+        let nx = 0, ny = 0;
+        if (!ptr.touch && fresh(4000)) { nx = clamp((ptr.x / innerWidth) * 2 - 1, -1, 1); ny = clamp((ptr.y / innerHeight) * 2 - 1, -1, 1); }
+        else if (performance.now() - gyro.t < 1500) { nx = gyro.x; ny = gyro.y; }
+        else { s.idle += dt; nx = Math.sin(s.idle * 0.4) * 0.35; ny = Math.sin(s.idle * 0.27) * 0.2; }
+        s.yaw = damp(s.yaw, nx * 0.42 + (1 - intro) * 1.4, 3, dt);
+        s.pitch = damp(s.pitch, ny * 0.24, 3, dt);
+        globe.rotation.set(THREE.MathUtils.degToRad(s.lat) - s.vo + s.pitch, -THREE.MathUtils.degToRad(s.lon) - s.yaw, 0);
+        // rotte: piene quelle passate, quella in corso cresce
+        routes.forEach((rt, k) => {
+          const q = clamp(s.c - k, 0, 1);
+          rt.tube.geometry.setDrawRange(0, Math.floor((rt.total / 30) * q) * 30);
+        });
+        const rt = routes[i];
+        if (f > 0.02 && f < 0.98 && !rt.same) { rt.curve.getPoint(f, _v); head.position.copy(_v); head.material.opacity = 1; }
+        else head.material.opacity = 0;
+        // città: quella attiva alza il perno e pulsa sulle casse
+        const k = getKick(), act = Math.round(s.c);
+        marks.forEach((m, j) => {
+          const on = j === act ? 1 : 0;
+          m.on = damp(m.on, on, 6, dt);
+          const seen = j <= s.c + 0.5 ? 1 : 0.45;
+          m.dot.material.opacity = seen;
+          m.dot.scale.setScalar(1 + m.on * (0.4 + k * 0.6));
+          m.spike.scale.set(1, 1, 0.02 + m.on * (0.16 + k * 0.08));
+          m.spike.material.opacity = m.on;
+          const ph = (t * 0.9 + j * 0.13) % 1;
+          m.ring.scale.setScalar(1 + ph * 1.8);
+          m.ring.material.opacity = m.on * (1 - ph) * 0.9;
+        });
       },
     });
   }
