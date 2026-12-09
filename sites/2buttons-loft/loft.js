@@ -345,8 +345,18 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   const mkButton = (color, c, z, mood) => {
     const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, emissive: color, emissiveIntensity: 0.15 });
     const b = group(logo, [0, 0, 0]);
-    const cap = mk(new THREE.ExtrudeGeometry(logoShape(LOGO.shapes.find((q) => q.c === c)), lOpts(0.035)), mat, { parent: b, pos: [0, 0, z], dynamic: true, cast: false });
+    // la geometria è centrata sull'anello: la posizione del bottone è il suo centro (etichette, tastiera e test lo usano)
+    const geo = new THREE.ExtrudeGeometry(logoShape(LOGO.shapes.find((q) => q.c === c)), lOpts(0.035));
+    geo.computeBoundingBox();
+    const ctr = geo.boundingBox.getCenter(new THREE.Vector3()), size = geo.boundingBox.getSize(new THREE.Vector3());
+    geo.translate(-ctr.x, -ctr.y, 0);
+    const cap = mk(geo, mat, { parent: b, pos: [ctr.x, ctr.y, z], dynamic: true, cast: false });
     cap.userData.mood = mood; cap.userData.mat = mat;
+    // larghezza della lastra e altezza della riga "Two" (il gruppo del bottone è centrato sulla lastra): i richiami in main.js
+    cap.userData.plate = [PW, (LOGO.box[1] / 2 - 133) * ls];
+    // bersaglio invisibile sul foro: un clic dentro il cerchio prende questo anello e non quello dietro
+    const hitDisc = new THREE.Mesh(new THREE.CircleGeometry(Math.max(size.x, size.y) / 2, 24), new THREE.MeshBasicMaterial({ visible: false }));
+    hitDisc.position.z = 0.05; hitDisc.userData.noAO = true; cap.add(hitDisc);
     b.userData.dynamic = true;
     return cap;
   };

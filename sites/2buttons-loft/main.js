@@ -2406,7 +2406,12 @@ async function start() {
     'work.screen': () => objAt(Z.work.screen, 1.1, -0.2, 0), 'lab.screen': () => objAt(Z.lab.bezel, -0.25, 0, 0.05),
     'lab.pinball': () => objAt(Z.lab.pinball, 0, 1.25, 0), 'bar.barman': () => headAt(barman.root, 0.1),
   };
-  const anchored = $$('[data-anchor]').map((el) => ({ el, get: ANCHOR[el.dataset.anchor], side: el.dataset.side || 'r', stop: el.closest('.stop')?.dataset.stop, step: el.classList.contains('js-step'), w: 0, h: 0 }));
+  // dove sta il riquadro, se non accanto al punto del filo: i bottoni del logo sono la "o" di Two, con la scritta a
+  // sinistra e sotto, quindi i due richiami stanno ai lati della lastra (il filo va comunque al loro anello)
+  // (la lastra è ferma e finisce nella geometria unita: si parte dal gruppo del bottone, che sta al centro della lastra)
+  const plateSide = (s) => { const b = Z.strategy.buttons[0], [w, y] = b.userData.plate; return objAt(b.parent, s * w / 2, y, 0); };
+  const BOX = { 'strategy.red': () => plateSide(-1), 'strategy.blue': () => plateSide(1) };
+  const anchored = $$('[data-anchor]').map((el) => ({ el, get: ANCHOR[el.dataset.anchor], box: BOX[el.dataset.anchor], side: el.dataset.side || 'r', stop: el.closest('.stop')?.dataset.stop, step: el.classList.contains('js-step'), w: 0, h: 0 }));
   for (const id of new Set(anchored.map((a) => a.stop))) anchored.filter((a) => a.stop === id).forEach((a, i) => a.el.style.setProperty('--i', String(i)));
   const px = (v) => v.toFixed(1) + 'px';
   let hudTick = 0;
@@ -2430,6 +2435,13 @@ async function start() {
         ax = u * W; ay = (1 - v) * H;
         ok = tmpV.z < 1 && ax > -60 && ax < W + 60 && ay > -60 && ay < H + 60;
       }
+      // il riquadro si posiziona dal suo punto (se ce l'ha), il filo resta sull'oggetto
+      let cx = ax, cy = ay;
+      if (ok && a.box) {
+        tmpV.copy(a.box()).project(camera);
+        const [u, v] = sceneToScreen((tmpV.x + 1) / 2, (tmpV.y + 1) / 2);
+        cx = u * W; cy = (1 - v) * H;
+      }
       const st = a.el.style;
       // una palla imbucata: la sua mossa è sbloccata e va in fila a destra
       const dock = a.step && !p;
@@ -2438,8 +2450,8 @@ async function start() {
       if (dock) { st.setProperty('--x', px(W - a.w - 28)); st.setProperty('--y', px(130 + docked++ * (a.h + 10))); continue; }
       if (!ok) continue;
       const D = a.side === 't' || a.side === 'b' ? 30 : 58;
-      let ex = a.side === 'r' ? ax + D : a.side === 'l' ? ax - D - a.w : ax - a.w / 2;
-      let ey = a.side === 't' ? ay - D - a.h : a.side === 'b' ? ay + D : ay - a.h / 2 - 14;
+      let ex = a.side === 'r' ? cx + D : a.side === 'l' ? cx - D - a.w : cx - a.w / 2;
+      let ey = a.side === 't' ? cy - D - a.h : a.side === 'b' ? cy + D : cy - a.h / 2 - 14;
       ex = clamp(ex, 12, W - a.w - 12); ey = clamp(ey, 74, H - a.h - 84);
       // non si coprono tra loro: chi arriva dopo si sposta sopra (o sotto)
       for (const q of placed) {
