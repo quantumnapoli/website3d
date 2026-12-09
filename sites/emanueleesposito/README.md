@@ -99,6 +99,12 @@ di ritardo (si spostano e si inclinano, non solo ruotano). Senza ombra sotto l'o
 
 > Inoltre devi aggiungere una sorta di menu: devi far funzionare la levetta a fianco, sulla destra, che posso scorrere. E poi, quando arrivi ai vari blocchi, soprattutto quelli con il testo, quando scorri si dovrebbero bloccare alla sezione intera. Quindi, quando finisci il testo, il blocco si deve fermare; altrimenti, mentre scorro, il testo rimane tagliato. Le lettere sono tagliate sopra quando scorrono.
 
+### Revisione 16 del committente (testuale, citando la nota in fondo alla pagina)
+
+> Concept dimostrativo indipendente, non affiliato né approvato da Emanuele Esposito. Marchi e nomi appartengono ai rispettivi titolari. · [Sito ufficiale](https://emanueleesposito.komi.io/)
+>
+> Allora, togli questo da sotto, metti "fatto da" two buttons, poi metti "privacy policy" aggiungi tramite getterms.io.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -309,6 +315,9 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 16: tolta la `concept-note` (decisione del committente); il footer `.site-foot` ora firma "Fatto da
+  Two Buttons". Privacy Policy tramite GetTerms (getterms.io): in attesa di conferma del committente su indirizzo del sito
+  e pacchetto; quando c'è, il link va nel footer accanto alla firma e lo script del banner nel `<head>`.
 - Revisione 15:
   - **menu sul fader**: la levetta a destra (A/B) ora si usa. Si trascina (o si clicca sulla guida) e la pagina va in quel
     punto; passandoci sopra compaiono le voci Inizio, Biografia, Numeri, Studio, Tracce, Club, Mondo, Booking, ognuna sulla

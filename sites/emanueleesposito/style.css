@@ -483,7 +483,12 @@ body.is-red .xh-dot { border-color: var(--ink); }
   font: 900 clamp(48px, 12vw, 320px)/.78 var(--f-d); font-stretch: 50%; text-transform: uppercase; color: var(--paper); }
 .booking__giant > span:last-child { color: var(--red); }
 
-.concept-note { background: var(--ink); color: var(--gray-paper); opacity: 1; font-family: var(--f-m); }
+/* footer: firma dello studio e link legali */
+.site-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 28px;
+  padding: 22px 16px 28px; background: var(--ink); color: var(--gray-paper); font: 400 12px/1.5 var(--f-m); letter-spacing: .04em; }
+.site-foot strong { color: var(--paper); font-weight: 700; }
+.site-foot a { color: var(--gray-paper); text-decoration: underline; text-underline-offset: 3px; }
+.site-foot a:hover, .site-foot a:focus-visible { color: var(--paper); }
 
 /* ================= PLAYER ================= */
 /* i colori del player vengono dalla copertina del disco sul piatto (--pl-bg fondo, --pl-fg testo, ≥ 4.5:1) */
