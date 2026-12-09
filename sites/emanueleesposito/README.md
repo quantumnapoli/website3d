@@ -316,8 +316,12 @@ al sito esterno.** In pratica:
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
 - Revisione 16: tolta la `concept-note` (decisione del committente); il footer `.site-foot` ora firma "Fatto da
-  Two Buttons". Privacy Policy tramite GetTerms (getterms.io): in attesa di conferma del committente su indirizzo del sito
-  e pacchetto; quando c'è, il link va nel footer accanto alla firma e lo script del banner nel `<head>`.
+  Two Buttons" e ha i link Privacy Policy e Cookie Policy. Privacy e cookie tramite GetTerms (getterms.io): pacchetto
+  "Emanuele Esposito" creato con il credito AppSumo del committente (token `kVOhv`, widget `0e62353c-…`), per
+  `https://emanueleesposito-concept.netlify.app` (se il sito passa su un dominio definitivo va aggiornato in GetTerms).
+  Script del banner (blocker + widget, en-us) primo nel `<head>`; il player Spotify funziona sia con "Accept" sia con
+  "Reject All". Da fare nel pannello GetTerms: compilare la Privacy Policy (la pagina ospitata è vuota finché non si
+  completa il questionario) e cambiare il contatto della Cookie Policy, ora impostato sull'email dell'account.
 - Revisione 15:
   - **menu sul fader**: la levetta a destra (A/B) ora si usa. Si trascina (o si clicca sulla guida) e la pagina va in quel
     punto; passandoci sopra compaiono le voci Inizio, Biografia, Numeri, Studio, Tracce, Club, Mondo, Booking, ognuna sulla
