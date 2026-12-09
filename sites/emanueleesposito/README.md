@@ -74,6 +74,12 @@ cursore a puntina.
 
 > fai la 4, la 1 e la 5
 
+### Revisione 12 del committente (testuale, con due screenshot: busta nella tracklist e vinile nella bio)
+
+> è un casino, si gira e c'è un'altra copertina, non va bene, il disco non semrba nemmeno iln 3d
+
+> inoltre il mixer 3d non lo vedo
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -280,6 +286,9 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 12: la busta non si gira più (con passaggi veloci finiva sulla copertina sbagliata): la copertina è sempre
+  quella del brano sotto il puntatore e cambia con un piccolo scatto. Il vinile della bio è sempre di scorcio
+  (almeno ~29 gradi, il puntatore non lo riporta mai di fronte), con spessore, camera più vicina e ombra sul fondo.
 - Revisione 11: tre oggetti 3D che seguono il puntatore (`fx3d.js`):
   - bio: il cerchio rosso diventa un vinile rosso in 3D, spostato dietro la testa come un'aureola (con `has-vinyl`);
     si inclina verso il puntatore, il riflesso dei solchi segue la luce, gira a 33⅓ giri, pulsa sulle casse e a ogni

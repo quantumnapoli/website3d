@@ -1,9 +1,11 @@
 // Emanuele Esposito — tre oggetti 3D che seguono il puntatore (Three.js, un solo renderer per tutti)
-// 1. BIO: il cerchio rosso dietro il look scontornato diventa un vinile rosso in 3D. Si inclina verso il puntatore,
+// 1. BIO: il cerchio rosso dietro il look scontornato diventa un vinile rosso in 3D, sempre un po' inclinato
+//    (si vede di scorcio, con lo spessore e l'ombra sul fondo). Si inclina ancora di più verso il puntatore,
 //    il riflesso dei solchi segue la luce (il puntatore), gira a 33⅓ giri, pulsa sulle casse e a ogni paragrafo
 //    si gira mostrando l'altro lato (etichetta Lato A / Lato B). Sul tocco: giroscopio, se c'è, altrimenti ondeggia.
 // 2. TRACCE: passando su un brano la sua copertina esce in 3D e segue il mouse come un disco tenuto in mano,
-//    si inclina con la velocità del gesto, si gira per cambiare brano e il vinile scivola mezzo fuori dalla busta.
+//    si inclina con la velocità del gesto; cambiando brano la copertina cambia subito (con un piccolo scatto),
+//    il vinile rientra e riesce con la nuova etichetta.
 //    Al click il disco esce del tutto mentre si apre il player. Sul tocco la busta sta sul bordo destro e mostra
 //    il brano al centro dello schermo.
 // 3. CLUB: laser rossi e bianchi nella nebbia, da un'americana in alto, sopra lo slow motion. Inseguono il puntatore
@@ -57,10 +59,10 @@ void main() {
   base = mix(base, uColor * 0.62, smoothstep(0.978, 1.0, r));
   // riflesso anisotropo dei solchi: il "papillon" di luce allineato con la direzione della luce
   float c = abs(cos(th - uLight));
-  float bow = pow(c, 70.0) * (0.55 + 0.45 * micro);
-  float sheen = pow(c, 5.0);
-  float g = (bow * 0.95 + sheen * 0.16) * uGlint * cut * (1.0 - gaps * 0.6);
-  vec3 col = base * (0.72 + 0.28 * uShade) + uGlintCol * g;
+  float bow = pow(c, 44.0) * (0.55 + 0.45 * micro);
+  float sheen = pow(c, 3.0);
+  float g = (bow * 1.15 + sheen * 0.26) * uGlint * cut * (1.0 - gaps * 0.6);
+  vec3 col = base * (0.5 + 0.5 * uShade) + uGlintCol * g;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -75,16 +77,16 @@ function vinylFace(label, color, labelR, glintCol) {
 }
 
 // disco a due facce + bordo; `spin` gira attorno al proprio asse
-function makeDisc({ color, labelA, labelB, labelR = 0.34, glintCol = PAPER, edge = '#7a120c', seg = 160 }) {
+function makeDisc({ color, labelA, labelB, labelR = 0.34, glintCol = PAPER, edge = '#7a120c', seg = 160, thick = 0.022 }) {
   const disc = new THREE.Group();
   const spin = new THREE.Group();
   disc.add(spin);
   const geo = new THREE.CircleGeometry(1, seg);
   const front = new THREE.Mesh(geo, vinylFace(labelA, color, labelR, glintCol));
   const back = new THREE.Mesh(geo, vinylFace(labelB || labelA, color, labelR, glintCol));
-  front.position.z = 0.011;
-  back.position.z = -0.011; back.rotation.y = Math.PI;
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.022, seg, 1, true), new THREE.MeshBasicMaterial({ color: edge }));
+  front.position.z = thick / 2;
+  back.position.z = -thick / 2; back.rotation.y = Math.PI;
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, thick, seg, 1, true), new THREE.MeshBasicMaterial({ color: edge }));
   rim.rotation.x = Math.PI / 2;
   spin.add(front, back, rim);
   return { disc, spin, faces: [front, back] };
@@ -167,11 +169,21 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
     slot.className = 'bio__vinyl';
     ring.appendChild(slot);
     const scene = new THREE.Scene();
-    const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-    const D = 1.24 / Math.tan(THREE.MathUtils.degToRad(14)); // il canvas è 1,24 volte il cerchio
+    const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 50); // camera vicina: prospettiva più marcata
+    const D = 1.24 / Math.tan(THREE.MathUtils.degToRad(19)); // il canvas è 1,24 volte il cerchio
     cam.position.z = D;
-    const v = makeDisc({ color: RED, labelA: labelTexture('A'), labelB: labelTexture('B'), labelR: 0.36, edge: '#8c160e' });
+    const v = makeDisc({ color: RED, labelA: labelTexture('A'), labelB: labelTexture('B'), labelR: 0.36, edge: '#6e0f09', thick: 0.07 });
     scene.add(v.disc);
+    // ombra portata sul fondo, dalla parte opposta alla luce
+    const shc = document.createElement('canvas');
+    shc.width = shc.height = 128;
+    const sg = shc.getContext('2d');
+    const sgr = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
+    sgr.addColorStop(0, 'rgba(70,10,6,.30)'); sgr.addColorStop(0.62, 'rgba(70,10,6,.24)'); sgr.addColorStop(1, 'rgba(70,10,6,0)');
+    sg.fillStyle = sgr; sg.fillRect(0, 0, 128, 128);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shc), transparent: true, depthWrite: false }));
+    shadow.position.z = -1.1;
+    scene.add(shadow);
     const s = { rx: 0, ry: 0, light: new THREE.Vector3(0, 0, 1), spin: 0, painted: false };
     views.push({
       name: 'bio', section: document.getElementById('bio'), slot, scene, cam,
@@ -182,15 +194,24 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
         let nx, ny;
         if (!ptr.touch && fresh()) { nx = clamp((ptr.x - cx) / (innerWidth * 0.45), -1, 1); ny = clamp((ptr.y - cy) / (innerHeight * 0.45), -1, 1); }
         else if (performance.now() - gyro.t < 1500) { nx = gyro.x; ny = gyro.y; }
-        else { nx = Math.sin(t * 0.45) * 0.6; ny = Math.cos(t * 0.31) * 0.35 + getPulse() * 0.6; }
-        s.ry = damp(s.ry, nx * 0.6, 4, dt);
-        s.rx = damp(s.rx, ny * 0.5, 4, dt);
+        else { nx = Math.sin(t * 0.45) * 0.5; ny = Math.cos(t * 0.31) * 0.3 + getPulse() * 0.6; }
+        // sempre di scorcio (inclinato all'indietro e verso destra), più un'oscillazione lenta: non è mai piatto
+        let ty = 0.42 + nx * 0.55 + Math.cos(t * 0.47) * 0.09;
+        let tx = -0.4 + ny * 0.42 + Math.sin(t * 0.6) * 0.07;
+        // il puntatore non deve mai riportarlo di fronte: l'inclinazione resta almeno di ~29 gradi
+        const m = Math.hypot(tx, ty);
+        if (m < 0.5) { if (m > 0.05) { tx *= 0.5 / m; ty *= 0.5 / m; } else { tx = -0.35; ty = 0.35; } }
+        s.ry = damp(s.ry, ty, 3.5, dt);
+        s.rx = damp(s.rx, tx, 3.5, dt);
         s.spin -= dt * (Math.PI * 2 * (33.333 / 60)) * (1 + getPulse() * 3);
         v.disc.rotation.set(s.rx, s.ry + bio.flip * Math.PI, 0);
         v.spin.rotation.z = s.spin;
         const k = getKick();
         v.disc.scale.setScalar(1 + k * 0.014);
-        s.light.set(nx, -ny, 0.9).normalize();
+        s.light.set(nx * 0.8 - 0.35, -ny * 0.8 + 0.55, 0.8).normalize();
+        shadow.position.x = -s.light.x * 0.32 + 0.05;
+        shadow.position.y = -s.light.y * 0.32 - 0.1;
+        shadow.scale.set(0.35 + 0.65 * Math.abs(Math.cos(s.ry)), 0.35 + 0.65 * Math.abs(Math.cos(s.rx)), 1);
         scene.updateMatrixWorld();
         lightFaces(v.faces, s.light, 0.9 + k * 0.7);
         if (!s.painted) { s.painted = true; html.classList.add('has-vinyl'); }
@@ -228,35 +249,33 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
 
     const root = new THREE.Group();   // posizione e scala (in pixel)
     const tilt = new THREE.Group();   // inclinazione dal gesto
-    const turn = new THREE.Group();   // giro per cambiare brano
-    root.add(tilt); tilt.add(turn); scene.add(root);
+    root.add(tilt); scene.add(root);
     const side = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.7 });
     const faceA = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
-    const faceB = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+    const faceB = new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.6 }); // retro: la stessa copertina, più scura
     const sleeve = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.018), [side, side, side, side, faceA, faceB]);
-    turn.add(sleeve);
+    tilt.add(sleeve);
     const blank = new THREE.Texture();
     const d = makeDisc({ color: '#0d0b0b', labelA: blank, labelR: 0.37, glintCol: '#f2ebe4', edge: '#000000', seg: 96 });
     d.disc.scale.setScalar(0.47);
-    turn.add(d.disc);
+    tilt.add(d.disc);
     // ombra morbida dietro la busta
     const shadow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(5,2,3,.38)', 'rgba(5,2,3,0)'), depthWrite: false }));
     scene.add(shadow);
 
     const s = {
-      show: 0, idx: -1, face: 0, turn: 0, flipping: false, enterT: 0, slide: 0, launch: 0,
+      show: 0, idx: -1, enterT: 0, slide: 0, launch: 0, pop: 0,
       x: innerWidth / 2, y: innerHeight / 2, vx: 0, vy: 0, rx: 0, ry: 0, rz: 0, spin: 0, labelIdx: -1,
       light: new THREE.Vector3(), hover: false,
     };
-    const setFace = (parity, i) => { const m = parity ? faceB : faceA; m.map = cover(i).srgb; m.needsUpdate = true; };
+    // la copertina è sempre quella del brano sotto il puntatore: cambia subito, con un piccolo scatto
     function pick(i) {
       if (i === s.idx) return;
-      if (s.idx < 0 || s.show < 0.05) { s.idx = i; setFace(s.face, i); s.enterT = performance.now(); return; }
+      const tx = cover(i).srgb;
+      faceA.map = tx; faceB.map = tx; faceA.needsUpdate = true; faceB.needsUpdate = true;
+      const wasOn = s.idx >= 0 && s.show > 0.05;
       s.idx = i; s.enterT = performance.now();
-      const next = s.face ^ 1;
-      setFace(next, i);
-      s.face = next; s.flipping = true;
-      gsap.to(s, { turn: s.turn + Math.PI, duration: 0.55, ease: 'power3.inOut', overwrite: 'auto', onComplete: () => { s.flipping = false; } });
+      if (wasOn) gsap.fromTo(s, { pop: 1 }, { pop: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
     }
     const show = (on) => gsap.to(s, { show: on ? 1 : 0, duration: on ? 0.55 : 0.35, ease: on ? 'back.out(1.5)' : 'power3.in', overwrite: 'auto' });
 
@@ -310,7 +329,7 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
         s.rx = damp(s.rx, 0.1 + clamp(s.vy * 0.0011, -0.6, 0.6) + (touchMode ? pulse * 0.5 : 0), 7, dt);
         s.rz = damp(s.rz, clamp(-s.vx * 0.00025, -0.25, 0.25), 7, dt);
         // il disco esce dalla busta dopo un attimo sullo stesso brano; rientra quando la busta si gira
-        const dwell = performance.now() - s.enterT > 320 && !s.flipping && s.show > 0.6;
+        const dwell = performance.now() - s.enterT > 320 && s.show > 0.6;
         s.slide = damp(s.slide, s.launch > 0 ? 1.25 : dwell ? (touchMode ? 0.4 : 0.56) : 0, s.launch > 0 ? 9 : 7, dt);
         if (s.slide < 0.04 && s.labelIdx !== s.idx && s.idx >= 0) {
           s.labelIdx = s.idx;
@@ -318,17 +337,15 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
           d.faces.forEach((f) => { f.material.uniforms.uLabel.value = lab; });
         }
         const dirScreen = touchMode ? -1 : 1;                 // da che parte esce il disco, sullo schermo
-        const dirLocal = (s.face ? -1 : 1) * dirScreen;        // a busta girata il lato si inverte
-        d.disc.position.x = dirLocal * s.slide * 0.5;
+        d.disc.position.x = dirScreen * s.slide * 0.5;
         s.spin -= dt * (0.6 + s.slide * 5 + pulse * 6);
         d.spin.rotation.z = s.spin;
 
-        const sc = S * (0.55 + 0.45 * s.show) * (1 + s.launch * 0.25);
+        const sc = S * (0.55 + 0.45 * s.show) * (1 + s.launch * 0.25 + s.pop * 0.06);
         root.visible = s.show > 0.01;
         root.position.set(s.x - W / 2, H / 2 - s.y, 0);
         root.scale.setScalar(sc);
-        tilt.rotation.set(s.rx, s.ry, s.rz);
-        turn.rotation.y = s.turn;
+        tilt.rotation.set(s.rx, s.ry, s.rz + s.pop * 0.1);
         shadow.visible = root.visible;
         shadow.position.set(s.x - W / 2 + S * 0.12, H / 2 - s.y - S * 0.16, -S * 0.6);
         shadow.scale.setScalar(sc * 1.5);
