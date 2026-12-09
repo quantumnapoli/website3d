@@ -114,5 +114,5 @@ del taglio x ≈ 44,5-54,5% (largo ~10% del frame, centrato a ~49,5%), attravers
 
 ## Stato e note
 
-- Stato: v2 pronta in repo (9/12/2026), non ancora ripubblicata su Netlify
-- URL: https://tortorachiaia-3d-concept.netlify.app (ancora la v1 finché non si ripubblica)
+- Stato: v2 online (deploy Netlify del 9/12/2026, test remoto PASS)
+- URL: https://tortorachiaia-3d-concept.netlify.app
