@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en" data-theme="none">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Two Buttons — Immersive Digital Experience Studio</title>
+  <meta name="description" content="Two Buttons, immersive digital experience studio. Two people, one agency: press blue or red and step in.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060607">
+  <meta property="og:title" content="Two Buttons — Create something they’ll talk about.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='500 600 112 100'><path fill='%23ff304f' d='M 547.867188 649.289062 C 547.867188 654.710938 549.296875 659.074219 552.15625 662.386719 C 555.015625 665.699219 558.855469 667.355469 563.671875 667.355469 C 568.488281 667.355469 572.324219 665.699219 575.1875 662.386719 C 578.046875 659.074219 579.476562 654.710938 579.476562 649.289062 C 579.476562 643.871094 578.046875 639.507812 575.1875 636.195312 C 572.324219 632.882812 568.488281 631.226562 563.671875 631.226562 C 558.855469 631.226562 555.015625 632.882812 552.15625 636.195312 C 549.296875 639.507812 547.867188 643.871094 547.867188 649.289062 M 523.027344 649.289062 C 523.027344 643.269531 524.007812 637.824219 525.964844 632.957031 C 527.921875 628.09375 530.679688 623.902344 534.242188 620.390625 C 537.804688 616.875 542.070312 614.167969 547.039062 612.261719 C 552.003906 610.355469 557.550781 609.398438 563.671875 609.398438 C 569.789062 609.398438 575.335938 610.355469 580.304688 612.261719 C 585.273438 614.167969 589.535156 616.875 593.097656 620.390625 C 596.660156 623.902344 599.421875 628.09375 601.378906 632.957031 C 603.335938 637.824219 604.3125 643.269531 604.3125 649.289062 C 604.3125 655.3125 603.335938 660.757812 601.378906 665.621094 C 599.421875 670.492188 596.660156 674.679688 593.097656 678.191406 C 589.535156 681.707031 585.273438 684.414062 580.304688 686.320312 C 575.335938 688.226562 569.789062 689.179688 563.671875 689.179688 C 557.550781 689.179688 552.003906 688.226562 547.039062 686.320312 C 542.070312 684.414062 537.804688 681.707031 534.242188 678.191406 C 530.679688 674.679688 527.921875 670.492188 525.964844 665.621094 C 524.007812 660.757812 523.027344 655.3125 523.027344 649.289062 '/><path fill='%232438d9' d='M 530.460938 649.289062 C 530.460938 654.710938 531.890625 659.074219 534.75 662.386719 C 537.609375 665.699219 541.449219 667.355469 546.265625 667.355469 C 551.082031 667.355469 554.917969 665.699219 557.78125 662.386719 C 560.640625 659.074219 562.070312 654.710938 562.070312 649.289062 C 562.070312 643.871094 560.640625 639.507812 557.78125 636.195312 C 554.917969 632.882812 551.082031 631.226562 546.265625 631.226562 C 541.449219 631.226562 537.609375 632.882812 534.75 636.195312 C 531.890625 639.507812 530.460938 643.871094 530.460938 649.289062 M 505.621094 649.289062 C 505.621094 643.269531 506.601562 637.824219 508.558594 632.957031 C 510.515625 628.09375 513.273438 623.902344 516.835938 620.390625 C 520.398438 616.875 524.664062 614.167969 529.632812 612.261719 C 534.597656 610.355469 540.144531 609.398438 546.265625 609.398438 C 552.382812 609.398438 557.929688 610.355469 562.898438 612.261719 C 567.867188 614.167969 572.128906 616.875 575.691406 620.390625 C 579.253906 623.902344 582.015625 628.09375 583.972656 632.957031 C 585.929688 637.824219 586.90625 643.269531 586.90625 649.289062 C 586.90625 655.3125 585.929688 660.757812 583.972656 665.621094 C 582.015625 670.492188 579.253906 674.679688 575.691406 678.191406 C 572.128906 681.707031 567.867188 684.414062 562.898438 686.320312 C 557.929688 688.226562 552.382812 689.179688 546.265625 689.179688 C 540.144531 689.179688 534.597656 688.226562 529.632812 686.320312 C 524.664062 684.414062 520.398438 681.707031 516.835938 678.191406 C 513.273438 674.679688 510.515625 670.492188 508.558594 665.621094 C 506.601562 660.757812 505.621094 655.3125 505.621094 649.289062 '/></svg>">
+  <link rel="preload" href="fonts/NeueHelvena-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/loader-a.png" as="image">
+  <link rel="preload" href="media/loader-b.png" as="image">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body class="is-locked">
+  <!-- Logo definitivo Two Buttons (dal PDF del committente, 9 dicembre 2026): un solo simbolo riusato con <use>.
+       Le lettere prendono il colore del testo (currentColor), le due "o" restano blu e rossa. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="tb-logo" viewBox="330 582 540 231"><path fill="#ff304f" d="M 547.867188 649.289062 C 547.867188 654.710938 549.296875 659.074219 552.15625 662.386719 C 555.015625 665.699219 558.855469 667.355469 563.671875 667.355469 C 568.488281 667.355469 572.324219 665.699219 575.1875 662.386719 C 578.046875 659.074219 579.476562 654.710938 579.476562 649.289062 C 579.476562 643.871094 578.046875 639.507812 575.1875 636.195312 C 572.324219 632.882812 568.488281 631.226562 563.671875 631.226562 C 558.855469 631.226562 555.015625 632.882812 552.15625 636.195312 C 549.296875 639.507812 547.867188 643.871094 547.867188 649.289062 M 523.027344 649.289062 C 523.027344 643.269531 524.007812 637.824219 525.964844 632.957031 C 527.921875 628.09375 530.679688 623.902344 534.242188 620.390625 C 537.804688 616.875 542.070312 614.167969 547.039062 612.261719 C 552.003906 610.355469 557.550781 609.398438 563.671875 609.398438 C 569.789062 609.398438 575.335938 610.355469 580.304688 612.261719 C 585.273438 614.167969 589.535156 616.875 593.097656 620.390625 C 596.660156 623.902344 599.421875 628.09375 601.378906 632.957031 C 603.335938 637.824219 604.3125 643.269531 604.3125 649.289062 C 604.3125 655.3125 603.335938 660.757812 601.378906 665.621094 C 599.421875 670.492188 596.660156 674.679688 593.097656 678.191406 C 589.535156 681.707031 585.273438 684.414062 580.304688 686.320312 C 575.335938 688.226562 569.789062 689.179688 563.671875 689.179688 C 557.550781 689.179688 552.003906 688.226562 547.039062 686.320312 C 542.070312 684.414062 537.804688 681.707031 534.242188 678.191406 C 530.679688 674.679688 527.921875 670.492188 525.964844 665.621094 C 524.007812 660.757812 523.027344 655.3125 523.027344 649.289062 "/><path fill="currentColor" d="M 354.191406 604.132812 L 330.105469 604.132812 L 330.105469 581.550781 L 403.863281 581.550781 L 403.863281 604.132812 L 379.78125 604.132812 L 379.78125 686.921875 L 354.191406 686.921875 Z M 354.191406 604.132812 "/><path fill="currentColor" d="M 444.957031 686.921875 L 412.292969 686.921875 L 394.230469 611.660156 L 419.820312 611.660156 L 426.894531 649.589844 C 427.296875 651.5 427.695312 653.65625 428.097656 656.0625 C 428.5 658.472656 428.703125 660.679688 428.703125 662.6875 L 430.207031 662.6875 C 430.207031 660.679688 430.378906 658.5 430.734375 656.140625 C 431.085938 653.78125 431.507812 651.601562 432.011719 649.589844 L 440.441406 611.660156 L 463.023438 611.660156 L 471.601562 649.589844 C 472.105469 651.5 472.527344 653.65625 472.882812 656.0625 C 473.230469 658.472656 473.40625 660.679688 473.40625 662.6875 L 474.914062 662.6875 C 474.914062 660.679688 475.113281 658.5 475.515625 656.140625 C 475.914062 653.78125 476.316406 651.601562 476.71875 649.589844 L 483.644531 611.660156 L 509.234375 611.660156 L 491.171875 686.921875 L 458.503906 686.921875 L 453.386719 665.847656 C 452.886719 663.839844 452.609375 661.660156 452.5625 659.300781 C 452.507812 656.945312 452.484375 654.761719 452.484375 652.753906 L 450.980469 652.753906 C 450.980469 654.761719 450.953125 656.945312 450.90625 659.300781 C 450.851562 661.660156 450.578125 663.839844 450.074219 665.847656 Z M 444.957031 686.921875 "/><path fill="#2438d9" d="M 530.460938 649.289062 C 530.460938 654.710938 531.890625 659.074219 534.75 662.386719 C 537.609375 665.699219 541.449219 667.355469 546.265625 667.355469 C 551.082031 667.355469 554.917969 665.699219 557.78125 662.386719 C 560.640625 659.074219 562.070312 654.710938 562.070312 649.289062 C 562.070312 643.871094 560.640625 639.507812 557.78125 636.195312 C 554.917969 632.882812 551.082031 631.226562 546.265625 631.226562 C 541.449219 631.226562 537.609375 632.882812 534.75 636.195312 C 531.890625 639.507812 530.460938 643.871094 530.460938 649.289062 M 505.621094 649.289062 C 505.621094 643.269531 506.601562 637.824219 508.558594 632.957031 C 510.515625 628.09375 513.273438 623.902344 516.835938 620.390625 C 520.398438 616.875 524.664062 614.167969 529.632812 612.261719 C 534.597656 610.355469 540.144531 609.398438 546.265625 609.398438 C 552.382812 609.398438 557.929688 610.355469 562.898438 612.261719 C 567.867188 614.167969 572.128906 616.875 575.691406 620.390625 C 579.253906 623.902344 582.015625 628.09375 583.972656 632.957031 C 585.929688 637.824219 586.90625 643.269531 586.90625 649.289062 C 586.90625 655.3125 585.929688 660.757812 583.972656 665.621094 C 582.015625 670.492188 579.253906 674.679688 575.691406 678.191406 C 572.128906 681.707031 567.867188 684.414062 562.898438 686.320312 C 557.929688 688.226562 552.382812 689.179688 546.265625 689.179688 C 540.144531 689.179688 534.597656 688.226562 529.632812 686.320312 C 524.664062 684.414062 520.398438 681.707031 516.835938 678.191406 C 513.273438 674.679688 510.515625 670.492188 508.558594 665.621094 C 506.601562 660.757812 505.621094 655.3125 505.621094 649.289062 "/><path fill="currentColor" d="M 367.136719 788.246094 C 373.054688 788.246094 377.144531 787.597656 379.40625 786.289062 C 381.664062 784.988281 382.792969 782.828125 382.792969 779.820312 C 382.792969 777.613281 382.363281 775.730469 381.511719 774.171875 C 380.660156 772.617188 379.578125 771.3125 378.277344 770.257812 C 376.96875 769.207031 375.492188 768.429688 373.835938 767.925781 C 372.179688 767.425781 370.546875 767.171875 368.941406 767.171875 L 355.695312 767.171875 L 355.695312 788.246094 Z M 367.738281 747.605469 C 368.839844 747.605469 370.09375 747.355469 371.5 746.851562 C 372.90625 746.351562 374.210938 745.625 375.414062 744.667969 C 376.617188 743.71875 377.648438 742.589844 378.5 741.28125 C 379.351562 739.980469 379.78125 738.574219 379.78125 737.070312 C 379.78125 734.359375 378.699219 732.175781 376.542969 730.519531 C 374.382812 728.863281 371.5 728.035156 367.890625 728.035156 L 355.695312 728.035156 L 355.695312 747.605469 Z M 386.707031 756.636719 C 390.015625 756.539062 393.050781 757.113281 395.8125 758.367188 C 398.570312 759.625 400.929688 761.40625 402.886719 763.710938 C 404.84375 766.019531 406.371094 768.804688 407.476562 772.066406 C 408.582031 775.328125 409.132812 778.914062 409.132812 782.828125 C 409.132812 791.558594 405.996094 798.410156 399.726562 803.375 C 393.453125 808.34375 383.695312 810.828125 370.449219 810.828125 L 330.105469 810.828125 L 330.105469 705.457031 L 369.242188 705.457031 C 382.488281 705.457031 391.949219 707.640625 397.617188 712.003906 C 403.285156 716.371094 406.125 722.917969 406.125 731.648438 C 406.125 734.660156 405.746094 737.546875 404.996094 740.304688 C 404.242188 743.066406 403.085938 745.496094 401.53125 747.605469 C 399.972656 749.710938 397.96875 751.421875 395.511719 752.722656 C 393.050781 754.027344 390.117188 754.730469 386.707031 754.832031 Z M 386.707031 756.636719 "/><path fill="currentColor" d="M 417.710938 735.5625 L 441.796875 735.5625 L 441.796875 772.140625 C 441.796875 777.859375 443.125 782.476562 445.785156 785.988281 C 448.445312 789.503906 451.882812 791.257812 456.097656 791.257812 C 460.210938 791.257812 463.496094 789.503906 465.957031 785.988281 C 468.414062 782.476562 469.644531 777.859375 469.644531 772.140625 L 469.644531 735.5625 L 493.730469 735.5625 L 493.730469 810.828125 L 469.644531 810.828125 L 469.644531 807.214844 C 469.644531 805.207031 470.070312 803 470.925781 800.589844 C 471.777344 798.183594 472.554688 796.027344 473.257812 794.117188 L 471.601562 793.96875 C 469.59375 800.089844 466.507812 804.804688 462.34375 808.117188 C 458.179688 811.429688 452.785156 813.085938 446.164062 813.085938 C 441.949219 813.085938 438.082031 812.308594 434.570312 810.75 C 431.058594 809.199219 428.074219 806.964844 425.613281 804.054688 C 423.15625 801.144531 421.222656 797.558594 419.820312 793.289062 C 418.414062 789.027344 417.710938 784.136719 417.710938 778.613281 Z M 417.710938 735.5625 "/><path fill="currentColor" d="M 533.917969 735.5625 L 558.605469 735.5625 L 558.605469 756.636719 L 533.917969 756.636719 L 533.917969 779.066406 C 533.917969 782.476562 534.570312 785.113281 535.875 786.96875 C 537.179688 788.824219 539.640625 789.753906 543.253906 789.753906 L 559.960938 789.753906 L 559.960938 810.828125 L 541.292969 810.828125 C 535.273438 810.828125 530.253906 810.050781 526.242188 808.492188 C 522.226562 806.941406 519.015625 804.804688 516.605469 802.097656 C 514.199219 799.386719 512.46875 796.226562 511.414062 792.613281 C 510.359375 789 509.835938 785.1875 509.835938 781.171875 L 509.835938 756.636719 L 500.503906 756.636719 L 500.503906 735.5625 L 504.414062 735.5625 C 508.628906 735.5625 511.890625 735.9375 514.199219 736.691406 C 516.507812 737.445312 518.613281 738.625 520.519531 740.230469 L 521.578125 739.023438 C 518.261719 736.71875 515.476562 734.132812 513.222656 731.273438 C 510.964844 728.414062 509.835938 725.527344 509.835938 722.617188 L 509.835938 716.597656 L 533.917969 716.597656 Z M 533.917969 735.5625 "/><path fill="currentColor" d="M 597.742188 735.5625 L 622.425781 735.5625 L 622.425781 756.636719 L 597.742188 756.636719 L 597.742188 779.066406 C 597.742188 782.476562 598.390625 785.113281 599.699219 786.96875 C 601 788.824219 603.460938 789.753906 607.074219 789.753906 L 623.78125 789.753906 L 623.78125 810.828125 L 605.117188 810.828125 C 599.097656 810.828125 594.078125 810.050781 590.0625 808.492188 C 586.050781 806.941406 582.839844 804.804688 580.429688 802.097656 C 578.023438 799.386719 576.292969 796.226562 575.238281 792.613281 C 574.183594 789 573.65625 785.1875 573.65625 781.171875 L 573.65625 756.636719 L 564.324219 756.636719 L 564.324219 735.5625 L 568.238281 735.5625 C 572.453125 735.5625 575.710938 735.9375 578.023438 736.691406 C 580.328125 737.445312 582.4375 738.625 584.34375 740.230469 L 585.398438 739.023438 C 582.085938 736.71875 579.300781 734.132812 577.042969 731.273438 C 574.785156 728.414062 573.65625 725.527344 573.65625 722.617188 L 573.65625 716.597656 L 597.742188 716.597656 Z M 597.742188 735.5625 "/><path fill="currentColor" d="M 650.125 773.195312 C 650.125 778.613281 651.554688 782.980469 654.414062 786.289062 C 657.273438 789.601562 661.113281 791.257812 665.929688 791.257812 C 670.746094 791.257812 674.585938 789.601562 677.445312 786.289062 C 680.304688 782.980469 681.734375 778.613281 681.734375 773.195312 C 681.734375 767.777344 680.304688 763.410156 677.445312 760.097656 C 674.585938 756.789062 670.746094 755.132812 665.929688 755.132812 C 661.113281 755.132812 657.273438 756.789062 654.414062 760.097656 C 651.554688 763.410156 650.125 767.777344 650.125 773.195312 M 625.285156 773.195312 C 625.285156 767.175781 626.265625 761.730469 628.222656 756.863281 C 630.179688 751.996094 632.9375 747.808594 636.5 744.292969 C 640.0625 740.78125 644.328125 738.070312 649.296875 736.164062 C 654.265625 734.257812 659.808594 733.304688 665.929688 733.304688 C 672.046875 733.304688 677.597656 734.257812 682.5625 736.164062 C 687.53125 738.070312 691.792969 740.78125 695.359375 744.292969 C 698.917969 747.808594 701.679688 751.996094 703.636719 756.863281 C 705.59375 761.730469 706.570312 767.175781 706.570312 773.195312 C 706.570312 779.214844 705.59375 784.660156 703.636719 789.527344 C 701.679688 794.394531 698.917969 798.585938 695.359375 802.097656 C 691.792969 805.609375 687.53125 808.320312 682.5625 810.226562 C 677.597656 812.128906 672.046875 813.085938 665.929688 813.085938 C 659.808594 813.085938 654.265625 812.128906 649.296875 810.226562 C 644.328125 808.320312 640.0625 805.609375 636.5 802.097656 C 632.9375 798.585938 630.179688 794.394531 628.222656 789.527344 C 626.265625 784.660156 625.285156 779.214844 625.285156 773.195312 "/><path fill="currentColor" d="M 791.769531 810.828125 L 767.6875 810.828125 L 767.6875 774.246094 C 767.6875 768.527344 766.355469 763.914062 763.695312 760.398438 C 761.035156 756.886719 757.601562 755.132812 753.386719 755.132812 C 749.269531 755.132812 745.984375 756.886719 743.527344 760.398438 C 741.066406 763.914062 739.839844 768.527344 739.839844 774.246094 L 739.839844 810.828125 L 715.753906 810.828125 L 715.753906 735.5625 L 739.839844 735.5625 L 739.839844 739.175781 C 739.839844 741.183594 739.410156 743.390625 738.558594 745.800781 C 737.703125 748.207031 736.925781 750.367188 736.226562 752.273438 L 737.878906 752.421875 C 739.886719 746.300781 742.972656 741.582031 747.136719 738.273438 C 751.300781 734.960938 756.695312 733.304688 763.320312 733.304688 C 767.535156 733.304688 771.398438 734.058594 774.910156 735.5625 C 778.421875 737.066406 781.40625 739.304688 783.867188 742.261719 C 786.324219 745.222656 788.257812 748.835938 789.664062 753.097656 C 791.066406 757.367188 791.769531 762.257812 791.769531 767.773438 Z M 791.769531 810.828125 "/><path fill="currentColor" d="M 836.023438 763.5625 C 842.546875 763.5625 847.992188 764.039062 852.355469 764.992188 C 856.722656 765.945312 860.207031 767.375 862.820312 769.28125 C 865.429688 771.1875 867.257812 773.621094 868.3125 776.582031 C 869.367188 779.542969 869.894531 782.980469 869.894531 786.894531 C 869.894531 794.71875 866.933594 801.042969 861.011719 805.859375 C 855.089844 810.675781 845.90625 813.085938 833.464844 813.085938 C 828.144531 813.085938 823.378906 812.65625 819.164062 811.804688 C 814.949219 810.949219 811.363281 809.523438 808.402344 807.515625 C 805.441406 805.507812 803.183594 802.824219 801.628906 799.460938 C 800.070312 796.101562 799.296875 791.859375 799.296875 786.742188 L 822.628906 786.742188 C 822.628906 789.054688 823.730469 790.632812 825.941406 791.484375 C 828.144531 792.335938 831.15625 792.765625 834.972656 792.765625 C 838.078125 792.765625 840.789062 792.289062 843.101562 791.332031 C 845.40625 790.382812 846.5625 789.203125 846.5625 787.796875 C 846.5625 786.394531 845.332031 785.136719 842.875 784.03125 C 840.414062 782.929688 836.976562 782.375 832.5625 782.375 C 825.636719 782.375 819.992188 781.902344 815.628906 780.949219 C 811.261719 779.996094 807.851562 778.5625 805.394531 776.65625 C 802.933594 774.75 801.226562 772.34375 800.273438 769.433594 C 799.320312 766.523438 798.84375 763.109375 798.84375 759.195312 C 798.84375 755.28125 799.445312 751.746094 800.652344 748.582031 C 801.855469 745.421875 803.835938 742.710938 806.597656 740.453125 C 809.355469 738.195312 812.992188 736.441406 817.507812 735.1875 C 822.027344 733.933594 827.644531 733.304688 834.367188 733.304688 C 838.984375 733.304688 843.324219 733.554688 847.390625 734.058594 C 851.453125 734.5625 855.015625 735.714844 858.078125 737.519531 C 861.136719 739.324219 863.546875 741.960938 865.304688 745.421875 C 867.058594 748.886719 867.9375 753.625 867.9375 759.648438 L 844.605469 759.648438 C 844.605469 758.140625 844.253906 756.988281 843.550781 756.183594 C 842.847656 755.382812 841.945312 754.78125 840.84375 754.378906 C 839.734375 753.980469 838.433594 753.753906 836.929688 753.699219 C 835.421875 753.652344 833.867188 753.625 832.261719 753.625 C 829.050781 753.625 826.566406 754.078125 824.8125 754.980469 C 823.054688 755.882812 822.175781 757.191406 822.175781 758.894531 C 822.175781 760.402344 823.15625 761.554688 825.109375 762.355469 C 827.070312 763.160156 830.703125 763.5625 836.023438 763.5625 "/></symbol></svg>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="moodfx" aria-hidden="true"></div>
+  <!-- velo per i salti lunghi (menu, ancore): si copre, si arriva, si scopre; mai attraversare i blocchi di mezzo -->
+  <div class="veil" aria-hidden="true"></div>
+  <a class="skip" href="#manifesto">Skip the animated intro</a>
+  <button class="sound js-sound" aria-expanded="false" aria-controls="mixer" aria-label="Sound: open the mixer"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Sound on</span></button>
+
+  <!-- MIXER: il bottone del suono si apre in un banco vero (mixer.js). Basi sintetizzate in music.js, carattere dei suoni in sound.js -->
+  <section class="mixer" id="mixer" aria-label="Audio mixer" hidden data-lenis-prevent>
+    <div class="mixer__in">
+      <header class="mixer__head">
+        <p class="mixer__title">Mixer</p>
+        <p class="mixer__now" aria-live="polite"><span class="mixer__dot" aria-hidden="true"></span><b class="js-mx-name">Drift</b> <span class="js-mx-meta">Ambient · 72 BPM</span></p>
+        <div class="mixer__acts">
+          <button type="button" class="mixer__power js-mx-power" aria-pressed="true">Sound on</button>
+          <button type="button" class="mixer__x js-mx-close" aria-label="Close the mixer"><span aria-hidden="true"></span></button>
+        </div>
+      </header>
+
+      <div class="mixer__scope" aria-hidden="true">
+        <canvas class="js-mx-scope"></canvas>
+        <ol class="mixer__steps js-mx-steps"></ol>
+      </div>
+
+      <div class="mixer__body">
+        <div class="mixer__bases">
+          <div class="mixer__row">
+            <p class="mixer__label" id="mx-bases">Bases</p>
+            <button type="button" class="mixer__play js-mx-play" aria-pressed="false"><span class="mixer__play-i" aria-hidden="true"></span><span class="js-mx-play-t">Play</span></button>
+          </div>
+          <ol class="mixer__list js-mx-bases" aria-labelledby="mx-bases"></ol>
+        </div>
+
+        <div class="mixer__desk">
+          <p class="mixer__label">Channels</p>
+          <div class="mixer__strips js-mx-strips"></div>
+        </div>
+      </div>
+
+      <footer class="mixer__foot">
+        <div class="mixer__mood">
+          <p class="mixer__label" id="mx-mood">Sound mood</p>
+          <div class="mixer__seg js-mx-mood" role="radiogroup" aria-labelledby="mx-mood"></div>
+          <p class="mixer__hint js-mx-mood-t"></p>
+        </div>
+        <p class="mixer__mem">Hold Massimo: rock. Hold Guglielmo: house.</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- INTRO: caricamento reale, poi la linea si spezza nei due bottoni (senza scritte). Il click fa partire musica e presentazione -->
+  <!-- WOW: caricamento minimale (il logo piccolo, una riga sottile, la percentuale). Niente scelta dei due bottoni,
+       niente presentazione: finito il caricamento si entra nell'apertura (richiesta del committente, 9 dicembre 2026) -->
+  <div class="intro intro--min" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro__load" aria-live="polite">
+      <p class="intro__brand" id="intro-title"><svg class="tb-logo" viewBox="0 0 540 231" aria-hidden="true" focusable="false"><use href="#tb-logo"/></svg><span class="sr-only">Two Buttons</span></p>
+      <div class="intro__line"><i class="intro__half intro__half--l"></i><i class="intro__half intro__half--r"></i></div>
+      <p class="intro__count"><span class="js-count">0</span></p>
+    </div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Two Buttons, back to top"><svg class="tb-logo" viewBox="0 0 540 231" aria-hidden="true" focusable="false"><use href="#tb-logo"/></svg></a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#esperienze">Work</a>
+      <a href="#metodo">Method</a>
+      <a href="#contatti">Contact</a>
+    </nav>
+    <button class="switch js-switch">
+      <span class="switch__dot" aria-hidden="true"></span>
+      <span class="switch__label js-switch-label">Reopen in red</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- 01 HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__pin" data-orbs>
+        <div class="hero__flash" aria-hidden="true"></div>
+        <div class="hero__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+        <div class="hero__fallback" aria-hidden="true">
+          <img src="media/face-a.webp" alt="" width="686" height="978">
+          <img src="media/face-b.webp" alt="" width="684" height="978">
+        </div>
+        <button type="button" class="hero__name hero__name--l js-world" data-world="0" aria-label="Massimo, the mind: press and hold to enter his memories"><b>01</b> <span class="js-name">Massimo</span> <small>The mind</small></button>
+        <button type="button" class="hero__name hero__name--r js-world" data-world="1" aria-label="Guglielmo, the strategy: press and hold to enter his memories"><b>02</b> <span class="js-name">Guglielmo</span> <small>The strategy</small></button>
+        <!-- chi siamo: il tastino sotto ogni nome apre la sua scheda (testi provvisori, da confermare col committente) -->
+        <button type="button" class="hero__bio js-bio" data-who="0" aria-expanded="false" aria-controls="bio-0"><span class="hero__bio-i" aria-hidden="true"></span><span>About Massimo</span></button>
+        <button type="button" class="hero__bio js-bio" data-who="1" aria-expanded="false" aria-controls="bio-1"><span class="hero__bio-i" aria-hidden="true"></span><span>About Guglielmo</span></button>
+        <div class="bio" id="bio-0" role="dialog" aria-labelledby="bio-0-t" hidden>
+          <button type="button" class="bio__x js-bio-x" aria-label="Close"><span aria-hidden="true"></span></button>
+          <p class="bio__k">01 · The mind</p>
+          <h2 class="bio__t" id="bio-0-t">Massimo</h2>
+          <p class="bio__p">The mind. The code. Everything else.</p>
+          <p class="bio__p">Creative direction, code and effects: ideas become something you can touch, scroll and play.</p>
+          <p class="bio__hint">Hold the face to enter the memories.</p>
+        </div>
+        <div class="bio" id="bio-1" role="dialog" aria-labelledby="bio-1-t" hidden>
+          <button type="button" class="bio__x js-bio-x" aria-label="Close"><span aria-hidden="true"></span></button>
+          <p class="bio__k">02 · The strategy</p>
+          <h2 class="bio__t" id="bio-1-t">Guglielmo</h2>
+          <p class="bio__p">The strategy.</p>
+          <p class="bio__p">Projects, concepts and storyboards: every experience starts with a reason to exist and a plan.</p>
+          <p class="bio__hint">Hold the face to enter the memories.</p>
+        </div>
+        <!-- REVISIONE MINIMAL: niente "Welcome" davanti ai volti. La scritta 2BUTTONS a punti sta dietro (WebGL, main.js);
+             senza WebGL la sostituisce questo testo -->
+        <p class="hero__mark" aria-hidden="true">Two Buttons</p>
+
+        <!-- Revisione del committente (8 dicembre 2026): "questo blocco qua lo possiamo togliere". Via la maschera
+             piccola con i due volti e le schede attorno: dalla hero si passa subito a Massimo, poi a Guglielmo -->
+        <article class="hp hp--m" aria-labelledby="hp-0-t">
+          <p class="hp__k"><i class="hc__dot" style="--c: var(--blue)"></i>01 · The mind</p>
+          <h2 class="hp__t" id="hp-0-t">Massimo</h2>
+          <p class="hp__p hp__p--lead">The mind. The code. Everything else.</p>
+          <p class="hp__p">Creative direction, code and effects: ideas become something you can touch, scroll and play.</p>
+          <p class="hp__tags"><span>Creative direction</span><span>Code</span><span>Effects</span></p>
+          <button type="button" class="hp__hold js-world" data-world="0" aria-label="Massimo: press and hold to enter his memories"><i class="hc__ring" aria-hidden="true"></i><span class="hc__hold-f">Click and hold to enter his memories</span><span class="hc__hold-t">Touch and hold to enter his memories</span></button>
+        </article>
+        <article class="hp hp--g" aria-labelledby="hp-1-t">
+          <p class="hp__k"><i class="hc__dot" style="--c: var(--red)"></i>02 · The strategy</p>
+          <h2 class="hp__t" id="hp-1-t">Guglielmo</h2>
+          <p class="hp__p hp__p--lead">The strategy.</p>
+          <p class="hp__p">Projects, concepts and storyboards: every experience starts with a reason to exist and a plan.</p>
+          <p class="hp__tags"><span>Projects</span><span>Concepts</span><span>Storyboards</span></p>
+          <button type="button" class="hp__hold js-world" data-world="1" aria-label="Guglielmo: press and hold to enter his memories"><i class="hc__ring" aria-hidden="true"></i><span class="hc__hold-f">Click and hold to enter his memories</span><span class="hc__hold-t">Touch and hold to enter his memories</span></button>
+        </article>
+        <!-- WOW: l'apertura sopra i busti (opening.js). Il video psichedelico parte da solo per due secondi, poi segue lo
+             scroll; "Non basta essere belli." → "Bisogna essere indimenticabili." fra i due anelli del logo; poi la
+             rete 3D, che si attraversa in volo fino ai busti -->
+        <div class="op" id="apertura">
+          <canvas class="op__cv" aria-hidden="true"></canvas>
+          <video class="op__vid" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" data-src="media/video/intro.mp4" data-src-m="media/video/intro-m.mp4" poster="media/video/intro-poster.jpg"></video>
+          <div class="op__shade" aria-hidden="true"></div>
+          <p class="op__t op__t--1">It’s not enough to be beautiful.</p>
+          <div class="op__t2">
+            <i class="op__ring op__ring--b" aria-hidden="true"></i>
+            <p class="op__t op__t--2">You have to be unforgettable.</p>
+            <i class="op__ring op__ring--r" aria-hidden="true"></i>
+          </div>
+          <p class="op__studio">Immersive Digital Experience Studio</p>
+          <button type="button" class="op__cue js-op-next"><span>Scroll</span><svg viewBox="0 0 16 24" aria-hidden="true"><path d="M8 2v19M2 15l6 6 6-6"/></svg></button>
+        </div>
+        <h1 class="sr-only" id="hero-title">Create something they’ll talk about.</h1>
+        <div class="hero__cue" aria-hidden="true">
+          <p class="hero__scrollcue"><i></i>Scroll</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 RACCONTO (revisione): quattro aree a tutto schermo, ognuna col suo colore, testi brevi. Uno scroll = un
+         blocco, anche veloce. 0 la promessa, 1 il posizionamento breve, 2 le quattro parole (una per scroll), 3 la CTA -->
+    <section class="mf" id="manifesto" aria-labelledby="mf-title">
+      <div class="mf__stage" data-orbs="mf">
+        <div class="mf__fields" aria-hidden="true"><video class="mf__vid" muted playsinline preload="none" tabindex="-1" data-src="media/video/vortex.mp4" data-src-m="media/video/vortex-m.mp4"></video></div>
+        <p class="eyebrow mf__eye"><span>02</span> <span class="js-mf-eye">Immersive digital experience studio</span></p>
+        <h2 class="sr-only" id="mf-title">Create something they’ll talk about.</h2>
+        <div class="mf__f mf__f--promise" aria-hidden="true">
+          <p class="mf__promise">Create something they’ll <em>talk about.</em></p>
+        </div>
+        <!-- revisione del committente (9 dicembre 2026, notte): tre aree e non sette. Il posizionamento e i quattro verbi
+             stanno nella stessa area; i verbi si alternano da soli, senza scroll -->
+        <div class="mf__f mf__f--lead">
+          <p class="mf__lead">Websites and immersive digital experiences that turn emotions into action.</p>
+          <p class="sr-only">Experiences that give people a reason to stop, explore, remember and share.</p>
+          <p class="mf__pre" aria-hidden="true">Experiences that give people a reason to</p>
+          <p class="mf__verbs" aria-hidden="true"><span class="mf__v">stop.</span><span class="mf__v">explore.</span><span class="mf__v">remember.</span><span class="mf__v">share.</span></p>
+        </div>
+        <div class="mf__f mf__f--cta">
+          <a class="mf__go" href="#reel"><span class="mf__go-t">See what we can do</span><span class="mf__go-a" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M3 9l5 5 5-5"/></svg></span></a>
+        </div>
+        <div class="mf__prog" aria-hidden="true"><span class="mf__fill"></span><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+      </div>
+    </section>
+
+    <!-- SHOWREEL (revisione del committente, 9 dicembre 2026): "dopo la presentazione di noi due… l'effetto wow… qualcosa
+         in 3D che scorre". Volo 3D fra i lavori veri (reel.js): un lavoro per scroll, nome, tipo e link dal Portfolio.
+         Senza WebGL o con movimento ridotto resta l'elenco qui sotto, costruito da main.js con le stesse card. -->
+    <section class="rl" id="reel" aria-labelledby="rl-title">
+      <div class="rl__stage">
+        <canvas class="rl__cv" aria-hidden="true"></canvas>
+        <h2 class="sr-only" id="rl-title">Showreel</h2>
+        <p class="rl__eye" aria-hidden="true"><span>Showreel</span><b class="js-rl-n">01</b><i></i><b class="js-rl-tot">11</b></p>
+        <div class="rl__info">
+          <p class="rl__t js-rl-name" aria-live="polite"></p>
+          <p class="rl__c js-rl-cat"></p>
+          <a class="rl__go js-rl-go" href="#esperienze" target="_blank" rel="noopener"><span class="js-rl-go-t">Open the site</span> <span aria-hidden="true">↗</span></a>
+        </div>
+        <ol class="rl__list" aria-label="Showreel"></ol>
+      </div>
+    </section>
+
+    <!-- 03 CATEGORIE: un blocco a sé, pinnato. Quattro card singole a mazzo (effetto 018 del catalogo GSAP): a ogni
+         blocco di scroll la card nuova sale dal fondo ruotando appena e si posa sopra; quelle prima arretrano in pila -->
+    <section class="cx" id="categorie" aria-labelledby="cx-title">
+      <div class="cx__stage" data-orbs>
+        <canvas class="cx__gl" aria-hidden="true"></canvas>
+        <div class="cx__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+        <p class="eyebrow cx__eye"><span>03</span> <span>What we make</span></p>
+        <h2 class="sr-only" id="cx-title">What we make</h2>
+        <ol class="cx__list">
+          <li class="cx__item" data-cat="product">
+            <span class="cx__num" aria-hidden="true">01 / 04</span>
+            <h3 class="cx__name">Product experiences</h3>
+            <p class="cx__txt">We turn products into the protagonists of experiences to explore, understand and desire.</p>
+          </li>
+          <li class="cx__item" data-cat="brand">
+            <span class="cx__num" aria-hidden="true">02 / 04</span>
+            <h3 class="cx__name">Brand experiences</h3>
+            <p class="cx__txt">We bring a brand’s identity to life through recognisable, engaging digital worlds.</p>
+          </li>
+          <li class="cx__item" data-cat="cultural">
+            <span class="cx__num" aria-hidden="true">03 / 04</span>
+            <h3 class="cx__name">Cultural experiences</h3>
+            <p class="cx__txt">New ways to tell the story of places, museums, works of art, cultural heritage and exhibitions.</p>
+          </li>
+          <li class="cx__item" data-cat="digital">
+            <span class="cx__num" aria-hidden="true">04 / 04</span>
+            <h3 class="cx__name">Digital activations</h3>
+            <p class="cx__txt">Experiences built for campaigns, events, launches and special initiatives, designed to get people talking.</p>
+          </li>
+        </ol>
+        <p class="cx__hint" aria-hidden="true"><span class="cx__hint-f">Drag the glass · hold it to melt it</span><span class="cx__hint-t">Swipe the glass sideways · hold it to melt it</span></p>
+        <div class="cx__prog" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 03 ESPERIENZE: galleria a scroll continuo; le immagini sono piani WebGL (work.js) che si aprono a tutto schermo -->
+    <section class="pf" id="esperienze" aria-labelledby="work-title">
+      <div class="pf__stage">
+        <!-- area 1: i siti online per i clienti -->
+        <header class="pf__head" data-orbs>
+          <div class="pf__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+          <div class="pf__mq" aria-hidden="true">
+            <p class="pf__mqr"><span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i></p>
+            <p class="pf__mqr pf__mqr--o"><span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i></p>
+          </div>
+          <p class="eyebrow"><span>04</span> Work · Portfolio</p>
+          <h2 class="pf__title" id="work-title">Portfolio</h2>
+          <p class="pf__note">Sites we designed and built that are online today.</p>
+        </header>
+        <ol class="pf__list" aria-label="Portfolio">
+          <li class="pfi" data-cat="portfolio" style="--k:0">
+            <a class="pfc" data-orbs="pf" data-k="0" data-cat="portfolio" href="https://www.ecohomespecialist.it/" target="_blank" rel="noopener" aria-label="Ecohome Specialist: open the site (ecohomespecialist.it)">
+              <span class="pfc__media"><img src="media/work/ecohome.webp" data-video="media/work/ecohome.mp4" alt="Cover of Ecohome Specialist (ecohomespecialist.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">01 / 05</span>
+              <h3 class="pfm__name">Ecohome Specialist</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">ecohomespecialist.it</p>
+              <span class="pfm__tag">Portfolio · Online</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="portfolio" style="--k:1">
+            <a class="pfc" data-orbs="pf" data-k="1" data-cat="portfolio" href="https://guides.speaqi.com/" target="_blank" rel="noopener" aria-label="Speaqi Guides: open the site (guides.speaqi.com)">
+              <span class="pfc__media"><img src="media/work/speaqi.webp" data-video="media/work/speaqi.mp4" alt="Cover of Speaqi Guides (guides.speaqi.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">02 / 05</span>
+              <h3 class="pfm__name">Speaqi Guides</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">guides.speaqi.com</p>
+              <span class="pfm__tag">Portfolio · Online</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="portfolio" style="--k:2">
+            <a class="pfc" data-orbs="pf" data-k="2" data-cat="portfolio" href="https://futuradischi.it/" target="_blank" rel="noopener" aria-label="Futura Dischi: open the site (futuradischi.it)">
+              <span class="pfc__media"><img src="media/work/futuradischi.webp" data-video="media/work/futuradischi.mp4" alt="Cover of Futura Dischi (futuradischi.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">03 / 05</span>
+              <h3 class="pfm__name">Futura Dischi</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">futuradischi.it</p>
+              <span class="pfm__tag">Portfolio · Online</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="portfolio" style="--k:3">
+            <a class="pfc" data-orbs="pf" data-k="3" data-cat="portfolio" href="https://www.studiocromanimation.com/" target="_blank" rel="noopener" aria-label="Studio Croma Animation: open the site (studiocromanimation.com)">
+              <span class="pfc__media"><img src="media/work/studiocrom.webp" data-video="media/work/studiocrom.mp4" alt="Cover of Studio Croma Animation (studiocromanimation.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">04 / 05</span>
+              <h3 class="pfm__name">Studio Croma Animation</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">studiocromanimation.com</p>
+              <span class="pfm__tag">Portfolio · Online</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="portfolio" style="--k:4">
+            <a class="pfc" data-orbs="pf" data-k="4" data-cat="portfolio" href="https://ileven.it" target="_blank" rel="noopener" aria-label="Ileven: open the site (ileven.it)">
+              <span class="pfc__media"><img src="media/work/ileven.webp" data-video="media/work/ileven.mp4" alt="Cover of Ileven (ileven.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">05 / 05</span>
+              <h3 class="pfm__name">Ileven</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">ileven.it</p>
+              <span class="pfm__tag">Portfolio · Online</span>
+            </div>
+          </li>
+        </ol>
+        <!-- area 2: esperimenti, concept, demo -->
+        <header class="pf__head pf__head--x" id="experiment">
+          <div class="pf__mq" aria-hidden="true">
+            <p class="pf__mqr"><span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i></p>
+            <p class="pf__mqr pf__mqr--o"><span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i></p>
+          </div>
+          <p class="eyebrow"><span>04</span> Work · Experiment</p>
+          <h2 class="pf__title" id="exp-title">Experiment</h2>
+          <p class="pf__note">Concepts, demos and experiments from our lab: brands imagined or reimagined in 3D, labelled as such.</p>
+        </header>
+        <ol class="pf__list" aria-label="Experiment">
+          <li class="pfi" data-cat="experiment" style="--k:5">
+            <a class="pfc" data-orbs="pf" data-k="5" data-cat="experiment" href="https://gravity-zero-g-showroom.netlify.app/" target="_blank" rel="noopener" aria-label="Gravity: open the project (gravity-zero-g-showroom.netlify.app)">
+              <span class="pfc__media"><img src="media/work/gravity.webp" data-video="media/work/gravity.mp4" alt="Preview of the Gravity Zero-G Showroom site" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">01 / 06</span>
+              <h3 class="pfm__name">Gravity</h3>
+              <p class="pfm__cat">Zero-G showroom</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">gravity-zero-g-showroom.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="experiment" style="--k:6">
+            <a class="pfc" data-orbs="pf" data-k="6" data-cat="experiment" href="https://wildhop-3d-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Wild Hop: open the project (wildhop-3d-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/wildhop.webp" data-video="media/work/wildhop.mp4" alt="Preview of the Wild Hop site" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">02 / 06</span>
+              <h3 class="pfm__name">Wild Hop</h3>
+              <p class="pfm__cat">Craft brewery · Fictional brand</p>
+              <p class="pfm__line">Four beers. No filler.</p>
+              <p class="pfm__url">wildhop-3d-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="experiment" style="--k:7">
+            <a class="pfc" data-orbs="pf" data-k="7" data-cat="experiment" href="https://stadio-maradona-3d-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Stadio Maradona: open the project (stadio-maradona-3d-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/maradona.webp" data-video="media/work/maradona.mp4" alt="Preview of the Stadio Maradona concept site" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">03 / 06</span>
+              <h3 class="pfm__name">Stadio Maradona</h3>
+              <p class="pfm__cat">Stadium · Naples</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">stadio-maradona-3d-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="experiment" style="--k:8">
+            <a class="pfc" data-orbs="pf" data-k="8" data-cat="experiment" href="https://anyma-3d-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Anyma: open the project (anyma-3d-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/anyma.webp" data-video="media/work/anyma.mp4" alt="Preview of the Anyma concept site" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">04 / 06</span>
+              <h3 class="pfm__name">Anyma</h3>
+              <p class="pfm__cat">3D concept</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">anyma-3d-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="experiment" style="--k:9">
+            <a class="pfc" data-orbs="pf" data-k="9" data-cat="experiment" href="https://emanueleesposito-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Emanuele Esposito: open the project (emanueleesposito-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/esposito.webp" data-video="media/work/esposito.mp4" alt="Preview of the Emanuele Esposito concept site" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">05 / 06</span>
+              <h3 class="pfm__name">Emanuele Esposito</h3>
+              <p class="pfm__cat">Concept</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">emanueleesposito-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
+            </div>
+          </li>
+          <li class="pfi" data-cat="experiment" style="--k:10">
+            <a class="pfc" data-orbs="pf" data-k="10" data-cat="experiment" href="https://immersive-10-concepts.netlify.app/" target="_blank" rel="noopener" aria-label="Immersive Concepts: open the project (immersive-10-concepts.netlify.app)">
+              <span class="pfc__media"><img src="media/work/immersive.webp" data-video="media/work/immersive.mp4" alt="Preview of the Immersive 10 concepts site" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+            </a>
+            <div class="pfm">
+              <span class="pfm__n">06 / 06</span>
+              <h3 class="pfm__name">Immersive Concepts</h3>
+              <p class="pfm__cat">Immersive concept</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">immersive-10-concepts.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
+            </div>
+          </li>
+        </ol>
+        <div class="pf__end">
+          <a class="cta cta--big" href="#contatti"><span>Start a project</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASSAGGIO: dopo i lavori si entra in un altro mondo. Un tunnel 3D di particelle (tunnel.js) che si apre come un
+         portale; in fondo si esce sul nero, e da qui in giù lo sfondo resta nero -->
+    <section class="tn" id="altro-mondo" aria-label="Another world">
+      <div class="tn__stage">
+        <canvas class="tn__cv" aria-hidden="true"></canvas>
+        <div class="tn__flash" aria-hidden="true"></div>
+        <p class="tn__t tn__t--a">Step through.</p>
+        <p class="tn__t tn__t--b">Another world.</p>
+        <p class="tn__hint" aria-hidden="true">Keep scrolling</p>
+      </div>
+    </section>
+
+    <!-- 04 TERRITORI -->
+    <!-- 04 MONDI: nascosta (revisione del committente: doppione delle categorie; resta qui se servisse per altro) -->
+    <section class="wd" id="territori" aria-labelledby="wd-title" hidden>
+      <div class="wd__intro" data-orbs>
+        <div class="wd__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+        <p class="eyebrow js-fade"><span>04</span> Worlds</p>
+        <h2 class="wd__h js-rise" id="wd-title">Every story deserves its own world.</h2>
+        <p class="wd__p js-fade">Not necessarily a whole website. A single page, a product launch or a digital installation can also become a memorable experience.</p>
+      </div>
+      <div class="mq" aria-hidden="true">
+        <div class="mq__row"><span>Product experiences · Brand experiences · Cultural experiences · Digital activations · </span><span>Product experiences · Brand experiences · Cultural experiences · Digital activations · </span></div>
+        <div class="mq__row mq__row--r"><span>Product experiences · Brand experiences · Cultural experiences · Digital activations · </span><span>Product experiences · Brand experiences · Cultural experiences · Digital activations · </span></div>
+      </div>
+      <div class="svx">
+        <div class="svx__stage" data-orbs="svx">
+          <header class="svx__head">
+            <p class="eyebrow"><span>04</span> Worlds</p>
+            <p class="svx__h">Four possible worlds.</p>
+          </header>
+          <canvas class="svx__dots" aria-hidden="true"></canvas>
+          <ol class="svx__index" aria-hidden="true">
+            <li class="is-on"><svg viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg><span>01</span>Product experiences</li>
+            <li><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg><span>02</span>Brand experiences</li>
+            <li><svg viewBox="0 0 300 180" aria-hidden="true"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg><span>03</span>Cultural experiences</li>
+            <li><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg><span>04</span>Digital activations</li>
+          </ol>
+          <div class="svx__count" aria-hidden="true"><span class="svx__cur">01</span><span class="svx__tot">/ 04</span></div>
+          <div class="svx__items">
+            <article class="svx__item"><h3 class="svx__t">Product experiences</h3><p class="svx__x">We turn products into the stars of experiences to explore, understand and desire.</p></article>
+            <article class="svx__item"><h3 class="svx__t">Brand experiences</h3><p class="svx__x">We bring a brand’s identity to life through recognisable, engaging digital worlds.</p></article>
+            <article class="svx__item"><h3 class="svx__t">Cultural experiences</h3><p class="svx__x">New ways to tell the story of places, museums, artworks, cultural heritage and exhibitions.</p></article>
+            <article class="svx__item"><h3 class="svx__t">Digital activations</h3><p class="svx__x">Experiences for campaigns, events, launches and special initiatives, designed to get people talking.</p></article>
+          </div>
+          <div class="svx__bar" aria-hidden="true"><i></i><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 METODO: due pulsanti, una direzione -->
+    <section class="dp" id="metodo" aria-labelledby="dp-title">
+      <div class="cd">
+        <div class="cd__stage" data-orbs>
+          <div class="cd__ring" aria-hidden="true"></div>
+          <div class="cd__orbit" aria-hidden="true"><div class="cd__spin"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div></div>
+          <p class="cd__kicker"><span>05</span> Method</p>
+          <h2 class="cd__word" id="dp-title"><span class="cd__line">Two buttons.</span> <span class="cd__line">One direction.</span></h2>
+        </div>
+      </div>
+      <!-- Strategy / Execution (revisione del committente: via card e bottoni lucidi). Scena pinnata a tre passi sul
+           campo di particelle: Button 01 (metà blu), Button 02 (metà rossa), poi i due insieme con la frase di sintesi.
+           I bottoni sono le due sfere di particelle del sito. -->
+      <div class="dpx">
+        <div class="dpx__stage" data-orbs>
+          <div class="dpx__field" aria-hidden="true"></div>
+          <i class="oa dpx__o" aria-hidden="true"></i><i class="ob dpx__o" aria-hidden="true"></i>
+          <article class="dpx__b dpx__b--a">
+            <p class="dpx__n">Button 01</p>
+            <h3 class="dpx__h">Strategy.</h3>
+            <p class="dpx__sub">Together with you.</p>
+            <p class="dpx__p">We define what needs to happen, for whom and why.</p>
+          </article>
+          <article class="dpx__b dpx__b--b">
+            <p class="dpx__n">Button 02</p>
+            <h3 class="dpx__h">Execution.</h3>
+            <p class="dpx__sub">Leave it to us.</p>
+            <p class="dpx__p">We turn strategy into something you can experience.</p>
+          </article>
+          <p class="dpx__syn"><span>Strategy decides what needs to happen.</span> <span>Execution makes it happen.</span></p>
+          <p class="dpx__vn" aria-hidden="true"><span class="js-dpx-n">01</span> / 03</p>
+        </div>
+      </div>
+      <div class="dp__join">
+        <div class="dp__cols">
+          <p class="js-fade">We bring creative direction, digital strategy, design, development and artificial intelligence together in a single production process.</p>
+          <p class="js-fade">Artificial intelligence amplifies what we can do. It doesn’t replace our vision.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 PERCORSO: dall'effetto wow all'azione -->
+    <section class="fx" id="percorso" aria-labelledby="fx-title">
+      <div class="fx__intro">
+        <p class="eyebrow js-fade"><span>06</span> Journey</p>
+        <h2 class="fx__h js-rise" id="fx-title">The wow effect is only the beginning.</h2>
+        <p class="fx__p js-fade">A digital experience shouldn’t stop at surprising people. It should lead them somewhere.</p>
+      </div>
+      <div class="path">
+        <div class="path__stage" data-orbs>
+          <div class="path__row">
+          <div class="path__track" aria-hidden="true"><i class="path__fill"></i><i class="oa path__runner" aria-hidden="true"></i></div>
+          <ol class="path__steps">
+            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">01</span><h3>Attract.</h3><p>Capture attention.</p></li>
+            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">02</span><h3>Engage.</h3><p>Turn curiosity into engagement.</p></li>
+            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">03</span><h3>Remember.</h3><p>Leave a lasting impression.</p></li>
+            <li class="path__step path__step--act"><span class="path__dot" aria-hidden="true"><i class="ob" aria-hidden="true"></i></span><span class="path__n" aria-hidden="true">04</span><h3>Act.</h3><p>Prompt an action.</p></li>
+          </ol>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only">Discover a product. Buy it. Book. Sign up. Visit a place. Share an experience.</p>
+      <div class="mq mq--acts" aria-hidden="true">
+        <div class="mq__row"><span>Discover a product. Buy it. Book. Sign up. Visit a place. Share an experience. </span><span>Discover a product. Buy it. Book. Sign up. Visit a place. Share an experience. </span></div>
+      </div>
+      <p class="fx__promise js-rise">Whatever your goal, we design the path to reach it.</p>
+      <div class="base" data-orbs>
+        <div class="base__head">
+          <h3 class="base__h js-rise">Beautiful experiences. Solid foundations.</h3>
+          <p class="base__p js-fade">Everything you don’t see matters as much as what you do.</p>
+          <div class="base__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+        </div>
+        <ul class="base__list">
+          <li><span aria-hidden="true">01</span>User experience and conversion design</li>
+          <li><span aria-hidden="true">02</span>Performance and optimisation</li>
+          <li><span aria-hidden="true">03</span>Accessibility</li>
+          <li><span aria-hidden="true">04</span>Responsive design</li>
+          <li><span aria-hidden="true">05</span>SEO and indexing</li>
+          <li><span aria-hidden="true">06</span>Analytics and measurement</li>
+          <li><span aria-hidden="true">07</span>Integration with the client’s digital ecosystems</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 07 COLLABORAZIONI -->
+    <section class="co" id="collaborazioni" aria-labelledby="co-title">
+      <p class="eyebrow js-fade"><span>07</span> Collaborations</p>
+      <h2 class="co__h js-rise" id="co-title">Great ideas deserve great collaborations.</h2>
+      <div class="co__grid" data-orbs>
+        <a class="coc coc--a" href="#contatti">
+          <i class="oa" aria-hidden="true"></i>
+          <span class="coc__ic" aria-hidden="true">◉</span>
+          <h3 class="coc__h">For brands</h3>
+          <p class="coc__p">Do you have a product, a story or a project that deserves to be experienced differently?</p>
+          <span class="coc__go" aria-hidden="true">→</span>
+        </a>
+        <a class="coc coc--b" href="#contatti">
+          <i class="ob" aria-hidden="true"></i>
+          <span class="coc__ic" aria-hidden="true">◎</span>
+          <h3 class="coc__h">For agencies</h3>
+          <p class="coc__p">Extend your creative and production capabilities with a partner specialised in immersive digital experiences.</p>
+          <span class="coc__go" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 08 CHIUSURA: il primo pulsante -->
+    <section class="end" id="contatti" aria-labelledby="end-title" data-orbs>
+      <p class="end__eyebrow js-fade">Every experience starts somewhere.</p>
+      <h2 class="end__h js-rise" id="end-title">Ready to press the first button?</h2>
+      <div class="end__press">
+        <i class="oa end__oa" aria-hidden="true"></i>
+        <!-- CANALE DI CONTATTO DA DEFINIRE: sostituire href con l'indirizzo reale (mailto:, modulo o telefono) -->
+        <a class="tb end__btn js-contact" href="#contatti" tabindex="-1" aria-hidden="true">
+          <span class="tb__halo" aria-hidden="true"></span>
+          <span class="tb__ring" aria-hidden="true"></span>
+          <span class="tb__base" aria-hidden="true"></span>
+          <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span><span class="tb__glyph">↗</span></span>
+        </a>
+        <i class="ob end__ob" aria-hidden="true"></i>
+      </div>
+      <a class="cta cta--big end__cta js-contact" id="end-cta" href="#contatti"><span>Let’s start with your idea.</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+    </section>
+
+    <footer class="foot" data-orbs>
+      <div class="foot__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+      <p class="foot__big"><span class="foot__logo"><svg class="tb-logo" viewBox="0 0 540 231" aria-hidden="true" focusable="false"><use href="#tb-logo"/></svg></span><span class="sr-only">Two Buttons</span></p>
+      <p class="foot__pay">Built to be talked about.</p>
+      <div class="foot__row">
+        <p>Immersive Digital Experience Studio · Massimo &amp; Guglielmo</p>
+        <p class="foot__lang"><a class="js-lang" href="?lang=it" hreflang="it" lang="it" aria-label="Italiano">IT</a> · <a class="js-lang" href="?lang=en" hreflang="en" lang="en" aria-label="English">EN</a></p>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- "CLICK AND HOLD": il cerchio che segue il puntatore sopra i volti della hero; l'anello si carica tenendo premuto -->
+  <div class="hold" aria-hidden="true">
+    <span class="hold__disc"></span>
+    <svg viewBox="0 0 100 100"><circle class="hold__track" cx="50" cy="50" r="48" pathLength="1"/><circle class="hold__arc" cx="50" cy="50" r="48" pathLength="1"/></svg>
+    <span class="hold__t js-hold-t">Click and hold</span>
+  </div>
+
+  <!-- MONDI PARALLELI: i ricordi che escono dal volto finché si tiene premuto; il disegno è in world.js -->
+  <div class="world" role="region" aria-live="polite" aria-label="Parallel world" hidden>
+    <canvas class="world__cv" aria-hidden="true"></canvas>
+    <div class="world__ui">
+      <p class="world__k js-world-k">01</p>
+      <p class="world__t js-world-t">Massimo</p>
+      <p class="world__s js-world-s">The mind.</p>
+    </div>
+    <p class="world__hint" aria-hidden="true">Release to come back</p>
+  </div>
+  <!-- PROGETTO APERTO: l'immagine del lavoro si apre a tutto schermo (piano WebGL in work.js), qui sopra i testi -->
+  <canvas class="wk__gl" aria-hidden="true"></canvas>
+  <div class="pv" role="dialog" aria-modal="true" aria-labelledby="pv-name" hidden>
+    <div class="pv__shade" aria-hidden="true"></div>
+    <button type="button" class="pv__close js-pv-close"><span class="pv__x" aria-hidden="true"></span><span>Close</span></button>
+    <div class="pv__info">
+      <p class="pv__n js-pv-n">01 / 10</p>
+      <h2 class="pv__name js-pv-name" id="pv-name">FOLD</h2>
+      <p class="pv__cat js-pv-cat"></p>
+      <p class="pv__line js-pv-line"></p>
+      <p class="pv__tag js-pv-tag"></p>
+      <a class="cta pv__visit js-pv-visit" href="#" target="_blank" rel="noopener"><span>Visit the site</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M6 3h7v7"/></svg></a>
+    </div>
+    <div class="pv__nav">
+      <button type="button" class="pv__go js-pv-prev" aria-label="Previous project"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2M7 3L2 8l5 5"/></svg></button>
+      <p class="pv__idx js-pv-idx" aria-hidden="true">01 / 10</p>
+      <button type="button" class="pv__go js-pv-next" aria-label="Next project"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>
+    </div>
+    <p class="pv__hint" aria-hidden="true">Scroll for the next project</p>
+  </div>
+  <!-- il cerchio "Open" che segue il puntatore sopra i lavori -->
+  <div class="wkc" aria-hidden="true"><span>Open</span></div>
+  <!-- lingue: italiano per i browser italiani, inglese per gli altri; prima dei moduli, che dividono i testi -->
+  <script src="i18n.js"></script>
+</body>
+</html>

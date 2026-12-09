@@ -333,6 +333,23 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "2buttons-wow",
+      "name": "Two Buttons WOW",
+      "sector": "agency",
+      "status": "wip",
+      "lab": false,
+      "category": "Agenzia · sito proprio (versione wow)",
+      "concept": "Copia della versione minimal con un'apertura nuova: caricamento minimale; un vortice psichedelico di cromo liquido blu, rosso e bianco (video MAGI-2, 10 s) che parte da solo per due secondi e poi segue lo scroll, con onde liquide, caleidoscopio e colori separati in WebGL; \"Non basta essere belli.\" e poi \"Bisogna essere indimenticabili.\" fra l'anello blu e l'anello rosso del logo; il video si allontana in fondo a una rete 3D di nodi e linee che si attraversa in volo; dietro, la polvere si ricompone nei busti di Massimo e Guglielmo; poi il manifesto in tre aree col video del vortice sotto, che cambia scorrendo, lo Showreel e il resto del sito. Titoli in Neue Helvena Bold.",
+      "colors": {
+        "bg": "#060607",
+        "fg": "#f3f2ee",
+        "accent": "#3461ff"
+      },
+      "netlify": null,
+      "siteId": null,
+      "url": null
     }
   ]
 }
