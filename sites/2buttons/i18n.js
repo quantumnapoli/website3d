@@ -159,6 +159,18 @@
     'Work · Experiment': 'Lavori · Experiment',
     'Sites we designed and built that are online today.': 'Siti che abbiamo progettato e realizzato, oggi online.',
     'Live site': 'Sito online',
+    // il loft (prima del Portfolio)
+    'Live our studio in 3D.': 'Vivi il nostro studio in 3D.',
+    'The project · Two Buttons Loft': 'Il progetto · Two Buttons Loft',
+    'Our studio as a 3D loft you can visit: click an area and the camera flies in.': 'Il nostro studio come un loft in 3D da visitare: clicchi un’area e la telecamera ci vola dentro.',
+    'Enter the loft': 'Entra nel loft',
+    'Enter the loft: our studio in 3D (opens in a new tab)': 'Entra nel loft: il nostro studio in 3D (si apre in una nuova scheda)',
+    'The Two Buttons loft in 3D: the studio seen from above, in a park': 'Il loft di Two Buttons in 3D: lo studio visto dall’alto, in un parco',
+    'What we do': 'Cosa facciamo',
+    'The bar': 'Il bar',
+    'The method': 'Il metodo',
+    'Experiments': 'Esperimenti',
+    'The loft in 3D': 'Il loft in 3D',
     'Concepts, demos and experiments from our lab: brands imagined or reimagined in 3D, labelled as such.':
       'Concept, demo ed esperimenti del nostro laboratorio: brand immaginati o reinterpretati in 3D, dichiarati come tali.',
     'Craft brewery · Fictional brand': 'Birrificio artigianale · Brand di fantasia',

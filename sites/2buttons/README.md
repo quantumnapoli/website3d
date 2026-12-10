@@ -10,6 +10,30 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (10 dicembre 2026): "Vivi il nostro studio in 3D" prima del Portfolio
+
+> Devi aggiornare il portfolio: il primo sito deve essere il nostro loft. Come se fosse proprio il progetto del secolo:
+> non è un portfolio. Prima del portfolio ci deve essere "Vivi il nostro studio in 3D", con il link che ti do dopo, o se
+> non lo conosci.
+
+**Come è stata applicata**
+
+- Il loft è il sito `sites/2buttons-loft` (branch `vm/hopeful-mendel-chhhpy`), già pubblicato su
+  https://2buttons-loft.netlify.app: il link è quello. Se ce n'è uno nuovo basta cambiarlo nei due `href` della
+  sezione `.lo` in `index.html`.
+- Nuova sezione **"Vivi il nostro studio in 3D."** subito prima del Portfolio (non dentro la lista dei lavori: "non è
+  un portfolio"), costruita come il progetto più importante (`studio3d.js`), con due fermate di scroll:
+  1. il titolo enorme in Bold e, sotto, il loft come un plastico inclinato in prospettiva, con un alone blu e rosso;
+     col mouse si inclina appena;
+  2. il plastico si raddrizza e si apre a tutto schermo, il titolo sale e se ne va, l'immagine avanza piano e si
+     accendono le sette aree del loft (La mente, Cosa facciamo, Il bar, La strategia, Portfolio, Esperimenti, Il
+     metodo: le stesse del sito del loft) con il pulsante grande **"Entra nel loft ↗"** (nuova scheda). Tutta
+     l'immagine è cliccabile.
+- L'immagine (`media/loft.webp`, 1600×1000) è il loft vero, catturato dal sito del loft in qualità alta, senza
+  l'interfaccia sopra.
+- Nel menu laterale: "Il loft in 3D", fra "Cosa possiamo creare" e "Lavori". Testi in italiano e inglese.
+- Movimento ridotto o niente WebGL: blocco fermo con titolo, immagine, aree e pulsante.
+
 ### Revisione del committente (9 dicembre 2026, notte): titoli bold, manifesto in tre aree subito dopo i busti — branch `2buttons-minimal`
 
 > Prima devono andare ovunque il font nuovo, soprattutto bold. Poi devi cambiare nei 3 blocchi: devono diventare 3 e non 7, praticamente 6.2, praticamente crea qualcosa di..

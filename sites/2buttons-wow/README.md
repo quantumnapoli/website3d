@@ -104,6 +104,30 @@ Note:
 - Verificato con Playwright su desktop (1440×900) e mobile (iPhone 13): nessun errore in console, tutte le fermate
   leggibili.
 
+### Revisione del committente (10 dicembre 2026): "Vivi il nostro studio in 3D" prima del Portfolio
+
+> Devi aggiornare il portfolio: il primo sito deve essere il nostro loft. Come se fosse proprio il progetto del secolo:
+> non è un portfolio. Prima del portfolio ci deve essere "Vivi il nostro studio in 3D", con il link che ti do dopo, o se
+> non lo conosci.
+
+**Come è stata applicata**
+
+- Il loft è il sito `sites/2buttons-loft` (branch `vm/hopeful-mendel-chhhpy`), già pubblicato su
+  https://2buttons-loft.netlify.app: il link è quello. Se ce n'è uno nuovo basta cambiarlo nei due `href` della
+  sezione `.lo` in `index.html`.
+- Nuova sezione **"Vivi il nostro studio in 3D."** subito prima del Portfolio (non dentro la lista dei lavori: "non è
+  un portfolio"), costruita come il progetto più importante (`studio3d.js`), con due fermate di scroll:
+  1. il titolo enorme in Bold e, sotto, il loft come un plastico inclinato in prospettiva, con un alone blu e rosso;
+     col mouse si inclina appena;
+  2. il plastico si raddrizza e si apre a tutto schermo, il titolo sale e se ne va, l'immagine avanza piano e si
+     accendono le sette aree del loft (La mente, Cosa facciamo, Il bar, La strategia, Portfolio, Esperimenti, Il
+     metodo: le stesse del sito del loft) con il pulsante grande **"Entra nel loft ↗"** (nuova scheda). Tutta
+     l'immagine è cliccabile.
+- L'immagine (`media/loft.webp`, 1600×1000) è il loft vero, catturato dal sito del loft in qualità alta, senza
+  l'interfaccia sopra.
+- Nel menu laterale: "Il loft in 3D", fra "Cosa possiamo creare" e "Lavori". Testi in italiano e inglese.
+- Movimento ridotto o niente WebGL: blocco fermo con titolo, immagine, aree e pulsante.
+
 ## Stato e note
 
 - Pubblicato su Netlify: https://duebuttons-wow.netlify.app (sito `duebuttons-wow`, separato dalla versione minimal).

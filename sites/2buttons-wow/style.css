@@ -1282,3 +1282,60 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
 .mf:not(.is-pinned) .mf__vid { display: none; }
 .op__studio { top: auto; bottom: clamp(70px, 14vh, 140px); translate: -50% 0; font-size: clamp(15px, 1.5vw, 24px); }
 .mf__fields { isolation: isolate; }
+
+/* ================================================================== */
+/* IL LOFT — "Vivi il nostro studio in 3D", prima del Portfolio (10 dicembre 2026) */
+/* ================================================================== */
+.lo { position: relative; background: var(--ink); color: var(--paper); }
+.lo.is-pinned { height: 260svh; }
+.lo__stage { position: relative; height: 100svh; overflow: hidden; display: grid; justify-items: center; align-content: start;
+  padding-top: clamp(96px, 15vh, 160px); perspective: 1800px; }
+/* il plastico: inclinato sotto il titolo, poi dritto a tutto schermo (variabili animate da studio3d.js) */
+.lo__card { --rx: 38deg; --s: .64; --y: 0vh; --r: 22px; --ty: 0; --tz: 0;
+  position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--r); color: inherit;
+  transform-origin: 50% 62%;
+  transform: translateY(calc(var(--y) + 16vh * (1 - (var(--s) - .64) / .36))) rotateX(calc(var(--rx) + var(--tz) * 1deg)) rotateY(calc(var(--ty) * 1deg)) scale(var(--s));
+  box-shadow: 0 60px 120px -40px rgb(0 0 0 / .9), 0 0 0 1px rgb(255 255 255 / .08), -40px 30px 120px -50px rgb(52 97 255 / .55), 40px 30px 120px -50px rgb(255 59 71 / .5);
+  will-change: transform; }
+.lo__frame { position: absolute; left: 50%; top: 50%; width: max(100%, 160svh); aspect-ratio: 16 / 10; translate: -50% -50%; transform-origin: 50% 50%; }
+.lo__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.lo__shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden;
+  background: linear-gradient(to top, rgb(6 6 7 / .86), rgb(6 6 7 / .15) 42%, transparent 60%), linear-gradient(to bottom, rgb(6 6 7 / .55), transparent 22%); }
+.lo__eye { position: relative; z-index: 2; margin: 0 0 clamp(12px, 2vh, 22px); }
+.lo__t { position: relative; z-index: 2; margin: 0; max-width: 12em; padding: 0 var(--pad); text-align: center;
+  font: 700 clamp(48px, 7.4vw, 148px)/.9 var(--font); letter-spacing: var(--track-title); text-wrap: balance; perspective: 800px; }
+.low { display: inline-block; overflow: hidden; padding: .06em .02em .12em; margin: -.06em -.02em -.12em; vertical-align: top; }
+.lowi { display: inline-block; transform-origin: 50% 100%; }
+/* le aree del loft: un punto che pulsa e il nome */
+.lo__pin { position: absolute; left: var(--x); top: var(--y); display: inline-flex; align-items: center; gap: 10px; translate: -7px -50%;
+  font: 500 clamp(12px, .95vw, 15px)/1 var(--font); color: #fff; white-space: nowrap; pointer-events: none; }
+.lo__pin i { position: relative; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / .22), 0 0 18px rgb(255 255 255 / .8); }
+.lo__pin i::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .7); animation: lopin 2.2s var(--ease) infinite; }
+.lo__pin:nth-child(odd) i { background: var(--blue); box-shadow: 0 0 0 4px rgb(52 97 255 / .3), 0 0 18px rgb(52 97 255 / .9); }
+.lo__pin:nth-child(even) i { background: var(--red); box-shadow: 0 0 0 4px rgb(255 59 71 / .3), 0 0 18px rgb(255 59 71 / .9); }
+.lo__pin b { font-weight: 500; padding: 7px 11px; border-radius: 999px; background: rgb(6 6 7 / .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@keyframes lopin { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+.lo__sub { position: absolute; z-index: 2; left: var(--pad); bottom: clamp(28px, 7vh, 72px); margin: 0; max-width: 30ch;
+  font: 400 clamp(16px, 1.35vw, 22px)/1.35 var(--font); color: rgb(243 242 238 / .86); }
+.lo__go { position: absolute; z-index: 2; right: var(--pad); bottom: clamp(24px, 6vh, 64px); display: inline-flex; align-items: center; gap: 16px;
+  padding: 20px 30px 20px 34px; border-radius: 999px; background: var(--paper); color: var(--ink); text-decoration: none;
+  font: 700 clamp(20px, 1.9vw, 32px)/1 var(--font); letter-spacing: -.02em;
+  box-shadow: -18px 0 50px -16px rgb(52 97 255 / .8), 18px 0 50px -16px rgb(255 59 71 / .8); transition: transform .5s var(--ease); }
+.lo__go svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .5s var(--ease); }
+.lo__go:hover { transform: scale(1.04); }
+.lo__go:hover svg { transform: translate(3px, -3px); }
+.lo__go:focus-visible, .lo__card:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+@media (max-width: 760px) {
+  .lo__stage { padding-top: clamp(100px, 16vh, 140px); }
+  .lo__card { --s: .8; transform: translateY(calc(var(--y) + 16vh * (1 - (var(--s) - .8) / .2))) rotateX(var(--rx)) scale(var(--s)); }
+  .lo__t { font-size: clamp(42px, 12.6vw, 64px); }
+  .lo__pin b { display: none; }
+  .lo__sub { right: var(--pad); bottom: 118px; max-width: none; font-size: 16px; }
+  .lo__go { left: var(--pad); right: var(--pad); justify-content: center; bottom: 34px; padding: 18px 24px; font-size: 21px; }
+}
+/* movimento ridotto o niente WebGL: un blocco fermo */
+.lo.is-static .lo__stage { height: auto; min-height: 100svh; padding-bottom: 180px; }
+.lo.is-static .lo__card { position: relative; inset: auto; width: min(1100px, 92vw); aspect-ratio: 16 / 10; margin-top: 6vh; transform: none; }
+.lo.is-static .lo__frame { width: 100%; }
+.lo.is-static .lo__shade { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .lo__pin i::after { animation: none; } }

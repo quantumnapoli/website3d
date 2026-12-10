@@ -16,6 +16,7 @@ import { createWork } from './work.js';
 import { createTunnel } from './tunnel.js';
 import { createGlass } from './glass.js';
 import { createReel } from './reel.js';
+import { setupStudio } from './studio3d.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Reopen in red' },
@@ -1674,7 +1675,7 @@ function setupSnap() {
    della sezione; toccando il nome si apre l'elenco. */
 function setupDock() {
   if ($('.dock')) return;
-  const S2 = [['#top', 'Home'], ['#manifesto', 'Manifesto'], ['#reel', 'Showreel'], ['#categorie', 'What we make'], ['#esperienze', 'Work'],
+  const S2 = [['#top', 'Home'], ['#manifesto', 'Manifesto'], ['#reel', 'Showreel'], ['#categorie', 'What we make'], ['#loft', 'The loft in 3D'], ['#esperienze', 'Work'],
     ['#territori', 'Worlds'], ['#metodo', 'Method'], ['#percorso', 'Journey'], ['#contatti', 'Contact']]
     .map(([id, name]) => ({ id, name: T(name), el: id === '#top' ? null : $(id) })).filter((s) => s.id === '#top' || (s.el && !s.el.hidden));
   const dock = document.createElement('nav');
@@ -2225,6 +2226,9 @@ function setupSections() {
       });
     }
   }
+
+  // IL LOFT — "Vivi il nostro studio in 3D", prima del Portfolio (studio3d.js)
+  setupStudio({ gsap, ScrollTrigger, snapAdd, absTop, isMobile, reducedMotion: reducedMotion || !useGL });
 
   // SHOWREEL — dopo il manifesto (prima era subito dopo la presentazione di Massimo e Guglielmo) (richiesta del committente, 9 dicembre 2026: "l'effetto
   // wow… immagini che si cambiano con lo scroll… qualcosa in 3D che scorre… senza generare video"). I lavori sono quelli
