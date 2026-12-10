@@ -2,26 +2,29 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <!-- lingua: ?lang=it|en, poi la scelta salvata, poi il paese (data-geo, messo dalla funzione Netlify
-       netlify/edge-functions/lang.js), poi il fuso orario. Dall'Italia (e da San Marino e Vaticano) italiano, altrove inglese -->
+  <!-- lingua: quella del browser. Browser in italiano → tutto in italiano, qualsiasi altra lingua → inglese.
+       ?lang=it|en la forza solo per quella visita (selettore IT / EN nel footer) -->
   <script>
     (function () {
-      var d = document.documentElement, q = new URLSearchParams(location.search).get('lang'), s = null, l;
-      try { s = localStorage.getItem('ee-lang'); } catch (e) {}
-      if (q === 'it' || q === 'en') { l = q; try { localStorage.setItem('ee-lang', q); } catch (e) {} }
-      else if (s === 'it' || s === 'en') l = s;
-      else {
-        var g = d.getAttribute('data-geo');
-        if (g) l = /^(IT|SM|VA)$/.test(g) ? 'it' : 'en';
-        else { var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} l = /^Europe\/(Rome|San_Marino|Vatican)$/.test(z) ? 'it' : 'en'; }
-      }
+      var d = document.documentElement, q = new URLSearchParams(location.search).get('lang'), b = '', l;
+      try { b = (navigator.languages && navigator.languages[0]) || navigator.language || ''; } catch (e) {}
+      l = (q === 'it' || q === 'en') ? q : (/^it\b/i.test(b) ? 'it' : 'en');
       d.lang = l;
+      // la vecchia scelta salvata (versioni precedenti) non deve più contare
+      try { localStorage.removeItem('ee-lang'); } catch (e) {}
     })();
   </script>
-  <!-- GetTerms CMP: banner dei cookie e blocco automatico, prima di ogni altro script -->
-  <link rel="preload" href="https://gettermscmp.com/cookie-consent/blocker/0e62353c-0ace-4027-bea7-5592181813be/en-us?auto=true" as="script">
+  <!-- GetTerms CMP: blocco automatico prima di ogni altro script (identico in ogni lingua), poi il banner dei cookie
+       nella lingua della pagina -->
   <script type="text/javascript" src="https://gettermscmp.com/cookie-consent/blocker/0e62353c-0ace-4027-bea7-5592181813be/en-us?auto=true"></script>
-  <script async type="text/javascript" src="https://gettermscmp.com/cookie-consent/widget/0e62353c-0ace-4027-bea7-5592181813be/en-us?auto=true"></script>
+  <script>
+    (function () {
+      var w = document.createElement('script');
+      w.async = true;
+      w.src = 'https://gettermscmp.com/cookie-consent/widget/0e62353c-0ace-4027-bea7-5592181813be/' + (document.documentElement.lang === 'it' ? 'it' : 'en-us') + '?auto=true';
+      document.head.appendChild(w);
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Emanuele Esposito — Lato A / Lato B</title>
   <meta name="description" content="Emanuele Esposito, DJ, producer e sound engineer da Napoli. House, Afro ed Electronic: lo studio, le tracce da ascoltare, i club nel mondo. Booking e info.">

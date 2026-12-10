@@ -1,7 +1,6 @@
 // Doppia lingua. L'italiano è scritto nell'HTML; qui c'è l'inglese, applicato prima che main.js spezzi i testi
-// in lettere e righe. La lingua la sceglie lo script in testa alla pagina (vedi index.html): ?lang=, poi la scelta
-// salvata, poi il paese (Netlify, funzione netlify/edge-functions/lang.js: Italia, San Marino e Vaticano → italiano,
-// il resto del mondo → inglese), e senza funzione il fuso orario del dispositivo.
+// in lettere e righe. La lingua la sceglie lo script in testa alla pagina (vedi index.html): ?lang=it|en per quella
+// visita, altrimenti la lingua del browser (italiano → italiano, qualsiasi altra → inglese).
 
 export const LANG = document.documentElement.lang === 'en' ? 'en' : 'it';
 

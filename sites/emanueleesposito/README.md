@@ -155,6 +155,10 @@ entra il nome.
 
 > Metti il banner dei cookie in basso
 
+### Revisione 24 del committente (testuale)
+
+> Scusami, la lingua deve essere in base alla lingua del browser, non al paese. Quindi, se il mio browser è in italiano, tutto in italiano; altrimenti, è tutto in inglese.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -365,6 +369,11 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 24: la lingua la decide il browser, non più il paese. Prima lingua del browser in italiano (`it`, `it-IT`,
+  `it-CH`…) → tutto in italiano; qualsiasi altra → tutto in inglese. Anche il banner dei cookie GetTerms segue la
+  pagina (versione `/it` o `/en-us`, caricata dallo script in testa; il blocco automatico è identico nelle due lingue e
+  resta sincrono). `?lang=it|en` (selettore IT / EN nel footer) forza la lingua solo per quella visita; la vecchia
+  scelta salvata in `localStorage` viene cancellata. Tolta la funzione Netlify `netlify/edge-functions/lang.js`.
 - Revisione 23: il banner dei cookie (GetTerms) ora è una barra a tutta larghezza in basso, al posto della
   scheda di prima. Cambio fatto nelle impostazioni del banner su GetTerms (aspetto "banner"), nessuna modifica al
   codice del sito. Al telefono la barra copre il bottone "Enter the world" finché non si accetta o rifiuta.
@@ -374,9 +383,7 @@ al sito esterno.** In pratica:
     Appena si scorre lo zoom si scioglie nel movimento del video (entro il primo 3,5% del film);
   - **doppia lingua**: l'italiano resta nell'HTML, l'inglese sta in `i18n.js` (testi, etichette, aria-label, alt,
     titolo e descrizione, player, menu audio, vinile 3D "Side A/B", paesi delle clip, "with" nei crediti dei brani).
-    Scelta della lingua: `?lang=it|en` (e la scelta resta salvata), altrimenti il paese di chi visita, letto dalla
-    funzione Netlify `netlify/edge-functions/lang.js` (Italia, San Marino, Vaticano → italiano; resto del mondo →
-    inglese); senza la funzione (anteprima locale) decide il fuso orario del dispositivo. Nel footer il selettore IT / EN.
+    Scelta della lingua: dalla revisione 24 decide la lingua del browser (vedi sotto); nel footer il selettore IT / EN.
     Le informative GetTerms puntano a `/it` in italiano e a `/en-us` in inglese; il banner dei cookie resta quello di
     GetTerms (lingua gestita da loro);
 - Revisione 22: nuova uscita dall'hero al posto della persiana a strisce bianche. Emanuele avanza appena, diventa il
