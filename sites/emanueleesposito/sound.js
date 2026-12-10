@@ -17,12 +17,12 @@
 // Scratch dell'hero: con la mano sul disco (hold) il groove si ferma come un piatto frenato, una voce di scratch
 // segue la velocità della mano (scrub) e al rilascio il disco riparte (spin-up).
 // API: window.eeSound.{mode, on, music, setMode(m), enable(on), toggle(), fx(nome, ...), scene('A'|'B'), speed(0..1),
-//      build(0..1), duck(on), grain(0..1), beat(), hold(on), scrub(v)}
+//      build(0..1), duck(on), grain(0..1), beat(), hold(on), scrub(v), preload(), arm(), drop(sec)}
 (function () {
   const KEY = 'ee-audio';
   const AC = window.AudioContext || window.webkitAudioContext;
   const noop = () => {};
-  const api = { mode: 'off', on: false, music: false, hold: noop, scrub: noop, setMode: noop, enable: noop, toggle: noop, fx: noop, scene: noop, speed: noop, build: noop, duck: noop, grain: noop, beat: () => 0, wanted: () => 'all' };
+  const api = { mode: 'off', on: false, music: false, preload: noop, arm: noop, drop: noop, hold: noop, scrub: noop, setMode: noop, enable: noop, toggle: noop, fx: noop, scene: noop, speed: noop, build: noop, duck: noop, grain: noop, beat: () => 0, wanted: () => 'all' };
   window.eeSound = api;
   if (!AC) return;
 
@@ -42,6 +42,8 @@
   // loop di "It's Not Right": 128 battiti, riparte da capo senza stacco (raccordo già nel file)
   const LOOP_URL = 'media/loop.mp3', LOOP_BEATS = 128;
   let loopOn = false, loopT0 = 0, loopDur = 0;
+  // apertura "i solchi sono la sua faccia" (?intro=2): il brano resta sulla puntina (arm) finché il nome non entra (drop)
+  let armed = false, loopBuf = null, loopBytes = null, openT = 0, closeT = 0;
 
   // ---------- tempo e armonia ----------
   const BPM = 123;
@@ -154,19 +156,20 @@
   }
 
   // il loop entra nello stesso percorso del groove: filtro DJ, salite dei tagli, abbassamenti e scratch valgono anche per lui
+  const fetchLoop = () => fetch(LOOP_URL).then((r) => { if (!r.ok) throw new Error('loop non trovato'); return r.arrayBuffer(); });
+  function startLoop(delay = 0.05) {
+    if (!ctx || loopOn || !loopBuf) return;
+    const src = ctx.createBufferSource();
+    src.buffer = loopBuf; src.loop = true;
+    src.connect(grooveIn);
+    loopT0 = ctx.currentTime + delay; loopDur = loopBuf.duration;
+    src.start(loopT0);
+    loopOn = true; // da qui il groove sintetizzato non suona più
+  }
   function loadLoop() {
-    fetch(LOOP_URL)
-      .then((r) => { if (!r.ok) throw new Error('loop non trovato'); return r.arrayBuffer(); })
+    (loopBytes || fetchLoop())
       .then((ab) => new Promise((ok, ko) => ctx.decodeAudioData(ab, ok, ko)))
-      .then((buf) => {
-        if (!ctx || loopOn) return;
-        const src = ctx.createBufferSource();
-        src.buffer = buf; src.loop = true;
-        src.connect(grooveIn);
-        loopT0 = ctx.currentTime + 0.05; loopDur = buf.duration;
-        src.start(loopT0);
-        loopOn = true; // da qui il groove sintetizzato non suona più
-      })
+      .then((buf) => { loopBuf = buf; if (!armed) startLoop(); })
       .catch(noop); // senza loop resta il groove sintetizzato
   }
 
@@ -237,15 +240,16 @@
   function tick() {
     if (!ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime;
-    if (mode !== 'all') nextTime = now + 0.08; // senza musica il sequencer resta fermo e riparte pulito
+    if (mode !== 'all' || armed) nextTime = now + 0.08; // senza musica (o con il brano in attesa) il sequencer resta fermo e riparte pulito
     while (nextTime < now + 0.14) {
-      if (!loopOn) play(step, nextTime + (step % 2 ? SWING : 0));
+      if (!loopOn && !armed) play(step, nextTime + (step % 2 ? SWING : 0));
       nextTime += S16; step++;
     }
     // filtro DJ: Lato A ovattato, Lato B aperto, la velocità di scroll lo apre
     const base = scene === 'A' ? 850 : 15000;
-    const cut = scene === 'A' ? base * (1 + spd * 5) : base;
-    lp.frequency.setTargetAtTime(Math.min(18000, cut), now, 0.09);
+    // dopo il drop dell'apertura il filtro resta aperto qualche battuta, poi si richiude piano sul Lato A
+    const cut = now < openT ? 18000 : scene === 'A' ? base * (1 + spd * 5) : base;
+    lp.frequency.setTargetAtTime(Math.min(18000, cut), now, now >= openT && now < closeT ? 1.6 : 0.09);
     spd *= 0.9;
     if (performance.now() - grainT > 140) grainGain.gain.setTargetAtTime(0, now, 0.08);
   }
@@ -460,6 +464,19 @@
     return 0;
   };
   api.wanted = () => readPref() || 'all';
+  // apertura: preload scarica il brano prima del gesto; arm (prima di setMode) lo tiene fermo; drop lo fa partire
+  // dalla prima cassa con il filtro tutto aperto per `open` secondi
+  api.preload = () => { if (!loopBytes) { loopBytes = fetchLoop(); loopBytes.catch(noop); } };
+  api.arm = () => { armed = true; };
+  api.drop = (open = 8) => {
+    if (!armed) return;
+    armed = false;
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    step = 0; nextTime = t + 0.03;
+    startLoop(0.03);
+    if (mode === 'all') { openT = t + open; closeT = openT + 7; lp.frequency.cancelScheduledValues(t); lp.frequency.setValueAtTime(18000, t); }
+  };
   // mano sul disco dell'hero: il groove si ferma (in fretta, come un piatto frenato); al rilascio riparte
   api.hold = (on) => {
     on = !!on;

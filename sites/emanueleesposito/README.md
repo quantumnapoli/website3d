@@ -105,6 +105,23 @@ di ritardo (si spostano e si inclinano, non solo ruotano). Senza ombra sotto l'o
 >
 > Allora, togli questo da sotto, metti "fatto da" two buttons, poi metti "privacy policy" aggiungi tramite getterms.io.
 
+### Revisione 17 del committente (testuale, tre messaggi di seguito)
+
+> Sei un designer con tante vittorie awwwarads.
+>
+> Trovami 3 cose che possiamo aggiungere a questo sito per renderlo davvero memorabile.
+> non utilizzare cose già viste ma inventa qualcosa che facciam cambiare l'aspetto del sito e renderlo definitivamente "WOW"
+
+> L'ho già vista. Il mixer non cambia l'aspetto; deve essere un qualcosa che, appena l'utente arriva nel sito, gli faccia dire "wow". Oggi è carino, ma non spacca fondamentalmente.
+>
+> L'idea di far partire tutto da un disco potrebbe essere la cosa figa, però dobbiamo fare attenzione. Tutto Deve giocare tra il loading e luscita il suo nome con la sua faccia. Cosa possimao fare???
+
+> sì, fai il prototipo della 1
+
+La "1" è l'apertura proposta come **"I solchi sono la sua faccia"**: un ritratto che gira velocissimo si impasta in anelli
+concentrici che sembrano i solchi di un vinile; frenando il piatto gli anelli tornano il suo volto, poi sulla prima cassa
+entra il nome.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -315,6 +332,25 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 17, **prototipo** dell'apertura "I solchi sono la sua faccia": si vede solo con `?intro=2` nell'indirizzo, il
+  sito senza parametro apre come prima (loader a punti). File: `intro-fx.js` (un quad WebGL, uno shader), aggancio in
+  `main.js` (`INTRO2`, `enterDisc`), `sound.js` (`preload`/`arm`/`drop`), `hero-fx.js` (`sync`).
+  - caricamento: un disco di vinile rosso gira a piena velocità al centro; i suoi anelli sono la media della foto
+    ufficiale lungo ogni circonferenza (calcolata una volta), quindi hanno i colori di pelle, barba e maglia; attorno al
+    disco un arco rosso segna l'avanzamento. Con la mano (mouse o dito) il disco si frena e si intravede il volto;
+  - ingresso ("Metti la puntina" o le altre due scelte): il piatto frena in 1,35 s con il backspin, la sfocatura
+    angolare si accorcia (anelli → archi → volto nitido) e il disco si ferma dritto mentre la camera stringe sul volto,
+    a tutto schermo su fondo rosso; 0,4 s di silenzio (solo fruscio);
+  - drop: il brano parte dalla prima cassa con il filtro aperto (si richiude sul Lato A dopo 8 s), la camera arretra
+    fino all'hero, il rosso implode nel centro, il nome entra largo e si stringe, compaiono nav e griglia; il canvas
+    dell'apertura si scambia con quello dell'hero (stessa foto, stessi solchi, stesso punto, segno rosso allineato);
+  - niente lampeggi ripetuti: un solo passaggio rosso → nero. Con "riduci movimento" e senza WebGL resta l'apertura di sempre.
+    Qualità adattiva: se i primi fotogrammi sono lenti il canvas scende di risoluzione;
+  - verificato su desktop e iPhone 13 emulato fotogramma per fotogramma (timeline esposta come `window.eeIntro`), con musica,
+    senza errori in console. Non verificato: la fluidità su telefoni veri (il browser di prova non ha scheda grafica).
+  - Da decidere con il committente: se diventa l'apertura definitiva (e si toglie il loader a punti), se il disco rosso
+    resta anche nell'hero, se lo scratch dell'hero deve rimpastare il volto in anelli. Il banner dei cookie al primo
+    accesso copre il centro dello schermo proprio durante l'apertura: conviene spostarlo in basso (GetTerms `configure_widget`).
 - Revisione 16: tolta la `concept-note` (decisione del committente); il footer `.site-foot` ora firma "Fatto da
   Two Buttons" e ha i link Privacy Policy e Cookie Policy. Privacy e cookie tramite GetTerms (getterms.io): pacchetto
   "Emanuele Esposito" creato con il credito AppSumo del committente (token `kVOhv`, widget `0e62353c-…`), per

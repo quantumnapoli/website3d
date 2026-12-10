@@ -22,7 +22,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 // il suono vive in sound.js (Web Audio, tutto sintetizzato); qui solo i richiami alle animazioni
-const snd = window.eeSound || { on: false, music: false, hold() {}, scrub() {}, fx() {}, scene() {}, speed() {}, build() {}, duck() {}, grain() {}, setMode() {}, wanted: () => 'all', beat: () => 0 };
+const snd = window.eeSound || { on: false, music: false, preload() {}, arm() {}, drop() {}, hold() {}, scrub() {}, fx() {}, scene() {}, speed() {}, build() {}, duck() {}, grain() {}, setMode() {}, wanted: () => 'all', beat: () => 0 };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* ---------------- smooth scroll ---------------- */
@@ -1356,9 +1356,11 @@ ScrollTrigger.sort((a, b) => (a.vars.containerAnimation ? 1 : 0) - (b.vars.conta
 // Mentre la pagina carica, migliaia di punti girano come i solchi di un vinile e si staccano uno alla volta,
 // dal basso verso l'alto, fino a stampare il ritratto nel punto esatto in cui c'è la foto dell'hero.
 // Al 100% si sceglie se entrare con l'audio (il gesto sblocca il suono); entrando i punti diventano la foto vera.
+// Prototipo (?intro=2): al posto dei punti c'è il disco stampato con la sua foto, vedi più sotto e intro-fx.js.
+const INTRO2 = !reduced && new URLSearchParams(location.search).get('intro') === '2';
 const loaderFx = (() => {
   const canvas = $('.loader__fx');
-  if (!canvas || reduced) return null;
+  if (!canvas || reduced || INTRO2) return null;
   const ctx = canvas.getContext('2d');
   const st = { p: 0, out: 0, spin: 0 };
   let W = 0, H = 0, parts = [], cx = 0, cy = 0, R = 1, alive = true, sampledFrom = null;
@@ -1445,6 +1447,17 @@ const critical = [document.fonts ? document.fonts.ready : Promise.resolve(), wai
 let loaded = 0;
 critical.forEach((p) => p.finally(() => { loaded++; }));
 waitImg(heroImg).then(() => { if (loaderFx && heroImg.naturalWidth) loaderFx.sample(heroImg); if (heroImg.naturalWidth) startHeroFx(); });
+// apertura "i solchi sono la sua faccia": il disco gira nel loader finché la pagina carica (e il brano si scarica)
+let intro = null;
+if (INTRO2) {
+  loader.classList.add('loader--disc');
+  snd.preload();
+  const p = Promise.all([import('./intro-fx.js'), waitImg(heroImg), document.fonts ? document.fonts.ready : null])
+    .then(([m]) => { if (heroImg.naturalWidth) intro = m.introFx({ host: loader, img: heroImg, figure: $('.hero__figure'), gsap, isMobile }); })
+    .catch((err) => console.warn(err)); // senza WebGL si entra con l'apertura di sempre
+  critical.push(p);
+  p.finally(() => { loaded++; });
+}
 let isReady = false;
 gsap.ticker.add(function loading() {
   if (!document.body.contains(loader)) { gsap.ticker.remove(loading); return; }
@@ -1455,6 +1468,7 @@ gsap.ticker.add(function loading() {
   prog.v += (target - prog.v) * 0.09;
   if (target === 1 && prog.v > 0.995) prog.v = 1;
   if (loaderFx && !isReady) loaderFx.st.p = prog.v * 1.04;
+  if (intro) intro.v.p = prog.v;
   loaderNum.textContent = String(Math.round(prog.v * 100)).padStart(3, '0');
   loaderLine.style.transform = `scaleX(${prog.v})`;
   if (prog.v === 1 && !isReady) { isReady = true; ready(); }
@@ -1477,10 +1491,61 @@ function ready() {
   });
 }
 
+// ?intro=2 — il piatto frena e gli anelli tornano il suo volto, a tutto schermo; un attimo di silenzio; sulla
+// prima cassa il brano parte, la camera arretra fino all'hero, il rosso del disco implode e il nome entra di colpo
+function enterDisc(mode) {
+  snd.arm();          // il brano aspetta il drop
+  snd.setMode(mode);  // dentro il gesto: il browser sblocca l'audio solo qui
+  if (mode !== 'off') snd.fx('backspin', 1.1);
+  window.scrollTo(0, 0);
+  ScrollTrigger.refresh();
+  const v = intro.v, face = intro.view('face'), hero = intro.view('hero');
+  const BRAKE = 1.35, DROP = BRAKE + 0.42;
+  const pin = $('.hero__pin');
+  const chars = rowChars.flat();
+  const done = () => { intro.stop(); intro = null; loader.remove(); if (lenis) lenis.start(); heroReady = true; gsap.delayedCall(1.6, heroHint); };
+  const tl = gsap.timeline();
+  window.eeIntro = tl; // prototipo: la timeline resta raggiungibile per le verifiche fotogramma per fotogramma
+  tl.to(['.loader__gate', '.loader__top', '.loader__count', '.loader__line'], { autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0)
+    .to(v, { ui: 0, duration: 0.3 }, 0)
+    .add(intro.brake(BRAKE), 0)
+    .to(v, { z: face.z, fx: face.fx, fy: face.fy, sx: face.sx, sy: face.sy, duration: BRAKE + 0.2, ease: 'power2.inOut' }, 0)
+    .to(v, { sheen: 0, duration: 0.6, ease: 'power1.in' }, BRAKE - 0.7)
+    // ---- drop ----
+    .call(() => {
+      intro.moveTo(pin);                           // il canvas passa nell'hero, alla quota della foto: "Esposito" gli sta davanti
+      loader.style.background = 'transparent';     // sotto c'è lo stesso nero
+      loader.style.pointerEvents = 'none';
+      snd.drop(8);
+      if (mode === 'fx') snd.fx('drop');
+    }, null, DROP)
+    .to(v, { z: hero.z, fx: hero.fx, fy: hero.fy, sx: hero.sx, sy: hero.sy, duration: 0.62, ease: 'expo.out' }, DROP)
+    .to(v, { groundR: 0, duration: 0.34, ease: 'power2.in' }, DROP)
+    .to(v, { clip: 1.6, duration: 0.5, ease: 'power2.out' }, DROP)
+    .fromTo(v, { wave: 40, waveAmp: 1 }, { wave: 560, waveAmp: 0, duration: 0.85, ease: 'power1.out' }, DROP)
+    .to(v, { grot: 1.2, duration: 1.4, ease: 'none' }, DROP)
+    // il nome entra largo e si stringe, come un colpo
+    .to(rowChars[0], { yPercent: 0, duration: 0.5, stagger: 0.012, ease: 'expo.out' }, DROP)
+    .to(rowChars[1], { yPercent: 0, duration: 0.5, stagger: { each: 0.012, from: 'end' }, ease: 'expo.out' }, DROP + 0.05)
+    .fromTo(chars, { fontStretch: '104%' }, { fontStretch: '50%', duration: 0.75, ease: 'expo.out', clearProps: 'fontStretch' }, DROP)
+    .to('.grid-lines i', { scaleY: 1, duration: 1.2, stagger: 0.05, ease: 'power3.inOut' }, DROP + 0.1)
+    .to('.hero__meta > *', { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out' }, DROP + 0.5)
+    // il canvas dell'apertura lascia il posto a quello dell'hero: stessa foto, stessi solchi, stesso punto
+    .call(() => { if (hfx) hfx.sync(v.rot + v.grot); gsap.set('.hero__figure', { autoAlpha: 1 }); gsap.set('.hero__grooves', { rotation: 0, autoAlpha: 1 }); }, null, DROP + 0.7)
+    .to(v, { alpha: 0, duration: 0.3, ease: 'power1.out' }, DROP + 0.7)
+    .add(done, DROP + 1.05);
+}
+function heroHint() {
+  if (!hfx || !heroOn || window.scrollY > 40) return;
+  hintShown = true;
+  gsap.fromTo(hint, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' });
+}
+
 let entered = false;
 function enter(mode) {
   if (entered) return;
   entered = true;
+  if (intro) { enterDisc(mode); return; }
   snd.setMode(mode); // dentro il gesto: il browser sblocca l'audio solo qui
   if (mode !== 'off') gsap.delayedCall(0.12, () => snd.fx('needle'));
   window.scrollTo(0, 0);
