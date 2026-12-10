@@ -136,5 +136,10 @@ del taglio x ≈ 44,5-54,5% (largo ~10% del frame, centrato a ~49,5%), attravers
 
 ## Stato e note
 
+- **Sito demo a scadenza** (richiesta del committente, 10/12/2026): badge fisso "Sito demo · scade tra …" con conto alla rovescia
+  (`demo-timer.js`); scadenza nell'attributo `data-expires` dello script in `index.html` (oggi 17/12/2026 23:59, ora di Roma).
+  Alla scadenza il sito è coperto da una schermata "Demo scaduta" con link al sito ufficiale. È un blocco lato browser,
+  non toglie il sito da Netlify.
+
 - Stato: v2.1 online (panini demo + giradischi 3D; deploy Netlify del 9/12/2026, test remoto PASS)
 - URL: https://tortorachiaia-3d-concept.netlify.app
