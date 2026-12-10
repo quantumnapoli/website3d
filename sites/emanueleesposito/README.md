@@ -133,6 +133,12 @@ entra il nome.
 >
 > dopo si compone il sito con la foto 2
 
+### Revisione 19 del committente (testuale, con uno screenshot da telefono della sezione "Autore": testo tagliato a destra, sotto vuoto)
+
+> Ti piace molto? Per il momento non ingrandiamo, anche perché probabilmente il video si deve cambiare. Fatti un giro da mobile, perché tutta l'area autore-compositore non è responsive.
+>
+> Prova a vedere un attimo anche le altre aree e cerchiamo di creare una cosa stupenda.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -343,6 +349,15 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 19: giro completo al telefono (360, 384, 393, 400 e 412 px, schermate ogni mezzo schermo).
+  - Studio ("Autore / Compositore…"): nell'emulatore il testo non si taglia; sul telefono del committente il pin era più
+    largo dello schermo (larghezza misurata da ScrollTrigger in un momento sbagliato), quindi testo tagliato e foto e
+    mixer fuori schermo. Rete di sicurezza: nessun pin può superare la larghezza dello schermo. In più la sezione è
+    ridisegnata per il telefono: testo in alto (anche la riga su Switch Records, prima nascosta), sotto un palco che
+    riempie lo schermo con la foto grande, il disco rosso dietro, il numero a contorno e il mixer 3D in primo piano;
+  - Mondo: il mappamondo copriva i nomi dei locali; ora le clip salgono e il mappamondo sta nella fascia bassa;
+  - cambio lato: "Lato A / Lato B" al telefono era piccolo in mezzo allo schermo vuoto, ora riempie la larghezza;
+  - desktop invariato (ricontrollati studio e mondo a 1440×900). Da riprovare sul telefono del committente.
 - Revisione 18: nuova apertura (sostituisce il prototipo `?intro=2` della revisione 17, tolto dal codice; resta nel
   commit `647e8fd`).
   - **video**: l'ultimo generato su Higgsfield con Happy Wan (`happy_wan`, job `ffdc3595-1532-438b-a608-92b0e20c265f`,

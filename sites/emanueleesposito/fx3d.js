@@ -820,8 +820,8 @@ export function fx3d({ gsap, snd, isMobile, finePointer, getKick, getPulse, trac
       resize(w, h) {
         const mob = isMobile();
         // una palla davanti alle clip, in basso a destra: le clip le scorrono sotto e lei ci fa ombra sopra
-        s.cx = mob ? 0.74 : 0.83; s.cy = mob ? 0.8 : 0.69;
-        const R = mob ? w * 0.24 : clamp(h * 0.19, 110, 210);
+        s.cx = mob ? 0.76 : 0.83; s.cy = mob ? 0.875 : 0.69;
+        const R = mob ? Math.min(w * 0.2, h * 0.095) : clamp(h * 0.19, 110, 210);
         const tf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
         cam.position.set(0, 0, 1 / Math.sin(Math.atan((R / (h / 2)) * tf)));
         cam.aspect = w / h;

@@ -217,6 +217,8 @@ body.is-red .xh-dot { border-color: var(--ink); }
 
 /* ================= 1. HERO ================= */
 .hero { position: relative; background: var(--ink); color: var(--paper); }
+/* rete di sicurezza: un pin non è mai più largo dello schermo, anche se ScrollTrigger lo misura in un momento sbagliato */
+.hero__pin, .bio__pin, .studio__pin, .cut__pin, .club__pin, .world__pin { max-width: 100vw !important; }
 .hero__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
 .hero__title { position: absolute; inset: 0; margin: 0; pointer-events: none; font-size: clamp(84px, 21vw, 420px); }
 .hero__row {
@@ -598,15 +600,18 @@ html.player-open { overflow: hidden; }
   .num__value--word { font-size: 19vw; }
   .num__cap { text-align: left; margin: 10px 0 0; font-size: 11px; }
 
-  .studio__pin { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; gap: 22px; padding-top: 84px; }
-  .studio__role { font-size: 16vw; margin: 16px 0 18px; }
-  .studio__text { font-size: 16px; }
-  .studio__text--small { display: none; }
-  .studio__desk { width: 46vw; height: 30vh; }
+  /* telefono: testo in alto, sotto un palco che riempie lo schermo (foto grande al centro, disco dietro, numero a
+     contorno a sinistra, mixer in primo piano in basso a sinistra sopra la foto) */
+  .studio__pin { display: block; padding: 78px var(--pad) 0; }
+  .studio__left { width: 100%; }
+  .studio__role { font-size: min(17vw, 10vh); min-height: 0; margin: 10px 0 14px; }
+  .studio__text { max-width: none; font-size: 15px; line-height: 1.45; margin-bottom: 6px; }
+  .studio__text--small { font-size: 12.5px; line-height: 1.4; }
+  .studio__desk { position: absolute; z-index: 3; left: var(--pad); bottom: 5vh; width: 38vw; height: min(24vh, 46vw); }
   .strip__lbl { display: none; }
-  .studio__cuts { right: 0; width: 56vw; height: 42vh; }
-  .studio__disc { width: 40vw; margin-left: -20vw; top: 22%; }
-  .studio__num { font-size: 30vw; left: -4vw; top: 0; }
+  .studio__cuts { right: -4vw; bottom: 0; width: 78vw; height: calc(100% - 300px); max-height: 60vh; }
+  .studio__disc { width: 52vw; margin-left: -26vw; top: 12%; }
+  .studio__num { font-size: 30vw; left: -3vw; top: 1%; }
 
   .tracks { padding: 90px var(--pad); }
   .tracks__head { flex-direction: column; align-items: flex-start; }
@@ -621,6 +626,7 @@ html.player-open { overflow: hidden; }
   .tl-cover { display: none; }
 
   .cut__word { font-size: 34vw; }
+  #flip .cut__word { font-size: 50vw; letter-spacing: -.01em; } /* "Lato A/B" è corto: al telefono riempie la larghezza */
   .cut__hint, .cut__kicker { top: 80px; right: var(--pad); }
   .cut__count { right: var(--pad); bottom: calc(var(--pad) + 8px); }
 
@@ -635,10 +641,11 @@ html.player-open { overflow: hidden; }
 
   .world__head { top: 76px; right: var(--pad); }
   .world__names { font-size: 36vh; }
-  .clip { width: 56vw; }
+  /* telefono: le clip salgono un po' e lasciano la fascia bassa al mappamondo, che non copre più i nomi dei locali */
+  .clip { width: min(50vw, 27vh); }
   .clip:nth-child(odd) { transform: translateY(-3vh); }
-  .clip:nth-child(even) { transform: translateY(4vh); }
-  .world__track { gap: 8vw; padding-right: 22vw; }
+  .clip:nth-child(even) { transform: translateY(3vh); }
+  .world__track { gap: 8vw; padding-right: 22vw; padding-bottom: 17vh; }
   .ruler { right: var(--pad); bottom: calc(var(--pad) + 6px); }
 
   .booking { padding-top: 100px; }
