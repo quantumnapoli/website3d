@@ -775,6 +775,20 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   - Segno del caricamento, favicon, icone accanto alle etichette, firma di "Chi siamo" (didascalia "Due 1, in
     parallelo."), centro della sezione partner e footer.
 
+### Informativa privacy e dati societari (richiesta del committente)
+
+- Nuova pagina `privacy.html`: informativa ai sensi degli artt. 13-14 GDPR (titolare, dati trattati, finalità e basi
+  giuridiche, destinatari, trasferimenti extra UE, conservazione, diritti, reclamo al Garante), con banner GetTerms e
+  GTM come le altre pagine. Dati del titolare forniti dal committente: ileven S.r.l.s., Via Francesco Arnaldi, 88 —
+  80126 Napoli, P.IVA e C.F. 10911721214, info@ileven.net, PEC ileven@lineapec.it, codice SDI M5UXCR1.
+- **Da confermare con il committente**: conservazione delle richieste 24 mesi dall'ultimo contatto (10 anni se diventa
+  incarico); elenco dei fornitori (Netlify, Google, GetTerms, posta elettronica, professionisti). Google Fonts riceve
+  l'IP del visitatore senza consenso: è dichiarato nell'informativa; ospitare i font sul sito lo eviterebbe.
+- Il modulo contatti rimanda all'informativa ("Ho letto l'informativa privacy e acconsento…"); footer con indirizzo,
+  PEC, P.IVA e C.F., codice SDI, link a privacy e cookie policy; JSON-LD con indirizzo completo e partita IVA; la
+  console SQL (`contatti`) mostra PEC e sede.
+- La cookie policy resta quella ospitata da GetTerms, in inglese (GetTerms non la offre in italiano).
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

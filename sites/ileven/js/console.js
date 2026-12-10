@@ -36,7 +36,7 @@ function tables() {
     },
     contatti: {
       cols: ['canale', 'valore'],
-      rows: [['email', 'info@ileven.net'], ['sede', 'Napoli, Italia'], ['hosting', 'ileven.cloud'], ['modulo', '→ digita: contatti']],
+      rows: [['email', 'info@ileven.net'], ['pec', 'ileven@lineapec.it'], ['sede', 'Via Francesco Arnaldi 88, Napoli'], ['hosting', 'ileven.cloud'], ['modulo', '→ digita: contatti']],
     },
   };
 }
