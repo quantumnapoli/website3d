@@ -139,6 +139,10 @@ entra il nome.
 >
 > Prova a vedere un attimo anche le altre aree e cerchiamo di creare una cosa stupenda.
 
+### Revisione 20 del committente (testuale, con uno screenshot da telefono della scelta dell'audio a fine loading)
+
+> Metti il bottone sotto e scrivi Emter the world
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -349,6 +353,9 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 20: il bottone principale a fine loading dice "Enter the world" (sotto resta "Entra con musica ed effetti");
+  al telefono la scelta dell'audio sta in basso, al posto del contatore 100 che sparisce quando compare il bottone
+  (prima stava in alto, sopra la faccia stampata a punti). Desktop: stessa posizione di prima, in basso a destra.
 - Revisione 19: giro completo al telefono (360, 384, 393, 400 e 412 px, schermate ogni mezzo schermo).
   - Studio ("Autore / Compositore…"): nell'emulatore il testo non si taglia; sul telefono del committente il pin era più
     largo dello schermo (larghezza misurata da ScrollTrigger in un momento sbagliato), quindi testo tagliato e foto e

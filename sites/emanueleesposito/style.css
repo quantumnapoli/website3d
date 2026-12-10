@@ -553,7 +553,7 @@ html.player-open { overflow: hidden; }
 
 /* ================= MOBILE ================= */
 @media (max-width: 860px) {
-  .loader__gate { left: var(--pad); right: var(--pad); top: 84px; bottom: auto; align-items: stretch; }
+  .loader__gate { left: var(--pad); right: var(--pad); top: auto; bottom: calc(var(--pad) + 28px); align-items: stretch; }
   .gate__go { padding: 16px 22px 16px 20px; }
   .gate__alt { align-self: flex-start; }
   .snd__menu { position: fixed; top: 70px; right: var(--pad); }

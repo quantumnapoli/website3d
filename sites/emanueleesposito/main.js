@@ -1606,6 +1606,8 @@ function ready() {
   if (navigator.webdriver && !force) { enter('off'); return; }
   gate.hidden = false;
   gsap.fromTo(gate.children, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.1, ease: 'expo.out' });
+  // al telefono il bottone sta in basso, al posto del contatore: il 100 lascia il posto
+  if (isMobile()) gsap.to('.loader__count', { autoAlpha: 0, y: 12, duration: 0.4, ease: 'power2.in' });
   // il fuoco va sulla scelta fatta l'ultima volta (musica + effetti la prima volta)
   ($(`[data-mode="${snd.wanted()}"]`, gate) || $('.gate__go', gate)).focus({ preventScroll: true });
   gate.addEventListener('click', (e) => {
