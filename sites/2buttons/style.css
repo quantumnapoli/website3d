@@ -50,6 +50,10 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .intro__half--l { left: 0; transform-origin: right; }
 .intro__half--r { right: 0; transform-origin: left; }
 /* i due bottoni nascono dalle due metà della barra, al centro: nessuna scritta */
+/* video d'apertura: sopra la scena WebGL, sotto i bottoni; compare mentre le sfere ci si tuffano dentro */
+.iv { position: absolute; inset: 0; z-index: 0; visibility: hidden; opacity: 0; background: #060607; pointer-events: none; }
+.iv__v { width: 100%; height: 100%; object-fit: cover; display: block; }
+.iv__skip { pointer-events: auto; }
 .intro__choice { position: relative; display: flex; align-items: center; gap: clamp(36px, 9vw, 140px); visibility: hidden; }
 
 

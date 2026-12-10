@@ -10,6 +10,40 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (10 dicembre 2026): il video da 15 secondi come intro, loading senza volti
+
+> Prendi l'ultimo video fatto da Higgsfield, quello da 15 secondi, e mettilo come intro al sito. Elimina dal loading le due facce. Metti solo i due puntini che stanno nel video, e poi falli cadere direttamente nel video.
+
+**Come è stata applicata**
+
+- **Il video.** È l'ultima generazione video dell'account Higgsfield: "Two Buttons — Beyond the screen", 15 s, modello
+  `happy_wan`, 854×480, 24 fps, con audio. Le due sfere blu e rossa cadono dal cielo, attraversano l'evoluzione del web
+  (CRT anni '90, primi LCD, portatili, schermi di oggi), entrano nel monitor gigante e finiscono davanti ai due anelli del
+  logo. `scripts/check-video.sh`: piano sequenza, nessun taglio, nessun salto. Nel sito è `media/video/intro.mp4`
+  (H.264 + AAC, faststart, 3,5 MB) con il poster `media/video/intro-poster.jpg`. Nota: nel finale il video ha la scritta
+  "Two Buttons" generata dal modello; la regola "nessun testo nei video" qui cede alla scelta esplicita del committente.
+- **Loading senza volti.** Nel caricamento restano il logo, la riga "Immersive Digital Experience Studio", la barra e il
+  conto. I due busti di particelle non compaiono più (prima si componevano ai lati mentre il conto andava da 50 a 100);
+  il video si scarica insieme alle immagini (al massimo 8 s di attesa, poi si parte comunque).
+- **I due puntini.** Finito il caricamento la barra si spezza nelle due sfere di particelle, blu e rossa: sono le due sfere
+  del video, e restano i due bottoni che scelgono il colore del sito.
+- **Cadono nel video.** Al click la sfera premuta si schiaccia, tutte e due fanno un piccolo salto e poi si tuffano,
+  accelerando, esattamente sulle due sfere del primo fotogramma del video (centri misurati sul fotogramma, ricalcolati
+  per lo schermo con `object-fit: cover`), rimpicciolendosi fino alla loro misura. Il video compare sotto di loro mentre
+  arrivano e parte appena ci sono dentro: le sfere continuano a cadere nel cielo del video. Intanto l'onda del colore
+  scelto passa sullo sfondo, che si ritrova dopo il video.
+- **Durante il video.** Audio del video acceso se i suoni del sito sono accesi; in basso a destra "Salta il video". In
+  verticale gli ultimi secondi scivolano a sinistra, così sul telefono si legge "Two Buttons" invece di "…ons".
+- **Dopo il video** (alla fine o con "Salta il video") il video sfuma sul colore scelto, i due volti nascono adesso
+  (i punti arrivano sparsi e si compongono) e parte la presentazione di prima, poi la hero.
+- **Senza video** (movimento ridotto, video non caricato o non riproducibile) resta il flusso precedente, con i volti
+  che si compongono dopo il click. Senza WebGL i due bottoni CSS fanno lo stesso tuffo.
+- Verificato con Playwright su desktop (1440×900) e iPhone 13: tuffo al rallentatore, tutto il video, passaggio ai volti
+  e alla presentazione, nessun errore in console. Il Chromium di prova non decodifica l'H.264, quindi nelle prove il
+  video arriva come WebM (stesso video): sul sito pubblicato resta l'MP4.
+- Il video di partenza è a 480p: a tutto schermo è un po' morbido, soprattutto sui telefoni ad alta densità. Si può
+  ingrandire con l'upscale di Higgsfield se il committente lo vuole (costa crediti).
+
 ### Revisione del committente (10 dicembre 2026): il video di ileven.it
 
 > devi aggiornare anche il video di ileven.it

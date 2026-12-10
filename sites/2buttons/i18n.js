@@ -48,6 +48,7 @@
     'Enter with the blue button': 'Entra con il bottone blu',
     'Enter with the red button': 'Entra con il bottone rosso',
     'Skip intro': 'Salta l’intro',
+    'Skip video': 'Salta il video',
     'It’s not enough': 'Non basta',
     'to be online.': 'essere online.',
     'beautiful.': 'belli.',

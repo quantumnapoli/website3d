@@ -488,7 +488,7 @@ const orbs = {};
 // center: 0 = facce sui bordi dello schermo (caricamento), 1 = accostate al centro (hero)
 // quanto la pagina è già "nell'altro mondo" (0 sopra il tunnel, 1 dopo): lo sfondo si spegne fino al nero
 const VOID = { k: 0 };
-const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), scatter: 0, warp: 0, follow: false, orbShow: 0, center: 0, full: 0 };
+const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), scatter: 0, warp: 0, follow: false, orbShow: 0, center: 0, full: 0, orbPt: 1 };
 // full: 0 = mezze facce del caricamento, 1 = volti interi ricostruiti (hero)
 // presentazione: stato condiviso dalle due facce
 const P = { pulse: 0, charge: 0, boom: 0, glitch: 0, dim: 1 };
@@ -893,7 +893,8 @@ function buildScene(imgs) {
       o.u.uTime.value = t;
       o.u.uCenter.value.copy(screenToWorld(r.left + r.width / 2, r.top + r.height / 2));
       o.u.uRadius.value = (r.width / 2 / window.innerWidth) * layout.visW * 0.9;
-      o.u.uSize.value = (isMobile ? 26 : 30) * stage.renderer.getPixelRatio();
+      // orbPt: durante il tuffo nel video i punti si fanno piccoli insieme alla sfera
+      o.u.uSize.value = (isMobile ? 26 : 30) * stage.renderer.getPixelRatio() * S.orbPt;
     }
     // i volti respirano sui bassi della base (solo dopo l'intro e senza riduzione del movimento)
     // solo il colpo (l'energia dei bassi sopra la sua media lenta), mai un livello costante: i volti restano nitidi
@@ -1116,7 +1117,36 @@ function untintFaces(dur = 0.9) {
   if (useGL) gsap.to(people.map((p) => p.u.uTintAmt), { value: 0, duration: dur, ease: 'power2.inOut', overwrite: true });
 }
 
-// al click: la sfera premuta esplode, l'altra si disperde, l'onda di colore parte dal bottone, comincia la lettura
+/* ---- video d'apertura ---- */
+// Il video di Higgsfield (15 s, 854×480) comincia con le due sfere, blu a sinistra e rossa a destra, che cadono dal
+// cielo. Al click i due bottoni si tuffano esattamente lì: si rimpiccioliscono fino alle sfere del primo fotogramma,
+// il video compare sotto di loro e parte. Finito il video (o con "Salta il video") si torna al flusso di prima:
+// i volti si compongono e comincia la presentazione.
+const IV = {
+  v: $('.js-iv'), box: $('.iv'), skip: $('.js-iv-skip'), ok: false, done: null,
+  AR: 854 / 480,
+  // centri delle due sfere nel primo fotogramma (frazioni del fotogramma) e raggio (frazione della larghezza)
+  pts: { blue: [0.4865, 0.3057], red: [0.5132, 0.3109] }, r: 0.0082,
+};
+function introVideoLoad() {
+  if (!IV.v || reducedMotion) return Promise.resolve();
+  return new Promise((res) => {
+    const fin = (ok) => { if (IV.done !== null) return; IV.done = true; IV.ok = ok; res(); };
+    IV.v.addEventListener('canplaythrough', () => fin(true), { once: true });
+    IV.v.addEventListener('error', () => fin(false), { once: true });
+    setTimeout(() => fin(IV.v.readyState >= 3), 8000);
+    IV.v.src = 'media/video/intro.mp4';
+    IV.v.load();
+  });
+}
+// un punto del video (frazioni del fotogramma) sullo schermo, con object-fit: cover
+function ivPoint(u, v) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const dw = Math.max(W, H * IV.AR), dh = dw / IV.AR;
+  return { x: (W - dw) / 2 + u * dw, y: (H - dh) / 2 + v * dh, r: IV.r * dw };
+}
+
+// al click: con il video, i due puntini ci cadono dentro; senza (movimento ridotto, video non caricato) come prima
 function choose(theme, btn) {
   if (busy) return;
   busy = true;
@@ -1131,7 +1161,93 @@ function choose(theme, btn) {
   updateCopy(theme);
   btn.classList.add('is-pressed');
   $$('.js-pick').forEach((b) => { b.disabled = true; });
+  untintFaces(0.6);
+  if (!reducedMotion && IV.v && IV.v.readyState >= 2) diveIntoVideo(theme, btn, cx, cy);
+  else choosePlain(theme, btn, cx, cy);
+}
 
+function diveIntoVideo(theme, btn, cx, cy) {
+  const th = THEMES[theme];
+  const v = IV.v;
+  v.currentTime = 0;
+  v.muted = !sfx.isOn();
+  v.volume = 0.85;
+  const tl = gsap.timeline();
+  // la sfera premuta si schiaccia e torna; tutte e due fanno un piccolo salto, poi cadono nel video
+  if (useGL) {
+    const mine = orbs[theme];
+    tl.to(mine.u.uPress, { value: 1, duration: 0.18, ease: 'power3.in' }, 0)
+      .to(mine.u.uPress, { value: 0, duration: 0.5, ease: 'elastic.out(1, 0.45)' }, 0.2)
+      .to([orbs.blue.u.uHover, orbs.red.u.uHover], { value: 0, duration: 0.5 }, 0)
+      .to(S, { orbPt: 0.2, duration: 1.05, ease: 'power2.in' }, 0.42);
+    S.attract.copy(screenToWorld(cx, cy));
+    tl.to(S, { pull: 0.9, duration: 0.4, ease: 'power2.in' }, 0)
+      .to(S, { pull: 0, duration: 1.2, ease: 'power2.out' }, 0.5)
+      .add(() => { S.dustTint = rgb(th.glow); }, 0.3);
+  }
+  // il colore della scelta passa sullo sfondo, che si rivedrà dopo il video
+  if (useGL) tl.add(wave(th, cx, cy, null), 0.3);
+  $$('.js-pick').forEach((b) => {
+    const k = b.dataset.theme, rb = b.getBoundingClientRect();
+    const p = ivPoint(...IV.pts[k]);
+    const bx = rb.left + rb.width / 2, by = rb.top + rb.height / 2;
+    tl.to(b, { y: -18, duration: 0.24, ease: 'power2.out' }, 0.16)
+      .to(b, { x: p.x - bx, y: p.y - by, scale: (p.r * 1.7) / rb.width, duration: 1.05, ease: 'power2.in' }, 0.42);
+  });
+  // il video compare sotto i due puntini mentre arrivano, fermo sul primo fotogramma; parte quando ci sono dentro
+  tl.set(IV.box, { visibility: 'visible' }, 0.4)
+    .to(IV.box, { opacity: 1, duration: 0.4, ease: 'power1.in' }, 1.12)
+    .add(() => {
+      const pr = v.play();
+      if (pr && pr.catch) pr.catch(() => { v.muted = true; v.play().catch(() => endIntroVideo(theme)); });
+    }, 1.47)
+    .add(() => {
+      if (useGL) Object.values(orbs).forEach((o) => { o.pts.visible = false; o.u.uBurst.value = 1; });
+      gsap.set('.intro__choice', { autoAlpha: 0 });
+    }, 1.55);
+  // in verticale il fotogramma finale taglierebbe il logo ("…ons"): negli ultimi secondi l'inquadratura scivola a
+  // sinistra, su "Two Buttons" e l'inizio dell'anello blu (all'inizio resta al centro, dove cadono le sfere)
+  if (window.innerWidth < window.innerHeight) {
+    gsap.set(v, { objectPosition: '50% 50%' });
+    const pan = () => {
+      if (v.currentTime < 12.2) return;
+      v.removeEventListener('timeupdate', pan);
+      gsap.to(v, { objectPosition: '27% 50%', duration: 2.4, ease: 'power2.inOut' });
+    };
+    v.addEventListener('timeupdate', pan);
+  }
+  // "Salta il video", e la fine naturale
+  IV.skip.hidden = false;
+  tl.fromTo(IV.skip, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 2.4);
+  IV.skip.addEventListener('click', () => endIntroVideo(theme), { once: true });
+  v.addEventListener('ended', () => endIntroVideo(theme), { once: true });
+}
+
+let ivEnded = false;
+function endIntroVideo(theme) {
+  if (ivEnded) return;
+  ivEnded = true;
+  gsap.to(IV.skip, { autoAlpha: 0, duration: 0.3, onComplete: () => { IV.skip.hidden = true; } });
+  // il video sfuma sullo sfondo del colore scelto (anche l'audio)
+  gsap.to(IV.v, { volume: 0, duration: 0.8 });
+  gsap.to(IV.box, { opacity: 0, duration: 1, ease: 'power2.inOut', onComplete: () => {
+    IV.v.pause(); IV.box.style.visibility = 'hidden';
+  } });
+  if (!useGL) {
+    gsap.delayedCall(0.8, () => { unlock(); revealHero(); busy = false; });
+    return;
+  }
+  // i due volti nascono adesso (nel caricamento non ci sono più): i punti arrivano da sparsi e si compongono
+  const tl = gsap.timeline();
+  tl.fromTo(people.map((p) => p.u.uReveal), { value: 0 }, { value: 1, duration: 2.2, ease: 'power2.out' }, 0.2)
+    .to(S, { full: 1, duration: 2.4, ease: 'power2.inOut' }, 0.1)
+    .to(S, { center: 0.3, duration: 2.6, ease: 'power3.inOut' }, 0.15)
+    .add(() => presentation(theme), 0.6);
+}
+
+// senza video: la sfera premuta esplode, l'altra si disperde, l'onda di colore parte dal bottone, comincia la lettura
+function choosePlain(theme, btn, cx, cy) {
+  const th = THEMES[theme];
   const otherBtn = $$('.js-pick').find((b) => b !== btn);
   const tl = gsap.timeline();
   if (useGL) {
@@ -1149,8 +1265,6 @@ function choose(theme, btn) {
     tl.add(() => { unlock(); revealHero(); busy = false; }, 0.9);
     return;
   }
-  // la tinta dell'hover si spegne: le facce tornano bianche, cambia solo lo sfondo
-  untintFaces(1.6);
   S.attract.copy(screenToWorld(cx, cy));
   tl.to(S, { pull: 1.2, duration: 0.5, ease: 'power2.in' }, 0)
     .add(() => { S.dustTint = rgb(th.glow); }, 0.3)
@@ -1158,12 +1272,14 @@ function choose(theme, btn) {
     .add(wave(th, cx, cy, null), 0.3);
   if (reducedMotion) {
     // movimento ridotto: niente presentazione, le facce sono già al centro
-    tl.set(S, { center: 1, full: 1 }, 0.3)
+    tl.set(people.map((p) => p.u.uReveal), { value: 1 }, 0.3)
+      .set(S, { center: 1, full: 1 }, 0.3)
       .add(() => { html.classList.add('pres-skipped'); heroShown = true; revealHero(); busy = false; unlock(); }, 0.45);
     return;
   }
-  // con questa qualità, le due facce scivolano un poco verso il centro
-  tl.to(S, { full: 1, duration: 2.4, ease: 'power2.inOut' }, 0.1)
+  // i volti si compongono e scivolano un poco verso il centro
+  tl.to(people.map((p) => p.u.uReveal), { value: 1, duration: 1.8, ease: 'power2.out' }, 0.1)
+    .to(S, { full: 1, duration: 2.4, ease: 'power2.inOut' }, 0.1)
     .to(S, { center: 0.3, duration: 2.6, ease: 'power3.inOut' }, 0.15);
   tl.add(() => presentation(theme), 0.45);
 }
@@ -3138,33 +3254,34 @@ async function start() {
   const fa = loadImage('media/face-a.png');
   const fb = loadImage('media/face-b.png');
   const fonts = document.fonts ? Promise.all(["300 1em 'Neue Helvena'", "400 1em 'Neue Helvena'", "700 1em 'Neue Helvena'"].map((f) => document.fonts.load(f))).then(() => document.fonts.ready) : Promise.resolve();
-  // fase 1: avanzamento reale dei file (fino al 50%); fase 2: le mezze facce si compongono (50 → 100%, almeno 2,2 s)
-  track([la, lb, fa, fb, fonts]);
+  // il video d'apertura si scarica durante il caricamento (al massimo 8 s di attesa, poi si parte comunque)
+  const ivReady = introVideoLoad();
+  // fase 1: avanzamento reale dei file (fino al 50%); fase 2: il conto arriva a 100 (0,9 s). Nel caricamento non ci
+  // sono più i volti (revisione del 10 dicembre 2026): solo il logo, la barra e poi i due puntini
+  track([la, lb, fa, fb, fonts, ivReady]);
   const PH1 = 0.5;
   let built = 0; // istante in cui la scena è pronta
 
   gsap.to('.intro__half', { scaleX: 0.04, duration: 0.6, ease: 'power2.out' });
   const counter = () => {
     let goal = load.target * PH1;
-    if (built) goal = PH1 + (1 - PH1) * (reducedMotion ? 1 : Math.min(1, (performance.now() - built) / 2200));
+    if (built) goal = PH1 + (1 - PH1) * (reducedMotion ? 1 : Math.min(1, (performance.now() - built) / 900));
     load.shown += (goal - load.shown) * 0.1;
     if (goal === 1 && load.shown > 0.996) load.shown = 1;
     count.textContent = String(Math.round(load.shown * 100));
-    const rv = clamp01((load.shown - PH1) / (1 - PH1));
-    people.forEach((p) => { p.u.uReveal.value = rv; });
     gsap.set('.intro__half', { scaleX: Math.max(0.04, load.shown) });
   };
   gsap.ticker.add(counter);
 
-  const [ia, ib, ifa, ifb] = await Promise.all([la, lb, fa, fb, fonts]);
+  const [ia, ib, ifa, ifb] = await Promise.all([la, lb, fa, fb, fonts, ivReady]);
   faceImgs = [ifa, ifb];
   if (useGL && ia && ib && ifa && ifb) {
     try { buildScene({ la: ia, lb: ib, fa: ifa, fb: ifb }); } catch (e) { console.warn(e); useGL = false; noWebGLFallback(); }
   } else if (useGL) { useGL = false; noWebGLFallback(); }
   built = performance.now();
   await new Promise((res) => { const iv = setInterval(() => { if (load.shown >= 1) { clearInterval(iv); res(); } }, 50); });
-  // un attimo a 100%: le due facce si vedono intere prima che nascano i bottoni
-  if (useGL && !reducedMotion) await new Promise((res) => setTimeout(res, 900));
+  // un attimo a 100% prima che la barra si spezzi nei due puntini
+  if (useGL && !reducedMotion) await new Promise((res) => setTimeout(res, 300));
   gsap.ticker.remove(counter);
   intro();
   idleScan();

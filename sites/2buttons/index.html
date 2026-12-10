@@ -78,6 +78,11 @@
 
   <!-- INTRO: caricamento reale, poi la linea si spezza nei due bottoni (senza scritte). Il click fa partire musica e presentazione -->
   <div class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <!-- video d'apertura (Higgsfield, 15 s): le due sfere scelte ci cadono dentro e la storia del web continua da lì -->
+    <div class="iv">
+      <video class="iv__v js-iv" playsinline preload="auto" poster="media/video/intro-poster.jpg" aria-hidden="true"></video>
+      <button class="pres__skip iv__skip js-iv-skip" type="button" hidden>Skip video <span aria-hidden="true">→</span></button>
+    </div>
     <div class="intro__load" aria-live="polite">
       <p class="intro__brand" id="intro-title"><svg class="tb-logo" viewBox="0 0 540 231" aria-hidden="true" focusable="false"><use href="#tb-logo"/></svg><span class="sr-only">Two Buttons</span></p>
       <p class="intro__tag">Immersive Digital Experience Studio</p>
