@@ -30,8 +30,8 @@
 <body>
   <a class="skip" href="#bio">Salta al contenuto</a>
 
-  <!-- 0. LOADER: i punti girano come i solchi di un vinile e, mentre la pagina carica, stampano il ritratto
-       nel punto esatto in cui c'è la foto dell'hero; al 100% si sceglie se entrare con l'audio -->
+  <!-- 0. LOADER: i punti girano come i solchi di un vinile e, mentre si scarica il video, stampano la foto 1
+       (dolcevita) nel punto esatto del primo fotogramma; al 100% si sceglie se entrare con l'audio -->
   <div class="loader">
     <canvas class="loader__fx" aria-hidden="true"></canvas>
     <div class="loader__top" aria-hidden="true"><span>Emanuele Esposito</span><span class="loader__state">Carico il Lato A</span></div>
@@ -125,6 +125,17 @@
           </svg>
           <img class="hero__img" src="media/cut/hero.webp" width="1179" height="1600" alt="Emanuele Esposito a braccia conserte, maglietta nera" fetchpriority="high">
         </figure>
+
+        <!-- film: il video Higgsfield che va con lo scroll, dalla foto 1 (primo fotogramma) alla foto 2 (ultimo);
+             le due foto nitide stanno sopra al video negli stessi punti, poi la foto 2 diventa la foto dell'hero -->
+        <div class="film" aria-hidden="true">
+          <div class="film__frame">
+            <video class="film__video" muted playsinline preload="none" data-src="media/film.mp4"></video>
+            <img class="film__p1" src="media/cut/intro.webp" width="1170" height="1117" alt="" fetchpriority="high">
+            <img class="film__p2" src="media/cut/hero.webp" width="1179" height="1600" alt="">
+          </div>
+          <p class="film__cue"><span class="film__cue-line"></span>Scorri</p>
+        </div>
 
         <div class="hero__meta hero__meta--bottom">
           <p class="hero__roles"><span>DJ</span><span>Producer</span><span>Sound engineer</span></p>

@@ -122,6 +122,17 @@ La "1" è l'apertura proposta come **"I solchi sono la sua faccia"**: un ritratt
 concentrici che sembrano i solchi di un vinile; frenando il piatto gli anelli tornano il suo volto, poi sulla prima cassa
 entra il nome.
 
+### Revisione 18 del committente (testuale, con due foto: Emanuele con il dolcevita tirato sul viso, e la foto a braccia conserte)
+
+> Allora, devi rendere il loading e caricare questa foto man mano, una volta finito metti il video che va con lo scroll (che ti giro dopo) e alla fine arrivi alla foto 2, per poi comporsi il sito come oggi
+>
+> quindi
+> 1) cambia il loading
+> 2) inserisci video con scroll (lo prendi dall'ultimo realizzato su higgsfield con ahppywan
+> 3) foto finale (che è l'ultimo frame del video
+>
+> dopo si compone il sito con la foto 2
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -332,6 +343,32 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 18: nuova apertura (sostituisce il prototipo `?intro=2` della revisione 17, tolto dal codice; resta nel
+  commit `647e8fd`).
+  - **video**: l'ultimo generato su Higgsfield con Happy Wan (`happy_wan`, job `ffdc3595-1532-438b-a608-92b0e20c265f`,
+    15 s, 854×480, generato dal committente): parte dalla foto 1 (dolcevita) su nero, entra nell'occhio, vola sopra un
+    festival immaginario, gira attorno a Emanuele alla console, rientra nell'occhio ed esce sulla foto 2 (braccia
+    conserte) su nero. `scripts/check-video.sh`: piano sequenza OK (nessun taglio, salto o dissolvenza).
+    Ricodificato all-intra senza audio in `media/film.mp4` (24 fps, crf 26, 4,3 MB; nessun ingrandimento oltre i 480p);
+  - **loader**: il video si scarica intero in memoria e l'avanzamento del loader è il suo download (tre quarti) più font e
+    foto; i punti a mezzatinta stampano la foto 1 (`media/cut/intro.webp`, ritaglio della foto scontornata del
+    committente) man mano, nel punto esatto del primo fotogramma. Rete lentissima: dopo 12 s si entra comunque e il
+    video arriva dall'indirizzo diretto;
+  - **scroll**: l'hero è un pin di 8 schermi di film (7 al telefono) + 1,1 di composizione + 1,3 di uscita come prima. Il
+    video segue lo scroll fotogramma per fotogramma; sopra al video ci sono le due foto nitide nei punti misurati sul
+    primo e sull'ultimo fotogramma (registrazione con scarto medio ~6 livelli di grigio), quindi inizio e fine non
+    sembrano 480p. Durante il festival il filtro della musica si apre (scena B), prima e dopo torna lo studio;
+  - **composizione**: sull'ultimo fotogramma la foto 2 (è `media/cut/hero.webp`, misurata dentro il fotogramma) si
+    stringe fino al posto della foto dell'hero, entrano griglia, nome, solchi, testi e spettro, poi la foto passa al
+    canvas WebGL dell'hero (stessa foto nello stesso punto) e da lì è l'hero di sempre (scratch, tipografia elastica,
+    scratch dimostrativo la prima volta). Menu e aggancio: nel film si scorre libero, punti di arrivo a inizio film,
+    ultimo fotogramma e hero composto;
+  - "riduci movimento": niente film, l'hero di prima;
+  - verificato su desktop 1440×900 e iPhone 13 emulato (sequenza di fotogrammi a varie quote, nessun errore), test-sites
+    PASS. Da verificare su dispositivi veri: fluidità dello scrub e peso (4,3 MB scaricati prima di entrare).
+  - Note: il video è a 480p (sfocato a tutto schermo nella parte centrale): si può ingrandire con l'upscale di
+    Higgsfield (a pagamento). Sulla console del DJ si intravede un marchio del produttore delle consolle, piccolo e
+    sfocato: la regola dei video senza loghi non è rispettata del tutto. Il video ha musica generata: non usata (muto).
 - Revisione 17, **prototipo** dell'apertura "I solchi sono la sua faccia": si vede solo con `?intro=2` nell'indirizzo, il
   sito senza parametro apre come prima (loader a punti). File: `intro-fx.js` (un quad WebGL, uno shader), aggancio in
   `main.js` (`INTRO2`, `enterDisc`), `sound.js` (`preload`/`arm`/`drop`), `hero-fx.js` (`sync`).

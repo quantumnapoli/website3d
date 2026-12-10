@@ -295,7 +295,6 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
 
   return {
     demo: demoScratch,
-    sync: (r) => { rot = r; }, // l'apertura (?intro=2) passa l'angolo del suo disco: il segno rosso non salta
     scratch: () => Math.min(1, Math.abs(uVel)),
   };
 }

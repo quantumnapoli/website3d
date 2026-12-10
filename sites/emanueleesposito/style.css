@@ -62,12 +62,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .loader__line i { position: absolute; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: left; }
 .loader__fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 .loader__state { color: var(--red-hi); }
-/* apertura con il disco (?intro=2, intro-fx.js): il canvas sta nel loader e al drop passa dentro l'hero, alla quota della foto */
-.intro__gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.intro__gl.is-hero { z-index: 2; }
-.loader--disc { touch-action: none; }
-.loader--disc.is-holding { cursor: grabbing; }
-.loader--disc .loader__fx { display: none; }
 .loader__gate { position: absolute; right: var(--pad); bottom: calc(var(--pad) + 30px); z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .loader__gate[hidden] { display: none; }
 .gate__go {
@@ -241,6 +235,19 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .hero__figure.is-gl .hero__grooves { display: none; }
 .hero__pin.is-scratch { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
 .hero__pin.is-holding { cursor: grabbing; }
+/* film (video con lo scroll): un riquadro 16:9 che copre lo schermo; alla fine si stringe sulla foto dell'hero.
+   Le due foto nitide stanno nei punti misurati sul primo e sull'ultimo fotogramma (percentuali del riquadro). */
+.film { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.film__frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+.film__video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+.film__p1, .film__p2 { position: absolute; max-width: none; }
+.film__p1 { left: 20.489%; top: .302%; width: 59.085%; height: 100.36%; }
+.film__p2 { left: 25.635%; top: .168%; width: 47.957%; height: 115.892%; opacity: 0; }
+.film__cue { position: absolute; left: 0; right: 0; bottom: calc(var(--pad) + 24px); z-index: 3; margin: 0; display: flex; justify-content: center; align-items: center; gap: 12px;
+  font: 600 12px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .2em; text-transform: uppercase; color: var(--paper); }
+.film__cue-line { position: relative; display: block; width: 46px; height: 1px; background: rgba(231,228,224,.3); overflow: hidden; }
+.film__cue-line::after { content: ""; position: absolute; inset: 0; background: var(--red); animation: cue 2.2s var(--ease) infinite; transform-origin: left; }
+.hero__pin.is-film { cursor: auto; }
 .hero__hint { position: absolute; left: 0; right: 0; bottom: calc(var(--pad) + 58px); z-index: 4; display: flex; justify-content: center; pointer-events: none; }
 .hero__hint-in { visibility: hidden; margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(5,2,3,.72); color: var(--paper);
   font: 700 12px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .2em; text-transform: uppercase; }
@@ -652,4 +659,5 @@ html.player-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero__cue-line::after { animation: none; transform: scaleX(1); }
+  .film { display: none; }
 }
