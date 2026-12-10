@@ -120,6 +120,24 @@ Note:
 - Copertina nuova (1200×750): "Sistemi che non si fermano." con il segno di particelle.
 - Stessa ripresa in `2buttons` e `2buttons-wow` (Portfolio e Showreel).
 
+### Revisione del committente (10 dicembre 2026): il prologo di Ileven nel video
+
+> il video di ileven non scrolla nella parte iniziale
+
+**Come è stata applicata**
+
+- Causa: nella prima ripresa il video del prologo di ileven.it (quello che lo scroll fa avanzare: crepa, server, corridoio,
+  segno "11") restava fermo sul primo fotogramma. Il browser usato per registrare non decodifica l'H.264 e il server
+  locale non rispondeva alle richieste a intervalli, quindi il video non si poteva riposizionare; in più l'apertura
+  aveva una pausa ferma.
+- Nuova ripresa: il prologo è caricato come WebM (stesso video, VP9) da un blob, che si può riposizionare; prima di ogni
+  fotogramma si aspetta che il video abbia raggiunto il punto voluto dallo scroll. Niente pausa iniziale: lo scroll
+  parte subito.
+- I primi 5 secondi mostrano tutto il prologo che scorre (crepa che si accende, server con la nuvola, primi piani,
+  corridoio, colonna di luce, segno "11" che si dissolve in particelle), poi il resto della pagina fino ai contatti.
+  13,2 s a 25 fps, 960×600.
+- Stesso file in `2buttons` e `2buttons-wow`.
+
 ### Revisione del committente (10 dicembre 2026): "Vivi il nostro studio in 3D" prima del Portfolio
 
 > Devi aggiornare il portfolio: il primo sito deve essere il nostro loft. Come se fosse proprio il progetto del secolo:
