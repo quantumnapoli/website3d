@@ -151,6 +151,10 @@ entra il nome.
 
 > Infine, la transizione che passa da qua a quella successiva con la striscia bianca non mi piace: dovresti migliorarla, farla più figa, magari facendo scomparire Emanuele in una maniera curata, poi rimane lui. Non lo so, si dissolve mentre c'è un taglio che viene da sotto.
 
+### Revisione 23 del committente (testuale)
+
+> Metti il banner dei cookie in basso
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -361,6 +365,9 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 23: il banner dei cookie (GetTerms) ora è una barra a tutta larghezza in basso, al posto della
+  scheda di prima. Cambio fatto nelle impostazioni del banner su GetTerms (aspetto "banner"), nessuna modifica al
+  codice del sito. Al telefono la barra copre il bottone "Enter the world" finché non si accetta o rifiuta.
 - Revisione 21:
   - **zoom d'attesa**: finito il loading la foto 1 si avvicina piano verso gli occhi (fino a 1,2×, 1,16× al telefono,
     in 9 s), dove poi entra la camera del video; dopo 2,6 s compare "Scorri per continuare" / "Scroll to continue".
