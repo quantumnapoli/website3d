@@ -10,6 +10,22 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (10 dicembre 2026): il video di ileven.it
+
+> devi aggiornare anche il video di ileven.it
+
+**Come è stata applicata**
+
+- Il video e la copertina di Ileven (`media/work/ileven.mp4`, `media/work/ileven.webp`) mostravano il sito vecchio, col
+  banner dei cookie. Da questo ambiente ileven.it non è raggiungibile, quindi la ripresa è fatta dal sorgente del sito
+  nuovo che è nella repo (`sites/ileven`, branch `vm/admiring-brown-o1jiqn`, la versione col dominio ileven.it),
+  servito in locale.
+- Ripresa dello scroll: 13,2 s a 25 fps, 960×600 come gli altri lavori. Una pausa sull'apertura ("We are ileven."),
+  poi tutta la pagina fino ai contatti (Sistemi che non si fermano, chi siamo, le sei aree, l'ecosistema, il metodo, i
+  partner, i contatti).
+- Copertina nuova (1200×750): "Sistemi che non si fermano." con il segno di particelle.
+- Stessa ripresa in `2buttons` e `2buttons-wow` (Portfolio e Showreel).
+
 ### Revisione del committente (10 dicembre 2026): "Vivi il nostro studio in 3D" prima del Portfolio
 
 > Devi aggiornare il portfolio: il primo sito deve essere il nostro loft. Come se fosse proprio il progetto del secolo:
