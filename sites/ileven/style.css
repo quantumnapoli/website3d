@@ -633,7 +633,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
 .legal__back { font: 500 0.8125rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg); text-decoration: none; padding: 12px 0; }
 .legal__back:hover { color: var(--orange-hi); }
 .legal { max-width: 46rem; padding: clamp(48px, 9vh, 96px) var(--pad) 64px; color: #c3ccd8; font-size: 1rem; line-height: 1.65; }
-.legal h1 { margin: 14px 0 24px; color: var(--fg); font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.04; text-wrap: balance; }
+.legal h1 { margin: 0 0 24px; color: var(--fg); font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.04; text-wrap: balance; }
 .legal__lede { font-size: 1.125rem; color: var(--fg); }
 .legal__date { margin-top: 14px; font: 400 0.8125rem var(--f-mono); color: var(--mute); }
 .legal section { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }

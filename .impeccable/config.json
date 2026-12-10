@@ -91,6 +91,11 @@
           "sites/ileven/index.html"
         ],
         "createdAt": "2026-12-06T21:36:09.409Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-10T08:36:48.172Z"
       }
     ]
   }
