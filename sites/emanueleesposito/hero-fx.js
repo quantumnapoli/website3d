@@ -27,6 +27,7 @@ uniform float uWave;    // raggio dell'onda (unità dei solchi)
 uniform float uWaveAmp;
 uniform float uRing;    // quanto l'onda deforma la foto (battute forti)
 uniform float uAlpha;
+uniform float uOut;      // uscita: 0 = foto, 1 = Emanuele sciolto nei punti del loader e volato via
 
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 float ring(float d, float w) { return 1.0 - smoothstep(w * 0.5, w * 0.5 + uDpr, abs(d)); }
@@ -84,11 +85,35 @@ void main() {
   vec4 cb = photo(uv - vec2(s, 0.0));
   vec4 ph = vec4(cr.r, cg.g, cb.b, max(cg.a, max(cr.a, cb.a)));
 
+  // ---- uscita: la foto diventa i punti quadrati del loader (bianchi, qualcuno rosso), resta un attimo il ritratto
+  // a punti, poi i punti salgono colonna per colonna e si spengono uno alla volta, prima quelli in basso ----
+  if (uOut > 0.0) {
+    float cell = mix(2.0, 9.0, smoothstep(0.0, 0.22, uOut)) * uDpr;
+    float col = floor(fc.x / cell);
+    float go = smoothstep(0.42, 1.0, uOut);
+    float rise = go * go * (0.35 + 0.65 * hash(col * 3.17 + 1.3)) * uRes.y * 0.45;
+    vec2 q = vec2(fc.x, fc.y + rise);
+    vec2 id = floor(q / cell);
+    vec2 ctr = (id + 0.5) * cell;
+    vec4 c = photo((ctr - uFig.xy) / uFig.zw);
+    float lum = c.a > 0.001 ? dot(c.rgb / c.a, vec3(0.299, 0.587, 0.114)) : 0.0;
+    float h = hash(id.x * 12.9898 + id.y * 78.233);
+    float life = 0.5 + 0.42 * h + 0.18 * (ctr.y / uRes.y - 0.5);
+    float alive = 1.0 - smoothstep(life - 0.08, life, uOut);
+    float size = cell * (0.28 + 0.5 * sqrt(max(lum, 0.12))) * alive * step(0.35, c.a);
+    vec2 dd = abs(q - ctr);
+    float dot = (1.0 - smoothstep(size * 0.5 - uDpr * 0.6, size * 0.5 + uDpr * 0.6, max(dd.x, dd.y)));
+    vec3 dc = hash(id.x * 3.1 + id.y * 7.7 + 5.0) > 0.93 ? vec3(0.902, 0.169, 0.125) : vec3(0.906, 0.894, 0.878);
+    vec4 dots = vec4(dc * dot, dot);
+    ph = mix(ph, dots, smoothstep(0.02, 0.2, uOut));
+    grooves *= 1.0 - smoothstep(0.0, 0.3, uOut);
+  }
+
   // foto sopra ai solchi (colori premoltiplicati)
   gl_FragColor = (ph + grooves * (1.0 - ph.a)) * uAlpha;
 }`;
 
-export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, getPulse, getActive, onScratch }) {
+export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, getPulse, getActive, onScratch, getOut = () => 0 }) {
   const canvas = document.createElement('canvas');
   canvas.className = 'hero__gl';
   canvas.id = 'gl'; // convenzione della repo: scripts/test-sites.mjs verifica il WebGL su #gl
@@ -113,7 +138,7 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['uRes', 'uFig', 'uC', 'uS', 'uDpr', 'uTex', 'uRot', 'uLight', 'uLightAmt', 'uVel', 'uTime', 'uWave', 'uWaveAmp', 'uRing', 'uAlpha'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+  ['uRes', 'uFig', 'uC', 'uS', 'uDpr', 'uTex', 'uRot', 'uLight', 'uLightAmt', 'uVel', 'uTime', 'uWave', 'uWaveAmp', 'uRing', 'uAlpha', 'uOut'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
   // la foto vera, premoltiplicata, come texture
   const tex = gl.createTexture();
@@ -286,6 +311,7 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
     gl.uniform1f(U.uWaveAmp, amp);
     gl.uniform1f(U.uRing, waveRing);
     gl.uniform1f(U.uAlpha, 1);
+    gl.uniform1f(U.uOut, getOut());
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

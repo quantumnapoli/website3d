@@ -2,6 +2,22 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
+  <!-- lingua: ?lang=it|en, poi la scelta salvata, poi il paese (data-geo, messo dalla funzione Netlify
+       netlify/edge-functions/lang.js), poi il fuso orario. Dall'Italia (e da San Marino e Vaticano) italiano, altrove inglese -->
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search).get('lang'), s = null, l;
+      try { s = localStorage.getItem('ee-lang'); } catch (e) {}
+      if (q === 'it' || q === 'en') { l = q; try { localStorage.setItem('ee-lang', q); } catch (e) {} }
+      else if (s === 'it' || s === 'en') l = s;
+      else {
+        var g = d.getAttribute('data-geo');
+        if (g) l = /^(IT|SM|VA)$/.test(g) ? 'it' : 'en';
+        else { var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} l = /^Europe\/(Rome|San_Marino|Vatican)$/.test(z) ? 'it' : 'en'; }
+      }
+      d.lang = l;
+    })();
+  </script>
   <!-- GetTerms CMP: banner dei cookie e blocco automatico, prima di ogni altro script -->
   <link rel="preload" href="https://gettermscmp.com/cookie-consent/blocker/0e62353c-0ace-4027-bea7-5592181813be/en-us?auto=true" as="script">
   <script type="text/javascript" src="https://gettermscmp.com/cookie-consent/blocker/0e62353c-0ace-4027-bea7-5592181813be/en-us?auto=true"></script>
@@ -24,6 +40,7 @@
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script src="sound.js" defer></script>
+  <link rel="modulepreload" href="i18n.js">
   <link rel="modulepreload" href="hero-fx.js">
   <script type="module" src="main.js"></script>
 </head>
@@ -129,12 +146,14 @@
         <!-- film: il video Higgsfield che va con lo scroll, dalla foto 1 (primo fotogramma) alla foto 2 (ultimo);
              le due foto nitide stanno sopra al video negli stessi punti, poi la foto 2 diventa la foto dell'hero -->
         <div class="film" aria-hidden="true">
-          <div class="film__frame">
-            <video class="film__video" muted playsinline preload="none" data-src="media/film.mp4"></video>
-            <img class="film__p1" src="media/cut/intro.webp" width="1170" height="1117" alt="" fetchpriority="high">
-            <img class="film__p2" src="media/cut/hero.webp" width="1179" height="1600" alt="">
+          <div class="film__zoom">
+            <div class="film__frame">
+              <video class="film__video" muted playsinline preload="none" data-src="media/film.mp4"></video>
+              <img class="film__p1" src="media/cut/intro.webp" width="1170" height="1117" alt="" fetchpriority="high">
+              <img class="film__p2" src="media/cut/hero.webp" width="1179" height="1600" alt="">
+            </div>
           </div>
-          <p class="film__cue"><span class="film__cue-line"></span>Scorri</p>
+          <p class="film__cue"><span class="film__cue-line"></span><span class="film__cue-t">Scorri per continuare</span></p>
         </div>
 
         <div class="hero__meta hero__meta--bottom">
@@ -147,10 +166,9 @@
 
         <div class="spectrum" aria-hidden="true"></div>
 
-        <!-- persiana: le barre diventano la pagina chiara -->
-        <div class="shutter shutter--paper" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
+        <!-- taglio: mentre Emanuele si scioglie nei punti del loader, la pagina chiara sale dal basso con un bordo
+             obliquo che si raddrizza (filo rosso sul bordo) -->
+        <div class="wipe" aria-hidden="true"></div><span class="wipe__edge" aria-hidden="true"></span>
       </div>
     </section>
 

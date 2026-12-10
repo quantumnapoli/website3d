@@ -143,6 +143,14 @@ entra il nome.
 
 > Metti il bottone sotto e scrivi Emter the world
 
+### Revisione 21 del committente (testuale)
+
+> Devi fare un'altra modifica. Dopo il loading, esce la foto: devi iniziare a fare lo zoom e poi deve uscire "scroll to continue". Rendi il sito in doppia lingua: dall'Italia lo apri in italiano e dall'estero lo apri in inglese. Cambia poi tutte le etichette e le varie cose.
+
+### Revisione 22 del committente (testuale, con uno screenshot dell'hero composto)
+
+> Infine, la transizione che passa da qua a quella successiva con la striscia bianca non mi piace: dovresti migliorarla, farla più figa, magari facendo scomparire Emanuele in una maniera curata, poi rimane lui. Non lo so, si dissolve mentre c'è un taglio che viene da sotto.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -353,6 +361,22 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 21:
+  - **zoom d'attesa**: finito il loading la foto 1 si avvicina piano verso gli occhi (fino a 1,2×, 1,16× al telefono,
+    in 9 s), dove poi entra la camera del video; dopo 2,6 s compare "Scorri per continuare" / "Scroll to continue".
+    Appena si scorre lo zoom si scioglie nel movimento del video (entro il primo 3,5% del film);
+  - **doppia lingua**: l'italiano resta nell'HTML, l'inglese sta in `i18n.js` (testi, etichette, aria-label, alt,
+    titolo e descrizione, player, menu audio, vinile 3D "Side A/B", paesi delle clip, "with" nei crediti dei brani).
+    Scelta della lingua: `?lang=it|en` (e la scelta resta salvata), altrimenti il paese di chi visita, letto dalla
+    funzione Netlify `netlify/edge-functions/lang.js` (Italia, San Marino, Vaticano → italiano; resto del mondo →
+    inglese); senza la funzione (anteprima locale) decide il fuso orario del dispositivo. Nel footer il selettore IT / EN.
+    Le informative GetTerms puntano a `/it` in italiano e a `/en-us` in inglese; il banner dei cookie resta quello di
+    GetTerms (lingua gestita da loro);
+- Revisione 22: nuova uscita dall'hero al posto della persiana a strisce bianche. Emanuele avanza appena, diventa il
+  ritratto a punti quadrati del loader (bianchi, qualcuno rosso: shader in `hero-fx.js`, uniform `uOut`), resta un
+  attimo, poi i punti salgono colonna per colonna e si spengono, prima quelli in basso; intanto la pagina chiara sale
+  dal basso con un bordo obliquo che si raddrizza, con un filo rosso sul bordo, e diventa la biografia. Senza WebGL la
+  foto si spegne e basta.
 - Revisione 20: il bottone principale a fine loading dice "Enter the world" (sotto resta "Entra con musica ed effetti");
   al telefono la scelta dell'audio sta in basso, al posto del contatore 100 che sparisce quando compare il bottone
   (prima stava in alto, sopra la faccia stampata a punti). Desktop: stessa posizione di prima, in basso a destra.

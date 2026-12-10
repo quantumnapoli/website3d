@@ -411,16 +411,17 @@
   }
 
   // ---------- pulsante nella nav e menu delle modalità ----------
-  const LABEL = { all: 'Musica + effetti', fx: 'Solo effetti', off: 'Audio off' };
+  const EN = document.documentElement.lang === 'en';
+  const LABEL = EN ? { all: 'Music + effects', fx: 'Effects only', off: 'Audio off' } : { all: 'Musica + effetti', fx: 'Solo effetti', off: 'Audio off' };
   const btn = document.querySelector('.snd');
   const menu = document.querySelector('.snd__menu');
   function paint() {
     if (btn) {
       btn.classList.toggle('is-on', mode === 'all');
       btn.classList.toggle('is-fx', mode === 'fx');
-      btn.setAttribute('aria-label', `Audio: ${LABEL[mode].toLowerCase()}. Cambia modalità`);
+      btn.setAttribute('aria-label', `Audio: ${LABEL[mode].toLowerCase()}. ${EN ? 'Change mode' : 'Cambia modalità'}`);
       const txt = btn.querySelector('.snd__txt');
-      if (txt) txt.textContent = mode === 'all' ? 'Audio on' : mode === 'fx' ? 'Solo effetti' : 'Audio off';
+      if (txt) txt.textContent = mode === 'all' ? 'Audio on' : mode === 'fx' ? LABEL.fx : 'Audio off';
     }
     if (menu) menu.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   }

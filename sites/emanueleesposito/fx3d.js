@@ -122,7 +122,7 @@ function labelTexture(side) {
   const g = c.getContext('2d');
   g.fillStyle = PAPER; g.beginPath(); g.arc(256, 256, 256, 0, Math.PI * 2); g.fill();
   g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(256, 256, 234, 0, Math.PI * 2); g.stroke();
-  const txt = `EMANUELE ESPOSITO · LATO ${side} · 33⅓ · `.repeat(2);
+  const txt = `EMANUELE ESPOSITO · ${document.documentElement.lang === 'en' ? 'SIDE' : 'LATO'} ${side} · 33⅓ · `.repeat(2);
   g.fillStyle = INK; g.font = '500 22px "Martian Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const step = (Math.PI * 2) / txt.length;
   for (let i = 0; i < txt.length; i++) {

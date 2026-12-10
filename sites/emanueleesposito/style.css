@@ -240,6 +240,7 @@ body.is-red .xh-dot { border-color: var(--ink); }
 /* film (video con lo scroll): un riquadro 16:9 che copre lo schermo; alla fine si stringe sulla foto dell'hero.
    Le due foto nitide stanno nei punti misurati sul primo e sull'ultimo fotogramma (percentuali del riquadro). */
 .film { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.film__zoom { position: absolute; inset: 0; will-change: transform; }
 .film__frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
 .film__video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
 .film__p1, .film__p2 { position: absolute; max-width: none; }
@@ -279,9 +280,8 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .spectrum i:nth-child(7n) { background: var(--red); }
 
 /* persiana */
-.shutter { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; pointer-events: none; }
-.shutter i { flex: 1; background: var(--paper); transform: scaleX(0); transform-origin: left; margin-bottom: -1px; }
-.shutter i:nth-child(even) { transform-origin: right; }
+.wipe { position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--paper); clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
+.wipe__edge { position: absolute; z-index: 11; pointer-events: none; left: 0; top: 0; height: 2px; width: 100%; background: var(--red); transform-origin: 0 50%; opacity: 0; }
 
 /* ================= 2. BIO ================= */
 .bio { position: relative; background: var(--paper); color: var(--ink); }
@@ -504,6 +504,11 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .site-foot strong { color: var(--paper); font-weight: 700; }
 .site-foot a { color: var(--gray-paper); text-decoration: underline; text-underline-offset: 3px; }
 .site-foot a:hover, .site-foot a:focus-visible { color: var(--paper); }
+/* lingua: IT / EN, quella attiva piena */
+.lang { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-m); }
+.lang a { text-decoration: none; letter-spacing: .08em; }
+.lang a[aria-current] { color: var(--paper); text-decoration: underline; text-decoration-color: var(--red); }
+.lang i { font-style: normal; color: var(--gray-paper); opacity: .5; }
 
 /* ================= PLAYER ================= */
 /* i colori del player vengono dalla copertina del disco sul piatto (--pl-bg fondo, --pl-fg testo, ≥ 4.5:1) */

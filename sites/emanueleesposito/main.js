@@ -7,6 +7,7 @@
 // Effetti dal catalogo docs/gsap riscritti qui: 006 (paragrafi parola per parola), 046 (lettere mescolate),
 // 011 (scroll orizzontale), 024 (marquee opposti), 030 (copertina sulla voce della lista).
 
+import { t as tr } from './i18n.js'; // prima di tutto: i testi in inglese vanno messi prima di spezzarli
 import { heroFx } from './hero-fx.js';
 
 const gsap = window.gsap;
@@ -202,6 +203,7 @@ const FW = 854, FH = 480;
 const filmLoad = { frac: 0, done: false, url: null };
 if (FILM_ON) {
   gsap.set(['.spectrum', '.hero__row'], { autoAlpha: 0 }); // durante il film il nome non deve affiorare dal bordo
+  gsap.set('.film__cue', { autoAlpha: 0 }); // compare dopo lo zoom d'attesa
   const url = filmVideo.dataset.src;
   // scarica il video intero (con l'avanzamento per il loader); se qualcosa va storto si usa l'indirizzo diretto
   (async () => {
@@ -258,10 +260,21 @@ function filmTarget() {
   const c = filmCover();
   return { x: x - c.x, y: y - c.y, scale: w / c.w };
 }
+// zoom d'attesa: finito il loading la foto 1 si avvicina piano verso gli occhi (dove poi entra la camera del video);
+// appena si scorre lo zoom si scioglie nel movimento del video
+const filmZoomEl = film && $('.film__zoom', film);
+const EYES = { x: 0.5, y: 0.255 }; // tra gli occhi, nel primo fotogramma
+const filmZoom = { z: 1 };
+function applyFilmZoom() {
+  if (!filmZoomEl) return;
+  const k = 1 - gsap.utils.clamp(0, 1, filmSt.t / 0.035);
+  gsap.set(filmZoomEl, { scale: 1 + (filmZoom.z - 1) * k * k });
+}
 function filmLayout() {
   if (!FILM_ON) return;
   const c = filmCover();
   Object.assign(filmFrame.style, { left: c.x + 'px', top: c.y + 'px', width: c.w + 'px', height: c.h + 'px' });
+  filmZoomEl.style.transformOrigin = `${(c.x + EYES.x * c.w).toFixed(1)}px ${(c.y + EYES.y * c.h).toFixed(1)}px`;
 }
 if (FILM_ON) { filmLayout(); ScrollTrigger.addEventListener('refreshInit', filmLayout); }
 
@@ -280,8 +293,23 @@ function heroIntro() {
 
 // scroll: prima il film (FILM schermi), poi si compone l'hero (COMPOSE), poi il nome si apre, Emanuele si fa più
 // grande, la persiana lo copre e diventa la pagina chiara (1,3 schermi, come prima). Le durate sono in schermi di scroll.
-const shutterBars = $$('.shutter--paper i');
-gsap.set(shutterBars, { scaleX: 0 });
+// uscita dall'hero: Emanuele si scioglie nei punti del loader (shader di hero-fx, heroDis.v da 0 a 1) mentre la
+// pagina chiara sale dal basso con un bordo obliquo che si raddrizza
+const heroDis = { v: 0 };
+const wipeEl = $('.wipe'), wipeEdge = $('.wipe__edge');
+const wipe = { p: 0 };
+function drawWipe() {
+  const e = wipe.p, W = wipeEl.clientWidth || innerWidth, H = wipeEl.clientHeight || innerHeight;
+  const yR = 1 - e, yL = yR + 0.26 * (1 - e); // bordo: sale prima a destra, poi si raddrizza
+  wipeEl.style.clipPath = `polygon(0 ${(yL * 100).toFixed(3)}%, 100% ${(yR * 100).toFixed(3)}%, 100% 100%, 0 100%)`;
+  const dy = (yR - yL) * H;
+  gsap.set(wipeEdge, { y: yL * H - 1, width: Math.hypot(W, dy), rotation: Math.atan2(dy, W) * 180 / Math.PI, opacity: e > 0.002 && e < 0.995 ? 1 - Math.max(0, (e - 0.9) / 0.095) : 0 });
+}
+function heroDisFallback() {
+  // senza WebGL la foto si spegne e basta
+  const fig = $('.hero__figure');
+  if (fig && !fig.classList.contains('is-gl')) gsap.set('.hero__img', { opacity: 1 - gsap.utils.clamp(0, 1, (heroDis.v - 0.3) / 0.6) });
+}
 let heroReady = false;
 let heroLive = !FILM_ON; // l'hero è composto (si può scratchare il disco)
 let heroDemoDone = false;
@@ -303,6 +331,7 @@ if (FILM_ON) {
       t: 1, duration: FILM, ease: 'none',
       onUpdate: () => {
         filmSeek(filmSt.t);
+        applyFilmZoom();
         // il festival apre il filtro della musica: in mezzo al video si sente il club, prima e dopo lo studio
         snd.scene(filmSt.t > 0.12 && filmSt.t < 0.82 ? 'B' : 'A');
       },
@@ -328,13 +357,15 @@ if (FILM_ON) {
 }
 const heroOut = gsap.timeline();
 heroOut
-  .to('.hero__row--1', { xPercent: -14, ease: 'none', duration: 1 }, 0)
-  .to('.hero__row--2', { xPercent: 14, ease: 'none', duration: 1 }, 0)
-  // Emanuele avanza verso chi guarda: cresce tenendo il viso al suo posto, poi la persiana lo copre
-  .fromTo('.hero__figure', { scale: 1 }, { scale: () => (isMobile() ? 1.3 : 1.42), transformOrigin: '50% 22%', ease: 'power1.in', duration: 1.1, immediateRender: false }, 0)
-  .to('.hero__grooves', { rotation: 160, ease: 'none', duration: 1.6 }, 0)
-  .to(['.hero__meta', '.hero__hint'], { autoAlpha: 0, duration: 0.3 }, 0.35)
-  .to(shutterBars, { scaleX: 1, duration: 0.55, ease: 'power2.inOut', stagger: 0.05 }, 0.9);
+  .to('.hero__row--1', { xPercent: -14, ease: 'none', duration: 1.6 }, 0)
+  .to('.hero__row--2', { xPercent: 14, ease: 'none', duration: 1.6 }, 0)
+  // Emanuele avanza appena verso chi guarda, diventa il ritratto a punti del loader, resta un attimo, poi i punti
+  // salgono e si spengono; intanto la pagina chiara sale dal basso e copre tutto
+  .fromTo('.hero__figure', { scale: 1 }, { scale: () => (isMobile() ? 1.1 : 1.14), transformOrigin: '50% 22%', ease: 'power1.out', duration: 1.6, immediateRender: false }, 0)
+  .to(heroDis, { v: 1, duration: 1.6, ease: 'none', onUpdate: heroDisFallback }, 0.1)
+  .to('.hero__grooves', { rotation: 160, autoAlpha: 0, ease: 'none', duration: 1 }, 0)
+  .to(['.hero__meta', '.hero__hint', '.spectrum'], { autoAlpha: 0, duration: 0.3 }, 0.3)
+  .to(wipe, { p: 1, duration: 1.2, ease: 'power2.inOut', onUpdate: drawWipe }, 0.7);
 heroOut.timeScale(heroOut.duration() / 1.3); // l'uscita dura 1,3 schermi, come prima
 heroTl.add(heroOut, FILM + COMPOSE);
 
@@ -360,7 +391,7 @@ function startHeroFx() {
   try {
     hfx = heroFx({
       figure: $('.hero__figure'), img: heroImg, pin: $('.hero__pin'), rows, chars: rowChars.flat(), snd, isMobile,
-      getKick: () => kick, getPulse: () => pulse, getActive: () => heroOn && heroLive,
+      getKick: () => kick, getPulse: () => pulse, getActive: () => heroOn && heroLive, getOut: () => heroDis.v,
       onScratch: () => { if (hintShown) gsap.to(hint, { autoAlpha: 0, duration: 0.4 }); hintShown = false; },
     });
   } catch (err) { console.warn(err); hfx = null; }
@@ -458,7 +489,7 @@ $$('.num').forEach((num) => {
 gsap.to('.num__rule--end i', { scaleX: 1, duration: 1.2, ease: 'power3.inOut', scrollTrigger: { trigger: '.num__rule--end', start: 'top 92%' } });
 
 /* ---------------- 4. STUDIO (gsap 046 + fader + 4 look) ---------------- */
-const roles = ['Autore', 'Compositore', 'Produttore', 'Sound engineer'];
+const roles = tr('roles');
 const wordBox = $('.studio__word');
 wordBox.style.position = 'relative';
 const roleLetters = roles.map((r, i) => {
@@ -925,7 +956,7 @@ if (finePointer) elasticType(giant.flat(), { base: 50, max: 78, radius: 150, isO
 
 /* ---------------- PLAYER: Spotify dentro la pagina ---------------- */
 // regola del progetto: la musica si ascolta qui (embed ufficiale + iFrame API), mai rimandando a Spotify
-const ARTIST = { id: '0dnLkdyWw9XCNQhGln0HZU', title: 'Emanuele Esposito', sub: 'Discografia completa · player Spotify integrato', cover: 'media/covers/artist.webp', bg: '#e52b23', fg: 'ink' };
+const ARTIST = { id: '0dnLkdyWw9XCNQhGln0HZU', title: 'Emanuele Esposito', sub: tr('artistSub'), cover: 'media/covers/artist.webp', bg: '#e52b23', fg: 'ink' };
 // colori del player: il colore predominante della copertina (calcolato una volta sui file, in tracks-data)
 // e il testo, nero o carta, scelto perché resti leggibile (≥ 4.5:1)
 const INK = '#050203';
@@ -1036,7 +1067,7 @@ function fill() {
   chars.forEach((c) => c.setAttribute('aria-hidden', 'true'));
   pSub.textContent = pMode === 'artist' ? t.sub : [t.sub, t.year, t.len].filter(Boolean).join(' · ');
   pCover.src = t.cover;
-  pNow.firstChild.textContent = pMode === 'artist' ? 'Discografia · ' : 'Ora sul piatto · ';
+  pNow.firstChild.textContent = pMode === 'artist' ? tr('discography') : tr('nowPlaying');
   pN.textContent = pMode === 'artist' ? 'Spotify' : String(pIdx + 1).padStart(2, '0');
   pTot.textContent = pMode === 'artist' ? '' : ' / ' + TRACKS.length;
   tlRows.forEach((r, i) => $('a', r).classList.toggle('is-playing', pMode === 'track' && i === pIdx));
@@ -1600,7 +1631,7 @@ gsap.ticker.add(function loading() {
 
 function ready() {
   if (loaderFx) loaderFx.st.p = 1.2;
-  loaderState.textContent = 'Lato A pronto';
+  loaderState.textContent = tr('loaderReady');
   // nei browser automatizzati dei test si entra da soli e in silenzio (?gate forza la scelta)
   const force = new URLSearchParams(location.search).has('gate');
   if (navigator.webdriver && !force) { enter('off'); return; }
@@ -1652,7 +1683,9 @@ function enter(mode) {
   const tl = gsap.timeline();
   tl.to(['.loader__gate', '.loader__top', '.loader__count', '.loader__line'], { autoAlpha: 0, y: 10, duration: 0.5, ease: 'power2.in', stagger: 0.04 }, 0)
     .to(loader, { backgroundColor: 'rgba(5,2,3,0)', duration: 0.6, ease: 'power1.out' }, 0.2)
-    .fromTo('.film__cue', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 1.1);
+    // la foto inizia ad avvicinarsi mentre i punti si sciolgono, poi compare "scorri per continuare"
+    .to(filmZoom, { z: isMobile() ? 1.16 : 1.2, duration: 9, ease: 'sine.out', onUpdate: applyFilmZoom }, 0.45)
+    .call(() => { if (filmSt.t < 0.01) gsap.fromTo('.film__cue', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }); }, null, 2.6);
   if (loaderFx) tl.to(loaderFx.st, { out: 1, duration: 1, ease: 'power2.inOut' }, 0.35);
   tl.add(done, 1.4);
 }
