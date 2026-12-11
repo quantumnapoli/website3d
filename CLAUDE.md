@@ -41,6 +41,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
 - `docs/RIFERIMENTI-ORYZO.md`: analisi degli effetti di oryzo.ai (Lusion) con la meccanica di ognuno e i 12 da rifare per la libreria.
 - `docs/RIFERIMENTI-KILN75.md`: come è fatta la tastiera che si smonta allo scroll (sequenza di fotogrammi, configuratore, suoni Web Audio) e come rifarla.
+- `docs/RIFERIMENTI-PREMOTIO.md`: analisi di premotio.com (una scena WebGL con le stesse carte che cambiano disposizione a ogni sezione, distorsioni Flare/Prism/Bend, cornice che cambia formato) e i 12 effetti da rifare.
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 - `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
