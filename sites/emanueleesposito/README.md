@@ -159,6 +159,10 @@ entra il nome.
 
 > Scusami, la lingua deve essere in base alla lingua del browser, non al paese. Quindi, se il mio browser è in italiano, tutto in italiano; altrimenti, è tutto in inglese.
 
+### Revisione 25 del committente (testuale, con uno screenshot dell'invito "Scorri per continuare")
+
+> scorri devi mettere il mouse con il movimento dello scroll
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -369,6 +373,12 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 25: gli inviti a scorrere ("Scorri per continuare" dopo il loader e "Scorri, metti la puntina" nell'hero)
+  hanno il mouse disegnato in CSS con la rotella rossa che scende e si spegne, come quando si scrolla, al posto della
+  linetta. Sui touch (`hover: none` e `pointer: coarse`) diventa un dito che scorre verso l'alto lungo un filo. Con
+  "riduci movimento" la rotella sta ferma. In più, finché il banner dei cookie è aperto in basso, la sua altezza
+  (letta nello shadow DOM di GetTerms, `#gtCookieWidget`) va in `--cookie-h` e il bottone "Enter the world" e
+  l'invito a scorrere salgono sopra la barra invece di finirci sotto; chiuso il banner tornano al loro posto.
 - Revisione 24: la lingua la decide il browser, non più il paese. Prima lingua del browser in italiano (`it`, `it-IT`,
   `it-CH`…) → tutto in italiano; qualsiasi altra → tutto in inglese. Anche il banner dei cookie GetTerms segue la
   pagina (versione `/it` o `/en-us`, caricata dallo script in testa; il blocco automatico è identico nelle due lingue e

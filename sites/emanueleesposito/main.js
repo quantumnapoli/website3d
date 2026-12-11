@@ -20,6 +20,38 @@ const isMobile = () => mq.matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// Banner dei cookie (GetTerms, in uno shadow DOM): finché è aperto in basso, la sua altezza va in --cookie-h,
+// così il bottone del loader e l'invito "Scorri per continuare" salgono sopra la barra invece di finirci sotto.
+(() => {
+  const root = document.documentElement;
+  let wrap = null, mo = null, ro = null, bar = null;
+  const measure = () => {
+    const el = wrap && wrap.shadowRoot && wrap.shadowRoot.getElementById('gtCookieWidget');
+    if (el !== bar) { if (ro) ro.disconnect(); bar = el; if (bar && window.ResizeObserver) { ro = new ResizeObserver(measure); ro.observe(bar); } }
+    let h = 0;
+    if (bar) {
+      // offsetHeight e "bottom" calcolato non risentono dell'animazione d'ingresso della barra (transform)
+      const cs = getComputedStyle(bar), b = parseFloat(cs.bottom), oh = bar.offsetHeight;
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && oh > 0 && oh < innerHeight * 0.6 && b >= 0 && b < 40) h = Math.ceil(oh + b);
+    }
+    root.style.setProperty('--cookie-h', h + 'px');
+  };
+  const hook = () => {
+    wrap = document.querySelector('cookie-widget-wrapper');
+    if (!wrap || !wrap.shadowRoot) return false;
+    mo = new MutationObserver(measure);
+    mo.observe(wrap.shadowRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+    measure();
+    return true;
+  };
+  if (!hook()) {
+    const wait = new MutationObserver(() => { if (hook()) wait.disconnect(); });
+    wait.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => wait.disconnect(), 30000);
+  }
+  addEventListener('resize', measure);
+})();
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 // il suono vive in sound.js (Web Audio, tutto sintetizzato); qui solo i richiami alle animazioni

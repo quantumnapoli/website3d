@@ -43,7 +43,7 @@ const HTML = [
   // hero e film
   ['.hero__meta--top .lbl', ['Press kit', 'Naples, Italy', '● Side A']],
   ['.film__cue-t', 'Scroll to continue'],
-  ['.hero__cue', '<span class="hero__cue-line"></span>Scroll, drop the needle'],
+  ['.hero__cue', '<span class="mouse" aria-hidden="true"><span class="mouse__wheel"></span></span>Scroll, drop the needle'],
   ['.hero__hint-in', '<span class="hero__hint-arr">←</span> Drag the record <span class="hero__hint-arr">→</span>'],
   // bio
   ['.bio__head .lbl:first-child', 'Biography'],
