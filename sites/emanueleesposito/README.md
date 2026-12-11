@@ -167,6 +167,10 @@ entra il nome.
 
 > Fai il mouse un po' più grande e centrale sopra la scrittra
 
+### Revisione 27 del committente (testuale)
+
+> Vuoi aggiungere un'area tour subito sotto la Hero, prima o dopo il Chi siamoel senso, l'artista.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -377,6 +381,18 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 27: nuova sezione **Tour** (`#tour`) subito dopo la biografia, prima dei numeri. Dopo e non prima della
+  bio perché l'uscita dall'hero (Emanuele che si dissolve, la carta che sale) è costruita per diventare la biografia:
+  prima chi è, poi dove suona. Sezione chiara come le vicine: etichetta "● Live · date ufficiali", titolo "In tour
+  nel mondo" (EN "On tour worldwide"), una riga di testo, l'elenco tra due filetti, il bottone "Tutte le date su
+  Bandsintown" e il link a Booking. Nel fader c'è la nuova tacca "Tour" e la sezione entra nell'aggancio dello scroll.
+  **Le date non sono scritte nel sito** (nessun dato inventato): le porta il widget ufficiale Bandsintown
+  (`widgetv3.bandsintown.com`, artista `id_860911`, lo stesso profilo già linkato nel booking), caricato solo quando
+  la sezione si avvicina, nella lingua della pagina, con colori e caratteri del sito (attributi `data-*` del widget e
+  CSS sulle classi `bit-*`). Mentre carica si vede "Carico le date da Bandsintown…"; se il widget non arriva entro 12 s
+  (rete, blocchi, consenso cookie) resta "Le date non si sono caricate qui: le trovi tutte su Bandsintown." con il
+  bottone. Da verificare sul sito pubblicato: in questo ambiente Bandsintown è bloccato dalla rete, quindi l'elenco
+  vero delle date non si è potuto vedere (e `scripts/test-sites.mjs` qui segnala la richiesta bloccata).
 - Revisione 26: in "Scorri per continuare" il mouse è più grande (30×46 px invece di 20×31) e sta centrato sopra la
   scritta invece che di lato. Le misure del mouse sono in em, quindi la grandezza la decide il font-size (15px qui,
   10px nell'invito dell'hero, che resta accanto al testo). Al telefono il dito che sale è ingrandito nella stessa misura.

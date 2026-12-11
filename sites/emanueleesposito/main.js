@@ -7,7 +7,7 @@
 // Effetti dal catalogo docs/gsap riscritti qui: 006 (paragrafi parola per parola), 046 (lettere mescolate),
 // 011 (scroll orizzontale), 024 (marquee opposti), 030 (copertina sulla voce della lista).
 
-import { t as tr } from './i18n.js'; // prima di tutto: i testi in inglese vanno messi prima di spezzarli
+import { t as tr, LANG } from './i18n.js'; // prima di tutto: i testi in inglese vanno messi prima di spezzarli
 import { heroFx } from './hero-fx.js';
 
 const gsap = window.gsap;
@@ -484,6 +484,54 @@ for (let i = 0; i < paras.length - 1; i++) {
 bioTl.to({}, { duration: 0.8 });
 bioStops.push(bioTl.duration());
 gsap.fromTo('.bio__rule i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#bio', start: 'top top', end: () => '+=' + window.innerHeight * 2.4, scrub: true } });
+
+/* ---------------- 2b. TOUR (widget Bandsintown) ---------------- */
+// Le date non sono scritte nel sito: le porta il widget ufficiale Bandsintown, caricato quando la sezione si avvicina.
+// Se il widget non arriva (rete, blocchi, consenso cookie) resta il rimando a Bandsintown.
+(() => {
+  const box = $('.tour__widget'), state = $('.tour__state'), stateT = $('.tour__state-t');
+  if (!box || !state) return;
+  const opts = {
+    'artist-name': 'id_860911', language: LANG, 'display-local-dates': 'false', 'display-past-dates': 'false',
+    'auto-style': 'false', 'text-color': '#050203', 'link-color': '#c01a11', 'link-text-color': '#e7e4e0',
+    'background-color': 'rgba(0,0,0,0)', 'separator-color': 'rgba(5,2,3,0.15)', 'popup-background-color': '#e7e4e0',
+    'display-limit': '12', 'display-start-time': 'false', 'display-lineup': 'false', 'display-play-my-city': 'false',
+    'display-details': 'false', 'widget-width': '100%', 'bit-logo-color': '#57534f',
+  };
+  let done = false, refreshT = 0;
+  const refresh = () => { clearTimeout(refreshT); refreshT = setTimeout(() => ScrollTrigger.refresh(), 250); };
+  const fail = () => {
+    if (done) return; done = true;
+    state.dataset.state = 'fail';
+    stateT.textContent = tr('tourFail');
+    refresh();
+  };
+  const ready = () => {
+    if (done) return; done = true;
+    state.hidden = true;
+    refresh();
+  };
+  const watch = new MutationObserver(() => {
+    if ([...box.querySelectorAll('[class*="bit-"]')].some((el) => !el.classList.contains('bit-widget-initializer'))) ready();
+    if (done) refresh(); // il widget può crescere dopo (date caricate in un secondo momento)
+  });
+  const load = () => {
+    const a = document.createElement('a');
+    a.className = 'bit-widget-initializer';
+    Object.entries(opts).forEach(([k, v]) => a.setAttribute('data-' + k, v));
+    box.appendChild(a);
+    watch.observe(box, { childList: true, subtree: true });
+    const sc = document.createElement('script');
+    sc.src = 'https://widgetv3.bandsintown.com/main.min.js';
+    sc.charset = 'utf-8';
+    sc.async = true;
+    sc.onerror = fail;
+    document.body.appendChild(sc);
+    setTimeout(fail, 12000);
+  };
+  const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '150% 0px' });
+  io.observe($('#tour'));
+})();
 
 /* ---------------- 3. NUMERI ---------------- */
 $$('.odo').forEach((odo) => {
@@ -1335,6 +1383,7 @@ const tl2y = (tl, time) => { const st = tl.scrollTrigger; return st.start + (tim
 const SECTIONS = [
   { id: 'hero', stops: () => (FILM_ON ? [0, tl2y(heroTl, FILM), tl2y(heroTl, HERO_LIVE)] : [0]), free: FILM_ON ? () => [8, tl2y(heroTl, FILM) - 8] : null },
   { id: 'bio', stops: () => bioStops.map((t) => tl2y(bioTl, t)) },
+  { id: 'tour' },
   { id: 'numbers' },
   { id: 'studio', stops: () => studioStops.map((t) => tl2y(studioTl, t)) },
   { id: 'tracks' },

@@ -8,6 +8,7 @@ const T = {
   it: {
     loaderLoading: 'Carico il Lato A',
     loaderReady: 'Lato A pronto',
+    tourFail: 'Le date non si sono caricate qui: le trovi tutte su Bandsintown.',
     nowPlaying: 'Ora sul piatto · ',
     discography: 'Discografia · ',
     artistSub: 'Discografia completa · player Spotify integrato',
@@ -17,6 +18,7 @@ const T = {
   en: {
     loaderLoading: 'Loading Side A',
     loaderReady: 'Side A ready',
+    tourFail: "The dates didn't load here: you'll find them all on Bandsintown.",
     nowPlaying: 'Now on the deck · ',
     discography: 'Discography · ',
     artistSub: 'Full discography · built-in Spotify player',
@@ -38,7 +40,7 @@ const HTML = [
   ['.snd__menu [data-mode="all"]', '<span class="snd__dot" aria-hidden="true"></span>Music + effects'],
   ['.snd__menu [data-mode="fx"]', '<span class="snd__dot" aria-hidden="true"></span>Effects only'],
   ['.snd__menu [data-mode="off"]', '<span class="snd__dot" aria-hidden="true"></span>Silence'],
-  ['.fader__marks a', ['Start', 'Biography', 'Numbers', 'Studio', 'Tracks', 'Club', 'World', 'Booking']],
+  ['.fader__marks a', ['Start', 'Biography', 'Tour', 'Numbers', 'Studio', 'Tracks', 'Club', 'World', 'Booking']],
   ['.fader__tip', 'Start'],
   // hero e film
   ['.hero__meta--top .lbl', ['Press kit', 'Naples, Italy', '● Side A']],
@@ -47,6 +49,11 @@ const HTML = [
   ['.hero__hint-in', '<span class="hero__hint-arr">←</span> Drag the record <span class="hero__hint-arr">→</span>'],
   // bio
   ['.bio__head .lbl:first-child', 'Biography'],
+  ['.tour__lbl', '● Live · official dates'],
+  ['.tour__title', 'On tour<br>worldwide'],
+  ['.tour__note', 'Emanuele\'s next dates behind the decks, updated automatically from Bandsintown.'],
+  ['.tour__state-t', 'Loading dates from Bandsintown…'],
+  ['.tour__cta .btn > span:first-child', 'All dates on Bandsintown'],
   ['.bio__p', [
     'A charismatic DJ and music influencer. Gold and Platinum certified records, hundreds of released tracks, dozens of collaborations with top artists.',
     'Over 100 million streams worldwide and number one on Shazam with <em>It\'s Not Right</em>.',

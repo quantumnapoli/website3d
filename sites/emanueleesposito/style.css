@@ -312,6 +312,38 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .bio__rule i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
 
 /* ================= 3. NUMERI ================= */
+/* 2b. TOUR: il widget Bandsintown, ridisegnato con i colori e i caratteri del sito */
+.tour { position: relative; background: var(--paper); color: var(--ink); padding: 120px var(--pad) 130px; }
+.tour::before { content: ""; position: absolute; left: var(--pad); right: var(--pad); top: 0; height: 1px; background: rgba(5,2,3,.15); }
+.tour__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 44px; }
+.tour__lbl { color: var(--red-deep); }
+.tour__title { margin: 22px 0 0; font: 900 clamp(60px, 10vw, 180px)/.84 var(--f-d); font-stretch: 50%; text-transform: uppercase; }
+.tour__note { max-width: 30ch; margin: 0 0 8px; font: 400 15px/1.45 var(--f-t); color: var(--gray-ink); }
+.tour__dates { position: relative; min-height: 120px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.tour__state { display: flex; align-items: center; gap: 14px; margin: 0; padding: 40px 12px; font: 400 13px/1.4 var(--f-m); color: var(--gray-ink); }
+.tour__state[hidden] { display: none; }
+.tour__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: tourDot 1.2s var(--ease) infinite alternate; }
+.tour__state[data-state="fail"] .tour__dot { animation: none; }
+@keyframes tourDot { from { transform: scale(.6); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+.tour__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 44px; }
+/* dentro il widget (classi bit-*): caratteri del sito, righe come la tracklist, date in mono */
+.tour__widget { font: 400 15px/1.4 var(--f-t); color: var(--ink); }
+.tour__widget:empty { display: none; }
+.tour__widget, .tour__widget * { font-family: var(--f-t) !important; }
+.tour__widget [class*="bit-date"], .tour__widget [class*="bit-date"] * { font-family: var(--f-m) !important; font-size: 12px !important; letter-spacing: .04em; text-transform: uppercase; }
+.tour__widget [class*="bit-venue"], .tour__widget [class*="bit-venue"] * { font-family: var(--f-d) !important; font-weight: 900 !important; font-stretch: 56%; font-size: clamp(22px, 2.4vw, 38px) !important; line-height: 1 !important; text-transform: uppercase; }
+.tour__widget [class*="bit-location"], .tour__widget [class*="bit-location"] * { font-family: var(--f-m) !important; font-size: 12px !important; color: var(--gray-ink) !important; }
+.tour__widget [class*="bit-event"]:not([class*="bit-event-"]) { transition: background .3s; }
+@media (hover: hover) { .tour__widget [class*="bit-event"]:not([class*="bit-event-"]):hover { background: rgba(230,43,32,.07); } }
+.tour__widget a[class*="bit-button"], .tour__widget [class*="bit-button"] a { border-radius: 999px !important; font-family: var(--f-d) !important; font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase; font-size: 11px !important; }
+@media (max-width: 860px) {
+  .tour { padding: 96px var(--pad) 100px; }
+  .tour__head { flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: 32px; }
+  .tour__title { font-size: min(21vw, 120px); }
+  .tour__cta { gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .tour__dot { animation: none; } }
+
 .numbers { position: relative; background: var(--paper); color: var(--ink); }
 .numbers__pin { position: relative; min-height: 100vh; min-height: 100svh; padding: 110px var(--pad) var(--pad); display: flex; flex-direction: column; justify-content: center; }
 .numbers__lbl { margin-bottom: 26px; }
