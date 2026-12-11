@@ -163,6 +163,10 @@ entra il nome.
 
 > scorri devi mettere il mouse con il movimento dello scroll
 
+### Revisione 26 del committente (testuale)
+
+> Fai il mouse un po' più grande e centrale sopra la scrittra
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -373,6 +377,9 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 26: in "Scorri per continuare" il mouse è più grande (30×46 px invece di 20×31) e sta centrato sopra la
+  scritta invece che di lato. Le misure del mouse sono in em, quindi la grandezza la decide il font-size (15px qui,
+  10px nell'invito dell'hero, che resta accanto al testo). Al telefono il dito che sale è ingrandito nella stessa misura.
 - Revisione 25: gli inviti a scorrere ("Scorri per continuare" dopo il loader e "Scorri, metti la puntina" nell'hero)
   hanno il mouse disegnato in CSS con la rotella rossa che scende e si spegne, come quando si scrolla, al posto della
   linetta. Sui touch (`hover: none` e `pointer: coarse`) diventa un dito che scorre verso l'alto lungo un filo. Con
