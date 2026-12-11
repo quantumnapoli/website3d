@@ -63,11 +63,22 @@ function aggiornaDom(p) {
 }
 
 /* ---------- WebGL (senza rifiutare il software: niente failIfMajorPerformanceCaveat) ---------- */
-let renderer;
-try {
-	renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: false, alpha: false, powerPreference: 'high-performance' });
-} catch (e) {
-	renderer = null;
+// prova a parte: se il contesto non c'è, niente renderer (e niente errori in console)
+const conWebgl = (() => {
+	try {
+		const c = document.createElement('canvas');
+		return !!(c.getContext('webgl2') || c.getContext('webgl'));
+	} catch (e) {
+		return false;
+	}
+})();
+let renderer = null;
+if (conWebgl) {
+	try {
+		renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: false, alpha: false, powerPreference: 'high-performance' });
+	} catch (e) {
+		renderer = null;
+	}
 }
 
 if (!renderer) {

@@ -1,0 +1,15 @@
+{
+  "id": "155",
+  "slug": "aspect_frame_morph",
+  "nome": "Aspect Frame Morph",
+  "titolo": "Cornice che cambia formato allo scroll",
+  "descrizione": "Sezione in pin: una cornice nera passa da 9:16 a 3:4, 4:5, 1:1, 4:3 e 16:9 con una molla poco smorzata, tra guide tratteggiate e fasce a righe degli altri formati; dentro, una spirale di carte three.js gira e si riordina sul formato vivo (elica a più giri nei formati alti, anello unico in quelli larghi), mentre le pillole di formato, risoluzione e fotogrammi si accendono in sincronia. Utile per spiegare formati, taglie e misure (stampe, cornici, materassi, imballi).",
+  "fonte": "Su richiesta",
+  "ref": "P10",
+  "ispirato_a": "Cornice che cambia formato",
+  "attivazione": ["scroll", "pin", "click", "mouse", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "three.js", "shader", "svg"],
+  "mobile": "ok",
+  "note_mobile": "Su schermo stretto titolo in alto, cornice al centro e pillole sotto; un tocco su un formato porta lo scroll a quel formato. Senza mouse la spirale oscilla da sola.",
+  "poster_shot": { "scrollFrac": 0.56, "wait": 1500, "after": 900 }
+}

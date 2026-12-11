@@ -1,0 +1,15 @@
+{
+  "id": "157",
+  "slug": "phone_fly_in_follow",
+  "nome": "Phone Fly In Follow",
+  "titolo": "Telefono 3D che arriva di taglio e segue il puntatore",
+  "descrizione": "Sezione in pin: uno smartphone procedurale (corpo estruso con smusso metallico, vetri, isola della fotocamera, tasti) arriva di taglio da destra con una scia cromatica in post-produzione legata alla sua velocità, si raddrizza mostrando l'app (schermo in canvas 2D che passa da Catalogo a Scheda a Raccolta durante lo scroll), si inclina verso il puntatore con una molla e uscendo ruota e se ne va a sinistra. Per presentare un'app, una prenotazione o un menu digitale.",
+  "fonte": "Su richiesta",
+  "ref": "P9",
+  "ispirato_a": "Telefono 3D che arriva e segue il mouse",
+  "attivazione": ["scroll", "pin", "scrub", "mouse", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "three.js", "shader", "canvas2d"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch niente inseguimento del dito: il telefono oscilla da solo con la stessa molla (nessun giroscopio, nessun permesso); testo in alto e indice delle schermate in basso.",
+  "poster_shot": { "scrollFrac": 0.5, "wait": 1500, "after": 900 }
+}

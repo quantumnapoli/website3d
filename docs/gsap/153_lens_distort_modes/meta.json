@@ -11,5 +11,5 @@
   "tecnica": ["three.js", "shader", "canvas2d", "gsap", "scrolltrigger", "lenis", "css"],
   "mobile": "adattato",
   "note_mobile": "Mosaico in due colonne verticali, distorsioni un po' più leggere e centro della lente che deriva da solo; pillole e cursore si usano col dito, lo scroll nativo cambia la lente.",
-  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 1400 }
+  "poster_shot": { "scrollFrac": 0.35, "wait": 1500, "after": 1400 }
 }

@@ -34,7 +34,7 @@
 		// tre giri completi di parole bastano a coprire la finestra mentre la fase fa il giro
 		for (let k = 0; k < 3; k++) parole.forEach((p) => nastro.appendChild(crea('', p)));
 		fin.append(misura, nastro);
-		const chiusa = crea('bw__par', ')');
+		const chiusa = crea('bw__par bw__par--c', ')');
 		[aperta, fin, chiusa].forEach((n) => n.setAttribute('aria-hidden', 'true'));
 		el.append(aperta, fin, chiusa, crea('sr', testoSr));
 		return {

@@ -293,7 +293,7 @@ function automatico(p) {
 	// l'intensità sale nella prima parte del tratto e poi resta alta: al cambio la lente vecchia sfuma, la nuova cresce
 	const s = t < 0.6 ? t / 0.6 : 1;
 	const liscio = s * s * (3 - 2 * s);
-	return { modo, intensita: 0.32 + 0.56 * liscio };
+	return { modo, intensita: 0.52 + 0.36 * liscio };
 }
 ScrollTrigger.create({
 	trigger: sezione,
@@ -330,6 +330,8 @@ let qualita = tocco ? 0.85 : 1;
 const passi = tocco ? 20 : 28;
 
 function avviaWebgl() {
+	// prova su un canvas a parte: se WebGL2 manca si passa al ripiego senza messaggi d'errore di three.js
+	if (!document.createElement('canvas').getContext('webgl2')) return false;
 	try {
 		renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: false, alpha: false, powerPreference: 'high-performance' });
 	} catch (err) {
@@ -390,7 +392,7 @@ function fotogramma() {
 	// pesi e intensità inseguiti (esponenziale): i cambi di lente sono dissolvenze, mai scatti
 	const rapido = riduci ? 1 : 1 - Math.exp(-dt * 2.8);
 	for (let i = 0; i < 3; i++) stato.pesi[i] += ((stato.modo === i + 1 ? 1 : 0) - stato.pesi[i]) * rapido;
-	stato.quanto += (stato.intensita - stato.quanto) * (riduci ? 1 : 1 - Math.exp(-dt * 6));
+	stato.quanto += (stato.intensita - stato.quanto) * (riduci ? 1 : 1 - Math.exp(-dt * 3.5));
 
 	// centro della lente: molla poco smorzata (ω = 2π/0,6 s, ζ ≈ 0,45) a passo fisso
 	if (tocco && !riduci) {

@@ -25,6 +25,7 @@ const sezione = document.querySelector('.dispositivo');
 const pinEl = document.querySelector('.dispositivo__pin');
 const canvas = document.querySelector('.dispositivo__canvas');
 const voci = [...document.querySelectorAll('.schermata')];
+const testoEl = document.querySelector('.testo');
 
 /* ---------- misure del telefono (unità di scena) ---------- */
 const TEL = { w: 0.72, h: 1.5, d: 0.078, r: 0.118, bs: 0.018, bt: 0.02 };
@@ -51,8 +52,13 @@ schermo.pronto.then(() => { schermoSporco = true; });
 
 /* ---------- renderer (con ripiego) ---------- */
 let renderer = null;
+// prova silenziosa: se il browser non dà un contesto WebGL si passa subito al ripiego, senza errori in console
+const provaGl = document.createElement('canvas');
+const glProva = provaGl.getContext('webgl2') || provaGl.getContext('webgl');
+const glOk = !!glProva;
+glProva?.getExtension('WEBGL_lose_context')?.loseContext();
 try {
-	renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+	if (glOk) renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
 } catch (err) {
 	renderer = null;
 }
@@ -238,25 +244,28 @@ if (renderer) {
 					vec4 c = texture2D(tScena, vUv);
 					col = uCarta * (1.0 - c.a) + c.rgb;
 				} else {
-					// scia: ogni canale viene stirato all'indietro lungo il moto, il rosso più del verde, il verde più del blu
+					// scia: ogni pixel raccoglie ciò che il telefono ha appena attraversato (uScia punta nel verso del moto,
+					// quindi la scia resta dietro); il rosso è stirato più del verde, il verde più del blu.
+					// Un piccolo rumore per pixel sposta i campioni e fonde le copie in una scia continua.
+					float rumore = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
 					vec3 somma = vec3(0.0), alfa = vec3(0.0); float pesi = 0.0;
 					for (int i = 0; i < 16; i++) {
 						if (i >= uN) break;
-						float t = float(i) / float(uN - 1);
-						float w = 1.0 - t * 0.78;
-						vec4 r = texture2D(tScena, vUv - uScia * t);
-						vec4 g = texture2D(tScena, vUv - uScia * t * 0.62);
-						vec4 b = texture2D(tScena, vUv - uScia * t * 0.3);
+						float t = (float(i) + rumore) / float(uN);
+						float w = 1.0 - t * 0.7;
+						vec4 r = texture2D(tScena, vUv + uScia * t);
+						vec4 g = texture2D(tScena, vUv + uScia * t * 0.58);
+						vec4 b = texture2D(tScena, vUv + uScia * t * 0.2);
 						somma += vec3(r.r, g.g, b.b) * w;
 						alfa += vec3(r.a, g.a, b.a) * w;
 						pesi += w;
 					}
-					// la copia "presente" pesa di più: il telefono resta leggibile anche mentre corre
+					float k = clamp(uForza * 4.5, 0.0, 0.8);
+					somma *= k / pesi; alfa *= k / pesi;
+					vec3 dietro = uCarta * (1.0 - alfa) + somma;
+					// il telefono "presente" resta nitido sopra la sua scia
 					vec4 c = texture2D(tScena, vUv);
-					float k = clamp(uForza * 6.0, 0.0, 0.72);
-					somma = mix(c.rgb, somma / pesi, k);
-					alfa = mix(vec3(c.a), alfa / pesi, k);
-					col = uCarta * (1.0 - alfa) + somma;
+					col = dietro * (1.0 - c.a) + c.rgb;
 				}
 				gl_FragColor = vec4(col, 1.0);
 				#include <colorspace_fragment>
@@ -292,11 +301,11 @@ function impagina() {
 	renderer.setSize(W, H, false);
 	rt.setSize(Math.round(W * dpr), Math.round(H * dpr));
 	camera.aspect = W / H;
-	// il telefono occupa il 70% dell'altezza (52% su telefono, e non più del 54% della larghezza)
+	// il telefono occupa il 74% dell'altezza (56% su schermi stretti, e non più del 60% della larghezza)
 	const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-	const quota = stretto ? 0.5 : 0.74;
+	const quota = stretto ? 0.56 : 0.74;
 	let d = TEL.h / (quota * 2 * tan);
-	d = Math.max(d, TEL.w / (0.54 * 2 * tan * camera.aspect));
+	d = Math.max(d, TEL.w / (0.6 * 2 * tan * camera.aspect));
 	camera.position.set(0, 0, d);
 	camera.lookAt(0, 0, 0);
 	camera.updateProjectionMatrix();
@@ -323,12 +332,14 @@ const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 function aggiornaBersagli(p, tempo) {
 	const e = liscio(ENTRA[0], ENTRA[1], p);
 	const u = liscio(ESCE[0], ESCE[1], p);
-	// arrivo: di taglio da destra (schermo rivolto verso la direzione di marcia), poi si raddrizza
-	let x = THREE.MathUtils.lerp(vista.fuori, vista.cx, e);
-	let y = vista.cy + (1 - e) * -0.18;
-	let ry = THREE.MathUtils.lerp(-1.52, 0, e);
-	let rx = (1 - e) * 0.22;
-	let rz = (1 - e) * -0.34;
+	// arrivo: di taglio da destra (schermo rivolto verso la direzione di marcia); prima corre, poi si raddrizza
+	const corsa = 1 - Math.pow(1 - liscio(ENTRA[0], ENTRA[0] + (ENTRA[1] - ENTRA[0]) * 0.7, p), 2);
+	const gira = liscio(ENTRA[0] + (ENTRA[1] - ENTRA[0]) * 0.35, ENTRA[1], p);
+	let x = THREE.MathUtils.lerp(vista.fuori, vista.cx, corsa);
+	let y = vista.cy + (1 - e) * -0.16;
+	let ry = THREE.MathUtils.lerp(-1.45, 0, gira);
+	let rx = (1 - gira) * 0.2;
+	let rz = (1 - gira) * -0.3;
 	// uscita: ruota mostrando il retro e se ne va a sinistra
 	x = THREE.MathUtils.lerp(x, -vista.fuori, u * u);
 	ry += u * 2.1;
@@ -363,6 +374,8 @@ ScrollTrigger.create({
 	onUpdate: (self) => {
 		progresso = self.progress;
 		vaiA(schermataDa(progresso));
+		// il testo si fa da parte mentre il telefono esce passando sopra la colonna di sinistra
+		testoEl.style.opacity = (1 - 0.85 * liscio(0.8, 0.9, progresso)).toFixed(3);
 		// la griglia del catalogo scorre un poco mentre è in scena
 		const sc = liscio(0.2, 0.45, progresso) * 150;
 		if (Math.abs(sc - statoSchermo.scorri) > 0.4) { statoSchermo.scorri = sc; schermoSporco = true; }
@@ -407,11 +420,10 @@ function frame(time, deltaMs) {
 	ombra.position.set(posa.x.x + 0.1, posa.y.x - 0.13, -0.75);
 	ombra.scale.set(largo, 1, 1);
 	ombra.rotation.z = posa.rz.x;
-	matOmbra.opacity = 0.3 * (0.4 + 0.6 * largo);
+	matOmbra.opacity = 0.3 * Math.pow(largo, 1.5);
 
 	// velocità sullo schermo: il punto del telefono che corre di più decide la scia
 	let migliore = 0;
-	scia.multiplyScalar(0.8);
 	LOCALI.forEach((l, i) => {
 		_a.copy(l).applyMatrix4(telefono.matrixWorld).project(camera);
 		const vx = (_a.x - puntiPrima[i].x) * 0.5, vy = (_a.y - puntiPrima[i].y) * 0.5;
@@ -422,12 +434,16 @@ function frame(time, deltaMs) {
 			_b.set(vx / delta, vy / delta, 0);
 		}
 	});
+	// inseguimento a tempo (non a fotogrammi): la scia è la stessa a 60 fps e su una macchina lenta
+	const segui = 1 - Math.exp(-delta * 16);
+	let tx = 0, ty = 0;
 	if (!riduci && migliore > 0.05) {
-		const lung = Math.min(0.3, migliore * 0.12);
-		const k = lung / migliore;
-		scia.x += (_b.x * k - scia.x) * 0.35;
-		scia.y += (_b.y * k - scia.y) * 0.35;
+		const lung = Math.min(0.42, migliore * 0.28);
+		tx = _b.x * lung / migliore;
+		ty = _b.y * lung / migliore;
 	}
+	scia.x += (tx - scia.x) * segui;
+	scia.y += (ty - scia.y) * segui;
 	primo = false;
 	postMat.uniforms.uScia.value.copy(scia);
 	postMat.uniforms.uForza.value = scia.length();

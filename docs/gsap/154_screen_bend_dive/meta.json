@@ -11,5 +11,5 @@
   "tecnica": ["three.js", "shader", "canvas2d", "gsap", "scrolltrigger", "lenis", "css"],
   "mobile": "ok",
   "note_mobile": "Scroll nativo col dito: la frase sta sopra il riquadro (in 4:3) e il tuffo riempie lo schermo verticale, con la foto ritagliata in verticale.",
-  "poster_shot": { "scrollFrac": 0.34, "wait": 1500, "after": 800 }
+  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 800 }
 }

@@ -31,11 +31,22 @@ let seme = 160;
 const caso = () => ((seme = (seme * 16807) % 2147483647) / 2147483647);
 const DUE_PI = Math.PI * 2;
 
+// prova a parte: se il contesto non c'è, niente renderer (e niente errori in console)
+const conWebgl = (() => {
+	try {
+		const c = document.createElement('canvas');
+		return !!(c.getContext('webgl2') || c.getContext('webgl'));
+	} catch (e) {
+		return false;
+	}
+})();
 let renderer = null;
-try {
-	renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: false, alpha: false, powerPreference: 'high-performance' });
-} catch (e) {
-	renderer = null;
+if (conWebgl) {
+	try {
+		renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: false, alpha: false, powerPreference: 'high-performance' });
+	} catch (e) {
+		renderer = null;
+	}
 }
 if (!renderer) radice.classList.add('senza-webgl');
 else avvia(renderer);
@@ -84,7 +95,7 @@ function avvia(renderer) {
 			uCella: { value: new THREE.Vector2(CW / AW, CH / AH) },
 			uCarta: { value: new THREE.Color(0xf3f1ec) },
 			uRaggio: { value: 0.035 },
-			uNebbia: { value: 0.5 },
+			uNebbia: { value: 0.38 },
 			uSfoca: { value: 3.2 },
 		},
 		vertexShader: /* glsl */ `
@@ -186,7 +197,7 @@ function avvia(renderer) {
 		camera.far = D + 2000;
 		camera.updateProjectionMatrix();
 		L.mobile = L.w <= 760;
-		L.base = L.mobile ? clamp(L.w * 0.2, 64, 96) : clamp(L.w * 0.105, 110, 170);
+		L.base = L.mobile ? clamp(L.w * 0.19, 60, 86) : clamp(L.w * 0.088, 96, 150);
 		semina();
 	}
 
@@ -202,19 +213,19 @@ function avvia(renderer) {
 	function semina() {
 		seme = 160;
 		const r = rettangoloCentrato();
-		const cella = L.base * (L.mobile ? 1.2 : 1.32);
+		const cella = L.base * (L.mobile ? 1.12 : 1.08);
 		const x0 = -L.w * 0.04, x1 = L.w * 1.04;
 		const y0 = -L.h * 0.42, y1 = L.h * 1.42;
 		const colonne = Math.max(3, Math.round((x1 - x0) / cella));
 		const righe = Math.max(4, Math.round((y1 - y0) / cella));
 		const cw = (x1 - x0) / colonne, ch = (y1 - y0) / righe;
-		const margine = L.base * 0.55;
+		const margine = L.base * 0.12;
 		const nuove = [];
 		for (let j = 0; j < righe; j++) {
 			for (let i = 0; i < colonne; i++) {
 				const hx = x0 + (i + 0.5 + (caso() - 0.5) * 0.7) * cw;
 				const hy = y0 + (j + 0.5 + (caso() - 0.5) * 0.7) * ch;
-				const z = mix(Z_LONTANO, Z_VICINO, Math.pow(caso(), 0.8));
+				const z = mix(Z_LONTANO, Z_VICINO, Math.pow(caso(), 1.35));
 				const pr = D / (D - z);
 				const meta = L.base * 0.5 * pr + margine;
 				const dentro = hx > r.x0 - meta && hx < r.x1 + meta && hy > r.y0 - meta && hy < r.y1 + meta;
@@ -230,15 +241,15 @@ function avvia(renderer) {
 		}
 		const limite = Math.min(N_MAX, software && L.mobile ? 44 : N_MAX);
 		const scelte = nuove.slice(0, limite);
-		// dal fondo verso la camera: le carte hanno bordi trasparenti
-		scelte.sort((a, b) => a.z - b.z);
+		// dal fondo verso la camera (le carte hanno bordi trasparenti): ordinate qui sotto
 		const vecchie = carte.length;
 		carte.length = 0;
-		scelte.forEach((s, i) => {
+		scelte.forEach((s, i) => { s.foto = i % 9; }); // foto distribuite in parti uguali, in ordine sparso
+		scelte.sort((a, b) => a.z - b.z);
+		scelte.forEach((s) => {
 			const pr = D / (D - s.z);
 			carte.push({
 				...s,
-				foto: Math.floor(s.r[0] * 9) % 9,
 				pr,
 				par: 1 + (pr - 1) * 1.8, // parallasse esagerata
 				larg: L.base * (0.78 + s.r[1] * 0.42),
@@ -308,7 +319,7 @@ function avvia(renderer) {
 	}
 	ScrollTrigger.create({
 		trigger: invito,
-		start: 'top 55%',
+		start: 'top 68%',
 		once: true,
 		onEnter: () => {
 			if (piovuto) return;
@@ -363,8 +374,8 @@ function avvia(renderer) {
 		// forza del puntatore: si spegne piano dopo l'ultimo movimento del dito
 		if (performance.now() - punt.ultimo > 1400 && punt.bersaglio && matchMedia('(pointer: coarse)').matches) punt.bersaglio = 0;
 		punt.forza += (punt.bersaglio - punt.forza) * Math.min(1, dt * 6);
-		const raggio = L.mobile ? 130 : 210;
-		const spinta = L.mobile ? 90 : 150;
+		const raggio = L.mobile ? 140 : 230;
+		const spinta = L.mobile ? 100 : 190;
 
 		for (let i = 0; i < n; i++) {
 			const ca = carte[i];
@@ -388,7 +399,22 @@ function avvia(renderer) {
 				rz += e * (ca.r[0] - 0.5) * 3 + Math.sin(tl * 7 + ca.fase) * 0.25 * e;
 			}
 
-			// repulsione dal testo: distanza con segno dal rettangolo allargato, poi una soft-plus che spinge fuori
+			// spinta del puntatore con raggio morbido; la carta si inclina allontanandosi
+			if (punt.forza > 0.001) {
+				const dx = sx - punt.x, dy = sy - punt.y;
+				const dist = Math.hypot(dx, dy) || 1;
+				const r2 = raggio * (0.7 + ca.pr * 0.3);
+				if (dist < r2) {
+					const k = Math.pow(1 - dist / r2, 2) * spinta * punt.forza * ca.pr;
+					sx += (dx / dist) * k;
+					sy += (dy / dist) * k;
+					ry += (dx / dist) * k * 0.004;
+					rx += (dy / dist) * k * 0.004;
+				}
+			}
+
+			// repulsione dal testo, per ultima (nemmeno il puntatore spinge una carta sopra le parole):
+			// distanza con segno dal rettangolo allargato, poi una soft-plus che spinge fuori
 			const marg = ca.larg * 0.5 * ca.pr + (L.mobile ? 14 : 30);
 			const cx = (rb.left + rb.right) / 2, cy = (rb.top + rb.bottom) / 2;
 			const bx = (rb.right - rb.left) / 2 + marg, by = (rb.bottom - rb.top) / 2 + marg;
@@ -404,20 +430,6 @@ function avvia(renderer) {
 				const spost = sd2 - sd;
 				sx += nx * Math.sign(sx - cx || 1) * spost;
 				sy += ny * Math.sign(sy - cy || 1) * spost;
-			}
-
-			// spinta del puntatore con raggio morbido; la carta si inclina allontanandosi
-			if (punt.forza > 0.001) {
-				const dx = sx - punt.x, dy = sy - punt.y;
-				const dist = Math.hypot(dx, dy) || 1;
-				const r2 = raggio * (0.7 + ca.pr * 0.3);
-				if (dist < r2) {
-					const k = Math.pow(1 - dist / r2, 2) * spinta * punt.forza * ca.pr;
-					sx += (dx / dist) * k;
-					sy += (dy / dist) * k;
-					ry += (dx / dist) * k * 0.004;
-					rx += (dy / dist) * k * 0.004;
-				}
 			}
 
 			const kz = (D - ca.z) / D;
@@ -448,9 +460,9 @@ function avvia(renderer) {
 			mat.toArray(mesh.instanceMatrix.array, s * 16);
 			// separazione cromatica dalla velocità sullo schermo
 			const larg = ca.larg * ca.pr;
-			let ox = ((vel[o] * ca.pr) / 60) * 0.4 / larg;
-			let oy = ((vel[o + 1] * ca.pr) / 60) * 0.4 / larg;
-			const lun = Math.hypot(ox, oy), max = 0.03;
+			let ox = ((vel[o] * ca.pr) / 60) * 0.3 / larg;
+			let oy = ((vel[o + 1] * ca.pr) / 60) * 0.3 / larg;
+			const lun = Math.hypot(ox, oy), max = 0.024;
 			if (lun > max) { ox *= max / lun; oy *= max / lun; }
 			const cr = Math.cos(-stato[o + 5]), sr = Math.sin(-stato[o + 5]);
 			aFx.array[s * 4] = ox * cr - oy * sr;

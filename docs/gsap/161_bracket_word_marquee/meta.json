@@ -1,0 +1,15 @@
+{
+  "id": "161",
+  "slug": "bracket_word_marquee",
+  "nome": "Bracket Word Marquee",
+  "titolo": "Parola tra parentesi che scorre come un nastro",
+  "descrizione": "Titoli fermi con un pezzo vivo: tra le parentesi la parola è un nastro senza fine ritagliato alla sua larghezza con clip-path, che scorre in pochi secondi. Cinque varianti nella stessa pagina: base, lenta, che cambia parola a ogni giro allargando o stringendo la finestra, che segue la velocità dello scroll (anche all'indietro) e che si ferma su una parola intera sotto il puntatore. Micro-dettaglio tipografico leggero, solo CSS e poco JS.",
+  "fonte": "Su richiesta",
+  "ref": "P12",
+  "ispirato_a": "Parola tra parentesi che scorre",
+  "attivazione": ["loop", "scroll", "hover", "touch"],
+  "tecnica": ["css"],
+  "mobile": "adattato",
+  "note_mobile": "Titoli più piccoli su più righe; la variante che si ferma col mouse si ferma e riparte al tocco. Scroll nativo per la variante legata alla velocità.",
+  "poster_shot": { "scrollFrac": 0, "wait": 1500, "after": 900 }
+}

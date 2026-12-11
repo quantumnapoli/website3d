@@ -1,0 +1,15 @@
+{
+  "id": "151",
+  "slug": "card_vortex_to_wall",
+  "nome": "Card Vortex To Wall",
+  "titolo": "Carte in vortice che diventano un cilindro, poi una parete che si sgretola",
+  "descrizione": "Hero three.js con decine di carte istanziate da nove foto: all'apertura arrivano sparse in un vortice con scia cromatica e si ordinano in un cilindro che ruota piano tra due titoli; scorrendo (pin) il cilindro si srotola in una parete inclinata infinita a sinistra mentre a destra compare il messaggio, poi la parete si stacca a gruppi e le carte volano via di taglio. Tutto inseguito da molle; ideale per raccontare un catalogo ampio con poche foto, in qualunque settore.",
+  "fonte": "Su richiesta",
+  "ref": "P1+P2",
+  "ispirato_a": "Vortice di carte che diventa un cilindro · Il cilindro si srotola in una parete inclinata",
+  "attivazione": ["loop", "scroll", "pin", "scrub", "mouse"],
+  "tecnica": ["three.js", "shader", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Titoli sopra e sotto il cilindro, parete nella metà alta e testo in basso; senza mouse le carte oscillano da sole. Con WebGL software parte comunque (meno carte se i fotogrammi sono lenti), senza WebGL mostra le nove foto ferme.",
+  "poster_shot": { "scrollFrac": 0.38, "wait": 1500, "after": 1400 }
+}

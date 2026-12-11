@@ -147,7 +147,7 @@ main, .piede { position: relative; z-index: 1; }
 }
 .invito h2 {
 	margin: 0 0 28px;
-	font: 600 clamp(46px, 6.6vw, 112px)/0.92 var(--sans);
+	font: 600 clamp(44px, 6vw, 100px)/0.92 var(--sans);
 	letter-spacing: -0.05em;
 }
 .invito__testo { max-width: 40ch; margin: 0 auto; font-size: 18px; color: #3b3935; }
@@ -240,7 +240,7 @@ main, .piede { position: relative; z-index: 1; }
 	.scorri span { width: 26px; height: 1px; background: linear-gradient(90deg, var(--tenue), transparent); animation: none; }
 	.pausa__colonne { grid-template-columns: 1fr; gap: 22px; }
 	.invito { min-height: 125vh; padding: 100px 18px; }
-	.invito h2 { font-size: clamp(40px, 11.6vw, 60px); margin-bottom: 20px; }
+	.invito h2 { font-size: clamp(34px, 10.4vw, 56px); margin-bottom: 20px; }
 	.invito__testo { font-size: 16px; max-width: 30ch; }
 	.invito__azioni { margin-top: 26px; }
 	.btn { padding: 13px 20px; font-size: 14px; }

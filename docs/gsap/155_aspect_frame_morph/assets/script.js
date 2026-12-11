@@ -200,8 +200,13 @@ Object.values(righe).forEach((r) => r.el.addEventListener('keydown', (e) => {
 
 /* ---------- three.js: spirale di carte dentro la cornice ---------- */
 let renderer = null;
+// prova silenziosa: se il browser non dà un contesto WebGL si passa subito al ripiego, senza errori in console
+const provaGl = document.createElement('canvas');
+const glProva = provaGl.getContext('webgl2') || provaGl.getContext('webgl');
+const glOk = !!glProva;
+glProva?.getExtension('WEBGL_lose_context')?.loseContext();
 try {
-	renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+	if (glOk) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 } catch (err) {
 	renderer = null;
 }

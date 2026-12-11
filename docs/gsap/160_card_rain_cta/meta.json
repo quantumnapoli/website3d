@@ -1,0 +1,15 @@
+{
+  "id": "160",
+  "slug": "card_rain_cta",
+  "nome": "Card Rain CTA",
+  "titolo": "Pioggia di carte intorno all'invito finale",
+  "descrizione": "Chiusura di pagina: quando l'invito entra in vista decine di carte (three.js istanziato, nove foto) piovono dall'alto con rotazioni morbide e si posano sparse intorno al titolo, lasciando libera l'area centrale. Il campo segue lo scroll con una molla e parallasse per profondità, si scosta dal puntatore con un raggio morbido e ha una profondità di campo finta (carte lontane piccole, sfocate e velate). Per la call to action in fondo a qualunque sito.",
+  "fonte": "Su richiesta",
+  "ref": "P11",
+  "ispirato_a": "Pioggia di carte intorno all'invito finale",
+  "attivazione": ["scroll", "mouse", "touch", "loop"],
+  "tecnica": ["three.js", "shader", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Il dito scosta le carte come il mouse (anche mentre si scorre); senza input il campo deriva piano. Carte più piccole sopra e sotto il blocco di testo; senza WebGL restano otto foto ferme intorno all'invito.",
+  "poster_shot": { "scrollFrac": 0.84, "wait": 1500, "after": 4500 }
+}

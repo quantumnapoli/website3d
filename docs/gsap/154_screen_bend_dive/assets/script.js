@@ -345,6 +345,8 @@ let trFoto = null;
 let visibile = true;
 
 function avviaWebgl() {
+	// prova su un canvas a parte: se WebGL2 manca si passa al ripiego senza messaggi d'errore di three.js
+	if (!document.createElement('canvas').getContext('webgl2')) return false;
 	try {
 		renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, premultipliedAlpha: true });
 	} catch (err) {
