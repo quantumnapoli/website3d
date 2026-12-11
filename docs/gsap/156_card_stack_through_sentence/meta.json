@@ -1,0 +1,15 @@
+{
+  "id": "156",
+  "slug": "card_stack_through_sentence",
+  "nome": "Card Stack Through Sentence",
+  "titolo": "Mazzo di carte che attraversa la frase",
+  "descrizione": "Sezione fissata con una frase enorme su una riga che scorre verso sinistra; un mazzo di sette foto la attraversa nell'altro verso ondeggiando, ruotando e aprendosi a ventaglio, e dove una carta copre il testo le lettere cambiano colore (ogni carta porta una copia della frase con la trasformazione inversa). Le parole tra parentesi restano più chiare. Adatto a frasi manifesto da far «leggere» alle foto del brand.",
+  "fonte": "Su richiesta",
+  "ref": "P4",
+  "ispirato_a": "Mazzo di carte che attraversa la frase",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Lo scroll nativo col dito guida frase e mazzo; carte e riga più piccole, il ventaglio si apre un po' meno.",
+  "poster_shot": { "scrollFrac": 0.5, "wait": 1500, "after": 800 }
+}

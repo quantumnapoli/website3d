@@ -1,0 +1,215 @@
+/* 152 · Layout Morph List: elenco a sinistra, le stesse carte a destra in sette disposizioni */
+:root {
+	--fondo: #f3f1ec;
+	--inchiostro: #1c1b19;
+	--tenue: #6b6862;
+	--linea: rgba(28, 27, 25, 0.14);
+	--riquadro: #e9e5dc;
+	--terracotta: #b4532f;
+	--sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--m: clamp(20px, 3.4vw, 56px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--inchiostro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+
+.lm-occhiello {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font: 500 12px/1 var(--sans);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.lm-occhiello span { width: 28px; height: 1px; background: currentColor; }
+
+/* ---------- introduzione ---------- */
+.lm-intro {
+	min-height: 100vh;
+	min-height: 100svh;
+	padding: clamp(96px, 16vh, 170px) var(--m) clamp(40px, 7vh, 72px);
+	display: flex;
+	flex-direction: column;
+	gap: clamp(28px, 5vh, 48px);
+}
+.lm-intro h1 {
+	margin: 0;
+	font: 600 clamp(48px, 8.6vw, 150px)/0.92 var(--sans);
+	letter-spacing: -0.045em;
+	text-wrap: balance;
+}
+.lm-intro__piede {
+	margin-top: auto;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 40px;
+}
+.lm-lead { margin: 0; max-width: 40ch; font-size: clamp(16px, 1.25vw, 19px); color: #3d3b37; text-wrap: pretty; }
+.lm-scorri {
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-size: 13px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.lm-scorri span {
+	width: 1px; height: 52px;
+	background: linear-gradient(var(--inchiostro), transparent);
+	transform-origin: top;
+	animation: lm-goccia 2.2s ease-in-out infinite;
+}
+@keyframes lm-goccia { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ---------- sezione fissata ---------- */
+.lm-pin {
+	position: relative;
+	height: 100vh;
+	height: 100svh;
+	display: grid;
+	grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+	gap: clamp(24px, 3vw, 56px);
+	padding: clamp(72px, 10vh, 96px) var(--m) clamp(56px, 8vh, 80px);
+	overflow: hidden;
+}
+.lm-col { display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3.4vh, 36px); min-width: 0; }
+
+.lm-elenco { position: relative; }
+.lm-voci { list-style: none; margin: 0; padding: 0; }
+.lm-voci li { margin: 0; }
+.lm-voci button {
+	all: unset;
+	box-sizing: border-box;
+	display: block;
+	position: relative;
+	cursor: pointer;
+	padding: 0.03em 0 0.06em;
+	font: 600 min(6.2vw, 8.4vh)/0.92 var(--sans);
+	letter-spacing: -0.045em;
+	white-space: nowrap;
+	color: var(--tono, rgba(28, 27, 25, 0.3));
+	transition: color 0.5s ease;
+}
+.lm-voci button:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 4px; border-radius: 4px; }
+/* ogni voce: parola che scorre di lato quando la freccia arriva */
+.lm-parola { display: block; overflow: hidden; padding: 0.04em 0.04em 0.08em 0; margin: -0.04em 0 -0.08em; will-change: transform; }
+.lm-lettera { position: relative; display: inline-block; white-space: pre; }
+.lm-lettera i { display: inline-block; font-style: normal; will-change: transform; }
+/* la copia nera sta sotto, pronta a salire lettera per lettera */
+.lm-lettera i + i { position: absolute; left: 0; top: 0; color: var(--inchiostro); }
+
+.lm-freccia {
+	position: absolute;
+	left: 0;
+	top: 0;
+	font: 600 min(6.2vw, 8.4vh)/0.92 var(--sans);
+	padding: 0.03em 0 0.06em;
+	color: var(--terracotta);
+	will-change: transform;
+	pointer-events: none;
+}
+
+.lm-desc {
+	margin: 0;
+	max-width: 34ch;
+	min-height: 3em;
+	font-size: clamp(15px, 1.1vw, 17px);
+	line-height: 1.5;
+	color: #45433e;
+}
+
+/* riquadro delle carte */
+.lm-riquadro {
+	position: relative;
+	min-height: 0;
+	border-radius: clamp(14px, 1.4vw, 22px);
+	background: var(--riquadro);
+	overflow: hidden;
+	isolation: isolate;
+}
+.lm-tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lm-conta {
+	position: absolute;
+	right: 18px;
+	bottom: 14px;
+	margin: 0;
+	font: 500 13px/1 var(--sans);
+	letter-spacing: 0.06em;
+	font-variant-numeric: tabular-nums;
+	color: var(--tenue);
+}
+.lm-conta__n { color: var(--inchiostro); }
+
+/* immagini nel DOM: nascoste quando la scena WebGL è attiva, visibili come ripiego */
+.lm-ripiego {
+	list-style: none;
+	margin: 0;
+	padding: 6%;
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	grid-template-rows: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	opacity: 0;
+	pointer-events: none;
+}
+.lm-ripiego li { min-height: 0; }
+.lm-ripiego img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.senza-webgl .lm-ripiego { opacity: 1; }
+.senza-webgl .lm-tela { display: none; }
+
+/* ---------- chiusura ---------- */
+.lm-chiusura {
+	padding: clamp(96px, 16vh, 180px) var(--m) clamp(80px, 12vh, 140px);
+}
+.lm-chiusura h2 {
+	margin: 24px 0 64px;
+	max-width: 14ch;
+	font: 600 clamp(40px, 5.6vw, 96px)/0.92 var(--sans);
+	letter-spacing: -0.045em;
+}
+.lm-colonne { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 64px); }
+.lm-colonne h3 { margin: 0 0 12px; font: 600 14px/1.2 var(--sans); letter-spacing: 0.02em; }
+.lm-colonne p { margin: 0; color: #45433e; max-width: 36ch; }
+
+.lm-piede { padding: 28px var(--m) 84px; border-top: 1px solid var(--linea); color: var(--tenue); font-size: 13px; }
+.lm-piede p { margin: 0; }
+
+/* ---------- mobile: elenco compatto in alto, carte sotto ---------- */
+@media (max-width: 760px) {
+	.lm-intro { padding-top: 104px; }
+	.lm-intro__piede { flex-direction: column; align-items: flex-start; gap: 28px; }
+	.lm-pin {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: 16px;
+		padding: 62px 16px 64px;
+	}
+	.lm-col { gap: 10px; justify-content: flex-start; }
+	.lm-voci { display: flex; flex-wrap: wrap; column-gap: 0.32em; row-gap: 0; }
+	.lm-voci button { font-size: 30px; letter-spacing: -0.04em; }
+	.lm-freccia { display: none; }
+	.lm-desc { min-height: 2.9em; font-size: 14px; line-height: 1.45; }
+	.lm-colonne { grid-template-columns: 1fr; }
+	.lm-chiusura h2 { margin-bottom: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lm-scorri span { animation: none; }
+}

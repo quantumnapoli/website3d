@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>152 · Layout Morph List</title>
+		<meta name="theme-color" content="#f3f1ec">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>152</b>Layout Morph List</p>
+		<p class="demo-hint">Scorri · tocca una voce per saltarci</p>
+
+		<header class="lm-intro">
+			<p class="lm-occhiello"><span></span>Atelier Ardesia · oggetti, ceramica, tessuti</p>
+			<h1>Nove carte,<br>sette modi di guardarle.</h1>
+			<div class="lm-intro__piede">
+				<p class="lm-lead">La stessa collezione cambia disposizione mentre scorri: le carte non vengono mai sostituite, si spostano. Puoi anche scegliere una voce dall'elenco.</p>
+				<p class="lm-scorri" aria-hidden="true"><span></span>Scorri</p>
+			</div>
+		</header>
+
+		<section class="lm-pin" aria-labelledby="lm-titolo">
+			<div class="lm-col">
+				<p class="lm-occhiello" id="lm-titolo"><span></span>Disposizioni</p>
+				<div class="lm-elenco">
+					<span class="lm-freccia" aria-hidden="true">→</span>
+					<ol class="lm-voci">
+						<li><button type="button" data-i="0" data-desc="Un anello inclinato che gira piano: ogni carta passa davanti, a turno.">Caroselli</button></li>
+						<li><button type="button" data-i="1" data-desc="Le carte si aprono a raggiera intorno a un centro vuoto, come una corolla.">Anelli</button></li>
+						<li><button type="button" data-i="2" data-desc="Tutta la collezione in ordine, poi lo sguardo si stringe su una sola carta.">Griglie</button></li>
+						<li><button type="button" data-i="3" data-desc="La carta diventa un foglio che si arrotola e si srotola.">Rotoli</button></li>
+						<li><button type="button" data-i="4" data-desc="Decine di carte minuscole che si stringono e si allargano come un respiro.">Campi</button></li>
+						<li><button type="button" data-i="5" data-desc="Una carta si apre sopra l'altra con un ritaglio che scorre.">Rivelazioni</button></li>
+						<li><button type="button" data-i="6" data-desc="Le carte in fila si inseguono lungo una curva.">Scie</button></li>
+					</ol>
+				</div>
+				<p class="lm-desc" aria-live="polite">Un anello inclinato che gira piano: ogni carta passa davanti, a turno.</p>
+			</div>
+
+			<div class="lm-riquadro">
+				<canvas class="lm-tela" aria-hidden="true"></canvas>
+				<!-- Le stesse foto nel DOM: testo alternativo e ripiego se WebGL non parte -->
+				<ul class="lm-ripiego">
+					<li><img src="assets/img/vaso-s.webp" alt="Vaso di terracotta su un piedistallo bianco, luce radente" width="450" height="600"></li>
+					<li><img src="assets/img/poster-forma-s.webp" alt="Locandina rossa con la parola Forma e una sedia di legno curvato" width="450" height="600"></li>
+					<li><img src="assets/img/argilla-s.webp" alt="Mani che modellano l'argilla sul tornio" width="450" height="600"></li>
+					<li><img src="assets/img/lino-s.webp" alt="Drappo di lino blu inchiostro" width="450" height="600"></li>
+					<li><img src="assets/img/espresso-s.webp" alt="Tazzina di caffè su una lastra di ardesia" width="450" height="600"></li>
+					<li><img src="assets/img/poster-luce-s.webp" alt="Locandina rossa con la parola Luce e una lampada di carta" width="450" height="600"></li>
+					<li><img src="assets/img/pane-s.webp" alt="Crosta di una pagnotta su un tavolo di legno" width="450" height="600"></li>
+					<li><img src="assets/img/scala-s.webp" alt="Scala bianca curva contro il cielo blu" width="450" height="600"></li>
+					<li><img src="assets/img/poster-terra-s.webp" alt="Locandina chiara con la parola Terra e un ramo di ulivo" width="450" height="600"></li>
+				</ul>
+				<p class="lm-conta" aria-hidden="true"><span class="lm-conta__n">01</span> / 07</p>
+			</div>
+		</section>
+
+		<section class="lm-chiusura" aria-labelledby="lm-fine">
+			<p class="lm-occhiello"><span></span>Come funziona</p>
+			<h2 id="lm-fine">Una sola scena, nessuno stacco.</h2>
+			<div class="lm-colonne">
+				<div>
+					<h3>01 · Le pose</h3>
+					<p>Ogni disposizione è solo una regola che assegna a ogni carta posizione, rotazione e misura. Le foto restano le stesse nove.</p>
+				</div>
+				<div>
+					<h3>02 · Le molle</h3>
+					<p>Le carte non saltano alla nuova posa: la inseguono con una molla poco smorzata e arrivano con un piccolo rimbalzo.</p>
+				</div>
+				<div>
+					<h3>03 · Il foglio</h3>
+					<p>Nel rotolo la carta è un piano diviso in tante strisce, piegate una per una intorno a un cilindro che sale.</p>
+				</div>
+			</div>
+		</section>
+
+		<footer class="lm-piede">
+			<p>Atelier Ardesia · studio di fantasia per la libreria effetti</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{ "imports": { "three": "../_vendor/three.module.min.js" } }</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

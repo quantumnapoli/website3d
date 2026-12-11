@@ -1,0 +1,15 @@
+{
+  "id": "152",
+  "slug": "layout_morph_list",
+  "nome": "Layout Morph List",
+  "titolo": "Elenco che cambia la disposizione delle carte",
+  "descrizione": "Sezione fissata con sette voci a sinistra (la freccia scende sulla voce attiva, le lettere salgono una per una) e a destra le stesse nove foto in un'unica scena three.js che passa senza stacco tra carosello, anello, griglia con zoom, rotolo di carta piegato nel vertex shader, campo di carte minuscole, rivelazione con ritaglio che scorre e scia lungo una curva. Le carte inseguono ogni posa con molle poco smorzate. Adatto a categorie, collezioni e cataloghi da mostrare in più modi.",
+  "fonte": "Su richiesta",
+  "ref": "P3",
+  "ispirato_a": "Elenco che cambia la disposizione delle carte",
+  "attivazione": ["scroll", "pin", "scrub", "click", "touch", "loop"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "adattato",
+  "note_mobile": "Le voci diventano un elenco compatto in alto e le carte stanno nel riquadro sotto; lo scroll nativo col dito guida i passaggi e il tap su una voce ci porta. Con WebGL lento il campo usa meno carte.",
+  "poster_shot": { "scrollFrac": 0.26, "wait": 1500, "after": 1200 }
+}
