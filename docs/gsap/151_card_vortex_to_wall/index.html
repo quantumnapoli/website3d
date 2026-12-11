@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>151 · Card Vortex To Wall</title>
+		<meta name="theme-color" content="#f3f1ec">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>151</b>Card Vortex To Wall</p>
+		<p class="demo-hint">Scorri · col mouse le carte si inclinano</p>
+
+		<header class="nav">
+			<a class="nav__marchio" href="#">Atelier Ardesia</a>
+			<nav class="nav__voci" aria-label="Sezioni">
+				<a href="#">Oggetti</a>
+				<a href="#">Ceramica</a>
+				<a href="#">Tessuti</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="hero" aria-labelledby="hero-titolo">
+				<canvas class="hero__tela" aria-hidden="true"></canvas>
+
+				<!-- ripiego senza WebGL: le nove foto ferme -->
+				<ul class="ripiego" aria-label="Nove lavori dell'atelier">
+					<li><img src="assets/img/vaso-s.webp" alt="Vaso di terracotta su un piedistallo bianco, luce radente" width="450" height="600"></li>
+					<li><img src="assets/img/poster-forma-s.webp" alt="Locandina rossa «Forma» con una sedia di legno curvato" width="450" height="600"></li>
+					<li><img src="assets/img/argilla-s.webp" alt="Mani che modellano l'argilla sul tornio" width="450" height="600"></li>
+					<li><img src="assets/img/lino-s.webp" alt="Telo di lino blu inchiostro" width="450" height="600"></li>
+					<li><img src="assets/img/espresso-s.webp" alt="Tazzina di espresso su ardesia" width="450" height="600"></li>
+					<li><img src="assets/img/poster-luce-s.webp" alt="Locandina rossa «Luce» con una lampada di carta" width="450" height="600"></li>
+					<li><img src="assets/img/pane-s.webp" alt="Crosta di pane a lievitazione naturale" width="450" height="600"></li>
+					<li><img src="assets/img/scala-s.webp" alt="Scala bianca curva contro il cielo blu" width="450" height="600"></li>
+					<li><img src="assets/img/poster-terra-s.webp" alt="Locandina «Terra» con un ramo d'ulivo" width="450" height="600"></li>
+				</ul>
+
+				<div class="hero__titoli">
+					<div class="titolo titolo--sx">
+						<p class="occhiello"><span></span>Oggetti, ceramica e tessuti</p>
+						<h1 id="hero-titolo">Già<br>disegnato.</h1>
+					</div>
+					<p class="titolo titolo--dx" aria-label="Ora fallo muovere.">
+						<span aria-hidden="true">Ora fallo<br><span class="parentesi">(<span class="nastro"><span class="nastro__misura">muovere</span><span class="nastro__scorre"><span>muovere</span><span>muovere</span></span></span>)</span>.</span>
+					</p>
+				</div>
+
+				<p class="hero__scorri" aria-hidden="true"><span></span>Scorri</p>
+
+				<div class="parte" aria-labelledby="parte-titolo">
+					<p class="occhiello"><span></span>Il metodo</p>
+					<h2 id="parte-titolo">Parti dalla parte bella.</h2>
+					<p>Scegli un lavoro già finito: un vaso, una locandina, un telo di lino.</p>
+					<p>Noi gli diamo il movimento, la luce e il ritmo per mostrarlo.</p>
+					<a class="btn" href="#">Sfoglia i lavori <span aria-hidden="true">→</span></a>
+				</div>
+			</section>
+
+			<section class="chiusura" aria-labelledby="chiusura-titolo">
+				<p class="occhiello"><span></span>Come funziona l'effetto</p>
+				<h2 id="chiusura-titolo">Nove foto, decine di carte, una sola scena.</h2>
+				<div class="chiusura__colonne">
+					<div>
+						<h3>01 · Vortice</h3>
+						<p>All'apertura le carte arrivano sparse girando su se stesse e si ordinano in un cilindro che ruota piano, come uno schedario.</p>
+					</div>
+					<div>
+						<h3>02 · Parete</h3>
+						<p>Scorrendo il cilindro si srotola senza tagli: le stesse carte diventano una parete inclinata che non finisce mai.</p>
+					</div>
+					<div>
+						<h3>03 · Sgretolarsi</h3>
+						<p>Ancora più giù la parete si stacca a gruppi: le carte girano di taglio e volano via, con una scia di colore quando sono veloci.</p>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="piede">
+			<p>Atelier Ardesia · studio di fantasia per la libreria effetti</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

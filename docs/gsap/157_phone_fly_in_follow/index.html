@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>157 · Phone Fly In Follow</title>
+		<meta name="theme-color" content="#f3f1ec">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>157</b>Phone Fly In Follow</p>
+		<p class="demo-hint">Scorri · poi muovi il mouse sul telefono</p>
+
+		<header class="intro">
+			<p class="occhiello"><span></span>Atelier Ardesia · l'app</p>
+			<h1>Il catalogo<br>sta in tasca.</h1>
+			<p class="intro__testo">Le stesse carte del sito, ridotte a misura di pollice. Scorri: il telefono arriva di taglio, si raddrizza e ti mostra le sue tre schermate.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="dispositivo" aria-labelledby="dispositivo-titolo">
+			<div class="dispositivo__pin">
+				<canvas class="dispositivo__canvas" aria-hidden="true"></canvas>
+
+				<!-- ripiego senza WebGL: lo stesso schermo disegnato in canvas 2D dentro un telefono in CSS -->
+				<div class="telefono-css" aria-hidden="true"><div class="telefono-css__schermo"></div></div>
+
+				<div class="testo">
+					<p class="occhiello"><span></span>Su ogni dispositivo</p>
+					<h2 id="dispositivo-titolo">Sfoglia, salva,<br>manda.</h2>
+					<p class="testo__corpo">Un catalogo da tenere in mano: le carte si sfogliano col pollice, si aprono a tutto schermo e finiscono in una raccolta da condividere.</p>
+					<ol class="schermate">
+						<li class="schermata is-on"><b>01</b><span>Catalogo</span></li>
+						<li class="schermata"><b>02</b><span>Scheda</span></li>
+						<li class="schermata"><b>03</b><span>Raccolta</span></li>
+					</ol>
+				</div>
+
+				<p class="nota" aria-hidden="true"><span></span>Il telefono segue il puntatore</p>
+			</div>
+		</section>
+
+		<footer class="chiusura">
+			<p class="occhiello"><span></span>Fine della sezione</p>
+			<h2>Arriva, si fa guardare,<br>se ne va.</h2>
+			<p class="chiusura__nota">Atelier Ardesia è uno studio di fantasia; l'app e le sue schermate servono solo a mostrare l'effetto.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

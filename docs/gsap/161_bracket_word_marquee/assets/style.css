@@ -1,0 +1,211 @@
+/* 161 · Bracket Word Marquee: titoli fermi con una parola tra parentesi che scorre come un nastro */
+:root {
+	--carta: #F3F1EC;
+	--inchiostro: #1C1B19;
+	--tenue: #66625b;
+	--grigio: #a39e94;
+	--linea: rgba(28, 27, 25, 0.14);
+	--terracotta: #B4532F;
+	--crema: #EDE6D8;
+	--sans: "Inter Display", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--margine: clamp(20px, 3.2vw, 48px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+	margin: 0;
+	background: var(--carta);
+	color: var(--inchiostro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+	font-kerning: normal;
+}
+h1, h2, h3, p { margin: 0; }
+code { font: 500 0.92em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.occhiello {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 13px;
+	letter-spacing: 0.02em;
+	color: var(--tenue);
+}
+.occhiello span { width: 28px; height: 1px; background: currentColor; }
+
+/* pulsante per fermare tutto (movimento che dura più di 5 s: serve una pausa) */
+.pausa {
+	position: fixed;
+	z-index: 1001;
+	top: 16px;
+	right: 20px;
+	appearance: none;
+	border: 0;
+	padding: 9px 16px;
+	border-radius: 999px;
+	font: 500 13px/1.2 var(--sans);
+	color: var(--inchiostro);
+	background: rgba(243, 241, 236, 0.82);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	box-shadow: inset 0 0 0 1px var(--linea);
+	cursor: pointer;
+	transition: background-color 0.25s, color 0.25s;
+}
+.pausa:hover { background: var(--inchiostro); color: var(--carta); }
+.pausa:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+
+/* ---------- i titoli ---------- */
+.titolo {
+	font-weight: 600;
+	font-size: clamp(46px, 8.2vw, 148px);
+	line-height: 0.92;
+	letter-spacing: -0.045em;
+	text-wrap: balance;
+}
+.titolo--eroe {
+	font-size: clamp(76px, 15.5vw, 280px);
+	letter-spacing: -0.055em;
+	line-height: 0.86;
+}
+
+/* la parola tra parentesi */
+.bw { white-space: nowrap; }
+.bw__par {
+	font-weight: 300;
+	color: var(--grigio);
+	letter-spacing: 0;
+	margin: 0 0.035em;
+}
+/* la finestra: larga quanto la parola, ritaglia il nastro con un po' d'aria sopra e sotto */
+.bw__fin {
+	position: relative;
+	display: inline-block;
+	vertical-align: baseline;
+	white-space: nowrap;
+	clip-path: inset(-0.28em 0 -0.32em 0);
+	color: var(--terracotta);
+}
+.bw__misura { visibility: hidden; }
+.bw__nastro {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: flex;
+	white-space: nowrap;
+	will-change: transform;
+}
+.bw__nastro > span { flex: none; margin-right: 0.3em; }
+.bw:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 0.08em; border-radius: 0.08em; }
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- testata ---------- */
+.testa {
+	min-height: 100svh;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 48px;
+	padding: 96px var(--margine) clamp(64px, 9vh, 96px);
+}
+.testa__piede {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+	gap: 32px;
+	align-items: start;
+	padding-top: 22px;
+	border-top: 1px solid var(--linea);
+}
+.testa__testo { max-width: 44ch; color: var(--tenue); font-size: 17px; justify-self: end; }
+
+.scheda {
+	display: flex;
+	align-items: baseline;
+	gap: 14px;
+	font-size: 13px;
+	letter-spacing: 0.02em;
+	color: var(--tenue);
+}
+.scheda b {
+	font-weight: 500;
+	color: var(--terracotta);
+	font-variant-numeric: tabular-nums;
+}
+.lettura {
+	margin-left: auto;
+	padding: 3px 10px;
+	border-radius: 999px;
+	box-shadow: inset 0 0 0 1px currentColor;
+	font-variant-numeric: tabular-nums;
+	min-width: 7ch;
+	text-align: center;
+}
+
+/* ---------- le voci ---------- */
+.voce {
+	display: grid;
+	gap: clamp(28px, 5vh, 56px);
+	padding: clamp(56px, 11vh, 120px) var(--margine);
+	border-top: 1px solid var(--linea);
+}
+.voce .scheda { padding-bottom: 4px; }
+.voce__nota {
+	max-width: 46ch;
+	justify-self: end;
+	color: var(--tenue);
+	font-size: 16px;
+}
+.voce--crema { background: var(--crema); border-top-color: transparent; }
+.voce--scura {
+	background: var(--inchiostro);
+	color: var(--carta);
+	border-top-color: transparent;
+}
+.voce--scura .scheda,
+.voce--scura .voce__nota { color: #b9b3a8; }
+.voce--scura .scheda b { color: #e59a74; }
+.voce--scura .bw__fin { color: #e59a74; }
+.voce--scura .bw__par { color: #6f6a62; }
+.titolo--sosta .bw { cursor: default; }
+.lettura--stato.ferma { color: var(--terracotta); }
+
+/* ---------- piede ---------- */
+.piede {
+	padding: clamp(72px, 12vh, 140px) var(--margine) 110px;
+	border-top: 1px solid var(--linea);
+}
+.piede__colonne {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(24px, 4vw, 64px);
+}
+.piede h3 {
+	font-weight: 600;
+	font-size: 22px;
+	letter-spacing: -0.02em;
+	margin-bottom: 12px;
+}
+.piede p { color: var(--tenue); max-width: 38ch; }
+.piede__nota { margin-top: 72px; font-size: 13px; }
+
+/* ---------- mobile ---------- */
+@media (max-width: 760px) {
+	.pausa { top: 12px; right: 14px; padding: 8px 13px; font-size: 12px; }
+	.testa { padding-top: 84px; padding-bottom: 72px; }
+	.testa__piede { grid-template-columns: 1fr; }
+	.testa__testo { justify-self: start; }
+	.titolo { font-size: clamp(40px, 11.6vw, 64px); }
+	.titolo--eroe { font-size: clamp(64px, 19vw, 110px); }
+	.voce__nota { justify-self: start; }
+	.piede__colonne { grid-template-columns: 1fr; }
+}

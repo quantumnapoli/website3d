@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>153 · Lens Distort Modes</title>
+		<meta name="theme-color" content="#F3F1EC">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>153</b>Lens Distort Modes</p>
+		<p class="demo-hint">Scorri · scegli una lente e trascina l'intensità</p>
+
+		<header class="intro">
+			<p class="occhiello"><span></span>Atelier Ardesia · archivio immagini</p>
+			<h1>Una foto,<br>tre lenti.</h1>
+			<div class="intro__piede">
+				<p class="intro__testo">Il mosaico dell'archivio passa attraverso un solo shader con tre modi di guardare: un bagliore che parte dal centro, un prisma che separa i colori, una curva da grandangolo.</p>
+				<p class="invito" aria-hidden="true"><span></span>Scorri</p>
+			</div>
+		</header>
+
+		<section class="lente" id="lente" aria-labelledby="lente-titolo">
+			<canvas class="lente__tela" aria-hidden="true"></canvas>
+			<div class="lente__velo" aria-hidden="true"></div>
+
+			<div class="lente__testa">
+				<h2 id="lente-titolo">Distorci tutto</h2>
+				<p class="lente__sotto">Nove fotografie dell'atelier, una lente sola.</p>
+			</div>
+
+			<div class="stato" aria-live="polite">
+				<p class="stato__k"><span class="stato__n">00</span> / 03</p>
+				<p class="stato__nome"><span>Nessuno</span></p>
+				<p class="stato__modo">Automatico</p>
+			</div>
+
+			<div class="comandi">
+				<div class="pillole" role="group" aria-label="Modalità di distorsione">
+					<span class="pillole__ind" aria-hidden="true"></span>
+					<button type="button" class="pillola" data-modo="0" aria-pressed="true">Nessuno</button>
+					<button type="button" class="pillola" data-modo="1" aria-pressed="false">Bagliore</button>
+					<button type="button" class="pillola" data-modo="2" aria-pressed="false">Prisma</button>
+					<button type="button" class="pillola" data-modo="3" aria-pressed="false">Curva</button>
+				</div>
+				<label class="intensita">
+					<span class="intensita__k">Intensità</span>
+					<input class="intensita__cursore" type="range" min="0" max="100" step="1" value="70" aria-describedby="intensita-val">
+					<output class="intensita__val" id="intensita-val">70%</output>
+				</label>
+			</div>
+		</section>
+
+		<footer class="chiusura">
+			<p class="occhiello"><span></span>Come funziona</p>
+			<h2>Un mosaico disegnato una volta, tre letture dello stesso fotogramma.</h2>
+			<div class="chiusura__colonne">
+				<div>
+					<h3><b>01</b>Bagliore</h3>
+					<p>Ogni punto raccoglie la luce delle parti chiare che stanno tra lui e il centro della lente: ne escono striature che si allungano verso i bordi.</p>
+				</div>
+				<div>
+					<h3><b>02</b>Prisma</h3>
+					<p>Rosso, verde e blu vengono letti a distanze diverse dal centro. Lo scarto cresce verso i bordi e porta con sé una leggera sfocatura radiale.</p>
+				</div>
+				<div>
+					<h3><b>03</b>Curva</h3>
+					<p>Una lente a barile ingrandisce il centro e comprime i margini: le fughe scure tra le foto diventano archi e il bordo si spegne piano.</p>
+				</div>
+			</div>
+			<p class="chiusura__nota">Atelier Ardesia è uno studio di fantasia creato per la libreria effetti.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

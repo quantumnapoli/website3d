@@ -1,0 +1,15 @@
+{
+  "id": "153",
+  "slug": "lens_distort_modes",
+  "nome": "Lens Distort Modes",
+  "titolo": "Mosaico di foto con tre lenti: bagliore, prisma, curva",
+  "descrizione": "Un mosaico di foto a tutto schermo passa da un unico shader con tre lenti che si mescolano senza stacchi: striature luminose che partono dal centro, separazione dei colori che cresce verso i bordi, curva a barile che piega le fughe in archi. Allo scroll (sezione fissata) la lente cambia da sola; pillole e cursore d'intensità permettono di sceglierla. Adatto a moda, fotografia, design e a ogni archivio di immagini da far toccare.",
+  "fonte": "Su richiesta",
+  "ref": "P7",
+  "ispirato_a": "Distorci tutto: Flare, Prism, Bend",
+  "attivazione": ["scroll", "pin", "click", "drag", "mouse", "touch"],
+  "tecnica": ["three.js", "shader", "canvas2d", "gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Mosaico in due colonne verticali, distorsioni un po' più leggere e centro della lente che deriva da solo; pillole e cursore si usano col dito, lo scroll nativo cambia la lente.",
+  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 1400 }
+}

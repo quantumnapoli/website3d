@@ -1,0 +1,253 @@
+/* 151 · Card Vortex To Wall: hero di uno studio di fantasia con le carte in vortice, cilindro e parete */
+:root {
+	--carta: #f3f1ec;
+	--inchiostro: #1c1b19;
+	--tenue: #66625b;
+	--terracotta: #b4532f;
+	--crema: #ede6d8;
+	--linea: rgba(28, 27, 25, 0.16);
+	--sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--margine: clamp(20px, 3.4vw, 52px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+	margin: 0;
+	background: var(--carta);
+	color: var(--inchiostro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+
+.occhiello {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 18px;
+	font: 500 12px/1.2 var(--sans);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.occhiello span { width: 22px; height: 1px; background: currentColor; }
+
+/* ---------- barra in alto (sotto l'etichetta fissa della demo) ---------- */
+.nav {
+	position: absolute;
+	inset: 0 0 auto 0;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	padding: 60px var(--margine) 0;
+	font-size: 14px;
+}
+.nav__marchio { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+.nav__voci { display: flex; gap: 28px; margin-left: auto; color: var(--tenue); }
+.nav__voci a { transition: color 0.2s; }
+.nav__voci a:hover { color: var(--inchiostro); }
+
+/* ---------- hero fissata: la scena WebGL occupa tutto, i testi stanno sopra ---------- */
+.hero {
+	position: relative;
+	height: 100vh;
+	height: 100svh;
+	overflow: hidden;
+	isolation: isolate;
+}
+.hero__tela {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	opacity: 0;
+	transition: opacity 0.6s ease;
+}
+.pronto .hero__tela { opacity: 1; }
+
+.hero__titoli {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 var(--margine);
+	pointer-events: none;
+}
+.titolo {
+	margin: 0;
+	font: 600 clamp(46px, 6.1vw, 104px)/0.92 var(--sans);
+	letter-spacing: -0.045em;
+}
+.titolo h1 { margin: 0; font: inherit; letter-spacing: inherit; }
+.titolo--sx { transform: translateY(4vh); }
+.titolo--dx { text-align: right; transform: translateY(4vh); }
+.titolo--sx .occhiello { margin-bottom: 22px; }
+
+/* parola tra parentesi che scorre come un nastro dentro la sua stessa larghezza */
+.parentesi { color: rgba(28, 27, 25, 0.38); white-space: nowrap; }
+.nastro {
+	position: relative;
+	display: inline-block;
+	vertical-align: bottom;
+	color: var(--terracotta);
+	/* ritaglio stretto in orizzontale, largo in verticale per non tagliare le aste */
+	clip-path: inset(-0.2em 0.02em);
+}
+.nastro__misura { visibility: hidden; }
+.nastro__scorre {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: flex;
+	white-space: nowrap;
+	animation: nastro 3.2s linear infinite;
+}
+.nastro__scorre span { padding-right: 0.32em; }
+@keyframes nastro { to { transform: translateX(-50%); } }
+
+.hero__scorri {
+	position: absolute;
+	left: 50%;
+	bottom: 64px;
+	z-index: 2;
+	transform: translateX(-50%);
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	font: 500 11px/1 var(--sans);
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.hero__scorri span {
+	width: 1px;
+	height: 34px;
+	background: linear-gradient(var(--tenue), transparent);
+	animation: goccia 1.8s ease-in-out infinite;
+	transform-origin: top;
+}
+@keyframes goccia { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* blocco a destra che compare quando le carte diventano parete */
+.parte {
+	position: absolute;
+	z-index: 3;
+	right: var(--margine);
+	top: 50%;
+	width: min(32vw, 470px);
+	transform: translateY(-50%);
+	opacity: 0;
+	visibility: hidden;
+}
+.parte h2 {
+	margin: 0 0 22px;
+	font: 600 clamp(38px, 4.1vw, 66px)/0.92 var(--sans);
+	letter-spacing: -0.04em;
+}
+.parte p:not(.occhiello) { margin: 0 0 6px; font-size: 17px; line-height: 1.5; color: #3b3935; max-width: 34ch; }
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 26px;
+	padding: 15px 24px;
+	border-radius: 999px;
+	background: var(--inchiostro);
+	color: var(--carta);
+	font-weight: 500;
+	font-size: 15px;
+	transition: background-color 0.25s, transform 0.25s;
+}
+.btn:hover { background: var(--terracotta); }
+.btn span { transition: transform 0.25s; }
+.btn:hover span { transform: translateX(4px); }
+
+/* ripiego senza WebGL */
+.ripiego { display: none; }
+.senza-webgl .ripiego {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 10px;
+	width: min(30vw, 420px);
+	height: max-content;
+	margin: auto;
+	padding: 0;
+	list-style: none;
+}
+.senza-webgl .ripiego img { display: block; width: 100%; height: auto; border-radius: 6px; }
+
+/* ---------- chiusura ---------- */
+.chiusura {
+	position: relative;
+	padding: clamp(90px, 14vh, 160px) var(--margine) clamp(80px, 12vh, 140px);
+	border-top: 1px solid var(--linea);
+}
+.chiusura h2 {
+	max-width: 15ch;
+	margin: 0 0 clamp(48px, 7vh, 80px);
+	font: 600 clamp(40px, 5.4vw, 88px)/0.92 var(--sans);
+	letter-spacing: -0.045em;
+}
+.chiusura__colonne {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: clamp(24px, 4vw, 64px);
+	max-width: 1200px;
+}
+.chiusura h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.chiusura__colonne p { margin: 0; color: #4a4741; max-width: 36ch; }
+
+.piede {
+	padding: 26px var(--margine) 90px;
+	font-size: 13px;
+	color: var(--tenue);
+	border-top: 1px solid var(--linea);
+}
+.piede p { margin: 0; }
+
+/* ---------- mobile: titoli sopra e sotto il cilindro, blocco testo in basso sotto la parete ---------- */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+	.nav { padding-top: 54px; }
+	.nav__voci { display: none; }
+	.hero__titoli {
+		flex-direction: column;
+		align-items: stretch;
+		justify-content: space-between;
+		padding: 104px var(--margine) 92px;
+	}
+	.titolo { font-size: clamp(40px, 11.4vw, 64px); }
+	.titolo--sx, .titolo--dx { transform: none; }
+	.titolo--sx .occhiello { margin-bottom: 14px; }
+	.hero__scorri { bottom: 58px; }
+	.hero__scorri span { height: 22px; }
+	.parte {
+		left: var(--margine);
+		right: var(--margine);
+		top: auto;
+		bottom: 70px;
+		width: auto;
+		transform: none;
+		padding: 22px 0 0;
+		background: linear-gradient(rgba(243, 241, 236, 0), var(--carta) 18px);
+	}
+	.parte h2 { font-size: clamp(34px, 9.6vw, 48px); margin-bottom: 14px; }
+	.parte p:not(.occhiello) { font-size: 15px; }
+	.parte .occhiello { margin-bottom: 12px; }
+	.btn { margin-top: 16px; padding: 13px 20px; }
+	.senza-webgl .ripiego { width: 62vw; }
+	.chiusura__colonne { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nastro__scorre, .hero__scorri span { animation: none; }
+}

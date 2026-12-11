@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>158 · Scripted Cursor Chat</title>
+		<meta name="theme-color" content="#f3f1ec">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>158</b>Scripted Cursor Chat</p>
+		<p class="demo-hint">Scorri: l'assistente scrive e usa l'editor</p>
+
+		<header class="intro">
+			<p class="occhiello"><span></span>Atelier Ardesia · assistente in bozza</p>
+			<h1>Lo chiedi a parole.<br><em>Lo fa davanti a te.</em></h1>
+			<p class="intro__testo">Tre richieste scritte in chat, tre modifiche eseguite nell'editor da un cursore che non è il tuo. È un copione: nessuna rete, nessuna intelligenza vera, solo lo scroll che lo fa avanzare.</p>
+			<p class="scorri" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="scena" aria-label="Simulazione: l'assistente modifica la bozza">
+			<div class="palco" id="palco">
+				<div class="palco__testa" aria-hidden="true">
+					<p class="palco__passo">Scambio <b id="passo-n">01</b> di 03</p>
+					<div class="palco__barra"><i></i><i></i><i></i></div>
+				</div>
+
+				<!-- chat -->
+				<div class="chat">
+					<div class="chat__testa">
+						<span class="avatar avatar--ai" aria-hidden="true">A</span>
+						<div class="chat__chi">
+							<b>Assistente dell'Atelier</b>
+							<small><i class="punto"></i>Copione dimostrativo · nessuna rete</small>
+						</div>
+					</div>
+
+					<div class="chat__vista">
+						<div class="chat__lista" id="lista" role="log" aria-live="off">
+							<p class="giorno">Oggi</p>
+							<div class="msg msg--ai msg--fisso">
+								<div class="msg__in"><p>Ciao! Dimmi cosa cambiare nella bozza: lo faccio io, nell'editor qui accanto.</p></div>
+							</div>
+
+							<!-- scambio 1 -->
+							<div class="msg msg--io" data-scambio="0" data-tipo="io"><div class="msg__in"><p>Metti in movimento la locandina FORMA: un anello di carte, lento.</p></div></div>
+							<div class="msg msg--ai msg--scrive" data-scambio="0" data-tipo="scrive"><div class="msg__in"><span></span><span></span><span></span></div></div>
+							<div class="msg msg--ai" data-scambio="0" data-tipo="ai">
+								<div class="msg__in">
+									<p>Fatto. Ecco cosa ho cambiato:</p>
+									<ul>
+										<li>Movimento: <b>Anello</b></li>
+										<li>Nove carte prese dalla raccolta</li>
+										<li>Velocità lenta, un giro ogni 14 s</li>
+									</ul>
+								</div>
+							</div>
+
+							<!-- scambio 2 -->
+							<div class="msg msg--io" data-scambio="1" data-tipo="io"><div class="msg__in"><p>Aggiungi in coda due riprese del laboratorio.</p></div></div>
+							<div class="msg msg--ai msg--scrive" data-scambio="1" data-tipo="scrive"><div class="msg__in"><span></span><span></span><span></span></div></div>
+							<div class="msg msg--ai" data-scambio="1" data-tipo="ai">
+								<div class="msg__in">
+									<p>Aggiunte alla timeline:</p>
+									<ul>
+										<li><b>Argilla</b>, 2 s</li>
+										<li><b>Lino</b>, 2 s</li>
+										<li>Passaggio morbido tra le due</li>
+									</ul>
+								</div>
+							</div>
+
+							<!-- scambio 3 -->
+							<div class="msg msg--io" data-scambio="2" data-tipo="io"><div class="msg__in"><p>Ora fondo terracotta e formato verticale per le storie.</p></div></div>
+							<div class="msg msg--ai msg--scrive" data-scambio="2" data-tipo="scrive"><div class="msg__in"><span></span><span></span><span></span></div></div>
+							<div class="msg msg--ai" data-scambio="2" data-tipo="ai">
+								<div class="msg__in">
+									<p>Pronta da esportare:</p>
+									<ul>
+										<li>Fondo: <b>terracotta</b></li>
+										<li>Formato <b>9:16</b>, 1080 × 1920</li>
+										<li>Anello ricentrato nel nuovo formato</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="chat__campo" aria-hidden="true">
+						<p class="campo"><span class="campo__riga" id="riga"><span class="campo__testo" id="campo"></span><i class="campo__caret"></i></span><span class="campo__vuoto">Scrivi all'assistente…</span></p>
+						<span class="campo__invia" id="invia">
+							<svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 15V5M5 9.5 10 4.5l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						</span>
+					</div>
+				</div>
+
+				<!-- editor -->
+				<div class="editor" aria-label="Editor della bozza (simulato)">
+					<div class="editor__barra">
+						<span class="semafori" aria-hidden="true"><i></i><i></i><i></i></span>
+						<p class="editor__file">Collezione inverno <span>· bozza</span></p>
+						<div class="editor__schede" aria-hidden="true">
+							<span>Modifica</span><span class="attiva">Movimento</span><span>Esporta</span>
+						</div>
+						<div class="editor__chi" aria-hidden="true">
+							<span class="avatar avatar--ai">A</span><span class="avatar avatar--tu">Tu</span>
+						</div>
+					</div>
+
+					<div class="editor__corpo">
+						<aside class="raccolta" aria-label="Raccolta">
+							<p class="etichetta">Raccolta <span>9</span></p>
+							<div class="raccolta__griglia">
+								<span class="mini" data-nome="vaso"><img src="assets/img/vaso-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="forma"><img src="assets/img/poster-forma-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="argilla" id="mini-argilla"><img src="assets/img/argilla-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="lino" id="mini-lino"><img src="assets/img/lino-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="espresso"><img src="assets/img/espresso-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="luce"><img src="assets/img/poster-luce-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="pane"><img src="assets/img/pane-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="scala"><img src="assets/img/scala-s.webp" alt="" draggable="false"></span>
+								<span class="mini" data-nome="terra"><img src="assets/img/poster-terra-s.webp" alt="" draggable="false"></span>
+							</div>
+						</aside>
+
+						<div class="tela">
+							<div class="tela__cornice" id="cornice">
+								<img class="tela__poster" id="poster" src="assets/img/poster-forma-s.webp" alt="Locandina rossa FORMA con una sedia di legno curvato">
+								<div class="anello" id="anello" aria-hidden="true">
+									<div class="anello__giro" id="giro"></div>
+								</div>
+							</div>
+							<div class="avviso" id="avviso" role="status">
+								<span class="avviso__icona" aria-hidden="true">A</span>
+								<p class="avviso__testo" id="avviso-testo">Aggiunte 2 riprese</p>
+								<a class="avviso__annulla" href="#" id="annulla">Annulla</a>
+							</div>
+							<p class="tela__info"><span id="info-formato">4:5</span> · <span id="info-misura">1080 × 1350</span></p>
+						</div>
+
+						<aside class="proprieta" aria-label="Proprietà">
+							<div class="gruppo">
+								<p class="etichetta">Movimento</p>
+								<div class="pillole" id="pill-mov">
+									<span class="pill attiva">Fermo</span><span class="pill" id="pill-anello">Anello</span><span class="pill pill--extra">Scia</span>
+								</div>
+							</div>
+							<div class="gruppo">
+								<p class="etichetta">Fondo</p>
+								<div class="campioni">
+									<span class="campione attivo" style="--c:#ede6d8" title="Crema"></span>
+									<span class="campione" style="--c:#1c1b19" title="Nero"></span>
+									<span class="campione" style="--c:#1f2c4a" title="Blu inchiostro"></span>
+									<span class="campione" id="campione-terra" style="--c:#b4532f" title="Terracotta"></span>
+								</div>
+							</div>
+							<div class="gruppo">
+								<p class="etichetta">Formato</p>
+								<div class="pillole" id="pill-formato">
+									<span class="pill attiva">4:5</span><span class="pill pill--extra">1:1</span><span class="pill" id="pill-916">9:16</span>
+								</div>
+							</div>
+							<div class="gruppo gruppo--vel">
+								<p class="etichetta">Velocità <span>lenta</span></p>
+								<span class="cursore-vel"><i></i></span>
+							</div>
+						</aside>
+					</div>
+
+					<div class="timeline" aria-hidden="true">
+						<div class="timeline__righello"><span>0:00</span><span>0:02</span><span>0:04</span><span>0:06</span><span>0:08</span><span>0:10</span></div>
+						<div class="timeline__traccia" id="traccia">
+							<span class="clip clip--forma"><b>FORMA</b><em id="clip-mov">fermo</em></span>
+							<span class="clip clip--nuova" data-n="0"><b>Argilla</b></span>
+							<span class="clip clip--nuova" data-n="1"><b>Lino</b></span>
+							<span class="traccia__fine" id="fine"></span>
+						</div>
+						<i class="timeline__testina" id="testina"></i>
+					</div>
+
+				</div>
+
+				<!-- cursore finto: entra dalla chat e lavora nell'editor -->
+				<div class="cursore" id="cursore" aria-hidden="true">
+					<span class="cursore__onda" id="onda"></span>
+					<span class="cursore__trascina" id="trascina"><img src="assets/img/argilla-s.webp" alt=""><img src="assets/img/lino-s.webp" alt=""><b>2</b></span>
+					<svg class="cursore__freccia" viewBox="0 0 24 24" width="24" height="24"><path d="M5 3.2 19.2 12l-6.3 1.4-3.3 6.1Z" fill="#1c1b19" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+					<span class="cursore__nome">Assistente</span>
+				</div>
+			</div>
+		</section>
+
+		<section class="chiusura" aria-labelledby="chiusura-titolo">
+			<p class="occhiello"><span></span>Come è fatto</p>
+			<h2 id="chiusura-titolo">Un copione, non un'intelligenza.</h2>
+			<div class="chiusura__colonne">
+				<div>
+					<h3>01 · Lo stato</h3>
+					<p>Ogni cosa che vedi (lettere digitate, messaggi, posizione del cursore, anteprima) è calcolata dal punto dello scroll. Torni indietro e tutto si disfa.</p>
+				</div>
+				<div>
+					<h3>02 · Il cursore</h3>
+					<p>Parte dal messaggio dell'assistente e raggiunge i comandi veri dell'editor con una curva morbida, misurata a ogni fotogramma: funziona a qualsiasi misura di schermo.</p>
+				</div>
+				<div>
+					<h3>03 · Dove usarlo</h3>
+					<p>Per raccontare un servizio passo per passo (prenotare, personalizzare, ordinare) mostrando il prodotto mentre lavora, senza video e senza rete.</p>
+				</div>
+			</div>
+		</section>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

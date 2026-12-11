@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>161 · Bracket Word Marquee</title>
+		<meta name="theme-color" content="#F3F1EC">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>161</b>Bracket Word Marquee</p>
+		<p class="demo-hint">Scorri veloce · passa sopra o tocca l'ultima parola</p>
+
+		<button class="pausa" type="button" aria-pressed="false">Ferma il movimento</button>
+
+		<header class="testa">
+			<p class="occhiello"><span></span>Atelier Ardesia · quaderno di tipografia</p>
+			<h1 class="titolo titolo--eroe">Fallo <span class="bw" data-parole="muovere" data-durata="3">(muovere)</span>.</h1>
+			<div class="testa__piede">
+				<p class="scheda"><b>01</b>Base · una parola ogni 3 secondi</p>
+				<p class="testa__testo">Un titolo fermo con un pezzo vivo. Tra le parentesi la parola è un nastro senza fine, ritagliato esattamente alla sua larghezza: si legge sempre, e intanto scorre.</p>
+			</div>
+		</header>
+
+		<main>
+			<section class="voce">
+				<p class="scheda"><b>02</b>Lento · otto secondi a parola</p>
+				<h2 class="titolo">Un titolo fermo,<br>un pezzo <span class="bw" data-parole="vivo" data-durata="8">(vivo)</span>.</h2>
+				<p class="voce__nota">Stessa idea a un altro passo: più lento il nastro, più il titolo sembra respirare invece di correre.</p>
+			</section>
+
+			<section class="voce voce--crema">
+				<p class="scheda"><b>03</b>Cambia parola a ogni giro</p>
+				<h2 class="titolo">Da oggi è <span class="bw" data-parole="tuo|tua|vostro" data-durata="2.6">(tuo, tua, vostro)</span>.</h2>
+				<p class="voce__nota">Il nastro porta la parola successiva e la finestra si allarga o si stringe con lei: la parentesi chiusa e il punto la seguono.</p>
+			</section>
+
+			<section class="voce voce--scura">
+				<p class="scheda"><b>04</b>Segue la velocità dello scroll <span class="lettura" aria-hidden="true">× 1,0</span></p>
+				<h2 class="titolo">Più scorri,<br>più <span class="bw" data-parole="corre" data-durata="2.4" data-modo="scroll">(corre)</span>.</h2>
+				<p class="voce__nota">Scorrendo verso il basso il nastro accelera, verso l'alto torna indietro; appena ti fermi riprende il suo passo.</p>
+			</section>
+
+			<section class="voce">
+				<p class="scheda"><b>05</b>Si ferma sotto il puntatore <span class="lettura lettura--stato" aria-hidden="true">in corsa</span></p>
+				<h2 class="titolo titolo--sosta">Passaci sopra:<br>si <span class="bw" data-parole="ferma" data-durata="2.2" data-modo="sosta" tabindex="0">(ferma)</span>.</h2>
+				<p class="voce__nota">Col mouse basta passarci sopra, su touch un tocco la ferma e un altro la riparte. Si ferma sempre su una parola intera, mai a metà.</p>
+			</section>
+		</main>
+
+		<footer class="piede">
+			<div class="piede__colonne">
+				<div>
+					<h3>Il ritaglio</h3>
+					<p>La finestra è larga quanto la parola e taglia il nastro con un <code>clip-path: inset()</code> che lascia aria sopra e sotto, così ascendenti e discendenti restano interi.</p>
+				</div>
+				<div>
+					<h3>Il passo</h3>
+					<p>Un solo ciclo di animazione muove tutti i nastri in parole al secondo: velocità, cambio di parola e fermata sono variazioni dello stesso numero.</p>
+				</div>
+				<div>
+					<h3>Il riposo</h3>
+					<p>Con la riduzione del movimento attiva i nastri restano fermi sulla parola, e il pulsante in alto li ferma o li riavvia in qualsiasi momento.</p>
+				</div>
+			</div>
+			<p class="piede__nota">Atelier Ardesia è uno studio di fantasia creato per la libreria effetti.</p>
+		</footer>
+
+		<script src="assets/script.js"></script>
+	</body>
+</html>

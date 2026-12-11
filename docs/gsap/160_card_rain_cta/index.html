@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>160 · Card Rain CTA</title>
+		<meta name="theme-color" content="#f3f1ec">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>160</b>Card Rain CTA</p>
+		<p class="demo-hint">Scorri fino all'invito · muovi il mouse o tocca tra le carte</p>
+
+		<!-- la scena delle carte: fissa dietro la pagina, si vede solo attraverso la sezione dell'invito -->
+		<canvas class="pioggia" aria-hidden="true"></canvas>
+
+		<header class="nav">
+			<a class="nav__marchio" href="#">Atelier Ardesia</a>
+			<nav class="nav__voci" aria-label="Sezioni">
+				<a href="#">Oggetti</a>
+				<a href="#">Ceramica</a>
+				<a href="#">Tessuti</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="intro" aria-labelledby="intro-titolo">
+				<p class="occhiello"><span></span>Ultima pagina</p>
+				<h1 id="intro-titolo">Ogni storia finisce con un invito.</h1>
+				<p class="intro__testo">In fondo alla pagina le carte dei lavori piovono dall'alto e fanno spazio al messaggio. Seguono lo scroll con una molla e si scostano dal puntatore.</p>
+				<p class="scorri" aria-hidden="true"><span></span>Scorri</p>
+			</section>
+
+			<section class="pausa" aria-labelledby="pausa-titolo">
+				<p class="occhiello"><span></span>Cosa facciamo</p>
+				<h2 id="pausa-titolo">Oggetti, ceramica e tessuti, pensati per essere guardati da vicino.</h2>
+				<div class="pausa__colonne">
+					<div>
+						<h3>Ceramica</h3>
+						<p>Vasi e stoviglie torniti a mano, smalti opachi, terre calde.</p>
+					</div>
+					<div>
+						<h3>Tessuti</h3>
+						<p>Lino lavato, coperte e tende in colori di inchiostro e d'ocra.</p>
+					</div>
+					<div>
+						<h3>Oggetti</h3>
+						<p>Lampade di carta, sedute in legno curvato, piccole cose per la tavola.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="invito" aria-labelledby="invito-titolo">
+				<!-- ripiego senza WebGL: qualche carta ferma intorno al testo -->
+				<div class="ripiego" aria-hidden="true">
+					<img src="assets/img/vaso-s.webp" alt="" width="450" height="600">
+					<img src="assets/img/poster-forma-s.webp" alt="" width="450" height="600">
+					<img src="assets/img/argilla-s.webp" alt="" width="450" height="600">
+					<img src="assets/img/lino-s.webp" alt="" width="450" height="600">
+					<img src="assets/img/espresso-s.webp" alt="" width="450" height="600">
+					<img src="assets/img/poster-luce-s.webp" alt="" width="450" height="600">
+					<img src="assets/img/pane-s.webp" alt="" width="450" height="600">
+					<img src="assets/img/scala-s.webp" alt="" width="450" height="600">
+				</div>
+
+				<div class="invito__blocco">
+					<p class="occhiello occhiello--centro"><span></span>Il prossimo passo<span></span></p>
+					<h2 id="invito-titolo" aria-label="Metti dentro il tuo lavoro. Guarda dove va.">
+						<span aria-hidden="true">Metti dentro<br>il tuo lavoro.<br>Guarda dove <span class="parentesi">(<span class="nastro"><span class="nastro__misura">va</span><span class="nastro__scorre"><span>va</span><span>va</span><span>va</span><span>va</span></span></span>)</span>.</span>
+					</h2>
+					<p class="invito__testo">Mandaci le foto di quello che hai già fatto: ne facciamo una pagina che si muove.</p>
+					<div class="invito__azioni">
+						<a class="btn btn--pieno" href="#">Inizia un progetto <span aria-hidden="true">→</span></a>
+						<a class="btn btn--linea" href="#">Sfoglia i lavori</a>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="piede">
+			<p class="piede__marchio">Atelier Ardesia</p>
+			<p>Studio di fantasia per la libreria effetti · oggetti, ceramica e tessuti</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

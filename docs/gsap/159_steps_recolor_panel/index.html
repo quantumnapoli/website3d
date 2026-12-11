@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>159 · Steps Recolor Panel</title>
+		<meta name="theme-color" content="#f3f1ec">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>159</b>Steps Recolor Panel</p>
+		<p class="demo-hint">Scorri · tocca un passo o un colore per saltarci</p>
+
+		<header class="intro">
+			<p class="occhiello"><span></span>Atelier Ardesia · locandine di stagione</p>
+			<h1>Quattro passi.<br><em>Una locandina nuova.</em></h1>
+			<p class="intro__testo">Le riprese entrano nell'editor, poi la tela cambia un pezzo alla volta: foto, titolo, colore di fondo e infine il collage. Ogni passo si accende mentre scorri, e scorrendo indietro si disfa.</p>
+			<p class="scorri" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="passi" aria-label="Quattro passi per rifare la locandina">
+			<div class="palco" id="palco">
+				<!-- finestra dell'editor -->
+				<div class="editor" id="editor">
+					<div class="editor__barra">
+						<span class="semafori" aria-hidden="true"><i></i><i></i><i></i></span>
+						<p class="editor__file">Locandina <span>· nuova stagione</span></p>
+						<div class="editor__schede" aria-hidden="true"><span class="attiva">Tela</span><span>Livelli</span><span>Esporta</span></div>
+						<span class="editor__zoom" aria-hidden="true">86%</span>
+					</div>
+
+					<div class="editor__corpo">
+						<div class="strumenti" aria-hidden="true">
+							<i class="s-sel attivo"></i><i class="s-testo">T</i><i class="s-foto"></i><i class="s-colore"></i><i class="s-pila"></i>
+						</div>
+
+						<div class="tela" id="tela">
+							<div class="poster" id="poster">
+								<div class="poster__in">
+									<p class="poster__meta"><span>Atelier Ardesia</span><span>N°04</span></p>
+									<div class="poster__foto" id="foto">
+										<img class="foto foto--a" src="assets/img/vaso.webp" alt="Vaso di terracotta su un piedistallo bianco, luce radente" draggable="false">
+										<img class="foto foto--b" id="foto-b" src="assets/img/scala.webp" alt="Scala bianca curva contro il cielo blu" draggable="false">
+									</div>
+									<div class="poster__titolo" id="titolo">
+										<p class="titolo__vuoto" id="titolo-vuoto">Aggiungi un titolo</p>
+										<h2 class="titolo__testo" aria-label="Nuova stagione"><span class="riga" data-testo="Nuova"></span><span class="riga" data-testo="stagione"></span></h2>
+									</div>
+								</div>
+								<!-- riquadro di selezione: si sposta sull'elemento che il passo sta modificando -->
+								<div class="selezione" id="selezione" aria-hidden="true">
+									<span class="selezione__nome" id="selezione-nome">Foto</span>
+									<i></i><i></i><i></i><i></i>
+								</div>
+							</div>
+
+							<div class="tavolozza" id="tavolozza" role="group" aria-label="Colore di fondo">
+								<p>Fondo</p>
+								<button class="campione" type="button" data-i="0" style="--c:#1c1b19" aria-label="Nero"></button>
+								<button class="campione" type="button" data-i="1" style="--c:#ede6d8" aria-label="Crema"></button>
+								<button class="campione" type="button" data-i="2" style="--c:#4b3f72" aria-label="Viola"></button>
+								<button class="campione" type="button" data-i="3" style="--c:#c8312a" aria-label="Rosso"></button>
+								<span class="tavolozza__anello" id="anello-campione" aria-hidden="true"></span>
+							</div>
+						</div>
+					</div>
+
+					<div class="riprese" aria-label="Riprese">
+						<p class="riprese__nome">Riprese <span id="riprese-n">0</span></p>
+						<div class="riprese__fila" id="fila">
+							<span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+						</div>
+					</div>
+				</div>
+
+				<!-- carte in volo (sopra l'editor, sotto la locandina) -->
+				<div class="volo" id="volo" aria-hidden="true"></div>
+
+				<!-- i quattro passi -->
+				<div class="elenco">
+					<p class="occhiello"><span></span>Come si fa</p>
+					<ol class="elenco__passi" id="passi">
+						<li class="passo">
+							<button type="button" class="passo__testa"><span class="passo__n">01</span><span class="passo__titolo">Cambia la foto</span></button>
+							<p class="passo__testo">Scegli uno scatto dalle riprese: prende il posto del vecchio, il resto non si muove.</p>
+						</li>
+						<li class="passo">
+							<button type="button" class="passo__testa"><span class="passo__n">02</span><span class="passo__titolo">Aggiungi il titolo</span></button>
+							<p class="passo__testo">Il testo entra lettera per lettera, già impaginato sulla griglia.</p>
+						</li>
+						<li class="passo">
+							<button type="button" class="passo__testa"><span class="passo__n">03</span><span class="passo__titolo">Cambia lo sfondo</span></button>
+							<p class="passo__testo">Quattro toni provati uno dopo l'altro: nero, crema, viola, rosso.</p>
+						</li>
+						<li class="passo">
+							<button type="button" class="passo__testa"><span class="passo__n">04</span><span class="passo__titolo">Monta le riprese</span></button>
+							<p class="passo__testo">Le locandine si impilano in un collage pronto da condividere.</p>
+						</li>
+					</ol>
+					<span class="elenco__linea" aria-hidden="true"><i id="linea"></i></span>
+				</div>
+			</div>
+		</section>
+
+		<section class="chiusura" aria-labelledby="chiusura-titolo">
+			<p class="occhiello"><span></span>Come è fatto</p>
+			<h2 id="chiusura-titolo">Un configuratore che si racconta da solo.</h2>
+			<div class="chiusura__colonne">
+				<div>
+					<h3>01 · Un solo progresso</h3>
+					<p>Lo scroll della sezione fissata è un numero da 0 a 1: ogni passo ne occupa un tratto e ogni dettaglio (volo delle carte, lettere, colore) è calcolato da lì.</p>
+				</div>
+				<div>
+					<h3>02 · Colori interpolati</h3>
+					<p>Il fondo passa da un campione all'altro senza salti e il testo cambia tono per restare leggibile. Toccando un colore lo scroll va al suo punto.</p>
+				</div>
+				<div>
+					<h3>03 · Dove usarlo</h3>
+					<p>Configuratori narrativi: tessuto e colore di un divano, etichetta di un vino, menu del giorno. Si mostra il risultato mentre si spiegano i passi.</p>
+				</div>
+			</div>
+		</section>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>
