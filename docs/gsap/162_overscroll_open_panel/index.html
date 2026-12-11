@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>162 · Overscroll Open Panel</title>
+		<meta name="theme-color" content="#141412">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>162</b>Overscroll Open Panel</p>
+		<p class="demo-hint">Scorri fino al fondo e oltre · anche con i tasti</p>
+
+		<header class="intro">
+			<p class="occhiello"><span></span>Atelier Ardesia · fondo pagina</p>
+			<h1>Il footer<br><em>non è la fine.</em></h1>
+			<p class="intro__testo">Arrivati in fondo, si continua a scorrere: dal basso sale l'app e prende tutto lo schermo. Un fine pagina che diventa una porta d'ingresso.</p>
+			<p class="scorri" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="ultimi" aria-labelledby="ultimi-titolo">
+			<div class="ultimi__testa">
+				<h2 id="ultimi-titolo">Dal laboratorio</h2>
+				<p>Tre carte della raccolta: le trovi tutte, in ordine, nell'app che si apre in fondo.</p>
+			</div>
+			<div class="ultimi__fila">
+				<figure><img src="assets/img/vaso-s.webp" alt="Vaso di terracotta su piedistallo bianco, luce radente" loading="lazy"><figcaption><b>Vaso</b><span>Ceramica</span></figcaption></figure>
+				<figure><img src="assets/img/lino-s.webp" alt="Lino blu inchiostro drappeggiato" loading="lazy"><figcaption><b>Lino</b><span>Tessuti</span></figcaption></figure>
+				<figure><img src="assets/img/argilla-s.webp" alt="Mani che modellano l'argilla sul tornio" loading="lazy"><figcaption><b>Argilla</b><span>Ceramica</span></figcaption></figure>
+			</div>
+		</section>
+
+		<footer class="piede" id="piede">
+			<div class="piede__contenuto" id="contenuto">
+				<div class="piede__alto">
+					<div class="piede__firma">
+						<div class="marchio" aria-hidden="true"><div class="marchio__giro" id="marchio"></div></div>
+						<p><b>Atelier Ardesia</b><br>Studio di oggetti, ceramica e tessuti.</p>
+					</div>
+					<nav class="piede__link" aria-label="Collegamenti del footer">
+						<div>
+							<p>Studio</p>
+							<a href="#">Chi siamo</a>
+							<a href="#">Laboratorio</a>
+							<a href="#">Materiali</a>
+						</div>
+						<div>
+							<p>Collezioni</p>
+							<a href="#">Ceramica</a>
+							<a href="#">Tessuti</a>
+							<a href="#">Oggetti</a>
+						</div>
+						<div>
+							<p>Contatti</p>
+							<a href="#">Scrivici</a>
+							<a href="#">Newsletter</a>
+							<a href="#">Stampa</a>
+						</div>
+					</nav>
+				</div>
+				<p class="piede__nota">Atelier Ardesia è uno studio di fantasia, creato per questa libreria di effetti.</p>
+				<p class="logotipo" aria-label="Ardesia">Ardesia</p>
+			</div>
+
+			<!-- l'app che sale dal basso -->
+			<div class="app" id="app" aria-label="Interfaccia dell'app (simulata)">
+				<div class="app__testa">
+					<span class="app__logo"><i aria-hidden="true"></i>Ardesia</span>
+					<span class="app__schede" aria-hidden="true"><span class="attiva">Raccolta</span><span>Progetti</span><span>Esporta</span></span>
+					<span class="app__cerca" aria-hidden="true">
+						<svg viewBox="0 0 20 20" width="15" height="15"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+						Cerca tra le carte…
+					</span>
+					<span class="app__nuovo" aria-hidden="true">Nuovo progetto</span>
+					<span class="app__tu" aria-hidden="true">Tu</span>
+				</div>
+				<div class="app__corpo">
+					<div class="app__lato" aria-hidden="true">
+						<span class="attivo"><i></i>Raccolta</span>
+						<span><i></i>Progetti</span>
+						<span><i></i>Movimenti</span>
+						<span><i></i>Esportazioni</span>
+						<span class="app__lato-sep"></span>
+						<span><i></i>Condivisi</span>
+						<span><i></i>Cestino</span>
+					</div>
+					<div class="app__main">
+						<div class="app__titolo">
+							<h2>Raccolta</h2>
+							<p>9 carte · tre famiglie</p>
+						</div>
+						<div class="app__filtri" aria-hidden="true">
+							<span class="attivo">Tutte <b>9</b></span><span>Ceramica</span><span>Tessuti</span><span>Locandine</span><span>Tavola</span>
+						</div>
+						<div class="app__griglia" id="griglia">
+							<figure class="carta"><img src="assets/img/vaso-s.webp" alt="Vaso di terracotta" draggable="false"><figcaption><b>Vaso</b><span>Ceramica</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/poster-forma-s.webp" alt="Locandina FORMA" draggable="false"><figcaption><b>Forma</b><span>Locandine</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/argilla-s.webp" alt="Mani sul tornio" draggable="false"><figcaption><b>Argilla</b><span>Ceramica</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/lino-s.webp" alt="Lino blu" draggable="false"><figcaption><b>Lino</b><span>Tessuti</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/espresso-s.webp" alt="Tazzina di espresso su ardesia" draggable="false"><figcaption><b>Espresso</b><span>Tavola</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/poster-luce-s.webp" alt="Locandina LUCE" draggable="false"><figcaption><b>Luce</b><span>Locandine</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/pane-s.webp" alt="Crosta di pane" draggable="false"><figcaption><b>Pane</b><span>Tavola</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/scala-s.webp" alt="Scala bianca sul cielo blu" draggable="false"><figcaption><b>Scala</b><span>Spazi</span></figcaption></figure>
+							<figure class="carta"><img src="assets/img/poster-terra-s.webp" alt="Locandina TERRA" draggable="false"><figcaption><b>Terra</b><span>Locandine</span></figcaption></figure>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- indicatore: quanto manca all'apertura -->
+			<div class="apri" id="apri">
+				<span class="apri__anello" aria-hidden="true">
+					<svg viewBox="0 0 40 40" width="40" height="40"><circle class="apri__fondo" cx="20" cy="20" r="16"/><circle class="apri__arco" id="arco" cx="20" cy="20" r="16"/></svg>
+					<span class="apri__num" id="num">0</span>
+					<svg class="apri__ok" viewBox="0 0 20 20" width="16" height="16"><path d="M5 10.5 8.4 14 15 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</span>
+				<span class="apri__testo" id="apri-testo" aria-live="polite">Continua a scorrere per aprire</span>
+				<button class="apri__su" id="su" type="button">Torna su <span aria-hidden="true">↑</span></button>
+			</div>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

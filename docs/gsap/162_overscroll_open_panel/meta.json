@@ -1,0 +1,15 @@
+{
+  "id": "162",
+  "slug": "overscroll_open_panel",
+  "nome": "Overscroll Open Panel",
+  "titolo": "Footer che, scorrendo oltre il fondo, apre l'app",
+  "descrizione": "Footer nero con logotipo enorme adattato alla larghezza, marchio 3D in CSS (tre lastre che girano) e colonne di link. Arrivato in cima resta fissato: lo scroll in più fa salire dal basso l'interfaccia chiara dell'app (carte in griglia che entrano a cascata) con angoli e margini che si appiattiscono fino a tutto schermo, mentre un anello mostra quanto manca; a fine corsa diventa «Aperto» con «Torna su». Reversibile, funziona con rotellina, touch e tastiera. Per fine pagina che diventano ingresso (menu, prenotazione, shop).",
+  "fonte": "Su richiesta",
+  "ref": "P14",
+  "ispirato_a": "Footer che apre l'app",
+  "attivazione": ["scroll", "pin", "scrub", "click"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Con lo scroll nativo il pannello sale allo stesso modo; sul telefono l'app mostra due colonne di carte e nasconde barra laterale e ricerca.",
+  "poster_shot": { "scrollFrac": 0.81, "wait": 1500, "after": 800 }
+}

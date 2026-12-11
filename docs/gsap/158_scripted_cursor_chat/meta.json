@@ -1,0 +1,15 @@
+{
+  "id": "158",
+  "slug": "scripted_cursor_chat",
+  "nome": "Scripted Cursor Chat",
+  "titolo": "Chat a copione con un cursore finto che usa l'editor",
+  "descrizione": "Simulazione a copione, senza rete né AI: in una sezione fissata la richiesta viene digitata lettera per lettera e inviata, l'assistente risponde con l'elenco delle azioni, poi un cursore con l'etichetta «Assistente» parte dal suo messaggio, attraversa lo schermo con una curva morbida e clicca o trascina nell'editor accanto (anello di carte in CSS 3D, due riprese in timeline, fondo e formato 9:16), con notifica e «Annulla». Tre scambi, tutto funzione dello scroll e reversibile. Adatto a raccontare un servizio passo per passo (prenotare, personalizzare, ordinare).",
+  "fonte": "Su richiesta",
+  "ref": "P8",
+  "ispirato_a": "Chat dell'assistente che usa l'editor",
+  "attivazione": ["scroll", "pin", "scrub", "click"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Chat sopra ed editor sotto, miniature in una fila, cursore più piccolo con l'etichetta che passa a sinistra vicino al bordo; lo scroll nativo fa avanzare il copione.",
+  "poster_shot": { "scrollFrac": 0.85, "wait": 1500, "after": 800 }
+}

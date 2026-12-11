@@ -90,7 +90,7 @@
 	let ultimaLarghezza = 0;
 	function disponiAnello(w, h) {
 		// carta ≈ 30% della cornice (limitata dall'altezza), raggio tale che le 9 carte stiano quasi affiancate
-		const cw = Math.min(w * 0.25, h * 0.2);
+		const cw = Math.min(w * 0.28, h * 0.2);
 		if (Math.abs(cw - ultimaLarghezza) < 0.5) return;
 		ultimaLarghezza = cw;
 		const R = (cw * 0.5) / Math.tan(Math.PI / carte.length) * 1.12;

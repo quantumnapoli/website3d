@@ -1,0 +1,15 @@
+{
+  "id": "159",
+  "slug": "steps_recolor_panel",
+  "nome": "Steps Recolor Panel",
+  "titolo": "Quattro passi che rifanno una locandina nell'editor",
+  "descrizione": "Sezione fissata: sette carte volano dentro la fila delle riprese di un editor scuro, poi quattro passi numerati si accendono uno alla volta con una linea di avanzamento. 01 una ripresa sale sulla foto e la sostituisce, 02 il titolo «Nuova stagione» entra lettera per lettera, 03 quattro campioni (nero, crema, viola, rosso) ritingono il fondo uno dopo l'altro con colori interpolati, 04 le locandine si impilano in un collage ruotato. Passi e campioni sono cliccabili (portano lo scroll al punto giusto). Per configuratori narrativi: colore, testo, foto.",
+  "fonte": "Su richiesta",
+  "ref": "P5",
+  "ispirato_a": "Passi che ricolorano il pannello",
+  "attivazione": ["scroll", "pin", "scrub", "click"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Editor sopra e passi sotto in un elenco compatto (si legge solo la descrizione del passo attivo); la locandina lascia spazio alla tavolozza e nel collage si centra e si rimpicciolisce per restare nella tela.",
+  "poster_shot": { "scrollFrac": 0.87, "wait": 1500, "after": 800 }
+}
