@@ -1,0 +1,256 @@
+/* Sezione 7 · METODO — striscia orizzontale di pannelli che si aprono (effetto 142 riscritto).
+   Desktop: sezione alta, sticky a tutto schermo. Lo sfondo resta notte e il foglio di carta si apre da una finestra
+   al centro (così il passaggio dal Laboratorio scuro non è un cambio di colore secco), poi la striscia scorre di lato
+   e ogni pannello si sgancia dal ritaglio quando arriva al centro. In uscita il foglio si richiude verso la notte.
+   Mobile / movimento ridotto: pila verticale, stesso ritaglio che si apre pannello per pannello. */
+
+.metodo {
+  --m-pw: min(1060px, 68vw);
+  --m-ph: min(600px, 62svh);
+  --m-gap: clamp(18px, 2.4vw, 40px);
+  position: relative;
+  height: 560vh;
+  background: var(--notte);
+  color: var(--inchiostro);
+}
+.metodo__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--notte);
+}
+
+/* il foglio di carta: parte come finestra al centro e si apre a tutto schermo */
+.metodo__carta {
+  position: absolute;
+  inset: 0;
+  background: var(--carta);
+  clip-path: inset(17% 29% 17% 29% round 32px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(84px, 11vh, 120px) var(--gutter) clamp(22px, 4vh, 40px);
+  will-change: clip-path;
+}
+
+.metodo__head { grid-column: 1; grid-row: 1; }
+.metodo__head .eyebrow { color: var(--muto-chiaro); margin-bottom: 14px; }
+.metodo__head h2 { font-size: clamp(40px, 4.6vw, 78px); color: var(--inchiostro); }
+.metodo__head h2 .w { padding-bottom: .1em; margin-bottom: -.1em; }
+
+/* stato: numero della fase e nome, in alto a destra */
+.metodo__stato {
+  grid-column: 2; grid-row: 1;
+  align-self: end;
+  display: flex; align-items: baseline; gap: 10px;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: .08em;
+  color: var(--muto-chiaro);
+  margin: 0 0 8px;
+}
+.metodo__stato-n { color: var(--inchiostro); font-size: 15px; }
+.metodo__stato-nome {
+  margin-left: 12px; padding: 8px 14px; border-radius: 999px;
+  background: var(--inchiostro); color: var(--chiaro);
+  letter-spacing: .04em; text-transform: uppercase; font-size: 11px;
+  min-width: 13ch; text-align: center;
+}
+
+/* corsia: la fascia in cui scorre la striscia */
+.metodo__corsia {
+  grid-column: 1 / -1; grid-row: 2;
+  position: relative;
+  margin: 0 calc(var(--gutter) * -1);
+  display: flex; align-items: center;
+  min-height: 0;
+}
+.metodo__striscia {
+  display: flex;
+  gap: var(--m-gap);
+  height: var(--m-ph);
+  will-change: transform;
+}
+
+/* ---------- pannello ---------- */
+.fase {
+  position: relative;
+  flex: none;
+  width: var(--m-pw);
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  background: var(--chiaro);
+  border-radius: 28px;
+  box-shadow: inset 0 0 0 1px rgba(18, 18, 20, .07);
+  clip-path: inset(9% 7% 9% 7% round 28px);
+  overflow: hidden;
+}
+.fase__vis {
+  position: relative;
+  margin: 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--notte);
+  color: var(--chiaro);
+  isolation: isolate;
+}
+.fase__testo {
+  position: relative;
+  display: flex; flex-direction: column;
+  padding: clamp(26px, 3.4vw, 50px) clamp(24px, 3.2vw, 52px) clamp(26px, 3.4vw, 46px) clamp(20px, 2.4vw, 36px);
+  min-width: 0;
+}
+.fase__etichetta {
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muto-chiaro);
+  margin: 0 0 6px;
+}
+.fase__etichetta::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accento); }
+
+/* numero enorme che si conta (contachilometri) */
+.fase__n {
+  display: flex;
+  font: 800 clamp(120px, min(22vh, 15vw), 230px)/1 var(--display);
+  letter-spacing: -0.06em;
+  color: var(--inchiostro);
+  margin: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.odo__col { display: block; height: 1em; overflow: hidden; }
+.odo__nastro { display: block; will-change: transform; }
+.odo__nastro span { display: block; height: 1em; line-height: 1; }
+
+.fase h3 {
+  font: 700 clamp(34px, 3.6vw, 60px)/.98 var(--display);
+  letter-spacing: -0.035em;
+  color: var(--inchiostro);
+  margin: 18px 0 16px;
+}
+.fase h3 .fw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.fase h3 .fc { display: inline-block; will-change: transform; }
+.fase__testo p { color: var(--muto-chiaro); font-size: clamp(16px, 1.2vw, 19px); line-height: 1.5; max-width: 34ch; }
+
+/* ---------- barra di avanzamento sottile a segmenti ---------- */
+.metodo__barra {
+  grid-column: 1 / -1; grid-row: 3;
+  justify-self: center;
+  display: flex; gap: 6px;
+  margin-top: 18px;
+}
+.metodo__barra i { position: relative; display: block; width: clamp(40px, 5vw, 72px); height: 2px; background: rgba(18, 18, 20, .14); overflow: hidden; }
+.metodo__barra b { position: absolute; inset: 0; background: var(--inchiostro); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* ---------- visivi delle fasi (solo transform/opacity/clip-path) ---------- */
+.vis__tag {
+  position: absolute; left: 18px; bottom: 16px; z-index: 3;
+  font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muto-scuro);
+}
+.vis__rec {
+  position: absolute; left: 18px; top: 18px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 9px;
+  font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--chiaro);
+}
+.vis__rec::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--accento); animation: m-pulsa 1.6s ease-in-out infinite; }
+@keyframes m-pulsa { 50% { opacity: .25; transform: scale(.7); } }
+
+/* 1 · Ascolto: onde */
+.vis-onde svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vis-onde .onda { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; animation: m-onda var(--dur, 6s) linear infinite; }
+.vis-onde .onda--acc { stroke: var(--accento); stroke-width: 2.4; }
+@keyframes m-onda { to { transform: translateX(calc(var(--per) * -1px)); } }
+.vis-onde::after { /* sfumatura ai lati */
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, var(--notte) 0%, transparent 18%, transparent 82%, var(--notte) 100%);
+}
+
+/* 2 · Regia: fotogrammi di storyboard */
+.vis-story { display: grid; align-content: center; padding: 22px; }
+.story { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.story__f { margin: 0; position: relative; }
+.story__img { display: block; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--notte-2) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(242, 239, 233, .14); }
+.story__f figcaption { margin-top: 7px; display: flex; justify-content: space-between; font: 500 10px/1 var(--mono); letter-spacing: .1em; color: var(--muto-scuro); }
+.story__f figcaption i { font-style: normal; color: var(--oro); }
+.story__testina { position: absolute; top: -10px; bottom: -10px; left: 0; width: 100%; pointer-events: none; animation: m-testina 5.5s cubic-bezier(.45, 0, .55, 1) infinite; }
+.story__testina::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--accento); box-shadow: 0 0 14px rgba(255, 77, 46, .7); }
+.story__testina::after { content: ''; position: absolute; top: -4px; left: -4px; width: 10px; height: 10px; border-radius: 2px; background: var(--accento); transform: rotate(45deg); }
+@keyframes m-testina { from { transform: translateX(0); } to { transform: translateX(100%); } }
+
+/* 3 · Materia: la sfera */
+.vis-materia .materia__foto { position: absolute; inset: 0; clip-path: circle(30% at 50% 46%); will-change: clip-path; }
+.vis-materia img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.materia__chip { position: absolute; right: 16px; top: 16px; z-index: 3; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.materia__chip li { font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 8px 11px; border-radius: 999px; background: rgba(11, 11, 13, .62); color: var(--chiaro); border: 1px solid rgba(242, 239, 233, .16); }
+
+/* 4 · Costruzione: griglia che si compone */
+.vis-griglia { display: grid; place-items: center; }
+.griglia__colonne { position: absolute; inset: 0 18px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; pointer-events: none; }
+.griglia__colonne i { background: rgba(255, 77, 46, .07); border-left: 1px solid rgba(255, 77, 46, .16); border-right: 1px solid rgba(255, 77, 46, .16); }
+.griglia__pagina { position: relative; width: 84%; aspect-ratio: 4 / 3.3; }
+.gb { position: absolute; display: block; border-radius: 5px; background: var(--chiaro); will-change: transform, opacity; }
+.gb--muto { background: rgba(242, 239, 233, .28); }
+.gb--acc { background: var(--accento); border-radius: 999px; }
+.gb--img { background: var(--notte-2) center / cover no-repeat; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(242, 239, 233, .16); }
+.gb--riga { height: 2px !important; background: rgba(242, 239, 233, .2); }
+
+/* 5 · Messa a punto: indicatore fluido */
+.vis-punto svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.punto__guida { fill: none; stroke: rgba(242, 239, 233, .14); stroke-width: 1; stroke-dasharray: 3 6; vector-effect: non-scaling-stroke; }
+.punto__linea { fill: none; stroke: var(--chiaro); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.punto__ombra { fill: none; stroke: var(--accento); stroke-width: 10; opacity: .18; vector-effect: non-scaling-stroke; }
+.punto__dot { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accento); box-shadow: 0 0 0 6px rgba(255, 77, 46, .2); will-change: transform; z-index: 2; }
+.punto__schermi { position: absolute; right: 18px; top: 18px; z-index: 3; display: flex; align-items: flex-end; gap: 7px; }
+.punto__schermi i { display: block; border: 1.5px solid rgba(242, 239, 233, .5); border-radius: 3px; transition: border-color .4s, background-color .4s; }
+.punto__schermi i:nth-child(1) { width: 34px; height: 21px; }
+.punto__schermi i:nth-child(2) { width: 20px; height: 26px; border-radius: 4px; }
+.punto__schermi i:nth-child(3) { width: 13px; height: 23px; border-radius: 4px; }
+.punto__schermi i.is-on { border-color: var(--accento); background: rgba(255, 77, 46, .18); }
+
+/* animazioni a tempo solo quando la sezione è in vista */
+.metodo:not(.is-attiva) .onda,
+.metodo:not(.is-attiva) .story__testina,
+.metodo:not(.is-attiva) .vis__rec::before { animation-play-state: paused; }
+
+/* ---------- pila verticale: mobile e movimento ridotto ---------- */
+.metodo.is-pila { height: auto; }
+.metodo.is-pila .metodo__sticky { position: relative; height: auto; overflow: visible; background: var(--notte); }
+.metodo.is-pila .metodo__carta {
+  position: relative; inset: auto;
+  display: block;
+  clip-path: inset(0px 0px 0px 0px round 0px);
+  padding: clamp(84px, 14vh, 130px) var(--gutter) clamp(70px, 12vh, 120px);
+}
+.metodo.is-pila .metodo__stato, .metodo.is-pila .metodo__barra { display: none; }
+.metodo.is-pila .metodo__head { margin-bottom: 34px; }
+.metodo.is-pila .metodo__corsia { margin: 0; display: block; }
+.metodo.is-pila .metodo__striscia { display: grid; gap: 18px; height: auto; will-change: auto; }
+.metodo.is-pila .fase { width: 100%; height: auto; grid-template-columns: 1fr; border-radius: 24px; clip-path: inset(5% 6% 5% 6% round 24px); }
+.metodo.is-pila .fase__vis { margin: 10px 10px 0; aspect-ratio: 4 / 3.1; border-radius: 16px; }
+.metodo.is-pila .fase__testo { padding: 20px 22px 26px; }
+.metodo.is-pila .fase__n { font-size: clamp(96px, 30vw, 150px); margin: 0; }
+.metodo.is-pila .fase h3 { font-size: clamp(32px, 9vw, 44px); margin: 10px 0 12px; }
+.metodo.is-pila .fase__testo p { font-size: 16px; }
+
+@media (max-width: 760px) {
+  .metodo__head h2 { font-size: clamp(40px, 11.5vw, 56px); }
+  .story { gap: 7px; }
+  .vis-story { padding: 16px; }
+  .materia__chip li { padding: 7px 9px; font-size: 10px; }
+  .griglia__pagina { width: 64%; margin-top: -14px; }
+}
+
+/* movimento ridotto: tutto aperto e fermo */
+.metodo.is-statico .fase { clip-path: none; }
+.metodo.is-statico .vis-materia .materia__foto { clip-path: none; }
+
+/* pila su schermi larghi (movimento ridotto): pannelli a due colonne, uno sotto l'altro */
+@media (min-width: 761px) {
+  .metodo.is-pila .metodo__striscia { max-width: 1100px; margin: 0 auto; gap: 28px; }
+  .metodo.is-pila .fase { grid-template-columns: 1.04fr 1fr; min-height: 480px; }
+  .metodo.is-pila .fase__vis { aspect-ratio: auto; margin: 12px; }
+  .metodo.is-pila .fase__testo { padding: 40px 44px; }
+}

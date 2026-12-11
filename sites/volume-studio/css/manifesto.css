@@ -1,0 +1,118 @@
+/* Sezione manifesto: frase enorme che si accende parola per parola, mazzo di carte 3D che la attraversa
+   (tela dietro + tela davanti al piano del testo), onda di carta che porta alla sezione Servizi. */
+.manifesto {
+  position: relative;
+  height: 300vh;
+  background: var(--notte);
+}
+.manifesto__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--notte);
+}
+.manifesto__gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.manifesto__gl--dietro { z-index: 1; }
+.manifesto__gl--davanti { z-index: 3; }
+
+/* ---------- testo ---------- */
+.manifesto__copy {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: calc(var(--nav-h) + 3.5vh) var(--gutter) 7vh;
+  color: var(--chiaro);
+}
+.manifesto__copy .eyebrow { margin: 0; color: var(--muto-scuro); }
+.manifesto__frase {
+  align-self: center;
+  max-width: 15.5em;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(40px, 8.3vw, 142px);
+  line-height: .93;
+  letter-spacing: -0.045em;
+}
+.manifesto__riga { display: block; }
+.manifesto__riga:nth-child(2) { padding-left: 1.4em; }
+.manifesto__frase .paren em { font-size: 1.06em; padding: 0 .02em; }
+/* parola per parola (effetto 006): le parole spente restano appena visibili */
+.manifesto__frase .mw { opacity: var(--luce, 1); }
+.manifesto__testo {
+  justify-self: end;
+  align-self: end;
+  max-width: 34ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+  color: var(--muto-scuro);
+}
+.manifesto__testo::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 2px;
+  margin-bottom: 18px;
+  background: var(--accento);
+}
+
+/* ---------- onda di carta ---------- */
+.manifesto__onda {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--carta);
+  clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.manifesto__onda .manifesto__copy { color: var(--inchiostro); }
+.manifesto__onda .eyebrow,
+.manifesto__onda .manifesto__testo { color: var(--muto-chiaro); }
+/* su carta il vermiglio pieno non arriva a 3:1: tono più scuro, stesso accento */
+.manifesto__onda .paren em { color: #C9361B; }
+.manifesto__onda .mw { opacity: 1; }
+
+/* ---------- senza WebGL: tre carte ferme dietro la frase ---------- */
+.manifesto__ripiego { display: none; }
+.no-webgl .manifesto__ripiego {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  right: 6vw;
+  top: 50%;
+  width: min(26vw, 300px);
+  aspect-ratio: 3 / 4;
+  transform: translateY(-50%);
+}
+.no-webgl .manifesto__ripiego img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  opacity: .6;
+  transform-origin: 50% 140%;
+}
+.no-webgl .manifesto__ripiego img:nth-child(1) { transform: rotate(-12deg); }
+.no-webgl .manifesto__ripiego img:nth-child(3) { transform: rotate(12deg); }
+
+@media (max-width: 760px) {
+  .manifesto { height: 280vh; }
+  .manifesto__copy { padding: calc(var(--nav-h) + 2vh) var(--gutter) 6vh; }
+  .manifesto__frase { font-size: clamp(36px, 12.8vw, 60px); line-height: .95; }
+  .manifesto__riga:nth-child(2) { padding-left: 0; }
+  .manifesto__testo { justify-self: start; font-size: 16px; }
+  .no-webgl .manifesto__ripiego { right: 4vw; width: 46vw; top: 58%; }
+}

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Volume — siti che si attraversano</title>
+  <meta name="description" content="Volume è uno studio che progetta siti immersivi in 3D: scene in tempo reale, video in piano sequenza e tipografia che si muove con lo scroll.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0D">
+  <meta property="og:title" content="Volume — siti che si attraversano">
+  <meta property="og:description" content="Studio di siti immersivi 3D.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230B0B0D'/><path d='M16 18 L32 48 L48 18' fill='none' stroke='%23FF4D2E' stroke-width='7' stroke-linejoin='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/img/hero-soglia.webp" type="image/webp">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/apertura.css">
+  <link rel="stylesheet" href="css/viaggio.css">
+  <link rel="stylesheet" href="css/manifesto.css">
+  <link rel="stylesheet" href="css/servizi.css">
+  <link rel="stylesheet" href="css/lavori.css">
+  <link rel="stylesheet" href="css/laboratorio.css">
+  <link rel="stylesheet" href="css/metodo.css">
+  <link rel="stylesheet" href="css/ovunque.css">
+  <link rel="stylesheet" href="css/contatti.css">
+  <link rel="stylesheet" href="css/chiusura.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- 0. LOADER: contatore reale, il marchio lettera per lettera, sipario che si alza -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__brand">Volume</span>
+      <span class="loader__count"><span class="loader__num">0</span>%</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <a class="skip" href="#manifesto">Salta l'introduzione</a>
+
+  <header class="nav">
+    <a class="nav__logo" href="#apertura" aria-label="Volume, torna all'inizio">Volume</a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#servizi" data-flip>Servizi</a>
+      <a href="#lavori" data-flip>Lavori</a>
+      <a href="#metodo" data-flip>Metodo</a>
+      <a href="#laboratorio" data-flip>Laboratorio</a>
+    </nav>
+    <a class="nav__cta" href="#contatti"><span data-flip>Inizia un progetto</span></a>
+  </header>
+
+  <main>
+    <!-- ===================== 1. APERTURA (hero) ===================== -->
+    <section class="apertura" id="apertura" aria-labelledby="apertura-titolo">
+      <div class="apertura__sticky">
+        <canvas class="apertura__gl webgl-only" aria-hidden="true"></canvas>
+        <div class="apertura__fallback" aria-hidden="true"><img src="media/img/hero-soglia.webp" alt=""></div>
+        <div class="apertura__copy">
+          <p class="eyebrow">Studio di siti immersivi 3D</p>
+          <h1 class="apertura__title" id="apertura-titolo">Siti che si <span class="paren">(<em>attraversano</em>)</span>.</h1>
+          <p class="apertura__sub">Progettiamo pagine in cui lo scroll è un movimento di macchina: scene 3D, video e tipografia che si muovono insieme.</p>
+        </div>
+        <p class="apertura__hint" aria-hidden="true"><span>Scorri per entrare</span><i></i></p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. VIAGGIO (video in scrub) ===================== -->
+    <section class="viaggio" id="viaggio" aria-label="Viaggio dentro l'immagine">
+      <div class="viaggio__sticky">
+        <div class="viaggio__media">
+          <!-- src assegnato da js/viaggio.js (versione -m sul telefono, il secondo solo quando ci si avvicina) -->
+          <video class="viaggio__video viaggio__video--1 is-on" poster="media/viaggio-1-poster.jpg" muted playsinline preload="none" aria-hidden="true"></video>
+          <video class="viaggio__video viaggio__video--2" poster="media/viaggio-2-poster.jpg" muted playsinline preload="none" aria-hidden="true"></video>
+        </div>
+        <div class="viaggio__velo" aria-hidden="true"></div>
+        <canvas class="viaggio__dust webgl-only" aria-hidden="true"></canvas>
+        <div class="viaggio__frasi">
+          <p class="viaggio__frase">Entra.</p>
+          <p class="viaggio__frase">Attraversa.</p>
+          <p class="viaggio__frase">Guarda da <em>vicino</em>.</p>
+          <p class="viaggio__frase">Esci dall'altra parte.</p>
+        </div>
+        <div class="viaggio__bordo" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. MANIFESTO ===================== -->
+    <section class="manifesto" id="manifesto" aria-labelledby="manifesto-titolo">
+      <div class="manifesto__sticky">
+        <!-- il mazzo è diviso in due tele: la parte dietro il piano della frase e quella davanti -->
+        <canvas class="manifesto__gl manifesto__gl--dietro webgl-only" aria-hidden="true"></canvas>
+        <div class="manifesto__ripiego" aria-hidden="true">
+          <img src="media/img/fold-s.webp" alt="" width="480" height="640" loading="lazy">
+          <img src="media/img/kinetic-s.webp" alt="" width="480" height="640" loading="lazy">
+          <img src="media/img/hotel-s.webp" alt="" width="480" height="640" loading="lazy">
+        </div>
+        <div class="manifesto__copy">
+          <p class="eyebrow">Manifesto</p>
+          <h2 class="manifesto__frase" id="manifesto-titolo"><span class="manifesto__riga">Un sito non si sfoglia.</span> <span class="manifesto__riga">Si <span class="paren">(<em>attraversa</em>)</span>,</span> <span class="manifesto__riga">una scena dopo l'altra.</span></h2>
+          <p class="manifesto__testo">Uniamo regia, 3D in tempo reale e sviluppo su misura. Il risultato è una pagina che si ricorda e che resta veloce anche sul telefono.</p>
+        </div>
+        <canvas class="manifesto__gl manifesto__gl--davanti webgl-only" aria-hidden="true"></canvas>
+        <!-- l'onda di carta che sale e porta la sezione successiva: dentro, la stessa frase in inchiostro -->
+        <div class="manifesto__onda" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. SERVIZI ===================== -->
+    <section class="servizi" id="servizi" aria-labelledby="servizi-titolo">
+      <div class="servizi__sticky">
+        <div class="servizi__scena">
+          <canvas class="servizi__gl webgl-only" aria-hidden="true"></canvas>
+          <div class="servizi__ripiego" aria-hidden="true">
+            <img src="media/img/modular-s.webp" alt="" width="480" height="640" loading="lazy">
+            <img src="media/img/chroma-s.webp" alt="" width="480" height="640" loading="lazy">
+            <img src="media/img/caffe-s.webp" alt="" width="480" height="640" loading="lazy">
+          </div>
+          <p class="servizi__disposizione" aria-hidden="true"><span data-disposizione>Storyboard</span></p>
+        </div>
+        <div class="servizi__head">
+          <p class="eyebrow">Servizi</p>
+          <h2 id="servizi-titolo">Cosa facciamo</h2>
+        </div>
+        <p class="servizi__conta" aria-hidden="true"><span class="servizi__conta-n">01</span> / 07<span class="servizi__barra"><i></i></span></p>
+        <ol class="servizi__lista">
+          <li class="servizio"><span class="servizio__n">01</span><h3><button type="button" class="servizio__vai" data-hover>Direzione creativa</button></h3><p>Un'idea portante e uno storyboard scena per scena, prima di una riga di codice.</p></li>
+          <li class="servizio"><span class="servizio__n">02</span><h3><button type="button" class="servizio__vai" data-hover>Scene 3D in tempo reale</button></h3><p>Oggetti, luci e camere in Three.js e WebGL, guidati dallo scroll e dal puntatore.</p></li>
+          <li class="servizio"><span class="servizio__n">03</span><h3><button type="button" class="servizio__vai" data-hover>Video in piano sequenza</button></h3><p>Riprese generate senza tagli, montate per scorrere avanti e indietro con la pagina.</p></li>
+          <li class="servizio"><span class="servizio__n">04</span><h3><button type="button" class="servizio__vai" data-hover>Motion e scroll storytelling</button></h3><p>Ogni sezione è una scena con il suo ritmo: GSAP, ScrollTrigger e tipografia cinetica.</p></li>
+          <li class="servizio"><span class="servizio__n">05</span><h3><button type="button" class="servizio__vai" data-hover>Sviluppo su misura</button></h3><p>HTML, CSS e JavaScript scritti a mano, senza temi: pubblicabili ovunque.</p></li>
+          <li class="servizio"><span class="servizio__n">06</span><h3><button type="button" class="servizio__vai" data-hover>Prestazioni e accessibilità</button></h3><p>Fluidità misurata su desktop e telefono, versioni leggere e movimento ridotto per chi lo chiede.</p></li>
+          <li class="servizio"><span class="servizio__n">07</span><h3><button type="button" class="servizio__vai" data-hover>Pubblicazione e cura</button></h3><p>Messa online, controllo di ogni schermata e ritocchi dopo il lancio.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== 5. LAVORI ===================== -->
+    <section class="lavori" id="lavori" aria-labelledby="lavori-titolo">
+      <div class="lavori__sticky">
+        <div class="lavori__scena">
+          <div class="lavori__head">
+            <p class="eyebrow">Lavori</p>
+            <h2 id="lavori-titolo">Concept e sperimentazioni dello studio</h2>
+          </div>
+          <p class="lavori__nota">Brand di fantasia, siti veri: ogni concept è una pagina che si può aprire e attraversare.</p>
+          <div class="lavori__galleria" data-lavori>
+            <noscript>
+              <ol class="lavori__lista">
+                <li><b>FOLD</b> · Packaging · Un foglio che si piega in un universo · <a href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener">Apri il concept ↗</a></li>
+                <li><b>CHROMA</b> · Vernici · Sale attraversate da fronti di colore · <a href="https://chroma-3d-concept.netlify.app" target="_blank" rel="noopener">Apri il concept ↗</a></li>
+                <li><b>PLAYFORM</b> · Playground · Un mondo in prima persona · <a href="https://playform-3d-concept.netlify.app" target="_blank" rel="noopener">Apri il concept ↗</a></li>
+                <li><b>MODULAR</b> · Cucine · Una cucina che nasce nello spazio vuoto · <a href="https://modular-3d-concept.netlify.app" target="_blank" rel="noopener">Apri il concept ↗</a></li>
+                <li><b>KINETIC</b> · Fitness · Lettere che si allenano · <a href="https://kinetic-3d-concept.netlify.app" target="_blank" rel="noopener">Apri il concept ↗</a></li>
+                <li><b>Torrefazione</b> · Sperimentazione · Il chicco che si apre allo scroll</li>
+                <li><b>Hotel</b> · Sperimentazione · Una notte che si attraversa stanza per stanza</li>
+                <li><b>Materassi</b> · Sperimentazione · Gli strati che si separano in volo</li>
+                <li><b>Sneaker</b> · Sperimentazione · La scarpa che si smonta pezzo per pezzo</li>
+              </ol>
+            </noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. LABORATORIO ===================== -->
+    <section class="laboratorio" id="laboratorio" aria-labelledby="laboratorio-titolo">
+      <div class="laboratorio__sticky">
+        <canvas class="laboratorio__gl webgl-only" aria-hidden="true"></canvas>
+        <div class="laboratorio__copy">
+          <p class="eyebrow">Laboratorio</p>
+          <h2 id="laboratorio-titolo">Tocca la <span class="paren">(<em>materia</em>)</span>.</h2>
+          <p>Passa sopra le immagini e scegli una lente. Sono effetti che usiamo davvero nei siti.</p>
+        </div>
+        <div class="laboratorio__comandi">
+          <p class="laboratorio__desc" aria-live="polite">Le parti chiare si allungano in scie di luce che partono dal centro della lente.</p>
+          <div class="laboratorio__lenti" role="radiogroup" aria-label="Scegli la lente">
+            <button type="button" role="radio" aria-checked="true" data-lente="bagliore">Bagliore</button>
+            <button type="button" role="radio" aria-checked="false" data-lente="prisma">Prisma</button>
+            <button type="button" role="radio" aria-checked="false" data-lente="curva">Curva</button>
+            <button type="button" role="radio" aria-checked="false" data-lente="pennello">Pennello</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 7. METODO ===================== -->
+    <section class="metodo" id="metodo" aria-labelledby="metodo-titolo">
+      <div class="metodo__sticky">
+        <div class="metodo__carta">
+          <div class="metodo__head">
+            <p class="eyebrow">Metodo</p>
+            <h2 id="metodo-titolo">Come <span class="paren">(<em>lavoriamo</em>)</span>.</h2>
+          </div>
+          <p class="metodo__stato" aria-hidden="true"><span class="metodo__stato-n">01</span><span class="metodo__stato-tot">/ 05</span><span class="metodo__stato-nome">Ascolto</span></p>
+          <div class="metodo__corsia">
+            <div class="metodo__striscia">
+              <article class="fase" data-fase="ascolto"><div class="fase__testo"><span class="fase__n">01</span><h3>Ascolto</h3><p>Brand, pubblico, obiettivo. Raccogliamo i materiali e capiamo cosa deve restare in mente.</p></div></article>
+              <article class="fase" data-fase="regia"><div class="fase__testo"><span class="fase__n">02</span><h3>Regia</h3><p>Concept e storyboard: cosa succede a ogni scroll, quale scena, quale movimento di macchina.</p></div></article>
+              <article class="fase" data-fase="materia"><div class="fase__testo"><span class="fase__n">03</span><h3>Materia</h3><p>Foto, video in piano sequenza e modelli 3D, prodotti per quella storia e per nessun'altra.</p></div></article>
+              <article class="fase" data-fase="costruzione"><div class="fase__testo"><span class="fase__n">04</span><h3>Costruzione</h3><p>Sviluppo, motion e 3D in tempo reale, con revisioni su un link sempre aggiornato.</p></div></article>
+              <article class="fase" data-fase="punto"><div class="fase__testo"><span class="fase__n">05</span><h3>Messa a punto</h3><p>Prove su desktop e telefono, fluidità, accessibilità, pesi. Poi si va online.</p></div></article>
+            </div>
+          </div>
+          <div class="metodo__barra" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 8. OVUNQUE ===================== -->
+    <section class="ovunque" id="ovunque" aria-labelledby="ovunque-titolo">
+      <div class="ovunque__sticky">
+        <canvas class="ovunque__gl webgl-only" aria-hidden="true"></canvas>
+        <!-- senza WebGL: una cornice CSS che cambia formato attorno a un lavoro -->
+        <div class="ovunque__ripiego" aria-hidden="true"><div class="ovunque__cornice"><img src="media/img/kinetic-s.webp" alt="" width="480" height="640" loading="lazy" decoding="async"></div></div>
+        <div class="ovunque__copy">
+          <p class="eyebrow">Ovunque</p>
+          <h2 id="ovunque-titolo">Su ogni <span class="paren">(<em>schermo</em>)</span>.</h2>
+          <p class="ovunque__testo">Ogni scena ha la sua versione per il telefono: stessa storia, inquadratura ripensata, peso ridotto.</p>
+          <div class="ovunque__formato">
+            <p class="ovunque__fmt" aria-live="polite"><span class="sr-only">Formato </span><span data-formato>16:9</span><span class="ovunque__uso">Desktop</span></p>
+            <div class="ovunque__pillole" role="group" aria-label="Vai a un formato">
+              <button type="button" data-fmt="0" aria-pressed="true">16:9</button>
+              <button type="button" data-fmt="1" aria-pressed="false">4:3</button>
+              <button type="button" data-fmt="2" aria-pressed="false">1:1</button>
+              <button type="button" data-fmt="3" aria-pressed="false">9:16</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 9. CONTATTI ===================== -->
+    <section class="contatti" id="contatti" aria-labelledby="contatti-titolo">
+      <!-- pioggia di carte (160): il canvas resta fermo sullo schermo per tutta la sezione -->
+      <div class="contatti__scena" aria-hidden="true"><canvas class="contatti__gl webgl-only" aria-hidden="true"></canvas></div>
+      <!-- senza WebGL: qualche carta ferma ai lati -->
+      <div class="contatti__ripiego" aria-hidden="true">
+        <img src="media/img/fold-s.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="media/img/kinetic-s.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="media/img/caffe-s.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="media/img/chroma-s.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="media/img/sneaker-s.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="media/img/modular-s.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+      </div>
+      <div class="contatti__inner">
+        <header class="contatti__testa">
+          <p class="eyebrow">Contatti</p>
+          <h2 class="contatti__titolo" id="contatti-titolo" aria-label="Facciamo (muovere) il tuo."><span class="contatti__riga"><span class="contatti__riga-in">Facciamo</span></span> <span class="contatti__riga contatti__riga--2"><span class="contatti__riga-in"><span class="paren">(<em>muovere</em>)</span></span></span> <span class="contatti__riga contatti__riga--3"><span class="contatti__riga-in">il tuo.</span></span></h2>
+          <p class="contatti__intro">Componi il brief in tre passi. Non inviamo nulla da qui: il testo si apre nella tua email oppure si copia negli appunti.</p>
+        </header>
+        <form class="brief" data-brief novalidate aria-label="Configuratore del brief">
+          <p class="brief__senza-js">Per iniziare un progetto raccontaci in poche righe il tuo settore, cosa ti serve (sito completo, landing di lancio, scena 3D del prodotto, video in piano sequenza o restyling) e quando vorresti partire.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== 10. CHIUSURA (footer) ===================== -->
+  <footer class="chiusura" id="chiusura">
+    <div class="chiusura__inner">
+      <div class="chiusura__righe">
+        <div class="chiusura__col">
+          <p class="chiusura__etichetta" aria-hidden="true">(01) Studio</p>
+          <p class="chiusura__nota">Volume è un nome di lavoro: studio di siti immersivi 3D.</p>
+        </div>
+        <nav class="chiusura__col chiusura__nav" aria-label="Ripeti sezioni">
+          <p class="chiusura__etichetta" aria-hidden="true">(02) Pagina</p>
+          <a href="#servizi">Servizi</a><a href="#lavori">Lavori</a><a href="#metodo">Metodo</a><a href="#contatti">Contatti</a>
+        </nav>
+        <div class="chiusura__col chiusura__col--su">
+          <p class="chiusura__etichetta" aria-hidden="true">(03) Ritorno</p>
+          <a class="chiusura__su" href="#apertura"><span class="chiusura__su-testo">Torna su</span> <span class="chiusura__freccia" aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+      <p class="chiusura__wordmark" aria-hidden="true">Volume</p>
+      <div class="chiusura__piede">
+        <p>Siti che si attraversano.</p>
+        <p>HTML, CSS e JavaScript scritti a mano · Three.js · GSAP</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

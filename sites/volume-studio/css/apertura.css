@@ -1,0 +1,128 @@
+/* 1. APERTURA — hero: vortice di carte, foto-soglia, titolo che la camera attraversa */
+.apertura { position: relative; height: 260vh; background: var(--notte); }
+.apertura__sticky {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden;
+  background: var(--notte);
+}
+.apertura__gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ripiego: la foto in CSS (senza WebGL si apre e cresce con lo scroll, con movimento ridotto resta ferma) */
+.apertura__fallback { display: none; position: absolute; inset: 0; }
+.apertura__fallback img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.apertura__fallback::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(11, 11, 13, .92), rgba(11, 11, 13, .78));
+  opacity: var(--velo, .7);
+}
+.apertura--piana .apertura__fallback,
+.apertura--statica .apertura__fallback { display: block; }
+.apertura--statica .apertura__gl { display: none; }
+.apertura--statica .apertura__fallback::after { opacity: .72; }
+
+/* ---------- testi ---------- */
+.apertura__copy {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; justify-items: center;
+  text-align: center;
+  padding: calc(var(--nav-h) * .6) var(--gutter) 0;
+  pointer-events: none;
+}
+/* vignetta per leggere i testi di contorno sopra le carte: sparisce appena si scorre (a p = 1 la foto è pulita) */
+.apertura__copy::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(0deg, rgba(11, 11, 13, .82), rgba(11, 11, 13, 0) 30%),
+    linear-gradient(180deg, rgba(11, 11, 13, .55), rgba(11, 11, 13, 0) 18%);
+  opacity: var(--vign, 0);
+  pointer-events: none;
+}
+.apertura__copy .eyebrow, .apertura__title { position: relative; }
+.apertura__copy .eyebrow { color: var(--chiaro); margin-bottom: clamp(18px, 2.2vw, 30px); will-change: transform, opacity; }
+.apertura__title {
+  font-size: clamp(54px, 9.6vw, 176px);
+  line-height: .9;
+  letter-spacing: -0.045em;
+  color: var(--chiaro);
+  text-shadow: 0 6px 40px rgba(11, 11, 13, .45);
+}
+.ap-riga { display: block; white-space: nowrap; }
+.ap-w { display: inline-block; }
+.ap-c { display: inline-block; position: relative; will-change: transform, opacity; }
+.ap-i { display: inline-block; will-change: transform; }
+/* maschera d'ingresso: ogni lettera sale dal suo taglio */
+.apertura__title:not(.is-pronto) .ap-c { clip-path: inset(-0.4em -0.3em -0.06em -0.3em); }
+
+/* parola tra parentesi su un rullo (135 / 161) */
+.ap-paren { font-weight: 400; letter-spacing: -0.03em; }
+.ap-rullo {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(-0.14em -0.1em -0.26em -0.1em);
+  text-align: center;
+}
+.ap-rullo__misura { display: inline-block; visibility: hidden; white-space: nowrap; }
+.ap-rullo__nastro {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center; gap: .8em;
+  will-change: transform;
+}
+.ap-rullo__voce { display: block; width: max-content; white-space: nowrap; }
+.ap-rullo.is-fermo { clip-path: none; }
+.ap-rullo.is-fermo .ap-rullo__voce:not(:last-child) { display: none; }
+
+.apertura__sub {
+  position: absolute; left: var(--gutter); bottom: clamp(26px, 4.5vh, 44px);
+  max-width: 31ch;
+  text-align: left;
+  font-size: 15px; line-height: 1.5;
+  color: var(--muto-scuro);
+  text-shadow: 0 2px 18px rgba(11, 11, 13, .8);
+  will-change: transform, opacity;
+}
+
+.apertura__hint {
+  position: absolute; right: var(--gutter); bottom: clamp(26px, 4.5vh, 44px);
+  display: flex; align-items: center; gap: 14px;
+  font: 400 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--chiaro);
+  will-change: opacity;
+}
+.apertura__hint i {
+  position: relative; display: block;
+  width: 1px; height: 46px; overflow: hidden;
+  background: rgba(242, 239, 233, .22);
+}
+.apertura__hint i::after {
+  content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 45%;
+  background: var(--accento);
+  animation: apertura-scorri 1.8s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+@keyframes apertura-scorri {
+  0% { transform: translateY(-110%); }
+  60%, 100% { transform: translateY(240%); }
+}
+
+/* statico (movimento ridotto): una sola schermata leggibile */
+.apertura--statica { height: 100vh; height: 100svh; }
+
+@media (max-width: 760px) {
+  .apertura { height: 220vh; }
+  .apertura--statica { height: 100svh; }
+  .apertura__copy { padding-top: calc(var(--nav-h) * .4); }
+  .apertura__title { font-size: min(15.2vw, 70px); line-height: .92; }
+  .apertura__copy .eyebrow { font-size: 11px; letter-spacing: .14em; }
+  .apertura__sub { right: var(--gutter); bottom: 74px; max-width: none; font-size: 14px; }
+  .apertura__hint { left: var(--gutter); right: auto; bottom: 26px; }
+  .apertura__hint i { width: 36px; height: 1px; }
+  .apertura__hint i::after { width: 45%; height: 100%; animation-name: apertura-scorri-x; }
+}
+@keyframes apertura-scorri-x {
+  0% { transform: translateX(-110%); }
+  60%, 100% { transform: translateX(240%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apertura__hint i::after { animation: none; transform: none; }
+}

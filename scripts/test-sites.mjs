@@ -73,7 +73,8 @@ for (const s of entries) {
     r.checks[`${vp.name}_status`] = resp?.status();
     await page.waitForTimeout(2500);
     const info = await page.evaluate(() => {
-      const c = document.querySelector('#gl');
+      // canvas a tutto schermo #gl, oppure (siti con un canvas per sezione) il primo canvas marcato .webgl-only
+      const c = document.querySelector('#gl') || document.querySelector('canvas.webgl-only');
       let webgl = false;
       if (c) { try { webgl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { webgl = false; } }
       return {

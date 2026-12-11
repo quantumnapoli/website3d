@@ -1,0 +1,124 @@
+/* 10. CHIUSURA: footer che si scopre sotto i Contatti (162 come parallax reveal) + wordmark e link che girano (148) */
+.chiusura {
+  --chiusura-sotto: clamp(28px, 3.6vw, 60px); /* uguale al raggio degli angoli dei Contatti */
+  --chiusura-muto: #3A1A12;                   /* testo secondario su vermiglio: 4.8:1 */
+  position: relative;
+  z-index: 0;                                  /* sotto <main>: i Contatti ci scorrono sopra */
+  margin-top: calc(-1 * var(--chiusura-sotto));
+  background: var(--accento);
+  color: var(--notte);
+  overflow: hidden;
+}
+.chiusura ::selection { background: var(--notte); color: var(--accento); }
+
+/* ombra della carta che si alza: sparisce mentre il footer si apre */
+.chiusura__ombra {
+  position: absolute; inset: 0 0 auto; height: 55%;
+  z-index: 1; pointer-events: none;
+  background: linear-gradient(rgba(11, 11, 13, .55), rgba(11, 11, 13, .18) 40%, rgba(11, 11, 13, 0));
+}
+
+.chiusura__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--chiusura-sotto) + clamp(52px, 9vh, 110px)) var(--gutter) clamp(18px, 2.2vw, 30px);
+  will-change: transform;
+}
+
+/* righe in alto */
+.chiusura__righe {
+  margin-bottom: clamp(48px, 9vh, 110px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  gap: 32px clamp(24px, 4vw, 72px);
+  align-items: start;
+}
+.chiusura__col { display: grid; gap: 14px; align-content: start; }
+.chiusura__etichetta { font: 500 12px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--chiusura-muto); }
+.chiusura__nota { font: 400 15px/1.6 var(--mono); max-width: 34ch; }
+.chiusura__nav { gap: 4px; }
+.chiusura__nav .chiusura__etichetta { margin-bottom: 10px; }
+.chiusura__nav a {
+  justify-self: start;
+  font: 600 clamp(24px, 2.3vw, 36px)/1.12 var(--display);
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+.chiusura__col--su { justify-items: end; text-align: right; }
+.chiusura__su {
+  display: inline-flex; align-items: center; gap: 14px;
+  font: 800 clamp(26px, 2.6vw, 42px)/1 var(--display);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.chiusura__freccia {
+  display: grid; place-items: center;
+  width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--notte); color: var(--accento);
+  font-size: .8em;
+  transition: transform .5s var(--ease-out);
+}
+.chiusura__su:hover .chiusura__freccia, .chiusura__su:focus-visible .chiusura__freccia { transform: translateY(-6px) rotate(-8deg); }
+.chiusura a:focus-visible { outline: 2px solid var(--notte); outline-offset: 4px; }
+
+/* wordmark gigante: riempie la larghezza (font-size calcolato in JS) */
+.chiusura__wordmark {
+  display: flex;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22vw;
+  line-height: .84;
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+}
+/* niente transizioni sulla misura: con movimento ridotto base.css darebbe a tutto "transition: all .01ms"
+   e il font-size calcolato in JS arriverebbe in ritardo alla misura */
+.chiusura__wordmark, .chiusura__parola, .chiusura__l { transition: none !important; }
+.chiusura__parola { display: inline-flex; }
+.chiusura__l { display: inline-block; overflow: hidden; position: relative; }
+.chiusura__l + .chiusura__l { margin-left: -0.045em; }
+.chiusura__g { display: block; position: relative; padding: 0 .012em; transition: transform .7s var(--ease-out); }
+.chiusura__g::after {
+  content: attr(data-l);
+  position: absolute; left: 0; right: 0; top: 100%;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chiusura__l:hover .chiusura__g { transform: translateY(-100%); }
+}
+@keyframes chiusura-onda {
+  0%, 100% { transform: translateY(0); }
+  35%, 65% { transform: translateY(-100%); }
+}
+.chiusura__wordmark.is-onda .chiusura__g { animation: chiusura-onda 1.1s var(--ease-out) calc(var(--i) * 60ms) both; }
+
+/* ultima riga */
+.chiusura__piede {
+  margin-top: clamp(14px, 1.6vw, 24px);
+  display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid rgba(11, 11, 13, .28);
+  font: 500 12px/1.4 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.chiusura__piede p + p { color: var(--chiusura-muto); }
+
+@media (max-width: 760px) {
+  .chiusura__righe { margin-bottom: 40px; }
+  .chiusura__inner { padding-top: calc(var(--chiusura-sotto) + 44px); padding-bottom: 16px; }
+  .chiusura__righe { grid-template-columns: 1fr auto; gap: 30px 20px; }
+  .chiusura__righe > .chiusura__col:first-child { grid-column: 1 / -1; }
+  .chiusura__nota { font-size: 14px; }
+  .chiusura__nav a { font-size: 26px; }
+  .chiusura__col--su { align-self: end; }
+  .chiusura__su { font-size: 24px; gap: 10px; }
+  .chiusura__piede { letter-spacing: .08em; font-size: 11px; }
+}

@@ -316,6 +316,22 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "volume-studio",
+      "name": "Volume",
+      "sector": "agency",
+      "netlify": "volume-studio-3d",
+      "siteId": "1b23c38b-d341-4e59-a8fd-d79eb06fab96",
+      "url": "https://volume-studio-3d.netlify.app",
+      "status": "live",
+      "category": "Studio di siti immersivi 3D · nome di lavoro",
+      "concept": "Siti che si attraversano — si entra nella foto, la si attraversa, se ne esce",
+      "colors": {
+        "bg": "#0B0B0D",
+        "fg": "#F2EFE9",
+        "accent": "#FF4D2E"
+      }
     }
   ]
 }
