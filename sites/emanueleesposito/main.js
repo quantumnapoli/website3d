@@ -553,7 +553,6 @@ $$('.odo').forEach((odo) => {
 $$('.num').forEach((num) => {
   const rule = $('.num__rule i', num);
   const cols = $$('.odo__col', num);
-  const words = $$('.num__w, .num__amp', num);
   const st = { trigger: num, start: 'top 82%', toggleActions: 'play none none reverse' };
   gsap.to(rule, { scaleX: 1, duration: 1.2, ease: 'power3.inOut', scrollTrigger: st });
   cols.forEach((col, k) => {
@@ -562,7 +561,6 @@ $$('.num').forEach((num) => {
   });
   // la cifra arriva larga e si stringe fino al condensato
   if (!reduced) gsap.fromTo($('.num__value', num), { fontStretch: '125%' }, { fontStretch: '50%', duration: 1.6, ease: 'expo.inOut', scrollTrigger: st });
-  if (words.length) gsap.from(words, { yPercent: 100, autoAlpha: 0, duration: 1, stagger: 0.12, ease: 'expo.out', scrollTrigger: st });
   gsap.from($('.num__cap', num), { autoAlpha: 0, x: 20, duration: 0.9, ease: 'power3.out', scrollTrigger: st });
   ScrollTrigger.create({ trigger: num, start: 'top 82%', onEnter: () => gsap.delayedCall(1.45, () => snd.fx('knock', 0.2, 110)) });
 });

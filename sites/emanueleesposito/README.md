@@ -171,6 +171,23 @@ entra il nome.
 
 > Vuoi aggiungere un'area tour subito sotto la Hero, prima o dopo il Chi siamoel senso, l'artista.
 
+### Revisione 28 del committente (testuale, con il press kit `Emanuele_Esposito_PRESS_KIT_1.pdf`)
+
+> Ciao bro, ti dico qualche numero da aggiornare nella bio che sono un po vecchi... oggi sono a più di 200 milioni di global streams e complessivamente ad oggi 3 dischi di platino e 2 dischi d'oro...... ti metto qui una biografia più aggiornata 💪🏼
+
+Biografia del press kit (pagina 2, testuale):
+
+> 3 X Platinum and 2 X Gold Records Awards, hundreds released songs, dozens of collaborations with other Top Artists, more than 200 Million Global Streams and 1# Shazam place. the creative force behind global hits like "It's Not Right."
+> Regularly featured in Top Music Magazines and supported by major Global Radio Stations.
+>
+> Emanuele Esposito is a Titan of the contemporary electronic scene, a Charismatic DJ, Visionary Producer, and Influential Tastemaker whose sound resonates across the globe.
+>
+> With a career spanning over two decades, He has transitioned from the Underground Clubs of his native Naples to perform in the most important Clubs and Festivals across Asia, Africa, North America, South America, Europe, and Oceania. Becoming a leading name in House, Afro, and Electronic Music Worldwide.
+>
+> Esposito doesn't just play music; he engineers emotions. His sets are a powerful synthesis of Past and Present, driven by an unstoppable energy that continues to redefine the boundaries of Global Electronic Music.
+>
+> His influence extends far beyond the Dancefloor, Partner and Co-Owner of some Record Labels including "Switch Records" He has built a solid reputation for his work as Writer, Composer, Producer and Sound Engineer, As the founder and CEO of "AUDIO-LAB", His state of the art recording studio, He serves as a sought after Mixing and Mastering Engineer, collaborating with international labels and top tier artists.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -321,7 +338,7 @@ al sito esterno.** In pratica:
 | 0 | Loader | punti dai solchi al ritratto | ritratto a particelle → foto vera | contatore 000→100, "Metti la puntina" | dissolvenza dei punti nella foto |
 | 1 | Hero `#hero` | lettere che salgono e si allargano, nome elastico sotto il puntatore | scontorno press kit su nero | EMANUELE / ESPOSITO in Anybody, spettro di barre | barre → carta |
 | 2 | Bio `#bio` | pin, tre paragrafi parola per parola (gsap 006) | tre scontorni che si alternano a maschera, cerchio rosso | Anybody 68% | — |
-| 3 | Numeri `#numbers` | contatori a rullo, larghezza 125% → 50% | — | 100M+, #1 Shazam, Oro & Platino | filetti che si disegnano |
+| 3 | Numeri `#numbers` | contatori a rullo, larghezza 125% → 50% | — | 200M+, #1 Shazam, 3× Platino, 2× Oro (rev. 28) | filetti che si disegnano |
 | 4 | Studio `#studio` | pin, ruoli con lettere mescolate (046) + fader | quattro scontorni (giacca, felpa, cappello, t-shirt), disco rosso | Autore/Compositore/Produttore/Sound engineer | maschere a inset |
 | 5 | Tracce `#tracks` | righe che si tracciano, copertina che segue il puntatore | copertine Spotify | tracklist, nome che si allarga all'hover | clic → player integrato |
 | 6 | Taglio `#flip` | pin, la carta si spezza in orizzontale | solchi di particelle | LATO A → LATO B | carta → nero |
@@ -381,6 +398,14 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 28: numeri e biografia aggiornati dal press kit. Bio (tre schermate, IT/EN): "DJ carismatico e producer
+  visionario. 3 dischi di Platino e 2 d'Oro, centinaia di brani pubblicati, decine di collaborazioni con top artist." /
+  "Oltre 200 milioni di stream nel mondo e il primo posto su Shazam con It's Not Right." / "Da oltre vent'anni, dai
+  club underground di Napoli ai club e festival più importanti del mondo: un nome di riferimento di House, Afro ed
+  Electronic." Numeri: 200 M+ stream globali, #1 su Shazam, poi due righe nuove con il contatore a rullo, 3× Dischi di
+  Platino e 2× Dischi d'Oro (al posto della riga a parole "Oro & Platino"). Aggiornate anche le meta description.
+  Al telefono un po' d'aria tra l'ultima riga della bio e il filetto. Studio e Switch Records erano già in linea col
+  press kit. L'email booking del press kit non è stata aggiunta (il sito usa il form ufficiale): da decidere.
 - Revisione 27: nuova sezione **Tour** (`#tour`) subito dopo la biografia, prima dei numeri. Dopo e non prima della
   bio perché l'uscita dall'hero (Emanuele che si dissolve, la carta che sale) è costruita per diventare la biografia:
   prima chi è, poi dove suona. Sezione chiara come le vicine: etichetta "● Live · date ufficiali", titolo "In tour

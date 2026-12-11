@@ -352,10 +352,7 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .num__rule i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
 .num__rule--end { position: relative; }
 .num__value { display: flex; align-items: flex-start; font: 900 clamp(72px, 15vw, 250px)/.82 var(--f-d); font-stretch: 50%; letter-spacing: -.01em; text-transform: uppercase; }
-.num__value--word { gap: .12em; align-items: baseline; }
 .num__unit, .num__hash { color: var(--red); }
-.num__amp { color: var(--red); font-weight: 300; }
-.num__w { display: inline-block; }
 .num__cap { margin: 0 0 .7em; text-align: right; font: 700 13px/1.3 var(--f-d); font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase; color: var(--gray-ink); max-width: 18em; }
 .num__cap em { font-style: normal; color: var(--ink); }
 .odo { display: inline-flex; align-items: flex-start; overflow: hidden; height: .82em; }
@@ -634,7 +631,7 @@ html.player-open { overflow: hidden; }
   .spectrum { height: 10px; gap: 2px; }
 
   .bio__pin { padding-top: 84px; grid-template-rows: auto auto 1fr auto; }
-  .bio__stage { align-self: start; margin-top: 4vh; }
+  .bio__stage { align-self: start; margin-top: 4vh; padding-bottom: 16px; } /* aria tra l'ultima riga e il filetto */
   .bio__p { font-size: clamp(30px, 8.6vw, 52px); max-width: none; }
   .bio__cuts { right: 0; width: 62vw; height: 40vh; }
   .bio__ring { width: 44vw; margin-left: -22vw; }
@@ -642,7 +639,6 @@ html.player-open { overflow: hidden; }
 
   .num { grid-template-columns: 1fr; padding: 12px 0 14px; }
   .num__value { font-size: 27vw; }
-  .num__value--word { font-size: 19vw; }
   .num__cap { text-align: left; margin: 10px 0 0; font-size: 11px; }
 
   /* telefono: testo in alto, sotto un palco che riempie lo schermo (foto grande al centro, disco dietro, numero a

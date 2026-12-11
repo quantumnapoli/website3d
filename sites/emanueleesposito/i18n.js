@@ -55,14 +55,13 @@ const HTML = [
   ['.tour__state-t', 'Loading dates from Bandsintown…'],
   ['.tour__cta .btn > span:first-child', 'All dates on Bandsintown'],
   ['.bio__p', [
-    'A charismatic DJ and music influencer. Gold and Platinum certified records, hundreds of released tracks, dozens of collaborations with top artists.',
-    'Over 100 million streams worldwide and number one on Shazam with <em>It\'s Not Right</em>.',
-    'Today he is one of the world\'s top House, Afro and Electronic artists, with constant radio support and interviews in industry magazines.',
+    'A charismatic DJ and visionary producer. Three Platinum and two Gold records, hundreds of released tracks, dozens of collaborations with top artists.',
+    'Over 200 million streams worldwide and number one on Shazam with <em>It\'s Not Right</em>.',
+    'For over two decades, from the underground clubs of Naples to the world\'s biggest clubs and festivals: a leading name in House, Afro and Electronic.',
   ]],
   // numeri
   ['.numbers__lbl', 'In numbers'],
-  ['.num__cap', ['Global streams', 'On Shazam with <em>It\'s Not Right</em>', 'Certified records']],
-  ['.num__w', ['Gold', 'Platinum']],
+  ['.num__cap', ['Global streams', 'On Shazam with <em>It\'s Not Right</em>', 'Platinum records', 'Gold records']],
   // studio
   ['.studio__role .sr-only', 'Songwriter, composer, producer, sound engineer'],
   ['.studio__text', [
@@ -114,7 +113,7 @@ const HTML = [
 
 // [selettore, attributo, valore]
 const ATTR = [
-  ['meta[name="description"]', 'content', 'Emanuele Esposito, DJ, producer and sound engineer from Naples. House, Afro and Electronic: the studio, tracks to listen to, clubs around the world. Booking and info.'],
+  ['meta[name="description"]', 'content', 'Emanuele Esposito, DJ, producer and sound engineer from Naples. Over 200 million streams, three Platinum and two Gold records. House, Afro and Electronic: the studio, tracks to listen to, clubs around the world, the tour. Booking and info.'],
   ['.nav__logo', 'aria-label', 'Emanuele Esposito, back to top'],
   ['.snd__menu', 'aria-label', 'Audio mode'],
   ['.fader', 'aria-label', 'Sections'],
