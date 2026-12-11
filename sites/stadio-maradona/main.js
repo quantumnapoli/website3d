@@ -458,7 +458,8 @@ function build(roster, cityData) {
   // si arriva all'esploratore restando dentro lo stadio. (Le epoche 1959 e 1990 non sono più nel percorso:
   // "era" resta ai valori di oggi.)
   intro
-    .to(cam, { theta: 2.45, phi: 1.2, radius: 84, ty: 5, shift: 0, duration: 1 }, 0)
+    // si arriva di fronte alla fila dei giocatori: di lato le figurine si coprono a vicenda
+    .to(cam, { theta: 1.72, phi: 1.2, radius: 84, ty: 5, shift: 0, duration: 1 }, 0)
     .to(look, { night: 1, duration: 0.8 }, 0.1)
     .fromTo(squad.state, { appear: 0 }, { appear: 1, duration: 0.55, ease: 'none' }, 0.3);
   intro.eventCallback('onUpdate', applyLook);
