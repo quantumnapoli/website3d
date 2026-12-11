@@ -85,10 +85,9 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 
 - **Idea portante**: il modello 3D è il biglietto. Prima scegli, poi ti siedi e guardi.
 - **Prodotto eroe**: lo stadio, ricostruito in codice: gradoni, 54.772 seggiolini istanziati, copertura, pista e campo regolamentari.
-- **Processo raccontato dallo scroll**: dopo l'arrivo la camera è dentro lo stadio; scorrendo si torna indietro nel
-  tempo. 1959: bianco e nero d'archivio, solo gradinate in cemento, copertura e terzo anello come sagoma trasparente.
-  1990: la copertura e il terzo anello scendono al loro posto, colori spenti, seggiolini grigi. Oggi: colori pieni, i
-  seggiolini del 2019 si colorano a onda, teloni, maxischermi e scritta NAPOLI. Lo scroll finisce nell'esploratore.
+- **Processo raccontato dallo scroll**: dopo l'arrivo la camera è dentro lo stadio. Un solo schermo di scroll: la
+  camera gira dentro la conca, scende la sera, la rosa compare a metà campo e in basso passano i tre dati dello stadio
+  ("Lo stadio in breve": 1959, 1990, 54.726). Lo scroll finisce nell'esploratore, sempre dentro lo stadio.
 - **Particelle**: pulviscolo nei fasci dei fari (solo di sera), stelle.
 - **Morphing / trasformazione**: comparsa e scomparsa dei seggiolini con un'onda che gira attorno allo stadio (shader per istanza); costruzione del 1990.
 - **Palette e font**: notte di partita (#070b14), azzurro dei seggiolini (#37b6ea), giallo segnaposto (#ffd23f). Archivo (larghezze 62–125), JetBrains Mono.
@@ -351,7 +350,7 @@ una scelta chiara all'ingresso nell'esploratore.
   testo e "Continua a scrollare"; dopo un secondo e mezzo la pagina scorre da sola di un terzo di schermo e torna su,
   così si vede che lo scroll muove la camera (se chi guarda tocca o scorre, resta dove l'ha portata lui). Chi scorre
   durante il volo lo chiude in meno di un secondo.
-- **Epoche** (guidate dallo scroll, reversibili): vedi "Processo raccontato dallo scroll" sopra. La grana e la vignetta
+- **Epoche** (non più nel percorso, vedi "Volo rapido, scroll corto" sotto). La grana e la vignetta
   del 1959 sono un livello CSS (`.era`), il viraggio è un filtro CSS sul canvas; la sagoma trasparente è un materiale
   sostitutivo per terzo anello e copertura. Ricostruzione visiva [S]: la storia è quella dei testi (1959 Cocchia, 1990
   terzo anello e copertura, 2019 seggiolini nuovi, 2020 scritta), il dettaglio dei seggiolini di prima del 2019 non è
@@ -360,6 +359,24 @@ una scelta chiara all'ingresso nell'esploratore.
   selettore), Fai la formazione (apre la formazione del giorno), Crea la coreografia (apre la scritta della curva) o
   "Prima voglio guardarmi intorno". Su desktop resta un pulsante "Cosa vuoi fare?" per riaprirlo. Non compare con i link
   diretti né con `?ouv=0` / `?nocoach`.
+
+### Volo rapido, scroll corto e cartellini dei giocatori (dicembre 2026)
+
+Richiesta del committente: "se clicco su un giocatore mi rimane la scritta volante"; "il volo deve essere molto più
+veloce"; "togliere lo scroll per cui vedi i vari posti del 1959, oppure scrolli molto velocemente, entri nello stadio
+e poi hai la possibilità di fare tutte le operazioni".
+
+- **Volo**: un solo movimento da lontano fin dentro la conca, circa 2,5 secondi (prima 8, con sosta sulla vista
+  aerea). "Benvenuti nella Casa Azzurra" compare in corsa. Il giro di scroll dimostrativo parte dopo 0,9 secondi.
+- **Scroll**: i tre capitoli a tutto schermo (1959, 1990, oggi) non sono più nel percorso. Resta un solo schermo con i
+  tre dati in riga; l'invito "Continua a scrollare" porta dritto all'esploratore. Percorso: Inizio, In breve, Il tuo
+  posto. Il viaggio nelle epoche (viraggio, sagoma del 1990, seggiolini grigi) resta nel codice (`era`, `applyEra`) ma
+  non è più collegato allo scroll.
+- **Esploratore**: si entra restando dentro lo stadio (prima si usciva sulla vista d'insieme esterna).
+- **Cartellini**: tolto il cartellino fisso sul busto di McTominay, che restava a schermo da seduti senza che nessuno
+  l'avesse chiesto. Il cartellino compare solo con il mouse sopra un giocatore e si richiude da solo se il giocatore
+  non è più sotto il puntatore (camera in volo, scheda aperta, mouse uscito dalla scena): si ricontrolla ogni 8
+  fotogrammi.
 
 ### Dieci migliorie di UI e UX prima della presentazione (dicembre 2026)
 

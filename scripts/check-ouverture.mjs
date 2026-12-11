@@ -76,15 +76,19 @@ for (const vp of VPS) {
   await page.screenshot({ path: join(out, `${vp.name}-5-stadio.png`) });
   const hint = await page.evaluate(() => { const b = document.querySelector('#scroll-hint').getBoundingClientRect(); return { w: Math.round(b.width), bottom: Math.round(b.bottom), ih: innerHeight, txt: document.querySelector('#scroll-hint').textContent.trim() }; });
   ok(`${tag} invito a scorrere visibile`, hint.w > 100 && hint.bottom <= hint.ih, JSON.stringify(hint));
-  // l'invito porta al primo capitolo e il percorso si aggiorna
-  await page.evaluate(() => document.querySelector('#scroll-hint').click());
+  // il percorso segna "In breve" e l'invito porta dritto all'esploratore
+  await page.evaluate(() => document.querySelector('#trail a:nth-child(2)').click());
   await page.waitForFunction(() => document.querySelector('#trail a:nth-child(2)').classList.contains('is-on'), null, { timeout: 60000, polling: 500 }).catch(() => {});
-  ok(`${tag} percorso: tappa 1959 attiva dopo l'invito`, await page.evaluate(() => document.querySelector('#trail a:nth-child(2)').classList.contains('is-on')), `scrollY ${await page.evaluate(() => Math.round(scrollY))}`);
+  ok(`${tag} percorso: tappa "In breve" attiva`, await page.evaluate(() => document.querySelector('#trail a:nth-child(2)').classList.contains('is-on')), `scrollY ${await page.evaluate(() => Math.round(scrollY))}`);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: join(out, `${vp.name}-6-capitolo.png`) });
-  await page.evaluate(() => document.querySelector('#trail a:last-of-type').click());
+  await page.screenshot({ path: join(out, `${vp.name}-6-in-breve.png`) });
+  const brief = await page.evaluate(() => [...document.querySelectorAll('.brief li')].map((e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), o: getComputedStyle(e).opacity }; }));
+  ok(`${tag} i tre dati stanno nello schermo`, brief.length === 3 && brief.every((b) => b.l >= 0 && b.r <= vp.viewport.width + 1), JSON.stringify(brief));
+  await page.evaluate(() => { window.scrollTo(0, 0); });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelector('#scroll-hint').click());
   await page.waitForFunction(() => document.body.classList.contains('is-exploring'), null, { timeout: 60000, polling: 500 }).catch(() => {});
-  ok(`${tag} percorso: "Il tuo posto" apre l'esploratore`, await page.evaluate(() => document.body.classList.contains('is-exploring')));
+  ok(`${tag} "Continua a scrollare" porta all'esploratore`, await page.evaluate(() => document.body.classList.contains('is-exploring')));
   ok(`${tag} nessun errore`, errors.length === 0, errors.slice(0, 3).join(' | '));
   // un link diretto salta l'ouverture
   const p2 = await ctx.newPage();

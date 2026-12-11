@@ -56,13 +56,12 @@ for (const vp of VPS) {
     return c.length > 5 && c.every((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.abs(m.m42) < 1; }) && w.every((e) => Number(getComputedStyle(e).opacity) > 0.99);
   });
   ok(`[${vp.name}] titolo e presentazione entrati`, heroIn);
-  for (const i of [1, 2, 3]) {
-    await page.evaluate((i) => { const b = document.querySelectorAll('.beat--fact')[i - 1]; window.scrollTo(0, b.getBoundingClientRect().top + scrollY - innerHeight * 0.15); }, i);
-    await page.waitForTimeout(2200);
-    await page.screenshot({ path: join(out, `${vp.name}-00-battuta-${i}.png`) });
-    const num = await page.evaluate((i) => document.querySelector(`#fact${i}-num`).textContent, i);
-    ok(`[${vp.name}] battuta ${i} animata (numero ${num})`, ['1959', '1990', '54.726'][i - 1] === num);
-  }
+  // "Lo stadio in breve": un solo schermo con i tre dati
+  await page.evaluate(() => { const b = document.querySelector('#in-breve'); window.scrollTo(0, b.getBoundingClientRect().top + scrollY - innerHeight * 0.15); });
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: join(out, `${vp.name}-00-in-breve.png`) });
+  const nums = await page.evaluate(() => [1, 2, 3].map((i) => document.querySelector(`#fact${i}-num`).textContent));
+  ok(`[${vp.name}] i tre dati dello stadio (${nums.join(' · ')})`, nums.join('|') === '1959|1990|54.726');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(800);
   await page.click('.nav__cta', { timeout: 120000 });

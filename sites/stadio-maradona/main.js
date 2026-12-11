@@ -82,26 +82,15 @@ if (!reducedMotion) {
   gsap.fromTo('.beat--hero', { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: 'none', immediateRender: false,
     scrollTrigger: { trigger: '.intro', start: 'top top', end: () => `+=${Math.round(window.innerHeight * 0.6)}`, scrub: true } });
 }
-document.querySelectorAll('.beat--fact').forEach((beat) => {
-  const num = beat.querySelector('.beat__num'), h = beat.querySelector('h2'), p = beat.querySelector('p');
-  const right = beat.classList.contains('beat--right');
-  const hw = splitText(h, 'words'), pw = splitText(p, 'words');
-  if (reducedMotion) return;
-  // il numero scorre fino al valore vero (anni da 1900, quantità da zero)
-  const target = Number(num.textContent.replace(/\D/g, '')) || 0;
-  const from = target < 3000 ? 1900 : 0;
-  const fmt = (v) => (target >= 10000 ? Math.round(v).toLocaleString('it-IT') : String(Math.round(v)));
-  const count = { v: from };
+// "Lo stadio in breve": i tre dati salgono uno dopo l'altro quando la riga entra nello schermo
+(() => {
+  const items = [...document.querySelectorAll('.brief li')];
+  if (reducedMotion || !items.length) return;
   const tl = gsap.timeline({ paused: true })
-    .fromTo(num, { clipPath: right ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', x: right ? 50 : -50 },
-      { clipPath: 'inset(0 0% 0 0%)', x: 0, duration: 1, ease: 'power4.out' })
-    .fromTo(count, { v: from }, { v: target, duration: 1.3, ease: 'power3.out', onUpdate: () => { num.textContent = fmt(count.v); } }, 0)
-    .fromTo(hw, { yPercent: 80, opacity: 0, rotate: 4 }, { yPercent: 0, opacity: 1, rotate: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0.18)
-    .fromTo(pw, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.01 }, 0.5);
-  const play = () => tl.timeScale(1).play();
-  const back = () => tl.timeScale(2).reverse();
-  ScrollTrigger.create({ trigger: beat, start: 'top 68%', end: 'bottom 32%', onEnter: play, onEnterBack: play, onLeave: back, onLeaveBack: back });
-});
+    .fromTo('.brief__k', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0)
+    .fromTo(items, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 0.08);
+  ScrollTrigger.create({ trigger: '#in-breve', start: 'top 80%', onEnter: () => tl.timeScale(1).play(), onLeaveBack: () => tl.timeScale(2).reverse() });
+})();
 
 /* =========================================================== scena */
 
@@ -288,14 +277,9 @@ function build(roster, cityData) {
   const byslug = Object.fromEntries((roster ? roster.giocatori : []).map((p) => [p.slug, p]));
   const heroes = createHeroes([
     { src: 'media/3d/kevin-de-bruyne.glb', voice: 'media/audio/speaker-de-bruyne.mp3', player: byslug['kevin-de-bruyne'], x: -2.9, z: 6 },
-    { src: 'media/3d/scott-francis-mctominay.glb', voice: 'media/audio/speaker-mctominay.mp3', player: byslug['scott-francis-mctominay'], x: 2.9, z: 6, bubble: true },
+    { src: 'media/3d/scott-francis-mctominay.glb', voice: 'media/audio/speaker-mctominay.mp3', player: byslug['scott-francis-mctominay'], x: 2.9, z: 6 },
   ].filter((e) => e.player), { renderer, lights: hiQ, lazy: true }); // 8 MB di GLB: si scaricano dopo l'apertura, non bloccano il caricamento
   squad.group.add(heroes.group);
-  const bubble = document.querySelector('#bubble');
-  const bubbleHero = heroes.items.find((it) => it.bubble);
-  // stessa grafica delle etichette dei giocatori (sottopancia da diretta), fissa sul busto con il fumetto
-  const labelHTML = (p) => `<div class="plabel__in"><span class="plabel__num">${p.numero}</span><span class="plabel__txt"><span class="plabel__first">${p.nome || ''}</span><span class="plabel__last">${p.cognome}</span><span class="plabel__role">${ROLE[p.ruolo]}</span></span></div>`;
-  if (bubble && bubbleHero) bubble.innerHTML = labelHTML(bubbleHero.player);
   const proj = new THREE.Vector3();
   /** porta un'etichetta sul punto 3D (già proiettato in proj); resta dentro lo schermo, la stanghetta punta sempre al giocatore */
   function pinLabel(el) {
@@ -308,15 +292,6 @@ function build(roster, cityData) {
     const y = Math.max((-proj.y * 0.5 + 0.5) * window.innerHeight, (inner ? inner.offsetHeight : 0) + 30);
     el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
   }
-  function placeBubble() {
-    if (!bubble || !bubbleHero || !bubbleHero.loaded) return;
-    proj.copy(bubbleHero.head).project(camera);
-    const dist = camera.position.distanceTo(bubbleHero.head);
-    const on = !focused && !sheetPl && !(plTarget && plTarget.hero === bubbleHero) && squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
-    bubble.classList.toggle('is-on', on);
-    if (on) pinLabel(bubble);
-  }
-
   /* ---------- etichette dei settori (vista d'insieme) ---------- */
   const labels = sectorLabels(curve, model);
   scene.add(labels);
@@ -387,7 +362,7 @@ function build(roster, cityData) {
   // posa di riposo dell'intro: dentro lo stadio, sopra le prime file della tribuna, sotto la copertura
   const cam = { theta: 0.95, phi: 1.25, radius: 74, ty: 5, shift: isMobile ? 0 : 0.1 };
   // vista aerea su cui compare "Benvenuti nella Casa Azzurra"
-  const AER = { theta: 0.95, phi: 1.02, radius: 470, ty: 18, shift: isMobile ? 0 : 0.2 };
+  const AER = { theta: 0.95, phi: 1.02, radius: 380, ty: 18, shift: isMobile ? 0 : 0.2 };
   // arrivo dopo l'ouverture: la camera scende a spirale fino alla vista aerea (k), resta lì per il titolo e poi
   // vola dentro la conca passando dall'apertura della copertura (m). Gli shader sono già compilati.
   const arrive = { k: reducedMotion ? 0 : 1, m: reducedMotion ? 0 : 1, seats: reducedMotion ? 1 : 0 };
@@ -403,26 +378,27 @@ function build(roster, cityData) {
       let mine = false;
       const stop = () => { mine = true; };
       ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, stop, { once: true, capture: true, passive: true }));
-      lenis.scrollTo(Math.round(window.innerHeight * 0.3), { duration: 1.3, easing: (t) => 1 - (1 - t) ** 3,
+      lenis.scrollTo(Math.round(window.innerHeight * 0.2), { duration: 1.1, easing: (t) => 1 - (1 - t) ** 3,
         onComplete: () => setTimeout(() => {
           if (mine) { nudging = false; return; }
           lenis.scrollTo(0, { duration: 1.1, onComplete: () => { nudging = false; } });
         }, 250) });
-    }, 1600);
+    }, 900);
   };
   let nudging = false;
   startArrival = () => {
     if (reducedMotion) { playHero(); playRest(); return; }
+    // un solo volo rapido: da lontano dritti dentro la conca in meno di tre secondi, il titolo compare in corsa
+    if (soundApi && soundApi.on) soundApi.whoosh(2.2, 0.5, false);
     arrTl = gsap.timeline()
-      .to(arrive, { k: 0, duration: 3.6, ease: 'power3.out' }, 0)
-      .to(arrive, { seats: 1, duration: 3.4, ease: 'sine.inOut' }, 0.2)
-      .to(look, { flash: 1, duration: 0.25, ease: 'power2.out', onUpdate: applyLook }, 1.5)
-      .to(look, { flash: 0, duration: 2.6, ease: 'sine.inOut', onUpdate: applyLook }, 1.9)
-      .call(playHero, null, 1.0)
-      // giù nello stadio
-      .to(arrive, { m: 0, duration: 3.6, ease: 'power2.inOut' }, 4.4)
-      .call(() => sound.roar(0.55, 3), null, 6.2)
-      .call(landed, null, 8.0);
+      .to(arrive, { k: 0, duration: 1.2, ease: 'power2.out' }, 0)
+      .to(arrive, { seats: 1, duration: 1.3, ease: 'sine.inOut' }, 0)
+      .call(playHero, null, 0.15)
+      .to(arrive, { m: 0, duration: 2.0, ease: 'power3.inOut' }, 0.45)
+      .to(look, { flash: 1, duration: 0.2, ease: 'power2.out', onUpdate: applyLook }, 1.5)
+      .to(look, { flash: 0, duration: 1.4, ease: 'sine.inOut', onUpdate: applyLook }, 1.7)
+      .call(() => sound.roar(0.55, 3), null, 1.6)
+      .call(landed, null, 2.5);
   };
   // chi scorre durante l'arrivo non aspetta: la camera chiude il volo in meno di un secondo
   const hurryArrival = () => {
@@ -478,34 +454,13 @@ function build(roster, cityData) {
     if (f !== lastFilter) { gl.style.filter = f; eraEl.style.opacity = String(Math.min(1, era.sepia * 1.15)); eraEl.hidden = !f; eraEl.classList.toggle('is-on', era.sepia > 0.3); lastFilter = f; }
   }
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
-  // 0 → 1: dentro lo stadio · 1959 · 1990 · oggi · esploratore
+  // un solo schermo di scroll: la camera gira dentro la conca, scende la sera, la rosa compare a metà campo e
+  // si arriva all'esploratore restando dentro lo stadio. (Le epoche 1959 e 1990 non sono più nel percorso:
+  // "era" resta ai valori di oggi.)
   intro
-    // 1959: vista aerea · 1990: di tre quarti, copertura e terzo anello in vista · poi dentro la conca (la rosa
-    // compare e i seggiolini nuovi si colorano attorno) · oggi: si esce dall'apertura della copertura
-    .to(cam, { theta: 2.1, phi: 0.95, radius: 330, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1.3 }, 0)
-    .to(cam, { theta: 3.5, phi: 1.08, radius: 270, ty: 10, shift: isMobile ? 0 : 0.16, duration: 1.3 }, 1.3)
-    .to(look, { night: 1, duration: 1.2 }, 1.6)
-    .to(cam, { theta: 4.35, phi: 1.18, radius: 60, ty: 6, shift: isMobile ? 0 : -0.16, duration: 0.7 }, 2.6)
-    .fromTo(squad.state, { appear: 0 }, { appear: 1, duration: 0.5, ease: 'none' }, 2.9)
-    // uscita dall'apertura centrale della copertura, senza attraversare il tetto
-    .to(cam, { theta: 4.8, phi: 0.42, radius: 100, ty: 4, shift: 0, duration: 0.35, ease: 'sine.in' }, 3.3)
-    .to(cam, { theta: 5.2, phi: 0.98, radius: 300, ty: 0, shift: isMobile ? 0 : 0.12, duration: 0.35, ease: 'sine.out' }, 3.65)
-    // indietro fino al 1959: i colori sbiadiscono, i seggiolini spariscono a onda, copertura e terzo anello si alzano
-    // e restano come sagoma
-    // (i capitoli cadono a 1,33 · 2,67 · 4 della timeline: un capitolo per schermo dopo il titolo)
-    .to(era, { sepia: 0.9, sat: 0.25, seats: 0, now: 0, duration: 0.55, ease: 'none' }, 0.45)
-    .to(era, { y90: 0, duration: 0.4, ease: 'power2.in' }, 0.5)
-    .to(era, { ghost: 1, duration: 0.15, ease: 'none' }, 0.9)
-    // 1990: la copertura scende al suo posto, arrivano i seggiolini (grigi), colori spenti
-    .to(era, { ghost: 0, duration: 0.1, ease: 'none' }, 1.8)
-    .to(era, { y90: 1, duration: 0.5, ease: 'power2.out' }, 1.85)
-    .to(era, { sepia: 0.18, sat: 0.6, duration: 0.45, ease: 'none' }, 1.9)
-    .set(era, { old: 1 }, 2.0)
-    .to(era, { seats: 1, duration: 0.45, ease: 'none' }, 2.0)
-    // oggi: colori pieni, i seggiolini nuovi si colorano a onda
-    .to(era, { sepia: 0, sat: 1, duration: 0.35, ease: 'none' }, 3.1)
-    .to(era, { old: 0, duration: 0.55, ease: 'none' }, 3.15)
-    .to(era, { now: 1, duration: 0.05, ease: 'none' }, 3.5);
+    .to(cam, { theta: 2.45, phi: 1.2, radius: 84, ty: 5, shift: 0, duration: 1 }, 0)
+    .to(look, { night: 1, duration: 0.8 }, 0.1)
+    .fromTo(squad.state, { appear: 0 }, { appear: 1, duration: 0.55, ease: 'none' }, 0.3);
   intro.eventCallback('onUpdate', applyLook);
   const introST = ScrollTrigger.create({
     trigger: '.intro', start: 'top top', end: 'bottom bottom',
@@ -612,8 +567,11 @@ function build(roster, cityData) {
     if (dbl || mode === 'seat') flyToSeat(i);
   }
   let hoverBlock = null;
+  hit.addEventListener('pointerleave', () => { hoverAt = null; });
+  let hoverAt = null; // ultimo punto del mouse sopra la scena: serve a ricontrollare il cartellino a camera in movimento
   function onHover(x, y) {
-    if (mode !== 'orbit' && mode !== 'seat') return;
+    hoverAt = { x, y };
+    if (sheetPl || (mode !== 'orbit' && mode !== 'seat')) return;
     const pl = pickPlayer(x, y);
     if (pl) { hit.style.cursor = moving ? 'grab' : 'pointer'; hoverBlock = null; tip.classList.remove('is-on'); setPlabel(pl, lastHero); return; }
     hidePlabelSoon();
@@ -1354,12 +1312,21 @@ function build(roster, cityData) {
     }
     if (ms) plTimer = setTimeout(() => setPlabel(null), ms);
   }
+  let plTick = 0;
   function hidePlabelSoon() {
     if (plTarget && !plTimer && !drag) plTimer = setTimeout(() => setPlabel(null), 280);
   }
   function placePlabel() {
     if (!plTarget) return;
-    if (!squad.group.visible || focused || (mode !== 'orbit' && mode !== 'seat')) { setPlabel(null); return; }
+    if (!squad.group.visible || focused || sheetPl || (mode !== 'orbit' && mode !== 'seat')) { setPlabel(null); return; }
+    // senza timer né trascinamento il cartellino è da "mouse sopra": ogni pochi fotogrammi si verifica che il
+    // giocatore sia ancora sotto il puntatore (la camera vola, la scheda si chiude, il mouse esce dalla scena)
+    if (!plTimer && !drag && ++plTick % 8 === 0) {
+      const keep = plTarget, hero0 = lastHero;
+      const under = hoverAt ? pickPlayer(hoverAt.x, hoverAt.y) : null;
+      lastHero = hero0;
+      if (under !== keep.pl) { setPlabel(null); return; }
+    }
     const { hero, card } = plTarget;
     if (hero) proj.copy(hero.head); else if (card) squad.topOf(card, proj); else return;
     proj.project(camera);
@@ -1898,7 +1865,6 @@ function build(roster, cityData) {
     squad.update(t, camera);
     heroes.group.visible = squad.state.appear > 0.45 && !(lineup && lineup.arranged);
     heroes.update(t, camera, dt);
-    placeBubble();
     placePlabel();
     applyEra();
     fans.uniforms.uAppear.value = seats.reveal.value;
@@ -1907,10 +1873,10 @@ function build(roster, cityData) {
       const m = arrive.m, L = (a, b) => a + (b - a) * m;
       // a metà volo la camera sale più in verticale: entra dall'apertura della copertura, non dal tetto
       const dip = Math.sin(Math.PI * Math.min(1, m)) * 0.55;
-      const ph = L(cam.phi, AER.phi) - dip - arrive.k * 0.75, th = L(cam.theta, AER.theta) - arrive.k * 1.6;
+      const ph = L(cam.phi, AER.phi) - dip - arrive.k * 0.3, th = L(cam.theta, AER.theta) - arrive.k * 0.5;
       const rad0 = L(cam.radius, AER.radius), ty = L(cam.ty, AER.ty);
       // in verticale le viste da lontano arretrano, così lo stadio entra intero nello schermo stretto
-      const rad = rad0 * (camera.aspect < 1 ? 1 + 0.45 * smooth(110, 260, rad0) : 1) + arrive.k * 460;
+      const rad = rad0 * (camera.aspect < 1 ? 1 + 0.45 * smooth(110, 260, rad0) : 1) + arrive.k * 160;
       const sp = Math.sin(ph);
       camera.position.set(rad * sp * Math.cos(th), rad * Math.cos(ph) + ty, rad * sp * Math.sin(th));
       camera.lookAt(0, ty, 0);
@@ -1922,7 +1888,7 @@ function build(roster, cityData) {
     halo.scale.setScalar(1 + (Math.sin(t * 3) * 0.5 + 0.5) * 0.6);
     // marcatore leggibile anche da lontano
     marker.scale.setScalar(THREE.MathUtils.clamp(camera.position.distanceTo(marker.position) / 40, 1, 6));
-    labels.children.forEach((s) => { s.material.opacity = mode === 'orbit' || (mode === 'intro' && camera.aspect >= 1) ? Math.min(1, Math.max(0, (camera.position.length() - 210) / 80)) : 0; });
+    labels.children.forEach((s) => { s.material.opacity = mode === 'orbit' ? Math.min(1, Math.max(0, (camera.position.length() - 210) / 80)) : 0; });
     dust.rotation.y = t * 0.004;
   });
 
@@ -2545,7 +2511,7 @@ function playOuverture() {
 (() => {
   const go = (sel) => { const el = document.querySelector(sel); if (!el) return; if (lenis && lenis.scrollTo) lenis.scrollTo(el, { duration: 1.6 }); else el.scrollIntoView({ behavior: 'smooth' }); };
   const hint = document.getElementById('scroll-hint');
-  if (hint) hint.addEventListener('click', (e) => { e.preventDefault(); go('#capitolo-1'); });
+  if (hint) hint.addEventListener('click', (e) => { e.preventDefault(); go('#posti'); });
   const links = [...document.querySelectorAll('#trail a')];
   let cur = 0;
   const next = document.getElementById('trail-next');
