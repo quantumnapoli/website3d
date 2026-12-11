@@ -191,7 +191,7 @@ main, .piede { position: relative; z-index: 1; }
 	top: 0;
 	display: flex;
 	white-space: nowrap;
-	animation: nastro 2.6s linear infinite;
+	animation: nastro 4.2s linear infinite;
 }
 .nastro__scorre span { padding-right: 0.28em; }
 @keyframes nastro { to { transform: translateX(-50%); } }

@@ -7,9 +7,24 @@
   "fonte": "Su richiesta",
   "ref": "P11",
   "ispirato_a": "Pioggia di carte intorno all'invito finale",
-  "attivazione": ["scroll", "mouse", "touch", "loop"],
-  "tecnica": ["three.js", "shader", "scrolltrigger", "lenis", "css"],
+  "attivazione": [
+    "scroll",
+    "mouse",
+    "touch",
+    "loop"
+  ],
+  "tecnica": [
+    "three.js",
+    "shader",
+    "scrolltrigger",
+    "lenis",
+    "css"
+  ],
   "mobile": "ok",
   "note_mobile": "Il dito scosta le carte come il mouse (anche mentre si scorre); senza input il campo deriva piano. Carte più piccole sopra e sotto il blocco di testo; senza WebGL restano otto foto ferme intorno all'invito.",
-  "poster_shot": { "scrollFrac": 0.84, "wait": 1500, "after": 4500 }
+  "poster_shot": {
+    "scrollFrac": 0.62,
+    "wait": 1500,
+    "after": 4500
+  }
 }

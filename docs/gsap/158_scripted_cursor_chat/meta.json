@@ -7,9 +7,23 @@
   "fonte": "Su richiesta",
   "ref": "P8",
   "ispirato_a": "Chat dell'assistente che usa l'editor",
-  "attivazione": ["scroll", "pin", "scrub", "click"],
-  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "attivazione": [
+    "scroll",
+    "pin",
+    "scrub",
+    "click"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis",
+    "css"
+  ],
   "mobile": "adattato",
   "note_mobile": "Chat sopra ed editor sotto, miniature in una fila, cursore più piccolo con l'etichetta che passa a sinistra vicino al bordo; lo scroll nativo fa avanzare il copione.",
-  "poster_shot": { "scrollFrac": 0.85, "wait": 1500, "after": 800 }
+  "poster_shot": {
+    "scrollFrac": 0.55,
+    "wait": 1500,
+    "after": 800
+  }
 }

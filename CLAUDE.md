@@ -27,11 +27,12 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `shared/engine/`: motore condiviso (stage Three.js, smooth scroll Lenis, reveal, scrub video, loader). Fonte unica.
 - `shared/vendor/`: Three.js, GSAP, ScrollTrigger, Lenis.
 - `shared/vendor/gsap-plugins/`: plugin GSAP extra (Observer, CustomEase, InertiaPlugin), senza CDN.
-- `docs/gsap/`: **libreria di 151 effetti** con catalogo e guida al porting in `docs/gsap/README.md`: 000–050 serie MWG
+- `docs/gsap/`: **libreria di 163 effetti** con catalogo e guida al porting in `docs/gsap/README.md`: 000–050 serie MWG
   fornita dal committente (GSAP), 051–086 demo ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md` (GSAP, Lenis, three.js, shader),
   087–091 morphing foto al passaggio del puntatore, 092–112 effetti gratuiti di GSAP Vault (MIT, codice originale),
   113–137 scroll cinematico rifatti da zero dalle idee della homepage di GSAP Vault, 138–149 "prodotto in scena" rifatti
-  da zero dall'analisi di oryzo.ai (`docs/RIFERIMENTI-ORYZO.md`), 150 hero a particelle liquide rifatta su richiesta.
+  da zero dall'analisi di oryzo.ai (`docs/RIFERIMENTI-ORYZO.md`), 150 hero a particelle liquide rifatta su richiesta,
+  151–162 "carte in scena" rifatte da zero dall'analisi di premotio.com (`docs/RIFERIMENTI-PREMOTIO.md`, foto Nano Banana 3).
   Niente link esterni nel catalogo: solo effetti con codice e demo nella libreria.
   Il **sito catalogo** `docs/gsap/index.html` li mostra tutti con nome, anteprima e demo dal vivo (`scripts/gsap-catalog.mjs` lo aggiorna).
   Sono riferimenti: si scelgono in base al concept e si riscrivono nel `main.js` del sito, mai linkati.

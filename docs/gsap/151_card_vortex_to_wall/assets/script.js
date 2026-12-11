@@ -284,7 +284,7 @@ function avvia(renderer) {
 	function assegnaParete() {
 		const ordine = [];
 		for (let i = 0; i < n; i++) {
-			const p = posaCilindro(i, 1, 1, 0);
+			const p = posaCilindro(i, 1, 0);
 			ordine.push({ i, x: p.arco, y: p.yl });
 		}
 		ordine.sort((a, b) => a.x - b.x);
@@ -308,7 +308,7 @@ function avvia(renderer) {
 	const tmp = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sc: 1, arco: 0, yl: 0 };
 	const vTmp = new THREE.Vector3();
 	// cilindro (k = avanzamento del vortice d'ingresso, u = srotolamento 0..1)
-	function posaCilindro(i, k, _u, u) {
+	function posaCilindro(i, k, u) {
 		const ca = carte[i];
 		const col = i % COLONNE_CIL;
 		const riga = Math.floor(i / COLONNE_CIL);
@@ -487,7 +487,7 @@ function avvia(renderer) {
 			const o = i * K;
 			const rit = (ca.r[0] * 0.7 + (Math.floor(i / COLONNE_CIL) / 5) * 0.35);
 			const k = esceCubica(clamp((tIntro - rit) / 1.9));
-			const A = posaCilindro(i, k, 0, u);
+			const A = posaCilindro(i, k, u);
 			let x = A.x, y = A.y, z = A.z, rx = A.rx, ry = A.ry, rz = A.rz, sc = A.sc;
 			let al = liscio(0, 0.3, k);
 

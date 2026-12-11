@@ -3625,5 +3625,393 @@ window.EFFETTI = [
    "after": 250
   },
   "poster": "_catalogo/posters/150_liquid_particle_hero.jpg"
+ },
+ {
+  "cartella": "151_card_vortex_to_wall",
+  "descrizione": "Hero three.js con decine di carte istanziate da nove foto: all'apertura arrivano sparse in un vortice con scia cromatica e si ordinano in un cilindro che ruota piano tra due titoli; scorrendo (pin) il cilindro si srotola in una parete inclinata infinita a sinistra mentre a destra compare il messaggio, poi la parete si stacca a gruppi e le carte volano via di taglio. Tutto inseguito da molle; ideale per raccontare un catalogo ampio con poche foto, in qualunque settore.",
+  "ref": "P1+P2",
+  "note_mobile": "Titoli sopra e sotto il cilindro, parete nella metà alta e testo in basso; senza mouse le carte oscillano da sole. Con WebGL software parte comunque (meno carte se i fotogrammi sono lenti), senza WebGL mostra le nove foto ferme.",
+  "id": "151",
+  "slug": "card_vortex_to_wall",
+  "nome": "Card Vortex To Wall",
+  "titolo": "Carte in vortice che diventano un cilindro, poi una parete che si sgretola",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Vortice di carte che diventa un cilindro · Il cilindro si srotola in una parete inclinata",
+  "attivazione": [
+   "loop",
+   "scroll",
+   "pin",
+   "scrub",
+   "mouse"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.38,
+   "wait": 1500,
+   "after": 1400
+  },
+  "poster": "_catalogo/posters/151_card_vortex_to_wall.jpg"
+ },
+ {
+  "cartella": "152_layout_morph_list",
+  "descrizione": "Sezione fissata con sette voci a sinistra (la freccia scende sulla voce attiva, le lettere salgono una per una) e a destra le stesse nove foto in un'unica scena three.js che passa senza stacco tra carosello, anello, griglia con zoom, rotolo di carta piegato nel vertex shader, campo di carte minuscole, rivelazione con ritaglio che scorre e scia lungo una curva. Le carte inseguono ogni posa con molle poco smorzate. Adatto a categorie, collezioni e cataloghi da mostrare in più modi.",
+  "ref": "P3",
+  "note_mobile": "Le voci diventano un elenco compatto in alto e le carte stanno nel riquadro sotto; lo scroll nativo col dito guida i passaggi e il tap su una voce ci porta. Con WebGL lento il campo usa meno carte.",
+  "id": "152",
+  "slug": "layout_morph_list",
+  "nome": "Layout Morph List",
+  "titolo": "Elenco che cambia la disposizione delle carte",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Elenco che cambia la disposizione delle carte",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "click",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.26,
+   "wait": 1500,
+   "after": 1200
+  },
+  "poster": "_catalogo/posters/152_layout_morph_list.jpg"
+ },
+ {
+  "cartella": "153_lens_distort_modes",
+  "descrizione": "Un mosaico di foto a tutto schermo passa da un unico shader con tre lenti che si mescolano senza stacchi: striature luminose che partono dal centro, separazione dei colori che cresce verso i bordi, curva a barile che piega le fughe in archi. Allo scroll (sezione fissata) la lente cambia da sola; pillole e cursore d'intensità permettono di sceglierla. Adatto a moda, fotografia, design e a ogni archivio di immagini da far toccare.",
+  "ref": "P7",
+  "note_mobile": "Mosaico in due colonne verticali, distorsioni un po' più leggere e centro della lente che deriva da solo; pillole e cursore si usano col dito, lo scroll nativo cambia la lente.",
+  "id": "153",
+  "slug": "lens_distort_modes",
+  "nome": "Lens Distort Modes",
+  "titolo": "Mosaico di foto con tre lenti: bagliore, prisma, curva",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Distorci tutto: Flare, Prism, Bend",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "click",
+   "drag",
+   "mouse",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "canvas2d",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.35,
+   "wait": 1500,
+   "after": 1400
+  },
+  "poster": "_catalogo/posters/153_lens_distort_modes.jpg"
+ },
+ {
+  "cartella": "154_screen_bend_dive",
+  "descrizione": "Il riquadro di un editor (interfaccia disegnata in canvas 2D) sta accanto a una frase che sale riga per riga; nella sezione fissata scivola al centro, si incurva a barile come visto da un grandangolo, cresce fino a riempire la pagina ed entra nella sua tela: al massimo della curva la locandina diventa la foto della sezione seguente, che si raddrizza a tutto schermo. Utile per passare da un prodotto digitale, una vetrina o un'anteprima alla scena vera senza tagli.",
+  "ref": "P6",
+  "note_mobile": "Scroll nativo col dito: la frase sta sopra il riquadro (in 4:3) e il tuffo riempie lo schermo verticale, con la foto ritagliata in verticale.",
+  "id": "154",
+  "slug": "screen_bend_dive",
+  "nome": "Screen Bend Dive",
+  "titolo": "Lo schermo si piega a barile e diventa la sezione seguente",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Lo schermo si piega e si tuffa",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "canvas2d",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.42,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/154_screen_bend_dive.jpg"
+ },
+ {
+  "cartella": "155_aspect_frame_morph",
+  "descrizione": "Sezione in pin: una cornice nera passa da 9:16 a 3:4, 4:5, 1:1, 4:3 e 16:9 con una molla poco smorzata, tra guide tratteggiate e fasce a righe degli altri formati; dentro, una spirale di carte three.js gira e si riordina sul formato vivo (elica a più giri nei formati alti, anello unico in quelli larghi), mentre le pillole di formato, risoluzione e fotogrammi si accendono in sincronia. Utile per spiegare formati, taglie e misure (stampe, cornici, materassi, imballi).",
+  "ref": "P10",
+  "note_mobile": "Su schermo stretto titolo in alto, cornice al centro e pillole sotto; un tocco su un formato porta lo scroll a quel formato. Senza mouse la spirale oscilla da sola.",
+  "id": "155",
+  "slug": "aspect_frame_morph",
+  "nome": "Aspect Frame Morph",
+  "titolo": "Cornice che cambia formato allo scroll",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Cornice che cambia formato",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "click",
+   "mouse",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "three.js",
+   "shader",
+   "svg"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.56,
+   "wait": 1500,
+   "after": 900
+  },
+  "poster": "_catalogo/posters/155_aspect_frame_morph.jpg"
+ },
+ {
+  "cartella": "156_card_stack_through_sentence",
+  "descrizione": "Sezione fissata con una frase enorme su una riga che scorre verso sinistra; un mazzo di sette foto la attraversa nell'altro verso ondeggiando, ruotando e aprendosi a ventaglio, e dove una carta copre il testo le lettere cambiano colore (ogni carta porta una copia della frase con la trasformazione inversa). Le parole tra parentesi restano più chiare. Adatto a frasi manifesto da far «leggere» alle foto del brand.",
+  "ref": "P4",
+  "note_mobile": "Lo scroll nativo col dito guida frase e mazzo; carte e riga più piccole, il ventaglio si apre un po' meno.",
+  "id": "156",
+  "slug": "card_stack_through_sentence",
+  "nome": "Card Stack Through Sentence",
+  "titolo": "Mazzo di carte che attraversa la frase",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Mazzo di carte che attraversa la frase",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.5,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/156_card_stack_through_sentence.jpg"
+ },
+ {
+  "cartella": "157_phone_fly_in_follow",
+  "descrizione": "Sezione in pin: uno smartphone procedurale (corpo estruso con smusso metallico, vetri, isola della fotocamera, tasti) arriva di taglio da destra con una scia cromatica in post-produzione legata alla sua velocità, si raddrizza mostrando l'app (schermo in canvas 2D che passa da Catalogo a Scheda a Raccolta durante lo scroll), si inclina verso il puntatore con una molla e uscendo ruota e se ne va a sinistra. Per presentare un'app, una prenotazione o un menu digitale.",
+  "ref": "P9",
+  "note_mobile": "Su touch niente inseguimento del dito: il telefono oscilla da solo con la stessa molla (nessun giroscopio, nessun permesso); testo in alto e indice delle schermate in basso.",
+  "id": "157",
+  "slug": "phone_fly_in_follow",
+  "nome": "Phone Fly In Follow",
+  "titolo": "Telefono 3D che arriva di taglio e segue il puntatore",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Telefono 3D che arriva e segue il mouse",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "mouse",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "three.js",
+   "shader",
+   "canvas2d"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.5,
+   "wait": 1500,
+   "after": 900
+  },
+  "poster": "_catalogo/posters/157_phone_fly_in_follow.jpg"
+ },
+ {
+  "cartella": "158_scripted_cursor_chat",
+  "descrizione": "Simulazione a copione, senza rete né AI: in una sezione fissata la richiesta viene digitata lettera per lettera e inviata, l'assistente risponde con l'elenco delle azioni, poi un cursore con l'etichetta «Assistente» parte dal suo messaggio, attraversa lo schermo con una curva morbida e clicca o trascina nell'editor accanto (anello di carte in CSS 3D, due riprese in timeline, fondo e formato 9:16), con notifica e «Annulla». Tre scambi, tutto funzione dello scroll e reversibile. Adatto a raccontare un servizio passo per passo (prenotare, personalizzare, ordinare).",
+  "ref": "P8",
+  "note_mobile": "Chat sopra ed editor sotto, miniature in una fila, cursore più piccolo con l'etichetta che passa a sinistra vicino al bordo; lo scroll nativo fa avanzare il copione.",
+  "id": "158",
+  "slug": "scripted_cursor_chat",
+  "nome": "Scripted Cursor Chat",
+  "titolo": "Chat a copione con un cursore finto che usa l'editor",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Chat dell'assistente che usa l'editor",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "click"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.55,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/158_scripted_cursor_chat.jpg"
+ },
+ {
+  "cartella": "159_steps_recolor_panel",
+  "descrizione": "Sezione fissata: sette carte volano dentro la fila delle riprese di un editor scuro, poi quattro passi numerati si accendono uno alla volta con una linea di avanzamento. 01 una ripresa sale sulla foto e la sostituisce, 02 il titolo «Nuova stagione» entra lettera per lettera, 03 quattro campioni (nero, crema, viola, rosso) ritingono il fondo uno dopo l'altro con colori interpolati, 04 le locandine si impilano in un collage ruotato. Passi e campioni sono cliccabili (portano lo scroll al punto giusto). Per configuratori narrativi: colore, testo, foto.",
+  "ref": "P5",
+  "note_mobile": "Editor sopra e passi sotto in un elenco compatto (si legge solo la descrizione del passo attivo); la locandina lascia spazio alla tavolozza e nel collage si centra e si rimpicciolisce per restare nella tela.",
+  "id": "159",
+  "slug": "steps_recolor_panel",
+  "nome": "Steps Recolor Panel",
+  "titolo": "Quattro passi che rifanno una locandina nell'editor",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Passi che ricolorano il pannello",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "click"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.6,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/159_steps_recolor_panel.jpg"
+ },
+ {
+  "cartella": "160_card_rain_cta",
+  "descrizione": "Chiusura di pagina: quando l'invito entra in vista decine di carte (three.js istanziato, nove foto) piovono dall'alto con rotazioni morbide e si posano sparse intorno al titolo, lasciando libera l'area centrale. Il campo segue lo scroll con una molla e parallasse per profondità, si scosta dal puntatore con un raggio morbido e ha una profondità di campo finta (carte lontane piccole, sfocate e velate). Per la call to action in fondo a qualunque sito.",
+  "ref": "P11",
+  "note_mobile": "Il dito scosta le carte come il mouse (anche mentre si scorre); senza input il campo deriva piano. Carte più piccole sopra e sotto il blocco di testo; senza WebGL restano otto foto ferme intorno all'invito.",
+  "id": "160",
+  "slug": "card_rain_cta",
+  "nome": "Card Rain CTA",
+  "titolo": "Pioggia di carte intorno all'invito finale",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Pioggia di carte intorno all'invito finale",
+  "attivazione": [
+   "scroll",
+   "mouse",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.62,
+   "wait": 1500,
+   "after": 4500
+  },
+  "poster": "_catalogo/posters/160_card_rain_cta.jpg"
+ },
+ {
+  "cartella": "161_bracket_word_marquee",
+  "descrizione": "Titoli fermi con un pezzo vivo: tra le parentesi la parola è un nastro senza fine ritagliato alla sua larghezza con clip-path, che scorre in pochi secondi. Cinque varianti nella stessa pagina: base, lenta, che cambia parola a ogni giro allargando o stringendo la finestra, che segue la velocità dello scroll (anche all'indietro) e che si ferma su una parola intera sotto il puntatore. Micro-dettaglio tipografico leggero, solo CSS e poco JS.",
+  "ref": "P12",
+  "note_mobile": "Titoli più piccoli su più righe; la variante che si ferma col mouse si ferma e riparte al tocco. Scroll nativo per la variante legata alla velocità.",
+  "id": "161",
+  "slug": "bracket_word_marquee",
+  "nome": "Bracket Word Marquee",
+  "titolo": "Parola tra parentesi che scorre come un nastro",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Parola tra parentesi che scorre",
+  "attivazione": [
+   "loop",
+   "scroll",
+   "hover",
+   "touch"
+  ],
+  "tecnica": [
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0,
+   "wait": 1500,
+   "after": 900
+  },
+  "poster": "_catalogo/posters/161_bracket_word_marquee.jpg"
+ },
+ {
+  "cartella": "162_overscroll_open_panel",
+  "descrizione": "Footer nero con logotipo enorme adattato alla larghezza, marchio 3D in CSS (tre lastre che girano) e colonne di link. Arrivato in cima resta fissato: lo scroll in più fa salire dal basso l'interfaccia chiara dell'app (carte in griglia che entrano a cascata) con angoli e margini che si appiattiscono fino a tutto schermo, mentre un anello mostra quanto manca; a fine corsa diventa «Aperto» con «Torna su». Reversibile, funziona con rotellina, touch e tastiera. Per fine pagina che diventano ingresso (menu, prenotazione, shop).",
+  "ref": "P14",
+  "note_mobile": "Con lo scroll nativo il pannello sale allo stesso modo; sul telefono l'app mostra due colonne di carte e nasconde barra laterale e ricerca.",
+  "id": "162",
+  "slug": "overscroll_open_panel",
+  "nome": "Overscroll Open Panel",
+  "titolo": "Footer che, scorrendo oltre il fondo, apre l'app",
+  "fonte": "Su richiesta",
+  "ispirato_a": "Footer che apre l'app",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "click"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.81,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/162_overscroll_open_panel.jpg"
  }
 ];

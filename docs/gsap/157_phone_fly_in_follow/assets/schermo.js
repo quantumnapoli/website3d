@@ -30,7 +30,7 @@ export function creaSchermo(larghezza, rapporto) {
 	const H = canvas.height / s;              // altezza in punti
 	const img = {};
 
-	const pronto = Promise.all([...CARTE.map((c) => c.f), 'vaso', 'lino'].map((nome) => new Promise((ok) => {
+	const pronto = Promise.all([...CARTE.map((c) => c.f), 'vaso'].map((nome) => new Promise((ok) => {
 		const im = new Image();
 		im.onload = () => { img[nome] = im; ok(); };
 		im.onerror = () => ok();

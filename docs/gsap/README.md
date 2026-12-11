@@ -1,4 +1,4 @@
-# Libreria effetti (151 esempi pronti)
+# Libreria effetti (163 esempi pronti)
 
 Sette serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
 
@@ -12,7 +12,9 @@ Sette serie, un effetto per cartella (`index.html` + `assets/style.css` + `asset
   (codice, testi e immagini nostri; stesso formato delle 051+, librerie locali in `_vendor/`).
 - **138–149, "Prodotto in scena"**: effetti rifatti da zero dall'analisi di un sito vetrina di prodotto
   (`docs/RIFERIMENTI-ORYZO.md`; stesso formato delle 051+);
-- **150, "Su richiesta"**: effetti rifatti da zero su indicazione del committente (stesso formato delle 051+).
+- **150–162, "Su richiesta"**: effetti rifatti da zero su indicazione del committente (stesso formato delle 051+);
+  le 151–162 vengono dall'analisi di un editor di animazioni (`docs/RIFERIMENTI-PREMOTIO.md`), con foto generate
+  con Nano Banana 3 per un atelier di fantasia.
 
 Tutti gli effetti si sfogliano nel **sito catalogo** `docs/gsap/index.html` (vedi sotto).
 
@@ -267,15 +269,31 @@ solo la descrizione della meccanica, nessun codice, testo, modello o immagine de
 | 148 | letter_flip_hover | Lettere che girano al passaggio | T1 · Lettere che girano al passaggio | hover, mouse, click, touch, loop | ⚠️ Al tocco la voce fa il giro partendo dalla lettera sotto il dito e resta evidenziata con la sua nota; i pulsanti fanno il giro completo su e giù. All'apertura un autoplay fa girare alcune voci finché non si interagisce. |
 | 149 | fluid_cursor_paint | Pennello fluido sotto il cursore | T2 · Pennello fluido sotto il cursore | mouse, touch, loop | ✅ Il dito dipinge come il mouse (la pagina non scorre sotto il dito); in verticale la foto sta in alto e il testo sotto. Senza tocchi riparte la traiettoria automatica. |
 
-## Demo 150: su richiesta
+## Demo 150–162: su richiesta
 
 Effetti rifatti da zero su indicazione del committente a partire da un sito di riferimento: codice nostro, immagine
 generata con Higgsfield. Per usarlo in un sito basta sostituire la foto con quella del prodotto **su fondo piatto e uniforme**
 (il fondo viene riconosciuto dagli angoli e scontornato).
 
+Le 151–162 ("carte in scena") usano le stesse nove foto dell'Atelier Ardesia: per un sito vero si sostituisce
+l'atlas delle carte con le foto del brand (stesso formato 3:4) e si riscrivono i testi. Le demo WebGL partono anche
+senza GPU vera (qualità ridotta) e hanno un ripiego statico con la classe `.senza-webgl`.
+
 | # | Cartella | Cosa fa | Riferimento | Attivazione | Mobile |
 |---|---|---|---|---|---|
 | 150 | liquid_particle_hero | Scultura che si scioglie in granelli al passaggio del cursore | — · hero a particelle liquide di un sito studio indicato dal committente | mouse, touch, loop | ⚠️ Col dito si trascina in orizzontale (lo scroll verticale resta libero); finché nessuno tocca, un giro dimostrativo attraversa la scultura ogni pochi secondi. |
+| 151 | card_vortex_to_wall | Carte in vortice che diventano un cilindro, poi una parete che si sgretola | P1+P2 · Vortice di carte che diventa un cilindro · Il cilindro si srotola in una parete inclinata | loop, scroll, pin, scrub, mouse | ⚠️ Titoli sopra e sotto il cilindro, parete nella metà alta e testo in basso; senza mouse le carte oscillano da sole. Con WebGL software parte comunque (meno carte se i fotogrammi sono lenti), senza WebGL mostra le nove foto ferme. |
+| 152 | layout_morph_list | Elenco che cambia la disposizione delle carte | P3 · Elenco che cambia la disposizione delle carte | scroll, pin, scrub, click, touch, loop | ⚠️ Le voci diventano un elenco compatto in alto e le carte stanno nel riquadro sotto; lo scroll nativo col dito guida i passaggi e il tap su una voce ci porta. Con WebGL lento il campo usa meno carte. |
+| 153 | lens_distort_modes | Mosaico di foto con tre lenti: bagliore, prisma, curva | P7 · Distorci tutto: Flare, Prism, Bend | scroll, pin, click, drag, mouse, touch | ⚠️ Mosaico in due colonne verticali, distorsioni un po' più leggere e centro della lente che deriva da solo; pillole e cursore si usano col dito, lo scroll nativo cambia la lente. |
+| 154 | screen_bend_dive | Lo schermo si piega a barile e diventa la sezione seguente | P6 · Lo schermo si piega e si tuffa | scroll, pin, scrub | ✅ Scroll nativo col dito: la frase sta sopra il riquadro (in 4:3) e il tuffo riempie lo schermo verticale, con la foto ritagliata in verticale. |
+| 155 | aspect_frame_morph | Cornice che cambia formato allo scroll | P10 · Cornice che cambia formato | scroll, pin, click, mouse, touch | ✅ Su schermo stretto titolo in alto, cornice al centro e pillole sotto; un tocco su un formato porta lo scroll a quel formato. Senza mouse la spirale oscilla da sola. |
+| 156 | card_stack_through_sentence | Mazzo di carte che attraversa la frase | P4 · Mazzo di carte che attraversa la frase | scroll, pin, scrub, touch | ✅ Lo scroll nativo col dito guida frase e mazzo; carte e riga più piccole, il ventaglio si apre un po' meno. |
+| 157 | phone_fly_in_follow | Telefono 3D che arriva di taglio e segue il puntatore | P9 · Telefono 3D che arriva e segue il mouse | scroll, pin, scrub, mouse, touch | ⚠️ Su touch niente inseguimento del dito: il telefono oscilla da solo con la stessa molla (nessun giroscopio, nessun permesso); testo in alto e indice delle schermate in basso. |
+| 158 | scripted_cursor_chat | Chat a copione con un cursore finto che usa l'editor | P8 · Chat dell'assistente che usa l'editor | scroll, pin, scrub, click | ⚠️ Chat sopra ed editor sotto, miniature in una fila, cursore più piccolo con l'etichetta che passa a sinistra vicino al bordo; lo scroll nativo fa avanzare il copione. |
+| 159 | steps_recolor_panel | Quattro passi che rifanno una locandina nell'editor | P5 · Passi che ricolorano il pannello | scroll, pin, scrub, click | ⚠️ Editor sopra e passi sotto in un elenco compatto (si legge solo la descrizione del passo attivo); la locandina lascia spazio alla tavolozza e nel collage si centra e si rimpicciolisce per restare nella tela. |
+| 160 | card_rain_cta | Pioggia di carte intorno all'invito finale | P11 · Pioggia di carte intorno all'invito finale | scroll, mouse, touch, loop | ✅ Il dito scosta le carte come il mouse (anche mentre si scorre); senza input il campo deriva piano. Carte più piccole sopra e sotto il blocco di testo; senza WebGL restano otto foto ferme intorno all'invito. |
+| 161 | bracket_word_marquee | Parola tra parentesi che scorre come un nastro | P12 · Parola tra parentesi che scorre | loop, scroll, hover, touch | ⚠️ Titoli più piccoli su più righe; la variante che si ferma col mouse si ferma e riparte al tocco. Scroll nativo per la variante legata alla velocità. |
+| 162 | overscroll_open_panel | Footer che, scorrendo oltre il fondo, apre l'app | P14 · Footer che apre l'app | scroll, pin, scrub, click | ✅ Con lo scroll nativo il pannello sale allo stesso modo; sul telefono l'app mostra due colonne di carte e nasconde barra laterale e ricerca. |
 
 ## Come portare un effetto in un sito
 

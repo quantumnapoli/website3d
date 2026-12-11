@@ -7,9 +7,23 @@
   "fonte": "Su richiesta",
   "ref": "P5",
   "ispirato_a": "Passi che ricolorano il pannello",
-  "attivazione": ["scroll", "pin", "scrub", "click"],
-  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "attivazione": [
+    "scroll",
+    "pin",
+    "scrub",
+    "click"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis",
+    "css"
+  ],
   "mobile": "adattato",
   "note_mobile": "Editor sopra e passi sotto in un elenco compatto (si legge solo la descrizione del passo attivo); la locandina lascia spazio alla tavolozza e nel collage si centra e si rimpicciolisce per restare nella tela.",
-  "poster_shot": { "scrollFrac": 0.87, "wait": 1500, "after": 800 }
+  "poster_shot": {
+    "scrollFrac": 0.6,
+    "wait": 1500,
+    "after": 800
+  }
 }
