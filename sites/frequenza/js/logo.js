@@ -13,18 +13,24 @@ const WORD = 'FREQUENZA';
 const FS = 200, H = 260;
 
 /**
- * Quante colonne dare al wordmark perché ogni barra resti leggibile: almeno 5,6 px CSS per colonna,
- * mai meno di 53 colonne (cinque per lettera più un vuoto tra una lettera e l'altra).
+ * Quante colonne dare al wordmark perché ogni barra resti distinguibile: circa 4,2 px CSS per colonna,
+ * mai meno di 71 (sette per lettera più un vuoto tra una lettera e l'altra).
  */
-export const colsFor = (widthPx) => Math.max(53, Math.min(FULL_COLS, Math.round(widthPx / 5.6)));
+export const colsFor = (widthPx) => Math.max(71, Math.min(FULL_COLS, Math.round(widthPx / 4.2)));
 
-/** Tratti verticali pieni di una colonna di pixel: [colonna, y0, y1] in pixel del canvas. */
-function columnRuns(img, W, cx, col, runs, ext) {
+/**
+ * Tratti verticali pieni di una colonna larga da xa a xb (pixel del canvas): [colonna, y0, y1].
+ * Una riga conta come piena quando lo è almeno metà della larghezza della colonna.
+ */
+function columnRuns(img, W, xa, xb, col, runs, ext) {
+  const need = (xb - xa) / 2;
   let on = false, y0 = 0;
   for (let y = 0; y <= H; y++) {
-    const a = y < H ? img[(y * W + cx) * 4 + 3] : 0;
-    if (a > 127 && !on) { on = true; y0 = y; }
-    else if (a <= 127 && on) { on = false; runs.push([col, y0, y]); ext.top = Math.min(ext.top, y0); ext.bot = Math.max(ext.bot, y); }
+    let n = 0;
+    if (y < H) for (let px = xa; px < xb; px++) if (img[(y * W + px) * 4 + 3] > 127) n++;
+    const full = n >= need && n > 0;
+    if (full && !on) { on = true; y0 = y; }
+    else if (!full && on) { on = false; runs.push([col, y0, y]); ext.top = Math.min(ext.top, y0); ext.bot = Math.max(ext.bot, y); }
   }
 }
 
@@ -43,7 +49,7 @@ async function sampleWordmark(cols) {
     x.fillText(WORD, 4, 200);
     const img = x.getImageData(0, 0, W, H).data;
     const pitch = W / FULL_COLS;
-    for (let i = 0; i < FULL_COLS; i++) columnRuns(img, W, Math.floor((i + 0.5) * pitch), i, runs, ext);
+    for (let i = 0; i < FULL_COLS; i++) { const cx = Math.floor((i + 0.5) * pitch); columnRuns(img, W, cx, cx + 1, i, runs, ext); }
     width = W; count = FULL_COLS;
   } else {
     // poche colonne: ogni lettera riceve un numero intero di colonne sul proprio inchiostro e tra due lettere
@@ -62,7 +68,11 @@ async function sampleWordmark(cols) {
       x.clearRect(0, 0, W, H);
       x.fillText(ch, 8 + ink[k].l, 200);
       const img = x.getImageData(0, 0, W, H).data;
-      for (let i = 0; i < per[k]; i++) columnRuns(img, W, Math.min(W - 1, Math.floor(8 + ((i + 0.5) / per[k]) * ink[k].w)), col + i, runs, ext);
+      const cw = ink[k].w / per[k];
+      for (let i = 0; i < per[k]; i++) {
+        const xa = Math.min(W - 1, Math.round(8 + i * cw));
+        columnRuns(img, W, xa, Math.min(W, Math.max(xa + 1, Math.round(8 + (i + 1) * cw))), col + i, runs, ext);
+      }
       col += per[k] + 1;
     });
     count = col - 1;
@@ -79,6 +89,7 @@ uniform float uPitch;
 uniform float uSpan;
 uniform float uAmp;
 uniform float uLine;
+uniform float uResX;
 attribute vec4 aBar;
 varying float vGlow;
 varying float vVis;
@@ -100,10 +111,25 @@ void main(){
   float onWave = smoothstep(.02, .2, pulse);
   float hh = mix(mix(.0011, .004, onWave), aBar.z * spring, formed * isLogo);
   float vis = max(max(onWave, formed * isLogo), line * .55);
-  vec3 p = vec3(aBar.x + position.x * uPitch * mix(1.02, .64, max(onWave, formed)), yc + position.y * 2. * hh, 0.);
+  float shown = max(onWave, formed);
+  vec3 p = vec3(aBar.x + position.x * uPitch * mix(1.02, .64, shown), yc + position.y * 2. * hh, 0.);
   vVis = vis;
   vGlow = pulse * (1. - formed * .8);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p * step(.001, vis), 1.);
+  vec4 clip = projectionMatrix * modelViewMatrix * vec4(p * step(.001, vis), 1.);
+  // Colonne strette (telefoni, risoluzione ridotta): sotto i 7 pixel di passo i bordi di ogni barra cadono su pixel
+  // interi e tra due barre resta un vuoto di pixel interi. Senza, barre e vuoti più sottili di un pixel si impastano.
+  vec4 ca = projectionMatrix * modelViewMatrix * vec4(aBar.x - .5 * uPitch, yc, 0., 1.);
+  vec4 cb = projectionMatrix * modelViewMatrix * vec4(aBar.x + .5 * uPitch, yc, 0., 1.);
+  float xa = (ca.x / ca.w * .5 + .5) * uResX;
+  float xb = (cb.x / cb.w * .5 + .5) * uResX;
+  if (vis > .001 && xb - xa < 7.) {
+    xa = floor(xa + .5);
+    xb = floor(xb + .5);
+    float gap = floor(max(1., (xb - xa) * .3) * shown + .5);
+    float px = position.x < 0. ? xa : max(xa + 1., xb - gap);
+    clip.x = (px / uResX * 2. - 1.) * clip.w;
+  }
+  gl_Position = clip;
 }`;
 const FRAG = /* glsl */ `
 uniform float uFade;
@@ -132,12 +158,14 @@ export async function createLogo({ cols = FULL_COLS } = {}) {
 
   const geo = new THREE.PlaneGeometry(1, 1);
   geo.setAttribute('aBar', new THREE.InstancedBufferAttribute(data, 4));
-  const U = { uForm: { value: 0 }, uLine: { value: 0 }, uTime: { value: 0 }, uPitch: { value: pitch }, uSpan: { value: 0.5 + SIDE * pitch }, uAmp: { value: height * 1.5 }, uFade: { value: 1 } };
+  const U = { uForm: { value: 0 }, uLine: { value: 0 }, uTime: { value: 0 }, uPitch: { value: pitch }, uSpan: { value: 0.5 + SIDE * pitch }, uAmp: { value: height * 1.5 }, uFade: { value: 1 }, uResX: { value: 1440 } };
   const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: U, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
   const mesh = new THREE.InstancedMesh(geo, mat, bars.length);
   mesh.frustumCulled = false;
   mesh.visible = false;
   mesh.renderOrder = 5;
+  // larghezza in pixel del buffer in cui il logo viene disegnato (cambia con la risoluzione dinamica)
+  mesh.onBeforeRender = (renderer) => { const rt = renderer.getRenderTarget(); U.uResX.value = rt ? rt.width : renderer.domElement.width; };
   return {
     mesh, uniforms: U, bars: bars.length, runs: runs.length, aspect, cols, columns: COLS,
     /** Adatta il logo alla larghezza visibile: frac è la frazione dello schermo occupata dal wordmark. */

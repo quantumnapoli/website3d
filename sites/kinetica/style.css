@@ -219,8 +219,11 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
   .plan { width: auto; right: calc(var(--m) - 4px); top: calc(var(--m) - 0px); background: none; box-shadow: none; }
   .plan__toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 8px; justify-content: center; background: var(--paper); border: 1px solid var(--ink); }
   .plan__toggle svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.2; }
-  .plan__toggle-no { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--red); }
-  body[data-beat="impossible"] .plan__toggle-no, body[data-beat="finale"] .plan__toggle-no { color: var(--ink); }
+  /* il numero resta grafite (il vermiglio su avorio non arriva a 4.5:1 per un testo piccolo): il rosso è il segnaposto */
+  .plan__toggle-no { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--ink); }
+  .plan__toggle-no::before { content: ''; width: 7px; height: 7px; background: var(--red); }
+  body[data-beat="impossible"] .plan__toggle-no::before, body[data-beat="finale"] .plan__toggle-no::before { background: var(--ink); }
+  .plan.is-open .plan__toggle-no::before { background: var(--ivory); }
   .plan__sheet {
     position: fixed; inset: 0; z-index: 30; background: var(--ivory); padding: calc(var(--m) + 64px) var(--m) var(--m);
     display: flex; flex-direction: column; gap: 18px; overflow-y: auto; overscroll-behavior: contain;
@@ -236,7 +239,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
   .plan__list { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--ink); }
   .plan__list button { width: 100%; min-height: 52px; display: flex; align-items: baseline; gap: 16px; text-align: left; border-bottom: 1px solid var(--rule); font-weight: 800; font-size: 22px; letter-spacing: -.03em; text-transform: uppercase; }
   .plan__list button span { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .04em; width: 2.2em; }
-  .plan__list button[aria-current="true"] span { color: var(--red); }
+  /* sala corrente: un segnaposto rosso a fine riga (il numero resta grafite per il contrasto) */
+  .plan__list button[aria-current="true"]::after { content: ''; width: 9px; height: 9px; margin-left: auto; align-self: center; background: var(--red); }
 }
 
 @media (max-width: 900px) {

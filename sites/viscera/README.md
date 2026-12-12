@@ -288,27 +288,30 @@ esperienza).
 
 | Misura | Desktop 1440 × 900 | Telefono 390 × 844 |
 |---|---|---|
-| Livello di qualità scelto | {{TIER_D}} | {{TIER_M}} |
-| fps medi durante lo scroll | {{FPS_D}} | {{FPS_M}} |
-| Tempo di quadro p50 / p95 / p99 (ms) | {{P_D}} | {{P_M}} |
-| Quadri oltre 33 ms | {{O_D}} % | {{O_M}} % |
-| Risoluzione interna a fine misura | {{PX_D}} | {{PX_M}} |
-| Long task durante lo scroll (numero, totale, massimo) | {{LT_D}} | {{LT_M}} |
-| Caricamento fino all'ingresso | {{LOAD_D}} ms | {{LOAD_M}} ms |
-| Long task più lungo in caricamento | {{LML_D}} ms | {{LML_M}} ms |
-| LCP | {{LCP_D}} ms | {{LCP_M}} ms |
-| CLS | {{CLS_D}} | {{CLS_M}} |
-| INP | {{INP_D}} ms | {{INP_M}} ms |
-| Draw call a fine misura | {{CALLS_D}} | {{CALLS_M}} |
-| Heap JS | {{HEAP_D}} MB | {{HEAP_M}} MB |
-| Risorse trasferite | {{RES_D}} KB | {{RES_M}} KB |
-| Errori in console | {{ERR_D}} | {{ERR_M}} |
+| Livello di qualità scelto | medio (`mid`) | basso (`low`) |
+| fps medi durante lo scroll | 32,5 | 34,7 |
+| Tempo di quadro p50 / p95 / p99 (ms) | 33,3 / 50,0 / 66,7 | 33,3 / 49,9 / 50,1 |
+| Quadri oltre 33 ms | 22,2 % | 18,4 % |
+| Risoluzione interna a fine misura | 720 × 450 (scala 0,5) | 390 × 844 (scala 1) |
+| Long task durante lo scroll (numero, totale, massimo) | 60, 3 706 ms, 95 ms | 16, 965 ms, 129 ms |
+| Caricamento fino all'ingresso | 1 041 ms | 910 ms |
+| Long task più lungo in caricamento | 644 ms | 613 ms |
+| LCP | 148 ms | 120 ms |
+| CLS | 0,0017 | 0,0003 |
+| INP | 56 ms | 56 ms |
+| Draw call a fine misura | 10 | 8 |
+| Heap JS | 14 MB | 14 MB |
+| Risorse trasferite | 1 041 KB | 1 041 KB |
+| Errori in console | 0 | 0 |
 
 Come leggerle:
 
 - Il costo è **proporzionale ai pixel**, non alla geometria: su SwiftShader ogni pixel della catena (raymarching, composizione, bloom,
-  passata finale) è calcolato dalla CPU. Su desktop la risoluzione adattiva scende fino al suo minimo (0,45) e si ferma lì: con una GPU
-  vera ci si aspetta che resti più in alto, ma non è stato misurato.
+  passata finale) è calcolato dalla CPU. Su desktop la risoluzione adattiva scende fino al suo minimo o quasi (0,45 – 0,5) e si ferma
+  lì: con una GPU vera ci si aspetta che resti più in alto, ma non è stato misurato.
+- La tabella riporta l'ultima esecuzione. Nelle quattro esecuzioni finali (tra l'una e l'altra sono cambiati solo CSS e interfaccia,
+  non il rendering) il desktop ha dato 30,7 – 33,8 fps con risoluzione interna finale 0,45 oppure 0,5, il telefono 34,7 – 36,0 fps:
+  la macchina è condivisa e le misure oscillano di qualche punto.
 - I long task durante lo scroll sono quadri di rendering: con la GPU software ogni quadro oltre 50 ms conta come long task.
 - Profilo per battuta, misurato durante l'ottimizzazione con uno script a parte e a scala interna fissa (prima degli ultimi ritocchi,
   quindi indicativo): desktop a scala 0,8 (1152 × 720) tra 54 ms (logo) e 167 ms (attraversamento della membrana); a scala 0,4 tra
@@ -351,7 +354,7 @@ NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=viscera --mobile
 | `sync-shared` | `synced viscera` |
 | `test-sites` | 1/1 PASS: nessun errore, desktop e mobile con canvas, WebGL, GSAP e ScrollTrigger attivi, nota di concept presente |
 | `shots` | 16 scatti (8 battute × desktop e mobile), «nessun errore»; ogni scatto è stato guardato |
-| `check` | {{CHECK}} |
+| `check` | «tutti i controlli superati»: 27 voci su 27 |
 | `perf` | tabella sopra, 0 errori |
 
 Voci del `check`: caricamento, metadati, scroll reversibile (scarto 0,0000 sulla camera), rotella avanti e indietro, contesto WebGL
@@ -375,14 +378,14 @@ severo); **M** = sostenuta da una misura, indicata.
 | 2 | Impatto della prima schermata | 8 | S | Buio, una cellula, il titolo che emerge. È sobria per scelta: colpisce quando la membrana risponde al puntatore, non a colpo d'occhio. |
 | 3 | Qualità del rendering 3D | 8 | S | Organismo, tunnel e pelle sono convincenti; la scala molecolare è la più semplice (sfere ombreggiate). Giudizio su scatti a GPU software. |
 | 4 | Qualità dei materiali | 8 | S | Membrana traslucida con spessore stimato, riflesso bagnato, iridescenza solo radente. Nessuna rifrazione vera. |
-| 5 | Fluidità delle animazioni | 7 | M + S | M: {{FLUID}}; scroll reversibile con scarto 0,0000. S: movimenti di camera morbidi. Non verificata su GPU reale. |
+| 5 | Fluidità delle animazioni | 7 | M + S | M: su GPU software 32,5 fps medi su desktop e 34,7 su telefono, p95 di 50 ms; scroll reversibile con scarto 0,0000. S: movimenti di camera morbidi. Non verificata su GPU reale. |
 | 6 | Qualità tipografica | 8 | S | Due famiglie, gerarchia netta, monospaziato per le letture. I testi piccoli chiedono uno schermo decente. |
 | 7 | Coerenza narrativa | 9 | S | Un solo viaggio di scala, dentro e poi fuori; due tagli invisibili e due dissolvenze motivate; il finale usa la forma scritta nell'editor. |
 | 8 | Innovazione delle interazioni | 8 | S + M | M: i controlli automatici provano che i tre geni cambiano topologia, numero di cellule ed emissione. S: la sequenza che codifica davvero i valori è il dettaglio che resta. |
 | 9 | Usabilità | 8 | M + S | M: navigazione, «Ricomincia», cursori e pulsanti verificati dal `check`. S: gli inviti sono discreti; chi non li legge può non accorgersi che la scala 04 si ferisce. |
 | 10 | Accessibilità | 8 | M | Un `h1`, etichette, percorso da tastiera, aree di tocco, reduced-motion e fallback misurati (sezione Accessibilità). Contrasto sopra la scena e lettori di schermo non misurati. |
 | 11 | Esperienza mobile | 8 | S + M | M: nessun errore e nessuno scorrimento orizzontale in verticale e in orizzontale. S: regia verticale dedicata; guardata solo in emulazione, mai su un telefono vero. |
-| 12 | Performance | 6 | M | {{PERF}} È il limite dichiarato del progetto: misure solo su GPU software, dove regge abbassando la risoluzione interna. |
+| 12 | Performance | 6 | M | Su GPU software: desktop 32,5 fps a 720 × 450 interni, 22 % dei quadri oltre 33 ms, 60 long task in scroll; telefono 34,7 fps a risoluzione piena. Caricamento intorno a 1 s, CLS sotto 0,002, INP 56 ms. È il limite dichiarato del progetto: misure solo su GPU software, dove regge abbassando la risoluzione interna. |
 | 13 | Stabilità tecnica | 9 | M | 0 errori in console in ogni esecuzione finale, perdita e ripristino del contesto superati, tutti i controlli superati. Provato solo su Chromium. |
 | 14 | Memorabilità del brand | 8 | S | Il marchio (cellula in divisione) torna nel loader, nell'intestazione e nel logo di particelle; un solo verde in tutto il sito. |
 | 15 | Differenziazione dagli altri quattro | 8 | S | Confronto fatto sul codice degli altri siti mentre erano in lavorazione (famiglie tipografiche, palette, navigazione, tecnica dominante, tema): nessuna sovrapposizione. Non confrontati gli screenshot finali. |
@@ -392,11 +395,11 @@ Nessuna criticità bloccante aperta. Il punto più debole è il 12 e dipende dal
 ## Limiti noti
 
 - **Prestazioni misurate solo su GPU software.** Nessun dato su hardware reale. Su desktop la misura finisce alla risoluzione interna
-  minima (0,45 della finestra): l'immagine regge perché è fatta di superfici morbide e i testi sono DOM, ma a quella scala i bordi
-  dell'organismo sono visibilmente meno definiti.
+  minima o poco sopra (0,45 – 0,5 della finestra): l'immagine regge perché è fatta di superfici morbide e i testi sono DOM, ma a
+  quella scala i bordi dell'organismo sono visibilmente meno definiti.
 - **Battuta più pesante**: l'attraversamento della membrana (p ≈ 0,19 – 0,225), dove il raymarching copre tutto lo schermo.
 - **Solo Chromium headless** (Playwright). Firefox, Safari e dispositivi reali non sono stati provati. Serve WebGL 2: senza, c'è il fallback.
-- **Rotazione del dispositivo.** Le chiavi `m` della camera sono scelte al caricamento (larghezza ≤ 760 px in quel momento): ruotando
+- **Rotazione del dispositivo.** Le chiavi `m` della camera sono scelte al caricamento (telefono o finestra ≤ 760 px in quel momento): ruotando
   il telefono si adattano logo, testi e spostamenti d'inquadratura, non la distanza della camera, fino al ricaricamento.
 - **Quadri di solo mezzo.** Nei due tagli invisibili lo schermo è per qualche quadro solo citoplasma: è voluto. Lo stesso mezzo compare
   al posto di una scena il cui modulo non è ancora arrivato dalla rete.

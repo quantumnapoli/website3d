@@ -262,7 +262,10 @@ html:not(.is-ready) .top__ctl, html:not(.is-ready) .top__read, html:not(.is-read
   .body .hint, .hero__side .hint { display: none; }
   .display { font-size: clamp(2rem, 10.4vw, 4rem); margin-bottom: 8px; }
   .display--hero { font-size: clamp(2rem, 11vw, 4.6rem); margin-bottom: 10px; }
-  .copy:not(.copy--end):not(.copy--synth) { background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0, rgba(0, 0, 0, 0.74) 52%, rgba(0, 0, 0, 0) 80%); }
+  .copy:not(.copy--end):not(.copy--synth):not(.copy--hero) { background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0, rgba(0, 0, 0, 0.74) 52%, rgba(0, 0, 0, 0) 80%); }
+  /* hero: qui il testo occupa quasi tutto lo schermo, quindi il velo dell'etichetta resta appena trasparente
+     e la sfera continua a vedersi, attenuata, dietro le parole */
+  .copy--hero .kick::before { background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.8) 44px, rgba(0, 0, 0, 0.86) 64px); }
 }
 
 /* ---- telefono in orizzontale: poca altezza, testi a lato della materia ---- */

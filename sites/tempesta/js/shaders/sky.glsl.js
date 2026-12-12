@@ -105,16 +105,21 @@ vec4 marchClouds(vec3 ro, vec3 rd, float tMax, float jit){
         }
         a = lo; lowA = lowN;
       }
-      int M = budget > 0 ? SUB : 1;
+      // quanti campioni fini: il passo utile cresce con la distanza (un pixel copre sempre più nube), quindi
+      // i tratti vicini o già corti restano con uno o due campioni e quelli lunghi e lontani ne prendono SUB;
+      // in profondità, dove resta poca trasmittanza, il passo torna lungo (lì un errore pesa poco)
+      float len = tN - a;
+      float fineStep = (70. + .008 * tN) / mix(.3, 1., smoothstep(.1, .55, T));
+      int M = budget > 0 ? clamp(int(ceil(len / fineStep)), 1, SUB) : 1;
       budget -= M;
-      float len = tN - a, ls = len / float(M);
+      float ls = len / float(M);
       bool done = false;
       for (int j = 0; j < SUB; j++){
         if (j >= M) break;
         float f = (float(j) + .5) / float(M);
         float t = a + len * f;
         vec3 p = ro + rd * t;
-        vec3 w = weather(p.xz);
+        vec3 w = mix(wP, wN, (t - tP) / max(tN - tP, 1e-3));   // la meteo varia piano: si interpola tra i due nodi
         float h = (p.y - uSlab.x) / thick;
         float prof = cloudProfile(h, w.y, w.x);
         if (prof * w.x < .004) continue;
@@ -161,7 +166,7 @@ vec4 marchClouds(vec3 ro, vec3 rd, float tMax, float jit){
       }
       if (done) break;
     }
-    tP = tN; dP = dN; lowP = lowN;
+    tP = tN; dP = dN; lowP = lowN; wP = wN;
     if (u >= 1.) break;
   }
   return vec4(col, T);
