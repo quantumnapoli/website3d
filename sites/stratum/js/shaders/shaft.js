@@ -326,7 +326,11 @@ void main(){
   float beam = smoothstep(.55, .95, dot(dl / ld, uLampDir)) * uLamp / (1. + ld * ld * .012);
   // le particelle svaniscono ai due capi dell'intervallo: niente comparse improvvise
   float edge = smoothstep(0., 4., p.y - uSpan.x) * (1. - smoothstep(uSpan.y - 4., uSpan.y, p.y - uSpan.x));
-  vA = uAlpha * tw * mix(1., beam, uLit) * edge * smoothstep(.5, 2.5, dist) * (1. - smoothstep(34., 60., dist));
+  // il faro vicino vale molte volte 1: un granello morbido (uSoft) non deve mai superare la sua opacità di base,
+  // altrimenti accanto all'obiettivo diventa un punto pieno e chiaro
+  float lit = mix(1., beam, uLit);
+  lit = mix(lit, min(lit, 1.), uSoft);
+  vA = uAlpha * tw * lit * edge * smoothstep(.5, 2.5, dist) * (1. - smoothstep(34., 60., dist));
   float size = uPx * uSize * (.45 + ph) / dist;
   // uSoft: i granelli lontani, che diventerebbero punti di un pixel, svaniscono invece di restare accesi
   // (uFade = diametro in pixel a cui un granello è spento e a cui è pieno).

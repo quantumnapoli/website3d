@@ -300,7 +300,7 @@ export async function createShaft(shared, ctx) {
   // pulviscolo dei sedimenti: caldo, morbido e poco contrastato (granelli larghi, sfocati e molto trasparenti nel
   // fascio del faro; sotto i sei pixel di diametro si attenuano fino a spegnersi, così il fondo del pozzo resta
   // roccia in penombra e non un cielo di puntini)
-  motes = mk({ yTop: -20, yBot: -74, rise: 0.25, size: 0.055, twinkle: 0, lit: 1, wobble: 0.5, color: [0.5, 0.4, 0.27], soft: 1, alpha: 0.12, fade: [2.6, 6.5] }, Math.round(900 * quality.count), (y) => radiusAt(-y) * 0.85, 5);
+  motes = mk({ yTop: -20, yBot: -74, rise: 0.25, size: 0.055, twinkle: 0, lit: 1, wobble: 0.5, color: [0.5, 0.4, 0.27], soft: 1, alpha: 0.14, fade: [2.6, 6.5] }, Math.round(900 * quality.count), (y) => radiusAt(-y) * 0.85, 5);
   sparks = mk({ yTop: -124, yBot: -166, rise: 0, size: 0.02, twinkle: 1, lit: 0.6, wobble: 0.05, color: [2.4, 3, 2.9], additive: true }, Math.round(520 * quality.count), (y) => radiusAt(-y) * 0.92, 9);
   // braci: da lontano svaniscono (soft), da vicino restano quelle di prima
   embers = mk({ yTop: -204, yBot: -256, rise: 1.6, size: 0.02, twinkle: 0.35, lit: 0, wobble: 0.6, color: [5, 1.3, 0.2], additive: true, soft: 1 }, Math.round(620 * quality.count), (y) => radiusAt(-y) * 0.8, 13);
