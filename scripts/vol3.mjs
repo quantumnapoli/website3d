@@ -2,11 +2,13 @@
 // funzionali e misure di prestazione. Serve i file da sites/ su una porta locale libera.
 //
 //   NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=<slug> [--vp=desktop,mobile] [--points=beats|0,0.1,0.5]
-//        [--wait=1200] [--query="scale=0.6&q=high"] [--eval="js prima degli scatti"] [--out=dir] [--landscape]
+//        [--wait=1200] [--query="scale=0.6&q=high"] [--eval="js prima degli scatti"] [--out=dir] [--landscape] [--hw]
 //   NODE_PATH=$(npm root -g) node scripts/vol3.mjs check --site=<slug> [--actions=scripts/actions/<slug>.mjs]
-//   NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf  --site=<slug> [--mobile] [--seconds=14] [--query=...]
+//   NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf  --site=<slug> [--mobile] [--seconds=14] [--query=...] [--hw]
 //
 // shots: porta la timeline a progressi precisi (window.__exp.seek) e salva un PNG per punto.
+//        --hw nasconde il nome del renderer: un sito che riconosce la GPU software e alleggerisce la scena
+//        viene fotografato con il profilo pieno, quello che vedrà chi ha una GPU vera (serve per la regia, non per le misure).
 // check: errori console/HTTP su desktop e mobile, reversibilità dello scroll, reduced-motion, fallback senza WebGL,
 //        perdita e ripristino del contesto WebGL, azioni del sito (file che esporta async (page, shot, ok) => {}).
 // perf:  scroll reale con la rotella; fps, percentili del tempo di frame, long task, LCP, CLS, INP di un click.
@@ -37,6 +39,14 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/${site}/`;
 const urlFor = (q) => base + (q ? `?${q}` : '');
 const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'];
+// maschera WEBGL_debug_renderer_info: il sito non può sapere che il renderer è software
+const HIDE_RENDERER = () => {
+  for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
+    if (!C) continue;
+    const get = C.prototype.getExtension;
+    C.prototype.getExtension = function (name) { return name === 'WEBGL_debug_renderer_info' ? null : get.call(this, name); };
+  }
+};
 const VP = {
   desktop: { viewport: { width: 1440, height: 900 } },
   mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -50,7 +60,7 @@ async function open(browser, { vp = 'desktop', query = '', extra = {}, init = nu
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text().slice(0, 400)}`); });
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`http ${r.status()} ${r.url()}`); });
-  if (init) await page.addInitScript(init);
+  for (const f of [].concat(init || [])) await page.addInitScript(f);
   const t0 = Date.now();
   await page.goto(urlFor(query), { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.__exp && window.__exp.ready, null, { timeout: 180000 });
@@ -67,7 +77,7 @@ if (cmd === 'shots') {
   const vps = String(args.vp || 'desktop,mobile').split(',');
   let nErr = 0;
   for (const vp of vps) {
-    const { ctx, page, errors, loadMs } = await open(browser, { vp, query: args.query ?? 'scale=1' });
+    const { ctx, page, errors, loadMs } = await open(browser, { vp, query: args.query ?? 'scale=1', init: args.hw ? HIDE_RENDERER : null });
     console.log(`[${vp}] pronto in ${loadMs} ms`);
     if (args.eval) await page.evaluate(args.eval);
     let points;
@@ -206,7 +216,7 @@ if (cmd === 'perf') {
     obs('layout-shift', (e) => { if (!e.hadRecentInput) window.__perf.cls += e.value; });
     obs('event', (e) => { if (e.interactionId) window.__perf.inp = Math.max(window.__perf.inp, e.duration); }, { durationThreshold: 16 });
   };
-  const { ctx, page, errors, loadMs } = await open(browser, { vp, query: args.query ?? '', init });
+  const { ctx, page, errors, loadMs } = await open(browser, { vp, query: args.query ?? '', init: args.hw ? [init, HIDE_RENDERER] : init });
   await page.waitForTimeout(2500);
   const ready = await page.evaluate(() => ({ t: performance.now(), long: window.__perf.long.slice(), scale: window.__exp.stage.size.scale }));
   const H = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
@@ -249,7 +259,7 @@ if (cmd === 'perf') {
   console.log(JSON.stringify(r, null, 2));
   errors.slice(0, 5).forEach((e) => console.log('  ', e));
   const dir = join(root, '.test-output', site); mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `perf-${vp}.json`), JSON.stringify(r, null, 2));
+  writeFileSync(join(dir, `perf-${vp}${args.hw ? '-hw' : ''}.json`), JSON.stringify(r, null, 2));
   await ctx.close();
   await browser.close();
 }
