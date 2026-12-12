@@ -370,7 +370,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
 .no-webgl .panel, .no-webgl .room .btn, .no-webgl .room__hint, .no-webgl .mark, .no-webgl [data-gl-only] { display: none; }
 .no-webgl .studio { display: block; }
 .no-webgl .studio__nogl { display: block; font-size: 17px; border-top: 1px solid var(--ink); padding-top: 12px; }
-.no-webgl .fallback-mark { display: block; position: absolute; right: var(--m); top: 12vh; width: min(34vw, 420px); fill: none; stroke: var(--ink); stroke-width: .5; }
+/* il marchio resta sopra il titolo e sopra il testo d'invito: lato limitato anche dall'altezza della finestra */
+.no-webgl .fallback-mark { display: block; position: absolute; right: var(--m); top: 10vh; width: min(22vw, 30vh, 420px); fill: none; stroke: var(--ink); stroke-width: .5; }
 .no-webgl .end { max-width: 62ch; }
 
 @media (prefers-reduced-motion: reduce) {

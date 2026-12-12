@@ -19,6 +19,8 @@ precision highp float;
 uniform float uTime;
 uniform float uFog;      /* 1 = immersi nel mezzo (raccordo con la scala precedente) */
 uniform float uPulse;    /* intensità degli impulsi */
+uniform vec4 uZone;      /* zona del testo in uv: centro e semiassi */
+uniform float uMask;     /* quanto gli impulsi si spengono dietro il testo */
 varying vec2 vUv;
 ${HEAD}
 ${glsl.color}
@@ -77,7 +79,10 @@ void main(){
     float g2 = gyroid(p * 3.3 + 1.7);
     float vein = smoothstep(.3, 0., abs(g2));
     float pulse = pow(.5 + .5 * sin(p.z * 1.05 - uTime * 2.4), 12.) + .5 * pow(.5 + .5 * sin(p.z * .37 - uTime * 1.2 + 2.), 20.);
-    col += BIO * vein * (.035 + pulse * 2.6 * uPulse) * (1. - onCap);
+    /* dietro il blocco di testo l'impulso passa in sordina: una riga non deve sparire sotto un fronte di luce */
+    vec2 dz = abs(vUv - uZone.xy) / max(uZone.zw, vec2(1e-3));
+    float quiet = 1. - uMask * (1. - smoothstep(.62, 1., dz.x)) * (1. - smoothstep(.55, .9, dz.y));
+    col += BIO * vein * (.035 + pulse * 2.6 * uPulse * quiet) * (1. - onCap);
     /* micro-rilievo: grana cellulare sulle pareti */
     col *= .8 + .4 * vnoise(p * 9.);
     if (onCap > 0.){

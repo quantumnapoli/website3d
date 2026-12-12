@@ -5,10 +5,11 @@ import { passMaterial, quality, seg } from '../_shared/engine/vol3/index.js';
 import { tunnelFragment } from './shaders/tunnel.glsl.js';
 import { TUNNEL } from './direction.js';
 
-export async function create({ stage, dir }) {
+export async function create({ stage, dir, zone }) {
   const steps = Math.round(60 * quality.steps);
   const U = {
     uTime: { value: 0 }, uFog: { value: 1 }, uPulse: { value: 1 },
+    uZone: { value: zone.rect }, uMask: { value: 0 },
     uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
   };
   const material = passMaterial(tunnelFragment({ steps, cap: TUNNEL.cap }), U);
@@ -19,6 +20,7 @@ export async function create({ stage, dir }) {
     // il mezzo si apre all'ingresso: le pareti emergono dal citoplasma
     U.uFog.value = 1 - seg(p, dir.T2, P('tessuti', 0.05));
     U.uPulse.value = stage.motion < 1 ? 0.55 : 1;
+    U.uMask.value = 0.9 * zone.vis;
     U.uProjInv.value.copy(cam.projectionMatrixInverse);
     U.uViewInv.value.copy(cam.matrixWorld);
   }
