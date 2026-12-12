@@ -298,8 +298,8 @@ export async function createShaft(shared, ctx) {
 
   const mk = (o, count, radius, seed) => { const m = moteMat(o); moteMats.push(m); const pts = buildMotes(m, count, o.yTop, o.yBot, radius, seed); group.add(pts); return pts; };
   // pulviscolo dei sedimenti: caldo, morbido e poco contrastato (granelli larghi, sfocati e molto trasparenti nel
-  // fascio del faro; sotto i sei pixel di diametro svaniscono, così il fondo del pozzo resta roccia in penombra e
-  // non un cielo di puntini)
+  // fascio del faro; sotto i sei pixel di diametro si attenuano fino a spegnersi, così il fondo del pozzo resta
+  // roccia in penombra e non un cielo di puntini)
   motes = mk({ yTop: -20, yBot: -74, rise: 0.25, size: 0.055, twinkle: 0, lit: 1, wobble: 0.5, color: [0.5, 0.4, 0.27], soft: 1, alpha: 0.12, fade: [2.6, 6.5] }, Math.round(900 * quality.count), (y) => radiusAt(-y) * 0.85, 5);
   sparks = mk({ yTop: -124, yBot: -166, rise: 0, size: 0.02, twinkle: 1, lit: 0.6, wobble: 0.05, color: [2.4, 3, 2.9], additive: true }, Math.round(520 * quality.count), (y) => radiusAt(-y) * 0.92, 9);
   // braci: da lontano svaniscono (soft), da vicino restano quelle di prima
