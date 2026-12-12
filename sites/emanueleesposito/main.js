@@ -356,10 +356,11 @@ function heroIntro() {
   return tl;
 }
 
-// scroll: prima il film (FILM schermi), poi si compone l'hero (COMPOSE), poi il nome si apre, Emanuele si fa più
-// grande, la persiana lo copre e diventa la pagina chiara (1,3 schermi, come prima). Le durate sono in schermi di scroll.
-// uscita dall'hero: Emanuele si scioglie nei punti del loader (shader di hero-fx, heroDis.v da 0 a 1) mentre la
-// pagina chiara sale dal basso con un bordo obliquo che si raddrizza
+// scroll: prima il film (FILM schermi), poi si compone l'hero (COMPOSE), poi l'uscita (HERO_OUT schermi).
+// Le durate sono in schermi di scroll.
+// uscita dall'hero (rev. 31): Emanuele si ingrandisce verso chi guarda, come se uscisse dallo schermo; solo quando è
+// grande si rompe nei punti del loader (shader di hero-fx, heroDis.v da 0 a 1); poi la pagina chiara sale dal basso
+// con un bordo obliquo che si raddrizza, come prima
 const heroDis = { v: 0 };
 const wipeEl = $('.wipe'), wipeEdge = $('.wipe__edge');
 const wipe = { p: 0 };
@@ -380,10 +381,12 @@ let heroLive = !FILM_ON; // l'hero è composto (si può scratchare il disco)
 let heroDemoDone = false;
 const FILM = FILM_ON ? (isMobile() ? 7 : 8) : 0;
 const COMPOSE = FILM_ON ? 1.1 : 0;
+const HERO_OUT = 2.2;
+const HERO_BIG = FILM + COMPOSE + 1.1; // Emanuele è arrivato a tutto schermo
 const HERO_LIVE = FILM + COMPOSE * 0.86; // da qui l'hero è quello di sempre (scratch, tipografia elastica)
 const heroTl = gsap.timeline({
   scrollTrigger: {
-    trigger: '#hero', start: 'top top', end: () => '+=' + window.innerHeight * (FILM + COMPOSE + 1.3), pin: '.hero__pin', scrub: true, anticipatePin: 1,
+    trigger: '#hero', start: 'top top', end: () => '+=' + window.innerHeight * (FILM + COMPOSE + HERO_OUT), pin: '.hero__pin', scrub: true, anticipatePin: 1,
     invalidateOnRefresh: true,
     onUpdate: (st) => heroLiveAt(st.progress * heroTl.duration()),
   },
@@ -420,22 +423,30 @@ if (FILM_ON) {
     .to(filmP2, { autoAlpha: 0, duration: C * 0.04, ease: 'none' }, FILM + C * 0.82)
     .to({}, { duration: C * 0.14 }, FILM + C * 0.86);
 }
+let hfx = null; // effetti WebGL dell'hero, attivi quando la foto è caricata
+const heroZoom = { s: 1 };
 const heroOut = gsap.timeline();
 heroOut
+  // il nome si apre e la riga in outline si spegne: davanti resta solo Emanuele che cresce
   .to('.hero__row--1', { xPercent: -14, ease: 'none', duration: 1.6 }, 0)
   .to('.hero__row--2', { xPercent: 14, ease: 'none', duration: 1.6 }, 0)
-  // Emanuele avanza appena verso chi guarda, diventa il ritratto a punti del loader, resta un attimo, poi i punti
-  // salgono e si spengono; intanto la pagina chiara sale dal basso e copre tutto
-  .fromTo('.hero__figure', { scale: 1 }, { scale: () => (isMobile() ? 1.1 : 1.14), transformOrigin: '50% 22%', ease: 'power1.out', duration: 1.6, immediateRender: false }, 0)
-  .to(heroDis, { v: 1, duration: 1.6, ease: 'none', onUpdate: heroDisFallback }, 0.1)
+  .to('.hero__row--2', { autoAlpha: 0, ease: 'none', duration: 0.5 }, 0.15)
   .to('.hero__grooves', { rotation: 160, autoAlpha: 0, ease: 'none', duration: 1 }, 0)
-  .to(['.hero__meta', '.hero__hint', '.spectrum'], { autoAlpha: 0, duration: 0.3 }, 0.3)
-  .to(wipe, { p: 1, duration: 1.2, ease: 'power2.inOut', onUpdate: drawWipe }, 0.7);
-heroOut.timeScale(heroOut.duration() / 1.3); // l'uscita dura 1,3 schermi, come prima
+  .to(['.hero__meta', '.hero__hint', '.spectrum'], { autoAlpha: 0, duration: 0.3 }, 0.1)
+  // 1) Emanuele viene avanti fino a riempire lo schermo (lo zoom parte dagli occhi: il volto resta al suo posto)
+  .fromTo(heroZoom, { s: 1 }, {
+    s: () => (isMobile() ? 2.1 : 2.6), ease: 'power2.in', duration: 1.1, immediateRender: false,
+    onUpdate: () => { gsap.set('.hero__figure', { scale: heroZoom.s, transformOrigin: '50% 24%' }); if (hfx) hfx.setZoom(heroZoom.s); },
+  }, 0)
+  // 2) solo quando è grande si rompe nei punti del loader, che poi salgono e si spengono; il nome si spegne
+  .to(heroDis, { v: 1, duration: 1.0, ease: 'none', onUpdate: heroDisFallback }, 1.12)
+  .to('.hero__row--1', { autoAlpha: 0, ease: 'none', duration: 0.35 }, 1.1)
+  // 3) la pagina chiara sale dal basso e copre tutto, come prima
+  .to(wipe, { p: 1, duration: 0.85, ease: 'power2.inOut', onUpdate: drawWipe }, 1.35);
 heroTl.add(heroOut, FILM + COMPOSE);
 
 let heroOn = true;
-ScrollTrigger.create({ trigger: '#hero', start: 'top bottom', end: () => '+=' + window.innerHeight * (FILM + COMPOSE + 2.3), onToggle: (s) => { heroOn = s.isActive; } });
+ScrollTrigger.create({ trigger: '#hero', start: 'top bottom', end: () => '+=' + window.innerHeight * (FILM + COMPOSE + HERO_OUT + 1), onToggle: (s) => { heroOn = s.isActive; } });
 function heroLiveAt(time) {
   if (!FILM_ON) return;
   const live = time >= HERO_LIVE - 0.001;
@@ -446,7 +457,6 @@ function heroLiveAt(time) {
   // la prima volta che l'hero si compone, il disco fa da solo lo scratch dimostrativo
   if (live && heroReady && !heroDemoDone) { heroDemoDone = true; gsap.delayedCall(0.35, heroDemo); }
 }
-let hfx = null; // effetti WebGL dell'hero, attivi quando la foto è caricata
 elasticType(rowChars.flat(), { base: 50, max: 112, radius: isMobile() ? 120 : 190, isOn: () => heroOn && heroReady && heroLive, extra: () => (hfx ? hfx.scratch() : 0) });
 // il suggerimento "trascina il disco" compare dopo lo scratch dimostrativo e sparisce al primo scratch vero
 const hint = $('.hero__hint-in');
@@ -1427,7 +1437,8 @@ function scrollToY(y, opts = {}) {
 // - tratti liberi: sezioni più alte dello schermo e la striscia orizzontale del Mondo, dove si scorre senza aggancio
 const tl2y = (tl, time) => { const st = tl.scrollTrigger; return st.start + (time / tl.duration()) * (st.end - st.start); };
 const SECTIONS = [
-  { id: 'hero', stops: () => (FILM_ON ? [0, tl2y(heroTl, FILM), tl2y(heroTl, HERO_LIVE)] : [0]), free: FILM_ON ? () => [8, tl2y(heroTl, FILM) - 8] : null },
+  // fermata in più (rev. 31): Emanuele grande a tutto schermo, prima che si rompa nei punti
+  { id: 'hero', stops: () => (FILM_ON ? [0, tl2y(heroTl, FILM), tl2y(heroTl, HERO_LIVE), tl2y(heroTl, HERO_BIG)] : [0, tl2y(heroTl, HERO_BIG)]), free: FILM_ON ? () => [8, tl2y(heroTl, FILM) - 8] : null },
   { id: 'bio', stops: () => bioStops.map((t) => tl2y(bioTl, t)) },
   { id: 'tour' },
   { id: 'numbers' },
@@ -1604,6 +1615,23 @@ if (finePointer && !isMobile()) {
     tag.textContent = `${String(Math.round(e.clientX)).padStart(4, '0')} · ${String(Math.round(e.clientY)).padStart(4, '0')}`;
   }, { passive: true });
   document.addEventListener('pointerleave', () => document.documentElement.classList.remove('has-xh'));
+  // nell'hero composto le linee del crocino diventano bianche, più sottili e passano dietro Emanuele (rev. 31):
+  // sono due linee dentro il pin, sotto la figura; quelle rosse a tutta pagina si spengono finché il puntatore è lì
+  const heroPin = $('.hero__pin'), heroFig = $('.hero__figure');
+  const mkH = (cls) => { const d = document.createElement('i'); d.className = cls; d.setAttribute('aria-hidden', 'true'); heroPin.insertBefore(d, heroFig); return d; };
+  const hxl = mkH('hero__xh hero__xh--x'); const hyl = mkH('hero__xh hero__xh--y');
+  gsap.set(hxl, { scaleY: 0.5 }); gsap.set(hyl, { scaleX: 0.5 });
+  const hxY = q(hxl, 'y'); const hyX = q(hyl, 'x');
+  let px = -1, py = -1;
+  const heroXh = () => {
+    if (py < 0) return;
+    const r = heroPin.getBoundingClientRect();
+    const inside = heroOn && heroLive && wipe.p < 0.5 && py >= r.top && py <= r.bottom;
+    document.documentElement.classList.toggle('xh-hero', inside);
+    if (inside) { hxY(py - r.top); hyX(px - r.left); }
+  };
+  window.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; heroXh(); }, { passive: true });
+  if (lenis) lenis.on('scroll', heroXh); else window.addEventListener('scroll', heroXh, { passive: true });
   $$('a, button').forEach((el) => {
     el.addEventListener('pointerenter', () => dot.classList.add('is-hover'));
     el.addEventListener('pointerleave', () => dot.classList.remove('is-hover'));

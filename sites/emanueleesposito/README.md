@@ -215,6 +215,10 @@ Biografia del press kit (pagina 2, testuale):
 Dati dal PDF (QR code Partita IVA, Agenzia delle Entrate): AUDIO-LAB SRL, P.IVA e C.F. 10592271216,
 Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazione) non va pubblicato.
 
+### Revisione 31 del committente (testuale, con screenshot dell'hero)
+
+> Quando da qui scrolli, Emanuele non deve diventare pallini, ma deve ingrandirsi. E quindi, come se fuoriuscisse dallo schermo. Le righe che tagliano diventano bianche, devono essere più sottili e devono andare dietro; lì poi si deve rompere in pallini, però dopo che è diventato grande. L'area successiva viene come prima, uguale.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -425,6 +429,13 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 31: uscita dall'hero rifatta (`HERO_OUT` = 2,2 schermi). 1) Emanuele si ingrandisce verso chi guarda fino a
+  2,6× (2,1× su telefono), zoom centrato sugli occhi; il nome si apre e la riga in outline si spegne; il magnete ha una
+  fermata in più (`HERO_BIG`) con Emanuele a tutto schermo. 2) Solo dopo si rompe nei punti del loader (stessi punti di
+  prima, misura costante sullo schermo grazie a `uZoom` nello shader) e il nome si spegne. 3) La pagina chiara sale dal
+  basso come prima. Il canvas WebGL alza la risoluzione a gradini mentre cresce (fino a quella della foto). Crocino:
+  nell'hero composto le linee sono bianche, a mezzo pixel e dietro Emanuele (`.hero__xh` nel pin, sotto la figura);
+  fuori dall'hero restano rosse come prima.
 - Revisione 30: dati societari nel footer della home (riga `.site-foot__co`, "P.IVA e C.F." / "VAT no.") e della pagina
   privacy; titolare del trattamento in `privacy.html` ora AUDIO-LAB S.r.l. con sede. Email per la privacy ancora
   booking@emanueleesposito.com (dal press kit, da confermare).

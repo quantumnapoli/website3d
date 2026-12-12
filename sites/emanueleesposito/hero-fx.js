@@ -28,6 +28,7 @@ uniform float uWaveAmp;
 uniform float uRing;    // quanto l'onda deforma la foto (battute forti)
 uniform float uAlpha;
 uniform float uOut;      // uscita: 0 = foto, 1 = Emanuele sciolto nei punti del loader e volato via
+uniform float uZoom;     // quanto è ingrandita la figura dallo scroll: i punti restano della misura del loader sullo schermo
 
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 float ring(float d, float w) { return 1.0 - smoothstep(w * 0.5, w * 0.5 + uDpr, abs(d)); }
@@ -88,7 +89,7 @@ void main() {
   // ---- uscita: la foto diventa i punti quadrati del loader (bianchi, qualcuno rosso), resta un attimo il ritratto
   // a punti, poi i punti salgono colonna per colonna e si spengono uno alla volta, prima quelli in basso ----
   if (uOut > 0.0) {
-    float cell = mix(2.0, 9.0, smoothstep(0.0, 0.22, uOut)) * uDpr;
+    float cell = mix(2.0, 9.0, smoothstep(0.0, 0.22, uOut)) * uDpr / uZoom;
     float col = floor(fc.x / cell);
     float go = smoothstep(0.42, 1.0, uOut);
     float rise = go * go * (0.35 + 0.65 * hash(col * 3.17 + 1.3)) * uRes.y * 0.45;
@@ -138,7 +139,7 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['uRes', 'uFig', 'uC', 'uS', 'uDpr', 'uTex', 'uRot', 'uLight', 'uLightAmt', 'uVel', 'uTime', 'uWave', 'uWaveAmp', 'uRing', 'uAlpha', 'uOut'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+  ['uRes', 'uFig', 'uC', 'uS', 'uDpr', 'uTex', 'uRot', 'uLight', 'uLightAmt', 'uVel', 'uTime', 'uWave', 'uWaveAmp', 'uRing', 'uAlpha', 'uOut', 'uZoom'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
   // la foto vera, premoltiplicata, come texture
   const tex = gl.createTexture();
@@ -156,7 +157,10 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
   pin.classList.add('is-scratch');
 
   // ---- misure: il canvas copre il disco intero e la foto ----
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  // risoluzione del canvas: di base al massimo 1,5; quando Emanuele si ingrandisce con lo scroll sale a gradini
+  // (fino a quella della foto sorgente), così la foto resta nitida anche a tutto schermo
+  const dprBase = Math.min(window.devicePixelRatio || 1, 1.5);
+  let dpr = dprBase, zoom = 1;
   const geo = { fw: 0, fh: 0, cx: 0, cy: 0, S: 0, left: 0, top: 0 };
   function layout() {
     // misure senza trasformazioni (la figura cresce con lo scroll: si scala tutto insieme, canvas compreso)
@@ -179,6 +183,16 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
   }
   layout();
   new ResizeObserver(layout).observe(figure);
+  function setZoom(z) {
+    zoom = Math.max(1, z);
+    const max = Math.max(dprBase, Math.min(2.5, (img.naturalWidth || 1179) / Math.max(1, figure.offsetWidth)));
+    const want = Math.min(max, Math.round((dprBase * zoom) / 0.25) * 0.25);
+    if (Math.abs(want - dpr) < 0.01) return;
+    dpr = want;
+    layout();
+    // il canvas ridimensionato è vuoto: si ridisegna subito con gli ultimi valori
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
 
   // centro del disco sullo schermo (per l'onda sulle lettere e la luce)
   const center = () => {
@@ -312,6 +326,7 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
     gl.uniform1f(U.uRing, waveRing);
     gl.uniform1f(U.uAlpha, 1);
     gl.uniform1f(U.uOut, getOut());
+    gl.uniform1f(U.uZoom, zoom);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -322,5 +337,6 @@ export function heroFx({ figure, img, pin, rows, chars, snd, isMobile, getKick, 
   return {
     demo: demoScratch,
     scratch: () => Math.min(1, Math.abs(uVel)),
+    setZoom,
   };
 }
