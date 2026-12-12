@@ -138,8 +138,16 @@ pavimento satinato, luce dal soffitto); la complessità sta tutta nelle opere, c
   corpo d'acciaio che ci passa dietro non disturba la lettura.
 - **Marchio**: studio di moto, un quadrato in tre rotazioni; wordmark compatto. Lo stesso segno è l'anamorfosi della sala 04.
 - **Loader**: 36 barre che vanno a posto una alla volta, ciascuna quando il caricamento reale supera la sua frazione.
-- **Materiali**: l'acciaio lucidato non ha un colore proprio, è ciò che riflette (ambiente costruito in codice e filtrato
-  con PMREM); l'intonaco è illuminato "a mano" nello shader; il pavimento ha un riflesso planare vero e un'ombra di contatto.
+- **Materiali**: l'acciaio lucidato non ha un colore proprio, è ciò che riflette. Per questo l'ambiente dei riflessi
+  (costruito in codice e filtrato con PMREM, `js/env.js`) non è la sala bianca ma una sala con contrasto: sette strisce di
+  luce al soffitto molto più intense del resto, lame chiare a parete, pavimento e bandiere grafite, una bandiera vermiglia.
+  Ogni barra mostra così un passaggio chiaro/scuro che scorre quando ruota. Le barre hanno spigoli smussati e facce
+  appena bombate (`barGeometry` in `js/sculpture.js`), rugosità bassa (da 0.06 a 0.16 secondo l'opera) e una
+  micro-satinatura lungo l'asse scritta nello shader; i colpi di luce sono limitati a 2.2 prima della risoluzione
+  dell'MSAA, perché un solo campione bruciato non mangi il bordo. L'intonaco è illuminato "a mano" nello shader; il pavimento ha un riflesso planare vero e un'ombra di
+  contatto che scurisce anche il riflesso.
+- **Quattro finiture nell'atelier**: lucido (specchio, rugosità 0.06), satinato (grigio medio, rugosità 0.38, satinatura
+  marcata), laccato (dielettrico bianco lucido, metallicità 0.14), grafite (antracite opaco, rugosità 0.58).
 - **Post**: nessun bloom vistoso (soglia 1.6, forza 0.16, spento nel profilo basso); curva lineare fino a 0.9 che comprime
   solo i colpi di luce, vignettatura appena percettibile verso l'avorio, grana minima.
 
@@ -154,7 +162,7 @@ Lunghezza totale 1390 vh. Il progresso `p` va da 0 a 1; ogni battuta è una sala
 | 02 Gravity | 0.266 – 0.381 (160 vh) | Corpi sospesi (420 / 300 / 170), tre attrattori in orbita più il puntatore; fisica a passo fisso sulla CPU; il campo si inverte | Tre quarti d'orbita attorno alla nuvola | Cartellino "Installation 02 — Gravity" con pulsante "Inverti il campo" | Varco di destra |
 | 03 Reflection | 0.381 – 0.489 (150 vh) | Due specchi piani affacciati (5 / 4 / 3 riflessioni per lato, disegnate davvero) e uno specchio convesso; scultura di 260 / 200 / 120 barre; gli specchi si ammaccano sotto il puntatore | Sguardo radente negli specchi, poi lo specchio convesso | Cartellino "Installation 03 — Reflection" | Passaggio ritorto di 90° |
 | 04 Impossible Space | 0.489 – 0.619 (180 vh) | Nove cornici di pannelli a due facce (54) che ruotano con lo scroll; anamorfosi di 36 frammenti vermigli che compongono il marchio da un solo punto | Vista di lato (frammenti sparsi), sosta nel punto esatto, poi il verticale ruota | Cartellino "Installation 04"; "Punto di vista esatto…"; "Adesso il pavimento è una parete…" | Varco laterale, col verticale della sala successiva |
-| 05 The Human Trace | 0.619 – 0.727 (150 vh) | Il gesto diventa una curva; 480 / 360 / 220 barre la seguono con ritardo, ripetute su 6 bracci; senza gesto la sala ne disegna una | Frontale, ferma mentre si disegna | Cartellino "Installation 05 — The Human Trace" | Varco di destra |
+| 05 The Human Trace | 0.619 – 0.727 (150 vh) | Il gesto diventa una curva; lungo la curva si dispone un nastro di barre d'acciaio a file sfalsate (1440 / 936 / 432 in tutto: 6 bracci × 6 / 6 / 4 file × 40 / 26 / 18 barre), largo, spesso e lungo in proporzione alla velocità del gesto; senza gesto la sala ne disegna una | Frontale, ferma mentre si disegna | Cartellino "Installation 05 — The Human Trace" | Varco di destra |
 | 06 Atelier | 0.727 – 0.856 (180 vh) | La scultura dell'ingresso con i parametri in mano al visitatore; esportazione PNG | Ferma davanti all'opera, leggera parallasse | Pannello `CREATE YOUR OWN SCULPTURE` | Discesa nel foro del pavimento |
 | 07 Navata (finale) | 0.856 – 1 (200 vh) | Sala 50 × 21 × 36 m. Dal foro nel soffitto scendono le lamelle (fino a 1100 / 760 / 440): arrivano d'acciaio, si fermano rosse e scrivono KINETICA. Poi lo spaccato: tutte le sale tornano visibili | Discesa dal soffitto, logo frontale, lungo arretramento fino a vedere l'intera galleria | Cartellino "Sala 07 — Navata"; `MOTION IS EVERYTHING.` + chiusura | Fine. "Ricomincia" riporta all'ingresso |
 
@@ -162,13 +170,13 @@ Lunghezza totale 1390 vh. Il progresso `p` va da 0 a 1; ogni battuta è una sala
 
 | Tecnica (dal prompt) | Dove | Perché |
 |---|---|---|
-| GPU instancing | Tutte le opere sono `InstancedMesh`; a fine corsa la scena sta in 17 draw call su desktop e 12 su mobile (misurate) | Centinaia di elementi per sala senza costo sulla CPU |
+| GPU instancing | Tutte le opere sono `InstancedMesh`; a fine corsa le quattro misure di `perf` contano da 19 a 30 draw call (dipende da quali sale sono ancora in memoria in quell'istante) | Centinaia di elementi per sala senza costo sulla CPU |
 | Mathematical morphing | `js/sculpture.js`: posizione e orientamento di ogni barra sono funzioni del suo numero d'ordine (`gl_InstanceID`), calcolate nel vertex shader; otto "formazioni" si fondono a due a due con uno sfasamento per istanza | Passare da sfera ad anello a spirale non richiede dati per istanza né aggiornamenti di buffer |
 | Procedural geometry | Sale, varchi, passaggi ritorti, spigoli dello spaccato (`js/arch.js`); nodo torico, anamorfosi, logo campionato dal font | Nessun modello da scaricare; la galleria è una tabella di dati (`js/config.js`) |
 | Physics simulation | `js/rooms/gravity.js`: gravità ammorbidita, smorzamento, contenimento elastico, integrazione a 1/60 s con accumulatore | Con qualche centinaio di corpi la CPU basta, e il risultato non dipende dal frame rate |
 | Reflection techniques | Ambiente PMREM costruito in codice (`js/env.js`); riflesso planare del pavimento con camera specchiata; sala degli specchi con le copie della sala disegnate davvero; specchio convesso con ripresa grandangolare | Acciaio e superfici specchianti sono l'identità del brand: devono riflettere la scena vera |
 | Render-to-texture | Ombra di contatto (ripresa dall'alto), riflesso del pavimento, target degli specchi, ripresa dello specchio convesso, esportazione PNG | Vedi sopra; i target sono ridotti secondo il profilo |
-| Custom shaders | Intonaco e pavimento analitici, materiale coreografico (`onBeforeCompile` su `MeshStandardMaterial`), specchi, passata finale | Controllo completo sui bianchi e coerenza della luce in sale ruotate di 90° |
+| Custom shaders | Intonaco e pavimento analitici, materiale coreografico e acciaio delle barre (`onBeforeCompile` su `MeshStandardMaterial`: micro-satinatura, spessore minimo a schermo, limite ai colpi di luce), specchi, passata finale | Controllo completo sui bianchi e coerenza della luce in sale ruotate di 90° |
 | GSAP choreography | Timeline dei quattro stati nell'ingresso; inversione del campo; fusione delle forme e del colore in CREATE; ScrollTrigger e Lenis guidano la timeline 0..1 del nucleo | Sequenze con tempi precisi, reversibili con lo scroll |
 
 Stack: Three.js r170 (WebGL 2), GSAP + ScrollTrigger, Lenis, moduli ES con import map, nessun build step. Il nucleo
@@ -186,8 +194,9 @@ js/env.js           ambiente dei riflessi (PMREM), orientato secondo il vertical
 js/gallery.js       visibilità, ciclo di vita dei moduli, ombra di contatto e riflesso planare
 js/rig.js           camera: chiavi in coordinate di sala, spline di Hermite, verticale interpolato, decentramento del quadro
 js/keys.js          chiavi della camera, con variante per il formato verticale
-js/sculpture.js     scultura su GPU: formazioni, simmetria, torsione, quattro comportamenti, finiture
-js/ui.js            loader, pianta, cartellini, cursore, chiusura
+js/sculpture.js     scultura su GPU: formazioni, simmetria, torsione, quattro comportamenti, finiture;
+                    barra smussata (barGeometry) e acciaio comune a tutte le opere (steelMaterial, steelFragment)
+js/ui.js            loader, pianta, cartellini, cursore, chiusura, segnale "Ancora N parametri" del pannello CREATE
 js/rooms/*.js       hall, infinity, gravity, reflection, impossible, trace
 js/create.js        sala 06: generatore ed esportazione PNG (caricato con import() quando ci si avvicina)
 js/finale.js        sala 07: logo di lamelle (caricato con import())
