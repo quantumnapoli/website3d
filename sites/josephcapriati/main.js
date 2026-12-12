@@ -373,7 +373,7 @@ function run() {
     scrollTrigger: { trigger: faceEl, start: 'top top', end: () => `+=${window.innerHeight}`, scrub: true, invalidateOnRefresh: true },
   });
   const faceLetters = $$('[data-face-line]').flatMap((line) => { line.setAttribute('aria-hidden', 'true'); return splitLetters(line); });
-  const faceSmall = ['.face__copy .eyebrow', '.face__subs'];
+  const faceSmall = ['.face__subs'];
   gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: faceEl, start: 'top top', end: 'bottom bottom', scrub: true } })
     .to({}, { duration: 1 }, 0)
     .fromTo(faceLetters, { yPercent: 112 }, { yPercent: 0, duration: 0.06, stagger: 0.003, ease: 'power3.out' }, 0.2)
@@ -420,7 +420,6 @@ function run() {
     // ponte: i frammenti del volto si raccolgono nel disco, il grigio del fotogramma schiarisce nella pietra
     .to(D, { shards: 1, duration: 1.05, ease: 'power1.inOut' }, 0)
     .fromTo('.bgfx__tone', { opacity: 1 }, { opacity: 0, duration: 0.85 }, 0)
-    .fromTo('.rec-intro .eyebrow', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.2 }, 0.4)
     .fromTo('.rec-intro .ln > span', { yPercent: 106 }, { yPercent: 0, duration: 0.4, stagger: 0.1, ease: 'power3.out' }, 0.42)
     .fromTo('.rec-intro .lede', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.25 }, 0.7)
     // esce il titolo di sezione: dal disco esce la copertina, entra la scheda della prima uscita
@@ -465,7 +464,6 @@ function run() {
   storyTl.to({}, { duration: T }, 0)
     // il disco che riempiva lo schermo si allontana e resta come giradischi gigante
     .to(D, { story: 1, duration: 0.8, ease: 'power1.out' }, 0)
-    .fromTo('.story__head .eyebrow', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.2 }, 0.22)
     .fromTo('.story__head .ln > span', { yPercent: 106 }, { yPercent: 0, duration: 0.4, stagger: 0.1, ease: 'power3.out' }, 0.25)
     .fromTo('.story__head .lede', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.25 }, 0.5)
     .to('.story__head', { autoAlpha: 0, yPercent: -8, duration: 0.22, ease: 'power1.in' }, 1.05)
@@ -478,7 +476,7 @@ function run() {
       .to(D, { track: TRACKS[k], duration: 0.3, ease: 'power1.inOut' }, s - 0.12)
       .fromTo($('.chapter__n', ch), { autoAlpha: 0, xPercent: -14 }, { autoAlpha: 1, xPercent: 0, duration: 0.3, ease: 'power2.out' }, s)
       .fromTo($('h3 .ln > span', ch), { yPercent: 106 }, { yPercent: 0, duration: 0.34, ease: 'power3.out' }, s + 0.04)
-      .fromTo(words, { yPercent: 112 }, { yPercent: 0, duration: 0.22, stagger: { amount: 0.3 }, ease: 'power3.out' }, s + 0.14)
+      .fromTo(words, { yPercent: 112 }, { yPercent: 0, duration: 0.16, stagger: { amount: 0.2 }, ease: 'power3.out' }, s + 0.12)   // tutto acceso a s+0.48: resta da leggere fino all'uscita
       .to(ch, { autoAlpha: 0, yPercent: -8, duration: 0.2, ease: 'power1.in' }, s + 0.82);
   });
   // la citazione, parola per parola (catalogo GSAP 005), poi l'etichetta cremisi riempie lo schermo
@@ -486,8 +484,8 @@ function run() {
   storyTl
     .to(D, { track: TRACKS[3], duration: 0.3, ease: 'power1.inOut' }, 4.18)
     .to('.story__ticks', { autoAlpha: 0, duration: 0.15, immediateRender: false }, 4.2)
-    .fromTo(quoteWords, { yPercent: 112 }, { yPercent: 0, duration: 0.26, stagger: { amount: 0.42 }, ease: 'power3.out' }, 4.3)
-    .fromTo('.quote footer', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.2 }, 4.9)
+    .fromTo(quoteWords, { yPercent: 112 }, { yPercent: 0, duration: 0.2, stagger: { amount: 0.3 }, ease: 'power3.out' }, 4.3)
+    .fromTo('.quote footer', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.2 }, 4.74)
     .to('.quote', { autoAlpha: 0, yPercent: -8, duration: 0.24, ease: 'power1.in' }, 5.14)
     .to(D, { red: 1, duration: 0.7, ease: 'power1.in' }, 5.2);
 

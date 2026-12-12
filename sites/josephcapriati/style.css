@@ -107,8 +107,14 @@ html[data-theme="red"] .cursor.is-hover { background: transparent; box-shadow: i
 .dance--front { z-index: 4; bottom: calc(11vh + var(--safe-b)); font-size: 16.3vw; color: transparent; -webkit-text-stroke: .014em #fff; }
 .live__meta { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(26px + var(--safe-b)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #fff; }
 .pill { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; font-stretch: 112%; letter-spacing: .2em; line-height: 1; text-transform: uppercase; }
-.pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse { 50% { transform: scale(.45); opacity: .5; } }
+/* invito a scorrere: una linea che scende e si ritira verso il basso (non un punto "live" che pulsa) */
+.pill__line { width: 1.5px; height: 18px; background: currentColor; animation: cue 2s cubic-bezier(.65, 0, .35, 1) infinite; }
+@keyframes cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
 .live__line { position: absolute; left: var(--pad); bottom: calc(clamp(28px, 6vh, 64px) + var(--safe-b)); z-index: 5; font-size: clamp(46px, 8.6vw, 150px); font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; line-height: .84; text-transform: uppercase; color: #fff; }
 .live__line span { display: inline-block; overflow: hidden; vertical-align: top; }
 .live__line b { display: inline-block; font-weight: inherit; }
@@ -119,7 +125,7 @@ html[data-theme="red"] .cursor.is-hover { background: transparent; box-shadow: i
 .face .seq__shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(rgba(6, 11, 13, .5), rgba(6, 11, 13, 0) 22%), linear-gradient(rgba(6, 11, 13, 0) 48%, rgba(6, 11, 13, .7)); }
 .face__copy { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(clamp(30px, 6vh, 64px) + var(--safe-b)); z-index: 3; display: grid; grid-template-columns: 1fr auto; gap: 0 32px; align-items: end; color: #fff; }
-.face__copy .eyebrow, .face__title { grid-column: 1; }
+.face__title { grid-column: 1; }
 .face__title { margin: .14em 0 0; font-size: clamp(48px, 7.6vw, 132px); font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; line-height: .84; text-transform: uppercase; }
 .face__line { display: block; overflow: hidden; padding-bottom: .04em; margin-bottom: -.04em; }
 .face__line--accent { color: var(--crimson); }
@@ -182,7 +188,7 @@ html[data-theme="red"] .cursor.is-hover { background: transparent; box-shadow: i
 /* ------------------------------------------------------------------ */
 /* 4. La storia (nero)                                                 */
 /* ------------------------------------------------------------------ */
-.story { position: relative; z-index: 4; height: 470vh; margin-top: -100vh; color: var(--paper); pointer-events: none; }
+.story { position: relative; z-index: 4; height: 520vh; margin-top: -100vh; color: var(--paper); pointer-events: none; }
 .story__pin { position: sticky; top: 0; display: grid; height: 100vh; height: 100lvh; overflow: hidden; }
 .story__head, .chapters, .quote { grid-area: 1 / 1; align-self: center; margin-left: var(--pad); }
 .chapters { display: grid; }
@@ -193,11 +199,12 @@ html[data-theme="red"] .cursor.is-hover { background: transparent; box-shadow: i
 .chapter { display: grid; grid-template-columns: auto 1fr; gap: 0 clamp(18px, 2.4vw, 40px); align-items: start; width: min(60vw, 960px); }
 .chapter__n { grid-row: 1 / 3; font-size: clamp(84px, 12vw, 210px); font-weight: 900; font-stretch: 125%; letter-spacing: -.04em; line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--crimson); }
 .chapter h3 { font-size: clamp(34px, 4vw, 76px); font-weight: 900; font-stretch: 125%; letter-spacing: -.025em; line-height: .9; text-transform: uppercase; }
-.chapter p { max-width: 21em; margin-top: 22px; font-size: clamp(19px, 2vw, 32px); font-weight: 500; line-height: 1.25; }
+.chapter p { max-width: 21em; margin-top: 22px; font-size: clamp(19px, 2vw, 32px); font-weight: 500; line-height: 1.35; }
 .wd { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
 .wd > span { display: inline-block; will-change: transform; }
 .quote { width: min(74vw, 1180px); }
-.quote p { font-size: clamp(28px, 4.4vw, 78px); font-weight: 900; font-stretch: 125%; letter-spacing: -.025em; line-height: 1; text-transform: uppercase; }
+/* la citazione è una frase detta, non un titolo: maiuscole e minuscole, così si legge d'un fiato */
+.quote p { font-size: clamp(30px, 4.7vw, 84px); font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; line-height: 1.04; }
 .quote footer { margin-top: 28px; font-size: 13px; font-weight: 700; font-stretch: 112%; letter-spacing: .2em; line-height: 1.2; text-transform: uppercase; color: var(--mute-d); }
 .story__ticks { grid-area: 1 / 1; align-self: end; display: flex; gap: 8px; margin: 0 var(--pad) calc(30px + var(--safe-b)); }
 .story__ticks i { width: 48px; height: 3px; background: #3a3a3a; transition: background-color .4s; }
@@ -265,7 +272,7 @@ html[data-theme="red"] .cursor.is-hover { background: transparent; box-shadow: i
   .chapter__n { grid-row: auto; margin-bottom: 14px; font-size: 26vw; -webkit-text-stroke-width: 1.5px; }
   .chapter h3 { font-size: 9.4vw; }
   .chapter p { margin-top: 14px; font-size: 19px; }
-  .quote p { font-size: 8.6vw; }
+  .quote p { font-size: 9.2vw; }
   .story__ticks { margin-bottom: calc(24px + var(--safe-b)); }
 
   .marquee__track { font-size: 17vw; }
@@ -289,7 +296,7 @@ html[data-theme="red"] .cursor.is-hover { background: transparent; box-shadow: i
   .seq__stage, .records__pin, .story__pin { position: relative; height: auto; }
   .seq__stage { height: 100svh; }
   .face .seq__stage { clip-path: none; }
-  .live__line, .seq__bar, .rec-panel, .rec-hint, .story__ticks, .pill__dot { display: none; }
+  .live__line, .seq__bar, .rec-panel, .rec-hint, .story__ticks, .pill__line { display: none; }
   .face__sub { position: static; grid-area: auto; opacity: 1; transform: none; }
   .records { background: var(--stone); }
   .records__pin { display: block; padding: clamp(70px, 12vh, 140px) 0; overflow: visible; }

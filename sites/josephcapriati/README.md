@@ -108,7 +108,7 @@ di ScrollTrigger, nessun salto al refresh. Le timeline sono in `scrub: true`.
 | 1 | Live | 500vh | sequenza 121 fotogrammi; foto ferma all'inizio, ritratto veloce, palco lento, spinta finale | "DANCE" pieno **dietro** l'artista, "WITH ME" a contorno **davanti**; poi "Dance with me" in riga sul palco | i due titoli escono in direzioni opposte, lo scontorno svanisce |
 | 2 | Volto | 460vh (−200vh di sovrapposizione) | sequenza 97 fotogrammi: il volto si incrina e va in frantumi | "Joseph / Capriati" sale per lettere, poi le lettere cadono | entra con un'iride circolare dal centro; esce in dissolvenza sui frammenti |
 | 3 | Dischi | 620vh | frammenti → disco → busta → sei uscite con cambio di formato | "The Sound of Napoli.", poi scheda dell'uscita (numero, formato, titolo, crediti, anno, cosa c'è in copertina) e indice a sei voci | il fondo passa da nero a pietra sotto i frammenti; alla fine il disco invade lo schermo |
-| 4 | Storia | 470vh | disco gigante inclinato che gira; la fascia del "brano in ascolto" avanza a ogni capitolo | "From Napoli to the world.", tre capitoli (numero a contorno, titolo, parole che si accendono), citazione | l'etichetta cremisi cresce fino a riempire lo schermo |
+| 4 | Storia | 520vh | disco gigante inclinato che gira; la fascia del "brano in ascolto" avanza a ogni capitolo | "From Napoli to the world.", tre capitoli (numero a contorno, titolo, parole che si accendono), citazione | l'etichetta cremisi cresce fino a riempire lo schermo |
 | 5 | Booking | — | il WebGL si spegne: il fondo è lo stesso cremisi | marquee a due righe, "Book Joseph." per lettere | pulsanti magnetici; piede nero |
 
 La barra di navigazione segue il blocco che ha sotto (`data-nav`): chiara sul nero, scura sulla pietra, bianca sul
@@ -148,6 +148,11 @@ leggibili a metà.
   cadono tutti nelle scene WebGL e sono costo di riempimento dello shader in GPU software a 1440×900.
   **Da verificare su una GPU vera.**
 - Trascinamento del disco: provato con mouse e con tocco (lo scroll verticale non viene bloccato).
+- Rilevatore di design (`impeccable detect`): 9 segnalazioni. Corrette 7: tolte le etichette in maiuscoletto sopra
+  i titoli (quattro), interlinea dei capitoli a 1,35, citazione in maiuscole e minuscole, punto pulsante sostituito
+  da una linea che invita a scorrere. Lasciate 2 (`cramped-padding`), falsi positivi: lo stage a tutto schermo ha
+  i margini sui blocchi di testo interni; nell'indice delle uscite il filo superiore è la barra di avanzamento e
+  il testo ha 13 px di respiro.
 - Senza WebGL: al posto dell'oggetto compare la copertina dell'uscita attiva; fondo e barra cambiano in dissolvenza.
 - Movimento ridotto: pagina statica (poster delle due sequenze, discografia in griglia, capitoli in colonna, barra a fondo pieno).
 - Pesi: fotogrammi desktop 9,1 MB, mobile 5,1 MB (scaricati in streaming, solo il set del dispositivo);
