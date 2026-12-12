@@ -318,6 +318,23 @@
       }
     },
     {
+      "slug": "josephcapriati",
+      "name": "Joseph Capriati",
+      "sector": "music",
+      "official": "https://instagram.com/josephcapriati",
+      "netlify": "josephcapriati-3d-concept",
+      "siteId": "ad46223c-5de4-45a6-bbec-c72db8e70975",
+      "url": "https://josephcapriati-3d-concept.netlify.app",
+      "status": "live",
+      "category": "DJ & Producer · Napoli",
+      "concept": "Metamorfosi — Dance with me in apertura, il volto va in frantumi e i frammenti diventano i dischi: un solo oggetto che cambia formato, dal 12\" al CD alla cassetta",
+      "colors": {
+        "bg": "#0a0a0a",
+        "fg": "#f2f1ee",
+        "accent": "#dc2626"
+      }
+    },
+    {
       "slug": "2buttons",
       "name": "2Buttons",
       "sector": "agency",

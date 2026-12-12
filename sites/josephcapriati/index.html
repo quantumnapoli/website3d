@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-nav="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Joseph Capriati — Dance with me</title>
+  <meta name="description" content="Joseph Capriati, DJ and producer from Napoli. Techno since 2005: the Redimension discography, the story and booking.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:title" content="Joseph Capriati — Dance with me">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230a0a0a'/><circle cx='32' cy='32' r='11' fill='%23dc2626'/><circle cx='32' cy='32' r='2.4' fill='%230a0a0a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/live-poster.jpg" media="(min-width: 761px)" fetchpriority="high">
+  <link rel="preload" as="image" href="media/live/m/001.webp" media="(max-width: 760px)" fetchpriority="high">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><img src="media/jc-logo.svg" alt="" width="138" height="48"><div class="loader__bar"><i></i></div></div></div>
+
+  <!-- fondo dei blocchi (pietra, nero, cremisi) sotto il canvas WebGL: i colori pieni li cambia main.js -->
+  <div class="bgfx" aria-hidden="true"><i class="bgfx__tone"></i></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Joseph Capriati, back to top"><img src="media/jc-logo.svg" alt="" width="104" height="36"></a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#live">Live</a><a href="#music">Music</a><a href="#story">Story</a>
+    </nav>
+    <a class="nav__cta btn btn--solid" href="#booking" data-magnetic>Booking <span aria-hidden="true">→</span></a>
+  </header>
+
+  <main id="top">
+    <!-- 1. DANCE WITH ME: sequenza live. "Dance" passa dietro la testa, "with me" davanti sul petto;
+         poi lo scroll entra nel volto, taglia sulla consolle e arriva alla folla -->
+    <section class="seq live" id="live" data-seq="live" data-frames="121">
+      <div class="seq__stage">
+        <div class="seq__media" data-depth="media">
+          <picture>
+            <source media="(max-width: 760px)" srcset="media/live/m/001.webp" width="600" height="800">
+            <img class="seq__poster" src="media/live-poster.jpg" alt="Joseph Capriati, studio portrait" width="1600" height="858" fetchpriority="high">
+          </picture>
+          <canvas class="seq__canvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="seq__shade" aria-hidden="true"></div>
+        <p class="dance dance--back" aria-label="Dance with me" data-depth="back"><span class="dance__in" aria-hidden="true"><span class="dance__word">Dance</span></span></p>
+        <!-- sagoma scontornata del primo fotogramma: sta sopra "Dance" e sotto "with me" -->
+        <picture class="live__cut" data-depth="media">
+          <source media="(max-width: 760px)" srcset="media/live/cut-m.webp" width="600" height="800">
+          <img src="media/live/cut-d.webp" alt="" width="1600" height="858" decoding="async">
+        </picture>
+        <p class="dance dance--front" aria-hidden="true" data-depth="front"><span class="dance__in"><span class="dance__word">With me</span></span></p>
+
+        <div class="live__meta">
+          <p class="pill"><i class="pill__dot" aria-hidden="true"></i>Scroll to explore</p>
+          <p class="eyebrow">Napoli / Techno / Redimension</p>
+        </div>
+
+        <!-- la frase torna intera sopra la folla -->
+        <p class="live__line" aria-hidden="true"><span><b>Dance</b></span> <span><b>with</b></span> <span><b>me</b></span></p>
+        <div class="seq__bar" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 2. IL VOLTO: si apre a iride sopra la folla; il volto si incrina e va in frantumi insieme al nome -->
+    <section class="seq face" id="face" data-seq="hero" data-frames="97">
+      <div class="seq__stage">
+        <img class="seq__poster" src="media/hero-poster.jpg" alt="Joseph Capriati, close-up portrait" width="1280" height="720" loading="lazy" decoding="async">
+        <canvas class="seq__canvas" aria-hidden="true"></canvas>
+        <div class="seq__shade" aria-hidden="true"></div>
+        <div class="face__copy">
+          <p class="eyebrow">Napoli / Techno / Redimension</p>
+          <h1 class="face__title" aria-label="Joseph Capriati"><span class="face__line" data-face-line>Joseph</span><span class="face__line face__line--accent" data-face-line>Capriati</span></h1>
+          <div class="face__subs">
+            <p class="face__sub is-on" data-sub="0">Napoli. Techno. Pure energy behind the decks since 2005.</p>
+            <p class="face__sub" data-sub="1">Deep basslines. Relentless grooves. A sound that moves warehouses.</p>
+          </div>
+        </div>
+        <div class="seq__bar" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 3. I DISCHI: i frammenti del volto diventano un vinile; un solo oggetto cambia formato a ogni uscita -->
+    <section class="records" id="music" aria-labelledby="rec-h">
+      <div class="records__pin">
+        <header class="rec-intro">
+          <p class="eyebrow">Discography</p>
+          <h2 class="display" id="rec-h"><span class="ln"><span>The Sound</span></span><span class="ln"><span>of Napoli.</span></span></h2>
+          <p class="lede">From Drumcode to his own Redimension imprint — a catalog built on driving grooves, deep atmospheres, and the unmistakable Napoli energy.</p>
+        </header>
+
+        <!-- pannello animato dell'uscita attiva: i dati veri stanno nella lista qui sotto -->
+        <div class="rec-panel" aria-hidden="true">
+          <p class="rec-top"><span class="rec-count"><b data-rec="n">01</b><span>/ 06</span></span><span class="rec-format"><span data-rec="format">12" Vinyl</span></span></p>
+          <p class="rec-title" data-rec="title">New Horizons</p>
+          <p class="rec-credit"><span data-rec="credit">feat. James Senese</span></p>
+          <dl class="rec-meta">
+            <div><dt>Label</dt><dd>Redimension</dd></div>
+            <div><dt>Year</dt><dd><span data-rec="year">2019</span></dd></div>
+            <div class="rec-meta__note"><dt>On the cover</dt><dd><span data-rec="note">Taken from “Metamorfosi LP”</span></dd></div>
+          </dl>
+        </div>
+
+        <ol class="rec-list" aria-label="Releases on Redimension">
+          <li class="rec" data-id="nh" data-title="New Horizons" data-format='12" Vinyl' data-year="2019" data-credit="feat. James Senese" data-note="Taken from “Metamorfosi LP”" data-accent="#c8923a">
+            <button type="button" class="rec__btn">
+              <img class="rec__img" src="media/records/nh.webp" alt="New Horizons, cover" width="640" height="634" loading="lazy" decoding="async">
+              <span class="rec__n">01</span><span class="rec__t">New Horizons</span><span class="rec__f">12" Vinyl</span><span class="rec__y">2019</span>
+            </button>
+          </li>
+          <li class="rec" data-id="lp" data-title="Metamorfosi" data-format='2×12" Vinyl' data-year="2020" data-credit="The album, on two records" data-note="Meta / mor / fosi — Joseph Capriati" data-accent="#d2601f">
+            <button type="button" class="rec__btn">
+              <img class="rec__img" src="media/records/lp.webp" alt="Metamorfosi, double vinyl cover" width="640" height="638" loading="lazy" decoding="async">
+              <span class="rec__n">02</span><span class="rec__t">Metamorfosi</span><span class="rec__f">2×12" Vinyl</span><span class="rec__y">2020</span>
+            </button>
+          </li>
+          <li class="rec" data-id="cd" data-title="Metamorfosi" data-format="CD" data-year="2020" data-credit="The album, on compact disc" data-note="Meta / mor / fosi — Joseph Capriati" data-accent="#1f8f86">
+            <button type="button" class="rec__btn">
+              <img class="rec__img" src="media/records/cd.webp" alt="Metamorfosi, CD cover" width="640" height="561" loading="lazy" decoding="async">
+              <span class="rec__n">03</span><span class="rec__t">Metamorfosi</span><span class="rec__f">CD</span><span class="rec__y">2020</span>
+            </button>
+          </li>
+          <li class="rec" data-id="mc" data-title="Metamorfosi" data-format="Cassette" data-year="2020" data-credit="The album, on tape" data-note="Meta / mor / fosi — Joseph Capriati" data-accent="#d08a1c">
+            <button type="button" class="rec__btn">
+              <img class="rec__img" src="media/records/mc.webp" alt="Metamorfosi, cassette cover" width="404" height="640" loading="lazy" decoding="async">
+              <span class="rec__n">04</span><span class="rec__t">Metamorfosi</span><span class="rec__f">Cassette</span><span class="rec__y">2020</span>
+            </button>
+          </li>
+          <li class="rec" data-id="rmx" data-title="Metamorfosi Remix" data-format='3×12" Vinyl' data-year="2021" data-credit="The remixes, on three records" data-note="The Remix Collection" data-accent="#8b2f6d">
+            <button type="button" class="rec__btn">
+              <img class="rec__img" src="media/records/rmx.webp" alt="Metamorfosi Remix, triple vinyl cover" width="640" height="637" loading="lazy" decoding="async">
+              <span class="rec__n">05</span><span class="rec__t">Metamorfosi Remix</span><span class="rec__f">3×12" Vinyl</span><span class="rec__y">2021</span>
+            </button>
+          </li>
+          <li class="rec" data-id="lcm" data-title="Love Changed Me" data-format='12" Vinyl' data-year="2022" data-credit="with Eric Kupper feat. Byron Stingily" data-note="Masters At Work Remixes" data-accent="#5fa052">
+            <button type="button" class="rec__btn">
+              <img class="rec__img" src="media/records/lcm.webp" alt="Love Changed Me, cover" width="640" height="639" loading="lazy" decoding="async">
+              <span class="rec__n">06</span><span class="rec__t">Love Changed Me</span><span class="rec__f">12" Vinyl</span><span class="rec__y">2022</span>
+            </button>
+          </li>
+        </ol>
+        <p class="rec-hint" aria-hidden="true"><i></i><span data-hint>Drag to spin</span></p>
+      </div>
+    </section>
+
+    <!-- 4. LA STORIA: il nero esce dal disco e riempie lo schermo; tre capitoli come tre tracce -->
+    <section class="story" id="story">
+      <div class="story__pin">
+        <div class="story__head">
+          <p class="eyebrow">Artist / Story</p>
+          <h2 class="display"><span class="ln"><span>From Napoli</span></span><span class="ln"><span class="accent">to the world.</span></span></h2>
+          <p class="lede">Two decades behind the decks. A sound forged in the clubs of Napoli, refined on the world's biggest stages. Joseph Capriati is techno at its most visceral.</p>
+        </div>
+        <ol class="chapters">
+          <li class="chapter">
+            <span class="chapter__n" aria-hidden="true">01</span>
+            <h3><span class="ln"><span>Napoli Roots</span></span></h3>
+            <p data-words>Born and raised in Napoli, Joseph started DJing at 11. The raw energy of his hometown pulses through every set.</p>
+          </li>
+          <li class="chapter">
+            <span class="chapter__n" aria-hidden="true">02</span>
+            <h3><span class="ln"><span>Global Reach</span></span></h3>
+            <p data-words>From Awakenings to Time Warp, Resistance to fabric. Joseph has commanded the world's most iconic dancefloors.</p>
+          </li>
+          <li class="chapter">
+            <span class="chapter__n" aria-hidden="true">03</span>
+            <h3><span class="ln"><span>Redimension</span></span></h3>
+            <p data-words>His own label is a platform for authentic techno — a home for artists who push the boundaries of the genre.</p>
+          </li>
+        </ol>
+        <blockquote class="quote">
+          <p data-words>“Music is the only language that needs no translation. It connects everyone, everywhere, instantly.”</p>
+          <footer>— Joseph Capriati</footer>
+        </blockquote>
+        <div class="story__ticks" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- 5. BOOKING: il cremisi esce dall'etichetta del disco -->
+    <section class="booking" id="booking">
+      <div class="marquee" role="img" aria-label="Techno, Napoli, Redimension, Drumcode, Awakenings, Time Warp, Resistance, Worldwide">
+        <div class="marquee__row" data-dir="1" aria-hidden="true"><div class="marquee__track">
+          <span>Techno</span><span>Napoli</span><span>Redimension</span><span>Drumcode</span><span>Awakenings</span><span>Time Warp</span><span>Resistance</span><span>Worldwide</span>
+        </div></div>
+        <div class="marquee__row marquee__row--ghost" data-dir="-1" aria-hidden="true"><div class="marquee__track">
+          <span>Driving Beats</span><span>Deep Basslines</span><span>Techno</span><span>Napoli</span><span>Redimension</span><span>Worldwide</span>
+        </div></div>
+      </div>
+      <div class="shell booking__inner">
+        <p class="eyebrow" data-reveal>Booking / Contact</p>
+        <h2 class="display display--xl" data-split="chars">Book Joseph.</h2>
+        <p class="lede" data-reveal>For worldwide bookings, remix inquiries, and label submissions — reach out to the team.</p>
+        <div class="booking__ctas" data-reveal>
+          <a class="btn btn--ink btn--lg" href="mailto:booking@josephcapriati.com" data-magnetic>Request Booking</a>
+          <a class="btn btn--line btn--lg" href="https://instagram.com/josephcapriati" target="_blank" rel="noopener" data-magnetic>@josephcapriati <span aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="tags" data-reveal><li>Worldwide</li><li>Festivals</li><li>Club Shows</li><li>Label</li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer__inner">
+      <img src="media/jc-logo.svg" alt="Joseph Capriati" width="115" height="40" loading="lazy">
+      <p>International DJ &amp; Producer. Driving techno since 2005.<br>Redimension Music. Napoli, Italy.</p>
+      <p class="footer__links"><a href="https://instagram.com/josephcapriati" target="_blank" rel="noopener">Instagram ↗</a><a href="mailto:booking@josephcapriati.com">booking@josephcapriati.com</a></p>
+    </div>
+  </footer>
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Joseph Capriati. Marchi e nomi appartengono ai rispettivi titolari.
+  </footer>
+</body>
+</html>

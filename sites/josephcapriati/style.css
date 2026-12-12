@@ -1,0 +1,307 @@
+/* Joseph Capriati — "Metamorfosi"
+   Tipografia dal poster ufficiale: grottesco extra-largo nerissimo (Archivo, larghezza 125, peso 900).
+   Blocchi a colore pieno: nero (palco e storia), pietra (i dischi), cremisi (booking).
+   Il colore di fondo sta in .bgfx, sotto il canvas WebGL: le sezioni sono trasparenti. */
+:root {
+  --ink: #0a0a0a;
+  --paper: #f2f1ee;
+  --stone: #d9d7d2;
+  --red: #d11f22;
+  --crimson: #dc2626;
+  --mute-d: #b9b7b2;      /* testo secondario su nero */
+  --mute-l: #46443f;      /* testo secondario su pietra */
+  --accent: #c8923a;      /* colore dell'uscita attiva: lo imposta main.js */
+  --pad: clamp(18px, 3.4vw, 56px);
+  --safe-b: calc(100lvh - 100svh);   /* barra del browser su mobile: ciò che sta in basso resta visibile */
+  --display: 'Archivo', 'Arial Black', system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --loader-bg: #0a0a0a;
+  --loader-fg: #f2f1ee;
+  --cursor: #fff;
+  color-scheme: dark;
+}
+html { background: var(--ink); }
+body { color: var(--paper); font-family: var(--display); font-size: 17px; line-height: 1.55; }
+::selection { background: var(--crimson); color: #fff; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+p, h1, h2, h3, ol, ul, dl, dd, blockquote, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+#gl { height: 100lvh; }
+
+/* fondo dei blocchi */
+.bgfx { position: fixed; inset: 0; z-index: 0; background: var(--ink); contain: strict; }
+html[data-theme="stone"] .bgfx { background: var(--stone); }
+html[data-theme="red"] .bgfx { background: var(--red); }
+.no-webgl .bgfx { transition: background-color .6s; }
+/* grigio dell'ultimo fotogramma del volto: sfuma via mentre i frammenti si raccolgono */
+.bgfx__tone { position: absolute; inset: 0; background: linear-gradient(90deg, #a3a3a3, #bdbdbd); opacity: 0; }
+
+/* tipografia */
+.display { font-weight: 900; font-stretch: 125%; letter-spacing: -.025em; line-height: .88; text-transform: uppercase; }
+.display--xl { font-size: clamp(54px, 12.6vw, 216px); line-height: .84; }
+.eyebrow { font-size: 12px; font-weight: 700; font-stretch: 112%; letter-spacing: .2em; line-height: 1.2; text-transform: uppercase; }
+.lede { max-width: 30em; font-size: clamp(17px, 1.45vw, 21px); font-weight: 500; line-height: 1.45; }
+.accent { color: var(--crimson); }
+.ln { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.ln > span { display: block; }
+.shell { width: 100%; padding: 0 var(--pad); }
+
+/* pulsanti */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 46px; padding: 0 22px; border-radius: 999px; font-size: 13px; font-weight: 700; font-stretch: 112%; letter-spacing: .12em; line-height: 1; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background-color .3s, color .3s, border-color .3s; }
+.btn--solid { background: var(--red); color: #fff; }
+.btn--solid:hover { background: #fff; color: var(--ink); }
+.btn--ink { background: var(--ink); color: var(--paper); }
+.btn--ink:hover { background: #fff; color: var(--ink); }
+.btn--line { border: 1.5px solid #fff; color: #fff; }
+.btn--line:hover { background: #fff; color: var(--ink); }
+.btn--lg { min-height: 62px; padding: 0 34px; font-size: 14px; }
+
+/* navigazione: il colore segue il blocco che ha sotto (data-nav su <html>) */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px var(--pad); color: var(--paper); pointer-events: none; transition: color .4s; }
+.nav > * { pointer-events: auto; }
+.nav__logo { display: block; padding: 4px 0; }
+.nav__logo img { width: auto; height: 36px; transition: filter .4s; }
+.nav__links { display: flex; gap: clamp(20px, 2.6vw, 44px); font-size: 13px; font-weight: 700; font-stretch: 112%; letter-spacing: .16em; line-height: 1; text-transform: uppercase; }
+.nav__links a { position: relative; padding: 16px 0; text-decoration: none; }
+.nav__links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 9px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease); }
+.nav__links a:hover::after, .nav__links a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+html[data-nav="light"] .nav { color: var(--ink); }
+html[data-nav="light"] .nav__logo img { filter: invert(1); }
+html[data-nav="light"] .nav .btn--solid { background: var(--ink); color: var(--paper); }
+html[data-nav="light"] .nav .btn--solid:hover { background: var(--red); color: #fff; }
+html[data-nav="red"] .nav .btn--solid { background: var(--paper); color: var(--ink); }
+html[data-nav="red"] .nav .btn--solid:hover { background: var(--ink); color: var(--paper); }
+/* il disco nero che invade lo schermo passa sotto la barra: per quel tratto si fa da parte */
+.nav { transition: color .4s, opacity .3s, transform .45s var(--ease), visibility 0s; }
+html.nav-off .nav { opacity: 0; transform: translateY(-14px); visibility: hidden; transition: color .4s, opacity .25s, transform .3s, visibility 0s .3s; }
+/* sul cremisi la barra ha il suo fondo: le scritte del marquee le scorrono sotto senza sporcarla */
+.nav::before { content: ""; position: absolute; inset: 0 0 -22px 0; z-index: -1; background: linear-gradient(var(--red) 68%, rgba(209, 31, 34, 0)); opacity: 0; transition: opacity .3s; }
+html[data-theme="red"] .nav::before { opacity: 1; }
+/* cursore: nascosto finché il puntatore non si muove; sul cremisi è un punto nero, non il ciano della differenza */
+.cursor { opacity: 0; transition: opacity .3s, width .3s, height .3s, margin .3s; }
+html.has-pointer .cursor { opacity: 1; }
+html[data-theme="red"] .cursor { mix-blend-mode: normal; background: var(--ink); }
+html[data-theme="red"] .cursor.is-hover { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* ------------------------------------------------------------------ */
+/* Sequenze di fotogrammi                                              */
+/* ------------------------------------------------------------------ */
+.seq { position: relative; }
+.seq__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--ink); }
+.seq__poster, .seq__canvas, .seq__media picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.seq__bar { position: absolute; left: 0; right: 0; bottom: var(--safe-b); z-index: 6; height: 2px; }
+.seq__bar i { display: block; height: 100%; background: var(--crimson); transform: scaleX(0); transform-origin: left; }
+
+/* 1. Dance with me */
+.live { height: 500vh; }
+/* la foto e la sagoma sbordano del 2%: è il margine per il parallasse col puntatore */
+.seq__media, .live__cut { position: absolute; inset: -2%; width: 104%; height: 104%; }
+.live__cut { z-index: 3; display: block; pointer-events: none; }
+.live__cut img { width: 100%; height: 100%; object-fit: cover; }
+.live .seq__shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(rgba(10, 10, 10, .58), rgba(10, 10, 10, 0) 24%), linear-gradient(rgba(10, 10, 10, 0) 62%, rgba(10, 10, 10, .72)); }
+.dance { position: absolute; left: 0; right: 0; text-align: center; font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; line-height: .8; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.dance__in, .dance__word { display: inline-block; }
+/* "Dance" pieno, dietro la testa (la sagoma lo copre); "With me" a filo, davanti al petto */
+.dance--back { z-index: 2; top: calc(18.6lvh - 6.4vw); font-size: 20.4vw; color: #fff; }
+.dance--front { z-index: 4; bottom: calc(11vh + var(--safe-b)); font-size: 16.3vw; color: transparent; -webkit-text-stroke: .014em #fff; }
+.live__meta { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(26px + var(--safe-b)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #fff; }
+.pill { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; font-stretch: 112%; letter-spacing: .2em; line-height: 1; text-transform: uppercase; }
+.pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.45); opacity: .5; } }
+.live__line { position: absolute; left: var(--pad); bottom: calc(clamp(28px, 6vh, 64px) + var(--safe-b)); z-index: 5; font-size: clamp(46px, 8.6vw, 150px); font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; line-height: .84; text-transform: uppercase; color: #fff; }
+.live__line span { display: inline-block; overflow: hidden; vertical-align: top; }
+.live__line b { display: inline-block; font-weight: inherit; }
+
+/* 2. Il volto: si apre a iride sopra la folla, per questo sale di 200vh sulla sezione precedente */
+.face { z-index: 2; height: 460vh; margin-top: -200vh; pointer-events: none; }
+.face .seq__stage { clip-path: circle(var(--iris, 150%) at 50% 50%); background: #060b0d; }
+.face .seq__shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(rgba(6, 11, 13, .5), rgba(6, 11, 13, 0) 22%), linear-gradient(rgba(6, 11, 13, 0) 48%, rgba(6, 11, 13, .7)); }
+.face__copy { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(clamp(30px, 6vh, 64px) + var(--safe-b)); z-index: 3; display: grid; grid-template-columns: 1fr auto; gap: 0 32px; align-items: end; color: #fff; }
+.face__copy .eyebrow, .face__title { grid-column: 1; }
+.face__title { margin: .14em 0 0; font-size: clamp(48px, 7.6vw, 132px); font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; line-height: .84; text-transform: uppercase; }
+.face__line { display: block; overflow: hidden; padding-bottom: .04em; margin-bottom: -.04em; }
+.face__line--accent { color: var(--crimson); }
+.face__line i { display: inline-block; font-style: normal; will-change: transform; }
+.face__subs { grid-column: 2; grid-row: 2; display: grid; width: min(30vw, 24em); padding-bottom: .5em; }
+.face__sub { grid-area: 1 / 1; font-size: clamp(16px, 1.5vw, 22px); font-weight: 500; line-height: 1.4; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s var(--ease); }
+.face__sub.is-on { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------------ */
+/* 3. I dischi (pietra)                                                */
+/* ------------------------------------------------------------------ */
+.records { position: relative; z-index: 3; height: 620vh; margin-top: -100vh; color: var(--ink); pointer-events: none; }
+.records__pin { position: sticky; top: 0; display: grid; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: auto; touch-action: pan-y pinch-zoom; }
+.rec-intro, .rec-panel { grid-area: 1 / 1; align-self: center; margin-left: var(--pad); }
+.rec-intro { width: min(50vw, 900px); pointer-events: none; }
+.rec-intro .display { margin: 18px 0 26px; font-size: clamp(44px, 6.1vw, 112px); }
+.rec-intro .lede { color: var(--mute-l); }
+.rec-panel { width: 40.5vw; padding-bottom: 6vh; }
+.rec-top { display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; font-stretch: 112%; letter-spacing: .16em; line-height: 1; text-transform: uppercase; }
+.rec-count { display: inline-flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.rec-count::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); transition: background-color .5s; }
+.rec-count span { color: var(--mute-l); }
+.rec-count b { display: inline-block; }
+.rec-format { display: inline-block; padding: 7px 12px 6px; border-radius: 999px; background: var(--ink); color: var(--paper); overflow: hidden; }
+.rec-format span, .rec-credit span, .rec-meta dd span { display: inline-block; }
+.rec-title { display: grid; align-content: end; min-height: 1.8em; margin: 22px 0 14px; font-size: clamp(34px, 3.8vw, 80px); font-weight: 900; font-stretch: 125%; letter-spacing: -.025em; line-height: .9; text-transform: uppercase; }
+.rec-title .tw { display: inline-block; white-space: nowrap; }
+.rec-title .tl { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .05em; margin-bottom: -.05em; }
+.rec-title .tl i { display: inline-block; font-style: normal; will-change: transform; }
+.rec-credit { font-size: clamp(17px, 1.5vw, 22px); font-weight: 500; line-height: 1.3; color: var(--mute-l); }
+.rec-meta { display: grid; grid-template-columns: auto auto 1fr; gap: 0 clamp(20px, 2.6vw, 44px); margin-top: 28px; padding-top: 16px; border-top: 1.5px solid var(--ink); }
+.rec-meta dt { margin-bottom: 6px; font-size: 12px; font-weight: 700; font-stretch: 112%; letter-spacing: .16em; line-height: 1.2; text-transform: uppercase; color: var(--mute-l); }
+.rec-meta dd { font-size: 16px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+
+/* indice delle uscite: sei voci in basso, si clicca per andare a un disco */
+.rec-list { grid-area: 1 / 1; align-self: end; display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 var(--pad) calc(18px + var(--safe-b)); border-top: 1.5px solid rgba(10, 10, 10, .2); }
+.rec__btn { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; width: 100%; min-height: 60px; padding: 13px 12px 4px 0; text-align: left; color: var(--mute-l); transition: color .3s; }
+.rec__btn::before { content: ""; position: absolute; left: 0; right: 0; top: -1.5px; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+.rec.is-on .rec__btn, .rec__btn:hover { color: var(--ink); }
+.rec.is-on .rec__btn::before { transform: scaleX(1); }
+.rec__n { grid-row: 1 / 3; font-size: 12px; font-weight: 700; letter-spacing: .1em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.rec__t { font-size: 13px; font-weight: 800; font-stretch: 112%; letter-spacing: .04em; line-height: 1.25; text-transform: uppercase; }
+.rec__f { grid-column: 2; font-size: 12px; font-weight: 500; line-height: 1.3; }
+.rec__y { display: none; }
+.rec__img { display: none; }
+.rec-hint { grid-area: 1 / 1; align-self: end; justify-self: end; display: inline-flex; align-items: center; gap: 10px; margin: 0 var(--pad) calc(104px + var(--safe-b)); font-size: 12px; font-weight: 700; font-stretch: 112%; letter-spacing: .18em; line-height: 1; text-transform: uppercase; color: var(--mute-l); pointer-events: none; }
+.rec-hint i { width: 22px; height: 22px; border: 1.5px solid currentColor; border-radius: 50%; border-right-color: transparent; animation: turn 2.4s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* senza WebGL: al posto dell'oggetto 3D si vede la copertina dell'uscita attiva */
+/* senza WebGL: la copertina dell'uscita attiva prende il posto dell'oggetto, a destra dei testi */
+.no-webgl .rec-list { position: relative; }
+.no-webgl .rec__btn { position: static; }
+.no-webgl .rec__btn::before { display: none; }
+.no-webgl .rec.is-on .rec__btn { box-shadow: inset 0 3px 0 var(--ink); }
+.no-webgl .rec__img { position: absolute; right: 5vw; bottom: calc(100% + 15vh); display: block; width: auto; max-width: 36vw; height: 54vh; object-fit: contain; object-position: right center; filter: drop-shadow(0 26px 34px rgba(10, 10, 10, .3)); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.no-webgl .rec.is-on .rec__img { opacity: 1; }
+.no-webgl .rec-hint { display: none; }
+
+/* ------------------------------------------------------------------ */
+/* 4. La storia (nero)                                                 */
+/* ------------------------------------------------------------------ */
+.story { position: relative; z-index: 4; height: 470vh; margin-top: -100vh; color: var(--paper); pointer-events: none; }
+.story__pin { position: sticky; top: 0; display: grid; height: 100vh; height: 100lvh; overflow: hidden; }
+.story__head, .chapters, .quote { grid-area: 1 / 1; align-self: center; margin-left: var(--pad); }
+.chapters { display: grid; }
+.chapter { grid-area: 1 / 1; }
+.story__head { width: min(72vw, 1200px); }
+.story__head .display { margin: 18px 0 28px; font-size: clamp(40px, 6.2vw, 116px); }
+.story__head .lede { color: var(--mute-d); }
+.chapter { display: grid; grid-template-columns: auto 1fr; gap: 0 clamp(18px, 2.4vw, 40px); align-items: start; width: min(60vw, 960px); }
+.chapter__n { grid-row: 1 / 3; font-size: clamp(84px, 12vw, 210px); font-weight: 900; font-stretch: 125%; letter-spacing: -.04em; line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--crimson); }
+.chapter h3 { font-size: clamp(34px, 4vw, 76px); font-weight: 900; font-stretch: 125%; letter-spacing: -.025em; line-height: .9; text-transform: uppercase; }
+.chapter p { max-width: 21em; margin-top: 22px; font-size: clamp(19px, 2vw, 32px); font-weight: 500; line-height: 1.25; }
+.wd { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.wd > span { display: inline-block; will-change: transform; }
+.quote { width: min(74vw, 1180px); }
+.quote p { font-size: clamp(28px, 4.4vw, 78px); font-weight: 900; font-stretch: 125%; letter-spacing: -.025em; line-height: 1; text-transform: uppercase; }
+.quote footer { margin-top: 28px; font-size: 13px; font-weight: 700; font-stretch: 112%; letter-spacing: .2em; line-height: 1.2; text-transform: uppercase; color: var(--mute-d); }
+.story__ticks { grid-area: 1 / 1; align-self: end; display: flex; gap: 8px; margin: 0 var(--pad) calc(30px + var(--safe-b)); }
+.story__ticks i { width: 48px; height: 3px; background: #3a3a3a; transition: background-color .4s; }
+.story__ticks i.is-on { background: var(--crimson); }
+
+/* ------------------------------------------------------------------ */
+/* 5. Booking (cremisi)                                                */
+/* ------------------------------------------------------------------ */
+.booking { position: relative; z-index: 5; padding-bottom: clamp(90px, 14vh, 170px); background: var(--red); color: #fff; }
+.marquee { padding: clamp(36px, 8vh, 90px) 0 clamp(50px, 10vh, 120px); overflow: hidden; }
+.marquee__row { overflow: hidden; white-space: nowrap; }
+.marquee__track { display: inline-flex; font-size: clamp(56px, 11.4vw, 196px); font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; line-height: .92; text-transform: uppercase; will-change: transform; }
+.marquee__track span { display: inline-flex; align-items: center; padding-right: .3em; }
+/* separatore: un piccolo disco nero col foro */
+.marquee__track span::after { content: ""; width: .36em; height: .36em; margin-left: .3em; border-radius: 50%; background: radial-gradient(circle, var(--red) 0 12%, var(--ink) 13%); }
+.marquee__row--ghost .marquee__track { color: transparent; -webkit-text-stroke: 2px #fff; }
+.booking__inner { display: grid; gap: 30px; }
+.booking__inner .display { margin-left: -.03em; }
+.booking__ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 10px 26px; padding-top: 22px; border-top: 1.5px solid #fff; font-size: 13px; font-weight: 700; font-stretch: 112%; letter-spacing: .18em; line-height: 1.2; text-transform: uppercase; }
+
+/* piè di pagina */
+.footer { background: var(--ink); color: var(--paper); padding: clamp(44px, 7vh, 80px) 0 10px; }
+.footer__inner { display: grid; gap: 22px 40px; align-items: end; grid-template-columns: auto 1fr auto; font-size: 15px; line-height: 1.5; color: var(--mute-d); }
+.footer__inner img { width: auto; height: 40px; }
+.footer__links { display: grid; gap: 4px; justify-items: end; }
+.footer__links a { padding: 6px 0; color: var(--paper); text-underline-offset: 4px; }
+.concept-note { background: var(--ink); color: var(--mute-d); opacity: 1; }
+
+/* ------------------------------------------------------------------ */
+/* Mobile                                                              */
+/* ------------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .nav { padding: 12px var(--pad); }
+  .nav__links { display: none; }
+  .nav__logo img { height: 30px; }
+  /* la testa su mobile occupa più larghezza: "Dance" sta più in alto e infila solo il piede delle lettere dietro i capelli */
+  .dance--back { top: calc(18.6lvh - 11vw); }
+  .dance--front { bottom: calc(15vh + var(--safe-b)); -webkit-text-stroke-width: .018em; }
+  .live__meta { bottom: calc(20px + var(--safe-b)); }
+  .live__meta .eyebrow { display: none; }
+  .live__line { font-size: 15vw; }
+  .face__copy { grid-template-columns: 1fr; }
+  .face__title { font-size: 13vw; }
+  .face__subs { grid-column: 1; grid-row: auto; width: auto; padding: 14px 0 0; }
+
+  .rec-intro { align-self: end; width: auto; margin: 0 var(--pad) calc(9vh + var(--safe-b)); }
+  .rec-intro .display { margin: 14px 0 18px; font-size: 11.6vw; }
+  .rec-panel { align-self: start; width: auto; margin: 55svh var(--pad) 0; padding: 0; }
+  .rec-title { min-height: 1.8em; margin: 16px 0 10px; font-size: 8.8vw; }
+  .rec-meta { grid-template-columns: auto 1fr; gap: 12px 28px; margin-top: 16px; padding-top: 12px; }
+  .rec-meta__note { display: none; }
+  .rec-list { margin-bottom: calc(10px + var(--safe-b)); }
+  .rec__btn { grid-template-columns: 1fr; min-height: 48px; padding: 14px 0 6px; }
+  .rec__n { grid-row: auto; font-size: 13px; }
+  /* su mobile l'indice mostra solo i numeri: titolo e formato restano per chi usa lo screen reader */
+  .rec__t, .rec__f { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .rec-hint { align-self: start; margin: calc(55svh - 34px) var(--pad) 0; }
+  .no-webgl .rec__img { left: 0; right: 0; bottom: calc(100% + 42svh); max-width: 100%; height: 36svh; margin: 0 auto; object-position: center; }
+
+  .story__head, .chapters, .quote { align-self: end; width: auto; margin: 0 var(--pad) calc(74px + var(--safe-b)); }
+  .chapter { width: auto; }
+  .story__head .display { font-size: 8.8vw; margin: 14px 0 18px; }
+  .chapter { grid-template-columns: 1fr; }
+  .chapter__n { grid-row: auto; margin-bottom: 14px; font-size: 26vw; -webkit-text-stroke-width: 1.5px; }
+  .chapter h3 { font-size: 9.4vw; }
+  .chapter p { margin-top: 14px; font-size: 19px; }
+  .quote p { font-size: 8.6vw; }
+  .story__ticks { margin-bottom: calc(24px + var(--safe-b)); }
+
+  .marquee__track { font-size: 17vw; }
+  .marquee__row--ghost .marquee__track { -webkit-text-stroke-width: 1.5px; }
+  .display--xl { font-size: 15.2vw; }
+  .btn--lg { min-height: 56px; padding: 0 24px; }
+  .booking__ctas .btn { flex: 1 1 100%; }
+  .footer__inner { grid-template-columns: 1fr; align-items: start; }
+  .footer__links { justify-items: start; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Movimento ridotto: niente sezioni bloccate, tutto in pagina         */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  #gl { display: none; }
+  /* senza regia la barra non cambia colore con i blocchi: fondo nero pieno, sempre leggibile */
+  .nav { background: var(--ink); }
+  .nav::before { display: none; }
+  .live, .face, .records, .story { height: auto; margin-top: 0; pointer-events: auto; }
+  .seq__stage, .records__pin, .story__pin { position: relative; height: auto; }
+  .seq__stage { height: 100svh; }
+  .face .seq__stage { clip-path: none; }
+  .live__line, .seq__bar, .rec-panel, .rec-hint, .story__ticks, .pill__dot { display: none; }
+  .face__sub { position: static; grid-area: auto; opacity: 1; transform: none; }
+  .records { background: var(--stone); }
+  .records__pin { display: block; padding: clamp(70px, 12vh, 140px) 0; overflow: visible; }
+  .rec-intro { width: auto; margin: 0 var(--pad) 48px; }
+  .rec-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 36px 24px; margin: 0 var(--pad); border: 0; }
+  .rec__btn { display: grid; grid-template-columns: auto 1fr; padding: 0; color: var(--ink); cursor: default; }
+  .rec__btn::before { display: none; }
+  .rec__img { grid-column: 1 / 3; display: block; width: 100%; height: auto; margin-bottom: 14px; }
+  .rec__t, .rec__f { position: static; width: auto; height: auto; clip: auto; white-space: normal; }
+  .rec__y { display: block; grid-column: 2; font-size: 12px; font-weight: 700; }
+  .story { background: var(--ink); }
+  .story__pin { display: block; padding: clamp(70px, 12vh, 140px) 0; overflow: visible; }
+  .chapters { display: block; margin: 0; }
+  .story__head, .chapter, .quote { width: auto; max-width: 980px; margin: 0 var(--pad) 64px; }
+}
