@@ -187,17 +187,20 @@ export async function create({ stage, dir, zone }) {
     const o = enter * (1 - 0.86 * seg(p, P('finale', 0.05), P('finale', 0.28)));
     const leave = 1 - seg(p, P('finale', 0.03), P('finale', 0.2));
     group.visible = p >= dir.T4[0] && o > 0.002;
-    // nell'editor l'acqua si fa più scura: l'organismo che si sta scrivendo deve staccare dal fondo
-    api.water = enter * leave * (1 - 0.45 * seg(p, P('ecosistemi', 0.8), P('dna', 0.13)));
+    // nell'editor l'acqua si fa più scura e il campo più quieto: l'organismo che si sta scrivendo deve
+    // staccare dal fondo
+    const edit = seg(p, P('ecosistemi', 0.8), P('dna', 0.13));
+    const calm = 1 - 0.3 * edit;
+    api.water = enter * leave * (1 - 0.45 * edit);
     const focus = cam.position.length();
     const scale = stage.size.ph / (2 * Math.tan((cam.fov * Math.PI) / 360));
     // la zona del testo si alleggerisce soltanto; quella dei comandi dell'editor si svuota
     zoneU.uMask.value = zone.vis * (0.5 + 0.5 * seg(p, P('dna', 0), P('dna', 0.1)));
     dU.uTime.value = t; sU.uTime.value = t; pU.uTime.value = t;
     dU.uFocus.value = focus; pU.uFocus.value = focus;
-    dU.uOpacity.value = enter * leave;
+    dU.uOpacity.value = enter * leave * calm;
     drifters.visible = dU.uOpacity.value > 0.003;
-    sU.uOpacity.value = o; sU.uScale.value = scale;
+    sU.uOpacity.value = o * calm; sU.uScale.value = scale;
     pU.uOpacity.value = o; pU.uScale.value = scale;
     pU.uMaxSize.value = Math.min(48, stage.size.ph * 0.045);
   }

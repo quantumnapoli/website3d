@@ -311,7 +311,7 @@ void main(){
 export const MOTE_VERT = /* glsl */ `
 attribute vec4 aSeed;
 uniform float uTime; uniform float uRise; uniform vec2 uSpan; uniform float uSize; uniform float uPx; uniform float uTwinkle; uniform float uLit; uniform float uWobble;
-uniform float uSoft; uniform float uAlpha;
+uniform float uSoft; uniform float uAlpha; uniform vec2 uFade;
 uniform vec3 uLampPos; uniform vec3 uLampDir; uniform float uLamp;
 varying float vA;
 void main(){
@@ -328,9 +328,10 @@ void main(){
   float edge = smoothstep(0., 4., p.y - uSpan.x) * (1. - smoothstep(uSpan.y - 4., uSpan.y, p.y - uSpan.x));
   vA = uAlpha * tw * mix(1., beam, uLit) * edge * smoothstep(.5, 2.5, dist) * (1. - smoothstep(34., 60., dist));
   float size = uPx * uSize * (.45 + ph) / dist;
-  // uSoft: i granelli lontani, che diventerebbero punti di un pixel, svaniscono invece di restare accesi.
+  // uSoft: i granelli lontani, che diventerebbero punti di un pixel, svaniscono invece di restare accesi
+  // (uFade = diametro in pixel a cui un granello è spento e a cui è pieno).
   // Contro il fondo buio del pozzo una nuvola di punti minuscoli si legge come un cielo stellato
-  vA *= mix(1., smoothstep(1.2, 3.2, size), uSoft);
+  vA *= mix(1., smoothstep(uFade.x, uFade.y, size), uSoft);
   gl_PointSize = min(mix(size, max(size, 2.), uSoft), 40.);
   gl_Position = projectionMatrix * mv;
 }
