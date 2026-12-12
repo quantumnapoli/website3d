@@ -454,7 +454,8 @@ senza errori JS; `test-sites.mjs` PASS; `perf.mjs` ~52 fps, allineato alla versi
   - banner a scheda in basso a destra; fondo `#0a111d`, testo `#eef1f5`, link `#ff7a3d`, pulsante principale `#e95a1a` con
     testo `#060a12` (lo stesso abbinamento dei pulsanti del sito); testi del banner e del pannello preferenze in italiano
     (nomi e descrizioni delle categorie di cookie restano in inglese: non sono tra i testi modificabili via strumenti);
-  - regione GDPR: consenso preventivo (opt-in), blocco script e iframe, "Rifiuta tutto", preferenze modificabili dopo la chiusura;
+  - regione GDPR: consenso preventivo (opt-in), "Rifiuta tutto" (il blocco degli script di GetTerms risultava spento: vedi
+    "Consenso ai cookie" più sotto, ora il blocco lo fa il sito);
   - Google Consent Mode v2 attivo in GetTerms. **Da completare in GTM** (lo fa il titolare del contenitore): aggiungere il
     GetTerms Tag Template dalla galleria community, creare il tag sul trigger "Consent Initialization - All Pages",
     pubblicare il contenitore. Guida: https://support.getterms.io/article/42-how-to-set-up-google-consent-mode-with-get-terms
@@ -788,6 +789,27 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   PEC, P.IVA e C.F., codice SDI, link a privacy e cookie policy; JSON-LD con indirizzo completo e partita IVA; la
   console SQL (`contatti`) mostra PEC e sede.
 - La cookie policy resta quella ospitata da GetTerms, in inglese (GetTerms non la offre in italiano).
+
+### Consenso ai cookie, font in casa, controllo delle richieste esterne (richiesta del committente)
+
+- **Problema trovato**: sul sito online Google Tag Manager e Google Analytics partivano **prima** del consenso (richieste a
+  googletagmanager.com e google-analytics.com, cookie `_ga` scritti). Il "blocker" di GetTerms imposta solo i valori di
+  Consent Mode e blocca gli iframe marcati: con `block_scripts` spento non ferma gli script.
+- `js/consenso.js` (nel `<head>` di tutte le pagine, subito dopo GetTerms): Consent Mode v2 tutto negato; GTM viene
+  caricato **solo** se la preferenza "Analytics" salvata da GetTerms (`getterms_cookie_consent`) è vera o arriva
+  l'evento `getterms:consent` con il sì; se il consenso viene tolto cancella `_ga*`/`_gid`. Il banner ricarica la pagina
+  dopo ogni scelta.
+- **X nel banner**: lo stesso script aggiunge una X nell'angolo della scheda (shadow DOM del widget) che equivale a
+  "Rifiuta tutto": restano solo i cookie tecnici. Il widget di GetTerms non ha questa opzione tra quelle configurabili.
+- **Preferenze cookie** nel footer della home e dell'informativa (`[data-gt-cookie-widget-show]`): riapre le preferenze.
+- **Font in casa**: Host Grotesk (variabile) e Geist Mono 400/500 in `media/fonts/` (woff2 latin e latin-ext dai
+  pacchetti Fontsource, licenza SIL OFL 1.1 accanto ai file), `@font-face` in testa a `style.css`; tolti i link a Google
+  Fonts da tutte le pagine.
+- Modulo: "Azienda" e "Area di interesse" segnati come facoltativi; obbligatori solo nome, email e messaggio.
+- **Controllo finale** (Playwright, sito servito localmente, browser nuovo): prima della scelta l'unico dominio esterno
+  è `gettermscmp.com` (il banner stesso), nessun cookie; dopo la X ancora solo `gettermscmp.com` e nessun cookie; dopo
+  "Accetta" partono googletagmanager.com e google-analytics.com e compaiono i cookie `_ga`.
+- Informativa aggiornata (12 dicembre 2026): Google solo dopo il consenso, niente Google Fonts, X e "Preferenze cookie".
 
 ## Checklist
 

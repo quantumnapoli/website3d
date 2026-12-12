@@ -6,21 +6,16 @@
   <link rel="preload" href="https://gettermscmp.com/cookie-consent/blocker/780da72b-8f4e-4ab2-aad4-bd57f0d65eab/en-us?auto=true" as="script">
   <script type="text/javascript" src="https://gettermscmp.com/cookie-consent/blocker/780da72b-8f4e-4ab2-aad4-bd57f0d65eab/en-us?auto=true"></script>
   <script async type="text/javascript" src="https://gettermscmp.com/cookie-consent/widget/780da72b-8f4e-4ab2-aad4-bd57f0d65eab/en-us?auto=true"></script>
-  <!-- Google Tag Manager (GTM-5NMJSS85) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5NMJSS85"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
+  <!-- Google Tag Manager (GTM-5NMJSS85): lo carica js/consenso.js solo dopo il consenso alle statistiche.
+       Lo stesso script aggiunge la X al banner (chiude senza accettare). -->
+  <script src="js/consenso.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Informativa privacy — ileven</title>
   <meta name="description" content="Come ileven S.r.l.s. tratta i dati personali raccolti con il sito ileven.it e con il modulo contatti.">
   <link rel="canonical" href="https://ileven.it/privacy.html">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23060a12'/><path transform='translate(11 9) scale(.34)' d='M51 11.8 79.9 28.5 19 134 0 123 50.7 35.1 29.6 22.9zM93.4 0 122.3 16.7 61.4 122.2 42.4 111.2 93.1 23.3 72 11.1z' fill='%23e95a1a'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- caratteri ospitati sul sito (nessuna richiesta a Google Fonts) -->
+  <link rel="preload" href="media/fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,7 +27,7 @@
   <main id="main" class="legal">
     <h1>Informativa sul trattamento dei dati personali</h1>
     <p class="legal__lede">Questa informativa spiega quali dati personali raccogliamo quando visiti ileven.it o ci scrivi, perché lo facciamo e quali diritti hai. È resa ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR) e del D.Lgs. 196/2003 come modificato dal D.Lgs. 101/2018.</p>
-    <p class="legal__date">Ultimo aggiornamento: 10 dicembre 2026</p>
+    <p class="legal__date">Ultimo aggiornamento: 12 dicembre 2026</p>
 
     <section>
       <h2>1. Titolare del trattamento</h2>
@@ -52,7 +47,7 @@
       <h3>Dati di navigazione</h3>
       <p>I server che ospitano il sito registrano automaticamente alcuni dati tecnici a ogni visita: indirizzo IP, data e ora della richiesta, pagina richiesta, tipo di browser e sistema operativo. Servono a far funzionare il sito e a proteggerlo da abusi; non li usiamo per identificarti.</p>
       <h3>Cookie e strumenti di statistica</h3>
-      <p>Il sito usa cookie tecnici e, solo se lo accetti dal banner, strumenti di statistica (Google Analytics tramite Google Tag Manager). Il dettaglio è nella <a href="https://gettermscdn.com/view/nqIUP/cookies/en-us" target="_blank" rel="noopener">cookie policy<span class="sr-only"> (si apre in una nuova scheda)</span></a>. Puoi cambiare le tue scelte in qualsiasi momento dal pulsante delle preferenze cookie.</p>
+      <p>Il sito usa cookie tecnici e, solo se lo accetti dal banner, strumenti di statistica (Google Analytics tramite Google Tag Manager). Il dettaglio è nella <a href="https://gettermscdn.com/view/nqIUP/cookies/en-us" target="_blank" rel="noopener">cookie policy<span class="sr-only"> (si apre in una nuova scheda)</span></a>. Se chiudi il banner con la X, o scegli "Rifiuta tutto", restano attivi solo i cookie tecnici e il sito non contatta Google. Puoi cambiare le tue scelte in qualsiasi momento con <button type="button" class="link-btn" data-gt-cookie-widget-show>Preferenze cookie</button>, anche in fondo a ogni pagina.</p>
     </section>
 
     <section>
@@ -80,7 +75,7 @@
       <p>I dati non sono diffusi. Possono riceverli, solo per le finalità sopra indicate, i fornitori che ci aiutano a erogare il sito e il servizio, nominati responsabili del trattamento:</p>
       <ul>
         <li><strong>Netlify, Inc.</strong>: hosting del sito e raccolta delle richieste inviate con il modulo contatti;</li>
-        <li><strong>Google</strong>: Google Tag Manager e Google Analytics (solo con il tuo consenso) e Google Fonts, che fornisce i caratteri tipografici del sito e per farlo riceve l'indirizzo IP del browser;</li>
+        <li><strong>Google</strong>: Google Tag Manager e Google Analytics, che si attivano solo dopo il tuo consenso alle statistiche (i caratteri tipografici sono ospitati sul nostro sito, senza richieste a Google Fonts);</li>
         <li><strong>GetTerms</strong>: gestione del banner e registrazione delle scelte sui cookie;</li>
         <li>il fornitore del servizio di posta elettronica con cui riceviamo e rispondiamo alle email;</li>
         <li>professionisti che ci assistono (per esempio in materia contabile o legale), quando è necessario.</li>
@@ -124,7 +119,7 @@
   </main>
   <footer class="legal__foot">
     <p>© <span>2026</span> ileven S.r.l.s. · Via Francesco Arnaldi, 88 — 80126 Napoli · P.IVA e C.F. 10911721214 · PEC <a href="mailto:ileven@lineapec.it">ileven@lineapec.it</a> · Codice SDI M5UXCR1</p>
-    <p><a href="https://gettermscdn.com/view/nqIUP/cookies/en-us" target="_blank" rel="noopener">Cookie policy<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
+    <p><a href="https://gettermscdn.com/view/nqIUP/cookies/en-us" target="_blank" rel="noopener">Cookie policy<span class="sr-only"> (si apre in una nuova scheda)</span></a> · <button type="button" class="link-btn" data-gt-cookie-widget-show>Preferenze cookie</button></p>
   </footer>
 </body>
 </html>

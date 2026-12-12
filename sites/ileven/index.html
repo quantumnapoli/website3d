@@ -6,13 +6,9 @@
   <link rel="preload" href="https://gettermscmp.com/cookie-consent/blocker/780da72b-8f4e-4ab2-aad4-bd57f0d65eab/en-us?auto=true" as="script">
   <script type="text/javascript" src="https://gettermscmp.com/cookie-consent/blocker/780da72b-8f4e-4ab2-aad4-bd57f0d65eab/en-us?auto=true"></script>
   <script async type="text/javascript" src="https://gettermscmp.com/cookie-consent/widget/780da72b-8f4e-4ab2-aad4-bd57f0d65eab/en-us?auto=true"></script>
-  <!-- Google Tag Manager (GTM-5NMJSS85) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5NMJSS85"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
+  <!-- Google Tag Manager (GTM-5NMJSS85): lo carica js/consenso.js solo dopo il consenso alle statistiche.
+       Lo stesso script aggiunge la X al banner (chiude senza accettare). -->
+  <script src="js/consenso.js"></script>
   <script>(function (d) {
     d.classList.add('js');
     // avvio di sistema: solo alla prima visita della sessione e mai con movimento ridotto
@@ -42,9 +38,8 @@
   <meta property="og:image:alt" content="ileven: sistemi che non si fermano. Server illuminati in una sala buia.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23060a12'/><path transform='translate(11 9) scale(.34)' d='M51 11.8 79.9 28.5 19 134 0 123 50.7 35.1 29.6 22.9zM93.4 0 122.3 16.7 61.4 122.2 42.4 111.2 93.1 23.3 72 11.1z' fill='%23e95a1a'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- caratteri ospitati sul sito (nessuna richiesta a Google Fonts) -->
+  <link rel="preload" href="media/fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
@@ -426,7 +421,7 @@
             <p class="field__err" id="e-nome" aria-live="polite"></p>
           </div>
           <div class="field">
-            <label for="f-azienda">Azienda</label>
+            <label for="f-azienda">Azienda <small>(facoltativo)</small></label>
             <input id="f-azienda" name="azienda" type="text" autocomplete="organization">
           </div>
           <div class="field">
@@ -435,7 +430,7 @@
             <p class="field__err" id="e-email" aria-live="polite"></p>
           </div>
           <div class="field">
-            <label for="f-area">Area di interesse</label>
+            <label for="f-area">Area di interesse <small>(facoltativo)</small></label>
             <select id="f-area" name="area">
               <option value="">Seleziona</option>
               <option>Data &amp; Database</option>
@@ -759,7 +754,7 @@
     </div>
     <p class="footer__cli">Preferisci la riga di comando? <button type="button" data-console-open aria-haspopup="dialog">Apri la console SQL</button> <span aria-hidden="true">oppure premi <kbd>/</kbd></span></p>
     <div class="footer__legal">
-      <p>© <span data-year>2026</span> ileven S.r.l.s. · P.IVA e C.F. 10911721214 · Codice SDI M5UXCR1 · <a href="privacy.html">Privacy policy</a> · <a href="https://gettermscdn.com/view/nqIUP/cookies/en-us" target="_blank" rel="noopener">Cookie policy<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
+      <p>© <span data-year>2026</span> ileven S.r.l.s. · P.IVA e C.F. 10911721214 · Codice SDI M5UXCR1 · <a href="privacy.html">Privacy policy</a> · <a href="https://gettermscdn.com/view/nqIUP/cookies/en-us" target="_blank" rel="noopener">Cookie policy<span class="sr-only"> (si apre in una nuova scheda)</span></a> · <button type="button" class="link-btn" data-gt-cookie-widget-show>Preferenze cookie</button></p>
       <p class="footer__credit">Powered by <a href="https://2buttons.it" target="_blank" rel="noopener">2buttons.it<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
     </div>
   </footer>
