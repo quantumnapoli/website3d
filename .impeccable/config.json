@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/josephcapriati/index.html"
+        ],
+        "createdAt": "2026-12-12T10:31:01.203Z",
+        "reason": "Falsi positivi verificati negli screenshot: .seq__stage è lo stage a tutto schermo (i testi hanno i margini di .face__copy, almeno 18px); in .rec-list il filo superiore è la barra di avanzamento e il testo dei pulsanti ha 13px di respiro"
       }
     ]
   }
