@@ -131,7 +131,7 @@ export function createConsoleGame({ onEvent } = {}) {
     g.font = font(8); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#eef0ff';
     g.fillText(`1UP ${String(score).padStart(6, '0')}`, 8, 10);
     g.textAlign = 'right';
-    if (combo > 1) { g.fillStyle = COL.ship; g.fillText(`x${combo}`, W - 8, 10); } else { g.fillStyle = '#5dff9b'; g.fillText('PRG32', W - 8, 10); }
+    if (combo > 1) { g.fillStyle = COL.ship; g.fillText(`x${combo}`, W - 8, 10); } else { g.fillStyle = '#5dff9b'; g.fillText('MAYPAD32', W - 8, 10); }
     if (!playing() && Math.floor(t * 2) % 2 === 0) {
       g.textAlign = 'center'; g.font = font(13);
       g.fillStyle = '#000'; g.fillText('PRESS A', W / 2 + 2, 44);

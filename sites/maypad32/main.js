@@ -405,11 +405,33 @@ new IntersectionObserver(([e], o) => {
 const pong = createPong($('.pong canvas'), {
   onPoint: (n) => { const c = center($('.pong canvas')); hud.add(25 * n, { x: c.x, y: c.y - 60 }); },
   onMiss: () => hud.hurt(center($('.pong canvas'))),
-  onWin: () => hud.achieve('pong', 'Missione 01 compiuta: rally da 3', 400, 'C'),
+  onWin: () => hud.achieve('pong', 'Bonus stage PRG32: rally da 3', 400, 'C'),
 });
 $$('.quest').forEach((q, i) => {
   gsap.from(q, { x: i % 2 ? 80 : -80, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: q, start: 'top 82%' } });
 });
+// Missione 02, domotica: le finestre si accendono al tocco; all'arrivo la casa fa un giro di prova delle luci
+const homeWins = $$('.home-win button');
+const homeN = $('.home-n');
+const lit = () => homeWins.filter((w) => w.getAttribute('aria-pressed') === 'true').length;
+function setLight(w, on, quiet) {
+  w.setAttribute('aria-pressed', String(on));
+  homeN.textContent = `${lit()}/6 luci`;
+  if (!reducedMotion && !quiet) gsap.fromTo(w, { scale: on ? 1.25 : 0.85 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' });
+}
+homeWins.forEach((w) => w.addEventListener('click', () => {
+  setLight(w, w.getAttribute('aria-pressed') !== 'true');
+  sfx.select();
+  if (lit() === 6) hud.achieve('home', 'Missione 02: tutta la casa accesa', 150, '⌂');
+}));
+if (!reducedMotion) {
+  ScrollTrigger.create({
+    trigger: '.home', start: 'top 75%', once: true,
+    onEnter: () => gsap.timeline()
+      .call(() => homeWins.forEach((w, i) => gsap.delayedCall(i * 0.12, () => setLight(w, true))))
+      .call(() => homeWins.forEach((w, i) => gsap.delayedCall(i * 0.08, () => setLight(w, false, true))), null, 1.4),
+  });
+}
 gsap.fromTo('.map-path path', { strokeDashoffset: 0 }, { strokeDashoffset: -240, ease: 'none', scrollTrigger: { trigger: '.map', start: 'top bottom', end: 'bottom top', scrub: true } });
 
 // ---------------- 6. LOADOUT ----------------

@@ -70,6 +70,13 @@ sovrappongono più (se due riquadri si toccano, il secondo scala in verticale).
 | 5.1 | Codice `game.c` che si scrive, Pong giocabile accanto | | | ✅ |
 | 5.2 | **Riprogramma il gioco dal codice**: i numeri del codice si trascinano (o +/−) e il Pong cambia subito: larghezza racchetta, velocità racchetta e palla; il colore della palla si cambia cliccando `PRG32_COLOR_YELLOW` | drag sui numeri, frecce su numero a fuoco | variabili lette dal Pong a ogni frame | 🆕 |
 | 5.3 | Radar della missione droni che segue il puntatore | mouse/dito | | ⏳ |
+| 5.4 | **Domotica**: casetta a pixel con sei finestre; all'arrivo fa un giro di prova delle luci, poi si accendono al tocco (tutte accese = trofeo) | click, dito | GSAP (`back.out`), `aria-pressed` | 🆕 v3.3 |
+
+Regola v3.3 (feedback di Raffaele Montella): MAYpad32 è hardware generico, PRG32 è un framework open source separato.
+Le missioni del prodotto vengono prima (robot e droni, domotica, il tuo progetto); PRG32 e il Pong stanno in un
+"Bonus stage · progetto separato" con cornice tratteggiata verde e l'etichetta "PRG32 non è MAYpad32"; nei crediti
+il framework e i suoi contributor stanno in un blocco a parte, dopo il prodotto. Nella marquee, nella cutscene, nel boss
+e sullo schermo della console 3D non si parla più di PRG32.
 
 ## 6. Loadout — comprare è una partita
 

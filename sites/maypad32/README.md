@@ -108,6 +108,18 @@ L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.
   (carosello con inerzia e aggancio), l'arrivo di ogni carta è una timeline GSAP (lampo, prodotto elastico, raggi, lama di
   luce, nome che si decodifica, prezzo a scatti); sul telefono tutto il loadout sta in una schermata con prezzo e pulsante
   visibili; nella sezione nessuna transizione o keyframe CSS, solo GSAP.
+- **v3.3 · MAYpad32 ≠ PRG32** (feedback di Raffaele Montella riportato dal committente): "PRG32, che è un sistema
+  operativo, un framework open source dell'università [...] deve essere chiaramente staccato dal progetto Maypad [...]
+  Maypad è un oggetto che è usabile anche per PRG32 e quindi per i videogiochi. Ma in teoria Maypad non nasce per il
+  gaming [...] può essere utilizzato ad esempio per comandare un drone o una macchinina o per fare domotica a casa [...]
+  lui vuole che sia ben chiara la distinzione fra il prodotto commerciale e il framework open source." E il committente:
+  "Sono due cose distinte: una è un sistema operativo e l'altra è il Maypad vero e proprio."
+  Fatto: marquee senza "Gaming" e "Compatibile PRG32" (ora Wi-Fi + Bluetooth LE e Domotica); cutscene "Accendi e
+  programmi" e "Un drone, una macchinina, la casa"; il boss è "un prototipo cablato a mano su breadboard" (non più
+  "il prototipo PRG32"); sullo schermo della console 3D c'è MAYPAD32 al posto di PRG32; Mondo 3 con Missione 01 robot e
+  droni, 02 domotica (nuova), 03 il tuo progetto, poi PRG32 come "Bonus stage · progetto separato"; crediti con il
+  prodotto prima e il framework con i suoi contributor in un blocco "Progetto separato". L'impianto da videogioco del sito
+  resta una metafora di presentazione, non dice che MAYpad32 è una console.
 - **v3.2 · glitch corretti** (segnalati dal committente con tre screenshot): la foto del boot che diventava nera e
   spariva sopra la console 3D; i testi del titolo che prima stavano sopra la console e poi sotto mentre si scorre;
   la console e le etichette del Mondo 1 che sparivano prima della fine della sezione.
@@ -141,7 +153,7 @@ L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.
 | 2 | Cutscene | pin | lo schermo 3D diventa il video scrubbato in letterbox con sottotitoli | sottotitoli a macchina | bande letterbox che si chiudono |
 | 3 | Mondo 1 · Assembla | pin | i tre livelli del `.glb` arrivano, camera in orbita, esploso e ricomposto, etichette olografiche | item get | wipe a pixel |
 | 4 | Mondo 2 · Boss | — | fili con la fisica da tagliare sopra la foto della scheda, ritratto del boss, barra vita = fili | "0 fili" | K.O. |
-| 5 | Mondo 3 · Missioni | — | terminale che scrive `game.c` con i numeri trascinabili + Pong che cambia dal vivo | mappa a tre nodi | wipe a pixel |
+| 5 | Mondo 3 · Missioni | — | radar dei droni, casetta della domotica con le luci al tocco; a parte, il bonus stage PRG32 con `game.c` trascinabile + Pong | robot e droni, domotica, il tuo progetto; PRG32 come progetto separato | wipe a pixel |
 | 6 | Loadout (bundle) | pin leggero | scheda 3D che cambia composizione col bundle, carte olografiche | prezzi, slot inventario | "Player 1 ready" |
 | 7 | Crediti | — | titoli di coda | nomi del team | — |
 | 8 | Continue? | — | conto alla rovescia, insert coin | numeri giganti | game over / rigioca |
