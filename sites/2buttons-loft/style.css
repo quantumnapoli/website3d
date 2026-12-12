@@ -176,7 +176,20 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .bar__lang { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 0 14px; font-weight: 600; letter-spacing: .04em; text-decoration: none; color: inherit; }
 .menu__lang { display: flex; align-items: center; gap: 14px; margin: 28px 0 0; font-size: 14px; color: var(--muted); }
 .menu__lang a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 999px; background: var(--fg); color: #fff; font-weight: 600; letter-spacing: .04em; text-decoration: none; }
-.menu button b { font: 400 13px/1 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
+.menu button b { flex: none; min-width: 2ch; font: 400 13px/1 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* il numero è il tasto: su desktop ha la forma di un tasto */
+@media (hover: hover) { .menu button b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 1px 0 var(--line); transform: translateY(-3px); } }
+.menu button small { margin-left: auto; padding-left: 12px; font: 500 11px/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.menu__end { padding-left: 42px !important; }
+.menu__end:hover { padding-left: 56px !important; }
+@media (hover: none) { .menu__end, .menu__end:hover { padding-left: 36px !important; } }
+.menu__keys { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
+/* menu aperto: le barre del bagno, della console e del flipper non coprono le voci */
+.is-menu :is(.bathhud, .djfocus, .pinhud, .codehud) { visibility: hidden; }
+@media (hover: none) { .menu__keys { display: none; } }
+/* 11 voci: su uno schermo basso il menu scorre e le righe si stringono */
+.menu { overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 760px) { .menu { padding-top: 80px; } .menu button { min-height: 44px; font-size: 22px; } }
 .menu button:hover { padding-left: 14px; color: var(--accent-ink); }
 
 /* ---------- pin delle aree ---------- */

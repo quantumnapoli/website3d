@@ -37,9 +37,9 @@ const STOPS = [
   { id: 'mind', label: tx('La mente'), pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
   { id: 'make', label: tx('Cosa facciamo'), pos: [-2.75, 2.0, -0.75], look: [-4.95, 1.6, -3.75], fov: 40, panel: 1, m: { pos: [-3.05, 2.2, -0.75], look: [-4.75, 1.72, -3.65], fov: 56 } },
   { id: 'strategy', label: tx('La strategia'), pos: [2.9, 2.15, 1.7], look: [-0.35, 1.5, -4.3], fov: 40, panel: 1, m: { pos: [0.9, 2.6, 4.3], fov: 52 } },
-  { id: 'method', label: tx('Il metodo'), pos: [5.75, 3.6, 7.0], look: [5.15, 0.62, 3.2], fov: 40, panel: 1, m: { pos: [6.36, 4.8, 8.7], look: [5.58, 0.62, 3.2], fov: 62 } },
   { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1, m: { pos: [4.75, 2.6, 2.35], fov: 62 } },
   { id: 'lab', label: tx('Esperimenti'), pos: null, look: null, fov: 44, panel: 1 },
+  { id: 'method', label: tx('Il metodo'), pos: [5.75, 3.6, 7.0], look: [5.15, 0.62, 3.2], fov: 40, panel: 1, m: { pos: [6.36, 4.8, 8.7], look: [5.58, 0.62, 3.2], fov: 62 } },
   { id: 'bar', label: tx('Il bar'), pos: [-8.4, 4.1, 8.9], look: [-6.9, 1.2, 3.2], fov: 42, panel: 1, m: { pos: [-4.7, 5.6, 12.4], look: [-4.7, 0.3, 3.4], fov: 62 } },
   { id: 'end', label: tx('Parliamone'), pos: [-10.2, 12.6, 14.2], look: [0.6, 0.2, -0.9], fov: 30, panel: 0 },
 ];
@@ -54,6 +54,11 @@ STOPS[0].look[0] = (XL + XR) / 2 + 0.2; STOPS[0].pos[0] += (XL + XR) / 2;
 STOPS[STOPS.length - 1].look[0] = (XL + XR) / 2 + 0.6;
 const N = STOPS.length;
 const IDX = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
+// le aree numerate, nell'ordine del percorso della mappa di caricamento: tasti 1-9 su desktop, menu, segnaposto ed
+// etichette su ogni schermo. Il bagno e la console non hanno un pannello: stanno dentro Cosa facciamo e il bar
+const AREAS = ['mind', 'bath', 'make', 'strategy', 'work', 'lab', 'method', 'dj', 'bar'];
+const AREA_N = Object.fromEntries(AREAS.map((id, k) => [id, k + 1]));
+const AREA_LABEL = { bath: tx('Il bagno'), dj: tx('La console') };
 
 const CATS = [
   { key: 'product', name: tx('Esperienze di prodotto'), text: tx('Trasformiamo i prodotti nei protagonisti di esperienze da esplorare, capire e desiderare.') },
@@ -415,7 +420,7 @@ async function start() {
     const walk = rig.st.walk;
     const rows = GUIDED && !walk ? [[tx('Scorri'), tx('tappa dopo')], [tx('Tocca'), tx('la scena')]] : touchUI
       ? (walk ? [[tx('Trascina'), tx('guardati intorno')], [tx('Pizzica'), tx('fai un passo')], [tx('Doppio tocco'), tx('cammina lì')]] : [[tx('Trascina'), tx('ruota')], [tx('Pizzica'), 'zoom'], [tx('Due dita'), tx('sposta')], [tx('Doppio tocco'), tx('vai lì')]])
-      : (walk ? [['W A S D', tx('cammina')], [tx('Trascina'), tx('guardati intorno')], [tx('Doppio clic'), tx('cammina lì')], ['Esc', tx('esci')]] : [[tx('Trascina'), tx('ruota')], [tx('Rotellina'), 'zoom'], [tx('Trascina col destro'), tx('sposta')], [tx('Doppio clic'), tx('vai lì')], ['W A S D', tx('muoviti')]]);
+      : (walk ? [['W A S D', tx('cammina')], [tx('Trascina'), tx('guardati intorno')], [tx('Doppio clic'), tx('cammina lì')], ['Esc', tx('esci')]] : [[tx('Trascina'), tx('ruota')], [tx('Rotellina'), 'zoom'], [tx('Trascina col destro'), tx('sposta')], [tx('Doppio clic'), tx('vai lì')], ['W A S D', tx('muoviti')], ['1 – 9', tx('vai a un’area')]]);
     hintEl.innerHTML = rows.map(([k, v]) => `<li><kbd>${k}</kbd> ${v}</li>`).join('');
     root.classList.remove('is-learned'); learnedSet.clear();
   }
@@ -438,6 +443,15 @@ async function start() {
     lab: tx('Tocca la scena: gioca a flipper'),
     bar: tx('Tocca la scena: un cocktail'),
   };
+  // etichetta in alto: il numero dell'area è anche il tasto che la apre
+  const areaLabel = (id, name) => `${pad(AREA_N[id])} / ${pad(AREAS.length)} · ${name}`;
+  const stopLabel = (i) => (i === 0 ? tx('Two Buttons · Il loft') : i === N - 1 ? STOPS[i].label : areaLabel(STOPS[i].id, STOPS[i].label));
+  // le frecce dei pannelli seguono l'ordine delle tappe: le loro etichette si scrivono da qui
+  panels.forEach((p, i) => {
+    if (!p) return;
+    p.querySelector('.js-prev')?.setAttribute('aria-label', tx('Area precedente: {x}', { x: STOPS[i - 1]?.label || '' }));
+    p.querySelector('.js-next')?.setAttribute('aria-label', tx('Area successiva: {x}', { x: STOPS[i + 1]?.label || '' }));
+  });
   function setActive(i) {
     if (i === nav.active) return;
     const prev = nav.active;
@@ -449,8 +463,7 @@ async function start() {
       enterZone(STOPS[i].id);
       requestAnimationFrame(() => traysMore());
       const s = STOPS[i];
-      label.textContent = i === 0 ? tx('Two Buttons · Il loft') : `${pad(i)} / ${pad(N - 2)} · ${s.label}`;
-      if (i === N - 1) label.textContent = s.label;
+      label.textContent = stopLabel(i);
       live.textContent = s.label;
       if (gtip) { gtip.textContent = GUIDED ? GTIP[s.id] || '' : ''; gtip.classList.toggle('is-on', GUIDED && !!GTIP[s.id]); }
       dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
@@ -487,10 +500,25 @@ async function start() {
   const openMenu = (v) => {
     if (v === menu.hidden) lsfx.menu(v);
     menu.hidden = !v; menuBtn.setAttribute('aria-expanded', String(v));
+    root.classList.toggle('is-menu', v);
     if (v) { gsap.fromTo($$('.menu li', menu), { autoAlpha: 0, x: 18 }, { autoAlpha: 1, x: 0, stagger: 0.035, duration: 0.5, ease: 'expo.out' }); $('.menu button', menu)?.focus(); }
   };
   menuBtn.addEventListener('click', () => openMenu(menu.hidden));
-  $$('[data-go]').forEach((b) => b.addEventListener('click', () => { const i = IDX[b.dataset.go]; if (i === undefined) return; openMenu(false); go(i); }));
+  $$('[data-go]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.go; if (IDX[id] === undefined && !AREA_N[id]) return; goArea(id); }));
+  // dritti a un'area (numero, menu, segnaposto) da qualsiasi punto: prima si esce dal bagno o dalla console.
+  // Dal numero o dal menu si entra dritti anche nel bagno: il codice resta il gioco di chi lo scopre dalla libreria
+  function goArea(id) {
+    stopTour();
+    openMenu(false);
+    if (codeM.on) closeCode();
+    if (id === 'bath') { if (djM.on) leaveConsole(); enterBath(); return; }
+    if (bathM.on) { if (id === 'make') { exitBath(); return; } exitBath(true, false); }
+    if (id === 'dj') { openConsole(); return; }
+    if (djM.on) leaveConsole();
+    if (IDX[id] !== undefined) go(IDX[id]);
+  }
+  // il tasto premuto (riga dei numeri o tastierino numerico) → l'area: 1-9 le aree, 0 la vista d'insieme
+  const keyArea = (e) => { const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code); return m ? (+m[1] ? AREAS[+m[1] - 1] : 'intro') : null; };
   const atIdx = () => (nav.active >= 0 ? nav.active : Math.round(nav.s));
   // suoni dell'interfaccia, per delega: passaggio e clic su ogni bottone, link, scheda e pin; cursori e campi
   {
@@ -529,8 +557,9 @@ async function start() {
     if (state.playing || dive.on) { if (e.key === 'Escape') closePlay(); return; }
     if (e.target.closest && e.target.closest('form')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    // 1-7: dritti a un'area, 0: vista d'insieme
-    if (/^Digit[0-7]$/.test(e.code) && !pin.st.active) { e.preventDefault(); stopTour(); go(Number(e.code.slice(5))); return; }
+    // 1-9: dritti a un'area numerata, 0: vista d'insieme
+    const ka = keyArea(e);
+    if (ka && !pin.st.active) { e.preventDefault(); goArea(ka); return; }
     const at = atIdx();
     const isBtn = e.target.closest && e.target.closest('button, a');
     if (MOVE[e.code] || (rig.st.walk && WALK_ARROWS[e.code])) {
@@ -556,7 +585,10 @@ async function start() {
   window.addEventListener('blur', () => keys.clear());
 
   // pin delle aree, agganciati alle ancore 3D (con la stessa distorsione della lente)
-  const pins = $$('.pin').map((el) => ({ el, id: el.dataset.go, anchor: Z[el.dataset.go].anchor }));
+  const bathPinAt = new THREE.Vector3();
+  loft.bath.bookPick.updateWorldMatrix(true, false); loft.bath.bookPick.getWorldPosition(bathPinAt); bathPinAt.y += 0.9;
+  const PIN_AT = { bath: bathPinAt, dj: Z.bar.djAnchor };
+  const pins = $$('.pin').map((el) => ({ el, id: el.dataset.go, anchor: Z[el.dataset.go]?.anchor || PIN_AT[el.dataset.go] }));
   const pinsWrap = $('.pins');
 
   /* ---------------- lente: stessa distorsione in JS per pin e picking ---------------- */
@@ -1350,10 +1382,12 @@ async function start() {
     bath.lightOn(true, gsap);
     bathStep(tl, bath.view.in, 2.3, 'power2.inOut', '>0.7');
     live.textContent = tx('Il bagno segreto');
+    label.textContent = areaLabel('bath', AREA_LABEL.bath);
   }
-  function exitBath(fast = false) {
+  function exitBath(fast = false, back0 = true) {
     if (!bathM.on) return;
     bathM.on = false; bathM.ready = false;
+    label.textContent = stopLabel(IDX.make);
     root.classList.remove('is-bath');
     if (bathHud) bathHud.hidden = true;
     if (bath.magSt.on) bath.magPut(gsap, { sfx: lsfx, reducedMotion });
@@ -1371,7 +1405,7 @@ async function start() {
       tl.add(done);
       bathStep(tl, BATH_VIA, 1.0, 'power2.inOut', '>0.35');
     } else done();
-    const back = !nav.flight;
+    const back = back0 && !nav.flight;
     tl.to(bathCam, { k: 0, duration: reducedMotion ? 0.01 : 1.1, ease: 'power3.inOut', onComplete: () => { if (back && !nav.flight) land(IDX.make); } }, fast ? 0 : '>-0.2');
   }
   // il rotolo: si srotola e la camera scende a leggere i crediti; di nuovo, si riavvolge e si torna a guardare la stanza
@@ -1481,6 +1515,7 @@ async function start() {
     if (rig.st.walk) setWalk(false);
     if (nav.active !== IDX.make || nav.flight) { fly(IDX.make, askCode); return; }
     codeM.on = true; codeM.v = ''; codeM.lock = false;
+    label.textContent = areaLabel('bath', AREA_LABEL.bath);
     drawCode();
     root.classList.add('is-code');
     if (codeHud) { codeHud.hidden = false; $('.js-code-keys button[data-k="1"]')?.focus({ preventScroll: true }); }
@@ -1489,6 +1524,7 @@ async function start() {
   function closeCode() {
     if (!codeM.on) return;
     codeM.on = false; codeM.v = '';
+    if (!bathM.on && nav.active >= 0) label.textContent = stopLabel(nav.active);
     root.classList.remove('is-code');
     if (codeHud) codeHud.hidden = true;
   }
@@ -1525,6 +1561,8 @@ async function start() {
   window.addEventListener('keydown', (e) => {
     if (!bathM.on) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (bath.magSt.on) magClose(); else exitBath(); return; }
+    const ka = keyArea(e);
+    if (ka) { e.preventDefault(); e.stopImmediatePropagation(); if (ka !== 'bath') goArea(ka); return; }
     if (e.target.closest && e.target.closest('button, a, input')) return;
     if (/^Arrow/.test(e.code) && bathM.ready) { e.preventDefault(); e.stopImmediatePropagation(); bathDrag(e.code === 'ArrowLeft' ? 0.06 : e.code === 'ArrowRight' ? -0.06 : 0, e.code === 'ArrowUp' ? -0.04 : e.code === 'ArrowDown' ? 0.04 : 0); return; }
     if (/^(Arrow|Page|Digit|Key[WASDQE])/.test(e.code) || e.key === ' ' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -1843,6 +1881,7 @@ async function start() {
       if (djFocus) djFocus.hidden = false;
       syncFocusUI();
       live.textContent = tx('Console DJ');
+      label.textContent = areaLabel('dj', AREA_LABEL.dj);
     });
   }
   // inquadrature: tutta la console, deck A, mixer, deck B (selettore in basso). Su un telefono in verticale la console
@@ -1886,8 +1925,15 @@ async function start() {
   $('.js-dj-exit')?.addEventListener('click', exitConsole);
   window.addEventListener('keydown', (e) => {
     if (!djM.on) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exitConsole(); }
-    else if (/^[1-4]$/.test(e.key) && !isUI(e.target)) setFocus([3, 0, 1, 2][+e.key - 1]);
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exitConsole(); return; }
+    const ka = keyArea(e);
+    if (ka) { e.preventDefault(); e.stopImmediatePropagation(); if (ka !== 'dj') goArea(ka); return; }
+    // frecce sinistra/destra: Console, Deck A, Mixer, Deck B, nell'ordine dei bottoni
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !isUI(e.target)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const F = [3, 0, 1, 2], k = F.indexOf(djM.focus);
+      setFocus(F[(k + (e.key === 'ArrowRight' ? 1 : F.length - 1)) % F.length]);
+    }
   }, true);
 
   // valori dei comandi: manopole dei canali -1..1 (0 al centro), master/eco/spazio 0..1, pitch -1..1, fader 0..1

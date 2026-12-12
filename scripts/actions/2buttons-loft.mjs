@@ -44,10 +44,11 @@ export default async function (page, shot, ok) {
   ok('il bottone blu del logo cambia il mood della stanza', mood === 'blue', mood);
   await shot('mood-blu');
 
-  // tastiera: freccia giù → il metodo. Il biliardo è vero: tira l'utente (trascinando indietro sul panno o con Shoot)
-  await page.keyboard.press('ArrowDown');
+  // tastiera: il tasto 7 → il metodo (ogni area ha il suo numero). Il biliardo è vero: tira l'utente (trascinando indietro sul panno o con Shoot)
+  await page.keyboard.press('7');
   await arrive('method');
-  ok('freccia giù porta all’area successiva', (await active()) === 'method', await active());
+  ok('il tasto 7 porta al biliardo (il metodo)', (await active()) === 'method', await active());
+  ok('l’etichetta in alto mostra il numero dell’area', await page.evaluate(() => document.querySelector('.js-label').textContent.startsWith('07 / 09')), await page.evaluate(() => document.querySelector('.js-label').textContent));
   const poolRest = () => page.waitForFunction(() => window.__loft.pool.ready(), null, { timeout: 30000 }).catch(() => {});
   // il passo 01 mira alla palla 1 (aiuto), poi il tiro col trascinamento: si preme vicino alla bianca e si tira indietro
   await page.click('.js-step >> nth=0');
@@ -92,8 +93,8 @@ export default async function (page, shot, ok) {
   ok('Rack again rimette le palle', await page.evaluate(() => window.__loft.state.potted.every((v) => !v) && window.__loft.zones.method.balls.every((b) => b.visible)));
   await shot('biliardo');
 
-  // portfolio: schermo e avanti
-  await page.keyboard.press('ArrowDown');
+  // portfolio (tasto 5): schermo e avanti
+  await page.keyboard.press('5');
   await arrive('work');
   await page.click('.js-work-next');
   await wait(1800);
@@ -104,6 +105,7 @@ export default async function (page, shot, ok) {
   // esperimenti: pulsante blu del cabinato (click 3D)
   await page.keyboard.press('ArrowDown');
   await arrive('lab');
+  ok('freccia giù porta all’area successiva', (await active()) === 'lab', await active());
   await click3D(['lab', 'buttons', 1]);
   await wait(2200);
   const ln = await page.evaluate(() => document.querySelector('.js-lab-num').textContent);
@@ -408,6 +410,22 @@ export default async function (page, shot, ok) {
     return { inside, sawOcc, gWaited, gDone, mSeat: L.ms.seated(), gSeat: L.gu.seated(), claim: L.wcTrip.claim };
   });
   ok('Massimo va in bagno (insegna OCCUPATO), Guglielmo lo trova occupato e aspetta, poi ci va e tornano entrambi a sedersi', trip.inside && trip.sawOcc && trip.gWaited && trip.gDone && trip.mSeat && trip.gSeat && !trip.claim, JSON.stringify(trip));
+  // tasti numerici verso il bagno e la console: 8 apre la console, 9 ne esce al bar, 2 apre il bagno (il codice è già stato trovato), 3 ne esce
+  await page.keyboard.press('8');
+  await page.waitForFunction(() => window.__loft.djM.on, null, { timeout: 30000 }).catch(() => {});
+  ok('il tasto 8 apre la console', await page.evaluate(() => window.__loft.djM.on && document.querySelector('.js-label').textContent.startsWith('08 / 09')));
+  await page.keyboard.press('9');
+  await arrive('bar');
+  ok('dalla console il tasto 9 porta al bar', (await active()) === 'bar' && !(await page.evaluate(() => window.__loft.djM.on)), await active());
+  await page.keyboard.press('2');
+  await page.waitForFunction(() => window.__loft.bathM.on || window.__loft.codeM.on, null, { timeout: 30000 }).catch(() => {});
+  ok('il tasto 2 porta al bagno', await page.evaluate(() => window.__loft.bathM.on || window.__loft.codeM.on));
+  await wait(1500);
+  await page.keyboard.press('3');
+  await page.waitForFunction(() => !window.__loft.bathM.on && !window.__loft.codeM.on, null, { timeout: 30000 }).catch(() => {});
+  await arrive('make', 1500);
+  ok('dal bagno il tasto 3 riporta a Cosa facciamo', (await active()) === 'make' && !(await page.evaluate(() => window.__loft.bathM.on)), await active());
+  ok('il menu elenca le 9 aree numerate, con bagno e console', await page.evaluate(() => [...document.querySelectorAll('.menu [data-go] b')].map((b) => b.textContent).join('') === '0123456789' && !!document.querySelector('.menu [data-go="bath"]') && !!document.querySelector('.menu [data-go="dj"]')));
   // lingua: italiano di base, inglese con ?lang=en
   ok('il sito è in italiano', await page.evaluate(() => document.documentElement.lang === 'it' && document.querySelector('.js-menu').textContent.trim() === 'Aree'));
   const u = new URL(page.url()); u.searchParams.set('lang', 'en');

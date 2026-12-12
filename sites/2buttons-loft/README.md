@@ -1095,8 +1095,60 @@ Cosa è cambiato (solo su telefono e tablet a tocco; il computer resta com'era):
   discesa, se per 8 secondi non si perde nemmeno un frame, riprova una volta il gradino sopra; se scatta ancora, resta
   giù. La taratura all'avvio (dietro il caricamento) parte anch'essa da 2×.
 
+## Ventisettesima richiesta (testuale)
+
+> Da desktop dobbiamo migliorare la user experience: devi associare a ogni punto un numero per accedervi velocemente:
+>
+> 1. Massimo: 1
+> 2. Bagno: 2
+> 3. Prodotto: 3
+> 4. Guglielmo: 4 etc...
+>
+> E così via, includendo la console e finendo con il bar, in modo da arrivare velocemente alla singola area. Sistema anche il menu e ovviamente fai la stessa cosa da mobile.
+
+Le aree numerate seguono il percorso già disegnato sulla mappa del caricamento:
+
+| Tasto | Area |
+|---|---|
+| 1 | Massimo (la mente) |
+| 2 | Il bagno |
+| 3 | Cosa facciamo (l'ologramma del prodotto) |
+| 4 | Guglielmo (la strategia) |
+| 5 | Portfolio |
+| 6 | Esperimenti (cabinato e flipper) |
+| 7 | Il biliardo (il metodo) |
+| 8 | La console |
+| 9 | Il bar |
+| 0 | La vista d'insieme del loft |
+
+Cosa è cambiato:
+- **Desktop:** i tasti 1-9 (anche dal tastierino numerico) portano dritti all'area, da qualsiasi punto: dal bagno e
+  dalla console si esce e si vola all'area scelta (dalla console 9 riporta al bar, dal bagno 3 esce camminando).
+  Dentro la console le inquadrature (Console, Deck A, Mixer, Deck B), che prima stavano sui tasti 1-4, ora si scorrono
+  con le frecce sinistra e destra. Il suggerimento dei comandi in basso ha la riga "1 – 9 vai a un'area".
+- **Il bagno:** dal numero o dal menu si entra direttamente. Il codice resta solo per chi lo scopre cliccando la
+  libreria: altrimenti, con il tastierino aperto, i numeri premuti per cambiare area sarebbero finiti nel codice.
+- **Ordine:** il biliardo (il metodo) ora viene dopo Esperimenti, come sulla mappa. Lo seguono anche le frecce dei
+  pannelli, la freccia giù, lo swipe sul telefono e il tour. Bagno e console non sono tappe con un pannello:
+  le frecce e lo swipe passano da Cosa facciamo e dal bar, e ci si arriva con il numero, il menu o il segnaposto.
+- **Menu Aree:** 0 Il loft, 1 Massimo, 2 Il bagno, 3 Cosa facciamo, 4 Guglielmo, 5 Portfolio, 6 Esperimenti,
+  7 Il biliardo, 8 La console, 9 Il bar, poi Parliamone senza numero (è la chiusura, non un'area).
+  Su desktop il numero ha la forma di un tasto, con la riga "Sulla tastiera premi il numero dell'area, 0 per il loft".
+  Con il menu aperto le barre del bagno, della console e del flipper si nascondono: sul telefono coprivano le voci.
+- **Numeri ovunque:** i segnaposto della vista d'insieme vanno da 01 a 09, con due nuovi segnaposto per il bagno
+  (sopra la libreria) e la console. I numeri dei pannelli diventano 01, 03, 04, 05, 06, 07 e 09; il bagno e la console
+  hanno 02 e 08 nella loro barra. L'etichetta in alto dice "03 / 09 · Cosa facciamo". Anche le etichette per lettori di
+  schermo delle frecce e la versione inglese seguono.
+- **Telefono:** stesso menu numerato, stessi segnaposto ed etichette; dal menu si va anche nel bagno e alla console.
+
 ## Verifiche
 
+- **Ventisettesima richiesta:** `test-sites` passa; `check-immersive`: 82 verdi e 1 rosso (il noto "demo play avanza"),
+  con le prove nuove: tasto 7 al biliardo con etichetta "07 / 09", freccia giù da Portfolio a Esperimenti, tasto 8 apre
+  la console, 9 ne esce al bar, 2 entra nel bagno, 3 ne esce a Cosa facciamo, menu con 0-9 e le voci bagno e console.
+  Desktop 1440×900: tutti i tasti da 0 a 9 provati in sequenza, anche dal bagno e dalla console, senza errori.
+  Telefono simulato (390×844, tocco): dal menu a Guglielmo, al bagno, alla console, al bar e al biliardo; menu e
+  segnaposto numerati controllati sulle schermate.
 - **Ventiseiesima richiesta:** `test-sites` passa; `check-immersive`: 75 verdi e 1 rosso (il noto "demo play avanza"). Telefono simulato (390×844, tocco):
   swipe tra le tappe (anche partendo sopra le etichette delle aree), swipe corto che torna al posto, tocco su Massimo
   (foto aperte e richiuse), biliardo (Guglielmo mira e tira), bar (Negroni in preparazione), flipper (si apre),

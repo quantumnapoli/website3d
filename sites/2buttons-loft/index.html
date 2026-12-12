@@ -147,28 +147,33 @@
 
   <nav class="menu" id="menu" aria-label="Aree del loft" hidden data-ui>
     <ol>
-      <li><button type="button" data-go="intro"><b>00</b> Il loft</button></li>
-      <li><button type="button" data-go="mind"><b>01</b> La mente</button></li>
-      <li><button type="button" data-go="make"><b>02</b> Cosa facciamo</button></li>
-      <li><button type="button" data-go="strategy"><b>03</b> La strategia</button></li>
-      <li><button type="button" data-go="method"><b>04</b> Il metodo</button></li>
-      <li><button type="button" data-go="work"><b>05</b> Portfolio</button></li>
-      <li><button type="button" data-go="lab"><b>06</b> Esperimenti</button></li>
-      <li><button type="button" data-go="bar"><b>07</b> Il bar</button></li>
-      <li><button type="button" data-go="end"><b>08</b> Parliamone</button></li>
+      <li><button type="button" data-go="intro"><b>0</b> Il loft</button></li>
+      <li><button type="button" data-go="mind"><b>1</b> Massimo <small>La mente</small></button></li>
+      <li><button type="button" data-go="bath"><b>2</b> Il bagno <small>Segreto</small></button></li>
+      <li><button type="button" data-go="make"><b>3</b> Cosa facciamo</button></li>
+      <li><button type="button" data-go="strategy"><b>4</b> Guglielmo <small>La strategia</small></button></li>
+      <li><button type="button" data-go="work"><b>5</b> Portfolio</button></li>
+      <li><button type="button" data-go="lab"><b>6</b> Esperimenti</button></li>
+      <li><button type="button" data-go="method"><b>7</b> Il biliardo <small>Il metodo</small></button></li>
+      <li><button type="button" data-go="dj"><b>8</b> La console</button></li>
+      <li><button type="button" data-go="bar"><b>9</b> Il bar</button></li>
+      <li><button type="button" data-go="end" class="menu__end">Parliamone</button></li>
     </ol>
+    <p class="menu__keys">Sulla tastiera premi il numero dell’area, 0 per il loft.</p>
     <p class="menu__lang"><span>Lingua</span> <a class="js-lang" href="?lang=en" hreflang="en" lang="en" aria-label="English version">EN</a></p>
   </nav>
 
   <!-- segnaposto delle aree nella vista d'insieme: seguono le ancore 3D -->
   <div class="pins" data-ui>
     <button type="button" class="pin" data-go="mind" aria-label="01 La mente"><span class="pin__n" aria-hidden="true">01</span><span class="pin__l" aria-hidden="true">La mente</span></button>
-    <button type="button" class="pin" data-go="make" aria-label="02 Cosa facciamo"><span class="pin__n" aria-hidden="true">02</span><span class="pin__l" aria-hidden="true">Cosa facciamo</span></button>
-    <button type="button" class="pin" data-go="strategy" aria-label="03 La strategia"><span class="pin__n" aria-hidden="true">03</span><span class="pin__l" aria-hidden="true">La strategia</span></button>
-    <button type="button" class="pin" data-go="method" aria-label="04 Il metodo"><span class="pin__n" aria-hidden="true">04</span><span class="pin__l" aria-hidden="true">Il metodo</span></button>
+    <button type="button" class="pin" data-go="bath" aria-label="02 Il bagno"><span class="pin__n" aria-hidden="true">02</span><span class="pin__l" aria-hidden="true">Il bagno</span></button>
+    <button type="button" class="pin" data-go="make" aria-label="03 Cosa facciamo"><span class="pin__n" aria-hidden="true">03</span><span class="pin__l" aria-hidden="true">Cosa facciamo</span></button>
+    <button type="button" class="pin" data-go="strategy" aria-label="04 La strategia"><span class="pin__n" aria-hidden="true">04</span><span class="pin__l" aria-hidden="true">La strategia</span></button>
     <button type="button" class="pin" data-go="work" aria-label="05 Portfolio"><span class="pin__n" aria-hidden="true">05</span><span class="pin__l" aria-hidden="true">Portfolio</span></button>
     <button type="button" class="pin" data-go="lab" aria-label="06 Esperimenti"><span class="pin__n" aria-hidden="true">06</span><span class="pin__l" aria-hidden="true">Esperimenti</span></button>
-    <button type="button" class="pin" data-go="bar" aria-label="07 Il bar"><span class="pin__n" aria-hidden="true">07</span><span class="pin__l" aria-hidden="true">Il bar</span></button>
+    <button type="button" class="pin" data-go="method" aria-label="07 Il metodo"><span class="pin__n" aria-hidden="true">07</span><span class="pin__l" aria-hidden="true">Il metodo</span></button>
+    <button type="button" class="pin" data-go="dj" aria-label="08 La console"><span class="pin__n" aria-hidden="true">08</span><span class="pin__l" aria-hidden="true">La console</span></button>
+    <button type="button" class="pin" data-go="bar" aria-label="09 Il bar"><span class="pin__n" aria-hidden="true">09</span><span class="pin__l" aria-hidden="true">Il bar</span></button>
   </div>
 
   <p class="sr-only js-live" aria-live="polite"></p>
@@ -212,7 +217,7 @@
     <section class="stop" data-stop="make" aria-labelledby="t-make">
       <div class="panel__card hud" data-ui>
         <div class="cap">
-          <p class="kicker" data-in>02 · Cosa facciamo</p>
+          <p class="kicker" data-in>03 · Cosa facciamo</p>
           <h2 class="sr-only" id="t-make">Cosa facciamo</h2>
           <div id="cat-panel" role="tabpanel" data-in>
             <p class="panel__num js-cat-num">01 / 04</p>
@@ -237,7 +242,7 @@
     <section class="stop" data-stop="strategy" aria-labelledby="t-strategy">
       <div class="panel__card hud" data-ui>
         <div class="cap">
-          <p class="kicker" data-in>03 · La strategia</p>
+          <p class="kicker" data-in>04 · La strategia</p>
           <h2 class="panel__t" id="t-strategy" data-in>Guglielmo</h2>
           <p class="panel__lead" data-in data-copy>La strategia.</p>
           <p class="panel__p" data-in data-copy>Progetti, concept e storyboard: ogni esperienza nasce da una ragione per esistere e da un piano.</p>
@@ -262,7 +267,7 @@
     <section class="stop" data-stop="method" aria-labelledby="t-method">
       <div class="panel__card hud" data-ui>
         <div class="cap">
-          <p class="kicker" data-in>04 · Il metodo</p>
+          <p class="kicker" data-in>07 · Il metodo</p>
           <h2 class="panel__t" id="t-method" data-in>Quattro mosse.</h2>
           <p class="panel__note panel__note--lead" data-in>Guglielmo prende la stecca, il tiro lo decidi tu. Indica dove deve andare la bianca, tieni premuto per caricare, rilascia per tirare. Manda in buca le palle da 1 a 4 per sbloccare le quattro mosse.</p>
           <p class="pool__msg js-pool-msg" data-in aria-live="polite">Tocca una mossa per mirare alla sua palla.</p>
@@ -340,11 +345,11 @@
       </div>
     </section>
 
-    <!-- 07 IL BAR: il barman accoglie e chiede cosa servire; il conto (il modulo di contatto) esce quando lo si chiede -->
+    <!-- 09 IL BAR: il barman accoglie e chiede cosa servire; il conto (il modulo di contatto) esce quando lo si chiede -->
     <section class="stop stop--bar" data-stop="bar" aria-labelledby="t-bar">
       <div class="panel__card hud" data-ui>
         <div class="cap">
-          <p class="kicker" data-in>07 · Il bar</p>
+          <p class="kicker" data-in>09 · Il bar</p>
           <h2 class="panel__t panel__t--cat" id="t-bar" data-in>Beviamoci un cocktail.</h2>
           <p class="panel__lead" data-in data-copy>E parliamo del tuo progetto.</p>
           <p class="panel__note" data-in>Clicca il barman, le bottiglie o il bancone. La console DJ al centro del loft è un mixer vero: clicca i dischi.</p>
@@ -433,7 +438,7 @@
 
   <!-- BAGNO SEGRETO: la porta è la libreria sulla parete di fronte a Massimo; si entra camminando -->
   <div class="bathhud js-bathhud" role="region" aria-label="Il bagno segreto" hidden data-ui>
-    <p class="bathhud__t"><b>Il bagno segreto</b> <span>Trascina per guardarti attorno. Tocca vasca, paperella, specchio, rotolo e rivista.</span></p>
+    <p class="bathhud__t"><b>02 · Il bagno segreto</b> <span>Trascina per guardarti attorno. Tocca vasca, paperella, specchio, rotolo e rivista.</span></p>
     <button type="button" class="play__b play__b--exit js-bath-exit">Esci <kbd>Esc</kbd></button>
   </div>
 
@@ -467,7 +472,7 @@
 
   <!-- CONSOLE DJ: il mixer è nel loft, si usa sul 3D; qui solo il suggerimento, le inquadrature e l'uscita -->
   <div class="bathhud djhud js-djhud" role="region" aria-label="Console DJ" hidden data-ui>
-    <p class="bathhud__t"><b>Console DJ</b> <span>Trascina fader, pitch e manopole. Tocca pad e copertine, gira il piatto per lo scratch.</span></p>
+    <p class="bathhud__t"><b>08 · Console DJ</b> <span>Trascina fader, pitch e manopole. Tocca pad e copertine, gira il piatto per lo scratch.</span></p>
     <button type="button" class="play__b play__b--exit js-dj-exit">Esci <kbd>Esc</kbd></button>
   </div>
 
