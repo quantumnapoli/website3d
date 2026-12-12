@@ -82,12 +82,14 @@ vec2 strataSpeed = vec2(1.); float strataMix = 0.;
 vec3 strataNormal(vec3 N, float kLam, float kHard){
   return normalize(N - (kLam * strataLamD + kHard * strataHardD) * (vec3(0., 1., 0.) - N * N.y));
 }
-vec3 strataColor(float s, out float hard, out float speed, out float lam){
+// fw = quanto varia s in un pixel. È un parametro, non un fwidth interno: dove s ha un salto (i piani di faglia)
+// chi chiama passa la larghezza della coordinata continua, e la funzione si può usare anche dentro un ramo
+vec3 strataColorW(float s, float fw, out float hard, out float speed, out float lam){
   float u = strataU(s);
   float du = .5 + .186 * cos(s * .31 + 1.2) + .2075 * cos(s * .83 + .4);
   float id = floor(u), f = u - id;
   int i0 = int(mod(id, 16.)), i1 = int(mod(id + 1., 16.));
-  float fu = fwidth(u);
+  float fu = fw * du;                      // = fwidth(u): u è funzione monotòna di s
   float aa = clamp(fu * 1.5, .003, .5);
   float k = smoothstep(1. - aa, 1., f);
   vec3 c = mix(uPal[i0], uPal[i1], k);
@@ -101,7 +103,6 @@ vec3 strataColor(float s, out float hard, out float speed, out float lam){
   else { dh = uUnit[i0].x - uUnit[int(mod(id - 1., 16.))].x; t = (f + wl * .5) / wl; }
   t = clamp(t, 0., 1.);
   strataHardD = dh * 6. * t * (1. - t) / wl * du;
-  float fw = fwidth(s);
   float g1 = s * 17. + 2.5 * sin(s * 1.9), g2 = s * 53. + 1.7 * sin(s * 7.3);
   // le laminazioni svaniscono prima di scendere sotto i quattro pixel per periodo: niente moiré
   float f1 = (1. - smoothstep(.02, .07, fw)) * .6, f2 = (1. - smoothstep(.007, .024, fw)) * .4;
@@ -112,6 +113,9 @@ vec3 strataColor(float s, out float hard, out float speed, out float lam){
   float joint = 1. - smoothstep(w, w + aa + .01, min(f, 1. - f));
   c *= 1. - joint * .5;
   return c;
+}
+vec3 strataColor(float s, out float hard, out float speed, out float lam){
+  return strataColorW(s, fwidth(s), hard, speed, lam);
 }
 `;
 

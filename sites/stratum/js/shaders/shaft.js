@@ -45,6 +45,15 @@ uniform vec4 uZones;   // confini tra le zone: sedimenti|basalto, basalto|geode,
 uniform float uFloor;
 varying vec3 vPos; varying vec3 vNormal;
 
+// Normale dentro il solco di una faglia, a distanza d (con segno) dal piano di normale fn. Il profilo del solco è
+// uno smoothstep della distanza, quindi la sua pendenza è nota in forma chiusa e la normale si piega per frammento.
+// Con le derivate di schermo, costanti su blocchi di 2×2 pixel, un solco così ripido accendeva e spegneva la luce a
+// blocchi: i bordi della fascia erano a scaletta.
+vec3 grooveN(vec3 N, vec3 fn, float d, float k){
+  float t = clamp((abs(d) - .02) / .2, 0., 1.);
+  return tiltNormal(N, fn * (sign(d) * 27. * t * (1. - t) * k), 1.7);
+}
+
 void main(){
   vec3 p = vPos;
   vec3 N = normalize(vNormal);
@@ -58,17 +67,22 @@ void main(){
 
   // grana: rumore quintico a banda limitata con gradiente analitico (px = unità di mondo coperte da un pixel).
   // La normale si piega per frammento con il gradiente; alle derivate di schermo (bumpNormal) restano solo le
-  // strutture larghe di ogni zona: giunti del basalto, bande dell'agata, piani di faglia, vene.
-  float px = length(fwidth(p));
+  // strutture di zona senza gradiente in forma chiusa: giunti del basalto, bande dell'agata, vene. Il solco delle
+  // faglie, che è il più ripido, ha la sua pendenza analitica (groove).
+  // le derivate di schermo si prendono qui, fuori dai rami, e solo su grandezze continue
+  vec3 dpx = dFdx(p), dpy = dFdy(p);
+  float px = length(abs(dpx) + abs(dpy));
+  float s0 = strataS(p), fs = fwidth(s0);
   vec4 gLow = grain(p * .4, px * .4, 4, .5, .8);
   vec4 gHi = grain(p * 2.6 + 3., px * 2.6, 6, .6, .75);
   float nLow = gLow.x - .03, nHi = gHi.x;
   vec3 alb = vec3(0.), emi = vec3(0.);
+  vec4 grv = vec4(0., 1., 0., 99.); vec2 grk = vec2(0.);   // solco di faglia: (normale del piano, distanza), (impronta, peso)
   float relief = 0., spec = .03, gloss = 30., lamK = 0., hardK = 0.;
 
   if (wSed > .001){
     float hard, sp, lam;
-    vec3 c = strataColor(strataS(p), hard, sp, lam);
+    vec3 c = strataColorW(s0, fs, hard, sp, lam);
     c *= .8 + .35 * nHi;
     // fondo del canyon: detrito scuro
     float floorK = smoothstep(uFloor - 3.5, uFloor - 1., y) * smoothstep(.45, .8, N.y);
@@ -96,23 +110,45 @@ void main(){
     relief += bands * .1 * wGeo;
   }
   if (wFau > .001){
-    float sF = strataS(p) * .85, gouge = 0.;
+    // oltre ogni piano di faglia la coordinata stratigrafica salta; fd = quanto varia in un pixel la distanza dal
+    // piano più vicino (la distanza è lineare in p: la sua derivata è continua anche a cavallo del piano)
+    float sF = s0 * .85, fwF = fs * .85, dn = 99., slip = 0.;
+    vec3 fn = vec3(0., 1., 0.);
     for (int i = 0; i < 3; i++){
       float dd = dot(p - uFaultP[i], uFaultN[i].xyz);
       sF += uFaultN[i].w * step(0., dd);
-      gouge = max(gouge, 1. - smoothstep(.02, .22, abs(dd)));
+      if (abs(dd) < abs(dn)){ dn = dd; fn = uFaultN[i].xyz; slip = uFaultN[i].w; }
     }
+    float fd = abs(dot(dpx, fn)) + abs(dot(dpy, fn)), x = abs(dn);
     float hard, sp, lam;
-    vec3 c = strataColor(sF, hard, sp, lam);
+    vec3 c = strataColorW(sF, fwF, hard, sp, lam);
+    float lamD = strataLamD, hardD = strataHardD;
+    vec3 wave = seismicStrata(p);
+    // confine di faglia: entro mezzo pixel dal piano si mescolano le due facce (strati e fronte d'onda dell'altro
+    // lato), così lo scarto resta netto ma non fa scaletta
+    float side = clamp(dn / max(fd, 1e-5) + .5, 0., 1.);
+    if (side > 0. && side < 1.){
+      float other = dn >= 0. ? 1. - side : side;
+      float h2, sp2, lam2;
+      vec3 c2 = strataColorW(sF + (dn >= 0. ? -slip : slip), fwF, h2, sp2, lam2);
+      c = mix(c, c2, other); lamD = mix(lamD, strataLamD, other); hardD = mix(hardD, strataHardD, other);
+      wave = mix(wave, seismicStrata(p), other);
+    }
     c = mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), .45) * vec3(.52, .54, .58);
     c *= .8 + .35 * nHi;
+    // roccia macinata lungo il piano: fascia scura con un filo chiaro al centro. Le larghezze non scendono sotto il
+    // pixel: da lontano la fascia si allarga e il filo si attenua, invece di spezzarsi in puntini
+    float gouge = 1. - smoothstep(.02, .22 + fd, x);
+    float cw = max(.064, fd * 1.25);
     c = mix(c, vec3(.012), gouge * .9);
-    c += vec3(.4, .38, .33) * smoothstep(.86, 1., gouge) * .35;
+    c += vec3(.4, .38, .33) * (1. - smoothstep(.3 * cw, cw, x)) * min(1., .064 / cw) * .35;
     alb += c * wFau; spec += (.05 + .25 * gouge) * wFau;
-    relief -= gouge * .9 * wFau;
-    lamK += strataLamD * wFau * (1. - gouge);
-    hardK += strataHardD * wFau * (1. - gouge);
-    emi += seismicStrata(p) * wFau;
+    // il solco si illumina più sotto (vedi grooveN): qui se ne passano piano, distanza, impronta del pixel e peso.
+    // Quando un fianco del solco scende sotto i due pixel la piega si spegne
+    grv = vec4(fn, dn); grk = vec2(fd, (1. - smoothstep(.08, .2, fd)) * wFau);
+    lamK += lamD * wFau * (1. - gouge);
+    hardK += hardD * wFau * (1. - gouge);
+    emi += wave * wFau;
   }
   if (wMag > .001){
     // vene: le fessure tra celle di Worley 3D (una rete, non chiazze), accese solo dove un rumore largo lo consente;
@@ -138,15 +174,28 @@ void main(){
   // il faro arriva radente sulle pareti: basta una piega minima perché le laminazioni si leggano
   N = strataNormal(N, .09, .45);
   vec3 L; float att;
-  vec3 light = lampLight(p, N, L, att);
+  lampLight(p, N, L, att);
+  vec3 Hh = normalize(L + V);
+  float dif = max(dot(N, L), 0.), hi = pow(max(dot(N, Hh), 0.), gloss);
+  if (grk.y > 0. && abs(grv.w) < .22 + grk.x){
+    // solco di faglia: un fianco guarda il faro e l'altro gli volta le spalle, e il passaggio da luce a ombra è
+    // molto più stretto di un pixel. La luce si calcola in quattro punti lungo l'impronta del pixel e si fa la
+    // media: il bordo della fascia in ombra resta netto ma continuo
+    dif = 0.; hi = 0.;
+    for (int j = 0; j < 4; j++){
+      vec3 Nj = grooveN(N, grv.xyz, grv.w + (float(j) - 1.5) * .25 * grk.x, grk.y);
+      dif += max(dot(Nj, L), 0.); hi += pow(max(dot(Nj, Hh), 0.), gloss);
+    }
+    dif *= .25; hi *= .25;
+  }
+  vec3 light = uLampCol * att * dif;
   // luce del cielo: entra dalla frattura e illumina il fondo del canyon in una striscia, poi si perde nel pozzo
   float under = exp(-pow((p.x - fractureX(p.z) - uShift) / (uGap * .5 + .8), 2.));
   float skyK = uSky * mix(under, 1., 1. - smoothstep(uFloor - 14., uFloor - 2., y)) * exp(min(y - uFloor, 0.) * .045);
   light += uSkyCol * skyK * (.35 + .65 * max(N.y, 0.));
   light += uAmb * (.6 + .4 * nLow);
   vec3 col = alb * light;
-  vec3 Hh = normalize(L + V);
-  col += uLampCol * att * pow(max(dot(N, Hh), 0.), gloss) * spec;
+  col += uLampCol * att * hi * spec;
   col += emi;
   col = applyFog(col, p);
   gl_FragColor = vec4(col, 1.);

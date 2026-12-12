@@ -208,7 +208,18 @@ js/finale.js        sala 07: logo di lamelle (caricato con import())
   la sala si avvicina (programmi compilati a sala ancora nascosta) e liberato quando dista più di due sale. Nello spaccato
   finale tornano visibili tutti i gusci.
 - **Profili**: alto / medio / basso (dal nucleo). Cambiano numero di elementi, livelli degli specchi, risoluzione dei target,
-  MSAA e bloom. `?q=high` forza il profilo alto.
+  MSAA e bloom. `?q=high` forza il profilo alto. MSAA sul target HDR: 4 campioni nell'alto e nel medio, 2 nel basso.
+  Specchi di Reflection: target a risoluzione piena con 4 campioni nell'alto e nel medio (scala 0.6 senza campioni nel
+  basso), ripresa dello specchio convesso a 1024 px (448 nel basso); il target multicampione si usa solo dove il browser
+  non applica l'MSAA implicito (`WEBGL_multisampled_render_to_texture`), perché lì più passate sullo stesso target non
+  si sommano.
+- **Profilo ridotto per renderer software**: se `WEBGL_debug_renderer_info` nomina SwiftShader, llvmpipe, softpipe o
+  un "Basic Render Driver" (`softwareRenderer` in `main.js`), l'MSAA scende a 2 campioni e gli specchi tornano a metà
+  risoluzione senza campioni (scala 0.6 / 0.5 / 0.45, specchio convesso 512 / 512 / 320 px). Il resto della scena non
+  cambia. Con `--hw` gli strumenti di verifica nascondono il nome del renderer e il sito usa il profilo pieno;
+  `window.__exp.debug.software` e `.msaa` dicono quale profilo è attivo.
+- **Puntatore su schermi a tocco**: un evento di tipo mouse isolato (in emulazione ne arriva a volte uno all'avvio, fermo
+  nell'angolo 0, 0) non sposta la camera; lì il mouse conta solo dopo due posizioni diverse (`trusted` in `main.js`).
 - **Shader**: nessuna luce di scena. L'intonaco calcola un chiarore dall'alto e l'occlusione agli spigoli nel riferimento
   della sala; l'acciaio è un materiale standard illuminato dal solo ambiente; la passata finale è l'unica che converte in sRGB.
 
@@ -227,6 +238,12 @@ Sala 06. Il pannello è HTML vero (`range`, `radio`, pulsanti con etichetta) e c
 | Velocità | 0 – 2× |
 | Comportamento dinamico | Respiro, Onda, Orbita, Sciame |
 
+- **Pannello su desktop**: una riga per parametro (etichetta, cursore, valore) e i gruppi di scelte su una riga sola, a
+  pulsanti uniti. Gli otto parametri stanno tutti nel pannello senza scorrere da 820 px di altezza in su (misurato a
+  1440 × 820, 1440 × 900 e 1920 × 1080: altezza del contenuto uguale a quella dell'area; a 1440 × 800 mancano 7 px, tolti
+  alla spaziatura). Sotto, l'elenco scorre e in fondo compare una barra "Ancora N parametri" con una sfumatura sopra:
+  dice quanti ne restano, un clic scorre l'elenco, e sparisce quando si arriva in fondo (a 1280 × 720: "Ancora 2
+  parametri"). Solo mentre l'elenco sborda, la rotella sopra il pannello scorre l'elenco invece della pagina.
 - **Numero dell'opera**: sei cifre esadecimali ricavate da tutti i parametri (FNV-1a). Stessi parametri, stesso numero.
 - **Casuale**: sorteggia una combinazione diversa da quella corrente.
 - **Esporta PNG**: la sala viene ridisegnata senza interfaccia a 1600 × 1740 px e composta con la didascalia da catalogo
@@ -245,7 +262,7 @@ puntatore è un attrattore e un clic inverte il campo, gli specchi si ammaccano,
 - CREATE diventa un foglio in basso con un parametro alla volta (schede), bersagli da 44 px.
 - `touch-action: pan-y`: lo scroll verticale resta alla pagina, il trascinamento orizzontale va alla scena (sale 01, 03, 05);
   in Gravity un tocco inverte il campo.
-- Profilo basso: meno elementi (350 / 280 / 170 / 120 / 220), tre livelli di specchio, target ridotti, niente bloom.
+- Profilo basso: meno elementi (350 / 280 / 170 / 120 / 432), tre livelli di specchio, target ridotti, niente bloom.
 - Verificato in emulazione a 390 × 844 e 844 × 390: nessuno scroll orizzontale, nessun errore. Non provato su dispositivi reali.
 
 ## Accessibilità
@@ -269,25 +286,38 @@ software (SwiftShader) su 4 core condivisi con altri processi.** I tempi di fram
 emula la GPU, non un dispositivo reale; contano come confronto tra versioni e come prova che la risoluzione dinamica
 interviene. Le prestazioni su GPU reali non sono state misurate.
 
-| Misura | Desktop 1440 × 900 | Mobile 390 × 844 |
-|---|---|---|
-| Profilo scelto | medio | basso |
-| fps medi | 18.5 | 33.7 |
-| Tempo di frame p50 / p95 / p99 | 50 / 83.3 / 116.6 ms | 33.3 / 33.4 / 83.3 ms |
-| Frame oltre 33 ms | 89.1 % | 16.1 % |
-| Long task durante lo scroll | 503 (max 239 ms) | 16 (max 211 ms) |
-| Risoluzione a fine corsa | scala 0.55 (792 × 495) | scala 1 (390 × 844) |
-| Draw call / triangoli | 17 / 27 408 | 12 / 16 003 |
-| Programmi / geometrie / texture | 19 / 67 / 14 | 16 / 67 / 9 |
-| Heap JS | 10 MB | 10 MB |
-| Caricamento | 1283 ms | 1058 ms |
-| LCP | 52 ms | 44 ms |
-| CLS | 0 | 0 |
-| INP (un click) | 88 ms | 56 ms |
-| Risorse trasferite | 1077 KB | 1077 KB |
-| Errori in console | 0 | 0 |
+Due colonne per formato: **ridotto** è ciò che il sito fa da solo su questa macchina (riconosce SwiftShader: MSAA a 2
+campioni, specchi a metà risoluzione); **pieno** è la stessa misura con `--hw`, che nasconde il nome del renderer, quindi
+con l'MSAA a 4 campioni e gli specchi a risoluzione piena che un visitatore con una GPU vera riceve. Sul telefono i due
+profili differiscono solo per i target degli specchi (l'MSAA è 2 in entrambi): lo scarto tra le due colonne mobile è
+dentro la variabilità della macchina.
 
-Sorgenti del sito (HTML, CSS, JS, esclusi motore e librerie): circa 188 KB non compressi.
+| Misura | Desktop 1440 × 900, ridotto | Desktop, pieno (`--hw`) | Mobile 390 × 844, ridotto | Mobile, pieno (`--hw`) |
+|---|---|---|---|---|
+| Profilo scelto | medio | medio | basso | basso |
+| MSAA / specchi | 2 / scala 0.5 | 4 / scala 1, 4 campioni | 2 / scala 0.45 | 2 / scala 0.6 |
+| fps medi | 17.5 | 15.7 | 31.1 | 33.1 |
+| Tempo di frame p50 / p95 / p99 | 50 / 83.4 / 116.8 ms | 50.1 / 149.9 / 166.7 ms | 33.3 / 50 / 66.7 ms | 33.3 / 49.9 / 83.3 ms |
+| Frame oltre 33 ms | 89.1 % | 89.9 % | 24 % | 18.3 % |
+| Long task durante lo scroll | 592 (max 338 ms) | 637 (max 280 ms) | 18 (max 223 ms) | 16 (max 349 ms) |
+| Risoluzione a fine corsa | scala 0.55 (792 × 495) | scala 0.55 (792 × 495) | scala 0.95 (370 × 801) | scala 0.95 (370 × 801) |
+| Draw call / triangoli | 24 / 35 238 | 30 / 30 458 | 29 / 26 149 | 19 / 20 633 |
+| Programmi / geometrie / texture | 23 / 81 / 14 | 25 / 84 / 14 | 22 / 84 / 9 | 20 / 83 / 9 |
+| Heap JS | 10 MB | 10 MB | 14 MB | 14 MB |
+| Caricamento | 1671 ms | 1270 ms | 1355 ms | 1125 ms |
+| LCP | 140 ms | 48 ms | 116 ms | 72 ms |
+| CLS | 0 | 0 | 0 | 0 |
+| INP (un click) | 104 ms | 112 ms | 48 ms | 56 ms |
+| Risorse trasferite | 1097 KB | 1097 KB | 1097 KB | 1097 KB |
+| Errori in console | 0 | 0 | 0 | 0 |
+
+Rispetto alla prima consegna (acciaio piatto, MSAA a 2 campioni nel medio, barre a parallelepipedo): desktop da 18.5 a
+17.5 fps nel profilo ridotto e 15.7 nel pieno; mobile da 33.7 a 31–33 fps, con il p95 salito da 33.4 a 50 ms. Il costo
+viene dalle barre smussate (20 triangoli invece di 12), dalla satinatura nel fragment shader, dal nastro di The Human
+Trace (da 220 a 432 barre nel profilo basso) e, nel profilo pieno, dai campioni in più. Draw call e triangoli sono letti
+a fine corsa e cambiano da una misura all'altra secondo le sale ancora in memoria in quell'istante.
+
+Sorgenti del sito (HTML, CSS, JS, esclusi motore e librerie): circa 209 KB non compressi.
 
 ## Avvio in locale e pubblicazione
 
@@ -296,10 +326,12 @@ node scripts/sync-shared.mjs kinetica          # rigenera sites/kinetica/_shared
 npx serve sites/kinetica                       # oppure un qualsiasi server statico sulla cartella
 
 NODE_PATH=$(npm root -g) node scripts/test-sites.mjs --only=kinetica
-NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=kinetica --vp=desktop,mobile --query="scale=0.6"
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=kinetica --vp=desktop,mobile [--hw]
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs check --site=kinetica --actions=scripts/actions/kinetica.mjs
-NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf  --site=kinetica [--mobile]
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf  --site=kinetica [--mobile] [--hw]
 ```
+
+Su una macchina senza GPU `--hw` serve a vedere e misurare il profilo pieno (vedi "Profilo ridotto per renderer software").
 
 Netlify: la cartella `sites/kinetica/` è pubblicabile da sola. `netlify.toml` imposta `publish = "."`, nessun comando di
 build, cache lunga per `/_shared/*` e `/fonts/*`. Parametri utili: `?q=high|mid|low` forza il profilo, `?scale=0.6` riduce
@@ -314,24 +346,33 @@ I quindici criteri del §10 del prompt. **Misurato** = risultato di un comando o
 |---|---|---|---|
 | Originalità creativa | 8 | soggettivo | Galleria con verticali che cambiano, anamorfosi che è anche il marchio, logo di lamelle campionato dal font |
 | Impatto della prima schermata | 8 | soggettivo | Titolo monumentale e scultura in moto già al primo fotogramma; un solo rosso |
-| Qualità del rendering 3D | 7 | soggettivo | Bianchi puliti, riflesso e ombra di contatto credibili; valutato solo con rendering software a scala ridotta |
-| Qualità dei materiali | 7 | soggettivo | Acciaio che riflette la sala, intonaco coerente in ogni orientamento; un solo ambiente di riflesso per tutte le sale |
-| Fluidità delle animazioni | 6 | misurato | 18.5 fps desktop e 33.7 fps mobile su GPU software; camera reversibile con scarto 0.0000; non misurata su GPU reali |
+| Qualità del rendering 3D | 7 | soggettivo | Bianchi puliti, bordi puliti con MSAA a 4 campioni, immagine negli specchi nitida nel profilo pieno, ombra di contatto leggibile; valutato solo con rendering software, a scala 1 negli scatti |
+| Qualità dei materiali | 7 | soggettivo | Acciaio con passaggi chiaro/scuro e un accenno di vermiglio, spigoli smussati, quattro finiture distinguibili a colpo d'occhio; un solo ambiente di riflesso per tutte le sale. Il 7 della prima consegna era generoso: l'acciaio era piatto |
+| Fluidità delle animazioni | 6 | misurato | 17.5 fps desktop (15.7 nel profilo pieno) e 31–33 fps mobile su GPU software; camera reversibile con scarto 0.0000; non misurata su GPU reali |
 | Qualità tipografica | 8 | soggettivo | Geist in due pesi e Mono per i dati, griglia a bandiera, cartellini leggibili sopra la scena |
 | Coerenza narrativa | 8 | soggettivo | Un percorso unico sala per sala, dall'ingresso allo spaccato che rivela la galleria attraversata |
 | Innovazione delle interazioni | 8 | misurato / soggettivo | Ogni sala risponde; CREATE con otto parametri veri ed esportazione verificata (11 controlli di azione su CREATE e GRAVITY superati) |
-| Usabilità | 7 | soggettivo | Pianta sempre disponibile, inviti all'interazione in ogni cartellino; su desktop bassi il pannello CREATE scorre |
+| Usabilità | 8 | misurato / soggettivo | Pianta sempre disponibile, inviti all'interazione in ogni cartellino; gli otto parametri di CREATE visibili insieme da 820 px di altezza, sotto un segnale dice quanti ne restano |
 | Accessibilità | 7 | misurato / soggettivo | Controlli nativi, tastiera, aria-live, reduced-motion e fallback verificati; nessuna prova con screen reader |
 | Esperienza mobile | 7 | misurato / soggettivo | Regia e interfaccia dedicate, overflow 0 px in verticale e orizzontale; solo emulazione |
-| Performance | 6 | misurato | Vedi tabella: CLS 0, LCP sotto 0.1 s, 1077 KB; frame lenti sulla macchina di prova senza GPU |
-| Stabilità tecnica | 8 | misurato | `test-sites` PASS, `check` 22 controlli superati, 0 errori in console, contesto WebGL perso e ripristinato |
+| Performance | 6 | misurato | Vedi tabella: CLS 0, LCP tra 48 e 140 ms, 1097 KB; frame lenti sulla macchina di prova senza GPU, profilo ridotto per i renderer software |
+| Stabilità tecnica | 8 | misurato | `test-sites` PASS, `check` 22 controlli superati, 0 errori in console, contesto WebGL perso e ripristinato (anche nel profilo pieno, con i target multicampione degli specchi: dopo il ripristino guardate Reflection, The Human Trace, Navata e Infinity) |
 | Memorabilità del brand | 8 | soggettivo | Marchio, anamorfosi, logo finale e PNG esportato usano lo stesso segno |
 | Differenziazione dagli altri quattro | 8 | soggettivo | Unico tema chiaro della collezione; architettura e istanze al posto di volumi e particelle. Giudizio dato sulla regia scritta degli altri siti, non sul loro risultato finale |
 
 ## Limiti noti
 
-- **Prestazioni su GPU reali non misurate.** Sulla macchina di prova (rendering software) il desktop resta attorno a 18 fps
+- **Prestazioni su GPU reali non misurate.** Sulla macchina di prova (rendering software) il desktop resta tra 15 e 18 fps
   anche con la risoluzione scesa a 0.55.
+- **Profilo ridotto sui renderer software**: lì l'immagine negli specchi di Reflection è a metà risoluzione e senza
+  antialias, quindi più grossolana già al secondo rimbalzo; i bordi hanno 2 campioni invece di 4. Il profilo pieno è
+  stato guardato e misurato solo con `--hw`, cioè sulla stessa GPU software a cui si nasconde il nome.
+- **Riflesso a terra della sfera nell'hero (desktop, primo fotogramma)**: la scultura è sospesa a 6.9 m e la camera
+  guarda leggermente in alto, quindi l'immagine speculare della sfera cade sotto il bordo inferiore del quadro (il suo
+  punto più alto è a circa 16° sotto l'orizzonte, il quadro finisce a circa 13°). Per mostrarla bisognerebbe cambiare
+  l'inquadratura dell'hero. Nel quadro ci sono l'ombra di contatto (nello scatto a scala 1 una fascia con valori circa
+  il 18 % più bassi del pavimento attorno, in parte dietro il testo d'invito) e il riflesso del varco; in verticale su
+  telefono, dove il quadro scende di più, la sfera riflessa si vede già al primo fotogramma, dietro il titolo.
 - **Nessuna prova su dispositivi reali** né con screen reader: desktop, mobile e orizzontale sono emulazioni in Chromium.
 - **Compositore di Chromium**: in emulazione, un livello fisso del tutto opaco sopra il canvas WebGL fa scartare una fascia
   del canvas specchiata in verticale. Per questo i fondi dei cartellini usano `--paper` (opacità 0.985). Non verificato su
@@ -340,8 +381,8 @@ I quindici criteri del §10 del prompt. **Misurato** = risultato di un comando o
   this context` quando si liberano risorse create prima della perdita. Sono solo avvisi.
 - Il driver software emette avvisi `GPU stall due to ReadPixels`: compaiono anche su altri siti della repo, non dipendono
   da questo codice.
-- **CREATE su desktop bassi** (circa 900 px): il pannello mostra cinque parametri e mezzo su otto, gli altri si raggiungono
-  scorrendo il pannello.
+- **CREATE sotto gli 820 px di altezza** (desktop): gli otto parametri non stanno insieme, l'elenco scorre e la barra
+  "Ancora N parametri" lo segnala. Quando si arriva in fondo la barra sparisce e l'elenco guadagna la sua altezza.
 - **Tablet in verticale** (provato a 768 × 1024): nell'ultimo fotogramma il cartellino di chiusura copre la parte bassa
   delle due sale inferiori del modello della galleria. Su telefono e su desktop il modello è intero.
 - "Condividi" compare solo dove esiste la Web Share API.
