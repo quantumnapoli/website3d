@@ -36,6 +36,10 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 - `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
+- `docs/COLLECTION-VOL3.md`: **Five Impossible Websites (Vol. 03)** (VISCERA, STRATUM, FREQUENZA, TEMPESTA, KINETICA): prompt testuale,
+  deroghe (tutto in tempo reale, niente video né foto, brand immaginari), regole comuni e regia di ciascun sito.
+- `shared/engine/vol3/`: nucleo tecnico della Vol. 03 (stage WebGL2 con risoluzione dinamica e ripristino del contesto, catena HDR con
+  bloom e passata finale del sito, libreria GLSL, avvio con caricamento a tappe). Verifiche con `scripts/vol3.mjs` (`shots`, `check`, `perf`).
 - `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
   picking, DEMO PLAY, qualità adattiva). Usato solo dai siti Vol. 02; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
 

@@ -333,6 +333,81 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "viscera",
+      "name": "VISCERA",
+      "sector": "biotech",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "Biotecnologia e materiali viventi · brand immaginario",
+      "concept": "The Future Is Alive — un organismo in raymarching che cresce, si attraversa e si riscrive dal DNA",
+      "colors": {
+        "bg": "#030605",
+        "fg": "#eef5ef",
+        "accent": "#3dffa2"
+      }
+    },
+    {
+      "slug": "stratum",
+      "name": "STRATUM",
+      "sector": "geology",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "Geologia ed esplorazione del sottosuolo · brand immaginario",
+      "concept": "Earth Is Not Silent — la montagna si spacca e lo scroll scende fino alla camera magmatica",
+      "colors": {
+        "bg": "#0c0b0a",
+        "fg": "#d9c7a3",
+        "accent": "#ff4d12"
+      }
+    },
+    {
+      "slug": "frequenza",
+      "name": "FREQUENZA",
+      "sector": "audio",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "Sound design e strumenti elettronici · brand immaginario",
+      "concept": "See What You Hear — il suono come materia: sfera di metallo liquido, Chladni, sintetizzatore vero",
+      "colors": {
+        "bg": "#000000",
+        "fg": "#c9ccd6",
+        "accent": "#6a2bff"
+      }
+    },
+    {
+      "slug": "tempesta",
+      "name": "TEMPESTA",
+      "sector": "weather",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "Meteorologia e ricerca climatica · brand immaginario",
+      "concept": "Beyond the Atmosphere — un simulatore atmosferico: oceano, nuvole volumetriche, fulmini, aurora",
+      "colors": {
+        "bg": "#05070a",
+        "fg": "#f2f7ff",
+        "accent": "#ff7a2e"
+      }
+    },
+    {
+      "slug": "kinetica",
+      "name": "KINETICA",
+      "sector": "art",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "Arte cinetica e design computazionale · brand immaginario",
+      "concept": "Motion Is Everything — una galleria impossibile di sculture generate matematicamente",
+      "colors": {
+        "bg": "#f4f1ea",
+        "fg": "#1b1c1e",
+        "accent": "#e63a1e"
+      }
     }
   ]
 }
