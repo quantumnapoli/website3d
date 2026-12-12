@@ -102,7 +102,7 @@ export function createColony() {
   const appear = new Float32Array(N);
   const cells = new Float32Array(N * 4);
   const links = new Float32Array(N * 4);
-  const state = { count: 1, k: 0.9, tube: 0, bound: 2, growth: 0, weights: [1, 0, 0], topology: 0 };
+  const state = { count: 1, k: 0.9, tube: 0, bound: 2, extent: 1, growth: 0, weights: [1, 0, 0], topology: 0 };
 
   /** Crescita alla quale esistono n cellule complete (n reale: interpola tra due cellule). */
   function gAt(n) {
@@ -164,7 +164,7 @@ export function createColony() {
     cx /= cw || 1; cy /= cw || 1; cz /= cw || 1;
 
     const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    let bound = 0;
+    let bound = 0, extent = 0;
     const ex = 1 + expand * 0.9;
     for (let i = 0; i < N; i++) {
       const q = i * 4;
@@ -175,9 +175,15 @@ export function createColony() {
       const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw;
       const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
       cells[q] = x1; cells[q + 1] = y2; cells[q + 2] = z2;
-      if (i < count) bound = Math.max(bound, Math.hypot(x1, y2, z2) + cells[q + 3]);
+      if (i < count) {
+        const d = Math.hypot(x1, y2, z2);
+        bound = Math.max(bound, d + cells[q + 3]);
+        // ingombro senza il respiro dei raggi: serve all'inquadratura, che non deve inseguire la pulsazione
+        extent = Math.max(extent, d + cells[q + 3] / (1 + 0.035 * Math.sin(time * 1.15 + i * 1.7)));
+      }
     }
     state.bound = bound + 0.55 + state.k * 0.2;
+    state.extent = extent;
 
     for (let i = 0; i < N; i++) {
       const q = i * 4, j = T[dom].par[i] * 4;

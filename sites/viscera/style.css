@@ -215,9 +215,9 @@ h2 {
   letter-spacing: 0.36em; text-transform: uppercase;
 }
 .title .w { display: inline-block; white-space: nowrap; }
-.title .ch { display: inline-block; opacity: 0; transition: opacity 2s var(--ease) calc(0.5s + var(--i) * 85ms); }
+.title .ch { display: inline-block; opacity: 0; transition: opacity 1s var(--ease) calc(0.2s + var(--i) * 40ms); }
 .is-ready .title .ch { opacity: 1; }
-.copy--hero .cap, .copy--hero .hint { opacity: 0; transition: opacity 1.6s var(--ease) 2.4s; }
+.copy--hero .cap, .copy--hero .hint { opacity: 0; transition: opacity 1.2s var(--ease) 1s; }
 .is-ready .copy--hero .cap, .is-ready .copy--hero .hint { opacity: 1; }
 
 .copy--left { left: clamp(30px, 8.5vw, 136px); bottom: 15vh; width: min(30rem, 78vw); }
@@ -313,7 +313,11 @@ h2 {
   .spec { margin-top: 1.1rem; }
   .spec div { grid-template-columns: 7.2rem 1fr; padding: 0.5rem 0; }
   .copy--hero { bottom: calc(var(--pad) + 52px); width: 86vw; }
-  .title { letter-spacing: 0.3em; padding-left: 0.3em; font-size: clamp(1.5rem, 7.4vw, 2.2rem); margin: 1.1rem 0 1.3rem; }
+  /* il titolo va a capo dopo FUTURE: due righe bilanciate che stanno nello schermo anche a 320 px */
+  .title {
+    letter-spacing: 0.3em; padding-left: 0.3em; font-size: clamp(1.4rem, 7.4vw, 2.2rem);
+    max-width: 10.4em; margin: 1.1rem auto 1.3rem; text-wrap: balance;
+  }
   .copy--dna {
     left: 0; right: 0; top: auto; bottom: 0; margin: 0; width: auto; height: auto;
     padding: 0 var(--pad) calc(14px + env(safe-area-inset-bottom));

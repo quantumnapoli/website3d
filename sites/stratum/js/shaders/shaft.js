@@ -60,8 +60,8 @@ void main(){
   // La normale si piega per frammento con il gradiente; alle derivate di schermo (bumpNormal) restano solo le
   // strutture larghe di ogni zona: giunti del basalto, bande dell'agata, piani di faglia, vene.
   float px = length(fwidth(p));
-  vec4 gLow = grain(p * .4, px * .4, 4, .8);
-  vec4 gHi = grain(p * 2.6 + 3., px * 2.6, 6, .82);
+  vec4 gLow = grain(p * .4, px * .4, 4, .5, .8);
+  vec4 gHi = grain(p * 2.6 + 3., px * 2.6, 6, .6, .75);
   float nLow = gLow.x - .03, nHi = gHi.x;
   vec3 alb = vec3(0.), emi = vec3(0.);
   float relief = 0., spec = .03, gloss = 30., lamK = 0., hardK = 0.;
@@ -132,7 +132,7 @@ void main(){
   }
 
   // forme larghe + grana fine (spenta nella geode), poi le strutture di zona, poi laminazioni e smusso degli strati
-  N = tiltNormal(N, gLow.yzw * (.4 * .5) + gHi.yzw * (2.6 * .2 * (1. - wGeo)), 1.7);
+  N = tiltNormal(N, gLow.yzw * (.4 * .5) + gHi.yzw * (2.6 * .13 * (1. - wGeo)), 1.7);
   N = bumpNormal(p, N, relief, 1.7);
   strataLamD = lamK; strataHardD = hardK;
   // il faro arriva radente sulle pareti: basta una piega minima perché le laminazioni si leggano
@@ -153,12 +153,22 @@ void main(){
 }
 `;
 
-/** Colonne di basalto (istanze): prismi esagonali. La normale viene dalle derivate, quindi le facce restano piane. */
+/**
+ * Colonne di basalto (istanze): prismi esagonali a contatto, opachi.
+ *  - normale di faccia in forma chiusa: per i fianchi la normale radiale della geometria si aggancia alla faccia
+ *    esagonale più vicina, per le teste è la verticale. Niente derivate di schermo: gli spigoli restano puliti;
+ *  - basalto quasi nero, con grana quintica a banda limitata (GRAIN) e una tinta diversa per ogni colonna;
+ *  - testa: spalla consumata (lo spigolo è arrotondato, più chiaro e più lucido: è lì che il faro lascia un filo
+ *    di luce), giunto scuro e sottile con le colonne vicine, una crepa fine, superficie appena a catino o a cupola;
+ *  - fianco: spigoli vivi appena consumati, fratture trasversali (i "tamburi" in cui la colonna si spezza), luce di
+ *    taglio del faro con un po' di avvolgimento, così le facce si distinguono una dall'altra come canne d'organo.
+ * Tutte le linee sottili sono larghe almeno un pixel e sfumate con fwidth.
+ */
 export const COLUMN_VERT = /* glsl */ `
 attribute float aRnd;
-varying vec3 vPos; varying vec3 vLocal; varying float vRnd;
+varying vec3 vPos; varying vec3 vLocal; varying vec3 vGeoN; varying float vRnd;
 void main(){
-  vLocal = position; vRnd = aRnd;
+  vLocal = position; vRnd = aRnd; vGeoN = normal;
   vec4 w = instanceMatrix * vec4(position, 1.);
   vPos = w.xyz;
   gl_Position = projectionMatrix * viewMatrix * w;
@@ -166,36 +176,62 @@ void main(){
 `;
 export const COLUMN_FRAG = /* glsl */ `
 precision highp float;
-#define FBM_OCTAVES 3
-${NOISE}
-${BUMP}
+${glsl.hash}
+${GRAIN}
 ${FOG_DEEP}
 ${LAMP}
 uniform vec3 uAmb; uniform vec3 uSkyCol; uniform float uSky;
-varying vec3 vPos; varying vec3 vLocal; varying float vRnd;
+varying vec3 vPos; varying vec3 vLocal; varying vec3 vGeoN; varying float vRnd;
 void main(){
-  vec3 N = normalize(cross(dFdx(vPos), dFdy(vPos)));
   vec3 V = normalize(cameraPosition - vPos);
-  if (dot(N, V) < 0.) N = -N;
-  float top = smoothstep(.5, .9, N.y);
-  float n = fbm(vPos * vec3(1.5, .3, 1.5) + vRnd * 23.);
-  // distanza esagonale dal centro della colonna: gli spigoli consumati sono più chiari
+  float top = step(.5, abs(vGeoN.y));
+  float tint = .7 + .7 * fract(vRnd * 7.1);
+  // grana allungata lungo la colonna, diversa da una colonna all'altra
+  const vec3 sc = vec3(1.7, .4, 1.7);
+  vec4 g = grain(vPos * sc + vRnd * 37., length(fwidth(vPos)) * 1.7, 4, .55, .8);
+  float n = g.x;
   vec2 h = vLocal.xz;
+  // le misure e le loro derivate si calcolano fuori dai rami (dentro un ramo le derivate non sono definite)
+  // distanza esagonale dal centro: 0 al centro, .866 sullo spigolo della testa
   float hd = max(abs(h.x), max(abs(h.x * .5 + h.y * .866), abs(h.x * .5 - h.y * .866)));
-  float edge = smoothstep(.72, .86, hd);
-  vec3 alb = mix(vec3(.036, .035, .036) * (.5 + n), vec3(.046, .045, .044) * (.7 + .6 * n), top) * (.75 + .5 * vRnd);
-  // testa della colonna: più scura al centro, spigolo consumato più chiaro, una crepa che la attraversa
-  float crk = 1. - smoothstep(0., .035, abs(h.x * cos(vRnd * 40.) + h.y * sin(vRnd * 40.) + (n - .5) * .5));
-  alb *= mix(1., (.62 + .5 * hd * hd + .7 * edge) * (1. - .5 * crk), top);
-  // fratture orizzontali sui fianchi
-  float cr = 1. - smoothstep(0., .03, abs(fract(vPos.y * .31 + vRnd * 9.) - .5));
-  alb *= 1. - .6 * cr * (1. - top);
-  N = bumpNormal(vPos, N, n, mix(.7, .25, top));
+  float ca = vRnd * 40.;
+  float dl = h.x * cos(ca) + h.y * sin(ca) + (n - .5) * .35 + (fract(vRnd * 11.7) - .5) * .5;
+  // distanza dallo spigolo verticale più vicino: 0 sullo spigolo, .5 a metà faccia
+  float fa = fract(atan(h.x, h.y) / 1.0471976);
+  float ed = min(fa, 1. - fa);
+  float yy = vPos.y * (.2 + .22 * fract(vRnd * 9.1)) + vRnd * 13.;
+  float wHd = fwidth(hd), wDl = fwidth(dl), wEd = fwidth(ed), wYy = fwidth(yy);
+  vec3 N, alb; float gloss;
+  if (top > .5){
+    float seam = smoothstep(.866 - max(.05, 2. * wHd), .866, hd);
+    float shoulder = smoothstep(.6, .85, hd);
+    float bowl = (fract(vRnd * 5.3) - .5) * .7;
+    vec2 slope = h / max(length(h), 1e-4) * (shoulder * shoulder * 1.2 + bowl * hd);
+    N = normalize(vec3(slope.x, 1., slope.y)) * sign(vGeoN.y);
+    float crack = (1. - smoothstep(.012, .024 + 1.5 * wDl, abs(dl))) * step(.3, fract(vRnd * 3.7));
+    alb = vec3(.0105, .011, .0125) * tint * (.86 + .28 * n);
+    alb *= (1. + 1.1 * shoulder) * (1. - .7 * crack) * (1. - .8 * seam);
+    gloss = .012 + .085 * shoulder * (1. - seam);
+    N = tiltNormal(N, g.yzw * sc, .22);
+  } else {
+    float k = floor(atan(vGeoN.x, vGeoN.z) / 1.0471976);
+    float ang = (k + .5) * 1.0471976;
+    N = vec3(sin(ang), 0., cos(ang));
+    float arris = 1. - smoothstep(0., max(.08, 2. * wEd), ed);
+    N = normalize(mix(N, normalize(vec3(h.x, 0., h.y)), arris * .55));
+    float drum = 1. - smoothstep(.01, .022 + 1.5 * wYy, abs(fract(yy) - .5));
+    alb = vec3(.031, .0315, .034) * tint * (.75 + .5 * n);
+    alb *= (1. + .5 * arris) * (1. - .45 * drum);
+    gloss = .02 + .05 * arris;
+    N = tiltNormal(N, g.yzw * sc, .45);
+  }
   vec3 L; float att;
-  vec3 light = lampLight(vPos, N, L, att);
-  light += uSkyCol * uSky * .5 * max(N.y, 0.) + uAmb;
+  lampLight(vPos, N, L, att);
+  float ndl = dot(N, L);
+  float dif = mix(max((ndl + .15) / 1.15, 0.), max(ndl, 0.), top);
+  vec3 light = uLampCol * att * dif + uSkyCol * uSky * .5 * max(N.y, 0.) + uAmb;
   vec3 col = alb * light;
-  col += uLampCol * att * pow(max(dot(N, normalize(L + V)), 0.), 36.) * (.05 + .04 * top);
+  col += uLampCol * att * pow(max(dot(N, normalize(L + V)), 0.), 42.) * gloss;
   col = applyFog(col, vPos);
   gl_FragColor = vec4(col, 1.);
 }
@@ -275,6 +311,7 @@ void main(){
 export const MOTE_VERT = /* glsl */ `
 attribute vec4 aSeed;
 uniform float uTime; uniform float uRise; uniform vec2 uSpan; uniform float uSize; uniform float uPx; uniform float uTwinkle; uniform float uLit; uniform float uWobble;
+uniform float uSoft; uniform float uAlpha;
 uniform vec3 uLampPos; uniform vec3 uLampDir; uniform float uLamp;
 varying float vA;
 void main(){
@@ -289,9 +326,63 @@ void main(){
   float beam = smoothstep(.55, .95, dot(dl / ld, uLampDir)) * uLamp / (1. + ld * ld * .012);
   // le particelle svaniscono ai due capi dell'intervallo: niente comparse improvvise
   float edge = smoothstep(0., 4., p.y - uSpan.x) * (1. - smoothstep(uSpan.y - 4., uSpan.y, p.y - uSpan.x));
-  vA = tw * mix(1., beam, uLit) * edge * smoothstep(.5, 2.5, dist) * (1. - smoothstep(34., 60., dist));
-  gl_PointSize = min(uPx * uSize * (.45 + ph) / dist, 40.);
+  vA = uAlpha * tw * mix(1., beam, uLit) * edge * smoothstep(.5, 2.5, dist) * (1. - smoothstep(34., 60., dist));
+  float size = uPx * uSize * (.45 + ph) / dist;
+  // uSoft: i granelli lontani, che diventerebbero punti di un pixel, svaniscono invece di restare accesi.
+  // Contro il fondo buio del pozzo una nuvola di punti minuscoli si legge come un cielo stellato
+  vA *= mix(1., smoothstep(1.2, 3.2, size), uSoft);
+  gl_PointSize = min(mix(size, max(size, 2.), uSoft), 40.);
   gl_Position = projectionMatrix * mv;
+}
+`;
+
+/**
+ * BAGLIORE DEL FONDO. Il pozzo sbuca nella volta della camera magmatica, che si accende solo più avanti: fino ad
+ * allora la bocca in fondo sarebbe un buco vuoto. Un disco la chiude e mostra ciò che si vedrebbe da lontano:
+ * il calore del lago, sfocato dalla distanza e immerso nella foschia della zona. Da molto in alto resta solo la
+ * foschia (roccia buia); nelle faglie affiora un bagliore rosso; quando la camera magmatica vera compare, il disco
+ * si dissolve (uAlpha).
+ * Il bagliore non ha bordo: si spegne verso la parete delle ultime strettoie (uThroat). Per ogni frammento si misura
+ * quanto il raggio di vista passa vicino a quella parete (0 lungo l'asse, 1 sul bordo): il calore resta al centro
+ * della bocca e sfuma nella foschia prima di toccare la roccia, da qualunque punto lo si guardi.
+ */
+export const GLOW_VERT = /* glsl */ `
+varying vec3 vPos;
+void main(){
+  vec4 w = modelMatrix * vec4(position, 1.);
+  vPos = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}
+`;
+export const GLOW_FRAG = /* glsl */ `
+precision highp float;
+#define FBM_OCTAVES 3
+${NOISE}
+${glsl.worley}
+${HEAT}
+uniform vec3 uFogCol; uniform float uFogDen; uniform float uTime; uniform float uAlpha; uniform float uGlow;
+uniform vec4 uThroat[2];   // ultime strettoie del pozzo: (x e z dell'asse, quota, raggio)
+varying vec3 vPos;
+void main(){
+  vec3 rd = vPos - cameraPosition;
+  float rho = 0.;
+  for (int i = 0; i < 2; i++){
+    float h = cameraPosition.y - uThroat[i].z;
+    vec2 c = cameraPosition.xz + rd.xz * (h / max(-rd.y, 1e-3));
+    // una strettoia conta finché la macchina le sta sopra
+    rho = max(rho, length(c - uThroat[i].xy) / uThroat[i].w * smoothstep(0., 8., h));
+  }
+  float core = 1. - smoothstep(.05, .9, rho);
+  vec2 q = vPos.xz * .3;
+  float n = fbm(q * .4 + vec2(uTime * .008, 0.));
+  vec2 w = worley(q + (n - .5) * 1.2);
+  // crepe larghe e appena accennate: è un bagliore visto da lontano, non il lago a fuoco
+  float crack = 1. - smoothstep(0., .7, w.y - w.x);
+  vec3 col = heatColor(.38 + .16 * n + .1 * crack) * uGlow * core * core;
+  // il calore buca la foschia un po' più della roccia
+  float d = length(rd);
+  col = mix(uFogCol, col, exp(-d * uFogDen * .7));
+  gl_FragColor = vec4(col, uAlpha);
 }
 `;
 export const MOTE_FRAG = /* glsl */ `

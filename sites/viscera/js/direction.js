@@ -77,11 +77,22 @@ export function createDirection(timeline, stage) {
     { p: 1, pos: [0, 0, 27], target: [0, 0, 0], fov: F, hold: true, m: { pos: [0, 0, 39] } },
   ], { parallax: [0.9, 0.55], parallaxTarget: 0.15, fitAmount: 0.3 });
 
+  // Hero: l'organismo deve dominare a qualunque stadio (una cellula all'apertura, quattro dopo pochi secondi,
+  // una decina scorrendo). Finché dura l'hero la distanza della camera non viene dalle chiavi ma dall'ingombro
+  // dell'organismo (fit.R, aggiornato dalla scena con un ritardo morbido): il suo diametro occupa circa metà
+  // dell'altezza della finestra, oppure il 62% della larghezza quando la finestra è stretta. Verso la fine
+  // dell'hero il peso scende a zero e tornano a valere le chiavi.
+  const fit = { R: 1 };
+  const fitW = track([{ p: 0, v: 1 }, { p: P('hero', 0.3), v: 1 }, { p: P('hero', 1), v: 0 }]);
+  const FIT_H = 0.54, FIT_W = 0.62;
+
   // spostamento dell'inquadratura in frazioni di schermo (x destra, y alto): tiene il soggetto dove serve
   // al testo. Desktop: composizione laterale; verticale: soggetto in alto, testi e comandi sotto il pollice.
   const offD = track([
     { p: 0, v: [0, 0.1] }, { p: P('hero', 0.6), v: [0.03, 0.09] }, { p: P('hero', 1), v: [0.1, 0.03] }, { p: P('origine', 0.4), v: [0.17, 0] },
     { p: P('origine', 0.72), v: [0, 0] }, { p: T4[0], v: [0, 0] }, { p: P('ecosistemi', 0.4), v: [0.16, 0.04] },
+    // l'organismo resta a destra finché il testo dell'ecosistema è leggibile, poi passa a sinistra per l'editor
+    { p: P('ecosistemi', 0.8), v: [0.16, 0.04] },
     { p: P('dna', 0.13), v: [-0.17, 0.02] }, { p: P('dna', 0.95), v: [-0.17, 0.02] }, { p: P('finale', 0.28), v: [0, 0.03] }, { p: 1, v: [0, 0.03] },
   ]);
   const offM = track([
@@ -143,6 +154,11 @@ export function createDirection(timeline, stage) {
     else {
       (name === 'organism' ? organismRig : name === 'molecular' ? molecularRig : membraneRig).update(p, dt, ptr);
       if (name === 'organism') {
+        const w = fitW(p);
+        if (w > 0) {
+          const D = fit.R / (Math.tan((c.fov * Math.PI) / 360) * Math.min(FIT_H, FIT_W * stage.size.aspect));
+          c.position.multiplyScalar(1 + (D / c.position.length() - 1) * w);
+        }
         const o = (portrait() ? offM : stage.size.aspect > 1.9 && quality.coarse ? offL : offD)(p);
         const W = stage.size.w, H = stage.size.h;
         if (o[0] || o[1]) c.setViewOffset(W, H, -o[0] * W, o[1] * H, W, H); else c.clearViewOffset();
@@ -176,5 +192,5 @@ export function createDirection(timeline, stage) {
     return fin;
   }
 
-  return { P, T1, T2, T3, T4, plan, cams, camera, tunnelZ, fieldLog, portrait, finaleState };
+  return { P, T1, T2, T3, T4, plan, cams, camera, tunnelZ, fieldLog, portrait, finaleState, fit };
 }

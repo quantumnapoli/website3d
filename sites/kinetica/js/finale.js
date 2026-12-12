@@ -7,7 +7,7 @@
 // alla loro misura e diventano vermiglie quando si fermano. Il modulo arriva con import() vicino alla sala.
 import * as THREE from 'three';
 import { quality, rng } from '../_shared/engine/vol3/index.js';
-import { choreoMaterial, CHOREO_COMMON } from './sculpture.js';
+import { choreoMaterial, barGeometry, CHOREO_COMMON } from './sculpture.js';
 import { C } from './config.js';
 
 const TARGET = quality.pick(1100, 760, 440);
@@ -117,7 +117,7 @@ export async function createNave(ctx, room, gallery) {
     rnd[i * 4] = Math.min(1, Math.max(0, (u + 0.5) * 0.72 + rand() * 0.28));
     rnd[i * 4 + 1] = rand(); rnd[i * 4 + 2] = rand(); rnd[i * 4 + 3] = rand();
   }
-  const geo = new THREE.BoxGeometry(1, 1, 1);
+  const geo = barGeometry({ bevel: 0.1, crownY: 0.14 });
   geo.setAttribute('aFrom', new THREE.InstancedBufferAttribute(from, 3));
   geo.setAttribute('aTo', new THREE.InstancedBufferAttribute(to, 4));
   geo.setAttribute('aRnd', new THREE.InstancedBufferAttribute(rnd, 4));

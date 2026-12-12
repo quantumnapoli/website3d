@@ -130,7 +130,9 @@ font incorporati), `media/favicon.svg`.
 **Interfaccia.** Due fasce cinematografiche sottili in HTML. In alto marchio, claim e il tasto Console, sempre
 presente. In basso la **striscia strumenti** (quota della camera, vento, copertura in ottavi, dichiarazione
 "Simulazione creativa") e la **striscia sinottica**: sei glifi disegnati a mano, uno per fenomeno, che sono la
-navigazione. Il loader è un vortice che si forma in base all'avanzamento reale del caricamento (fette del volume di
+navigazione. È acceso un glifo solo per volta, quello della battuta corrente (bianco pieno e barra arancio); al
+passaggio del puntatore gli altri si schiariscono senza arrivare al bianco, e il glifo appena premuto non resta
+schiarito mentre il puntatore gli è ancora sopra. Il loader è un vortice che si forma in base all'avanzamento reale del caricamento (fette del volume di
 rumore, compilazione degli shader).
 
 ## Storyboard
@@ -191,19 +193,34 @@ js/shaders/*.glsl.js  noise, atmosphere (atmosfera + campo delle nubi), sky, sur
 **Passate per frame**
 
 1. **Cielo** (risoluzione ridotta: 0,50 / 0,42 / 0,35 dello stage secondo il livello di qualità). Raymarching delle
-   nubi nello strato [base, cima]: passi distribuiti in modo quadratico con sfasamento per pixel, cammino verso il
-   sole (3–4 campioni), legge di Beer con termine di scattering multiplo e "powder", integrazione che conserva
-   l'energia, due lampi come luci puntiformi, prospettiva aerea. Poi aurora (tende analitiche su una pila di quote)
-   e colonne di pioggia sotto la base. Uscita: rgb = luce, a = trasmittanza.
-2. **Filtro del cielo** 3×3 alla stessa risoluzione (scioglie lo sfasamento del raymarching).
+   nubi nello strato [base, cima] in due tempi: *nodi* a passo quadratico (fitti vicino, radi lontano) dove si
+   controlla soltanto se c'è nube, e *campioni fini* nei tratti che la toccano (fino a 3–4 per tratto e 18–40 per
+   raggio; l'ingresso nella nube si cerca per bisezione). Ogni campione fine ha il suo cammino verso il sole (3–4
+   letture), legge di Beer con termine di scattering multiplo e "powder", integrazione che conserva l'energia, due
+   lampi come luci puntiformi, prospettiva aerea. I nodi sono sfasati per pixel con una piastrella 3×3. Poi aurora
+   (tende analitiche su una pila di quote, allargate secondo l'impronta del pixel e del passo di quota: niente
+   righe) e colonne di pioggia sotto la base. Uscita: rgb = luce, a = trasmittanza.
+2. **Filtro del cielo** 3×3 alla stessa risoluzione: media esattamente le nove fasi della piastrella.
 3. **Superficie** (0,80 / 0,60 / 0,50): raymarching del campo d'altezza; acqua (Fresnel, riflesso dell'atmosfera e
    del target del cielo, riflesso del sole, luce nelle creste, schiuma a chiazze, ombre delle nubi) e sabbia
    (increspature, ombra propria delle dune, retroriflessione, velo radente). Numero di ottave e dettaglio scendono
-   con l'impronta del pixel.
-4. **Composizione** a piena risoluzione nel target HDR: atmosfera + disco del sole + stelle + superficie + nubi + velo.
-5. **Geometria additiva**: fulmini e particelle.
-6. **Bloom** per soglia e **passata finale** del nucleo: esposizione (con un "diaframma" che si chiude quando il sole
+   con l'impronta del pixel. Ogni texel lancia 2–3 raggi uno sopra l'altro: il secondo riparte da dove il primo ha
+   toccato e si calcola un secondo colore solo se scavalca una cresta.
+4. **Antialiasing della superficie** alla stessa risoluzione (ricerca del bordo lungo la sua direzione, famiglia
+   FXAA): ammorbidisce i profili delle onde e delle dune e la linea dell'orizzonte prima dell'ingrandimento.
+5. **Composizione** a piena risoluzione nel target HDR: atmosfera + disco del sole + stelle + superficie + nubi + velo.
+6. **Geometria additiva**: fulmini e particelle.
+7. **Bloom** per soglia e **passata finale** del nucleo: esposizione (con un "diaframma" che si chiude quando il sole
    è in quadro), vignettatura, tone mapping ACES, dominante calda nel finale, grana.
+
+**Perché due tempi nelle nubi.** Una nube densa diventa opaca in poche decine di metri mentre i nodi distano
+centinaia di metri: con un solo campione per tratto il colore dipendeva da dove cadeva quel campione, e lo
+sfasamento per pixel trasformava i gradoni in un retino leggibile a scala 1. Con i campioni fini la varianza è
+tolta alla fonte: il fotogramma singolo è continuo, senza accumulo nel tempo.
+
+**Profilo verticale delle nubi** (`cloudProfile` in `atmosphere.glsl.js`). Con molta copertura è quello di uno
+strato (base piatta, cima che cala). Con poca copertura è una campana senza tratti piatti: fondo e cima di ogni
+cumulo isolato li decide il rumore, non il taglio dello strato.
 
 **Parametri** (`js/params.js`). `W` ha venti voci: i sei della console (`wind`, `cloud`, `precip`, `turb`, `light`,
 `elec`) più direzione del vento, azimut del sole, intensità della cella, vorticità, raggio dell'occhio, polvere,
@@ -260,29 +277,36 @@ sinottica, finale).
 ## Performance misurate
 
 Misure di `scripts/vol3.mjs perf` (scroll reale con la rotella) su Chromium headless con **GPU software
-(SwiftShader)**, su una macchina a 4 core con carico medio tra 3,3 e 5,1 durante la misura (altri siti della
-collezione in lavorazione in parallelo). I valori assoluti sono molto pessimistici e non rappresentano una GPU reale:
-**nessuna misura su hardware reale è stata fatta**.
+(SwiftShader)**, su una macchina a 4 core con altri siti della collezione in lavorazione in parallelo: carico medio
+5,75 all'inizio della misura desktop e 2,7 all'inizio di quella mobile. I valori assoluti sono molto pessimistici e
+non rappresentano una GPU reale: **nessuna misura su hardware reale è stata fatta**.
 
 | Misura | Desktop 1440×900 | Mobile 390×844 |
 |---|---|---|
 | Livello di qualità scelto | mid | low |
-| fps medi | 10,8 | 29,7 |
-| Tempo di frame p50 / p95 / p99 (ms) | 83,4 / 133,4 / 216,6 | 33,3 / 50 / 66,6 |
-| Scala dello stage inizio → fine | 0,8 → 0,55 | 0,9 → 0,7 |
-| Pixel renderizzati a fine misura | 792×495 | 273×590 |
-| Caricamento (ms) | 2117 | 1265 |
-| LCP (ms) | 3180 | 2832 |
-| CLS | 0,0049 | 0,0011 |
-| INP di un click (ms) | 160 | 32 |
-| Draw call / programmi / texture | 12 / 11 / 12 | 10 / 11 / 10 |
+| fps medi | 8,1 | 28,6 |
+| Tempo di frame p50 / p95 / p99 (ms) | 116,7 / 183,4 / 266,7 | 33,3 / 50 / 50,1 |
+| Scala dello stage inizio → fine | 0,8 → 0,55 | 0,8 → 0,75 |
+| Pixel renderizzati a fine misura | 792×495 | 292×633 |
+| Caricamento (ms) | 3262 | 1445 |
+| LCP (ms) | 4496 | 2864 |
+| CLS | 0,0049 | 0,0009 |
+| INP di un click (ms) | 160 | 72 |
+| Draw call / programmi / texture | 13 / 12 / 13 | 11 / 12 / 11 |
 | Heap JS (MB) | 10 | 10 |
-| Risorse trasferite (KB) | 1093 | 1093 |
+| Risorse trasferite (KB) | 1108 | 1108 |
 | Errori in console | 0 | 0 |
 
-Tempo per passata (`window.__exp.debug.profile()`, SwiftShader, stage a 0,55 = 792×495, livello mid, con la
-superficie ancora a 0,65 invece di 0,60): cielo 34–79 ms (il massimo sul vortice visto dall'alto), superficie
-19–45 ms (il massimo nell'hero, a pelo d'acqua), composizione 7–9 ms, bloom e finale 17–18 ms.
+Tempo per passata (`window.__exp.debug.profile()`, SwiftShader, stage a 0,55 = 792×495, livello mid, carico medio
+tra 2,3 e 2,9): cielo 61–125 ms (il massimo sul vortice visto dall'alto), superficie con il suo antialiasing
+19–66 ms (il massimo sulle dune; 49 ms nell'hero), composizione 7–8 ms, bloom e finale 16–24 ms.
+
+**Costo delle correzioni di resa.** Prima dei campioni fini nelle nubi e dei raggi in più sulla superficie la
+stessa misura dava 10,8 fps su desktop e 29,7 su mobile, con il cielo a 34–79 ms e la superficie a 19–45 ms. Nel
+confronto diretto sulle otto battute (raymarching precedente contro quello attuale, stessa scala) il cielo costa
+sulla GPU software tra 1,4 e 2,1 volte tanto. È il prezzo di nubi continue nel fotogramma singolo (niente retino a
+scala 1); i valori sono indicativi, perché il carico della macchina cambiava da una misura all'altra e non esiste
+un confronto su GPU reale.
 
 ## Avvio locale e deploy
 
@@ -315,16 +339,16 @@ Quindici criteri del §10 del prompt, voto da 1 a 10. **S** = valutazione sogget
 |---|---|---|---|
 | Originalità creativa | 8 | S | Un solo simulatore attraversato dallo scroll e comandabile; mare → duna come stessa superficie |
 | Impatto della prima schermata | 7 | S | Cella temporalesca al tramonto con fulmine; la cella non ha ancora la forma a incudine di un cumulonembo |
-| Qualità del rendering 3D | 7,5 | S | Nubi volumetriche con luce propria, vortice e aurora convincenti; morbide alle scale basse |
+| Qualità del rendering 3D | 7,5 | S | Nubi volumetriche con luce propria, continue anche a scala 1 (scatti ingranditi); vortice e aurora convincenti; morbide alle scale basse |
 | Qualità dei materiali | 7 | S | Acqua e nubi buone; sabbia e schiuma più semplici |
-| Fluidità delle animazioni | 6 | M | 10,8 fps desktop e 29,7 fps mobile su GPU software; nessuna misura su GPU reale |
+| Fluidità delle animazioni | 6 | M | 8,1 fps desktop e 28,6 fps mobile su GPU software; nessuna misura su GPU reale |
 | Qualità tipografica | 8 | S | Cormorant corsivo come cartello + Sofia Sans condensato per i dati; font locali |
 | Coerenza narrativa | 8 | S | Ogni passaggio è un cambio di parametri, non un taglio |
 | Innovazione delle interazioni | 8 | M | Console sugli stessi parametri dello scroll: 11 controlli sulla console in `scripts/actions/tempesta.mjs` superati |
 | Usabilità | 8 | M | Navigazione sinottica, "Ricomincia", Esc, rilascio allo scroll: verificati da `check` |
 | Accessibilità | 7 | M | Reduced-motion, senza WebGL, tastiera e `inert` verificati; contrasto non misurato, nessuna prova con screen reader |
 | Esperienza mobile | 7 | M | Verticale e orizzontale senza overflow; solo in emulazione, nessun dispositivo reale |
-| Performance | 6 | M | Tabella sopra; qualità adattiva su tre leve; costo alto del cielo sul vortice |
+| Performance | 5,5 | M | Tabella sopra; qualità adattiva su tre leve; il cielo è la passata più cara (massimo sul vortice) e sulla GPU software costa più di prima delle correzioni di resa |
 | Stabilità tecnica | 9 | M | `test-sites` PASS, `check` tutto superato (perdita e ripristino del contesto inclusi), 0 errori in console |
 | Memorabilità del brand | 7,5 | S | Marchio a isobare, claim, vortice come immagine guida |
 | Differenziazione rispetto agli altri quattro | 8 | S | Unico sito fatto solo di atmosfera (nessun oggetto); gli altri quattro siti non sono stati esaminati dall'autore |
@@ -334,8 +358,15 @@ Quindici criteri del §10 del prompt, voto da 1 a 10. **S** = valutazione sogget
 - **Nessuna prova su hardware reale**: tutte le misure e gli screenshot vengono da Chromium headless con SwiftShader.
   Safari e Firefox non sono stati provati.
 - **Suono non realizzato** (era facoltativo): non c'è alcun tasto audio.
-- Le nubi sono calcolate a risoluzione ridotta senza accumulo temporale: alle scale basse sono morbide e i bordi
-  possono mostrare una leggera trama.
+- Le nubi sono calcolate a risoluzione ridotta senza accumulo temporale: alle scale basse sono morbide. La
+  continuità del fotogramma singolo è stata controllata sugli scatti a scala 1 (desktop profilo mid: hero, temporale
+  e aurora ingranditi, console a grandezza naturale; desktop con `--hw`: hero e aurora ingranditi; mobile profilo
+  low: hero e aurora ingranditi), non su una GPU reale.
+- I cumuli isolati hanno il fondo quasi piatto (è la quota di condensazione): visti da lontano e di taglio possono
+  leggersi come lenti. Nella battuta dell'aurora le poche nubi rimaste sono rese come veli sottili (`thick` 0,4).
+- Superficie: i raggi in più tolgono gradini e perline dai profili delle creste fino a strisce di circa mezzo texel;
+  dettagli ancora più sottili, alla scala minima (0,55), possono sfarfallare. Controllato su quattro fotogrammi del
+  preset "Tempesta" a scala 0,55 e sugli scatti di `check`.
 - I fulmini sono nastri additivi senza test di profondità: non vengono nascosti da una nube che sta davanti.
 - Il "muro" della tempesta di sabbia è lo stesso strato di nubi tinto d'ocra: si legge più come foschia densa che
   come un fronte netto.

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { quality, track, rng } from '../_shared/engine/vol3/index.js';
 import { ZONES, shaftAxis, fbm, ridged, unitIndex, UNIT_HARD, smoothstep, lerp } from './world.js';
-import { TUBE_VERT, TUBE_FRAG, COLUMN_VERT, COLUMN_FRAG, CRYSTAL_VERT, CRYSTAL_FRAG, MOTE_VERT, MOTE_FRAG } from './shaders/shaft.js';
+import { TUBE_VERT, TUBE_FRAG, COLUMN_VERT, COLUMN_FRAG, CRYSTAL_VERT, CRYSTAL_FRAG, MOTE_VERT, MOTE_FRAG, GLOW_VERT, GLOW_FRAG } from './shaders/shaft.js';
 
 const TAU = Math.PI * 2;
 const LAMP_GAIN = 9;
@@ -15,10 +15,6 @@ const radiusAt = track([
   { p: 17.5, v: 74 }, { p: 19, v: 15 }, { p: 21, v: 7.6 }, { p: 24, v: 5.3 }, { p: 48, v: 4.7 }, { p: 68, v: 5.4 },
   { p: 74, v: 9.6 }, { p: 116, v: 9.6 }, { p: 121, v: 7.4 }, { p: 129, v: 11.5 }, { p: 142, v: 13.5 }, { p: 157, v: 10.5 },
   { p: 167, v: 5.6 }, { p: 190, v: 5 }, { p: 211, v: 5.6 }, { p: 232, v: 6.4 }, { p: 246, v: 8.6 }, { p: 254, v: 15 },
-]);
-// imbuto delle colonne: raggio libero al centro della sala del basalto
-const funnelAt = track([
-  { p: 72, v: 9.2 }, { p: 80, v: 6.3 }, { p: 96, v: 3.7 }, { p: 108, v: 5.4 }, { p: 118, v: 8.7 }, { p: 122, v: 9.8 },
 ]);
 
 // piani di faglia: un punto sull'asse, la normale del piano, lo scarto degli strati (unità di mondo) e il gradino in parete
@@ -100,27 +96,55 @@ function buildTube() {
   return g;
 }
 
-/** Colonne di basalto: prismi esagonali su una griglia a nido d'ape; l'imbuto decide dove comincia e finisce ognuna. */
+/**
+ * Colonne di basalto: prismi esagonali a contatto su una griglia a nido d'ape, come in un colonnato vero
+ * (il lato del prisma è il passo della griglia: tra una colonna e l'altra non resta vuoto).
+ * La sala è un anfiteatro a gradoni attorno all'asse del pozzo: quattro terrazze di teste, larghe due o tre
+ * colonne, separate da pareti di fianchi; sotto la strettoia le colonne restano appese e si accorciano verso
+ * il centro. Dentro ogni terrazza le teste stanno a quote diverse (scalini da un quarto di unità, qualche colonna
+ * più alta, qualche tamburo mancante): è quel ritmo irregolare a far leggere il selciato.
+ */
+const BENCHES = [
+  // raggio libero al centro e quota delle teste di ogni terrazza
+  { r: 7.5, top: -76.2 },
+  { r: 5.8, top: -80.8 },
+  { r: 4.6, top: -86.4 },
+  { r: 3.7, top: -92.6 },
+];
+// sotto la strettoia l'imbuto si riapre a gradoni rovesci: raggio libero in funzione della quota
+const THROAT_Y = -96;
+const footFree = (y) => (y > -100.5 ? 3.7 : y > -106 ? 4.6 : y > -111.5 ? 5.8 : y > -117 ? 7.5 : 99);
 function buildColumns(material) {
-  const a = quality.pick(0.5, 0.6, 0.76);
-  const [zTop, zBot] = ZONES.basalt;
-  const c0 = shaftAxis(-96);
+  const a = quality.pick(0.42, 0.5, 0.62);
+  const c0 = shaftAxis(-90);
   const rnd = rng(31);
   const list = [];
-  const N = Math.ceil(11.5 / a);
+  const N = Math.ceil(13.5 / a);
+  const STEP = [-2, -1, -1, 0, 0, 0, 1, 1, 2];
   for (let r = -N; r <= N; r++) for (let qx = -N; qx <= N; qx++) {
     const x = c0[0] + (qx + (r & 1) * 0.5) * Math.sqrt(3) * a, z = c0[1] + r * 1.5 * a;
-    const jitter = (rnd() - 0.5) * 0.9;
-    let top = null, bot = null;
-    for (let y = zTop + 1; y >= zBot - 3; y -= 0.25) {
-      const ax = shaftAxis(y), d = Math.hypot(x - ax[0], z - ax[1]);
-      const rock = d > funnelAt(-y) + jitter && d < 10.6;
-      if (rock) { if (top === null) top = y; bot = y; } else if (top !== null) break;
+    const u1 = rnd(), u2 = rnd(), u3 = rnd(), u4 = rnd(), u5 = rnd();
+    // la terrazza è la prima (dall'alto) il cui bordo, misurato dall'asse a quella quota, lascia fuori la colonna.
+    // Il bordo ondeggia con l'angolo: le terrazze non sono cerchi
+    let bench = null;
+    for (const b of BENCHES) {
+      const ax = shaftAxis(b.top), dx = x - ax[0], dz = z - ax[1], d = Math.hypot(dx, dz), th = Math.atan2(dz, dx);
+      if (d > 10.9) break;
+      const wob = 0.3 * Math.sin(th * 3 + b.top) + 0.2 * Math.sin(th * 7 + 1.3) + (u1 - 0.5) * 0.3;
+      if (d > b.r + Math.max(wob, -0.25)) { bench = b; break; }
     }
-    if (top === null || top - bot < 1.5) { rnd(); continue; }
-    // cime a gradini irregolari, come canne d'organo
-    top += Math.round((rnd() - 0.5) * 3) * 0.45;
-    list.push({ x, z, top, bot: bot - rnd() * 1.2, rnd: rnd() });
+    if (!bench) continue;
+    // ritmo delle teste: scalini piccoli, ogni tanto una colonna che svetta o un tamburo che manca
+    let top = bench.top + STEP[Math.floor(u2 * STEP.length)] * 0.24;
+    if (u3 < 0.13) top += 0.8 + u4 * 0.7; else if (u3 > 0.93) top -= 0.7;
+    // piede: sotto la strettoia la colonna scende finché resta fuori dal raggio libero a gradoni, misurato
+    // dall'asse a ogni quota (l'asse del pozzo si sposta: così il passaggio della macchina resta sgombro)
+    let bot = THROAT_Y;
+    for (; bot > -118.5; bot -= 0.25) {
+      const ax = shaftAxis(bot);
+      if (Math.hypot(x - ax[0], z - ax[1]) < footFree(bot)) break;
+    }
+    list.push({ x, z, top, bot: bot + u5, rnd: u4 });
   }
   // dall'alto verso il basso: la macchina arriva da sopra, così le colonne più vicine si disegnano per prime e
   // il test di profondità scarta i frammenti coperti prima di calcolarne il colore
@@ -130,7 +154,7 @@ function buildColumns(material) {
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), qn = new THREE.Quaternion();
   const rn = new Float32Array(list.length);
   list.forEach((c, i) => {
-    p.set(c.x, (c.top + c.bot) / 2, c.z); s.set(a * 0.955, c.top - c.bot, a * 0.955);
+    p.set(c.x, (c.top + c.bot) / 2, c.z); s.set(a, c.top - c.bot, a);
     mesh.setMatrixAt(i, m.compose(p, qn, s));
     rn[i] = c.rnd;
   });
@@ -252,6 +276,7 @@ export async function createShaft(shared, ctx) {
       uTime: D.uTime, uLampPos: D.uLampPos, uLampDir: D.uLampDir, uLamp: D.uLamp, uPx: { value: 400 },
       uRise: { value: o.rise }, uSpan: { value: new THREE.Vector2(o.yBot, o.yTop - o.yBot) }, uSize: { value: o.size },
       uTwinkle: { value: o.twinkle }, uLit: { value: o.lit }, uWobble: { value: o.wobble }, uCol: { value: new THREE.Color(...o.color) },
+      uSoft: { value: o.soft ?? 0 }, uAlpha: { value: o.alpha ?? 1 },
     },
   });
   const moteMats = [];
@@ -272,10 +297,33 @@ export async function createShaft(shared, ctx) {
   group.add(crystals);
 
   const mk = (o, count, radius, seed) => { const m = moteMat(o); moteMats.push(m); const pts = buildMotes(m, count, o.yTop, o.yBot, radius, seed); group.add(pts); return pts; };
-  motes = mk({ yTop: -20, yBot: -74, rise: 0.25, size: 0.014, twinkle: 0, lit: 1, wobble: 0.5, color: [0.9, 0.8, 0.62] }, Math.round(900 * quality.count), (y) => radiusAt(-y) * 0.85, 5);
+  // pulviscolo dei sedimenti: caldo, morbido e poco contrastato (granelli larghi e trasparenti nel fascio del faro;
+  // quelli lontani svaniscono, così il fondo del pozzo resta roccia in penombra e non un cielo di puntini)
+  motes = mk({ yTop: -20, yBot: -74, rise: 0.25, size: 0.03, twinkle: 0, lit: 1, wobble: 0.5, color: [0.5, 0.4, 0.27], soft: 1, alpha: 0.22 }, Math.round(900 * quality.count), (y) => radiusAt(-y) * 0.85, 5);
   sparks = mk({ yTop: -124, yBot: -166, rise: 0, size: 0.02, twinkle: 1, lit: 0.6, wobble: 0.05, color: [2.4, 3, 2.9], additive: true }, Math.round(520 * quality.count), (y) => radiusAt(-y) * 0.92, 9);
-  embers = mk({ yTop: -204, yBot: -256, rise: 1.6, size: 0.02, twinkle: 0.35, lit: 0, wobble: 0.6, color: [5, 1.3, 0.2], additive: true }, Math.round(620 * quality.count), (y) => radiusAt(-y) * 0.8, 13);
+  // braci: da lontano svaniscono (soft), da vicino restano quelle di prima
+  embers = mk({ yTop: -204, yBot: -256, rise: 1.6, size: 0.02, twinkle: 0.35, lit: 0, wobble: 0.6, color: [5, 1.3, 0.2], additive: true, soft: 1 }, Math.round(620 * quality.count), (y) => radiusAt(-y) * 0.8, 13);
   stage.onResize((sz) => { for (const m of moteMats) m.uniforms.uPx.value = sz.ph; });
+
+  // ------------------------------------------------------------ bagliore del fondo
+  // un disco chiude la bocca del pozzo finché la camera magmatica non è in scena (vedi GLOW_FRAG)
+  const endY = ZONES.magma[1] - 3.6, endAx = shaftAxis(endY);
+  // le ultime due strettoie viste dall'alto: il bagliore si spegne prima di toccarne la parete (raggio medio
+  // ridotto: la parete è irregolare e non deve mai ritagliare il bagliore)
+  const throat = (y) => { const ax = shaftAxis(y); return new THREE.Vector4(ax[0], ax[1], y, radiusAt(-y) * 0.9); };
+  const glowMat = new THREE.ShaderMaterial({
+    vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false,
+    uniforms: {
+      uFogCol: D.uFogCol, uFogDen: D.uFogDen, uTime: D.uTime, uAlpha: { value: 1 }, uGlow: { value: 0 },
+      uThroat: { value: [throat(-230), throat(-242)] },
+    },
+  });
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(30, 40).rotateX(-Math.PI / 2), glowMat);
+  glow.position.set(endAx[0], endY, endAx[1]);
+  glow.renderOrder = -1;                  // prima delle braci, che gli passano davanti
+  glow.updateMatrix(); glow.matrixAutoUpdate = false;
+  group.add(glow);
+  const pGlow = [shared.dir.at('magma', 0.3), shared.dir.at('magma', 0.5)];
 
   scene.add(group);
   // compilazione anticipata dei programmi del sottosuolo (asincrona dove il browser lo consente)
@@ -314,9 +362,18 @@ export async function createShaft(shared, ctx) {
     if (inFault > 0.001) waves.uWaveT.value += F.dt * (reduced ? 0.5 : 1);
     columns.visible = y < -36 && y > -138;
     const geo = y < -92 && y > -186;
-    crystals.visible = geo; sparks.visible = geo;
+    crystals.visible = geo;
+    // le scintille si accendono quando la macchina è alla bocca della cavità: viste da più in alto, contro il buio
+    // della gola di basalto, sarebbero puntini chiari su fondo nero
+    sparks.visible = y < -106 && y > -186;
     motes.visible = y < 6 && y > -96;
     embers.visible = y < -176;
+    // bagliore del fondo: solo foschia finché si è in alto, rosso lontano dalle faglie in giù; si dissolve quando
+    // la camera magmatica entra in scena
+    const ga = 1 - smoothstep(pGlow[0], pGlow[1], F.p);
+    glow.visible = ga > 0.003;
+    glowMat.uniforms.uAlpha.value = ga;
+    glowMat.uniforms.uGlow.value = smoothstep(-150, -178, y);
   }
 
   return { group, update, wallRadius, radiusAt, FAULTS, restore() {} };

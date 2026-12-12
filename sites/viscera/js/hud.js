@@ -105,7 +105,9 @@ export function createHud() {
     buttons.forEach((b) => { if (b.dataset.goto === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   }
 
-  const veilOut = { x: 0.5, y: 0.5, rx: 0.3, ry: 0.3, k: 0 };
+  // k: forza del velo scuro (dipende dal blocco); vis: visibilità del blocco, 0..1 (serve alle scene che
+  // tengono libera la zona del testo)
+  const veilOut = { x: 0.5, y: 0.5, rx: 0.3, ry: 0.3, k: 0, vis: 0 };
 
   return {
     attach(c) {
@@ -128,8 +130,8 @@ export function createHud() {
         const v = parseFloat(c.el.style.getPropertyValue('--v')) || 0;
         if (v > bv) { bv = v; best = c; }
       }
-      veilOut.k = 0;
-      if (best && best.rect) { veilOut.x = best.rect.x; veilOut.y = best.rect.y; veilOut.rx = best.rect.rx; veilOut.ry = best.rect.ry; veilOut.k = best.k * bv; }
+      veilOut.k = 0; veilOut.vis = 0;
+      if (best && best.rect) { veilOut.x = best.rect.x; veilOut.y = best.rect.y; veilOut.rx = best.rect.rx; veilOut.ry = best.rect.ry; veilOut.k = best.k * bv; veilOut.vis = bv; }
       return veilOut;
     },
     update(p, t, organism, scenes) {

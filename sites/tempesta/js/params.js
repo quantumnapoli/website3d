@@ -71,11 +71,12 @@ function scrollPresets(timeline) {
   key('sabbia', 0.7, { eye: 300, wind: 0.92, turb: 0.8 });
   key('sabbia', 0.9, { eye: 200, veil: 1, light: 0.36 });
   // 5 · aurora: sotto il velo la sabbia torna acqua, la luce se ne va; quando il velo si apre è notte polare
-  key('aurora', 0.07, { veil: 1, surface: 0, dust: 0, vort: 0, light: 0, cloud: 0.16, wind: 0.12, sea: 0.1, turb: 0.2, base: 700, top: 2200, tall: 0.3, eye: 1600, sunAz: 0, aurora: 0.4 });
+  // (thick basso: le poche nubi rimaste sono veli che lasciano passare l'aurora, non sagome nere davanti alle tende)
+  key('aurora', 0.07, { veil: 1, surface: 0, dust: 0, vort: 0, light: 0, cloud: 0.16, wind: 0.12, sea: 0.1, turb: 0.2, base: 700, top: 2200, tall: 0.3, thick: 0.4, eye: 1600, sunAz: 0, aurora: 0.4 });
   key('aurora', 0.22, { veil: 0, aurora: 1 });
   key('aurora', 0.86, {});
   // console: prima luce, mare calmo; la base da cui costruire una tempesta
-  key('console', 0.12, { aurora: 0, light: 0.37, cloud: 0.3, wind: 0.2, sea: 0.2, sunAz: -0.3, tall: 0.45, turb: 0.25 });
+  key('console', 0.12, { aurora: 0, light: 0.37, cloud: 0.3, wind: 0.2, sea: 0.2, sunAz: -0.3, tall: 0.45, thick: 1, turb: 0.25 });
   key('console', 0.82, {});
   // 6 · calma: un ultimo groppo che si scioglie, poi sopra le nubi, controsole
   key('calma', 0.08, { cloud: 0.62, wind: 0.5, sea: 0.45, precip: 0.3, elec: 0.25, light: 0.38, sunAz: -0.12, tall: 0.6 });

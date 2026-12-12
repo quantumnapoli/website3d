@@ -119,6 +119,33 @@ export function createCursor(reduced) {
   window.gsap.ticker.add(tick);
 }
 
+/**
+ * Atelier su desktop: quando la finestra è bassa i parametri non stanno tutti nel pannello. Allora l'elenco
+ * scorre (anche con la rotella: l'attributo data-lenis-prevent toglie l'evento allo scroll della pagina solo
+ * finché c'è qualcosa da scorrere) e una barra in fondo dice quanti parametri restano sotto.
+ */
+export function createPanelHint() {
+  const panel = $('[data-panel]'), fields = $('[data-fields]'), more = $('[data-more]'), label = $('[data-more-label]');
+  if (!panel || !fields || !more) return null;
+  const items = $$('.field', fields);
+  const sync = () => {
+    const over = fields.scrollHeight - fields.clientHeight > 4;
+    const end = fields.scrollTop + fields.clientHeight >= fields.scrollHeight - 4;
+    const box = fields.getBoundingClientRect();
+    // nascosti: i parametri il cui bordo inferiore cade sotto la parte visibile dell'elenco
+    const hidden = items.filter((el) => el.getBoundingClientRect().bottom > box.bottom + 6).length;
+    panel.classList.toggle('is-more', over && !end && hidden > 0);
+    fields.toggleAttribute('data-lenis-prevent', over);
+    if (label && hidden > 0) label.textContent = hidden === 1 ? 'Ancora 1 parametro' : `Ancora ${hidden} parametri`;
+  };
+  fields.addEventListener('scroll', sync, { passive: true });
+  more.addEventListener('click', () => fields.scrollBy({ top: fields.clientHeight * 0.8, behavior: 'smooth' }));
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(fields);
+  window.addEventListener('resize', sync);
+  sync();
+  return { sync };
+}
+
 /** Chiusura: "Ricomincia" riporta all'ingresso; "Condividi" compare solo dove la Web Share API esiste. */
 export function createEnding(timeline) {
   const restart = $('[data-restart]');

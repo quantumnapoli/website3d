@@ -35,6 +35,9 @@ precision highp float;
 uniform float uTime;
 uniform float uFog;
 uniform vec2 uProjZ;
+uniform vec4 uZone;          /* zona del testo in uv: centro e semiassi */
+uniform float uMask;         /* quanto la zona del testo va tenuta libera */
+uniform vec2 uRes;
 varying vec2 vQ; varying vec3 vC; varying float vR; varying vec4 vData; varying vec3 vW;
 ${glsl.hash}
 ${glsl.valueNoise}
@@ -74,7 +77,11 @@ void main(){
   }
   col += WHITE * pow(max(dot(n, normalize(L - v)), 0.), 80.) * .6;
   float fog = 1. - exp(zv * uFog);
-  col = mix(col, interior(v, uTime), fog);
+  /* dietro il paragrafo e la tabella le sfere si sciolgono nel mezzo: il testo ha dietro solo citoplasma,
+     il resto della scena resta acceso. Il riquadro ha i bordi sfumati, non si legge come una finestra */
+  vec2 dz = abs(gl_FragCoord.xy / uRes - uZone.xy) / max(uZone.zw, vec2(1e-3));
+  float mask = uMask * (1. - smoothstep(.58, .92, dz.x)) * (1. - smoothstep(.5, .8, dz.y));
+  col = mix(col, interior(v, uTime), max(fog, mask));
   gl_FragColor = vec4(col, 1.);
 }
 `;

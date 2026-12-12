@@ -9,19 +9,23 @@ import { organismFragment } from './shaders/organism.glsl.js';
 export function createOrganism({ stage, dir, genome }) {
   const colony = createColony();
   const N = colony.N;
-  const steps = Math.round(64 * quality.steps);
+  // i passi servono ai raggi radenti (quelli che sfiorano un lobo e proseguono): gli altri escono molto prima
+  const steps = quality.pick(96, 80, 60);
   const cells = Array.from({ length: N }, () => new THREE.Vector4());
   const links = Array.from({ length: N }, () => new THREE.Vector4());
   const U = {
     uCells: { value: cells }, uLinks: { value: links }, uCount: { value: 1 },
     uK: { value: 0.9 }, uTube: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 1 }, uIri: { value: 0.6 },
-    uInside: { value: 0 }, uProx: { value: 0 }, uDissolve: { value: 0 }, uAspect: { value: 1 }, uPix: { value: 0.002 },
+    uInside: { value: 0 }, uProx: { value: 0 }, uDissolve: { value: 0 }, uPix: { value: 0.002 }, uDetail: { value: 3 },
     uTouch: { value: new THREE.Vector4(0, 0, 0, 0) }, uRipple: { value: new THREE.Vector4(0, 0, 0, 0) },
     uBound: { value: new THREE.Vector4(0, 0, 0, 2) },
     uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
   };
   const material = passMaterial(organismFragment({ maxCells: N, steps }), U);
-  stage.onResize((s) => { U.uAspect.value = s.aspect; });
+  // organelli per cellula: tre quando le cellule sono poche e grandi, uno quando sono molte e piccole
+  // (il costo per pixel resta lo stesso). Il valore è frazionario: l'ultimo organello sfuma, non scatta.
+  const detailFor = (n) => (n <= 5 ? 3 : n <= 9 ? 2 : 1);
+  let detail = 3, fitReady = false;
 
   const { P } = dir;
   // crescita guidata dallo scroll: quattro cellule a metà hero, organismo quasi completo a fine hero
@@ -80,6 +84,11 @@ export function createOrganism({ stage, dir, genome }) {
     U.uGlow.value = lerp(0.18, 2.4, live.luminosity) * (opt.glow ?? 1);
     U.uIri.value = lerp(0.12, 1.15, live.luminosity);
     U.uDissolve.value = opt.dissolve || 0;
+    detail = damp(detail, detailFor(st.count), 2.5, dt);
+    U.uDetail.value = detail;
+    // ingombro per l'inquadratura dell'hero (js/direction.js): segue le divisioni con un ritardo morbido
+    dir.fit.R = fitReady ? damp(dir.fit.R, st.extent, 1.7, dt) : st.extent;
+    fitReady = true;
 
     // la camera rispetto alla membrana: a contatto il corpo diventa trasparente, dentro è il mezzo
     const cp = camera.position;

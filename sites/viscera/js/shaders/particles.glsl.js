@@ -4,19 +4,39 @@
 // e una perdita di contesto non lascia nulla da ricostruire.
 import { PALETTE } from './common.glsl.js';
 
-// ── colonie alla deriva: un quadrato per organismo, il corpo è un campo di metaball 2D ombreggiato ──
+// Zona dello schermo da tenere libera (testo o comandi attivi): la stessa maschera delle sfere molecolari.
+const ZONE = /* glsl */ `
+uniform vec4 uZone; uniform float uMask; uniform vec2 uRes;
+float zoneMask(vec2 uv){
+  vec2 dz = abs(uv - uZone.xy) / max(uZone.zw, vec2(1e-3));
+  return uMask * (1. - smoothstep(.62, 1., dz.x)) * (1. - smoothstep(.55, .9, dz.y));
+}
+`;
+
+// ── colonie alla deriva: un quadrato per organismo, il corpo è un campo di metaball 2D ──
+// Stessa materia dell'organismo eroe, in versione economica: corpo traslucido che assorbe la luce in
+// proporzione allo spessore, linea di Fresnel sul bordo, un accenno di film sottile, un nucleo per lobo.
+// Ogni colonia ha la sua messa a fuoco: il piano nitido è quello dell'organismo (uFocus), ciò che sta molto
+// più vicino o molto più lontano si allarga e si ammorbidisce (cerchio di confusione in unità di mondo),
+// fino a diventare una macchia grande e tenue in primo piano. Il mezzo dissolve ciò che è lontano.
 export const drifterVertex = /* glsl */ `
 attribute vec3 aPos;
 attribute vec4 aData;      /* dimensione, seme, velocità, fase */
-uniform float uTime;
-varying vec2 vQ; varying vec4 vData; varying float vDist;
+uniform float uTime; uniform float uFocus; uniform float uBlur;
+varying vec2 vQ; varying vec4 vData; varying vec2 vOpt;     /* sfocatura in raggi del corpo, trasmittanza del mezzo */
 void main(){
   vec3 p = aPos;
   float sp = aData.z, ph = aData.w * 6.2831;
   p += vec3(sin(uTime * sp + ph), cos(uTime * sp * .8 + ph * 2.), sin(uTime * sp * .6 + ph * 3.)) * 2.4;
   vec4 mv = modelViewMatrix * vec4(p, 1.);
-  vDist = -mv.z; vQ = position.xy; vData = aData;
-  mv.xy += position.xy * aData.x;
+  float d = max(-mv.z, .01);
+  float coc = uBlur * max(abs(d - uFocus) / uFocus - .16, 0.);    /* attorno al piano a fuoco tutto è nitido */
+  coc = min(coc, d < uFocus ? uBlur : uBlur * .3);
+  float size = aData.x;
+  vQ = position.xy * (1. + coc / size);
+  vData = aData;
+  vOpt = vec2(coc / size, exp(-max(d - 26., 0.) * .0105) * smoothstep(2.5, 7., d));
+  mv.xy += position.xy * (size + coc);
   gl_Position = projectionMatrix * mv;
 }
 `;
@@ -24,62 +44,154 @@ void main(){
 export const drifterFragment = /* glsl */ `
 precision highp float;
 uniform float uTime; uniform float uOpacity;
-varying vec2 vQ; varying vec4 vData; varying float vDist;
+varying vec2 vQ; varying vec4 vData; varying vec2 vOpt;
 ${PALETTE}
-float ign(vec2 px){ return fract(52.9829189 * fract(dot(px, vec2(.06711056, .00583715)))); }
+${ZONE}
+const vec3 SIGMA = vec3(.95, .2, .55);
 void main(){
   vec2 q = vQ * 1.25;
-  float seed = vData.y;
-  float a0 = seed * 6.2831 + uTime * (.06 + .12 * fract(seed * 7.));
-  float lobes = 1.5 + fract(seed * 13.) * 2.5;
+  float size = vData.x, seed = vData.y;
+  float bq = vOpt.x * 1.25;                                    /* raggio di sfocatura nelle unità del corpo */
+  float a0 = seed * 6.2831 + uTime * (.05 + .1 * fract(seed * 7.));
+  float lobes = 1. + floor(min(size * .5, 3.) + fract(seed * 13.) * 2.7);
+  float single = step(lobes, 1.5);
+  float nw = .016 + bq * bq * .6;
   float field = 0., nuc = 0.; vec2 grad = vec2(0.);
-  for (int k = 0; k < 4; k++){
-    float fk = float(k), on = step(fk, lobes);
-    vec2 c = (.16 + .3 * fract(seed * (3. + fk * 1.7))) * vec2(cos(a0 + fk * 1.9), sin(a0 * (1. + .2 * fk) + fk * 2.3));
-    float r = .44 - .05 * fk;
+  for (int k = 0; k < 6; k++){
+    float fk = float(k);
+    if (fk >= lobes) break;
+    float off = k == 0 ? .08 * (1. - single) : .24 + .28 * fract(seed * (3. + fk * 1.7));
+    vec2 c = off * vec2(cos(a0 + fk * 2.4), sin(a0 * (1. + .13 * fk) + fk * 2.4));
+    float r = mix(.42 - .04 * fk, .7, single);
     vec2 dv = q - c; float d2 = dot(dv, dv) + 1e-3;
-    field += on * r * r / d2;
-    grad += on * (-2. * r * r * dv / (d2 * d2));
-    if (k == 0) nuc = exp(-d2 / .02);                           /* un solo nucleo per colonia, nel lobo maggiore */
+    field += r * r / d2;
+    grad += -2. * r * r * dv / (d2 * d2);
+    nuc += exp(-d2 / (nw * (1. + 2. * single))) * .016 / nw * (1. - .12 * fk);
   }
-  if (field < 1.) discard;
-  if (ign(gl_FragCoord.xy) > uOpacity) discard;
-  float h = 1. - 1. / field;                                   /* 0 sul bordo, 1 al centro */
-  vec3 n = normalize(vec3(-grad / (field * field * 2. * sqrt(h + .03)) * .9, 1.));
-  float rim = pow(1. - n.z, 2.);
-  vec3 L = normalize(vec3(-.45, .8, .5));
-  vec3 col = mix(BIO * .14, DEEP * .34, h) * (.35 + .65 * (dot(n, L) * .5 + .5));
-  col += mix(BIO, WHITE, .4) * rim * .7;
-  col += BIO * nuc * .8 + mix(BIO, WHITE, .5) * nuc * nuc * 1.6;
-  col *= exp(-vDist * .011);                                   /* il mezzo spegne ciò che è lontano */
-  gl_FragColor = vec4(col, 1.);
+  float R0 = mix(.4, .7, single);
+  float sd = R0 * (inversesqrt(max(field, 1e-4)) - 1.);        /* distanza dal bordo: negativa dentro */
+  float w = max(bq, fwidth(sd) * .8 + 1e-4);
+  float cov = 1. - smoothstep(-w, w, sd);
+  float k = cov * vOpt.y * uOpacity * (1. - zoneMask(gl_FragCoord.xy / uRes));
+  if (k < .002) discard;
+
+  float nz = sqrt(clamp(1. - 1. / field, 0., 1.));             /* 0 sul bordo, 1 dove il corpo è più spesso */
+  vec2 nxy = -normalize(grad + 1e-6) * sqrt(1. - nz * nz);
+  float lit = .5 + .5 * dot(nxy, vec2(-.35, .94));             /* la luce scende dall'alto, come i fasci nell'acqua */
+  vec3 T = exp(-SIGMA * nz * 2.3);                             /* quanto del fondo attraversa il corpo */
+  float F = pow(1. - nz, 3.);
+  vec3 col = DEEP * (.3 + .6 * lit) * (1. - T.g) * 1.7;
+  col += mix(BIO, WHITE, .35) * F * (.2 + .8 * lit) * .5;
+  vec3 film = .5 + .5 * cos(6.2831 * (nz * 1.4 + seed * 3. + vec3(0., .33, .67)));
+  col += film * pow(1. - nz, 2.) * nz * .16;
+  col += (BIO * nuc * .5 + mix(BIO, WHITE, .5) * nuc * nuc * 1.3) * T.g;
+  float alpha = 1. - dot(T, vec3(.3333)) * .9;
+
+  /* fuori fuoco: i dettagli si perdono, restano una macchia tenue e il chiarore del nucleo */
+  float soft = smoothstep(.03, .7, bq);
+  float e = 1. / (1. + bq * bq * 1.5);
+  vec3 haze = (DEEP * .5 + BIO * .008 + BIO * nuc * .07) * e;
+  col = mix(col, haze, soft);
+  alpha = mix(alpha, .55 * e, soft);
+  gl_FragColor = vec4(col * k, alpha * k);                     /* alfa premoltiplicata */
 }
 `;
 
-// ── plancton: punti additivi, deriva lenta ──
+// ── plancton in sospensione: punti additivi trascinati dalla corrente dominante ──
+// Ogni punto scende lungo la corrente e rientra da capo (il rientro avviene a luminosità zero). Come le
+// colonie ha un cerchio di confusione: lontano dal piano a fuoco diventa un disco largo e pallido.
+export const CURRENT = /* glsl */ `const vec3 CURRENT = vec3(.857, -.2, .475);`;
 export const planktonVertex = /* glsl */ `
 attribute vec4 aSeed;
-uniform float uTime; uniform float uScale; uniform float uOpacity;
-varying float vB;
+uniform float uTime; uniform float uScale; uniform float uOpacity; uniform float uFocus; uniform float uMaxSize;
+varying float vB; varying float vSoft;
+${CURRENT}
+${ZONE}
 void main(){
   vec3 p = position;
-  p += vec3(sin(uTime * .11 + aSeed.x * 40.), sin(uTime * .09 + aSeed.y * 40.), cos(uTime * .1 + aSeed.z * 40.)) * 3.;
+  float s = fract(aSeed.x + uTime * (.012 + .012 * aSeed.y));
+  p += CURRENT * (s - .5) * 70.;
+  p += vec3(sin(uTime * .11 + aSeed.x * 40.), sin(uTime * .09 + aSeed.y * 40.), cos(uTime * .1 + aSeed.z * 40.)) * 2.;
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  float s = .12 + pow(aSeed.w, 5.) * .9;
-  gl_PointSize = clamp(uScale * s / -mv.z, 1., 9.);
+  float d = max(-mv.z, .01);
+  float base = min(uScale * (.07 + pow(aSeed.w, 5.) * .5) / d, 6.);
+  float coc = min(uScale * .1 * abs(1. / d - 1. / uFocus), uMaxSize);
+  float size = clamp(base + coc, 1., uMaxSize);
+  gl_PointSize = size;
+  vSoft = clamp(coc / max(base, 1.) * .35, 0., 1.);
   float tw = .7 + .3 * sin(uTime * (.6 + aSeed.x) + aSeed.y * 30.);
-  vB = (.16 + 2.4 * pow(aSeed.w, 9.)) * tw * exp(mv.z * .008) * uOpacity * smoothstep(3., 10., -mv.z);
+  float spread = pow((base * base + 1.) / (size * size + 1.), .78);    /* la luce si spalma sul disco */
+  float life = smoothstep(0., .12, s) * smoothstep(1., .88, s);
+  vec2 uv = gl_Position.xy / gl_Position.w * .5 + .5;
+  vB = (.1 + 1.3 * pow(aSeed.w, 9.)) * tw * spread * exp(-d * .008) * uOpacity * life
+     * smoothstep(1.5, 5., d) * (1. - .9 * zoneMask(uv));
 }
 `;
 export const planktonFragment = /* glsl */ `
 precision highp float;
-varying float vB;
+varying float vB; varying float vSoft;
 ${PALETTE}
 void main(){
   float d = length(gl_PointCoord - .5);
-  float a = smoothstep(.5, .08, d);
+  float a = smoothstep(.5, mix(.08, .4, vSoft), d);
+  a *= 1. + vSoft * .5 * smoothstep(.2, .46, d);               /* il disco fuori fuoco è più chiaro sul bordo */
   gl_FragColor = vec4(mix(BIO, WHITE, .3) * vB * a, 1.);
+}
+`;
+
+// ── correnti: scie di plancton che seguono linee di flusso ──
+// Ogni corrente è una curva lunga e ondulata; le sue particelle la percorrono (la posizione è funzione del
+// tempo, del seme e dei parametri della curva) e ciascuna è disegnata come un tratto teso tra dove si trova
+// e dove era poco prima: è il tratto a rendere leggibile la direzione dell'acqua.
+export const streamVertex = /* glsl */ `
+attribute vec3 aO;         /* punto di passaggio della corrente */
+attribute vec4 aD;         /* direzione, fase della corrente */
+attribute vec4 aS;         /* fase lungo la corrente, raggio, angolo, seme */
+attribute vec4 aP;         /* lunghezza, frequenza, ampiezza, velocità */
+uniform float uTime; uniform float uScale; uniform float uOpacity; uniform float uMotion;
+varying vec2 vQ; varying float vB;
+${ZONE}
+void main(){
+  vec3 D = aD.xyz;
+  vec3 n1 = normalize(cross(D, vec3(0., 1., 0.)));
+  vec3 n2 = cross(D, n1);
+  float L = aP.x;
+  float s = fract(aS.x + uTime * aP.w * uMotion / L);
+  float u = (s - .5) * L;
+  float len = (.5 + 1.2 * aS.w) * (.5 + .5 * uMotion);
+  vec3 off = (n1 * cos(aS.z) + n2 * sin(aS.z)) * aS.y;
+#define CURVE(u) (aO + D * (u) + n1 * (sin((u) * aP.y + aD.w) * aP.z) + n2 * (cos((u) * aP.y * .63 + aD.w * 1.7) * aP.z * .6) + off * (1. + .4 * sin((u) * .09 + aD.w * 3.)))
+  vec4 ch = projectionMatrix * modelViewMatrix * vec4(CURVE(u), 1.);
+  vec4 ct = projectionMatrix * modelViewMatrix * vec4(CURVE(u - len), 1.);
+  float d = ch.w;
+  if (d < 1. || ct.w < 1.){ gl_Position = vec4(2., 2., 2., 1.); vB = 0.; vQ = vec2(0.); return; }
+  vec2 a = ch.xy / ch.w, b = ct.xy / ct.w;
+  vec2 dir = (a - b) * uRes;
+  float l = length(dir);
+  dir = l > 1e-3 ? dir / l : vec2(1., 0.);
+  vec2 nrm = vec2(-dir.y, dir.x);
+  float wpx = clamp(uScale * .06 / d, 1.2, 5.);
+  float h = position.x * .5 + .5;
+  vec4 c = mix(ct, ch, h);
+  c.xy += (nrm * position.y + dir * position.x) * wpx / uRes * 2. * c.w;
+  gl_Position = c;
+  vQ = position.xy;
+  float ends = smoothstep(0., .08, s) * smoothstep(1., .92, s);
+  float clump = .35 + .65 * pow(.5 + .5 * sin(aS.x * 37. + aD.w * 9.), 2.);
+  float thin = min(1., uScale * .06 / d / 1.2);                /* sotto il pixel il tratto perde luce, non larghezza */
+  vB = (.07 + .38 * aS.w * aS.w) * clump * ends * thin * exp(-d * .0075) * smoothstep(8., 22., d)
+     * uOpacity * (1. - .9 * zoneMask(a * .5 + .5));
+}
+`;
+export const streamFragment = /* glsl */ `
+precision highp float;
+varying vec2 vQ; varying float vB;
+${PALETTE}
+void main(){
+  float across = 1. - vQ.y * vQ.y;
+  float along = smoothstep(-1., .7, vQ.x) * smoothstep(1., .75, vQ.x);
+  gl_FragColor = vec4(mix(BIO, WHITE, .25 + .3 * along) * vB * across * along, 1.);
 }
 `;
 

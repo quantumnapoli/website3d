@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { quality, rng, seg } from '../_shared/engine/vol3/index.js';
 import { impostorVertex, impostorFragment } from './shaders/impostor.glsl.js';
 
-export async function create({ stage, dir }) {
+export async function create({ stage, dir, zone }) {
   const R = rng(7);
   const pos = [], data = [];
   const add = (x, y, z, r, tint, kind) => { pos.push(x, y, z); data.push(r, tint, kind, R()); };
@@ -68,7 +68,11 @@ export async function create({ stage, dir }) {
   geo.setAttribute('aPos', new THREE.InstancedBufferAttribute(new Float32Array(pos), 3));
   geo.setAttribute('aData', new THREE.InstancedBufferAttribute(new Float32Array(data), 4));
   geo.instanceCount = pos.length / 3;
-  const U = { uTime: { value: 0 }, uSpin: { value: 0 }, uFog: { value: 8 }, uProjZ: { value: new THREE.Vector2() } };
+  const U = {
+    uTime: { value: 0 }, uSpin: { value: 0 }, uFog: { value: 8 }, uProjZ: { value: new THREE.Vector2() },
+    uZone: { value: zone.rect }, uMask: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
+  };
+  stage.onResize((s) => U.uRes.value.set(s.pw, s.ph));
   const mat = new THREE.ShaderMaterial({ vertexShader: impostorVertex, fragmentShader: impostorFragment, uniforms: U, toneMapped: false });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
@@ -83,6 +87,7 @@ export async function create({ stage, dir }) {
     // nebbia: chiusa ai due raccordi, aperta in mezzo
     const closed = Math.max(1 - seg(p, dir.T1, dir.T1 + span * 0.14), seg(p, dir.T1 + span * 0.88, dir.T2));
     U.uFog.value = 0.03 + 9 * closed * closed;
+    U.uMask.value = zone.vis;
     U.uProjZ.value.set(cam.projectionMatrix.elements[10], cam.projectionMatrix.elements[14]);
   }
 

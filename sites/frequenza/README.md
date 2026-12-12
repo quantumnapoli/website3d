@@ -171,16 +171,25 @@ main.js         avvio e regia: camera, tabelle per sezione, mappa scroll + segna
 js/score.js     partitura: 120 BPM, sedicesimi, giro di 64 passi, accordi; un solo orologio per audio e scena
 js/signal.js    segnale: bande (bassi, medi, alti), spettro a 64 bande, forma d'onda, inviluppi del ritmo; simulato o FFT
 js/audio.js     motore Web Audio: partitura, voci del synth, otto pad, registratore a ciclo, missaggio per sezione
-js/matter.js    la materia: icosfera indicizzata divisa in celle, impulsi (onde lasciate da note e pad)
+js/matter.js    la materia: icosfera indicizzata divisa in celle di Voronoi dai lati dritti, impulsi (onde lasciate da note e pad)
 js/grains.js    particelle: alone e filamenti ↔ granelli di Chladni ↔ convergenza
 js/ring.js      anello dei sedici passi
-js/logo.js      finale: linea, onda, marchio a barre
+js/logo.js      finale: linea, onda, marchio a barre (colonne e allineamento ai pixel secondo la larghezza)
 js/synth.js     pannello dello strumento, caricato con import() quando la sua battuta si avvicina
 js/ui.js        loader, letture, spettro, titoli a equalizzatore, attivazione del suono
 js/shaders/     matter.glsl.js (vertex e fragment della materia), post.glsl.js (aberrazione, strappi, grana)
 ```
 
-**Scene.** Una scena sola: materia, particelle, anello, marchio finale. Otto draw call a regime.
+**Scene.** Una scena sola: materia, particelle, anello, marchio finale. Da 8 a 11 draw call secondo la sezione.
+
+**Geometria della materia** (`js/matter.js`). Le celle sono regioni di Voronoi attorno a punti di Fibonacci. I
+triangoli dell'icosfera che stanno a cavallo di due o più celle vengono tagliati, alla costruzione, lungo le bisettrici
+(cerchi massimi): ogni tessera ha quindi lati dritti e spigoli netti a qualunque risoluzione, senza dipendere dalla
+maglia. Lo stesso taglio corre lungo cinque «cuciture» fisse (le due diagonali, l'equatore e due paralleli vicini):
+sono gli angoli e l'orlo della lastra di Chladni, che così ha un bordo dritto con la sua parete. Sulla lastra la
+normale è calcolata in forma chiusa dal gradiente della figura. Poiché i bordi non dipendono più dalla densità della
+maglia, la suddivisione di base è più rada di prima (44 sul livello `mid`, 64 su `high`, 28 su `low`, 36 nel profilo
+ridotto) e il conto dei triangoli resta vicino a quello precedente.
 
 **Shader della materia** (`js/shaders/matter.glsl.js`). Nel vertex shader, in ordine: bassi (deformazione a bassa
 frequenza spaziale, «monumentale»), medi (terrazze e sfaccettature per cella), alti (campo analitico di seni: punte
@@ -231,11 +240,22 @@ materia risponde lo stesso. Il primo tocco su un tasto accende l'audio, a meno c
 - **Verticale**: la materia sta nella metà alta, i testi in basso; la camera ha chiavi proprie (più lontana, soggetto
   più in alto). Il synth diventa a schede (Tasti, Pad, Suono) con bersagli di almeno 44 px; i tasti naturali sono
   da 5 a 8 secondo la larghezza.
+- **Hero in verticale**: l'etichetta `IN · See What You Hear` apre la zona dei testi. Da lì in giù il fondo torna nero,
+  con una sfumatura di 64 px sopra: la sfera affonda nel buio e non passa sotto le parole, a qualunque altezza di
+  schermo (sui telefoni sotto i 700 px di altezza il velo resta appena trasparente). La regia desktop non cambia.
+- **Marchio finale in verticale**: occupa l'88 % della larghezza (6 % di margine per lato; 84 % sui tablet, dove ai
+  lati corre il telaio). Sotto i 132 passi a piena larghezza le colonne si riducono a circa una ogni 4,2 px (mai meno di
+  71) e sono assegnate lettera per lettera, con una colonna vuota fra due lettere. Quando il passo scende sotto i
+  7 pixel del buffer, barre e vuoti si allineano ai pixel interi; fra 4,2 e 3,2 pixel il vuoto si attenua fino a
+  sparire e le lettere restano piene. A 390 px e scala piena le barre sono distinte; quando la risoluzione dinamica
+  scende (0,85 e 0,7 nelle prove) il marchio diventa pieno e resta leggibile. Misurato a 390×844, 360×640 e 320×568
+  a scala 1: margini fra 5,8 e 6,2 % per lato. A 768×1024 i margini sono di circa l'8 % e il marchio non tocca le
+  scritte del telaio.
 - **Orizzontale** (altezza sotto 520 px): testi a lato, camera arretrata, nel synth la materia sale accanto al titolo
   e i comandi di ottava vanno ai lati della tastiera.
 - **Telefoni piccoli** (fino a 320 px di larghezza): meno righe, un velo scuro dietro il testo, etichette compatte.
 - Livello di qualità `low`: mesh e particelle ridotte, niente MSAA. Nessuno scroll orizzontale (verificato).
-- Viste controllate a schermo: 390×844, 844×390, 667×375, 360×640, 320×568, 1024×768.
+- Viste controllate a schermo: 390×844, 844×390, 667×375, 360×640, 320×568, 414×736, 430×932, 768×1024, 1024×768.
 
 ## Accessibilità
 
@@ -253,46 +273,100 @@ materia risponde lo stesso. Il primo tocco su un tasto accende l'audio, a meno c
 ## Performance misurate
 
 Misure di `scripts/vol3.mjs perf` in Chromium headless su **GPU software (SwiftShader)**, quattro core condivisi con
-altri processi. Non sono fps di hardware reale, che non è stato misurato. Sul renderer software il sito riconosce la
-situazione e applica un profilo ridotto (niente MSAA, bloom a tre livelli, risoluzione dinamica fino a 0,45, mesh a
-dettaglio 48, 70 % delle particelle).
+altri processi (durante l'ultima esecuzione il carico della macchina era fra 3 e 6). Non sono fps di hardware reale,
+che non è stato misurato.
+
+Il sito ha due profili, e `perf` li misura con due comandi diversi:
+
+- **Profilo ridotto** (`perf` senza `--hw`). Quando il nome del renderer dice che è software (SwiftShader, llvmpipe)
+  il sito lo riconosce e si alleggerisce: niente MSAA, bloom a tre livelli, risoluzione dinamica fino a 0,45, mesh a
+  dettaglio 36 (28 sul livello `low`), 70 % delle particelle. **I numeri senza `--hw` sono quindi quelli del profilo ridotto**, non del
+  profilo pieno: sono ciò che vede chi apre il sito su un browser senza accelerazione grafica.
+- **Profilo pieno** (`perf --hw`). `--hw` nasconde il nome del renderer: il sito parte con il profilo che avrebbe su
+  una GPU vera (MSAA 2× sul livello `mid` e 4× su `high`, bloom completo, tutte le particelle, mesh a dettaglio 44 o
+  64), ma gira comunque su SwiftShader. È il dato confrontabile con gli altri siti della collezione.
+
+### Profilo ridotto (`perf`, senza `--hw`)
 
 | Misura | Desktop 1440×900 | Mobile 390×844 |
 |---|---|---|
-| fps medi durante lo scroll | 19,3 | 32,4 |
-| Tempo di frame p50 / p95 / p99 | 50 / 83 / 117 ms | 33 / 50 / 67 ms |
-| Frame oltre 33 ms | 80 % | 25 % |
-| LCP | 112 ms | 80 ms |
+| fps medi durante lo scroll | 20,1 | 29,1 |
+| Tempo di frame p50 / p95 / p99 | 50 / 83 / 117 ms | 33 / 50 / 50 ms |
+| Frame oltre 33 ms | 80 % | 32 % |
+| LCP | 64 ms | 144 ms |
 | CLS | 0,0001 | 0 |
-| INP | 56 ms | 40 ms |
-| Risoluzione a fine corsa | 648×405 (scala 0,45) | 331×717 (scala 0,85) |
+| INP | 32 ms | 24 ms |
+| Risoluzione a fine corsa | 648×405 (scala 0,45) | 370×801 (scala 0,95) |
 | Livello di qualità | mid | low |
-| Draw call / triangoli | 8 / 48.026 | 8 / 27.386 |
-| Caricamento / task più lungo al caricamento | 1.702 ms / 1.055 ms | 1.432 ms / 957 ms |
-| Peso delle risorse | 1.083 KB | 1.083 KB |
+| Draw call / triangoli | 8 / 51.272 | 9 / 33.616 |
+| Caricamento / task più lungo al caricamento | 1.941 ms / 1.345 ms | 1.687 ms / 1.070 ms |
+| Peso delle risorse | 1.099 KB | 1.099 KB |
 | Errori in console | 0 | 0 |
 
-Sono i numeri dell'ultima esecuzione; fra un'esecuzione e l'altra, con la macchina condivisa, il desktop è oscillato
-fra 19 e 22 fps e il mobile fra 31 e 32. LCP e caricamento sono misure di laboratorio su `localhost`, senza rete. Il
-task lungo al caricamento (circa un secondo) è la compilazione degli shader sul renderer software.
+### Profilo pieno su GPU software (`perf --hw`)
+
+| Misura | Desktop 1440×900 (`perf-desktop-hw.json`) | Mobile 390×844 (`perf-mobile-hw.json`) |
+|---|---|---|
+| fps medi durante lo scroll | 19,1 | 31,2 |
+| Tempo di frame p50 / p95 / p99 | 50 / 100 / 133 ms | 33 / 50 / 67 ms |
+| Frame oltre 33 ms | 72 % | 29 % |
+| LCP | 96 ms | 56 ms |
+| CLS | 0,0001 | 0 |
+| INP | 48 ms | 16 ms |
+| Risoluzione a fine corsa | 720×450 (scala 0,5) | 292×633 (scala 0,75) |
+| Livello di qualità | mid | low |
+| Draw call / triangoli | 10 / 68.984 | 8 / 33.116 |
+| Caricamento / task più lungo al caricamento | 2.110 ms / 1.366 ms | 1.200 ms / 867 ms |
+| Errori in console | 0 | 0 |
+
+**Come leggere il dato desktop con `--hw`.** Su SwiftShader il profilo pieno costa soprattutto per l'MSAA: a 792×495 un
+frame dura circa 105 ms, di cui una sessantina fra target multicampione, bloom e passata finale (profilo misurato con
+le parti della scena spente una alla volta). Per questo il sito ha un **ripiego a tempo di esecuzione**: se il frame
+resta sopra gli 80 ms per due secondi, oppure sopra i 45 ms con la risoluzione dinamica già al minimo, toglie MSAA e
+il 30 % delle particelle; se non basta, abbassa la scala di rendering a 0,45 (da lì la risoluzione dinamica può
+risalire di 0,05 alla volta quando i frame tornano veloci: nella misura qui sopra è finita a 0,5). Ogni gradino scatta
+una volta sola e non torna indietro fino al ricaricamento della pagina. Serve ai browser che nascondono il nome del
+renderer e alle GPU vere che non reggono il profilo pieno. Nella
+misura qui sopra il ripiego è scattato nei primi secondi, quindi il numero descrive il comportamento reale del sito in
+quella situazione, non il profilo pieno tenuto fermo. **Con il ripiego spento** (`perf --hw --query="lite=0"`), cioè
+profilo pieno per tutta la corsa, il desktop ha dato **11,0 fps** (p50 / p95 / p99 83 / 150 / 183 ms, scala finale
+0,55, 792×495). Sul mobile il livello `low` non usa MSAA e il ripiego non interviene: il dato è lo stesso con e senza.
+
+Con `?scale=` o `?fixed` la qualità è bloccata e il ripiego è spento: gli scatti di regia con `shots --hw` (che usa
+`scale=1`) mostrano sempre il profilo pieno, MSAA compreso.
+
+I numeri delle tabelle sono dell'ultima esecuzione. Con la macchina condivisa oscillano: nelle ultime tre esecuzioni
+il desktop ridotto ha dato 20,1 – 20,2 – 22,4 fps, il mobile ridotto 29,1 – 29,7 – 30,6, il desktop `--hw` (con il
+ripiego) 13,2 – 17,7 – 19,1 e il mobile `--hw` 29,8 – 31,2 – 31,6. LCP e caricamento sono misure di laboratorio su
+`localhost`, senza rete. Il task lungo al caricamento (circa un secondo) è la compilazione degli shader sul renderer
+software.
 
 ## Verifiche
 
 ```bash
 node scripts/sync-shared.mjs frequenza
 NODE_PATH=$(npm root -g) node scripts/test-sites.mjs --only=frequenza
-NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=frequenza --vp=desktop,mobile --query="scale=0.6"
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=frequenza --vp=desktop,mobile
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=frequenza --vp=desktop,mobile --hw --out=.test-output/frequenza/shots-hw
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs check --site=frequenza --actions=scripts/actions/frequenza.mjs
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=frequenza
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=frequenza --mobile
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=frequenza --hw
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=frequenza --mobile --hw
 ```
+
+`shots` scatta a scala 1 le sette battute: senza `--hw` con il profilo ridotto, con `--hw` con il profilo pieno (è il
+comando con cui si controllano i bordi delle tessere e l'orlo della lastra). `perf --hw` scrive `perf-desktop-hw.json`
+e `perf-mobile-hw.json` in `.test-output/frequenza/`. `check` gira sempre con il profilo ridotto.
 
 `check` supera 25 controlli su 25: metadati, scroll reversibile, rotella, contesto WebGL perso e ripristinato, nessun
 contesto audio prima del gesto, tasto fisico, pad, forma d'onda, cursori, superficie XY, ciclo registrato e ripetuto,
 modalità silenziosa, navigazione dallo spettro, mobile e orizzontale senza scroll laterale, movimento ridotto,
-fallback senza WebGL. Le azioni sono in `scripts/actions/frequenza.mjs`; lo stato si legge da `window.__exp.debug`.
+fallback senza WebGL. Le azioni sono in `scripts/actions/frequenza.mjs`; lo stato si legge da `window.__exp.debug`
+(in `debug.scene`, `lite` è il gradino del ripiego e `msaa` il numero di campioni del target).
 
-Parametri utili in prova: `?q=low|mid|high` forza il livello di qualità, `?scale=0.6` la scala di rendering.
+Parametri utili in prova: `?q=low|mid|high` forza il livello di qualità, `?scale=0.6` la scala di rendering (e spegne il
+ripiego), `?fixed` blocca la risoluzione dinamica, `?lite=0` spegne solo il ripiego a tempo di esecuzione.
 
 ## Avvio in locale e deploy
 
@@ -316,14 +390,14 @@ fatta guardando gli screenshot, senza una giuria esterna.
 | Impatto della prima schermata | 8 | soggettivo | Sfera cromata con riflessi al neon e titolo pieno; nessun elemento generico |
 | Qualità del rendering 3D | 7 | soggettivo | Buona su ogni battuta; a scala di rendering bassa compaiono linee sottili sui riflessi |
 | Qualità dei materiali | 7 | soggettivo | Metallo liquido credibile con ambiente procedurale; un solo materiale, senza mappe |
-| Fluidità delle animazioni | 6 | misurato in parte | Scroll reversibile e continuo; 19 fps desktop e 32 mobile su GPU software, hardware reale non misurato |
+| Fluidità delle animazioni | 6 | misurato in parte | Scroll reversibile e continuo; su GPU software 20 fps desktop e 29 mobile con il profilo ridotto, 19 e 31 con `--hw` (11 desktop senza ripiego); hardware reale non misurato |
 | Qualità tipografica | 8 | soggettivo | Unbounded e Doto usati con gerarchia netta; titoli reattivi allo spettro |
 | Coerenza narrativa | 9 | soggettivo | Ogni sezione è una proprietà fisica del suono e la transizione è una trasformazione della stessa mesh |
 | Innovazione delle interazioni | 8 | misurato in parte | Synth vero con ciclo, XY e risposta visiva; funzionamento verificato dai 25 controlli |
 | Usabilità | 7 | soggettivo | Navigazione chiara, comandi con nome; il synth chiede un momento per essere capito |
 | Accessibilità | 7 | misurato in parte | Tastiera, movimento ridotto e fallback verificati; nessun test con lettori di schermo |
 | Esperienza mobile | 7 | misurato in parte | Regie dedicate, nessuno scroll laterale, bersagli da 44 px; provata solo in emulazione |
-| Performance | 6 | misurato | LCP 80–112 ms, CLS ≈ 0, INP 40–56 ms; 19 fps desktop e 32 mobile, limitati dal renderer software |
+| Performance | 6 | misurato | LCP 56–144 ms, CLS ≈ 0, INP 16–48 ms nelle quattro misure; fps come sopra, limitati dal renderer software; il profilo pieno desktop regge solo grazie al ripiego |
 | Stabilità tecnica | 9 | misurato | Zero errori in console, contesto WebGL ripristinato, 25 controlli su 25 |
 | Memorabilità del brand | 8 | soggettivo | Il marchio a barre nasce dall'onda nel finale; lo spettro come navigazione |
 | Differenziazione dagli altri quattro | 8 | soggettivo | Unico sito con audio, nero pieno e interfaccia da strumento; gli altri quattro non sono stati confrontati fianco a fianco |
@@ -333,12 +407,21 @@ fatta guardando gli screenshot, senza una giuria esterna.
 - **Il suono non è stato ascoltato.** In questo ambiente l'audio è verificato solo per stato (contesto attivo, livello
   dell'analizzatore sopra zero, voci e note contate, ciclo che si ripete). Missaggio, volumi e resa musicale della
   partitura vanno controllati a orecchio su un dispositivo reale.
-- **Nessuna misura su GPU reale.** Tutti i tempi di frame vengono da SwiftShader; su hardware reale vale il profilo
-  pieno (MSAA, bloom completo, mesh più fitta), che qui è stato solo eseguito, non misurato.
+- **Nessuna misura su GPU reale.** Tutti i tempi di frame vengono da SwiftShader. Il profilo pieno (MSAA, bloom
+  completo, mesh più fitta) è stato misurato solo lì, con `perf --hw`: su hardware reale resta da verificare.
+- **Il profilo pieno su GPU software è lento.** Senza ripiego il desktop sta a 11 fps; con il ripiego arriva a 13–19
+  perdendo MSAA, il 30 % delle particelle e parte della risoluzione. Il ripiego non torna indietro: una GPU vera che
+  rallenta solo per qualche secondo (un'altra scheda pesante, il risparmio energetico) resta alleggerita fino al
+  ricaricamento.
+- **Bordi delle tessere e della lastra.** Sono tagliati nella geometria, quindi netti a ogni scala; senza MSAA (profilo
+  ridotto, livello `low`, ripiego scattato) restano dritti ma con la scalettatura del singolo pixel.
 - **Solo Chromium.** Safari, Firefox e i dispositivi iOS e Android reali non sono stati provati. Su iOS l'audio dipende
   dal gesto e dall'interruttore del silenzioso.
 - Il ciclo registrato non si salva e non si esporta: vive finché la pagina è aperta. Nessun ingresso MIDI.
 - I tasti fisici seguono la posizione sulla tastiera (`event.code`), quindi le lettere stampate cambiano con il layout.
 - Senza WebGL2 il sintetizzatore non è disponibile: restano marchio e testi.
 - A scala di rendering bassa i riflessi sulle increspature fini mostrano linee sottili scure.
-- Su telefoni molto piccoli (320 px) il testo copre in parte la materia; un velo scuro ne mantiene la leggibilità.
+- Su telefoni molto piccoli (320×568, 360×640) il testo occupa buona parte dello schermo: nell'hero la sfera resta
+  visibile solo nella fascia alta, sopra l'etichetta, e nelle altre sezioni un velo scuro tiene leggibili le righe.
+- Il marchio finale su telefono, quando la risoluzione dinamica scende, perde la trama a barre e diventa a lettere
+  piene: leggibile, ma meno fedele al disegno desktop.

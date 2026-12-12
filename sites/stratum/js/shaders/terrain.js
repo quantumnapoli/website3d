@@ -2,7 +2,7 @@
 // il cielo, il mare di nebbia e la polvere della frattura.
 import { glsl } from '../../_shared/engine/vol3/index.js';
 import { GRAIN, STRATA, WAVES, FOG_SURFACE } from './common.js';
-import { FRACTURE_GLSL } from '../world.js';
+import { FRACTURE_GLSL, WORLD } from '../world.js';
 
 const NOISE = `${glsl.hash}\n${glsl.valueNoise}\n${glsl.fbm}`;
 
@@ -88,11 +88,11 @@ void main(){
 
   // px = unità di mondo coperte da un pixel: decide quante ottave di grana sono risolvibili
   float px = length(fwidth(vRock));
-  vec4 gLow = grain(vRock * vec3(.33, .6, .33), px * .6, 4, .8);
-  vec4 gHi = grain(vRock * 2.3 + 7., px * 2.3, 6, .82);
+  vec4 gLow = grain(vRock * vec3(.33, .6, .33), px * .6, 4, .5, .8);
+  vec4 gHi = grain(vRock * 2.3 + 7., px * 2.3, 6, .6, .75);
   float nLow = gLow.x - .03, nHi = gHi.x;
   // gradiente del rilievo in unità di mondo: forme larghe + grana fine
-  vec3 gRelief = gLow.yzw * (vec3(.33, .6, .33) * .55) + gHi.yzw * (2.3 * .2);
+  vec3 gRelief = gLow.yzw * (vec3(.33, .6, .33) * .55) + gHi.yzw * (2.3 * .13);
   float sunVis = 1., ao = 1., ambK = 1.;
 
   #if defined(TOP) || defined(CAP)
@@ -105,6 +105,11 @@ void main(){
     Nt = tiltNormal(Nt, gRelief, 1.5);
     Nt = strataNormal(Nt, .22 * (1. - debris), 0.);
     float sunT = vShade.x, aoT = vShade.y;
+    // con il taglio attivo le ombre d'orizzonte precalcolate non valgono più vicino al piano: i rilievi che le
+    // proiettavano sono stati tolti. La superficie rimasta torna in luce man mano che si avvicina al taglio,
+    // e il bordo del tappo non confina più con chiazze nere
+    float freed = (1. - smoothstep(0., 2.5, uCut - vH)) * step(uCut, ${(WORLD.TOP - 0.05).toFixed(2)});
+    sunT = mix(sunT, 1., freed); aoT = mix(aoT, 1., freed * .6);
     // la crepa: una linea scura che corre lungo la frattura prima che i blocchi si separino
     float zf = mix(uZRange.y + 8., uZRange.x - 8., uCrack);
     float passed = smoothstep(zf, zf + 5., vRock.z);
@@ -139,7 +144,12 @@ void main(){
     ao = mix(aoT, .85 + .15 * nLow, inK);
   #endif
 
-  float diff = max(dot(N, uSunDir), 0.);
+  // sulla parete il sole è radente: un terminatore appena avvolgente tiene la grana in mezza luce, senza chiazze nere
+  #ifdef WALL
+    float diff = max((dot(N, uSunDir) + .3) / 1.3, 0.);
+  #else
+    float diff = max(dot(N, uSunDir), 0.);
+  #endif
   vec3 light = uSunCol * diff * sunVis;
   light += uSkyCol * (.55 + .45 * N.y) * ao * ambK;
   // rimbalzo caldo dal lato in luce
@@ -266,9 +276,12 @@ void main(){
   vec4 mv = viewMatrix * vec4(x, y, z + sin(life * 3. + aSeed.y * 17.) * 1.2, 1.);
   gl_Position = projectionMatrix * mv;
   float fade = sin(life * 3.14159);
-  vA = fade * uDust * passed * burst * (.1 + .2 * aSeed.w);
-  // polvere, non fiocchi: i granelli vicini alla macchina restano piccoli
-  gl_PointSize = clamp(uPx * (.5 + aSeed.w * 1.3) * (.5 + life * 1.5) / max(-mv.z, 1.), 1., 7.);
+  vA = fade * uDust * passed * burst * (.07 + .14 * aSeed.w);
+  // polvere, non fiocchi né stelle: i granelli vicini alla macchina restano piccoli, quelli lontani (che si
+  // ridurrebbero a un pixel acceso contro il cielo scuro) svaniscono
+  float size = uPx * (.5 + aSeed.w * 1.3) * (.5 + life * 1.5) / max(-mv.z, 1.);
+  vA *= smoothstep(.9, 2.6, size);
+  gl_PointSize = clamp(size, 2., 8.);
 }
 `;
 export const DUST_FRAG = /* glsl */ `

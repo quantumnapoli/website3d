@@ -3,6 +3,8 @@
 // verticale pieno diventa una barra istanziata (centro e semialtezza). Nel vertex shader ogni barra parte
 // come punto sulla cresta dell'onda e, quando il fronte l'ha superata, va al suo posto e prende la sua
 // altezza. Le colonne ai lati del logo esistono solo per l'onda: dopo il passaggio si spengono.
+// Sugli schermi stretti le colonne sono meno e assegnate lettera per lettera (colsFor), e sotto i 7 pixel di
+// passo barre e vuoti si allineano ai pixel del buffer: il marchio resta leggibile anche a 320 px.
 // Modulo caricato con import() quando il finale si avvicina.
 import * as THREE from 'three';
 import { PALETTE } from './shaders/matter.glsl.js';

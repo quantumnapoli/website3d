@@ -28,20 +28,26 @@ vec4 noised(vec3 x){
     du * vec3(k1 + k4 * u.y + k6 * u.z + k7 * u.y * u.z, k2 + k5 * u.z + k4 * u.x + k7 * u.z * u.x, k3 + k6 * u.x + k5 * u.y + k7 * u.x * u.y));
 }
 const mat3 GRAIN_ROT = mat3(0., .8, .6, -.8, .36, -.48, -.6, -.48, .64);
-vec4 grain(vec3 x, float px, int octaves, float rough){
-  float amp = .5, f = 1., g = 1., v = 0.;
+// gain: quanto pesa ogni ottava rispetto alla precedente (.5 = fbm classico, di più = grana più minuta);
+// rough: di quanto si attenua, in più, la pendenza delle ottave fini (1 = nessuna attenuazione)
+vec4 grain(vec3 x, float px, int octaves, float gain, float rough){
+  float amp = 1. - gain, f = 1., g = 1., v = 0.;
   vec3 d = vec3(0.);
-  mat3 m = mat3(1.);                       // jacobiana accumulata: riporta il gradiente di ogni ottava nel dominio di partenza
+  // il reticolo parte già ruotato rispetto agli assi del mondo: su una parete piana le celle non fanno scacchiera.
+  // m è la jacobiana accumulata: riporta il gradiente di ogni ottava nel dominio di partenza
+  mat3 m = GRAIN_ROT;
+  x = GRAIN_ROT * x;
   for (int i = 0; i < GRAIN_OCTAVES; i++){
     if (i >= octaves) break;
-    float k = 1. - smoothstep(.14, .32, px * f);
+    // un'ottava è piena finché il suo periodo copre almeno ~4 pixel e si spegne a due
+    float k = 1. - smoothstep(.24, .5, px * f);
     if (k <= 0.) break;                    // le ottave successive sono ancora più fitte: sotto il pixel, valgono la loro media
     vec4 n = noised(x);
     v += amp * k * (n.x - .5);
     d += (amp * k * g) * (n.yzw * m);
     x = GRAIN_ROT * x * 2.02 + vec3(11.3, 7.1, 3.7);
     m = GRAIN_ROT * m * 2.02;
-    f *= 2.02; amp *= .5; g *= rough;
+    f *= 2.02; amp *= gain; g *= rough;
   }
   return vec4(.5 + v, d);
 }

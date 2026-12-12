@@ -1,10 +1,11 @@
 // VISCERA — The Future Is Alive. Avvio e collegamenti.
 // Un quadro si compone così: 1) la passata di raymarching della scala corrente (due durante un passaggio)
-// in un target a risoluzione ridotta; 2) composizione a piena risoluzione nel target HDR, con profondità;
+// in un target a risoluzione ridotta; 2) composizione a piena risoluzione nel target HDR: la sagoma
+// dell'organismo si ricava qui dal campo di distanza scritto dalla passata, insieme a fondo e profondità;
 // 3) sfere "impostor" e particelle rasterizzate nello stesso target; 4) bloom per soglia e finitura.
 // Solo l'organismo è caricato subito: le altre scale arrivano con import() mentre si guarda l'hero.
 import * as THREE from 'three';
-import { createApp, createPost, passMaterial, renderPass, scaledTarget, quality, clamp01 } from './_shared/engine/vol3/index.js';
+import { createApp, createPost, passMaterial, renderPass, quality } from './_shared/engine/vol3/index.js';
 import { createDirection } from './js/direction.js';
 import { createGenome } from './js/genome.js';
 import { createOrganism } from './js/organism.js';
@@ -34,27 +35,43 @@ createApp({
     const { P } = dir;
 
     // ── target e catena di post ────────────────────────────────────────────────────────────────
+    // Le passate di raymarching vivono a una frazione della risoluzione dello stage. L'organismo ha un
+    // target suo con due bersagli ([0] colore + distanza dal bordo in pixel, [1] distanza lungo il raggio +
+    // alfa interna); le altre scale scrivono solo il colore.
     const rmScale = quality.pick(0.75, 0.6, 0.5);
-    const rtA = scaledTarget(stage, rmScale), rtB = scaledTarget(stage, rmScale);
+    const rmTarget = (count) => {
+      const t = new THREE.WebGLRenderTarget(4, 4, { count, type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      stage.onResize((s) => t.setSize(Math.max(2, Math.round(s.pw * rmScale)), Math.max(2, Math.round(s.ph * rmScale))));
+      return t;
+    };
+    const rtA = rmTarget(1), rtB = rmTarget(1), rtO = rmTarget(2);
+    // zona del testo attivo, in uv dello schermo (centro e semiassi) con la sua visibilità: la usano il velo
+    // della finitura e le scene che devono tenere libero lo spazio dietro i paragrafi e i comandi
+    const zone = { rect: new THREE.Vector4(0.5, 0.5, 0.3, 0.3), vis: 0 };
     const post = createPost(stage, {
       msaa: 0,
       bloom: { strength: quality.pick(0.85, 0.8, 0.7), threshold: 1, knee: 0.5, radius: 1.1, spread: 0.9 },
       shade: SHADE,
       uniforms: {
-        uVeil: { value: new THREE.Vector4(0.5, 0.5, 0.3, 0.3) }, uVeilK: { value: 0 },
+        uVeil: { value: zone.rect }, uVeilK: { value: 0 },
         uGrain: { value: 0.028 }, uGrainT: { value: 0 },
       },
     });
     const medium = passMaterial(mediumFragment, { uTime: { value: 0 }, uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() } });
     const composite = passMaterial(compositeFragment, {
-      tA: { value: rtA.target.texture }, tB: { value: rtB.target.texture }, tDepth: { value: rtA.target.texture },
-      uMix: { value: 0 }, uDepthOn: { value: 0 }, uProjInv: { value: new THREE.Matrix4() }, uProjZ: { value: new THREE.Vector2() },
+      tA: { value: rtA.texture }, tB: { value: rtB.texture }, tAux: { value: rtO.textures[1] },
+      uMix: { value: 0 }, uOrg: { value: 0 },
+      // soglia della sagoma: un pixel di passata vale 1 / rmScale pixel di schermo, la rampa è larga 1,2
+      uEdge: { value: 1 / (rmScale * 1.2) },
+      uAspect: { value: 1 }, uTime: { value: 0 }, uThrough: { value: 0 }, uWater: { value: 0 },
+      uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() }, uProjZ: { value: new THREE.Vector2() },
     }, { depthTest: true, depthWrite: true });
     composite.depthFunc = THREE.AlwaysDepth;
+    stage.onResize((s) => { composite.uniforms.uAspect.value = s.aspect; });
 
     // ── scene ──────────────────────────────────────────────────────────────────────────────────
     const scenes = { organism: null, molecular: null, tunnel: null, membrane: null, ecosystem: null, finale: null };
-    const env = { stage, dir, genome, quality, timeline, THREE };
+    const env = { stage, dir, genome, quality, timeline, THREE, zone };
 
     /** Compila un materiale di passata con lo stesso tipo di target su cui verrà usato (stessa chiave di programma). */
     const tri = new THREE.BufferGeometry();
@@ -122,7 +139,6 @@ createApp({
     hud.attach({ timeline, dir, stage, lenis: ctx.lenis, restart: () => organism.restart() });
     editor.attach({ organism });
 
-    const veil = post.uniforms.uVeil.value;
     let veilK = 0;
     const projZ = composite.uniforms.uProjZ.value;
     const active = { a: 'organism', b: null, mix: 0, main: 'organism' };
@@ -136,6 +152,14 @@ createApp({
       const pl = dir.plan(p);
       active.a = pl.a; active.b = pl.b; active.mix = pl.mix; active.main = pl.main;
       need(p);
+
+      // zona del testo attivo: posizione dal riquadro reale del blocco, forza dalla sua visibilità
+      const v = hud.veil(p);
+      const kv = Math.min(1, dt * 6);
+      veilK += (v.k - veilK) * kv;
+      zone.vis += (v.vis - zone.vis) * kv;
+      if (v.k > 0.001 || v.vis > 0.001) zone.rect.set(v.x, v.y, v.rx, v.ry);
+      post.uniforms.uVeilK.value = veilK;
 
       const fin = scenes.finale;
       const fState = dir.finaleState(p);
@@ -153,11 +177,6 @@ createApp({
       stage.camera = dir.cams[pl.main];
       debug.scene = pl.b ? `${pl.a}>${pl.b}` : pl.a;
 
-      // velo dietro il testo attivo: posizione dal riquadro reale del blocco, forza dalla sua visibilità
-      const v = hud.veil(p);
-      veilK += (v.k - veilK) * Math.min(1, dt * 6);
-      if (v.k > 0.001) veil.set(v.x, v.y, v.rx, v.ry);
-      post.uniforms.uVeilK.value = veilK;
       post.uniforms.uGrainT.value = stage.motion < 1 ? 0 : (t % 8);
       hud.update(p, t, organism, scenes);
       editor.update(organism);
@@ -173,17 +192,24 @@ createApp({
     }
 
     stage.render = () => {
-      drawPass(active.a, rtA.target);
-      if (active.b) drawPass(active.b, rtB.target);
+      // l'organismo disegna nel suo target a due bersagli, le altre scale in A o in B
+      const ta = active.a === 'organism' ? rtO : rtA;
+      const tb = active.b === 'organism' ? rtO : rtB;
+      drawPass(active.a, ta);
+      if (active.b) drawPass(active.b, tb);
       const cu = composite.uniforms;
+      cu.tA.value = ta.texture; cu.tB.value = tb.texture;
       cu.uMix.value = active.b ? active.mix : 0;
-      // la profondità viene dall'organismo, quando è lui in quadro
-      const orgTex = active.a === 'organism' ? rtA.target.texture : active.b === 'organism' ? rtB.target.texture : null;
-      cu.uDepthOn.value = orgTex ? 1 : 0;
-      if (orgTex) {
-        const cam = dir.cams.organism;
-        cu.tDepth.value = orgTex;
+      // sagoma, fondo e profondità vengono dall'organismo, quando è lui in quadro
+      const slot = active.a === 'organism' ? 1 : active.b === 'organism' ? 2 : 0;
+      cu.uOrg.value = slot;
+      if (slot) {
+        const cam = dir.cams.organism, ou = organism.uniforms;
         cu.uProjInv.value.copy(cam.projectionMatrixInverse);
+        cu.uViewInv.value.copy(cam.matrixWorld);
+        cu.uTime.value = ou.uTime.value;
+        cu.uThrough.value = Math.max(ou.uProx.value * 0.9, ou.uInside.value);
+        cu.uWater.value = (scenes.ecosystem && scenes.ecosystem.water) || 0;
         projZ.set(cam.projectionMatrix.elements[10], cam.projectionMatrix.elements[14]);
       }
       renderer.setRenderTarget(post.target);

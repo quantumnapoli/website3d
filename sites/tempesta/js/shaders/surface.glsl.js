@@ -15,9 +15,12 @@
 import { glsl } from '../../_shared/engine/vol3/index.js';
 import { atmosphere, clouds } from './atmosphere.glsl.js';
 
-export const surfaceFrag = ({ steps = 26, octaves = 11 } = {}) => /* glsl */ `
+/** steps = passi del primo raggio; octaves = treni d'onda; sub = raggi per texel; subSteps = passi di ogni raggio in più. */
+export const surfaceFrag = ({ steps = 26, octaves = 11, sub = 3, subSteps = 10 } = {}) => /* glsl */ `
 #define MSTEPS ${steps}
 #define OCT ${octaves}
+#define SUB ${sub}
+#define SSTEPS ${subSteps}
 varying vec2 vUv;
 uniform sampler2D tSky;
 uniform mat4 uViewProj;
@@ -85,24 +88,9 @@ float H(vec2 p, int n, out float nrm){
   return h;
 }
 
-void main(){
-  vec3 ro = rayOrigin(), rd = rayDir(vUv);
-  if (rd.y > -4e-4){ gl_FragColor = vec4(0.); return; }
+// Colore della superficie nel punto che il raggio tocca a distanza t (foschia compresa).
+vec3 shade(vec3 ro, vec3 rd, float t){
   float s = uSea.w;
-  float hMax = mix(uSea.x * 1.45, 19., s), hMean = mix(0., 4., s);
-  float slope = mix(.5, .62, s);
-  float t = max((ro.y - hMax) / -rd.y, 0.);
-  float tPlane = (ro.y - hMean) / -rd.y;
-  float nrm = 0.;
-  bool hit = false;
-  for (int i = 0; i < MSTEPS; i++){
-    vec3 p = ro + rd * t;
-    float dy = p.y - H(p.xz, 5, nrm);
-    if (dy < .0015 * t + .01){ hit = true; break; }
-    t += dy / (-rd.y + slope);
-    if (t > uFarS) break;
-  }
-  if (!hit) t = max(t, tPlane);
   vec3 p = ro + rd * t;
 
   // normale per differenze finite; il passo cresce con la distanza (un pixel copre sempre più mare)
@@ -211,7 +199,49 @@ void main(){
   // foschia: verso il colore dell'aria all'orizzonte, lo stesso che la composizione usa per il cielo
   float fog = 1. - exp(-t * uFogK);
   fog = max(fog, smoothstep(uFarS * .45, uFarS, t));
-  col = fogMix(col, rd, fog);
-  gl_FragColor = vec4(col, 1.);
+  return fogMix(col, rd, fog);
+}
+
+// Ogni texel lancia SUB raggi, uno sopra l'altro a distanza di 1/SUB di texel. Il primo marcia dall'inizio; ogni
+// raggio successivo passa più in alto del precedente, quindi non può toccare la superficie prima di lui: riparte
+// da dove quello si è fermato e di solito arriva in un passo. Se invece scavalca una cresta e atterra molto più
+// lontano (un profilo d'onda o di duna attraversa il texel) si calcola anche il suo colore, altrimenti vale
+// quello del raggio prima. Senza, a bassa risoluzione i profili delle creste uscivano a gradini e le strisce di
+// luce più sottili di un texel, tra una cresta e l'altra, a perline.
+void main(){
+  vec3 ro = rayOrigin(), rd = rayDir(vUv);
+  if (rd.y > -4e-4){ gl_FragColor = vec4(0.); return; }
+  float s = uSea.w;
+  float hMax = mix(uSea.x * 1.45, 19., s), hMean = mix(0., 4., s);
+  float slope = mix(.5, .62, s);
+  float dv = dFdy(vUv.y) / float(SUB);      // distanza tra due raggi, in uv
+  float da = uPix / float(SUB);             // la stessa distanza, in radianti
+  float t = max((ro.y - hMax) / -rd.y, 0.);
+  vec3 acc = vec3(0.), last = vec3(0.);
+  for (int k = 0; k < SUB; k++){
+    vec3 rk = rd;
+    if (k > 0){
+      // lontano, dove le creste sono alte meno di quattro texel, un raggio basta (e la foschia fa il resto)
+      if (t * uPix > hMax * .25){ acc += last; continue; }
+      rk = rayDir(vUv + vec2(0., dv * float(k)));
+      if (rk.y > -4e-4){ acc += last; continue; }       // sopra l'orizzonte: vale il raggio prima
+    }
+    float t0 = t, nrm = 0.;
+    bool hit = false;
+    int steps = k == 0 ? MSTEPS : SSTEPS;
+    for (int i = 0; i < MSTEPS; i++){
+      if (i >= steps || t > uFarS) break;
+      vec3 p = ro + rk * t;
+      float dy = p.y - H(p.xz, 5, nrm);
+      if (dy < .0015 * t + .01){ hit = true; break; }
+      t += dy / (-rk.y + slope);
+    }
+    if (!hit) t = max(t, (ro.y - hMean) / -rk.y);
+    // su un mare piatto il raggio più alto atterra più lontano di circa t·da/(−rd.y): oltre quattro volte tanto
+    // vuol dire che ha scavalcato qualcosa
+    if (k == 0 || t - t0 > 4. * t0 * da / max(-rk.y, .02)) last = shade(ro, rk, t);
+    acc += last;
+  }
+  gl_FragColor = vec4(acc / float(SUB), 1.);
 }
 `;

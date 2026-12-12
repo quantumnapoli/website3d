@@ -179,7 +179,8 @@ export function createGallery(ctx, layout, factories) {
         const pass = (src, dst, dx, dy) => { blur.uniforms.tMap.value = src.texture; blur.uniforms.uDir.value.set(dx, dy); renderPass(renderer, blur, dst); };
         pass(shadowRaw, shadowB, tx * 1.2, 0); pass(shadowB, shadowA, 0, tx * 1.2);
         pass(shadowA, shadowB, tx * 2.6, 0); pass(shadowB, shadowA, 0, tx * 2.6);
-        room.floorMat.uniforms.uShadow.value = (sh.strength ?? 0.3) * reflAmt;
+        // l'ombra di contatto deve leggersi anche sotto una scultura che riflette il pavimento
+        room.floorMat.uniforms.uShadow.value = Math.min(0.72, (sh.strength ?? 0.3) * 1.45) * reflAmt;
       }
 
       if (mod && mod.prepass) mod.prepass(renderer, camera, { only, back });

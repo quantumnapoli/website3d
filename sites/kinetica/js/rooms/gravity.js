@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { quality, rng } from '../../_shared/engine/vol3/index.js';
 import { C } from '../config.js';
+import { barGeometry, steelMaterial } from '../sculpture.js';
 
 export const GRAVITY_COUNT = quality.pick(420, 300, 170);
 
@@ -44,8 +45,8 @@ export function createGravity(ctx, room) {
   const debug = { count: N, field: 1, target: 1, inversions: 0, pointer: 0, energy: 0, radius: 0, steps: 0 };
 
   // ——— corpi ———
-  const geo = new THREE.BoxGeometry(1, 1, 1);
-  const mat = new THREE.MeshStandardMaterial({ color: C.steel.clone(), metalness: 1, roughness: 0.14 });
+  const geo = barGeometry();
+  const mat = steelMaterial({ key: 'kinetica-gravity', roughness: 0.08 });
   const mesh = new THREE.InstancedMesh(geo, mat, N);
   mesh.frustumCulled = false;
   mesh.layers.enable(1);

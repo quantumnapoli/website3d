@@ -1,7 +1,9 @@
 // KINETICA — ambiente per i riflessi, costruito in codice e filtrato con PMREM (niente HDRI scaricati).
-// Una piccola sala astratta: pareti avorio, soffitto a pannelli luminosi (valori HDR, sono loro a dare i
-// colpi di luce sull'acciaio), pavimento scuro, uno zoccolo e quattro campiture grafite (senza zone scure
-// l'acciaio in una sala bianca diventa bianco). L'acciaio lucidato non ha un colore proprio: è quello che riflette.
+// L'acciaio lucidato non ha un colore proprio: è quello che riflette. In una sala tutta bianca rifletterebbe solo
+// bianco, quindi l'ambiente ha struttura e contrasto veri: strisce di luce strette e molto più intense del resto
+// (sono loro i colpi di luce che scorrono sulle barre), un soffitto in penombra tra una striscia e l'altra,
+// bandiere grafite a tutta altezza sulle pareti, pavimento scuro con una pozza chiara al centro, una linea
+// d'orizzonte e un solo accenno di vermiglio. Ogni barra, ruotando, attraversa passaggi netti tra chiaro e scuro.
 import * as THREE from 'three';
 
 export function createEnvironment(renderer) {
@@ -11,26 +13,40 @@ export function createEnvironment(renderer) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     m.position.set(...pos); m.rotation.set(...rot); scene.add(m); return m;
   };
-  const W = 24, H = 12, Y0 = -5.5, Y1 = Y0 + H;
-  const wall = basic(0.9, 0.875, 0.82);
-  plane(W, H, wall, [0, Y0 + H / 2, -W / 2], [0, 0, 0]);
-  plane(W, H, wall, [0, Y0 + H / 2, W / 2], [0, Math.PI, 0]);
-  plane(W, H, wall, [-W / 2, Y0 + H / 2, 0], [0, Math.PI / 2, 0]);
-  plane(W, H, wall, [W / 2, Y0 + H / 2, 0], [0, -Math.PI / 2, 0]);
-  plane(W, W, basic(0.1, 0.098, 0.094), [0, Y0, 0], [-Math.PI / 2, 0, 0]);
-  plane(W, W, basic(0.5, 0.49, 0.47), [0, Y1, 0], [Math.PI / 2, 0, 0]);
-  // pannelli luminosi del soffitto
-  const light = basic(7.5, 7.4, 7.1);
-  for (let i = -2; i <= 2; i++) plane(1.7, 17, light, [i * 4.6, Y1 - 0.05, 0], [Math.PI / 2, 0, 0]);
-  // zoccolo grafite e grandi campiture scure: la linea d'orizzonte e i neri che danno peso al metallo
+  const W = 24, H = 12, Y0 = -5.5, Y1 = Y0 + H, Yc = Y0 + H / 2;
+  // le quattro pareti: [x, z, rotazione attorno a y]
+  const WALLS = [[0, -W / 2, 0], [0, W / 2, Math.PI], [-W / 2, 0, Math.PI / 2], [W / 2, 0, -Math.PI / 2]];
+  const inset = (x, z, k) => [x - Math.sign(x) * k, z - Math.sign(z) * k];
+
+  // pareti a mezza luce: più scure della sala vera, così l'acciaio si stacca dall'intonaco avorio che ha dietro
+  const wall = basic(0.54, 0.525, 0.49);
+  for (const [x, z, ry] of WALLS) plane(W, H, wall, [x, Yc, z], [0, ry, 0]);
+  plane(W, W, basic(0.07, 0.07, 0.068), [0, Y0, 0], [-Math.PI / 2, 0, 0]);
+  plane(9, 9, basic(0.3, 0.295, 0.28), [0, Y0 + 0.04, 0], [-Math.PI / 2, 0, 0]);
+  plane(W, W, basic(0.3, 0.295, 0.28), [0, Y1, 0], [Math.PI / 2, 0, 0]);
+
+  // strisce di luce del soffitto: strette, tante, molto più intense di tutto il resto
+  const light = basic(11.5, 11.35, 10.95);
+  for (let i = -3; i <= 3; i++) plane(0.9, 20, light, [i * 3.1, Y1 - 0.05, 0], [Math.PI / 2, 0, 0]);
+  // una lama di luce verticale per parete: i riflessi laterali non restano muti
+  const blade = basic(4, 3.93, 3.78);
+  WALLS.forEach(([x, z, ry], k) => {
+    const [bx, bz] = inset(x, z, 0.07);
+    const along = (k % 2 ? -1 : 1) * 8.2;
+    plane(0.5, 9.5, blade, [bx + (z !== 0 ? along : 0), Yc + 0.4, bz + (x !== 0 ? along : 0)], [0, ry, 0]);
+  });
+
+  // grafite: zoccolo (la linea d'orizzonte) e bandiere a tutta altezza, due per parete
   const dark = basic(0.012, 0.013, 0.015);
-  for (const [x, z, ry] of [[0, -W / 2 + 0.05, 0], [0, W / 2 - 0.05, Math.PI], [-W / 2 + 0.05, 0, Math.PI / 2], [W / 2 - 0.05, 0, -Math.PI / 2]]) {
-    plane(W, 1.2, dark, [x, Y0 + 0.6, z], [0, ry, 0]);
-  }
-  plane(6.5, 9, dark, [5.5, Y0 + 4.5, -W / 2 + 0.06], [0, 0, 0]);
-  plane(5.5, 9, dark, [-6.5, Y0 + 4.5, W / 2 - 0.06], [0, Math.PI, 0]);
-  plane(4.5, 7, dark, [-W / 2 + 0.06, Y0 + 3.5, 4], [0, Math.PI / 2, 0]);
-  plane(7, 10, dark, [W / 2 - 0.06, Y0 + 5, -3], [0, -Math.PI / 2, 0]);
+  WALLS.forEach(([x, z, ry], k) => {
+    const [bx, bz] = inset(x, z, 0.05);
+    plane(W, 1.3, dark, [bx, Y0 + 0.65, bz], [0, ry, 0]);
+    for (const [u, w] of [[-5.6 + (k % 2) * 1.4, 4.2], [4.4 - (k % 2) * 1.8, 2.6]]) {
+      plane(w, H, dark, [bx + (z !== 0 ? u : 0), Yc, bz + (x !== 0 ? u : 0)], [0, ry, 0]);
+    }
+  });
+  // l'accenno di vermiglio del marchio: una sola bandiera stretta
+  plane(1.1, 7, basic(1.05, 0.085, 0.03), [-1.2, Yc - 0.6, -W / 2 + 0.09], [0, 0, 0]);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   let rt = null;
@@ -42,7 +58,7 @@ export function createEnvironment(renderer) {
      */
     generate(lost = false) {
       if (rt && !lost) rt.dispose();
-      rt = pmrem.fromScene(scene, 0.03, 0.1, 100);
+      rt = pmrem.fromScene(scene, 0.02, 0.1, 100);
       env.texture = rt.texture;
       return env.texture;
     },

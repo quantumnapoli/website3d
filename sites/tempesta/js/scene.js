@@ -62,7 +62,7 @@ export async function buildScene(ctx) {
   }), {
     ...shared, uSunCol: { value: L.sunCloud }, uFar: { value: 42000 }, uSteps: { value: STEPS }, uTint: { value: L.tint }, uAurora: { value: 0 }, uAurT: { value: 0 }, uRain: { value: new THREE.Vector4() },
   });
-  const surfMat = passMaterial(surfaceFrag({ steps: Math.round(34 * quality.steps), octaves: quality.pick(12, 11, 9) }), {
+  const surfMat = passMaterial(surfaceFrag({ steps: Math.round(34 * quality.steps), octaves: quality.pick(12, 11, 9), sub: quality.pick(3, 2, 2), subSteps: quality.pick(12, 10, 8) }), {
     ...shared, tSky: { value: skyF.target.texture }, uViewProj: { value: new THREE.Matrix4() },
     uSea: { value: new THREE.Vector4(1, 0.4, 0, 0) }, uWind: { value: new THREE.Vector4(0, 1, 0.3, 0) },
     uSeaCol: { value: L.seaCol }, uSssCol: { value: L.sssCol }, uSandCol: { value: L.sandCol },

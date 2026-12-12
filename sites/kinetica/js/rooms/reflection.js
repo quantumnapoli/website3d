@@ -84,10 +84,20 @@ export function createReflection(ctx, room, gallery) {
   const group = new THREE.Group();
 
   if (!targets) {
-    const CS = quality.pick(512, 512, 320);
+    // Il riflesso si legge alle coordinate di schermo: a mezza risoluzione e senza antialiasing le barre nello
+    // specchio diventavano quadretti. Ora il target ha la risoluzione della scena e gli stessi campioni MSAA.
+    // Le copie si disegnano con più render() sullo stesso target senza cancellarlo: con l'MSAA funziona finché
+    // three non scarta il buffer multicampione dopo ogni risoluzione, cioè ovunque tranne dove l'MSAA è implicito
+    // (WEBGL_multisampled_render_to_texture, GPU mobili) o su Oculus Browser: lì si resta senza campioni.
+    const implicit = renderer.extensions.has('WEBGL_multisampled_render_to_texture')
+      || /OculusBrowser/.test(navigator.userAgent);
+    // renderer software (vedi main.js): specchi a mezza risoluzione, senza campioni
+    const soft = !!(ctx.kin && ctx.kin.software);
+    const samples = implicit || soft ? 0 : quality.pick(4, 4, 0);
+    const CS = soft ? quality.pick(512, 512, 320) : quality.pick(1024, 1024, 448);
     targets = {
-      mirror: scaledTarget(stage, quality.pick(0.6, 0.5, 0.45), { depth: true }),
-      cap: new THREE.WebGLRenderTarget(CS, CS, { type: THREE.HalfFloatType, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }),
+      mirror: scaledTarget(stage, soft ? quality.pick(0.6, 0.5, 0.45) : quality.pick(1, 1, 0.6), { depth: true, samples }),
+      cap: new THREE.WebGLRenderTarget(CS, CS, { type: THREE.HalfFloatType, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples }),
     };
   }
 

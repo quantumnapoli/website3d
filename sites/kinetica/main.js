@@ -6,10 +6,11 @@ import * as THREE from 'three';
 import { createApp, createPost, quality, smooth } from './_shared/engine/vol3/index.js';
 import { layout as buildLayout, ROOMS } from './js/config.js';
 import { createEnvironment, orientEnvironment } from './js/env.js';
+import { PIXEL } from './js/sculpture.js';
 import { createGallery } from './js/gallery.js';
 import { GalleryRig } from './js/rig.js';
 import { KEYS } from './js/keys.js';
-import { createLoader, createPlan, createCaptions, fillCounts, createCursor, createEnding } from './js/ui.js';
+import { createLoader, createPlan, createCaptions, fillCounts, createCursor, createEnding, createPanelHint } from './js/ui.js';
 import { createHall, HALL_COUNT } from './js/rooms/hall.js';
 import { createInfinity, INFINITY_COUNT } from './js/rooms/infinity.js';
 import { createGravity, GRAVITY_COUNT } from './js/rooms/gravity.js';
@@ -39,13 +40,27 @@ vec3 shade(vec2 uv){
 
 const loader = createLoader();
 
+/**
+ * Renderer software (SwiftShader, llvmpipe: macchine virtuali, browser senza accelerazione grafica). Lì ogni
+ * campione MSAA e ogni pixel degli specchi si pagano in CPU: il profilo ridotto tiene due campioni sul target di
+ * scena e gli specchi di REFLECTION a mezza risoluzione senza MSAA. Geometria, materiali e regia non cambiano.
+ * Con una GPU vera (o se il browser non dice il nome del renderer) vale il profilo pieno.
+ */
+function softwareRenderer(gl) {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch (e) { return false; }
+}
+
 createApp({
   loader,
   damping: 7,
   stage: { fov: 40, near: 0.1, far: 700, clearColor: CLEAR },
   fallback() {
     // senza WebGL 2 la pagina resta un catalogo leggibile: niente scena, niente pianta, niente generatore
-    fillCounts({ hall: 900, infinity: 720, gravity: 420, reflection: 260, levels: '5 per lato', panels: 54, shards: 36, trace: 480, traceSym: '6 bracci' });
+    fillCounts({ hall: 900, infinity: 720, gravity: 420, reflection: 260, levels: '5 per lato', panels: 54, shards: 36, trace: 1440, traceSym: '6 bracci' });
     const restart = document.querySelector('[data-restart]');
     if (restart) restart.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   },
@@ -61,7 +76,8 @@ createApp({
     });
 
     let envMap, gallery, rig, post;
-    const kin = { layout, CREATE_MAX };
+    const software = softwareRenderer(renderer.getContext());
+    const kin = { layout, CREATE_MAX, software };
     ctx.kin = kin;
 
     const factories = {
@@ -89,7 +105,9 @@ createApp({
       } },
       { label: 'Ottica', weight: 2, run: () => {
         post = createPost(stage, {
-          msaa: quality.pick(4, 2, 2),
+          // quattro campioni anche nel profilo medio: con due i bordi delle lamelle restano a gradini
+          // (due soli su renderer software: vedi softwareRenderer)
+          msaa: software ? 2 : quality.pick(4, 4, 2),
           bloom: quality.tier === 'low' ? false : { strength: 0.16, threshold: 1.6, knee: 0.5, radius: 1, spread: 0.8, levels: quality.pick(4, 3, 3) },
           shade: SHADE,
           uniforms: { uVig: { value: 0.085 } },
@@ -124,12 +142,15 @@ createApp({
     createCaptions(timeline);
     createCursor(ctx.reducedMotion);
     createEnding(timeline);
+    createPanelHint();
 
     // ——— API di prova ———
     const debug = {
       get room() { return ROOMS[gallery.current].id; },
       get fade() { return fade; },
       get reveal() { return revealV; },
+      software,
+      get msaa() { return post.target.samples; },
       get calls() { return renderer.info.render.calls; },
       get triangles() { return renderer.info.render.triangles; },
       module: (id) => { const r = layout.byId[id]; return r && r.module ? (r.module.debug || {}) : null; },
@@ -151,6 +172,8 @@ createApp({
       gallery.setReveal(revealV);
 
       rig.update(p, dt, pointer, stage.motion < 1 ? 0.4 : 1);
+      // spessore minimo delle barre sullo schermo: 1.25 pixel del quadro corrente (segue la risoluzione dinamica)
+      PIXEL.value = 2.5 / stage.size.ph;
 
       // l'ambiente dei riflessi segue il verticale della sala; nei passaggi ruota insieme alla camera
       const room = layout.rooms[idx];

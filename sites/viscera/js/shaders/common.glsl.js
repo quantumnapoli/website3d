@@ -28,6 +28,15 @@ vec3 interior(vec3 v, float t){
 }
 `;
 
+// Il fondo dietro l'organismo: nero organico con un chiarore appena percettibile al centro. Lo calcola la
+// composizione a piena risoluzione (js/shaders/frame.glsl.js), non la passata di raymarching.
+export const BACKDROP = /* glsl */ `
+vec3 backdrop(vec2 uv, float aspect){
+  vec2 q = (uv - .5) * vec2(aspect, 1.);
+  return BLACK + BIO * .004 * exp(-dot(q, q) * 5.);
+}
+`;
+
 // Raggio di vista: direzione nel mondo e in spazio vista dallo stesso uv.
 export const RAYS = /* glsl */ `
 uniform mat4 uProjInv; uniform mat4 uViewInv;

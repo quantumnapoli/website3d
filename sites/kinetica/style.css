@@ -144,31 +144,42 @@ body[data-beat="finale"] .plan__rooms rect.is-current { fill: var(--ink); stroke
 .btn:active { transform: translateY(1px); }
 .btn[disabled] { opacity: .5; cursor: progress; }
 
-/* ——— Atelier: CREATE YOUR OWN SCULPTURE ——— */
-.studio { right: var(--m); top: calc(var(--m) + 150px); bottom: var(--m); width: min(372px, 30vw); display: flex; }
+/* ——— Atelier: CREATE YOUR OWN SCULPTURE ———
+   Su desktop gli otto parametri stanno tutti nel pannello da 820 px di altezza in su: i cursori sono righe
+   singole (etichetta, cursore, valore), ogni gruppo di pulsanti è una riga sola. Sotto quell'altezza l'elenco
+   scorre e una barra in fondo dice quanti parametri mancano (classe is-more, la scrive js/ui.js). */
+/* il pannello è alto quanto il suo contenuto e non supera lo spazio sotto la pianta: solo allora l'elenco scorre */
+.studio { right: var(--m); top: calc(var(--m) + 146px); max-height: calc(100vh - 2 * var(--m) - 146px); width: min(408px, 31vw); display: flex; }
 /* fondo --paper (non del tutto opaco) per la ragione scritta in :root */
 .panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--ink); }
-.panel__head { padding: 14px 18px 12px; border-bottom: 1px solid var(--ink); }
+.panel__head { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 11px 18px 10px; border-bottom: 1px solid var(--ink); }
 .panel__kicker, .panel__seed { font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
-.panel__title { font-weight: 800; font-size: clamp(1.25rem, 1.75vw, 1.7rem); line-height: 1; letter-spacing: -.035em; text-transform: uppercase; margin: 6px 0 8px; }
+.panel__seed { grid-column: 2; grid-row: 1; white-space: nowrap; }
+.panel__title { grid-column: 1 / -1; font-weight: 800; font-size: clamp(1.25rem, 1.75vw, 1.7rem); line-height: 1; letter-spacing: -.035em; text-transform: uppercase; margin: 6px 0 0; }
 .panel__seed output { color: var(--ink); font-weight: 500; }
 .panel__tabs { display: none; }
-.panel__fields { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px; }
-.field { padding: 9px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 4px; }
+.panel__fields { flex: 1; min-height: 0; overflow-y: auto; padding: 1px 18px; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
+/* --pad: respiro tra i parametri; minimo a 820 px di altezza, cresce con la finestra finché c'è posto */
+.panel__fields { --pad: clamp(0px, (100vh - 820px) * .06, 5px); }
+.field { padding: calc(4px + var(--pad)) 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 98px minmax(0, 1fr) 46px; align-items: center; column-gap: 10px; }
 .field:last-child { border-bottom: 0; }
 .field > label, .field > legend { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-.field > legend { float: left; width: 100%; margin-bottom: 6px; }
-.field output { font-family: var(--mono); font-size: 12px; font-weight: 500; }
-.field input[type="range"] { grid-column: 1 / -1; }
-.field--chips, .field--swatches { display: flex; flex-wrap: wrap; gap: 6px; }
-.field--chips label, .field--swatches label { position: relative; cursor: pointer; }
+.field > legend { float: left; width: 100%; margin-bottom: 5px; }
+.field output { grid-column: 3; grid-row: 1; text-align: right; font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.field input[type="range"] { grid-column: 2; grid-row: 1; }
+.field--chips, .field--swatches { display: flex; flex-wrap: wrap; gap: 0; padding: calc(6px + var(--pad)) 0 calc(7px + var(--pad)); }
+.field--swatches { gap: 6px; }
+@media (min-width: 901px) and (min-height: 621px) { .field input[type="range"] { height: 26px; } }
+.field--chips label, .field--swatches label { position: relative; flex: 1 1 auto; cursor: pointer; font-family: var(--sans); font-size: 13px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+/* i pulsanti di un gruppo si toccano: i bordi coincidono, quello scelto sta sopra */
+.field--chips label + label { margin-left: -1px; }
 .field--chips input, .field--swatches input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.field--chips span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border: 1px solid var(--rule); font-size: 13px; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
-.field--chips label:hover span { border-color: var(--ink); }
-.field--chips input:checked + span { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
-.field--chips input:focus-visible + span, .field--swatches input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
-.field--swatches span { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 10px 0 5px; border: 1px solid var(--rule); font-size: 13px; }
-.field--swatches span::before { content: ''; width: 22px; height: 22px; background: var(--sw); border: 1px solid rgba(27, 28, 30, .35); }
+.field--chips span { display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 8px; border: 1px solid var(--rule); transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+.field--chips label:hover span { border-color: var(--ink); position: relative; z-index: 1; }
+.field--chips input:checked + span { background: var(--ink); color: var(--ivory); border-color: var(--ink); position: relative; z-index: 1; }
+.field--chips input:focus-visible + span, .field--swatches input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; position: relative; z-index: 2; }
+.field--swatches span { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 8px 0 5px; border: 1px solid var(--rule); }
+.field--swatches span::before { content: ''; flex: none; width: 18px; height: 18px; background: var(--sw); border: 1px solid rgba(27, 28, 30, .35); }
 .field--swatches input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; cursor: pointer; }
@@ -178,8 +189,16 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: var(--ink); border: 0; border-radius: 0; transform: rotate(45deg); }
 input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.panel__actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; padding: 12px 18px 8px; border-top: 1px solid var(--ink); }
-.panel__status { min-height: 20px; padding: 0 18px 10px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+/* segnale "c'è altro sotto": una barra piena con il numero di parametri nascosti e una sfumatura sopra */
+.panel__more { display: none; position: relative; align-items: center; justify-content: space-between; min-height: 34px; padding: 0 18px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; background: var(--ink); color: var(--ivory); }
+.panel__more::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 34px; background: linear-gradient(rgba(244, 241, 234, 0), var(--ivory)); pointer-events: none; }
+.panel__more i { width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.panel.is-more .panel__more { display: flex; }
+.panel__more:focus-visible { outline: 2px solid var(--red); outline-offset: -4px; }
+
+.panel__actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; padding: 10px 18px 6px; border-top: 1px solid var(--ink); }
+.panel__status { min-height: 20px; padding: 0 18px 8px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
 .studio__nogl { display: none; }
 
 /* ——— Finale ——— */
@@ -241,6 +260,21 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
   .plan__list button span { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .04em; width: 2.2em; }
   /* sala corrente: un segnaposto a fine riga, grafite (il rosso della schermata è già la sala nella pianta qui sopra) */
   .plan__list button[aria-current="true"]::after { content: ''; width: 9px; height: 9px; margin-left: auto; align-self: center; background: var(--ink); }
+
+  /* atelier a schede (un parametro alla volta): il valore torna sopra il cursore, i pulsanti tornano staccati
+     e in maiuscoletto mono; la barra "altri parametri" serve solo all'elenco intero del desktop */
+  .studio { max-height: none; }
+  .field { padding: 9px 0; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 0; row-gap: 4px; }
+  .field output { grid-column: 2; grid-row: 1; }
+  .field input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+  .field--chips, .field--swatches { gap: 6px; }
+  .field--chips label, .field--swatches label { flex: none; font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .field--chips label + label { margin-left: 0; }
+  .field--chips span, .field--swatches span { font-size: 13px; }
+  .field--chips span { padding: 0 11px; }
+  .field--swatches span { gap: 7px; padding: 0 10px 0 5px; }
+  .field--swatches span::before { width: 22px; height: 22px; }
+  .panel.is-more .panel__more { display: none; }
 }
 
 @media (max-width: 900px) {

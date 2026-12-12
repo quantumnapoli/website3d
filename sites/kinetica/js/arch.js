@@ -198,18 +198,23 @@ void main(){
   vec3 col = ${FLOOR} * (1. - .2 * occ) * (.95 + .1 * mott);
   vec2 suv = vSh.xy / vSh.w * .5 + .5;
   float inside = step(0., suv.x) * step(suv.x, 1.) * step(0., suv.y) * step(suv.y, 1.);
-  float sh = texture2D(tShadow, suv).r * inside;
-  col *= 1. - uShadow * sh;
+  // ombra di contatto: la copertura sfocata viene compressa (le barre sono rade: senza, l'ombra resta un velo)
+  float sh = (1. - exp(-texture2D(tShadow, suv).r * inside * 2.8)) * uShadow;
+  col *= 1. - sh;
   vec3 V = normalize(cameraPosition - vW);
   float ndv = max(dot(normalize(vNw), V), 0.);
-  float fr = .13 + .72 * pow(1. - ndv, 3.);
+  // pavimento lucido: riflette già guardando dall'alto e molto di più a luce radente
+  float fr = .24 + .66 * pow(1. - ndv, 2.4);
   vec2 ruv = vClip.xy / vClip.w * .5 + .5;
   ruv.x = 1. - ruv.x;
-  ruv += (mott - .5) * .003;
-  vec3 refl = textureLod(tRefl, ruv, 1.2).rgb * .62 + textureLod(tRefl, ruv, 2.8).rgb * .38;
+  ruv += (mott - .5) * .002;
+  // riflesso quasi nitido (le barre si devono riconoscere), con un velo più sfocato sopra
+  vec3 refl = textureLod(tRefl, ruv, .35).rgb * .72 + textureLod(tRefl, ruv, 2.2).rgb * .28;
   // dove il riflesso vero non è disegnato (sale non correnti) il pavimento riflette un avorio medio
   vec3 fake = ${IVORY} * .86;
-  col = mix(col, mix(fake, refl, uRefl), fr);
+  // l'ombra scurisce in parte anche il riflesso: a luce radente il pavimento è quasi uno specchio e l'ombra,
+  // che vive solo nella parte diffusa, sparirebbe proprio nelle inquadrature lunghe
+  col = mix(col, mix(fake, refl, uRefl) * (1. - .62 * sh), fr);
   gl_FragColor = vec4(col * uDim, 1.);
 }`;
 

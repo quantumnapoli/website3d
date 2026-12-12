@@ -78,7 +78,7 @@ export function createDirection(timeline, camera) {
   const deep = presetTrack([
     st(at('sedimenti', 0.2), { fog: [0.03, 0.032, 0.036], den: 0.02, sky: 1, lamp: 0.25, lampCol: [1, 0.95, 0.85], amb: [0.05, 0.05, 0.055], heat: 0, exposure: 1.0, bloom: 0.55, shake: 0 }),
     st(at('sedimenti', 0.6), { fog: [0.10, 0.085, 0.06], den: 0.05, sky: 0.7, lamp: 1.1, lampCol: [1, 0.93, 0.8], amb: [0.035, 0.03, 0.022], heat: 0, exposure: 1.05, bloom: 0.55, shake: 0 }),
-    st(at('basalti', 0.35), { fog: [0.012, 0.012, 0.014], den: 0.02, sky: 0.12, lamp: 1.7, lampCol: [1, 0.96, 0.9], amb: [0.02, 0.02, 0.023], heat: 0, exposure: 1.05, bloom: 0.5, shake: 0 }),
+    st(at('basalti', 0.35), { fog: [0.027, 0.028, 0.033], den: 0.02, sky: 0.12, lamp: 1.7, lampCol: [1, 0.96, 0.9], amb: [0.02, 0.02, 0.023], heat: 0, exposure: 1.05, bloom: 0.5, shake: 0 }),
     st(at('cristalli', 0.4), { fog: [0.006, 0.02, 0.019], den: 0.02, sky: 0, lamp: 1.7, lampCol: [1, 0.98, 0.94], amb: [0.006, 0.016, 0.015], heat: 0, exposure: 1.0, bloom: 0.85, shake: 0 }),
     st(at('faglie', 0.4), { fog: [0.03, 0.028, 0.026], den: 0.045, sky: 0, lamp: 1.5, lampCol: [1, 0.95, 0.86], amb: [0.012, 0.011, 0.01], heat: 0, exposure: 1.05, bloom: 0.6, shake: 1 }),
     st(at('magma', 0.45), { fog: [0.2, 0.045, 0.008], den: 0.04, sky: 0, lamp: 0.8, lampCol: [1, 0.85, 0.7], amb: [0.05, 0.012, 0.003], heat: 1, exposure: 1.0, bloom: 0.9, shake: 0.2 }),

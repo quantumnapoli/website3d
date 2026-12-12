@@ -51,7 +51,9 @@ export function createUI({ timeline, lenis, params, gsap, seek }) {
       // così lungo il racconto resta acceso un glifo solo, quello della battuta corrente
       b.dataset.quiet = '';
     });
-    b.addEventListener('pointerleave', () => { delete b.dataset.quiet; });
+    const wake = () => { delete b.dataset.quiet; };
+    b.addEventListener('pointerleave', wake);
+    b.addEventListener('blur', wake);       // attivato da tastiera: nessun puntatore uscirà mai dal glifo
   });
   const setBeat = (beat) => {
     navBtns.forEach((b) => { if (b.dataset.goto === beat.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });

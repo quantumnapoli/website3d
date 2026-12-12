@@ -46,11 +46,14 @@ function softwareRenderer() {
   }
 }
 const soft = softwareRenderer();
+const query = new URLSearchParams(window.location.search);
+/** Scala minima della risoluzione dinamica nel profilo pieno (nel profilo ridotto scende a 0,45). */
+const FLOOR = quality.pick(0.6, 0.55, 0.5);
 
 createApp({
   loader,
   damping: 7,
-  stage: { fov: 36, near: 0.1, far: 80, clearColor: 0x000000, ...(soft ? { minScale: 0.45 } : {}) },
+  stage: { fov: 36, near: 0.1, far: 80, clearColor: 0x000000, minScale: soft ? 0.45 : FLOOR },
   fallback() {
     // senza WebGL2: pagina editoriale. I pulsanti di sezione portano ai capitoli.
     document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => { const el = document.getElementById(b.dataset.goto); if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }));
@@ -114,7 +117,9 @@ createApp({
 
     await load([
       { label: 'geometry', weight: 6, run: async () => {
-        matter = await createMatter({ detail: soft ? quality.pick(48, 48, 36) : quality.pick(80, 56, 36), cells: quality.pick(520, 400, 280), yieldFrame: ctx.nextFrame });
+        // I bordi delle tessere sono tagliati esatti in matter.js (un triangolo a cavallo di due celle diventa tre o più):
+        // la suddivisione di base può quindi essere più rada e il conto dei triangoli resta quello di prima del taglio.
+        matter = await createMatter({ detail: soft ? quality.pick(36, 36, 28) : quality.pick(64, 44, 28), cells: quality.pick(520, 400, 280), yieldFrame: ctx.nextFrame });
         scene.add(matter.group);
       } },
       { label: 'grains', weight: 1, run: () => {
@@ -262,8 +267,40 @@ createApp({
     const U = matter.uniforms, G = grains.uniforms, PU = post.uniforms;
     const calm = stage.motion < 1 ? 0.35 : 1;
 
+    // ---- ripiego a tempo di esecuzione ------------------------------------------------------------------------------
+    // Il profilo ridotto si sceglie dal nome del renderer, ma un browser può nasconderlo e una GPU vera può non reggere
+    // il profilo pieno. Se il frame resta lento il sito si alleggerisce da solo, una volta e senza tornare indietro:
+    // prima toglie MSAA e un terzo delle particelle (subito se il frame supera gli 80 ms, altrimenti quando la
+    // risoluzione dinamica è già al minimo e il frame resta sopra i 45 ms), poi porta la risoluzione minima a 0,45.
+    // Con ?scale= o ?fixed la qualità è bloccata (scatti di regia) e il ripiego è spento; lo spegne anche ?lite=0.
+    const guard = { level: soft ? 2 : 0, on: !soft && !query.has('scale') && !query.has('fixed') && query.get('lite') !== '0', last: 0, sum: 0, n: 0, slow: 0 };
+    function watchFrames() {
+      if (!guard.on || guard.level >= 2 || !readyAt) return;
+      const now = performance.now(), d = now - guard.last;
+      guard.last = now;
+      if (d <= 0 || d > 1500) { guard.sum = 0; guard.n = 0; return; }   // primo frame, pausa o scheda nascosta: si riparte
+      guard.sum += d; guard.n++;
+      if (guard.sum < 1000) return;
+      const avg = guard.sum / guard.n;
+      guard.sum = 0; guard.n = 0;
+      const atFloor = stage.size.scale <= FLOOR + 0.01;
+      guard.slow = avg > 80 || (avg > 45 && atFloor) ? guard.slow + 1 : 0;
+      if (guard.slow < 2) return;
+      guard.slow = 0;
+      if (guard.level === 0) {
+        guard.level = 1;
+        // il target si ricrea senza campioni multipli al prossimo frame; la texture resta la stessa per chi la legge
+        if (post.target.samples > 0) { post.target.samples = 0; post.target.dispose(); }
+        grains.points.geometry.setDrawRange(0, Math.round(grains.count * 0.7));
+      } else if (atFloor) {
+        guard.level = 2;
+        stage.setScale(0.45);
+      }
+    }
+
     function update(p, t, dt, pointer) {
       const rdt = Math.min(0.1, dt);
+      watchFrames();
       st.p = p;
       const l = {};
       for (const b of beats) l[b.id] = (p - b.start) / (b.end - b.start);
@@ -446,7 +483,7 @@ createApp({
       get audio() { return { state: audio.state(), on: audio.on, voices: audio.voices, held: audio.heldCount(), notes: audio.notes, wave: audio.wave, cutoff: audio.cutoff, intensity: audio.intensity }; },
       get signal() { const b = signal.bands; return { source: signal.source, bass: b.bass, mid: b.mid, high: b.high, level: b.level, step: signal.beat.step, time: signal.beat.time }; },
       get matter() { return { impulses: matter.impulses, energy: matter.impulseEnergy(stage.time), last: matter.lastImpulse, tris: matter.tris, verts: matter.verts, frag: st.frag, plate: st.plate, sh: st.sh, facet: st.facet, quant: st.quant, collapse: st.collapse, fade: st.fade }; },
-      get scene() { return { p: st.p, mode: st.mode, hz: st.hz, fig: st.fig, figMix: st.figMix, form: st.form, grains: grains.count, logo: !!logo, fx: { ...fx }, xy: { ...xy }, tier: quality.tier, soft }; },
+      get scene() { return { p: st.p, mode: st.mode, hz: st.hz, fig: st.fig, figMix: st.figMix, form: st.form, grains: grains.count, logo: !!logo, fx: { ...fx }, xy: { ...xy }, tier: quality.tier, soft, lite: guard.level, msaa: post.target.samples }; },
       get synth() { return synth ? synth.debug() : { ready: false, open: false }; },
       get loop() { const lp = audio.loop; return { events: lp.events.length, rec: lp.rec, playing: lp.playing, list: lp.events.map((e) => ({ step: e.step, kind: e.kind, midi: e.midi, pad: e.pad, len: e.len })) }; },
       audioApi: audio,
