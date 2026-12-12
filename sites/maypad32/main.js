@@ -395,13 +395,23 @@ const TAU = Math.PI * 2;
 // card impilate (sul modello di 001 card_stack del catalogo): su desktop ogni missione resta sticky,
 // la successiva la copre e quella sotto arretra e si scurisce, legata allo scroll
 const misCards = $$('.mis');
-gsap.matchMedia().add('(min-width: 1024px) and (min-height: 700px)', () => {
+// aggancio: sotto l'HUD; se la card è più alta dello schermo, più in alto (top negativo) così si vede tutta prima di essere coperta
+const stackTop = (c) => Math.min($('.hud').offsetHeight + 14, window.innerHeight - c.offsetHeight - 16);
+gsap.matchMedia().add('(min-width: 1024px)', () => {
+  const setTops = () => misCards.forEach((c) => c.style.setProperty('--st', `${stackTop(c)}px`));
+  setTops();
+  ScrollTrigger.addEventListener('refreshInit', setTops);
+  // se una card cambia altezza (font, canvas, finestra) si ricalcola l'aggancio
+  let rT = 0;
+  const ro = new ResizeObserver(() => { setTops(); clearTimeout(rT); rT = setTimeout(() => ScrollTrigger.refresh(), 200); });
+  misCards.forEach((c) => ro.observe(c));
   misCards.slice(0, -1).forEach((c, i) => {
     gsap.to($('.mis-in', c), {
       scale: 0.92, '--shade': 0.62, ease: 'none',
-      scrollTrigger: { trigger: misCards[i + 1], start: 'top bottom', end: () => `top ${$('.hud').offsetHeight + 14}px`, scrub: true },
+      scrollTrigger: { trigger: misCards[i + 1], start: 'top bottom', end: () => `top ${stackTop(misCards[i + 1])}px`, scrub: true },
     });
   });
+  return () => { ro.disconnect(); ScrollTrigger.removeEventListener('refreshInit', setTops); misCards.forEach((c) => c.style.removeProperty('--st')); };
 });
 misCards.forEach((c) => {
   if (reducedMotion) return;

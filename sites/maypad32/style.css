@@ -291,8 +291,8 @@ p { margin: 0; }
 .mis-obj { flex: 1; }
 .mis-st { padding: 6px 10px; background: var(--night); color: var(--mc); white-space: nowrap; }
 .mis-copy { align-self: center; }
-.mis-copy > .mis-big { margin-bottom: 14px; font: 400 clamp(56px, 7vw, 112px)/1 var(--f-pix); color: transparent; -webkit-text-stroke: 2px var(--mc); text-shadow: 8px 8px 0 color-mix(in srgb, var(--mc) 22%, transparent); }
-.mis-copy h3 { font-size: clamp(28px, 3vw, 50px); line-height: 1; margin-bottom: 20px; }
+.mis-copy > .mis-big { margin-bottom: 14px; font: 400 clamp(40px, min(7vw, 10vh), 112px)/1 var(--f-pix); color: transparent; -webkit-text-stroke: 2px var(--mc); text-shadow: 8px 8px 0 color-mix(in srgb, var(--mc) 22%, transparent); }
+.mis-copy h3 { font-size: clamp(26px, min(3vw, 5.6vh), 50px); line-height: 1; margin-bottom: 20px; }
 .mis-copy > p { color: var(--dim); }
 .mis-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; padding: 0; }
 .mis-chips li { padding: 6px 10px; border: 2px solid color-mix(in srgb, var(--mc) 60%, transparent); color: var(--mc); font: 600 14px/1.2 var(--f-body); }
@@ -317,13 +317,13 @@ p { margin: 0; }
 .mp-btns button:active { transform: translateY(3px); box-shadow: 0 1px 0 #05050f; }
 
 /* Missione 01: campo di volo (canvas) e pad sovrapposto */
-.mis--drone .mis-stage { grid-template-columns: minmax(0, 1fr); }
-.fly { display: block; width: 100%; height: 100%; min-height: 300px; background: #040818; border: 2px solid rgba(34, 228, 255, .45); cursor: crosshair; touch-action: manipulation; }
+.mis--drone .mis-stage { grid-template-columns: minmax(0, 1fr); min-height: min(300px, 42vh); }
+.fly { position: absolute; inset: 0; display: block; contain: size; width: 100%; height: 100%; background: #040818; border: 2px solid rgba(34, 228, 255, .45); cursor: crosshair; touch-action: manipulation; }
 .mis--drone .mp { position: absolute; left: -36px; bottom: -30px; }
 
 /* Missione 02: casa in sezione con le stanze che si accendono, pad come pannello */
 .mis--home .mis-stage { grid-template-columns: minmax(0, 1fr); }
-.house { position: relative; display: grid; align-content: end; padding: 28px 250px 18px 28px; align-self: stretch; min-height: 300px; overflow: hidden; border: 2px solid rgba(255, 210, 63, .4); }
+.house { position: relative; display: grid; align-content: end; padding: 28px 250px 18px 28px; align-self: stretch; min-height: min(300px, 42vh); overflow: hidden; border: 2px solid rgba(255, 210, 63, .4); }
 .house::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: #14402c; box-shadow: inset 0 4px 0 #1f5c3e; }
 .mis--home .mp--panel { position: absolute; right: -34px; bottom: -28px; }
 .sky { position: absolute; inset: 0; background: radial-gradient(1px 1px at 12% 20%, #fff 50%, transparent), radial-gradient(1px 1px at 28% 8%, #fff 50%, transparent),
@@ -355,7 +355,7 @@ p { margin: 0; }
 .mods button[aria-pressed="true"]::before { background: var(--night); }
 .mis--next .mis-stage { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
 .bench { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; }
-.bp { width: 100%; height: 100%; min-height: 220px; padding: 18px; background: linear-gradient(rgba(127, 178, 255, .12) 1px, transparent 1px) 0 0 / 24px 24px,
+.bp { display: block; contain: size; width: 100%; height: 100%; min-height: min(220px, 30vh); padding: 18px; background: linear-gradient(rgba(127, 178, 255, .12) 1px, transparent 1px) 0 0 / 24px 24px,
   linear-gradient(90deg, rgba(127, 178, 255, .12) 1px, transparent 1px) 0 0 / 24px 24px, #0a1a48; border: 2px solid #7fb2ff; overflow: visible; }
 .bp-body { fill: none; stroke: #7fb2ff; stroke-width: 2; stroke-dasharray: 6 5; }
 .bp-m * { fill: none; stroke: rgba(127, 178, 255, .4); stroke-width: 2.5; }
@@ -369,8 +369,9 @@ p { margin: 0; }
   .house { padding-right: 28px; }
   .mis--home .mp--panel { position: relative; right: auto; bottom: auto; margin: -20px 0 0 auto; }
 }
-@media (min-width: 1024px) and (min-height: 700px) {
-  .mis { position: sticky; top: calc(var(--hud-h) + 14px); }
+/* --st lo calcola main.js: se la card è più alta dello schermo si aggancia solo quando il suo fondo è visibile */
+@media (min-width: 1024px) {
+  .mis { position: sticky; top: var(--st, calc(var(--hud-h) + 14px)); }
   .mis-in { min-height: min(800px, calc(100svh - var(--hud-h) - 40px)); }
 }
 
@@ -616,7 +617,8 @@ p { margin: 0; }
   .mis-n { flex: 1; }
   .mis-chips { margin: 16px 0; }
   .mis-stage { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
-  .fly { height: auto; aspect-ratio: 4 / 3; min-height: 0; }
+  .mis--drone .mis-stage { min-height: 0; }
+  .fly { position: relative; inset: auto; height: auto; aspect-ratio: 4 / 3; }
   .mis--drone .mp { position: relative; left: auto; bottom: auto; margin: -34px auto 0; }
   .mp { width: min(100%, 340px); justify-self: center; }
   .house { min-height: 0; padding: 22px 12px 18px; }
