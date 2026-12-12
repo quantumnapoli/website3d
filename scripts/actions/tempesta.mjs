@@ -3,7 +3,9 @@
 //     che i parametri della scena siano cambiati davvero;
 //  2. preme "Calma" e controlla che la scena torni calma con una transizione morbida;
 //  3. preme "Restituisci allo scroll" e controlla che i parametri tornino quelli di p;
-//  4. controlla la tastiera (Esc chiude e riporta il fuoco) e il tasto sempre presente nella fascia in alto.
+//  4. controlla la tastiera (Esc chiude e riporta il fuoco) e il tasto sempre presente nella fascia in alto;
+//  5. controlla la striscia sinottica: un glifo porta alla sua battuta e resta acceso un glifo solo per volta,
+//     anche con il puntatore lasciato fermo sul glifo appena premuto.
 export default async function (page, shot, ok) {
   const dbg = () => page.evaluate(() => ({ params: window.__exp.debug.params, scroll: window.__exp.debug.scroll, console: window.__exp.debug.console, strikes: window.__exp.debug.lightning.count }));
   const near = (a, b, tol) => Object.keys(a).every((k) => Math.abs(a[k] - b[k]) <= tol);
@@ -88,6 +90,13 @@ export default async function (page, shot, ok) {
   // finale: "Ricomincia" riporta all'inizio
   await page.evaluate(async () => { window.__exp.seek(1); await new Promise((r) => setTimeout(r, 1100)); });
   await shot('finale');
+  // il puntatore è rimasto fermo sul glifo dell'aurora dopo il click: nel finale deve essere acceso un glifo solo
+  // (acceso = più chiaro dello stato di riposo, quindi conta anche l'evidenza al passaggio)
+  const lit = await page.evaluate(() => [...document.querySelectorAll('[data-goto]')].filter((b) => {
+    const c = getComputedStyle(b).color.match(/[\d.]+/g).map(Number);
+    return (c.length < 4 ? 1 : c[3]) > 0.7;
+  }).map((b) => `${b.dataset.goto}${b.getAttribute('aria-current') ? ' (corrente)' : ''}`));
+  ok('striscia sinottica: nel finale è acceso un glifo solo', lit.length === 1 && /corrente/.test(lit[0]), lit.join(', '));
   const fin = await page.evaluate(() => ({ end: document.documentElement.classList.contains('is-end'), note: getComputedStyle(document.querySelector('.concept-note')).opacity }));
   ok('finale: nota di concept visibile', fin.end && +fin.note > 0.9, JSON.stringify(fin));
   await page.click('[data-restart]');

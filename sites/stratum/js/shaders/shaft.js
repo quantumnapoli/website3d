@@ -1,7 +1,7 @@
 // STRATUM — shader del sottosuolo: il pozzo (un solo materiale che cambia con la profondità), le colonne di
 // basalto e i cristalli istanziati, il pulviscolo, le scintille e le braci.
 import { glsl } from '../../_shared/engine/vol3/index.js';
-import { STRATA, WAVES, BUMP, FOG_DEEP, LAMP, HEAT } from './common.js';
+import { GRAIN, STRATA, WAVES, BUMP, FOG_DEEP, LAMP, HEAT } from './common.js';
 import { FRACTURE_GLSL } from '../world.js';
 
 const NOISE = `${glsl.hash}\n${glsl.valueNoise}\n${glsl.fbm}`;
@@ -30,6 +30,7 @@ export const TUBE_FRAG = /* glsl */ `
 precision highp float;
 #define FBM_OCTAVES 4
 ${NOISE}
+${GRAIN}
 ${glsl.worley}
 ${STRATA}
 ${WAVES}
@@ -55,13 +56,15 @@ void main(){
   float a4 = smoothstep(uZones.w - 2., uZones.w + 2., y);
   float wSed = a1, wBas = (1. - a1) * a2, wGeo = (1. - a2) * a3, wFau = (1. - a3) * a4, wMag = 1. - a4;
 
+  // grana: rumore quintico a banda limitata con gradiente analitico (px = unità di mondo coperte da un pixel).
+  // La normale si piega per frammento con il gradiente; alle derivate di schermo (bumpNormal) restano solo le
+  // strutture larghe di ogni zona: giunti del basalto, bande dell'agata, piani di faglia, vene.
   float px = length(fwidth(p));
-  float fine = 1. - smoothstep(.008, .045, px);
-  float nLow = fbm(p * .4);
-  float nHi = .5;
-  if (fine > .01) nHi = mix(.5, fbm(p * 2.6 + 3.), fine);
+  vec4 gLow = grain(p * .4, px * .4, 4, .8);
+  vec4 gHi = grain(p * 2.6 + 3., px * 2.6, 6, .82);
+  float nLow = gLow.x - .03, nHi = gHi.x;
   vec3 alb = vec3(0.), emi = vec3(0.);
-  float relief = nLow * .5 + nHi * .2, spec = .03, gloss = 30., lamK = 0.;
+  float relief = 0., spec = .03, gloss = 30., lamK = 0., hardK = 0.;
 
   if (wSed > .001){
     float hard, sp, lam;
@@ -71,8 +74,8 @@ void main(){
     float floorK = smoothstep(uFloor - 3.5, uFloor - 1., y) * smoothstep(.45, .8, N.y);
     c = mix(c, vec3(.05, .046, .042) * (.5 + nLow), floorK);
     alb += c * wSed;
-    relief += hard * .35 * wSed * (1. - floorK);
     lamK += strataLamD * wSed * (1. - floorK);
+    hardK += strataHardD * wSed * (1. - floorK);
   }
   if (wBas > .001){
     vec2 w = worley(p.xz * .8);
@@ -89,8 +92,8 @@ void main(){
     c = mix(c, vec3(.045, .047, .046), smoothstep(-.2, .6, bands) * .6);
     c = mix(c, vec3(.2, .19, .16), smoothstep(.92, 1., bands) * .7);
     alb += c * wGeo; spec += .09 * wGeo; gloss = mix(gloss, 24., wGeo);
-    // parete levigata: il rumore fine non fa rilievo (sotto il faro diventerebbe un pulviscolo di riflessi)
-    relief += (bands * .1 - nHi * .2) * wGeo;
+    // parete levigata: qui la grana fine non fa rilievo (sotto il faro diventerebbe un pulviscolo di riflessi)
+    relief += bands * .1 * wGeo;
   }
   if (wFau > .001){
     float sF = strataS(p) * .85, gouge = 0.;
@@ -106,9 +109,10 @@ void main(){
     c = mix(c, vec3(.012), gouge * .9);
     c += vec3(.4, .38, .33) * smoothstep(.86, 1., gouge) * .35;
     alb += c * wFau; spec += (.05 + .25 * gouge) * wFau;
-    relief += (hard * .35 - gouge * .9) * wFau;
+    relief -= gouge * .9 * wFau;
     lamK += strataLamD * wFau * (1. - gouge);
-    emi += seismic(p, sp) * wFau;
+    hardK += strataHardD * wFau * (1. - gouge);
+    emi += seismicStrata(p) * wFau;
   }
   if (wMag > .001){
     // vene: le fessure tra celle di Worley 3D (una rete, non chiazze), accese solo dove un rumore largo lo consente;
@@ -127,10 +131,12 @@ void main(){
     emi += heatColor(clamp(vein * (.75 + .3 * depthK) * pulse + halo * .16, 0., 1.1)) * wMag;
   }
 
+  // forme larghe + grana fine (spenta nella geode), poi le strutture di zona, poi laminazioni e smusso degli strati
+  N = tiltNormal(N, gLow.yzw * (.4 * .5) + gHi.yzw * (2.6 * .2 * (1. - wGeo)), 1.7);
   N = bumpNormal(p, N, relief, 1.7);
-  strataLamD = lamK;
+  strataLamD = lamK; strataHardD = hardK;
   // il faro arriva radente sulle pareti: basta una piega minima perché le laminazioni si leggano
-  N = lamNormal(N, .09);
+  N = strataNormal(N, .09, .45);
   vec3 L; float att;
   vec3 light = lampLight(p, N, L, att);
   // luce del cielo: entra dalla frattura e illumina il fondo del canyon in una striscia, poi si perde nel pozzo

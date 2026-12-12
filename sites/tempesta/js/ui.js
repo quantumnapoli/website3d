@@ -43,10 +43,16 @@ export function createUI({ timeline, lenis, params, gsap, seek }) {
     if (lenis) lenis.scrollTo(y, { duration: long ? 2.6 : 1.6, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), force: true });
     else window.scrollTo({ top: y, behavior: 'auto' });
   };
-  navBtns.forEach((b) => b.addEventListener('click', () => {
-    const [a, e] = timeline.range(b.dataset.goto);
-    goTo(a + (e - a) * (b.dataset.goto === 'calma' ? 0.22 : 0.36), true);
-  }));
+  navBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      const [a, e] = timeline.range(b.dataset.goto);
+      goTo(a + (e - a) * (b.dataset.goto === 'calma' ? 0.22 : 0.36), true);
+      // dopo il click il puntatore resta fermo sul glifo: finché non esce, l'evidenza "al passaggio" tace,
+      // così lungo il racconto resta acceso un glifo solo, quello della battuta corrente
+      b.dataset.quiet = '';
+    });
+    b.addEventListener('pointerleave', () => { delete b.dataset.quiet; });
+  });
   const setBeat = (beat) => {
     navBtns.forEach((b) => { if (b.dataset.goto === beat.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     if (navName) navName.textContent = NAMES[beat.id] || beat.name;

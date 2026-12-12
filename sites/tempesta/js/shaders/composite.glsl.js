@@ -9,7 +9,8 @@ import { glsl } from '../../_shared/engine/vol3/index.js';
 import { atmosphere } from './atmosphere.glsl.js';
 
 /** Filtro 3×3 sul target del cielo, alla sua risoluzione: è la finestra su cui lo sfasamento per pixel del
- *  raymarching (interleaved gradient noise) si annulla. Farlo qui costa un nono che farlo a piena risoluzione. */
+ *  raymarching (piastrella 3×3, vedi jitter3 in sky.glsl.js) si annulla: ogni finestra contiene i nove
+ *  sfasamenti una volta sola. Farlo qui costa un nono che farlo a piena risoluzione. */
 export const skyFilterFrag = /* glsl */ `
 varying vec2 vUv;
 uniform sampler2D tMap;
@@ -18,6 +19,76 @@ void main(){
   vec4 s = vec4(0.);
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) s += texture2D(tMap, vUv + vec2(float(i), float(j)) * uTexel);
   gl_FragColor = s * (1. / 9.);
+}
+`;
+
+/**
+ * Antialiasing dei bordi sul target della superficie, alla sua risoluzione (famiglia FXAA: Lottes, "Fast
+ * Approximate Anti-Aliasing", algoritmo pubblico). Il campo d'altezza è reso a risoluzione ridotta e senza
+ * campioni multipli: il profilo di un'onda vicina contro il mare lontano in luce è un bordo netto quasi
+ * orizzontale, che ingrandito diventa una scala a gradini lunghi. Qui si trova il bordo dal contrasto di
+ * luminanza, lo si segue nelle due direzioni fino a 27 texel e si sposta la lettura di una frazione di texel
+ * in proporzione alla posizione lungo il gradino: la scala diventa una rampa continua. Dove non c'è bordo il
+ * colore passa intatto (cinque letture). Lavora su rgba premoltiplicato, quindi ammorbidisce anche l'orizzonte.
+ */
+export const surfAAFrag = /* glsl */ `
+varying vec2 vUv;
+uniform sampler2D tMap;
+uniform vec2 uTexel;
+const float AA_STEP[8] = float[8](1., 1.5, 2., 2., 2., 4., 6., 8.);
+// luminanza percettiva di un colore HDR: compressa, così un riflesso del sole non acceca la ricerca
+float lumaAt(vec2 uv){
+  vec3 c = texture2D(tMap, uv).rgb;
+  return sqrt(dot(c / (1. + c), vec3(.299, .587, .114)));
+}
+void main(){
+  vec4 cM = texture2D(tMap, vUv);
+  float lM = sqrt(dot(cM.rgb / (1. + cM.rgb), vec3(.299, .587, .114)));
+  float lD = lumaAt(vUv - vec2(0., uTexel.y)), lU = lumaAt(vUv + vec2(0., uTexel.y));
+  float lL = lumaAt(vUv - vec2(uTexel.x, 0.)), lR = lumaAt(vUv + vec2(uTexel.x, 0.));
+  float lMin = min(lM, min(min(lD, lU), min(lL, lR))), lMax = max(lM, max(max(lD, lU), max(lL, lR)));
+  float range = lMax - lMin;
+  if (range < max(.012, lMax * .09)){ gl_FragColor = cM; return; }
+
+  float lDL = lumaAt(vUv - uTexel), lUR = lumaAt(vUv + uTexel);
+  float lUL = lumaAt(vUv + vec2(-uTexel.x, uTexel.y)), lDR = lumaAt(vUv + vec2(uTexel.x, -uTexel.y));
+  float lDU = lD + lU, lLR = lL + lR;
+  float lLC = lDL + lUL, lDC = lDL + lDR, lRC = lDR + lUR, lUC = lUR + lUL;
+  float eH = abs(lLC - 2. * lL) + abs(lDU - 2. * lM) * 2. + abs(lRC - 2. * lR);
+  float eV = abs(lUC - 2. * lU) + abs(lLR - 2. * lM) * 2. + abs(lDC - 2. * lD);
+  bool horz = eH >= eV;                       // bordo orizzontale: il gradiente è verticale
+  float l1 = horz ? lD : lL, l2 = horz ? lU : lR;
+  float g1 = l1 - lM, g2 = l2 - lM;
+  float gS = .25 * max(abs(g1), abs(g2));
+  float stepLen = horz ? uTexel.y : uTexel.x;
+  float lAvg;
+  if (abs(g1) >= abs(g2)){ stepLen = -stepLen; lAvg = .5 * (l1 + lM); } else { lAvg = .5 * (l2 + lM); }
+
+  // ci si mette a cavallo del bordo e lo si segue nei due versi finché la luminanza media cambia
+  vec2 uv = vUv;
+  if (horz) uv.y += stepLen * .5; else uv.x += stepLen * .5;
+  vec2 off = horz ? vec2(uTexel.x, 0.) : vec2(0., uTexel.y);
+  vec2 uv1 = uv - off, uv2 = uv + off;
+  float e1 = lumaAt(uv1) - lAvg, e2 = lumaAt(uv2) - lAvg;
+  bool r1 = abs(e1) >= gS, r2 = abs(e2) >= gS;
+  for (int i = 0; i < 8; i++){
+    if (r1 && r2) break;
+    if (!r1){ uv1 -= off * AA_STEP[i]; e1 = lumaAt(uv1) - lAvg; r1 = abs(e1) >= gS; }
+    if (!r2){ uv2 += off * AA_STEP[i]; e2 = lumaAt(uv2) - lAvg; r2 = abs(e2) >= gS; }
+  }
+  float d1 = horz ? vUv.x - uv1.x : vUv.y - uv1.y;
+  float d2 = horz ? uv2.x - vUv.x : uv2.y - vUv.y;
+  float pixOff = .5 - min(d1, d2) / (d1 + d2);
+  bool good = (((d1 < d2) ? e1 : e2) < 0.) != (lM < lAvg);
+  float shift = good ? pixOff : 0.;
+  // pixel isolati (una cresta larga un texel): una frazione fissa, piccola, per non spegnere i riflessi
+  float lAll = (2. * (lDU + lLR) + lLC + lRC) / 12.;
+  float sp = clamp(abs(lAll - lM) / range, 0., 1.);
+  sp = (3. - 2. * sp) * sp * sp;
+  shift = max(shift, sp * sp * .35);
+  vec2 fuv = vUv;
+  if (horz) fuv.y += shift * stepLen; else fuv.x += shift * stepLen;
+  gl_FragColor = texture2D(tMap, fuv);
 }
 `;
 

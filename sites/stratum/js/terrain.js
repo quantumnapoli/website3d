@@ -143,6 +143,9 @@ export function createTerrain(stage, shared) {
   function material(define, side, open) {
     return new THREE.ShaderMaterial({
       vertexShader: BLOCK_VERT, fragmentShader: BLOCK_FRAG, defines: { [define]: 1 },
+      // tappo e parete scrivono nell'alfa la copertura lungo il bordo del taglio: con il multicampionamento
+      // diventa una maschera di campioni e il bordo esce liscio (senza multicampionamento non cambia nulla)
+      alphaToCoverage: define !== 'TOP',
       uniforms: {
         ...U.surface, ...U.strata, ...U.waves,
         uSide: { value: side }, uOpen: open, uCut: cut, uGap: U.gap, uCrack: U.crack, uXray: U.xray, uFill: U.fill, uZRange: zRange,

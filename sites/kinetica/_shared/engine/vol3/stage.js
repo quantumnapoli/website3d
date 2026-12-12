@@ -171,6 +171,8 @@ export function createStage({
   canvas.addEventListener('webglcontextrestored', () => {
     stage.lost = false;
     document.documentElement.classList.remove('gl-lost');
+    // al ripristino Three azzera il proprio stato: il colore di fondo tornerebbe nero
+    renderer.setClearColor(clearColor, alpha ? 0 : 1);
     apply();
     restoreCbs.forEach((fn) => fn());
     dirty = true;
@@ -184,8 +186,10 @@ export function createStage({
   const adaptive = forcedScale === null && !params.has('fixed');
   let acc = 0, n = 0, cool = 3, last = 0;
 
+  const gl = renderer.getContext();
   const tick = () => {
-    if (hidden || stage.lost) return;
+    // tra loseContext() e l'evento webglcontextlost il contesto è già perso: disegnare farebbe fallire Three
+    if (hidden || stage.lost || gl.isContextLost()) return;
     const now = performance.now();
     const raw = last ? (now - last) / 1000 : 1 / 60;
     last = now;

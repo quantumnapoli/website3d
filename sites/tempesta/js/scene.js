@@ -1,7 +1,8 @@
 // TEMPESTA — il simulatore: un solo mondo, tre passate a tutto schermo più fulmini e particelle.
 //
 //   1. cielo      (risoluzione ridotta)  nuvole volumetriche + aurora            → sky.target  (rgb luce, a trasmittanza)
-//   2. superficie (risoluzione media)    campo d'altezza mare ↔ dune, riflessi   → surf.target (rgb, a copertura)
+//   2. superficie (risoluzione media)    campo d'altezza mare ↔ dune, riflessi   → surf.target (rgb, a copertura),
+//      poi antialiasing dei bordi alla stessa risoluzione                           → surfF.target
 //   3. composizione (piena risoluzione)  atmosfera + sole + stelle + 1 + 2       → target HDR del post
 //   4. geometria additiva sopra: fulmini (nastri HDR) e strisce di pioggia / spruzzi / sabbia
 //   5. bloom per soglia + passata finale (esposizione, vignettatura, tone mapping, grana)
@@ -18,7 +19,7 @@ import { createParticles } from './particles.js';
 import { createUI } from './ui.js';
 import { skyFrag } from './shaders/sky.glsl.js';
 import { surfaceFrag } from './shaders/surface.glsl.js';
-import { compositeFrag, skyFilterFrag, shade } from './shaders/composite.glsl.js';
+import { compositeFrag, skyFilterFrag, surfAAFrag, shade } from './shaders/composite.glsl.js';
 
 export async function buildScene(ctx) {
   const { stage, timeline, load, gsap, lenis } = ctx;
@@ -36,6 +37,7 @@ export async function buildScene(ctx) {
   const sky = scaledTarget(stage, quality.pick(0.5, 0.42, 0.35));
   const skyF = scaledTarget(stage, sky.scale);          // lo stesso cielo dopo il filtro 3×3
   const surf = scaledTarget(stage, quality.pick(0.8, 0.6, 0.5));
+  const surfF = scaledTarget(stage, surf.scale);        // la stessa superficie dopo l'antialiasing dei bordi
   const STEPS = Math.round(48 * quality.steps);
 
   // uniform condivisi dalle passate: gli stessi oggetti { value }, aggiornati una volta per frame
@@ -53,7 +55,11 @@ export async function buildScene(ctx) {
     uRes: { value: new THREE.Vector2(1, 1) },
   };
 
-  const skyMat = passMaterial(skyFrag({ steps: STEPS, light: quality.pick(4, 3, 3), aurora: quality.pick(22, 18, 12), sub: quality.pick(4, 4, 3), fine: quality.pick(40, 32, 18) }), {
+  // nubi: nodi lungo il raggio + campioni fini solo dentro la nube (vedi marchClouds); sul telefono il passo fine è più lungo
+  const skyMat = passMaterial(skyFrag({
+    steps: STEPS, light: quality.pick(4, 3, 3), aurora: quality.pick(22, 18, 12),
+    sub: quality.pick(4, 4, 3), fine: quality.pick(40, 32, 18), fineStep: quality.pick([70, 0.008], [70, 0.008], [110, 0.014]),
+  }), {
     ...shared, uSunCol: { value: L.sunCloud }, uFar: { value: 42000 }, uSteps: { value: STEPS }, uTint: { value: L.tint }, uAurora: { value: 0 }, uAurT: { value: 0 }, uRain: { value: new THREE.Vector4() },
   });
   const surfMat = passMaterial(surfaceFrag({ steps: Math.round(34 * quality.steps), octaves: quality.pick(12, 11, 9) }), {
@@ -63,7 +69,7 @@ export async function buildScene(ctx) {
     uFarS: { value: 36000 }, uPix: { value: 0.001 }, uFoam: { value: 0 },
   });
   const compMat = passMaterial(compositeFrag, {
-    ...shared, tSky: { value: skyF.target.texture }, tSurf: { value: surf.target.texture },
+    ...shared, tSky: { value: skyF.target.texture }, tSurf: { value: surfF.target.texture },
     uDiscCol: { value: L.discCol }, uVeil: { value: new THREE.Vector4() }, uNight: { value: 0 },
   });
   const post = createPost(stage, {
@@ -77,9 +83,11 @@ export async function buildScene(ctx) {
   const particles = createParticles({ scene, shared, quality });
 
   const filtMat = passMaterial(skyFilterFrag, { tMap: { value: sky.target.texture }, uTexel: { value: new THREE.Vector2() } });
+  const aaMat = passMaterial(surfAAFrag, { tMap: { value: surf.target.texture }, uTexel: { value: new THREE.Vector2() } });
   const syncTexel = () => {
     const s = stage.size;
     filtMat.uniforms.uTexel.value.set(1 / Math.max(2, Math.round(s.pw * sky.scale)), 1 / Math.max(2, Math.round(s.ph * sky.scale)));
+    aaMat.uniforms.uTexel.value.set(1 / Math.max(2, Math.round(s.pw * surf.scale)), 1 / Math.max(2, Math.round(s.ph * surf.scale)));
   };
   stage.onResize((s) => { shared.uRes.value.set(s.pw, s.ph); syncTexel(); });
 
@@ -105,7 +113,7 @@ export async function buildScene(ctx) {
     { label: 'Rumore volumetrico', weight: 2, run: () => noise.slices(N / 2, (3 * N) / 4) },
     { label: 'Rumore volumetrico', weight: 2, run: () => noise.slices((3 * N) / 4, N) },
     { label: 'Cielo e nuvole', weight: 4, run: async () => { prime(); await compile(skyMat, sky.target); return compile(filtMat, skyF.target); } },
-    { label: 'Mare e dune', weight: 4, run: () => compile(surfMat, surf.target) },
+    { label: 'Mare e dune', weight: 4, run: async () => { await compile(surfMat, surf.target); return compile(aaMat, surfF.target); } },
     { label: 'Luce e fulmini', weight: 2, run: () => { renderer.setRenderTarget(post.target); renderer.compile(scene, camera); renderer.setRenderTarget(null); return compile(compMat, post.target); } },
   ]);
 
@@ -183,6 +191,7 @@ export async function buildScene(ctx) {
     renderPass(renderer, skyMat, sky.target);
     renderPass(renderer, filtMat, skyF.target);
     renderPass(renderer, surfMat, surf.target);
+    renderPass(renderer, aaMat, surfF.target);
     post.render(scene, camera, (target) => {
       renderPass(renderer, compMat, target);
       renderer.autoClear = false;
@@ -236,7 +245,7 @@ export async function buildScene(ctx) {
       const time = (fn) => { sync(); const t0 = performance.now(); for (let i = 0; i < n; i++) fn(); sync(); return +((performance.now() - t0) / n).toFixed(1); };
       const out = {
         cielo: time(() => { renderPass(renderer, skyMat, sky.target); renderPass(renderer, filtMat, skyF.target); }),
-        superficie: time(() => renderPass(renderer, surfMat, surf.target)),
+        superficie: time(() => { renderPass(renderer, surfMat, surf.target); renderPass(renderer, aaMat, surfF.target); }),
         composizione: time(() => renderPass(renderer, compMat, post.target)),
         finale: time(() => post.finish()),
       };

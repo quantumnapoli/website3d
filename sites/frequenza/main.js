@@ -200,9 +200,10 @@ createApp({
     const keysOf = (id) => (id === 'tall' ? keysTall() : keysWide(id === 'short'));
     let layout = layoutOf(), tall = layout === 'tall';
     const rig = new CameraRig(camera, keysOf(layout), { parallax: [0.2, 0.12], parallaxTarget: 0.2, baseAspect: tall ? 0.46 : 16 / 9, maxFov: 60 });
-    // Il wordmark occupa il 74 % della larghezza; in verticale l'88 % (6 % di margine per lato) e, sugli schermi
-    // stretti, meno colonne e più larghe: logo.js le calcola dalla larghezza in pixel che il logo avrà davvero.
-    const logoFrac = () => (tall ? 0.88 : 0.74);
+    // Il wordmark occupa il 74 % della larghezza; in verticale l'88 % (6 % di margine per lato; l'84 % sui tablet,
+    // dove ai lati corre il telaio con le etichette) e, sugli schermi stretti, meno colonne e più larghe:
+    // logo.js le calcola dalla larghezza in pixel che il logo avrà davvero.
+    const logoFrac = () => (tall ? (window.innerWidth > 760 ? 0.84 : 0.88) : 0.74);
     let logoCols = null;
     stage.onResize((s) => {
       const id = layoutOf();

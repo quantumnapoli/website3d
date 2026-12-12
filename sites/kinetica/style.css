@@ -239,8 +239,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
   .plan__list { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--ink); }
   .plan__list button { width: 100%; min-height: 52px; display: flex; align-items: baseline; gap: 16px; text-align: left; border-bottom: 1px solid var(--rule); font-weight: 800; font-size: 22px; letter-spacing: -.03em; text-transform: uppercase; }
   .plan__list button span { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .04em; width: 2.2em; }
-  /* sala corrente: un segnaposto rosso a fine riga (il numero resta grafite per il contrasto) */
-  .plan__list button[aria-current="true"]::after { content: ''; width: 9px; height: 9px; margin-left: auto; align-self: center; background: var(--red); }
+  /* sala corrente: un segnaposto a fine riga, grafite (il rosso della schermata è già la sala nella pianta qui sopra) */
+  .plan__list button[aria-current="true"]::after { content: ''; width: 9px; height: 9px; margin-left: auto; align-self: center; background: var(--ink); }
 }
 
 @media (max-width: 900px) {

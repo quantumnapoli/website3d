@@ -77,7 +77,8 @@ svg { display: block; }
 .synoptic button::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 3px; height: 2px; background: var(--alert); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
 .synoptic button[aria-current="true"] { color: var(--white); }
 .synoptic button[aria-current="true"]::after { transform: scaleX(1); }
-@media (hover: hover) { .synoptic button:hover { color: var(--white); } }
+/* al passaggio il glifo si schiarisce senza arrivare al bianco: bianco pieno e barra sono solo della battuta corrente */
+@media (hover: hover) { .synoptic button:hover:not([aria-current="true"]):not([data-quiet]) { color: rgba(242, 247, 255, 0.82); } }
 .synoptic__name { width: 9.5em; font-size: 14px; font-weight: 500; letter-spacing: 0.2em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- battute e cartelli ---------- */

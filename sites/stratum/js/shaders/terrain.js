@@ -1,7 +1,7 @@
 // STRATUM — shader del paesaggio: i due blocchi (superficie, tappo del taglio, parete di frattura),
 // il cielo, il mare di nebbia e la polvere della frattura.
 import { glsl } from '../../_shared/engine/vol3/index.js';
-import { STRATA, WAVES, BUMP, FOG_SURFACE } from './common.js';
+import { GRAIN, STRATA, WAVES, FOG_SURFACE } from './common.js';
 import { FRACTURE_GLSL } from '../world.js';
 
 const NOISE = `${glsl.hash}\n${glsl.valueNoise}\n${glsl.fbm}`;
@@ -18,10 +18,11 @@ const NOISE = `${glsl.hash}\n${glsl.valueNoise}\n${glsl.fbm}`;
 export const BLOCK_VERT = /* glsl */ `
 attribute vec2 aShade; attribute float aEdge;
 uniform float uSide; uniform float uOpen; uniform float uCut;
-varying vec3 vPos; varying vec3 vRock; varying vec3 vNormal; varying vec2 vShade; varying float vEdge; varying float vH;
+varying vec3 vPos; varying vec3 vRock; varying vec3 vNormal; varying vec3 vTerrN; varying vec2 vShade; varying float vEdge; varying float vH;
 void main(){
   vec3 p = position;
   vNormal = normal;
+  vTerrN = normal;
   vH = p.y;
   #ifdef CAP
     p.y = uCut;
@@ -38,68 +39,87 @@ void main(){
 /**
  * Fragment dei blocchi.
  *  - colore: funzione degli strati (STRATA); sulla superficie i pendii dolci sono coperti di detrito;
- *  - rilievo: derivate di un fbm 3D (BUMP), con gli strati duri che sporgono sulla parete;
+ *  - grana e rilievo: rumore quintico a banda limitata con gradiente analitico (GRAIN). La normale si piega per
+ *    frammento, non con le derivate di schermo: niente quadretti. Sulla parete gli strati duri sporgono con uno
+ *    smusso anch'esso analitico (strataNormal);
  *  - luce: sole radente con ombre d'orizzonte precalcolate sui vertici (vShade.x) e occlusione (vShade.y);
  *    sulla parete l'ombra è analitica: il sole entra nella frattura per una profondità proporzionale alla
  *    larghezza dell'apertura, quindi la sezione si illumina mentre i blocchi si allontanano;
  *  - faro della macchina (uFill): luce di riempimento dalla camera, accesa nella sezione interattiva;
- *  - taglio: tutto ciò che sta sopra uCut è scartato;
+ *  - taglio: tutto ciò che sta sopra uCut è scartato. I bordi dello scarto non sono bordi di geometria, quindi il
+ *    multicampionamento da solo non li liscia: la copertura si calcola per frammento con fwidth e va nell'alfa
+ *    (alpha to coverage, attivo sui materiali del tappo e della parete). In più il tappo, nel suo ultimo tratto,
+ *    prende normale, colore e ombra della superficie che incontra: lungo il bordo le due facce hanno la stessa
+ *    luce e non resta un gradino da vedere, nemmeno senza multicampionamento;
  *  - onde sismiche (WAVES) e nebbia analitica (FOG_SURFACE).
  */
 export const BLOCK_FRAG = /* glsl */ `
 precision highp float;
-#define FBM_OCTAVES 4
-${NOISE}
+${glsl.hash}
+${glsl.valueNoise}
+${GRAIN}
 ${STRATA}
 ${WAVES}
-${BUMP}
 ${FOG_SURFACE}
 uniform vec3 uSunCol; uniform vec3 uSkyCol; uniform float uFill; uniform float uCut; uniform float uGap;
 uniform float uCrack; uniform float uXray; uniform vec2 uZRange;
-varying vec3 vPos; varying vec3 vRock; varying vec3 vNormal; varying vec2 vShade; varying float vEdge; varying float vH;
+varying vec3 vPos; varying vec3 vRock; varying vec3 vNormal; varying vec3 vTerrN; varying vec2 vShade; varying float vEdge; varying float vH;
 void main(){
+  float cover = 1.;                        // copertura del frammento lungo il bordo del taglio (0…1)
   #ifdef CAP
-    if (vH < uCut) discard;
-  #else
+    // il tappo esiste dove il terreno stava sopra il piano. Sfuma nel pixel che precede il bordo: lì sotto c'è la
+    // superficie rimasta, che riempie i campioni lasciati liberi
+    float dH = vH - uCut, fH = max(fwidth(vH), 1e-5);
+    cover = clamp(dH / fH + 1., 0., 1.);
+  #endif
+  #ifdef TOP
     if (vRock.y > uCut) discard;
   #endif
+  #ifdef WALL
+    // la parete tagliata confina con il tappo, che sta dietro: la copertura parziale lascia vedere il tappo
+    cover = clamp((uCut - vRock.y) / max(fwidth(vRock.y), 1e-5) + .5, 0., 1.);
+  #endif
+  if (cover <= 0.) discard;
   vec3 N = normalize(vNormal);
   vec3 V = normalize(cameraPosition - vPos);
   float hard, speed, lam;
   float s = strataS(vRock);
   vec3 rock = strataColor(s, hard, speed, lam);
 
-  // il rumore fine entra solo quando è risolvibile: px = unità di mondo coperte da un pixel
+  // px = unità di mondo coperte da un pixel: decide quante ottave di grana sono risolvibili
   float px = length(fwidth(vRock));
-  float fine = 1. - smoothstep(.008, .045, px);
-  float nLow = fbm(vRock * vec3(.33, .6, .33));
-  float nHi = .5;
-  if (fine > .01) nHi = mix(.5, fbm(vRock * 2.3 + 7.), fine);
-  float relief = nLow * .55 + nHi * .2;
+  vec4 gLow = grain(vRock * vec3(.33, .6, .33), px * .6, 4, .8);
+  vec4 gHi = grain(vRock * 2.3 + 7., px * 2.3, 6, .82);
+  float nLow = gLow.x - .03, nHi = gHi.x;
+  // gradiente del rilievo in unità di mondo: forme larghe + grana fine
+  vec3 gRelief = gLow.yzw * (vec3(.33, .6, .33) * .55) + gHi.yzw * (2.3 * .2);
   float sunVis = 1., ao = 1., ambK = 1.;
 
-  #ifdef TOP
-    float slope = 1. - N.y;
-    // detrito sui pendii dolci, roccia viva (strati) su quelli ripidi
+  #if defined(TOP) || defined(CAP)
+    // superficie del terreno: detrito sui pendii dolci, roccia viva (strati) su quelli ripidi
+    vec3 Nt = normalize(vTerrN);
+    float slope = 1. - Nt.y;
     vec3 scree = mix(vec3(.05, .047, .043), vec3(.2, .18, .15), nLow);
-    float cover = 1. - smoothstep(.2, .5, slope + (nLow - .5) * .28);
-    rock = mix(rock * .62, scree, cover * .9);
-    N = bumpNormal(vPos, N, relief, 1.5);
-    N = lamNormal(N, .22 * (1. - cover));
-    sunVis = vShade.x; ao = vShade.y;
+    float debris = 1. - smoothstep(.2, .5, slope + (nLow - .5) * .28);
+    vec3 rockT = mix(rock * .62, scree, debris * .9);
+    Nt = tiltNormal(Nt, gRelief, 1.5);
+    Nt = strataNormal(Nt, .22 * (1. - debris), 0.);
+    float sunT = vShade.x, aoT = vShade.y;
     // la crepa: una linea scura che corre lungo la frattura prima che i blocchi si separino
     float zf = mix(uZRange.y + 8., uZRange.x - 8., uCrack);
     float passed = smoothstep(zf, zf + 5., vRock.z);
     float w = .07 + .2 * vnoise(vec2(vRock.z * .7, 3.));
     float crack = (1. - smoothstep(w * .35, w, vEdge)) * passed;
-    rock *= 1. - crack * .95;
-    ao *= 1. - .5 * (1. - smoothstep(0., 2.2, vEdge)) * smoothstep(.3, 3., uGap);
+    rockT *= 1. - crack * .95;
+    aoT *= 1. - .5 * (1. - smoothstep(0., 2.2, vEdge)) * smoothstep(.3, 3., uGap);
+  #endif
+  #ifdef TOP
+    rock = rockT; N = Nt; sunVis = sunT; ao = aoT;
   #endif
   #ifdef WALL
     // roccia fresca: gli strati duri sporgono, le laminazioni fanno rilievo
-    relief += hard * .35;
-    N = bumpNormal(vPos, N, relief, 1.9);
-    N = lamNormal(N, .3);
+    N = tiltNormal(N, gRelief, 1.9);
+    N = strataNormal(N, .3, .5);
     rock *= .9 + .25 * nHi;
     float rim = min(vShade.x, uCut);
     float below = max(rim - vRock.y, 0.);
@@ -110,10 +130,13 @@ void main(){
     ao = .55 + .45 * smoothstep(0., 4., below * .2 + nLow * 3.);
   #endif
   #ifdef CAP
-    // superficie tagliata: lucida, quasi levigata, gli strati si leggono come su una carta geologica
-    N = bumpNormal(vPos, N, nHi * .12, 1.);
-    rock *= 1.08;
-    ao = .85 + .15 * nLow;
+    // superficie tagliata: lucida, quasi levigata, gli strati si leggono come su una carta geologica.
+    // inK va da 0 sul bordo (dove il tappo è ancora la superficie del terreno) a 1 all'interno
+    float inK = smoothstep(0., 1., dH / max(4. * fH, .12));
+    N = normalize(mix(Nt, tiltNormal(N, gHi.yzw * (2.3 * .12), 1.), inK));
+    rock = mix(rockT, rock * 1.08, inK);
+    sunVis = mix(sunT, 1., inK);
+    ao = mix(aoT, .85 + .15 * nLow, inK);
   #endif
 
   float diff = max(dot(N, uSunDir), 0.);
@@ -133,10 +156,10 @@ void main(){
 
   // onde sismiche: la roccia si scurisce (uXray) e i fronti restano leggibili
   col *= 1. - uXray * .55;
-  col += seismic(vRock, speed);
+  col += seismicStrata(vRock);
 
   col = applyFog(col, vPos);
-  gl_FragColor = vec4(col, 1.);
+  gl_FragColor = vec4(col, cover);
 }
 `;
 

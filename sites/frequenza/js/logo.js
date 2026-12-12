@@ -22,15 +22,26 @@ export const colsFor = (widthPx) => Math.max(71, Math.min(FULL_COLS, Math.round(
  * Tratti verticali pieni di una colonna larga da xa a xb (pixel del canvas): [colonna, y0, y1].
  * Una riga conta come piena quando lo è almeno metà della larghezza della colonna.
  */
-function columnRuns(img, W, xa, xb, col, runs, ext) {
+function columnRuns(img, W, xa, xb, col, runs, ext, tidy = 0) {
   const need = (xb - xa) / 2;
+  const list = [];
   let on = false, y0 = 0;
   for (let y = 0; y <= H; y++) {
     let n = 0;
     if (y < H) for (let px = xa; px < xb; px++) if (img[(y * W + px) * 4 + 3] > 127) n++;
     const full = n >= need && n > 0;
     if (full && !on) { on = true; y0 = y; }
-    else if (!full && on) { on = false; runs.push([col, y0, y]); ext.top = Math.min(ext.top, y0); ext.bot = Math.max(ext.bot, y); }
+    else if (!full && on) {
+      on = false;
+      // sulle colonne larghe il bordo di un tratto obliquo può accendersi e spegnersi di riga in riga:
+      // due tratti separati da meno di tidy pixel sono lo stesso tratto
+      const last = list[list.length - 1];
+      if (last && y0 - last[1] <= tidy) last[1] = y; else list.push([y0, y]);
+    }
+  }
+  for (const [a, b] of list) {
+    if (b - a < tidy) continue;
+    runs.push([col, a, b]); ext.top = Math.min(ext.top, a); ext.bot = Math.max(ext.bot, b);
   }
 }
 
@@ -71,7 +82,7 @@ async function sampleWordmark(cols) {
       const cw = ink[k].w / per[k];
       for (let i = 0; i < per[k]; i++) {
         const xa = Math.min(W - 1, Math.round(8 + i * cw));
-        columnRuns(img, W, xa, Math.min(W, Math.max(xa + 1, Math.round(8 + (i + 1) * cw))), col + i, runs, ext);
+        columnRuns(img, W, xa, Math.min(W, Math.max(xa + 1, Math.round(8 + (i + 1) * cw))), col + i, runs, ext, 4);
       }
       col += per[k] + 1;
     });
@@ -93,6 +104,8 @@ uniform float uResX;
 attribute vec4 aBar;
 varying float vGlow;
 varying float vVis;
+varying float vEdge;
+varying vec2 vGap;
 void main(){
   float u = aBar.x / uSpan * .5 + .5;
   float xf = mix(-.18, 1.3, uForm);
@@ -116,18 +129,23 @@ void main(){
   vVis = vis;
   vGlow = pulse * (1. - formed * .8);
   vec4 clip = projectionMatrix * modelViewMatrix * vec4(p * step(.001, vis), 1.);
-  // Colonne strette (telefoni, risoluzione ridotta): sotto i 7 pixel di passo i bordi di ogni barra cadono su pixel
-  // interi e tra due barre resta un vuoto di pixel interi. Senza, barre e vuoti più sottili di un pixel si impastano.
+  // Colonne strette (telefoni, risoluzione ridotta): sotto i 7 pixel di passo ogni barra occupa per intero la propria
+  // colonna, con i bordi su pixel interi, e il vuoto tra due barre lo scurisce il fragment shader sugli ultimi pixel
+  // (vEdge = distanza in pixel dal bordo destro). Senza, barre e vuoti più sottili di un pixel si impastano.
+  // Il vuoto si attenua man mano che il passo scende verso i 3 pixel: lì le barre si toccano e le lettere restano piene.
   vec4 ca = projectionMatrix * modelViewMatrix * vec4(aBar.x - .5 * uPitch, yc, 0., 1.);
   vec4 cb = projectionMatrix * modelViewMatrix * vec4(aBar.x + .5 * uPitch, yc, 0., 1.);
   float xa = (ca.x / ca.w * .5 + .5) * uResX;
   float xb = (cb.x / cb.w * .5 + .5) * uResX;
-  if (vis > .001 && xb - xa < 7.) {
+  float stepPx = xb - xa;
+  vEdge = 1000.;
+  vGap = vec2(0.);
+  if (vis > .001 && stepPx < 7.) {
     xa = floor(xa + .5);
-    xb = floor(xb + .5);
-    float gap = floor(max(1., (xb - xa) * .3) * shown + .5);
-    float px = position.x < 0. ? xa : max(xa + 1., xb - gap);
-    clip.x = (px / uResX * 2. - 1.) * clip.w;
+    xb = max(xa + 1., floor(xb + .5));
+    clip.x = ((position.x < 0. ? xa : xb) / uResX * 2. - 1.) * clip.w;
+    vEdge = position.x < 0. ? xb - xa : 0.;
+    vGap = vec2(floor(max(1., stepPx * .3) * shown + .5), smoothstep(3.2, 4.2, stepPx));
   }
   gl_Position = clip;
 }`;
@@ -135,9 +153,13 @@ const FRAG = /* glsl */ `
 uniform float uFade;
 varying float vGlow;
 varying float vVis;
+varying float vEdge;
+varying vec2 vGap;
 ${PALETTE}
 void main(){
   vec3 col = C_SILVER * 1.25 + (vec3(2.2) + C_UV * 3. + C_MAG * .8) * vGlow;
+  // vuoto tra le barre sulle colonne strette: gli ultimi vGap.x pixel della colonna, scuriti di vGap.y
+  col *= 1. - vGap.y * (1. - step(vGap.x, vEdge));
   gl_FragColor = vec4(col * vVis * uFade, 1.);
 }`;
 
