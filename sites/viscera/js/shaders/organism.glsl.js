@@ -27,9 +27,10 @@
 //    scattare il bloom.
 //
 // Uscite (due bersagli): 0 → rgb colore premoltiplicato per l'alfa interna, a = distanza dal bordo in pixel;
-//                        1 → r = distanza lungo il raggio (per la profondità), g = alfa interna (dissoluzione).
+//                        1 → r = distanza lungo il raggio (per la profondità), g = alfa interna (dissoluzione),
+//                            b = luce dell'acqua dell'ecosistema (la composizione la tinge).
 import { glsl } from '../../_shared/engine/vol3/index.js';
-import { HEAD } from './common.glsl.js';
+import { HEAD, WATER } from './common.glsl.js';
 
 export const organismFragment = ({ maxCells, steps }) => /* glsl */ `
 precision highp float;
@@ -52,8 +53,10 @@ uniform float uPix;               /* ampiezza angolare di un pixel della passata
 uniform vec4 uTouch;              /* rigonfiamento verso il puntatore: xyz centro, w raggio */
 uniform vec4 uRipple;             /* onda del contatto: xyz centro, w ampiezza */
 uniform vec4 uBound;              /* sfera di contenimento */
+uniform float uWater;             /* presenza dell'acqua dell'ecosistema (0 fuori da quella scala) */
 varying vec2 vUv;
 ${HEAD}
+${WATER}
 ${glsl.color}
 
 const vec3 SIGMA = vec3(.95, .2, .55);   /* assorbimento del citoplasma per unità di lunghezza */
@@ -62,19 +65,26 @@ const float BAND = 3.6;                  /* pixel oltre la sagoma in cui il colo
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * h * k * (1. / 6.); }
 float sdCapsule(vec3 p, vec3 a, vec3 b, float r){ vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0., 1.); return length(pa - ba * h) - r; }
 
+/* Cellule e ponti che il raggio del pixel può incontrare: li sceglie main() prima di marciare. Una cellula
+   più lontana dal raggio del suo raggio + la morbidezza dell'unione non sposta la superficie lungo quel
+   raggio (lo smin polinomiale vale esattamente min oltre la distanza k), quindi saltarla non cambia
+   l'immagine. Rende poco nei grappoli compatti (quasi tutte le cellule restano a portata), di più nelle
+   forme ramificate, dove cellule e ponti sono distanti tra loro. */
+int nSel = 0, nTube = 0;
+int sel[MAX_CELLS];
+int selTube[MAX_CELLS];
+
 float map(vec3 p){
   float d = 1e3;
-  for (int i = 0; i < MAX_CELLS; i++){
-    if (i >= uCount) break;
-    vec4 c = uCells[i];
+  for (int j = 0; j < MAX_CELLS; j++){
+    if (j >= nSel) break;
+    vec4 c = uCells[sel[j]];
     d = smin(d, length(p - c.xyz) - c.w, uK);
   }
-  if (uTube > .001){
-    for (int i = 1; i < MAX_CELLS; i++){
-      if (i >= uCount) break;
-      vec4 c = uCells[i]; vec4 l = uLinks[i];
-      d = smin(d, sdCapsule(p, c.xyz, l.xyz, .2 * uTube * l.w * min(c.w, 1.)), uK * .6);
-    }
+  for (int j = 0; j < MAX_CELLS; j++){
+    if (j >= nTube) break;
+    vec4 c = uCells[selTube[j]]; vec4 l = uLinks[selTube[j]];
+    d = smin(d, sdCapsule(p, c.xyz, l.xyz, .2 * uTube * l.w * min(c.w, 1.)), uK * .6);
   }
   if (uTouch.w > .001) d = smin(d, length(p - uTouch.xyz) - uTouch.w, uK * 1.3);
   /* respiro della membrana: tre onde lente, ampiezza piccola rispetto al passo */
@@ -111,17 +121,33 @@ vec3 organelle(float i, float j, float t){
 
 void main(){
   vec3 v = viewDir(vUv);
+  vec3 ro = rayOrigin(), rd = worldDir(v);
+  /* luce dell'acqua dell'ecosistema: varia lentamente, la si calcola qui a risoluzione ridotta */
+  float wl = uWater > 0. ? waterLight(rd, uTime) * uWater : 0.;
   /* il mezzo si calcola solo quando serve (camera a contatto o dentro): nell'hero non costa nulla */
   float through = max(uProx * .9, uInside);
   vec3 col = vec3(0.);
   float edge = 8., tOut = 400., alpha = 1.;
-  if (uInside > .999){ gl_FragColor = vec4(col, edge); oAux = vec4(tOut, 1., 0., 1.); return; }
-  vec3 ro = rayOrigin(), rd = worldDir(v);
+  if (uInside > .999){ gl_FragColor = vec4(col, edge); oAux = vec4(tOut, 1., wl, 1.); return; }
 
   vec3 oc = ro - uBound.xyz;
   float b = dot(oc, rd), h = b * b - (dot(oc, oc) - uBound.w * uBound.w);
   if (h > 0. && uDissolve < .999){
     h = sqrt(h);
+    /* cellule e ponti a portata del raggio (vedi map) */
+    float marg = uK + .12 + abs(uRipple.w);
+    for (int i = 0; i < MAX_CELLS; i++){
+      if (i >= uCount) break;
+      vec4 c = uCells[i];
+      vec3 w = c.xyz - ro;
+      float tca = dot(w, rd), rr = c.w + marg;
+      if (dot(w, w) - tca * tca < rr * rr){ sel[nSel] = i; nSel++; }
+      if (uTube > .001 && i > 0){
+        float tr, sr; vec4 l = uLinks[i];
+        float reach = .2 * uTube * l.w * min(c.w, 1.) + uK * .6 + .12 + abs(uRipple.w);
+        if (raySegment(ro, rd, c.xyz, l.xyz, tr, sr) < reach){ selTube[nTube] = i; nTube++; }
+      }
+    }
     float t = max(-b - h, 0.), tMax = -b + h;
     float best = 1e3, tS = t;                /* massimo avvicinamento alla superficie, in pixel, e dove */
     float gz = 1e3, tG = t;                  /* un lobo sfiorato prima di colpirne uno più lontano */
@@ -170,50 +196,54 @@ void main(){
         float r = c.w, r2 = r * r + 1e-5;
         float hc = sqrt(max(r2 - d2, 0.));                 /* mezza corda del raggio nella cellula */
         Lsum += 2. * hc;
-        if (hc > 0.) tExit = max(tExit, tca + hc);
         float pres = smoothstep(.08, .5, r);               /* cellula appena nata: ancora vuota */
-        float s = max(tca - tS, 0.);                       /* quanto corpo c'è davanti al nucleo */
-        vec3 att = exp(-SIGMA * s) * pres;
-        float blur = 1. + .45 * s;
-        float soft = clamp(s * .45, 0., 1.);               /* 0 nitido (vicino), 1 sfocato (lontano) */
-        /* nucleo: una sfera luminosa con il suo involucro e un nucleolo. Vicino ha il lembo netto
-           (emissione proporzionale alla corda), lontano diventa una macchia morbida */
-        float rn = r * .27 * (1. + .2 * s);
-        float xn2 = d2 / (rn * rn);
-        float nuc = mix(pow(max(1. - xn2, 0.), .75), exp(-xn2 * 1.4) * .8, soft);
-        /* cromatina: una grana che appartiene al nucleo, visibile solo da vicino */
-        if (xn2 < 1.) nuc *= mix(.62 + .76 * vnoise((ro + rd * tca - c.xyz) / rn * 2.6 + float(i) * 7.3), 1., soft);
-        float env = exp(-pow((sqrt(xn2) - 1.) / mix(.06, .3, soft), 2.)) * (1. - .8 * soft) * .6;
-        float core = exp(-xn2 / (.07 * blur)) / blur;
-        float halo = 1. / (1. + xn2 * 1.6);                 /* luce diffusa attorno al nucleo */
-        float x2 = d2 / r2;
-        float fill = max(1. - x2, 0.); fill *= fill;        /* …che si spegne verso la membrana */
-        /* la membrana della singola cellula vista attraverso il corpo: una linea al lembo, nulla al centro */
-        float ring = x2 < 1. ? (1. / sqrt(max(1. - x2, .02)) - 1.) * smoothstep(1., .95, x2) : 0.;
-        inside += att * (BIO * nuc * uGlow * .42 + mix(BIO, WHITE, .5) * env * (.12 + .16 * uGlow)
-                       + mix(BIO, WHITE, .6) * core * uGlow * 2.4
-                       + BIO * halo * fill * (.03 + .09 * uGlow) + mix(BIO, WHITE, .3) * ring * .035);
-        /* organelli e filamenti del citoscheletro */
-        for (int j = 0; j < 3; j++){
-          float fj = float(j);
-          if (fj >= uDetail) break;
-          float wj = clamp(uDetail - fj, 0., 1.);
-          vec3 o = c.xyz + organelle(float(i), fj, uTime) * r;
-          vec3 wo = o - ro;
-          float to = dot(wo, rd);
-          float do2 = max(dot(wo, wo) - to * to, 0.);
-          float so = max(to - tS, 0.), bo = 1. + .3 * so;
-          float rr = r * (.095 - .018 * fj) * bo;
-          float xo2 = do2 / (rr * rr), fo2 = clamp(so * .45, 0., 1.);
-          /* vescicole: piene o cave a seconda dell'indice; nette da vicino, morbide da lontano */
-          float ves = mix(sqrt(max(1. - xo2, 0.)), exp(-xo2 * 1.4) * .8, fo2);
-          float shell = exp(-pow((sqrt(xo2) - .82) / mix(.16, .4, fo2), 2.));
-          inside += exp(-SIGMA * so) * pres * wj * mix(BIO, WHITE, .35) * mix(ves, shell, step(.5, fj) * step(fj, 1.5)) * (.42 + .22 * uGlow) / bo;
-          float tf, sf;
-          float df = raySegment(ro, rd, c.xyz, o, tf, sf);
-          float sfd = max(tf - tS, 0.);
-          float wf = max(r * .013, uPix * tf * .8) * (1. + .45 * sfd);
-          inside += exp(-SIGMA * sfd) * pres * wj * BIO * exp(-df * df / (wf * wf)) * (.14 + .1 * uGlow) * (1. - .45 * sf);
+        /* nucleo, organelli e filamenti stanno dentro la sfera della cellula: se il raggio non la
+           attraversa non c'è nulla da sommare (è la gran parte delle cellule, per ogni pixel) */
+        if (hc > 0.){
+          tExit = max(tExit, tca + hc);
+          float s = max(tca - tS, 0.);                     /* quanto corpo c'è davanti al nucleo */
+          vec3 att = exp(-SIGMA * s) * pres;
+          float blur = 1. + .45 * s;
+          float soft = clamp(s * .45, 0., 1.);             /* 0 nitido (vicino), 1 sfocato (lontano) */
+          /* nucleo: una sfera luminosa con il suo involucro e un nucleolo. Vicino ha il lembo netto
+             (emissione proporzionale alla corda), lontano diventa una macchia morbida */
+          float rn = r * .27 * (1. + .2 * s);
+          float xn2 = d2 / (rn * rn);
+          float nuc = mix(pow(max(1. - xn2, 0.), .75), exp(-xn2 * 1.4) * .8, soft);
+          /* cromatina: una grana che appartiene al nucleo, visibile solo da vicino */
+          if (xn2 < 1.) nuc *= mix(.62 + .76 * vnoise((ro + rd * tca - c.xyz) / rn * 2.6 + float(i) * 7.3), 1., soft);
+          float env = exp(-pow((sqrt(xn2) - 1.) / mix(.06, .3, soft), 2.)) * (1. - .8 * soft) * .6;
+          float core = exp(-xn2 / (.07 * blur)) / blur;
+          float halo = 1. / (1. + xn2 * 1.6);               /* luce diffusa attorno al nucleo */
+          float x2 = d2 / r2;
+          float fill = max(1. - x2, 0.); fill *= fill;      /* …che si spegne verso la membrana */
+          /* la membrana della singola cellula vista attraverso il corpo: una linea al lembo, nulla al centro */
+          float ring = (1. / sqrt(max(1. - x2, .02)) - 1.) * smoothstep(1., .95, x2);
+          inside += att * (BIO * nuc * uGlow * .42 + mix(BIO, WHITE, .5) * env * (.12 + .16 * uGlow)
+                         + mix(BIO, WHITE, .6) * core * uGlow * 2.4
+                         + BIO * halo * fill * (.03 + .09 * uGlow) + mix(BIO, WHITE, .3) * ring * .035);
+          /* organelli e filamenti del citoscheletro */
+          for (int j = 0; j < 3; j++){
+            float fj = float(j);
+            if (fj >= uDetail) break;
+            float wj = clamp(uDetail - fj, 0., 1.);
+            vec3 o = c.xyz + organelle(float(i), fj, uTime) * r;
+            vec3 wo = o - ro;
+            float to = dot(wo, rd);
+            float do2 = max(dot(wo, wo) - to * to, 0.);
+            float so = max(to - tS, 0.), bo = 1. + .3 * so;
+            float rr = r * (.095 - .018 * fj) * bo;
+            float xo2 = do2 / (rr * rr), fo2 = clamp(so * .45, 0., 1.);
+            /* vescicole: piene o cave a seconda dell'indice; nette da vicino, morbide da lontano */
+            float ves = mix(sqrt(max(1. - xo2, 0.)), exp(-xo2 * 1.4) * .8, fo2);
+            float shell = exp(-pow((sqrt(xo2) - .82) / mix(.16, .4, fo2), 2.));
+            inside += exp(-SIGMA * so) * pres * wj * mix(BIO, WHITE, .35) * mix(ves, shell, step(.5, fj) * step(fj, 1.5)) * (.42 + .22 * uGlow) / bo;
+            float tf, sf;
+            float df = raySegment(ro, rd, c.xyz, o, tf, sf);
+            float sfd = max(tf - tS, 0.);
+            float wf = max(r * .013, uPix * tf * .8) * (1. + .45 * sfd);
+            inside += exp(-SIGMA * sfd) * pres * wj * BIO * exp(-df * df / (wf * wf)) * (.14 + .1 * uGlow) * (1. - .45 * sf);
+          }
         }
         if (i > 0){
           float ts, ss; vec4 l = uLinks[i];
@@ -280,6 +310,6 @@ void main(){
     }
   }
   gl_FragColor = vec4(col, edge);
-  oAux = vec4(tOut, alpha, 0., 1.);
+  oAux = vec4(tOut, alpha, wl, 1.);
 }
 `;

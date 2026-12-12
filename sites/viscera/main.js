@@ -38,7 +38,7 @@ createApp({
     // Le passate di raymarching vivono a una frazione della risoluzione dello stage. L'organismo ha un
     // target suo con due bersagli ([0] colore + distanza dal bordo in pixel, [1] distanza lungo il raggio +
     // alfa interna); le altre scale scrivono solo il colore.
-    const rmScale = quality.pick(0.75, 0.6, 0.5);
+    const rmScale = quality.pick(0.75, 0.5, 0.5);
     const rmTarget = (count) => {
       const t = new THREE.WebGLRenderTarget(4, 4, { count, type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
       stage.onResize((s) => t.setSize(Math.max(2, Math.round(s.pw * rmScale)), Math.max(2, Math.round(s.ph * rmScale))));
@@ -65,6 +65,7 @@ createApp({
       uEdge: { value: 1 / (rmScale * 1.2) },
       uAspect: { value: 1 }, uTime: { value: 0 }, uThrough: { value: 0 }, uWater: { value: 0 },
       uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() }, uProjZ: { value: new THREE.Vector2() },
+      uSub: { value: new THREE.Vector4(1, 1, 1, 1) },
     }, { depthTest: true, depthWrite: true });
     composite.depthFunc = THREE.AlwaysDepth;
     stage.onResize((s) => { composite.uniforms.uAspect.value = s.aspect; });
@@ -187,7 +188,7 @@ createApp({
       const cam = dir.cams[name];
       let mat = s && s.material;
       if (!mat) { mat = medium; setCamUniforms(medium, cam); }
-      if (mat.uniforms.uPix) mat.uniforms.uPix.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / target.height;
+      if (mat.uniforms.uPix) mat.uniforms.uPix.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / target.viewport.w;
       renderPass(renderer, mat, target);
     }
 
@@ -195,13 +196,32 @@ createApp({
       // l'organismo disegna nel suo target a due bersagli, le altre scale in A o in B
       const ta = active.a === 'organism' ? rtO : rtA;
       const tb = active.b === 'organism' ? rtO : rtB;
+      const slot = active.a === 'organism' ? 1 : active.b === 'organism' ? 2 : 0;
+      const cu = composite.uniforms;
+      // l'acqua dell'ecosistema: la passata dell'organismo ne calcola la luce, la composizione la tinge
+      const water = (scenes.ecosystem && scenes.ecosystem.water) || 0;
+      organism.uniforms.uWater.value = water;
+      // Risoluzione della passata dell'organismo. Quando l'organismo riempie il quadro (editor, discesa nella
+      // membrana, dilatazione del finale) è lui il costo del quadro; se la macchina è già in affanno (la
+      // risoluzione dinamica dello stage è scesa) la passata usa solo una parte del suo target, fino al 70%
+      // del lato. La sagoma non ne risente: viene dal campo di distanza, non dalla griglia della passata.
+      let sub = 1;
+      if (slot) {
+        const cam = dir.cams.organism;
+        const size = organism.uniforms.uBound.value.w / (Math.max(cam.position.length(), 0.01) * Math.tan((cam.fov * Math.PI) / 360));
+        const stress = Math.min(1, Math.max(0, (1 - stage.size.scale) / 0.3));
+        sub = Math.round((1 - (1 - Math.min(1, Math.max(0.7, 1.4 - 0.62 * size))) * stress) * 20) / 20;
+      }
+      const vw = Math.max(2, Math.round(rtO.width * sub)), vh = Math.max(2, Math.round(rtO.height * sub));
+      rtO.viewport.set(0, 0, vw, vh);
+      cu.uSub.value.set(vw / rtO.width, vh / rtO.height, (vw - 0.5) / rtO.width, (vh - 0.5) / rtO.height);
+      cu.uEdge.value = 1 / (rmScale * sub * 1.2);
+      debug.pass = sub;
       drawPass(active.a, ta);
       if (active.b) drawPass(active.b, tb);
-      const cu = composite.uniforms;
       cu.tA.value = ta.texture; cu.tB.value = tb.texture;
       cu.uMix.value = active.b ? active.mix : 0;
       // sagoma, fondo e profondità vengono dall'organismo, quando è lui in quadro
-      const slot = active.a === 'organism' ? 1 : active.b === 'organism' ? 2 : 0;
       cu.uOrg.value = slot;
       if (slot) {
         const cam = dir.cams.organism, ou = organism.uniforms;
@@ -209,7 +229,7 @@ createApp({
         cu.uViewInv.value.copy(cam.matrixWorld);
         cu.uTime.value = ou.uTime.value;
         cu.uThrough.value = Math.max(ou.uProx.value * 0.9, ou.uInside.value);
-        cu.uWater.value = (scenes.ecosystem && scenes.ecosystem.water) || 0;
+        cu.uWater.value = water;
         projZ.set(cam.projectionMatrix.elements[10], cam.projectionMatrix.elements[14]);
       }
       renderer.setRenderTarget(post.target);
@@ -233,6 +253,9 @@ createApp({
       membrane: { get: () => (scenes.membrane ? scenes.membrane.debug : null), enumerable: true },
       finale: { get: () => (scenes.finale ? scenes.finale.debug : null), enumerable: true },
       sequence: { get: () => editor.sequence(), enumerable: true },
+      // per le misure: scene caricate e passate di quadro (non enumerabili, non finiscono nei rapporti)
+      scenes: { get: () => scenes },
+      passes: { get: () => ({ composite, medium, post }) },
     });
     /** Per i test: aspetta che tutti i moduli tardivi siano pronti. */
     window.__exp.whenLoaded = () => Promise.all(Object.keys(late).map(ensure));

@@ -347,7 +347,10 @@
         "bg": "#030605",
         "fg": "#eef5ef",
         "accent": "#3dffa2"
-      }
+      },
+      "netlify": "viscera-3d-concept",
+      "siteId": "34639783-19e4-4e24-a011-f8c1c048e671",
+      "url": "https://viscera-3d-concept.netlify.app"
     },
     {
       "slug": "stratum",
@@ -362,14 +365,17 @@
         "bg": "#0c0b0a",
         "fg": "#d9c7a3",
         "accent": "#ff4d12"
-      }
+      },
+      "netlify": "stratum-3d-concept",
+      "siteId": "1ebc1dcf-4ddb-4ddb-8114-780b0f21ffee",
+      "url": "https://stratum-3d-concept.netlify.app"
     },
     {
       "slug": "frequenza",
       "name": "FREQUENZA",
       "sector": "audio",
       "collection": "vol-03",
-      "status": "wip",
+      "status": "live",
       "lab": false,
       "category": "Sound design e strumenti elettronici · brand immaginario",
       "concept": "See What You Hear — il suono come materia: sfera di metallo liquido, Chladni, sintetizzatore vero",
@@ -377,7 +383,10 @@
         "bg": "#000000",
         "fg": "#c9ccd6",
         "accent": "#6a2bff"
-      }
+      },
+      "netlify": "frequenza-3d-concept",
+      "siteId": "e5e3e61e-8f7d-41ab-841f-778880eefb3b",
+      "url": "https://frequenza-3d-concept.netlify.app"
     },
     {
       "slug": "tempesta",
@@ -392,7 +401,10 @@
         "bg": "#05070a",
         "fg": "#f2f7ff",
         "accent": "#ff7a2e"
-      }
+      },
+      "netlify": "tempesta-3d-concept",
+      "siteId": "87a5fdf7-4b48-4bb5-9149-17843f8f947d",
+      "url": "https://tempesta-3d-concept.netlify.app"
     },
     {
       "slug": "kinetica",
@@ -407,7 +419,10 @@
         "bg": "#f4f1ea",
         "fg": "#1b1c1e",
         "accent": "#e63a1e"
-      }
+      },
+      "netlify": "kinetica-3d-concept",
+      "siteId": "611d6415-e3a2-488e-95fe-0673cfedcade",
+      "url": "https://kinetica-3d-concept.netlify.app"
     }
   ]
 }

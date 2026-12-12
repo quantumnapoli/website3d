@@ -75,6 +75,22 @@ createApp({
       levels: `${REFLECTION_LEVELS} per lato`, panels: PANEL_COUNT, shards: SHARD_COUNT, trace: TRACE_COUNT, traceSym: `${TRACE_SYM} bracci`,
     });
 
+    // Su uno schermo a tocco un evento di tipo mouse può arrivare da solo all'avvio, fermo nell'angolo (0, 0):
+    // il puntatore resterebbe «dentro» in alto a sinistra e la parallasse terrebbe la camera fuori asse per
+    // tutta la visita (nel punto esatto dell'anamorfosi la figura resterebbe scomposta). Lì il mouse conta
+    // solo dopo essersi mosso davvero: due posizioni diverse.
+    const touchFirst = ctx.isMobile || window.matchMedia('(pointer: coarse)').matches;
+    let mouseMoves = 0, mouseX = NaN, mouseY = NaN;
+    if (touchFirst) window.addEventListener('pointermove', (e) => {
+      if ((e.pointerType || 'mouse') !== 'mouse' || (e.clientX === mouseX && e.clientY === mouseY)) return;
+      mouseX = e.clientX; mouseY = e.clientY; mouseMoves++;
+    }, { passive: true });
+    const still = {};
+    const trusted = (pointer) => {
+      if (!touchFirst || pointer.type !== 'mouse' || mouseMoves >= 2) return pointer;
+      return Object.assign(still, pointer, { inside: false, down: false, x: 0, y: 0, sx: 0, sy: 0 });
+    };
+
     let envMap, gallery, rig, post;
     const software = softwareRenderer(renderer.getContext());
     const kin = { layout, CREATE_MAX, software };
@@ -160,7 +176,8 @@ createApp({
     window.__exp.debug = debug;
     window.__exp.kin = kin;
 
-    function update(p, t, dt, pointer) {
+    function update(p, t, dt, rawPointer) {
+      const pointer = trusted(rawPointer);
       const idx = timeline.index;
       for (let k = 0; k < beats.length; k++) locals[k] = Math.min(1, Math.max(0, (p - beats[k].start) / (beats[k].end - beats[k].start)));
       const local = locals[idx];

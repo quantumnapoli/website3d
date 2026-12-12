@@ -18,7 +18,7 @@ export function createOrganism({ stage, dir, genome }) {
     uK: { value: 0.9 }, uTube: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 1 }, uIri: { value: 0.6 },
     uInside: { value: 0 }, uProx: { value: 0 }, uDissolve: { value: 0 }, uPix: { value: 0.002 }, uDetail: { value: 3 },
     uTouch: { value: new THREE.Vector4(0, 0, 0, 0) }, uRipple: { value: new THREE.Vector4(0, 0, 0, 0) },
-    uBound: { value: new THREE.Vector4(0, 0, 0, 2) },
+    uBound: { value: new THREE.Vector4(0, 0, 0, 2) }, uWater: { value: 0 },
     uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
   };
   const material = passMaterial(organismFragment({ maxCells: N, steps }), U);

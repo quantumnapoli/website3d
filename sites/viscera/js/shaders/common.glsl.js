@@ -37,6 +37,29 @@ vec3 backdrop(vec2 uv, float aspect){
 }
 `;
 
+// Il mezzo dell'ecosistema: acqua illuminata dall'alto, non spazio vuoto. Un gradiente verticale (chiaro
+// verso la superficie, quasi nero verso il fondo), fasci di luce che scendono da un punto fuori quadro in
+// alto e si aprono a ventaglio, una torbidità a grandi macchie. Tutto è ancorato alla direzione nel mondo:
+// quando la camera gira o avanza, fasci e macchie scorrono nel quadro come farebbe l'acqua vera.
+// È una sola quantità di luce (waterLight), calcolata dalla passata dell'organismo a risoluzione ridotta
+// perché varia lentamente, e tinta dalla composizione (waterTint).
+export const WATER = /* glsl */ `
+const vec3 SUN = vec3(-.32, .93, .18);          /* da dove scende la luce */
+float waterLight(vec3 wd, float t){
+  float up = smoothstep(-.3, .34, wd.y);
+  float s = mix(.1, .7, up * up);
+  /* fasci: costanti lungo la direzione della luce, quindi funzione del solo angolo attorno al suo asse */
+  vec3 ax = normalize(cross(SUN, vec3(0., 0., 1.)));
+  vec3 ay = cross(SUN, ax);
+  float ang = atan(dot(wd, ay), dot(wd, ax));
+  float shaft = vnoise(vec2(ang * 11., t * .05)) * .62 + vnoise(vec2(ang * 29. + 40., t * .08)) * .38;
+  s += smoothstep(.46, .82, shaft) * (.12 + .88 * up);
+  float murk = vnoise(wd.xy * 7. + vec2(t * .025 + 3., -t * .015));
+  return s * (.6 + .75 * murk);
+}
+vec3 waterTint(float s){ return (DEEP + BIO * .028) * s; }
+`;
+
 // Raggio di vista: direzione nel mondo e in spazio vista dallo stesso uv.
 export const RAYS = /* glsl */ `
 uniform mat4 uProjInv; uniform mat4 uViewInv;

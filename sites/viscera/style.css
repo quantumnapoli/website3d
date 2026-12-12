@@ -336,6 +336,20 @@ h2 {
   /* durante l'editor la barra di scala lascia il posto ai comandi */
   body[data-beat='dna'] .bar { opacity: 0; transition-delay: 0s; transition-duration: 0.4s; }
 }
+/* telefoni stretti: i due pulsanti restano su una riga */
+@media (max-width: 370px) {
+  .copy--dna { padding-left: calc(var(--edge) + 8px); padding-right: calc(var(--edge) + 8px); }
+  .genome__actions .btn { padding: 0 0.7rem; letter-spacing: 0.04em; }
+  .genome__actions .btn--quiet { padding: 0 0.5rem; }
+}
+/* telefoni bassi in verticale: l'editor rinuncia alla didascalia e al filamento complementare, così
+   l'organismo conserva il suo spazio sopra i comandi */
+@media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) {
+  .copy--dna .cap, .copy--dna .seq__row--c { display: none; }
+  /* il titolo si accorcia: a questa altezza l'ultima tacca della scala arriva accanto a lui */
+  .copy--dna h2 { margin-top: 0; font-size: 1rem; letter-spacing: 0.12em; }
+  .seq { padding: 0.4rem 0 0.45rem; margin-bottom: 0.55rem; }
+}
 
 /* ── orizzontale da telefono: poca altezza, colonne affiancate ──────────────────────── */
 @media (max-height: 520px) and (orientation: landscape) {

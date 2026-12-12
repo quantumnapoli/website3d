@@ -1,5 +1,5 @@
 // VISCERA — passate di quadro: il mezzo, la composizione e la finitura.
-import { HEAD, BACKDROP } from './common.glsl.js';
+import { HEAD, BACKDROP, WATER } from './common.glsl.js';
 
 // Il mezzo da solo: sfondo della scala molecolare e immagine di attesa mentre un modulo sta arrivando.
 export const mediumFragment = /* glsl */ `
@@ -10,28 +10,6 @@ ${HEAD}
 void main(){ gl_FragColor = vec4(interior(viewDir(vUv), uTime), 400.); }
 `;
 
-// Il mezzo dell'ecosistema: acqua illuminata dall'alto, non spazio vuoto. Un gradiente verticale (chiaro
-// verso la superficie, quasi nero verso il fondo), fasci di luce che scendono da un punto fuori quadro in
-// alto e si aprono a ventaglio, una torbidità a grandi macchie. Tutto è ancorato alla direzione nel mondo:
-// quando la camera gira o avanza, fasci e macchie scorrono nel quadro come farebbe l'acqua vera.
-export const WATER = /* glsl */ `
-const vec3 SUN = vec3(-.32, .93, .18);          /* da dove scende la luce */
-vec3 water(vec3 wd, float t){
-  float up = smoothstep(-.3, .34, wd.y);
-  vec3 c = mix(DEEP * .1, DEEP * .7 + BIO * .014, up * up);
-  /* fasci: costanti lungo la direzione della luce, quindi funzione del solo angolo attorno al suo asse */
-  vec3 ax = normalize(cross(SUN, vec3(0., 0., 1.)));
-  vec3 ay = cross(SUN, ax);
-  float ang = atan(dot(wd, ay), dot(wd, ax));
-  float shaft = vnoise(vec3(ang * 11., t * .05, 1.)) * .62 + vnoise(vec3(ang * 29., t * .08, 5.)) * .38;
-  float beam = smoothstep(.46, .82, shaft);
-  c += (DEEP * .95 + BIO * .03) * beam * (.12 + .88 * up);
-  float murk = vnoise(vec3(wd.xy * 7. + vec2(t * .025, -t * .015), 7. + t * .03));
-  c *= .6 + .75 * murk;
-  return c;
-}
-`;
-
 // Composizione: le passate di raymarching vivono a risoluzione ridotta. Qui si riportano a piena
 // risoluzione, si sfumano due scale durante un passaggio e si scrive la profondità, così sfere e particelle
 // rasterizzate dopo si nascondono dietro l'organismo.
@@ -39,7 +17,8 @@ vec3 water(vec3 wd, float t){
 // organism.glsl.js): la copertura si ricava qui con una soglia larga un pixel di schermo attorno a "1 pixel
 // fuori", quindi la sagoma è netta e antialias a qualsiasi risoluzione della passata. Il fondo dietro
 // l'organismo (nero organico, acqua dell'ecosistema, mezzo quando la camera tocca la membrana) si calcola
-// qui, a piena risoluzione.
+// qui, a piena risoluzione; la luce dell'acqua, che varia lentamente, arriva invece già calcolata dalla
+// passata dell'organismo (terzo canale del secondo bersaglio) e qui viene solo tinta.
 export const compositeFragment = /* glsl */ `
 precision highp float;
 uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tAux;
@@ -50,23 +29,27 @@ uniform float uAspect; uniform float uTime;
 uniform float uThrough;                       /* camera a contatto con la membrana o dentro */
 uniform float uWater;                         /* presenza dell'acqua dell'ecosistema */
 uniform vec2 uProjZ;                          /* elementi [2][2] e [3][2] della proiezione */
+uniform vec4 uSub;                            /* parte del target usata dall'organismo: scala xy, limite zw */
 varying vec2 vUv;
 ${HEAD}
 ${BACKDROP}
 ${WATER}
 void main(){
-  vec4 a = texture2D(tA, vUv);
-  vec4 b = uMix > 0. ? texture2D(tB, vUv) : a;
+  /* l'organismo può aver disegnato solo in un angolo del suo target (risoluzione della passata ridotta
+     quando riempie il quadro): le sue coordinate si scalano e si fermano mezzo texel prima del bordo */
+  vec2 uo = min(vUv * uSub.xy, uSub.zw);
+  vec4 a = texture2D(tA, uOrg > .5 && uOrg < 1.5 ? uo : vUv);
+  vec4 b = uMix > 0. ? texture2D(tB, uOrg > 1.5 ? uo : vUv) : a;
   float depth = 1.;
   if (uOrg > .5){
     vec4 o = uOrg < 1.5 ? a : b;
-    vec4 x = texture2D(tAux, vUv);            /* r distanza lungo il raggio, g alfa interna */
+    vec4 x = texture2D(tAux, uo);             /* r distanza lungo il raggio, g alfa interna, b luce dell'acqua */
     float cov = clamp(.5 + (1. - o.a) * uEdge, 0., 1.);
     vec3 view = viewDir(vUv);
     vec3 bg = backdrop(vUv, uAspect);
     float vis = cov;
     if (uWater > 0.){
-      bg += water(worldDir(view), uTime) * uWater;
+      bg += waterTint(x.b);
       /* il mezzo vela anche l'organismo quando è lontano: nel campo largo appartiene all'acqua */
       vis *= 1. - uWater * (1. - exp(-max(x.r - 26., 0.) * .004));
     }

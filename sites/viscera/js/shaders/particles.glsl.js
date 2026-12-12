@@ -33,11 +33,14 @@ void main(){
   float coc = uBlur * max(abs(d - uFocus) / uFocus - .16, 0.);    /* attorno al piano a fuoco tutto è nitido */
   coc = min(coc, d < uFocus ? uBlur : uBlur * .3);
   float size = aData.x;
-  vQ = position.xy * (1. + coc / size);
+  /* il quadrato copre il corpo (che arriva a 0,8 del lato) più l'alone della sfocatura, niente di più */
+  vQ = position.xy * (.8 + coc / size);
   vData = aData;
-  vOpt = vec2(coc / size, exp(-max(d - 26., 0.) * .0105) * smoothstep(2.5, 7., d));
-  mv.xy += position.xy * (size + coc);
-  gl_Position = projectionMatrix * mv;
+  /* a ridosso della camera una colonia coprirebbe tutto il quadro: svanisce prima (e non costa nulla) */
+  float near = smoothstep(9., 19., d);
+  vOpt = vec2(coc / size, exp(-max(d - 26., 0.) * .0105) * near);
+  mv.xy += position.xy * (size * .8 + coc);
+  gl_Position = near > .001 ? projectionMatrix * mv : vec4(2., 2., 2., 1.);
 }
 `;
 
@@ -52,6 +55,8 @@ void main(){
   vec2 q = vQ * 1.25;
   float size = vData.x, seed = vData.y;
   float bq = vOpt.x * 1.25;                                    /* raggio di sfocatura nelle unità del corpo */
+  float reach = .96 + bq;                                      /* oltre non c'è né corpo né alone */
+  if (dot(q, q) > reach * reach) discard;
   float a0 = seed * 6.2831 + uTime * (.05 + .1 * fract(seed * 7.));
   float lobes = 1. + floor(min(size * .5, 3.) + fract(seed * 13.) * 2.7);
   float single = step(lobes, 1.5);
@@ -60,15 +65,17 @@ void main(){
   for (int k = 0; k < 6; k++){
     float fk = float(k);
     if (fk >= lobes) break;
-    float off = k == 0 ? .08 * (1. - single) : .24 + .28 * fract(seed * (3. + fk * 1.7));
-    vec2 c = off * vec2(cos(a0 + fk * 2.4), sin(a0 * (1. + .13 * fk) + fk * 2.4));
-    float r = mix(.42 - .04 * fk, .7, single);
+    /* i lobi stanno entro un cerchio: il corpo non esce mai dal quadrato che lo disegna */
+    float off = k == 0 ? .08 * (1. - single) : .2 + .24 * fract(seed * (3. + fk * 1.7));
+    float ak = a0 + fk * 2.4 + .35 * sin(a0 * .7 + fk * 1.3);
+    vec2 c = off * vec2(cos(ak), sin(ak));
+    float r = mix(.42 - .04 * fk, .78, single);
     vec2 dv = q - c; float d2 = dot(dv, dv) + 1e-3;
     field += r * r / d2;
     grad += -2. * r * r * dv / (d2 * d2);
     nuc += exp(-d2 / (nw * (1. + 2. * single))) * .016 / nw * (1. - .12 * fk);
   }
-  float R0 = mix(.4, .7, single);
+  float R0 = mix(.4, .78, single);
   float sd = R0 * (inversesqrt(max(field, 1e-4)) - 1.);        /* distanza dal bordo: negativa dentro */
   float w = max(bq, fwidth(sd) * .8 + 1e-4);
   float cov = 1. - smoothstep(-w, w, sd);

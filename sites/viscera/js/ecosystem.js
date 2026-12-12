@@ -111,7 +111,7 @@ export async function create({ stage, dir, zone }) {
     const pick = () => cams[Math.floor(R() * cams.length)];
 
     // colonie: taglie diverse (molte piccole, poche grandi) su piani a ogni distanza; quelle di primo piano
-    // nascono a pochi metri dalla camera, di lato, e la sfocatura le rende macchie grandi e tenui
+    // stanno tra la camera e l'organismo, di lato, e la sfocatura le rende macchie grandi e tenui
     const list = [];
     let guard = 0;
     while (list.length < nDrift && guard++ < 20000) {
@@ -124,8 +124,9 @@ export async function create({ stage, dir, zone }) {
     guard = 0;
     const far = list.length;
     while (list.length < far + nNear && guard++ < 20000) {
-      const k = pick(), size = 2.4 + R() * 3.4;
-      const q = place(k, (R() * 2 - 1) * 1.2, (R() * 2 - 1) * 1.2, 9 + R() * 14);
+      // primo piano: a qualche decina di unità dalla camera, verso i bordi del quadro
+      const k = pick(), size = 1.8 + R() * 2.2;
+      const q = place(k, (R() * 2 - 1) * 1.2, (R() * 2 - 1) * 1.2, 20 + R() * 24);
       if (q.length() < 14 + size || corridor(q.x, q.y, q.z) < 5.5 + size * 0.8) continue;
       list.push([q.x, q.y, q.z, size, R(), 0.04 + R() * 0.08, R()]);
     }
@@ -185,7 +186,7 @@ export async function create({ stage, dir, zone }) {
     const enter = seg(p, dir.T4[0], dir.T4[1]);
     // entra con la dissolvenza dalla membrana, si attenua quando l'organismo si dissolve nel logo
     const o = enter * (1 - 0.86 * seg(p, P('finale', 0.05), P('finale', 0.28)));
-    const leave = 1 - seg(p, P('finale', 0.03), P('finale', 0.2));
+    const leave = 1 - seg(p, P('finale', 0.02), P('finale', 0.14));
     group.visible = p >= dir.T4[0] && o > 0.002;
     // nell'editor l'acqua si fa più scura e il campo più quieto: l'organismo che si sta scrivendo deve
     // staccare dal fondo

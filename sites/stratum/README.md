@@ -131,9 +131,9 @@ Lunghezza totale: 1530 vh. I valori di p sono misurati sulla timeline (`window._
 | 0 | Superficie | 0.000 – 0.105 | massiccio procedurale in due blocchi, nebbia analitica e banchi, luce radente, polvere; la frattura si apre da sola dopo pochi secondi e lo scroll la porta comunque a compimento (massimo dei due) | campo largo a est della frattura, lento avvicinamento, parallasse del puntatore | THERE IS ANOTHER WORLD BENEATH YOUR FEET. | il blocco est si allontana ancora, la macchina sale sopra di lui |
 | 1 | Sezione | 0.105 – 0.255 | parete di frattura con gli strati; taglio con tappo pieno; onde P e S; ipocentro | ferma sulla parete, ruotabile dal visitatore | LA SEZIONE + comandi | la macchina si porta sopra la frattura e lo sguardo ruota verso il basso |
 | 2 | Strati sedimentari | 0.255 – 0.366 | tuffo nel canyon; il pozzo continua gli stessi strati della parete, con cenge dove la roccia è tenera; pulviscolo nel fascio del faro | discesa lungo l'asse, punto di fuga a destra del testo | STRATI SEDIMENTARI | gli strati finiscono contro il basalto |
-| 3 | Formazioni rocciose | 0.366 – 0.477 | anfiteatro di colonne esagonali istanziate | rallenta sopra l'imbuto, poi si infila nella gola | FORMAZIONI ROCCIOSE | la gola si apre nella cavità |
+| 3 | Formazioni rocciose | 0.366 – 0.477 | anfiteatro a gradoni di colonne di basalto: prismi esagonali istanziati, opachi e a contatto, con le teste a quote diverse | rallenta sopra l'imbuto, poi si infila nella gola | FORMAZIONI ROCCIOSE | la gola si apre nella cavità |
 | 4 | Cavità cristalline | 0.477 – 0.601 | geode d'agata scura, cristalli istanziati con rifrazione finta e dispersione, scintille | si accosta alla parete, lo sguardo sale sui cristalli | CAVITÀ CRISTALLINE | la cavità si richiude nel pozzo |
-| 5 | Faglie geologiche | 0.601 – 0.712 | strati sfalsati da tre piani di faglia, roccia macinata lungo i piani, onde in viaggio, micro-scossa | discesa con rollio | FAGLIE GEOLOGICHE | la roccia si scurisce, compaiono le prime vene |
+| 5 | Faglie geologiche | 0.601 – 0.712 | strati sfalsati da tre piani di faglia, roccia macinata lungo i piani, onde in viaggio, micro-scossa; in fondo al pozzo il bagliore lontano del magma | discesa con rollio | FAGLIE GEOLOGICHE | la roccia si scurisce, compaiono le prime vene |
 | 6 | Zone magmatiche | 0.712 – 0.824 | basalto nero, rete di vene incandescenti che si infittisce, foschia di calore, braci che salgono | discesa verso il bagliore | ZONE MAGMATICHE | il pozzo sbuca nella volta |
 | 7 | Camera magmatica | 0.824 – 1.000 | volta, lago di lava a placche, massa incandescente che si raffredda e diventa il monolite con i tagli del marchio | gru verso il basso, carrello indietro fino alla vista frontale | CAMERA MAGMATICA, poi logotipo, «Earth Is Not Silent», Ricomincia, Condividi | — |
 
@@ -149,10 +149,21 @@ scroll è reversibile (verificato: scarto 0.0000 tra andata e ritorno).
 - **Roccia senza texture**: il colore è una funzione della posizione (coordinata stratigrafica = quota + pieghe;
   una tabella di 16 unità dà colore, durezza e velocità delle onde). La stessa funzione esiste in JS (`js/world.js`):
   serve alla geometria (le cenge del pozzo), alla lettura del taglio («affiora: …») e alla scelta dell'ipocentro.
-- **Shader scritti a mano** (`ShaderMaterial`): strati, rilievo dalle derivate, nebbia d'altezza con soluzione
-  analitica, onde come funzione di distanza e tempo, rampa del calore, morphing del monolite nel vertex shader.
-- **GPU instancing**: colonne di basalto e cristalli sono `InstancedMesh` (misurato, livello «mid»: 460 colonne e
-  661 cristalli; livello «low»: 284 e 476).
+- **Shader scritti a mano** (`ShaderMaterial`): strati, grana, nebbia d'altezza con soluzione analitica, onde come
+  funzione di distanza e tempo, rampa del calore, morphing del monolite nel vertex shader.
+- **Grana minerale per frammento** (`GRAIN` in `js/shaders/common.js`): rumore di valore con interpolazione
+  quintica e gradiente in forma chiusa, sommato in ottave a banda limitata (un'ottava entra solo se il suo periodo
+  copre qualche pixel) con il dominio ruotato tra un'ottava e l'altra. La normale si piega con quel gradiente,
+  frammento per frammento. Le derivate di schermo valgono per blocchi di 2×2 pixel: usate sul rumore fine davano
+  una grana a quadretti, quindi restano solo per le strutture larghe (giunti, bande dell'agata, vene).
+- **Confini di strato netti ma lisci**: lo smusso tra due unità di durezza diversa ha una pendenza nota in forma
+  chiusa e una larghezza che non scende sotto i tre pixel (`fwidth`); il giunto scuro è largo almeno un pixel; sul
+  confine il fronte delle onde è la miscela dei fronti delle due unità, non un fronte a velocità intermedia.
+- **Bordo del taglio**: il tappo ha una copertura calcolata per frammento (`fwidth` della quota) e, dove c'è MSAA,
+  esce come alpha-to-coverage; lungo il bordo prende l'ombreggiatura del terreno che tocca.
+- **GPU instancing**: colonne di basalto e cristalli sono `InstancedMesh` (letto dalla scena, livello «mid»: 504
+  colonne e 661 cristalli; livello «low»: 335 e 476). Le colonne sono prismi a contatto su una griglia a nido d'ape;
+  la normale di faccia è in forma chiusa, quindi gli spigoli restano puliti.
 - **GSAP ScrollTrigger + Lenis** (dal nucleo condiviso) per la timeline 0…1 e lo scroll morbido.
 - **Nucleo condiviso** `shared/engine/vol3/`: stage, risoluzione dinamica, post (bloom HDR), rig della camera,
   rumori GLSL, livelli di qualità, ciclo di caricamento.
@@ -167,10 +178,11 @@ js/world.js           costanti del mondo, curva di frattura, strati (gemelli JS 
                       profondità simulata
 js/direction.js       chiavi della camera per battuta (con varianti verticali), parametri d'atmosfera per zona
 js/terrain.js         campo di quota, due blocchi (superficie, parete, tappo), cielo, nebbia, polvere, raycast analitico
-js/shaft.js           pozzo (un solo tubo, cinque rocce), colonne e cristalli istanziati, pulviscolo, scintille, braci
+js/shaft.js           pozzo (un solo tubo, cinque rocce), colonne e cristalli istanziati, pulviscolo, scintille, braci,
+                      bagliore del fondo
 js/chamber.js         volta, lago di lava, monolite (geometria con due stati per vertice), braci
 js/ui.js              loader, carota di profondità, comandi della sezione, finale, fallback
-js/shaders/common.js  STRATA, WAVES, BUMP, nebbie, HEAT, LAMP: blocchi GLSL condivisi
+js/shaders/common.js  GRAIN, STRATA, WAVES, BUMP, nebbie, HEAT, LAMP: blocchi GLSL condivisi
 js/shaders/*.js       shader di paesaggio, sottosuolo, camera magmatica, passata finale
 _shared/              copia generata del nucleo (node scripts/sync-shared.mjs stratum): non modificare a mano
 ```
@@ -181,8 +193,12 @@ _shared/              copia generata del nucleo (node scripts/sync-shared.mjs st
 - **Scene**: una sola scena Three. Ogni gruppo si accende solo nell'intervallo di p in cui può essere visto
   (misurato a metà battuta, livello «mid»: da 223 192 triangoli e 17 chiamate in superficie a 10 726 e 12 nel finale).
 - **Shader principali**: blocchi del paesaggio (TOP / WALL / CAP da un solo sorgente), cielo, nebbia, polvere; tubo
-  del pozzo (peso di ogni roccia in funzione della quota), colonne, cristalli, particelle; volta, lago, monolite;
-  passata finale (esposizione, foschia di calore, grana, vignetta).
+  del pozzo (peso di ogni roccia in funzione della quota), colonne, cristalli, particelle, bagliore del fondo;
+  volta, lago, monolite; passata finale (esposizione, foschia di calore, grana, vignetta).
+- **Fondo del pozzo**: guardando in basso non c'è mai nero con punti chiari. Il pulviscolo è fatto di granelli
+  larghi, caldi e molto trasparenti, che si spengono quando scenderebbero sotto qualche pixel; la bocca in fondo è
+  chiusa da un disco che vale la foschia della zona (roccia buia) e, dalle faglie in giù, un bagliore rosso senza
+  bordo, che si dissolve quando la camera magmatica vera entra in scena.
 - **API di prova**: `window.__exp.debug` (stato, piano di taglio, onde, uniform, regia); `?open=1` forza la
   frattura aperta, `?scale=` fissa la risoluzione.
 
@@ -230,33 +246,56 @@ Fuori dalla battuta i comandi si spengono e la scena torna a seguire lo scroll.
 
 ## Performance misurate
 
-Misure di `scripts/vol3.mjs perf` (scroll reale con la rotella lungo tutta la pagina) su **GPU software**
-(SwiftShader, 4 core condivisi con altri processi: carico medio della macchina tra 2.6 e 4 durante le misure, che
-tra una corsa e l'altra oscillano di qualche punto). Non sono fps
-di hardware reale, che qui non è stato misurato.
+Misure di `scripts/vol3.mjs perf` (scroll reale con la rotella lungo tutta la pagina). **Tutte le misure sono su
+GPU software** (SwiftShader su CPU, 4 core condivisi con altri processi: carico medio della macchina tra 2.1 e 3.6
+all'avvio di ogni corsa). Non sono fps di hardware reale, che qui non è stato misurato.
 
-| Misura | Desktop 1440×900 | Mobile 390×844 |
-|---|---|---|
-| Livello di qualità | mid | low |
-| Risoluzione di rendering (inizio → fine) | scala 0.8 → 0.4, 576×360 | scala 0.8 → 0.75, 292×633 |
-| fps medi | 18.1 | 30.2 |
-| Tempo di frame p50 / p95 / p99 | 50 / 83.4 / 100.1 ms | 33.3 / 50 / 50.1 ms |
-| Frame oltre 33 ms | 88.9 % | 28.9 % |
-| Caricamento (fino a `ready`) | 4029 ms | 2833 ms |
-| Long task più lungo al caricamento | 481 ms | 384 ms |
-| Long task durante lo scroll (numero / più lungo) | 531 / 277 ms | 23 / 300 ms |
-| LCP | 496 ms | 360 ms |
-| CLS | 0.0005 | 0.002 |
-| INP (click) | 104 ms | 80 ms |
-| Chiamate / triangoli (ultimo frame, finale) | 12 / 10 726 | 10 / 6 126 |
-| Heap JS | 14 MB | 11 MB |
-| Risorse trasferite | 1122 KB | 1122 KB |
-| Errori in console | 0 | 0 |
+Il sito ha due profili grafici, e le misure sono due per ogni formato:
 
-Cosa è stato fatto per il costo per pixel: rumore fine calcolato solo dove è risolvibile, nebbia che scarta i
-frammenti prima del rumore, colonne ordinate dall'alto, gruppi spenti fuori dal loro intervallo, particelle senza
-stato su CPU. Su renderer software il sito lo riconosce, spegne l'MSAA e lascia scendere la risoluzione dinamica
-fino a 0.4 (altrimenti 0.6 / 0.55 / 0.5 secondo il livello): la tabella è misurata in questa condizione.
+- **Profilo ridotto per renderer software**: quando il sito riconosce un renderer software (`softwareRenderer()`
+  in `main.js`) spegne l'MSAA e lascia scendere la risoluzione dinamica fino a 0.4. È ciò che vede chi apre il sito
+  senza accelerazione grafica. Comando: `vol3.mjs perf` (file `perf-desktop.json`, `perf-mobile.json`).
+- **Profilo pieno**: quello di una GPU vera. MSAA 4× / 2× / assente secondo il livello di qualità, risoluzione
+  dinamica con minimo 0.6 / 0.55 / 0.5. Qui si ottiene con `--hw`, che nasconde il nome del renderer: la scena è
+  quella piena, ma a disegnarla è sempre la CPU, quindi gli fps di questa colonna dicono quanto costa il profilo
+  pieno su una GPU software, non come gira su una GPU vera (file `perf-desktop-hw.json`, `perf-mobile-hw.json`).
+
+| Misura | Desktop, profilo ridotto | Desktop, profilo pieno (`--hw`) | Mobile, profilo ridotto | Mobile, profilo pieno (`--hw`) |
+|---|---|---|---|---|
+| Formato | 1440×900 | 1440×900 | 390×844 | 390×844 |
+| Livello di qualità | mid | mid | low | low |
+| MSAA | assente | 2× | assente | assente |
+| Risoluzione (fine caricamento → fine scroll) | scala 0.6 → 0.4, 576×360 | scala 0.6 → 0.55, 792×495 | scala 0.9 → 0.75, 292×633 | scala 0.9 → 0.75, 292×633 |
+| fps medi | 19.0 | 8.1 | 28.1 | 28.5 |
+| Tempo di frame p50 / p95 / p99 | 50 / 83.2 / 100 ms | 116.7 / 200 / 249.9 ms | 33.3 / 50 / 66.7 ms | 33.3 / 50 / 50.1 ms |
+| Frame oltre 33 ms | 84.9 % | 100 % | 36.2 % | 33.1 % |
+| Caricamento (fino a `ready`) | 4699 ms | 4623 ms | 2645 ms | 2568 ms |
+| Long task più lungo al caricamento | 577 ms | 592 ms | 393 ms | 383 ms |
+| Long task durante lo scroll (numero / più lungo) | 446 / 370 ms | 823 / 361 ms | 44 / 366 ms | 29 / 336 ms |
+| LCP | 436 ms | 388 ms | 312 ms | 300 ms |
+| CLS | 0.0005 | 0.0005 | 0.002 | 0.002 |
+| INP (click) | 80 ms | 168 ms | 64 ms | 64 ms |
+| Chiamate / triangoli (ultimo frame, finale) | 12 / 10 726 | 12 / 10 726 | 10 / 6 126 | 10 / 6 126 |
+| Heap JS | 14 MB | 15 MB | 11 MB | 11 MB |
+| Risorse trasferite | 1140 KB | 1140 KB | 1140 KB | 1140 KB |
+| Errori in console | 0 | 0 | 0 | 0 |
+
+Come leggere la tabella:
+
+- **Mobile**: i due profili coincidono. Al livello «low» l'MSAA è spento comunque e la scala non scende sotto 0.75
+  in nessuno dei due casi: la differenza tra 28.1 e 28.5 fps è rumore di misura.
+- **Desktop**: il profilo pieno, disegnato dalla CPU, scende a 8.1 fps con la scala al minimo (0.55). È il costo
+  di MSAA e di una risoluzione quasi doppia in pixel su un renderer software, non una previsione per una GPU vera.
+- **Variazione tra corse**: il valore desktop a profilo ridotto dipende molto dal carico della macchina. Dopo le
+  correzioni della grana, quattro corse hanno dato 15.4, 16.3 e 19.0 fps con carico tra 3 e 4, e 11.7 fps in una
+  corsa durante la quale il carico è salito a 7. In un confronto diretto a corse alternate con la versione
+  precedente (rilievo dalle derivate di schermo) i valori sono stati 17.4 e 18.3 fps prima, 16.3 e 15.4 dopo: la
+  grana per frammento costa su GPU software circa due fps, una differenza dello stesso ordine della variazione
+  tra corse. La tabella riporta l'ultima corsa, fatta sul codice definitivo.
+
+Cosa è stato fatto per il costo per pixel: ottave di grana calcolate solo dove sono risolvibili (banda limitata),
+nebbia che scarta i frammenti prima del rumore, colonne ordinate dall'alto, gruppi spenti fuori dal loro
+intervallo, particelle senza stato su CPU.
 
 ## Avvio in locale e deploy
 
@@ -273,6 +312,10 @@ NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=stratum --vp=desktop
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs check --site=stratum --actions=scripts/actions/stratum.mjs
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum --mobile
+# profilo pieno (nasconde il nome del renderer: il sito non riconosce la GPU software)
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=stratum --hw --vp=desktop --out=.test-output/stratum/shots-hw
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum --hw
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum --mobile --hw
 ```
 
 **Netlify**: la cartella è statica e completa. `netlify.toml` ha `publish = "."` e nessun comando di build; base
@@ -287,16 +330,16 @@ Voti 1–10 sui quindici criteri del §10 del prompt. «Misurato» = c'è un num
 |---|---|---|---|---|
 | 1 | Originalità creativa | 8 | soggettivo | la carota di perforazione come navigazione, il marchio che torna come monolite, la larghezza del carattere che cambia con la roccia |
 | 2 | Impatto della prima schermata | 8 | soggettivo | titolo monumentale sul massiccio in controluce; su telefono la metà bassa resta scura finché la frattura non si apre |
-| 3 | Qualità del rendering 3D | 7 | soggettivo | forte in sezione, sedimenti, cristalli e finale; valutato solo su GPU software e a risoluzione ridotta |
-| 4 | Qualità dei materiali | 7 | soggettivo | strati e cristalli convincenti; le teste delle colonne di basalto restano un po' piatte |
-| 5 | Fluidità delle animazioni | 6 | misurato | 18.1 fps desktop e 30.2 mobile su GPU software; scroll reversibile con scarto 0.0000; nessuna misura su hardware reale |
+| 3 | Qualità del rendering 3D | 7 | soggettivo | forte in sezione, sedimenti, cristalli e finale; valutato solo su GPU software, a profilo ridotto e a profilo pieno (`--hw`: scala 1, MSAA 2×) |
+| 4 | Qualità dei materiali | 7 | soggettivo | strati con grana continua e confini lisci, cristalli convincenti, basalto scuro a colonne a contatto; a profilo ridotto (scala fino a 0.4, senza MSAA) l'immagine resta morbida |
+| 5 | Fluidità delle animazioni | 6 | misurato | su GPU software 19.0 fps desktop e 28.1 mobile a profilo ridotto, 8.1 e 28.5 a profilo pieno; scroll reversibile con scarto 0.0000; nessuna misura su hardware reale |
 | 6 | Qualità tipografica | 8 | soggettivo + misurato | sistema coerente; nessun titolo tagliato alle larghezze misurate (320, 390, 844, 1024, 1440 px) |
 | 7 | Coerenza narrativa | 8 | soggettivo | una sola discesa senza tagli, dalla superficie al marchio |
 | 8 | Innovazione delle interazioni | 8 | misurato + soggettivo | taglio solido, onde per strato, ipocentro a clic: 8 controlli automatici superati sulla sezione |
 | 9 | Usabilità | 8 | misurato | salti dalla carota, «Ricomincia», rotella avanti e indietro: superati |
 | 10 | Accessibilità | 8 | misurato | tastiera sul taglio verificata, reduced-motion e fallback senza WebGL verificati; non provato con un lettore di schermo reale |
 | 11 | Esperienza mobile | 7 | soggettivo + misurato | regia verticale e orizzontale, nessuno scroll orizzontale; provata solo in emulazione |
-| 12 | Performance | 6 | misurato | vedi tabella; long task fino a 481 ms al caricamento |
+| 12 | Performance | 6 | misurato | vedi tabella; long task fino a 592 ms al caricamento |
 | 13 | Stabilità tecnica | 9 | misurato | 20 controlli su 20, console pulita, contesto WebGL ripristinato |
 | 14 | Memorabilità del brand | 8 | soggettivo | marchio, logotipo e monolite sono lo stesso segno |
 | 15 | Differenziazione dagli altri quattro | 8 | soggettivo | l'unico sito minerale, scuro e «museale», con geometria rasterizzata e piani di taglio come tecnica dominante |
@@ -304,18 +347,27 @@ Voti 1–10 sui quindici criteri del §10 del prompt. «Misurato» = c'è un num
 ## Limiti noti
 
 - **Nessuna misura su hardware reale**: fps e fluidità sono misurati solo su GPU software. Su quella GPU il desktop
-  resta sotto i 30 fps (18.1) e l'immagine, a scala 0.4 e senza MSAA, è morbida.
+  resta sotto i 30 fps (19.0 a profilo ridotto, 8.1 a profilo pieno) e l'immagine del profilo ridotto, a scala 0.4
+  e senza MSAA, è morbida.
+- **Profilo ridotto**: senza MSAA e a scala bassa gli spigoli della geometria (cresta tra tappo e parete, anelli
+  del pozzo) restano a gradini; la grana e i confini di strato sono continui anche lì. Con il taglio attivo, sul
+  bordo lontano del tappo visto di striscio restano chiazze scure: è il terreno più basso del piano, ancora
+  nell'ombra dei rilievi che il taglio ha tolto (le ombre d'orizzonte sono precalcolate e si liberano solo
+  nelle prime 2.5 unità sotto il piano).
+- **Bagliore del fondo**: guardando in basso dal pozzo non si vede la camera magmatica vera, ma un disco con uno
+  shader che ne imita il calore da lontano e che si dissolve quando la camera vera entra in scena.
 - **Browser**: provato solo in Chromium senza interfaccia (Playwright). Safari e Firefox non sono stati provati; il
   ramo che riconosce il renderer software in Firefox non è verificato.
 - **Caricamento**: campo di quota e geometrie si costruiscono sul thread principale (a tappe, non in un worker):
-  restano long task fino a circa mezzo secondo durante il loader.
+  restano long task fino a circa 0.6 secondi durante il loader (misurati: tra 383 e 592 ms).
 - **Nebbia «volumetrica»**: è simulata (nebbia d'altezza analitica più banchi di rumore su piani), non un volume
   attraversato a passi.
 - **Cristalli**: sono opachi; rifrazione e dispersione sono finte (un ambiente procedurale letto lungo il raggio
   rifratto), non c'è trasmissione reale.
 - **Onde sismiche**: una funzione di distanza e tempo con una velocità per strato presa da una tabella narrativa,
   non una simulazione fisica.
-- **Basalto**: le teste delle colonne viste da vicino sono il materiale meno riuscito.
+- **Basalto**: crepe, giunti e fratture trasversali delle colonne sono disegnati nello shader, non modellati; la
+  sala è volutamente scura e si legge soprattutto nel fascio del faro.
 - **Rotazione del telefono**: la regia cambia di colpo, senza dissolvenza tra le due.
 - **Condividi**: usa il foglio di condivisione del sistema dove esiste, altrimenti copia il link; il tasto non
   compare se il browser non offre nessuna delle due cose.
