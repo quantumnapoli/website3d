@@ -14,6 +14,8 @@
   <title>Privacy — Emanuele Esposito</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#050203">
+  <!-- Google Analytics (GTM) solo dopo il consenso salvato dal banner: vedi analytics.js -->
+  <script src="analytics.js"></script>
   <link rel="stylesheet" href="fonts/fonts.css">
   <style>
     :root { --paper: #e7e4e0; --ink: #050203; --gray-ink: #57534f; --red-deep: #c01a11; --pad: clamp(18px, 4vw, 48px); }
@@ -54,8 +56,8 @@
       <a href="mailto:booking@emanueleesposito.com">booking@emanueleesposito.com</a>.</p>
 
     <h2>Quali dati raccoglie questo sito</h2>
-    <p>Questo sito <strong>non ha moduli, account, newsletter né strumenti di statistica o di pubblicità</strong>.
-      Non ti chiede dati e non ne conserva. Quello che succede quando lo visiti è questo:</p>
+    <p>Questo sito <strong>non ha moduli, account né newsletter</strong> e non ti chiede dati. Usa le statistiche di
+      Google Analytics <strong>solo se le accetti</strong> nel banner dei cookie. Quello che succede quando lo visiti è questo:</p>
     <ul>
       <li><strong>Hosting.</strong> Il sito è ospitato da Netlify. Come ogni server, per mostrarti le pagine riceve
         dati tecnici della connessione (indirizzo IP, tipo di browser, data e ora della richiesta) e li tratta secondo la
@@ -69,6 +71,11 @@
 
     <h2>Servizi di terzi, solo se li chiedi</h2>
     <ul>
+      <li><strong>Google Analytics</strong> (tramite Google Tag Manager, di Google Ireland Ltd). Parte solo se accetti i
+        cookie di statistica nel banner: prima non viene fatta nessuna richiesta a Google. Ci dice in forma aggregata come
+        viene usato il sito (pagine viste, dispositivo e browser, paese approssimativo) e usa i cookie <code>_ga</code>.
+        Vale l'<a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener">informativa di Google</a>.
+        Puoi ritirare il consenso quando vuoi riaprendo le preferenze dei cookie.</li>
       <li><strong>Spotify.</strong> Il player si carica solo quando apri un brano. Da quel momento Spotify riceve i dati
         della tua connessione e può usare cookie, secondo la sua
         <a href="https://www.spotify.com/it/legal/privacy-policy/" target="_blank" rel="noopener">informativa</a>.</li>
@@ -79,12 +86,14 @@
     </ul>
 
     <h2>Perché</h2>
-    <p>I dati tecnici servono solo a mostrarti il sito e a tenerlo sicuro (legittimo interesse, art. 6.1.f GDPR). I servizi
-      di terzi partono solo su tua richiesta o con il tuo consenso (art. 6.1.a), che puoi ritirare quando vuoi.</p>
+    <p>I dati tecnici servono solo a mostrarti il sito e a tenerlo sicuro (legittimo interesse, art. 6.1.f GDPR). Le
+      statistiche servono a capire come migliorare il sito. Statistiche e servizi di terzi partono solo con il tuo consenso
+      o su tua richiesta (art. 6.1.a), che puoi ritirare quando vuoi.</p>
 
     <h2>Per quanto tempo</h2>
-    <p>Noi non conserviamo dati personali. Le preferenze salvate nel tuo browser restano finché non le cambi o non cancelli i
-      dati del sito dal browser. I dati trattati da Netlify, Spotify e Bandsintown seguono i tempi indicati nelle loro informative.</p>
+    <p>Le statistiche di Google Analytics restano nell'account del sito per il periodo di conservazione impostato lì. Le
+      preferenze salvate nel tuo browser restano finché non le cambi o non cancelli i dati del sito dal browser. I dati
+      trattati da Netlify, Google, Spotify e Bandsintown seguono i tempi indicati nelle loro informative.</p>
 
     <h2>I tuoi diritti</h2>
     <p>Puoi chiedere accesso, rettifica, cancellazione, limitazione, opposizione e portabilità dei tuoi dati scrivendo a
@@ -107,8 +116,8 @@
       <a href="mailto:booking@emanueleesposito.com">booking@emanueleesposito.com</a>.</p>
 
     <h2>What data this site collects</h2>
-    <p>This site has <strong>no forms, accounts, newsletter, analytics or advertising tools</strong>. It does not ask for
-      your data and does not keep any. This is what happens when you visit:</p>
+    <p>This site has <strong>no forms, accounts or newsletter</strong> and does not ask for your data. It uses Google
+      Analytics statistics <strong>only if you accept them</strong> in the cookie banner. This is what happens when you visit:</p>
     <ul>
       <li><strong>Hosting.</strong> The site is hosted by Netlify. Like any server, to show you the pages it receives
         technical connection data (IP address, browser type, date and time of the request) and handles it under its own
@@ -122,6 +131,11 @@
 
     <h2>Third-party services, only if you ask</h2>
     <ul>
+      <li><strong>Google Analytics</strong> (through Google Tag Manager, by Google Ireland Ltd). It starts only if you accept
+        statistics cookies in the banner: before that, no request is made to Google. It tells us in aggregate how the site is
+        used (pages viewed, device and browser, approximate country) and uses the <code>_ga</code> cookies. The
+        <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener">Google privacy policy</a> applies.
+        You can withdraw consent at any time by reopening the cookie preferences.</li>
       <li><strong>Spotify.</strong> The player loads only when you open a track. From then on Spotify receives your
         connection data and may use cookies, under its
         <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener">privacy policy</a>.</li>
@@ -133,11 +147,13 @@
 
     <h2>Why</h2>
     <p>Technical data is used only to show you the site and keep it secure (legitimate interest, Art. 6(1)(f) GDPR).
-      Third-party services start only at your request or with your consent (Art. 6(1)(a)), which you can withdraw at any time.</p>
+      Statistics help us understand how to improve the site. Statistics and third-party services start only with your consent
+      or at your request (Art. 6(1)(a)), which you can withdraw at any time.</p>
 
     <h2>How long</h2>
-    <p>We keep no personal data. Preferences stored in your browser stay until you change them or clear the site's data in
-      your browser. Data handled by Netlify, Spotify and Bandsintown follows the periods stated in their policies.</p>
+    <p>Google Analytics statistics stay in the site's account for the retention period set there. Preferences stored in
+      your browser stay until you change them or clear the site's data in your browser. Data handled by Netlify, Google,
+      Spotify and Bandsintown follows the periods stated in their policies.</p>
 
     <h2>Your rights</h2>
     <p>You can ask for access, rectification, erasure, restriction, objection and portability by writing to

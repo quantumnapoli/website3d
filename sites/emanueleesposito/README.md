@@ -225,6 +225,16 @@ Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazio
 >
 > aggiorna la foto di condivisione, faceendola orizoontale, come la hero
 
+### Revisione 33 del committente (testuale)
+
+> metti ga
+> <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-546CLR9S"></script>
+> <script>
+>   window.dataLayer = window.dataLayer || [];
+>   function gtag(){dataLayer.push(arguments);}
+>   gtag('js', new Date());
+> </script>
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -435,6 +445,11 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 33: Google Analytics tramite GTM-546CLR9S in `analytics.js` (home e privacy), **solo dopo il consenso**
+  "Analytics" del banner GetTerms (evento `getterms:consent` o consenso già salvato), per la regola della rev. 29.
+  Consent Mode v2: tutto negato di base, poi aggiornato con le scelte del banner (Marketing → ad_*). Lo snippet del
+  committente caricava gtm.js subito: non va messo così. Informativa privacy aggiornata (statistiche solo con consenso,
+  Google come terza parte, conservazione secondo l'account GA). Verifica: prima del consenso nessuna richiesta a Google.
 - Revisione 32: cookie policy GetTerms, contatto = AUDIO-LAB S.r.l., booking@emanueleesposito.com. Immagine di
   condivisione orizzontale `media/share.jpg` (1200×630, screenshot dell'hero composto senza navigazione) con og:image
   assoluto su emanueleesposito.com, dimensioni, alt e `twitter:card` summary_large_image; `media/thumb.jpg` resta per il portfolio.
