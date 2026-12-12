@@ -219,6 +219,12 @@ Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazio
 
 > Quando da qui scrolli, Emanuele non deve diventare pallini, ma deve ingrandirsi. E quindi, come se fuoriuscisse dallo schermo. Le righe che tagliano diventano bianche, devono essere più sottili e devono andare dietro; lì poi si deve rompere in pallini, però dopo che è diventato grande. L'area successiva viene come prima, uguale.
 
+### Revisione 32 del committente (testuale)
+
+> sì, aggiorna la cookie policy con AUDIO-LAB
+>
+> aggiorna la foto di condivisione, faceendola orizoontale, come la hero
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -429,6 +435,9 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 32: cookie policy GetTerms, contatto = AUDIO-LAB S.r.l., booking@emanueleesposito.com. Immagine di
+  condivisione orizzontale `media/share.jpg` (1200×630, screenshot dell'hero composto senza navigazione) con og:image
+  assoluto su emanueleesposito.com, dimensioni, alt e `twitter:card` summary_large_image; `media/thumb.jpg` resta per il portfolio.
 - Revisione 31: uscita dall'hero rifatta (`HERO_OUT` = 2,2 schermi). 1) Emanuele si ingrandisce verso chi guarda fino a
   2,6× (2,1× su telefono), zoom centrato sugli occhi; il nome si apre e la riga in outline si spegne; il magnete ha una
   fermata in più (`HERO_BIG`) con Emanuele a tutto schermo. 2) Solo dopo si rompe nei punti del loader (stessi punti di
