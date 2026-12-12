@@ -1,0 +1,3 @@
+Inter Tight (c) The Inter Project Authors, Instrument Serif (c) The Instrument Serif Project Authors,
+JetBrains Mono (c) JetBrains s.r.o. e autori. Tutti sotto SIL Open Font License 1.1 (https://openfontlicense.org),
+che consente di incorporarli e servirli dal proprio sito. File ottenuti dai pacchetti @fontsource.

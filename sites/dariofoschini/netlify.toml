@@ -12,6 +12,17 @@
   status = 404
   force = true
 
+# /privacy -> privacy.html (senza estensione)
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/vendor/*"
   [headers.values]
@@ -24,3 +35,7 @@
     X-Robots-Tag = "noindex"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    # Solo risorse dal nostro dominio. Le uniche eccezioni sono le immagini di Instagram, che il codice
+    # carica soltanto dopo il consenso (feed dal vivo).
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data: https://*.cdninstagram.com https://*.fbcdn.net; media-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"

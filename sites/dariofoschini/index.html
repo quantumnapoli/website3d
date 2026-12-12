@@ -23,9 +23,7 @@
   <meta name="twitter:description" content="Advanced Instructor Wim Hof Method a Napoli. Formazione aziendale, coaching e percorsi individuali.">
   <meta name="twitter:image" content="https://dariofoschini.com/media/og.jpg">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Dario Foschini", "url": "https://dariofoschini.com/", "image": "https://dariofoschini.com/media/dario-ritratto.jpg", "jobTitle": "Coach, formatore e Advanced Instructor del Wim Hof Method", "email": "mailto:dariofoschini@gmail.com", "telephone": "+39 347 871 8080", "address": {"@type": "PostalAddress", "addressLocality": "Napoli", "addressCountry": "IT"}, "sameAs": ["https://www.instagram.com/dario.foschini/", "https://www.linkedin.com/in/dariofoschini/", "https://activities.wimhofmethod.com/instructors/dariofoschini"]}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/inter-tight-latin-wght-normal.woff2" crossorigin>
   <link rel="preload" as="image" href="media/dario-hero.webp">
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.classList.add('js', 'is-loading');</script>
@@ -403,12 +401,26 @@
         <a href="https://activities.wimhofmethod.com/instructors/dariofoschini" target="_blank" rel="noopener">Wim Hof Method ↗</a>
         <span>© <span data-year>2026</span> Dario Foschini</span>
         <span>Wim Hof Method è un marchio dei rispettivi titolari.</span>
+        <a href="/privacy">Privacy</a>
+        <button class="footer__prefs" type="button" data-consent-open hidden>Preferenze cookie</button>
         <span class="footer__credit">Sito realizzato da <a href="https://2buttons.it" target="_blank" rel="noopener">2buttons.it ↗</a></span>
         <span class="footer__preview">Anteprima in revisione</span>
       </div>
     </div>
     <p class="footer__word" aria-hidden="true">Respira</p>
   </footer>
+
+  <!-- Banner del consenso: compare solo se c'è qualcosa di terze parti da autorizzare (feed Instagram dal vivo) -->
+  <aside class="consent" id="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+    <button class="consent__x" type="button" data-consent="no" aria-label="Chiudi senza accettare">×</button>
+    <p class="consent__title mono" id="consent-title">Instagram</p>
+    <p class="consent__text" id="consent-text">Per mostrarti gli ultimi post, il tuo browser dovrebbe caricare le immagini dai server di Meta. Lo faccio solo se sei d'accordo. Nessun cookie, nessuna analisi.</p>
+    <div class="consent__actions">
+      <button class="consent__btn" type="button" data-consent="yes">Accetto</button>
+      <button class="consent__btn consent__btn--ghost" type="button" data-consent="no">Solo essenziali</button>
+    </div>
+    <a class="consent__link mono" href="/privacy">Informativa privacy</a>
+  </aside>
 
   <!-- Pulsanti fissi: WhatsApp e telefono -->
   <nav class="fab" aria-label="Contatto rapido">

@@ -86,9 +86,65 @@
         const live = data.items
           .filter((m) => /^https:\/\//.test(m.link) && /^https:\/\//.test(m.image))
           .map((m) => ({ link: m.link, image: m.image, alt: (m.caption || 'Post Instagram di Dario Foschini').slice(0, 120), caption: (m.caption || '').slice(0, 140) }));
-        if (live.length) { fillGram(live, true); if (window.ScrollTrigger) ScrollTrigger.refresh(); }
+        if (!live.length) return;
+        // le immagini stanno sui server di Meta: si caricano solo dopo il consenso
+        withConsent(() => { fillGram(live, true); if (window.ScrollTrigger) ScrollTrigger.refresh(); });
       })
       .catch(() => {});
+  }
+
+  /* ---------- Consenso: serve solo per i contenuti di terze parti (feed Instagram dal vivo) ---------- */
+  const CONSENT_KEY = 'df-consent';
+  const CONSENT_MS = 365 * 24 * 3600 * 1000; // la scelta vale 12 mesi
+  const consentEl = $('#consent');
+  const prefsBtn = $('[data-consent-open]');
+  const readConsent = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
+      return v && Date.now() - v.ts < CONSENT_MS ? v.thirdParty : null; // null = nessuna scelta (o scaduta)
+    } catch (e) { return null; }
+  };
+  const saveConsent = (yes) => { try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ thirdParty: yes, ts: Date.now() })); } catch (e) { /* senza storage: la scelta vale per questa visita */ } };
+  let pendingLive = null;
+  const closeBanner = () => {
+    if (!consentEl) return;
+    consentEl.classList.remove('is-in');
+    document.documentElement.classList.remove('consent-open');
+    setTimeout(() => { consentEl.hidden = true; }, 500);
+  };
+  const openBanner = () => {
+    if (!consentEl) return;
+    consentEl.hidden = false;
+    document.documentElement.classList.add('consent-open');
+    requestAnimationFrame(() => requestAnimationFrame(() => consentEl.classList.add('is-in')));
+  };
+  const decide = (yes) => {
+    saveConsent(yes);
+    closeBanner();
+    if (yes && pendingLive) { pendingLive(); }
+    if (!yes && gramReal) { // revoca: tornano le immagini del sito, senza richieste a Meta
+      gramReal = null; $('[data-gram]').classList.remove('is-real');
+      fillGram(fallback);
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
+  };
+  $$('[data-consent]').forEach((b) => b.addEventListener('click', () => decide(b.dataset.consent === 'yes')));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && consentEl && !consentEl.hidden) decide(false); });
+  if (prefsBtn) prefsBtn.addEventListener('click', openBanner);
+  // il banner compare a caricamento finito, mai sopra il respiro iniziale
+  const afterLoading = (cb) => {
+    const root = document.documentElement;
+    if (!root.classList.contains('is-loading')) { setTimeout(cb, 800); return; }
+    const mo = new MutationObserver(() => { if (!root.classList.contains('is-loading')) { mo.disconnect(); setTimeout(cb, 1200); } });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  };
+  function withConsent(loadLive) {
+    pendingLive = loadLive;
+    if (prefsBtn) prefsBtn.hidden = false; // il link "Preferenze" ha senso solo se c'è qualcosa da autorizzare
+    const c = readConsent();
+    if (c === true) loadLive();
+    else if (c === null) afterLoading(openBanner);
+    // c === false: resta il feed con le immagini del sito
   }
 
   /* ---------- Pulsanti fissi: spariscono quando si è già nella sezione contatti ---------- */
