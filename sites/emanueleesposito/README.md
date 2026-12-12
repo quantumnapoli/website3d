@@ -208,6 +208,13 @@ Biografia del press kit (pagina 2, testuale):
 > 6️⃣ Il controllo finale 
 > Prima di pubblicare, chiedi all'AI di elencarti tutte le richieste che la pagina fa verso altri domini prima del consenso. Tutto ciò che compare va tolto o messo dietro al banner. Se vuoi verificarlo da solo, apri il sito in incognito, premi F12, vai su "Network" e ricarica la pagina.
 
+### Revisione 30 del committente (testuale, con allegato `AUDIO-LAB_QRCode.pdf`)
+
+> qui i dati
+
+Dati dal PDF (QR code Partita IVA, Agenzia delle Entrate): AUDIO-LAB SRL, P.IVA e C.F. 10592271216,
+Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazione) non va pubblicato.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -418,6 +425,9 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 30: dati societari nel footer della home (riga `.site-foot__co`, "P.IVA e C.F." / "VAT no.") e della pagina
+  privacy; titolare del trattamento in `privacy.html` ora AUDIO-LAB S.r.l. con sede. Email per la privacy ancora
+  booking@emanueleesposito.com (dal press kit, da confermare).
 - Revisione 29 (privacy):
   1. **Font in casa**: Anybody, Martian Mono e Onest scaricati in `fonts/` (woff2, sottoinsiemi latin, latin-ext, math,
      symbols; licenza SIL OFL) con `fonts/fonts.css`; tolti i link a fonts.googleapis.com / fonts.gstatic.com. Spotify

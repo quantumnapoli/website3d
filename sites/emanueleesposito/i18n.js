@@ -106,6 +106,7 @@ const HTML = [
   ['.booking__cta .btn--ghost span:first-child', 'Upcoming dates'],
   ['.portrait__cap', 'Hover / drag'],
   ['.site-foot__by', 'Made by <strong>Two Buttons</strong>'],
+  ['.site-foot__vat', 'VAT no.'],
   // player
   ['.player__now', 'Now on the deck · <b class="player__n">01</b><span class="player__tot"> / 20</span>'],
   ['.player__close span', 'Close'],

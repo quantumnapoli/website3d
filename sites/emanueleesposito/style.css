@@ -544,6 +544,13 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .site-foot strong { color: var(--paper); font-weight: 700; }
 .site-foot a { color: var(--gray-paper); text-decoration: underline; text-underline-offset: 3px; }
 .site-foot a:hover, .site-foot a:focus-visible { color: var(--paper); }
+/* dati societari: riga a sé sotto i link legali */
+.site-foot__co { flex-basis: 100%; text-align: center; }
+.site-foot__part, .site-foot__nw { white-space: nowrap; }
+@media (max-width: 600px) {
+  .site-foot__sep { display: none; }
+  .site-foot__part { display: block; white-space: normal; }
+}
 /* lingua: IT / EN, quella attiva piena */
 .lang { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-m); }
 .lang a { text-decoration: none; letter-spacing: .08em; }
