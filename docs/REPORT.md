@@ -157,4 +157,7 @@ Tutti gli 11 siti ripubblicati con il motore aggiornato (verificato `lerp: 0.1` 
 - Rock Burger, Ciciolio, Porcobrado restano i più pesanti in rendering software (luci volumetriche, pane
   procedurale, fumo): da provare su hardware reale.
 - Con Mollica o Senza: il render Blender è credibile ma non ancora fotografico (crudo "a petali", crema a grumi).
+  **Risolto (12/2026)**: il committente l'ha giudicato dozzinale. La hero ora ha solo il **logo in 3D** (modellato in
+  Blender dal logo ufficiale, `blender/logo3d.py`, 41 fotogrammi Cycles); il panino è stato tolto. Un rifacimento
+  del solo pane (`blender/pane.py`) non ha raggiunto la qualità fotografica e non è pubblicato.
 - Smash Tag Ostiense rimanda al Deliveroo di Piazza Bologna sul sito ufficiale; Porto Cervo non ha link delivery.

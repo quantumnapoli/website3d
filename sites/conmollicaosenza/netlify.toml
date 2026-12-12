@@ -13,7 +13,7 @@
     Cache-Control = "public, max-age=604800"
 
 [[headers]]
-  for = "/media/seq/*"
+  for = "/media/logo3d/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 

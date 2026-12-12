@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <link rel="preload" as="image" href="media/brand/logo.webp">
+  <link rel="preload" as="image" href="media/logo3d/poster.webp">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -64,15 +65,21 @@
         <div class="world world--senza" aria-hidden="true"><div class="world__in">
           <span class="world__word">Senza</span>
         </div></div>
-        <img class="hero__fallback" src="media/poster.webp" alt="Il panino Donato tagliato a metà sulla linea che divide un fondo arancio da uno azzurro" width="1120" height="1400">
-        <!-- render Cycles (Blender) del Donato: sequenza di fotogrammi disegnata su canvas 2D in base allo scroll -->
-        <canvas class="hero__seq" role="img" aria-label="Il panino Donato, modellato e renderizzato in 3D: ruota, la linea gialla lo taglia e le due metà si aprono mostrando la sezione con mollica e quella senza"></canvas>
       </div>
       <div class="hero__fg">
         <div class="knife" aria-hidden="true"><i class="knife__glow"></i><span class="knife__grip">↔</span></div>
         <div class="hero__copy">
           <p class="kicker hero__kicker">Il panino che lascia il segno</p>
-          <h1 class="hero__logo"><img src="media/brand/logo.webp" alt="Con Mollica o Senza?" width="1600" height="489"></h1>
+          <h1 class="hero__logo">
+            <span class="sr-only">Con Mollica o Senza?</span>
+            <!-- logo 3D: modellato in Blender dal logo ufficiale e renderizzato in Cycles (blender/logo3d.py);
+                 i fotogrammi della rotazione sono disegnati su canvas 2D in base alla linea e al puntatore -->
+            <span class="logo3d__in" aria-hidden="true">
+              <i class="logo3d__sh"></i>
+              <img class="logo3d__fb" src="media/logo3d/poster.webp" alt="" width="1160" height="352" fetchpriority="high">
+              <canvas class="logo3d"></canvas>
+            </span>
+          </h1>
           <p class="hero__sub">Dove la semplicità incontra il sorriso</p>
         </div>
 
