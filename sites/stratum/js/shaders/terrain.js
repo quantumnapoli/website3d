@@ -1,0 +1,262 @@
+// STRATUM — shader del paesaggio: i due blocchi (superficie, tappo del taglio, parete di frattura),
+// il cielo, il mare di nebbia e la polvere della frattura.
+import { glsl } from '../../_shared/engine/vol3/index.js';
+import { STRATA, WAVES, BUMP, FOG_SURFACE } from './common.js';
+import { FRACTURE_GLSL } from '../world.js';
+
+const NOISE = `${glsl.hash}\n${glsl.valueNoise}\n${glsl.fbm}`;
+
+/**
+ * Vertex dei blocchi. Lo stesso programma disegna tre cose, scelte con una define:
+ *  TOP   la superficie del terreno;
+ *  CAP   la stessa griglia schiacciata sul piano di taglio (y = uCut): è il "tappo" che chiude la sezione.
+ *        Il frammento scarta dove il terreno originale stava sotto il piano, quindi il tappo combacia al pixel
+ *        con la superficie rimasta: la sezione è piena, mai cava;
+ *  WALL  la parete di frattura.
+ * vRock è la posizione "di roccia" (a frattura chiusa): colore e rumore restano solidali al blocco che si sposta.
+ */
+export const BLOCK_VERT = /* glsl */ `
+attribute vec2 aShade; attribute float aEdge;
+uniform float uSide; uniform float uOpen; uniform float uCut;
+varying vec3 vPos; varying vec3 vRock; varying vec3 vNormal; varying vec2 vShade; varying float vEdge; varying float vH;
+void main(){
+  vec3 p = position;
+  vNormal = normal;
+  vH = p.y;
+  #ifdef CAP
+    p.y = uCut;
+    vNormal = vec3(0., 1., 0.);
+  #endif
+  vRock = p;
+  p.x += uSide * uOpen;
+  vPos = p;
+  vShade = aShade; vEdge = aEdge;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+}
+`;
+
+/**
+ * Fragment dei blocchi.
+ *  - colore: funzione degli strati (STRATA); sulla superficie i pendii dolci sono coperti di detrito;
+ *  - rilievo: derivate di un fbm 3D (BUMP), con gli strati duri che sporgono sulla parete;
+ *  - luce: sole radente con ombre d'orizzonte precalcolate sui vertici (vShade.x) e occlusione (vShade.y);
+ *    sulla parete l'ombra è analitica: il sole entra nella frattura per una profondità proporzionale alla
+ *    larghezza dell'apertura, quindi la sezione si illumina mentre i blocchi si allontanano;
+ *  - faro della macchina (uFill): luce di riempimento dalla camera, accesa nella sezione interattiva;
+ *  - taglio: tutto ciò che sta sopra uCut è scartato;
+ *  - onde sismiche (WAVES) e nebbia analitica (FOG_SURFACE).
+ */
+export const BLOCK_FRAG = /* glsl */ `
+precision highp float;
+#define FBM_OCTAVES 4
+${NOISE}
+${STRATA}
+${WAVES}
+${BUMP}
+${FOG_SURFACE}
+uniform vec3 uSunCol; uniform vec3 uSkyCol; uniform float uFill; uniform float uCut; uniform float uGap;
+uniform float uCrack; uniform float uXray; uniform vec2 uZRange;
+varying vec3 vPos; varying vec3 vRock; varying vec3 vNormal; varying vec2 vShade; varying float vEdge; varying float vH;
+void main(){
+  #ifdef CAP
+    if (vH < uCut) discard;
+  #else
+    if (vRock.y > uCut) discard;
+  #endif
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(cameraPosition - vPos);
+  float hard, speed, lam;
+  float s = strataS(vRock);
+  vec3 rock = strataColor(s, hard, speed, lam);
+
+  // il rumore fine entra solo quando è risolvibile: px = unità di mondo coperte da un pixel
+  float px = length(fwidth(vRock));
+  float fine = 1. - smoothstep(.008, .045, px);
+  float nLow = fbm(vRock * vec3(.33, .6, .33));
+  float nHi = .5;
+  if (fine > .01) nHi = mix(.5, fbm(vRock * 2.3 + 7.), fine);
+  float relief = nLow * .55 + nHi * .2;
+  float sunVis = 1., ao = 1., ambK = 1.;
+
+  #ifdef TOP
+    float slope = 1. - N.y;
+    // detrito sui pendii dolci, roccia viva (strati) su quelli ripidi
+    vec3 scree = mix(vec3(.05, .047, .043), vec3(.2, .18, .15), nLow);
+    float cover = 1. - smoothstep(.2, .5, slope + (nLow - .5) * .28);
+    rock = mix(rock * .62, scree, cover * .9);
+    N = bumpNormal(vPos, N, relief, 1.5);
+    N = lamNormal(N, .22 * (1. - cover));
+    sunVis = vShade.x; ao = vShade.y;
+    // la crepa: una linea scura che corre lungo la frattura prima che i blocchi si separino
+    float zf = mix(uZRange.y + 8., uZRange.x - 8., uCrack);
+    float passed = smoothstep(zf, zf + 5., vRock.z);
+    float w = .07 + .2 * vnoise(vec2(vRock.z * .7, 3.));
+    float crack = (1. - smoothstep(w * .35, w, vEdge)) * passed;
+    rock *= 1. - crack * .95;
+    ao *= 1. - .5 * (1. - smoothstep(0., 2.2, vEdge)) * smoothstep(.3, 3., uGap);
+  #endif
+  #ifdef WALL
+    // roccia fresca: gli strati duri sporgono, le laminazioni fanno rilievo
+    relief += hard * .35;
+    N = bumpNormal(vPos, N, relief, 1.9);
+    N = lamNormal(N, .3);
+    rock *= .9 + .25 * nHi;
+    float rim = min(vShade.x, uCut);
+    float below = max(rim - vRock.y, 0.);
+    // profondità illuminata dal sole dentro la frattura ≈ larghezza × tan(elevazione) / componente trasversale
+    float litDepth = uGap * (uSunDir.y / max(abs(uSunDir.x), .05));
+    sunVis = 1. - smoothstep(litDepth * .6, litDepth * 1.25 + .6, below);
+    ambK = uGap / (uGap + 1.1 * below + .001);
+    ao = .55 + .45 * smoothstep(0., 4., below * .2 + nLow * 3.);
+  #endif
+  #ifdef CAP
+    // superficie tagliata: lucida, quasi levigata, gli strati si leggono come su una carta geologica
+    N = bumpNormal(vPos, N, nHi * .12, 1.);
+    rock *= 1.08;
+    ao = .85 + .15 * nLow;
+  #endif
+
+  float diff = max(dot(N, uSunDir), 0.);
+  vec3 light = uSunCol * diff * sunVis;
+  light += uSkyCol * (.55 + .45 * N.y) * ao * ambK;
+  // rimbalzo caldo dal lato in luce
+  light += uSunCol * .06 * ao * ambK * max(-N.x * uSunDir.x, 0.);
+  // faro della macchina
+  vec3 Lf = normalize(cameraPosition - vPos);
+  float df = distance(cameraPosition, vPos);
+  light += vec3(1., .95, .86) * uFill * (.22 + .78 * max(dot(N, Lf), 0.)) / (1. + df * df * .0009);
+
+  vec3 col = rock * light;
+  // riflesso radente: la roccia umida in controluce
+  vec3 Hh = normalize(uSunDir + V);
+  col += uSunCol * pow(max(dot(N, Hh), 0.), 28.) * sunVis * .05 * (.4 + hard);
+
+  // onde sismiche: la roccia si scurisce (uXray) e i fronti restano leggibili
+  col *= 1. - uXray * .55;
+  col += seismic(vRock, speed);
+
+  col = applyFog(col, vPos);
+  gl_FragColor = vec4(col, 1.);
+}
+`;
+
+/** Cielo: gradiente minerale scuro, bagliore basso verso il sole, striature d'alta quota. Sotto l'orizzonte è nebbia. */
+export const SKY_VERT = /* glsl */ `
+varying vec3 vDir;
+void main(){
+  vDir = position;
+  vec4 p = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.);
+  gl_Position = p.xyww;
+}
+`;
+export const SKY_FRAG = /* glsl */ `
+precision highp float;
+#define FBM_OCTAVES 4
+${NOISE}
+uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uFogCol; uniform vec3 uFogSun; uniform float uTime; uniform float uDim;
+varying vec3 vDir;
+void main(){
+  vec3 d = normalize(vDir);
+  float e = d.y;
+  float az = dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz));
+  vec3 zen = vec3(.004, .0045, .006), mid = vec3(.022, .026, .034);
+  vec3 col = mix(mid, zen, smoothstep(0., .45, e));
+  float toSun = max(az, 0.);
+  // alone largo e fascia calda sull'orizzonte: la luce che passerà nella frattura
+  col += vec3(.5, .42, .32) * .34 * exp(-max(e, 0.) * 8.) * pow(toSun, 2.5);
+  col += vec3(1., .62, .34) * 1.5 * exp(-max(e, 0.) * 26.) * pow(toSun, 10.);
+  col += vec3(1., .34, .08) * 3.4 * exp(-max(e, 0.) * 90.) * pow(toSun, 44.);
+  // striature di nubi alte, illuminate da sotto
+  vec2 q = d.xz / (abs(e) + .16);
+  float cl = fbm(vec2(q.x * .55 + uTime * .004, q.y * 1.7));
+  cl = smoothstep(.5, .82, cl) * smoothstep(.02, .2, e) * (1. - smoothstep(.3, .7, e));
+  col += (vec3(.6, .46, .32) * .22 * pow(toSun, 2.) + vec3(.01, .011, .014)) * cl;
+  col = mix(col, mix(uFogCol, uFogSun, pow(toSun, 8.)), 1. - smoothstep(-.05, .035, e));
+  gl_FragColor = vec4(col * uDim, 1.);
+}
+`;
+
+/**
+ * Mare di nebbia: piani orizzontali a quote diverse. Ogni vertice porta la quota del terreno sotto di sé, così il
+ * piano sfuma dove incontra la roccia (niente linee nette d'intersezione, e niente texture di profondità).
+ * La densità è un fbm che scorre; il controluce accende la nebbia verso il sole.
+ */
+export const MIST_VERT = /* glsl */ `
+attribute float aTerr;
+varying vec3 vPos; varying float vTerr;
+void main(){
+  vPos = position; vTerr = aTerr;
+  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.);
+}
+`;
+export const MIST_FRAG = /* glsl */ `
+precision highp float;
+#define FBM_OCTAVES 3
+${NOISE}
+${FRACTURE_GLSL}
+uniform vec3 uFogCol; uniform vec3 uFogSun; uniform vec3 uSunDir; uniform float uTime; uniform float uMist; uniform float uSeed; uniform vec2 uGapR;
+varying vec3 vPos; varying float vTerr;
+void main(){
+  // dentro la frattura aperta non c'è nebbia: lì si guarda nel vuoto
+  float gx = vPos.x - fractureX(vPos.z);
+  float inGap = smoothstep(-uGapR.x - 2., -uGapR.x, gx) * (1. - smoothstep(uGapR.y, uGapR.y + 2., gx)) * step(.02, uGapR.x + uGapR.y);
+  if (inGap > .995) discard;
+  float above = vPos.y - vTerr;
+  float soft = smoothstep(0., 2.6, above);
+  vec3 rd = vPos - cameraPosition; float dist = length(rd); rd /= dist;
+  // radente la nebbia è spessa, a piombo si dirada; vicino alla camera scompare (la camera la attraversa)
+  float graze = 1. - smoothstep(.0, .55, abs(rd.y));
+  float near = smoothstep(2., 14., dist) * smoothstep(.3, 2.5, abs(cameraPosition.y - vPos.y));
+  float k = soft * (.25 + .75 * graze) * near * uMist * (1. - inGap);
+  // prima i fattori che costano poco: dove la nebbia non può esserci il rumore non si calcola
+  if (k < .004) discard;
+  vec2 q = vPos.xz * .03 + vec2(uTime * .012, uSeed * 3.1);
+  float n = fbm(q + fbm(q * 1.9 - uTime * .008) * .6);
+  float dens = smoothstep(.42, .8, n);
+  float a = k * dens;
+  float sunK = pow(max(dot(rd, uSunDir), 0.), 14.);
+  vec3 col = mix(uFogCol * 1.6, uFogSun * 1.35, sunK);
+  gl_FragColor = vec4(col, clamp(a, 0., .9));
+}
+`;
+
+/**
+ * Polvere della frattura: punti che nascono lungo la curva x = f(z) (stessa formula della geometria), salgono,
+ * derivano e si spengono. Il ciclo di vita è nel vertex: nessuno stato sulla CPU.
+ * aSeed = (posizione lungo la frattura 0..1, fase, velocità, taglia); aRim = quota del bordo in quel punto.
+ */
+export const DUST_VERT = /* glsl */ `
+${FRACTURE_GLSL}
+attribute vec4 aSeed; attribute float aRim;
+uniform float uTime; uniform float uDust; uniform float uGap; uniform float uShift; uniform vec2 uZRange; uniform float uCrack; uniform float uPx;
+varying float vA;
+void main(){
+  float z = mix(uZRange.x, uZRange.y, aSeed.x);
+  float life = fract(uTime * (.05 + aSeed.z * .09) + aSeed.y);
+  float side = fract(aSeed.y * 7.31) * 2. - 1.;
+  float x = fractureX(z) + uShift + side * (uGap * .5 + life * 2.4) + sin(life * 5. + aSeed.y * 40.) * .7;
+  float y = aRim - 2.5 + life * (5. + aSeed.z * 9.);
+  // la polvere esiste solo dove la crepa è già passata
+  float zf = mix(uZRange.y + 8., uZRange.x - 8., uCrack);
+  float passed = smoothstep(zf - 2., zf + 6., z);
+  float burst = 1. + 2.5 * exp(-pow((z - zf - 4.) / 7., 2.));
+  vec4 mv = viewMatrix * vec4(x, y, z + sin(life * 3. + aSeed.y * 17.) * 1.2, 1.);
+  gl_Position = projectionMatrix * mv;
+  float fade = sin(life * 3.14159);
+  vA = fade * uDust * passed * burst * (.16 + .34 * aSeed.w);
+  // polvere, non fiocchi: i granelli vicini alla macchina restano piccoli
+  gl_PointSize = clamp(uPx * (.5 + aSeed.w * 1.3) * (.5 + life * 1.5) / max(-mv.z, 1.), 1., 9.);
+}
+`;
+export const DUST_FRAG = /* glsl */ `
+precision highp float;
+uniform vec3 uCol;
+varying float vA;
+void main(){
+  vec2 c = gl_PointCoord - .5;
+  float r = length(c) * 2.;
+  float a = exp(-r * r * 3.2) * (1. - smoothstep(.8, 1., r)) * vA;
+  if (a < .003) discard;
+  gl_FragColor = vec4(uCol * a, a);
+}
+`;

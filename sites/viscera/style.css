@@ -1,0 +1,382 @@
+/* VISCERA — The Future Is Alive.
+   Interfaccia da mirino di microscopio: molto nero, testi piccoli e precisi, linee da un pixel.
+   Il verde è l'unico accento; l'iridescenza vive solo sulle membrane della scena, mai qui.
+   Si animano soltanto transform e opacity. */
+
+@font-face {
+  font-family: 'Jost';
+  src: url('fonts/jost-latin.woff2') format('woff2');
+  font-weight: 200 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Martian Mono';
+  src: url('fonts/martian-mono-latin.woff2') format('woff2');
+  font-weight: 300 500;
+  font-stretch: 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --black: #030605;
+  --bio: #3dffa2;
+  --deep: #0b3d2c;
+  --white: #eef5ef;
+  --text: rgba(238, 245, 239, 0.86);
+  --dim: rgba(238, 245, 239, 0.64);
+  --line: rgba(238, 245, 239, 0.26);
+  --hair: rgba(238, 245, 239, 0.12);
+  --sans: 'Jost', 'Avenir Next', 'Century Gothic', 'Segoe UI', sans-serif;
+  --mono: 'Martian Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --edge: clamp(14px, 2.6vw, 36px);
+  --pad: calc(var(--edge) + 16px);
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--black); color: var(--white); scrollbar-width: none; -webkit-text-size-adjust: 100%; }
+html::-webkit-scrollbar { display: none; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, p, ol, dl, dd { margin: 0; }
+ol { list-style: none; padding: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--bio); outline-offset: 4px; }
+
+.skip {
+  position: fixed; left: var(--pad); top: 8px; z-index: 30;
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 10px 14px; background: var(--black); color: var(--white);
+  font: 400 0.75rem/1 var(--mono); letter-spacing: 0.08em;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+
+/* ── loader: la cellula che si divide ───────────────────────────────────────────────── */
+.loader {
+  position: fixed; inset: 0; z-index: 20;
+  display: grid; place-content: center; justify-items: center; gap: 28px;
+  background: var(--black);
+  transition: opacity 0.9s var(--ease), visibility 0s linear 0.9s;
+}
+.loader.is-out { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader__cell { width: 132px; height: 132px; overflow: visible; }
+.loader__cell circle { fill: var(--bio); }
+.loader__read {
+  display: grid; grid-template-columns: repeat(3, auto); gap: 22px;
+  font: 400 0.6875rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.loader__read span:nth-child(2) { color: var(--white); min-width: 10ch; text-align: center; }
+
+/* ── mirino ─────────────────────────────────────────────────────────────────────────── */
+.reticle { position: fixed; inset: var(--edge); z-index: 4; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease) 0.3s; }
+.is-ready .reticle { opacity: 1; }
+.reticle i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--line); }
+.reticle i:nth-child(1) { left: 0; top: 0; border-left-width: 1px; border-top-width: 1px; }
+.reticle i:nth-child(2) { right: 0; top: 0; border-right-width: 1px; border-top-width: 1px; }
+.reticle i:nth-child(3) { left: 0; bottom: 0; border-left-width: 1px; border-bottom-width: 1px; }
+.reticle i:nth-child(4) { right: 0; bottom: 0; border-right-width: 1px; border-bottom-width: 1px; }
+.reticle b { position: absolute; left: 50%; width: 1px; height: 7px; background: var(--line); }
+.reticle b:nth-of-type(1) { top: 0; }
+.reticle b:nth-of-type(2) { bottom: 0; }
+
+.top {
+  position: fixed; z-index: 6; left: var(--pad); right: var(--pad); top: var(--pad);
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none;
+  opacity: 0; transition: opacity 1.4s var(--ease) 0.3s;
+}
+.is-ready .top { opacity: 1; }
+.brand {
+  display: inline-flex; align-items: center; gap: 12px;
+  min-height: 44px; margin: -11px -8px; padding: 0 8px;
+  color: var(--white); text-decoration: none; pointer-events: auto;
+}
+.brand__mark { width: 26px; height: 22px; fill: currentColor; }
+.brand__word { width: 86px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.15px; vector-effect: non-scaling-stroke; overflow: visible; }
+.brand__word path { vector-effect: non-scaling-stroke; }
+.read {
+  display: grid; justify-items: end; gap: 7px;
+  font: 400 0.6875rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim);
+  font-variant-numeric: tabular-nums; text-align: right;
+}
+.read__mag { color: var(--white); }
+
+/* ── scala verticale degli ingrandimenti (navigazione) ──────────────────────────────── */
+.scale {
+  position: fixed; z-index: 6; right: var(--pad); top: 50%;
+  transform: translateY(-50%);
+  opacity: 0; transition: opacity 1.4s var(--ease) 0.5s;
+}
+.is-ready .scale { opacity: 1; }
+.scale ol { position: relative; display: grid; }
+.scale ol::after { content: ''; position: absolute; right: 0; top: 10px; bottom: 10px; width: 1px; background: var(--line); }
+.scale button {
+  display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: 12px;
+  width: 100%; min-height: 44px; padding: 0 20px 0 12px;
+  background: none; border: 0; cursor: pointer;
+  font: 400 0.6875rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim);
+  position: relative; text-align: right;
+}
+.scale button::after {
+  content: ''; position: absolute; right: 0; top: 50%; width: 9px; height: 1px;
+  background: var(--line); transform-origin: right center; transition: transform 0.4s var(--ease), background-color 0.4s;
+}
+/* l'etichetta sta fuori dal flusso: l'area sensibile resta quella del numero e della tacca, e non copre
+   i comandi che le stanno accanto (i cursori dell'editor) */
+.scale__t {
+  position: absolute; right: 100%; top: 50%; padding-right: 2px;
+  opacity: 0; transform: translate(6px, -50%); pointer-events: none;
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); white-space: nowrap;
+}
+.scale button:hover .scale__t, .scale button:focus-visible .scale__t { opacity: 1; transform: translate(0, -50%); }
+.scale button:hover, .scale button:focus-visible, .scale button[aria-current] { color: var(--white); }
+.scale button[aria-current]::after { transform: scaleX(1.9); background: var(--bio); }
+.scale button[aria-current] .scale__n { color: var(--bio); }
+.scale__dna { margin-top: 10px; }
+.scale__cursor {
+  position: absolute; right: -3px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--bio); pointer-events: none;
+}
+.scale.is-static .scale__cursor { display: none; }
+
+/* ── barra di scala ─────────────────────────────────────────────────────────────────── */
+.bar {
+  position: fixed; z-index: 4; left: var(--pad); bottom: var(--pad); height: 14px; pointer-events: none;
+  opacity: 0; transition: opacity 1.4s var(--ease) 0.5s;
+}
+.is-ready .bar { opacity: 1; }
+.bar i {
+  position: absolute; left: 0; bottom: 3px; width: 100px; height: 7px;
+  border: solid var(--white); border-width: 0 0 1px; transform-origin: left center;
+  background: linear-gradient(var(--white), var(--white)) left / 1px 100% no-repeat, linear-gradient(var(--white), var(--white)) right / 1px 100% no-repeat;
+}
+.bar span {
+  position: absolute; left: 12px; bottom: 0; white-space: nowrap;
+  font: 400 0.6875rem/1 var(--mono); letter-spacing: 0.12em; color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── traccia e testi ────────────────────────────────────────────────────────────────── */
+[data-track] { position: relative; z-index: 2; padding-bottom: 100vh; }
+[data-beat] { height: calc(var(--len) * 1vh); }
+
+[data-copy] {
+  position: fixed; z-index: 3;
+  opacity: var(--v, 0);
+  transform: translate3d(0, calc(var(--ph, 0) * -16px), 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-copy].is-on { pointer-events: auto; }
+
+.cap {
+  font: 400 0.6875rem/1.5 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
+}
+.cap__n { color: var(--bio); margin-right: 1.4em; }
+.cap--center { text-align: center; }
+
+h2 {
+  margin: 0.9rem 0 1.1rem;
+  font: 300 clamp(1.3rem, 1.02rem + 1.05vw, 2rem)/1.28 var(--sans);
+  letter-spacing: 0.2em; text-transform: uppercase; text-wrap: balance;
+}
+.body { max-width: 37ch; font: 400 1rem/1.62 var(--sans); color: var(--text); text-wrap: pretty; }
+
+.spec { margin-top: 1.7rem; max-width: 27rem; font: 400 0.6875rem/1.5 var(--mono); letter-spacing: 0.08em; }
+.spec div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 12px; padding: 0.62rem 0; border-top: 1px solid var(--hair); }
+.spec div:last-child { border-bottom: 1px solid var(--hair); }
+.spec dt { text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); }
+.spec dd { color: var(--white); font-variant-numeric: tabular-nums; }
+
+.hint { font: 400 0.6875rem/1.5 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.hint--left { margin-top: 1.3rem; }
+.only-coarse { display: none; }
+@media (pointer: coarse) { .only-fine { display: none; } .only-coarse { display: inline; } }
+
+/* hero: il titolo emerge dall'oscurità, una lettera dopo l'altra */
+.copy--hero { left: 0; right: 0; bottom: 12vh; margin: 0 auto; width: min(94vw, 76rem); text-align: center; }
+.title {
+  margin: 1.5rem 0 1.7rem; padding-left: 0.36em;
+  font: 200 clamp(1.45rem, 0.6rem + 3.3vw, 3.7rem)/1.3 var(--sans);
+  letter-spacing: 0.36em; text-transform: uppercase;
+}
+.title .w { display: inline-block; white-space: nowrap; }
+.title .ch { display: inline-block; opacity: 0; transition: opacity 2s var(--ease) calc(0.5s + var(--i) * 85ms); }
+.is-ready .title .ch { opacity: 1; }
+.copy--hero .cap, .copy--hero .hint { opacity: 0; transition: opacity 1.6s var(--ease) 2.4s; }
+.is-ready .copy--hero .cap, .is-ready .copy--hero .hint { opacity: 1; }
+
+.copy--left { left: clamp(30px, 8.5vw, 136px); bottom: 15vh; width: min(30rem, 78vw); }
+.copy--low { bottom: 12vh; }
+.copy--right { right: clamp(96px, 12vw, 196px); top: 27vh; width: min(27rem, 78vw); }
+
+/* editor del DNA */
+.copy--dna { right: clamp(96px, 10.5vw, 176px); top: 0; bottom: 0; margin: auto 0; height: fit-content; width: min(23.5rem, 84vw); }
+.body--short { max-width: 33ch; }
+.genome { margin-top: 1.6rem; display: grid; gap: 4px; }
+.seq { padding: 0.85rem 0 0.95rem; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); margin-bottom: 0.9rem; }
+.seq__row { display: flex; gap: 0.75em; font: 400 0.8125rem/1.7 var(--mono); letter-spacing: 0.24em; color: var(--white); }
+.seq__row--c { color: var(--dim); }
+.seq__g { display: inline-flex; }
+.seq__g--start, .seq__g--stop { color: var(--dim); }
+.seq__row--c .seq__g--start, .seq__row--c .seq__g--stop { opacity: 0.7; }
+.seq__g--structure, .seq__g--growth, .seq__g--luminosity { box-shadow: inset 0 -1px 0 var(--line); }
+.seq__b.is-new { animation: base-in 0.5s var(--ease); }
+@keyframes base-in { from { opacity: 0.15; } to { opacity: 1; } }
+
+.gene { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.gene label, .gene output { font: 400 0.6875rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.gene label { color: var(--dim); }
+.gene output { color: var(--white); font-variant-numeric: tabular-nums; }
+.gene input {
+  grid-column: 1 / -1; width: 100%; height: 44px; margin: -6px 0 0; padding: 0;
+  -webkit-appearance: none; appearance: none; background: transparent; cursor: ew-resize;
+  --f: 0.5;
+}
+.gene input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: linear-gradient(to right, var(--bio) calc(var(--f) * 100%), var(--line) calc(var(--f) * 100%));
+}
+.gene input::-moz-range-track { height: 1px; background: var(--line); }
+.gene input::-moz-range-progress { height: 1px; background: var(--bio); }
+.gene input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 17px; height: 17px; margin-top: -8px; border-radius: 50%;
+  border: 1px solid var(--white);
+  background: radial-gradient(circle, var(--bio) 0 2.6px, var(--black) 3.4px);
+  transition: transform 0.25s var(--ease);
+}
+.gene input::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--white);
+  background: radial-gradient(circle, var(--bio) 0 2.6px, var(--black) 3.4px);
+}
+.gene input:hover::-webkit-slider-thumb, .gene input:active::-webkit-slider-thumb { transform: scale(1.25); }
+.gene input:focus-visible { outline: none; }
+.gene input:focus-visible::-webkit-slider-thumb { border-color: var(--bio); box-shadow: 0 0 0 4px var(--black), 0 0 0 6px var(--bio); }
+.gene input:focus-visible::-moz-range-thumb { border-color: var(--bio); box-shadow: 0 0 0 4px var(--black), 0 0 0 6px var(--bio); }
+
+.genome__actions, .end__actions { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 0.7rem; }
+.btn {
+  min-height: 44px; padding: 0 1.35rem; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; cursor: pointer;
+  font: 400 0.6875rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--white);
+  transition: border-color 0.3s, color 0.3s, background-color 0.3s;
+}
+.btn:hover { border-color: var(--bio); color: var(--bio); }
+.btn:active { background: rgba(61, 255, 162, 0.1); }
+.btn--quiet { border-color: transparent; color: var(--dim); padding: 0 0.9rem; }
+.btn--quiet:hover { border-color: var(--line); color: var(--white); }
+.fallback-only { display: none; }
+
+/* finale */
+.copy--end { left: 0; right: 0; bottom: 11vh; margin: 0 auto; width: min(90vw, 46rem); text-align: center; }
+.closing { margin: 0 0 1.1rem; font-weight: 200; font-size: clamp(1.15rem, 0.9rem + 1vw, 1.75rem); letter-spacing: 0.24em; }
+.end__actions { justify-content: center; margin-top: 1.5rem; }
+
+.concept-note {
+  position: relative; z-index: 5; background: var(--black);
+  padding: 26px var(--pad) calc(26px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hair);
+  font: 400 0.6875rem/1.6 var(--mono); letter-spacing: 0.1em; color: var(--dim); text-align: center;
+}
+
+/* ── verticale da telefono: soggetto in alto, testi e comandi sotto il pollice ──────── */
+@media (max-width: 760px) {
+  .read__beat { display: none; }
+  .scale { top: 84px; transform: none; right: var(--edge); }
+  .scale button { min-height: 44px; padding: 0 16px 0 14px; }
+  .scale__t { display: none; }
+  .scale__dna { margin-top: 0; }
+  .copy--left, .copy--right, .copy--low {
+    left: var(--pad); right: 68px; top: auto; bottom: calc(var(--pad) + 44px); width: auto;
+  }
+  .body { font-size: 0.9688rem; line-height: 1.56; }
+  .spec { margin-top: 1.1rem; }
+  .spec div { grid-template-columns: 7.2rem 1fr; padding: 0.5rem 0; }
+  .copy--hero { bottom: calc(var(--pad) + 52px); width: 86vw; }
+  .title { letter-spacing: 0.3em; padding-left: 0.3em; font-size: clamp(1.5rem, 7.4vw, 2.2rem); margin: 1.1rem 0 1.3rem; }
+  .copy--dna {
+    left: 0; right: 0; top: auto; bottom: 0; margin: 0; width: auto; height: auto;
+    padding: 0 var(--pad) calc(14px + env(safe-area-inset-bottom));
+  }
+  .copy--dna h2 { margin: 0.5rem 0 0.2rem; font-size: 1.1rem; }
+  .copy--dna .body--short { display: none; }
+  .genome { margin-top: 0.7rem; gap: 0; }
+  .seq { padding: 0.55rem 0 0.6rem; margin-bottom: 0.7rem; }
+  .seq__row { font-size: 0.75rem; letter-spacing: 0.16em; gap: 0.6em; line-height: 1.6; }
+  .genome__actions { margin-top: 0.2rem; }
+  .copy--end { bottom: calc(var(--pad) + 40px); }
+  /* durante l'editor la barra di scala lascia il posto ai comandi */
+  body[data-beat='dna'] .bar { opacity: 0; transition-delay: 0s; transition-duration: 0.4s; }
+}
+
+/* ── orizzontale da telefono: poca altezza, colonne affiancate ──────────────────────── */
+@media (max-height: 520px) and (orientation: landscape) {
+  .scale { top: 50%; transform: translateY(-50%); }
+  .scale button { min-height: 44px; }
+  .scale__t { display: none; }
+  .scale__dna { margin-top: 0; }
+  .copy--left, .copy--right, .copy--low { left: var(--pad); right: auto; top: auto; bottom: calc(var(--pad) + 30px); width: min(25rem, 46vw); }
+  h2 { font-size: 1.05rem; margin: 0.5rem 0 0.6rem; }
+  .body { font-size: 0.9063rem; line-height: 1.5; max-width: 44ch; }
+  .spec, .hint--left { display: none; }
+  .copy--right { left: auto; right: 92px; }
+  .read__beat { display: none; }
+  /* hero: titolo a sinistra, organismo a destra (non c'è altezza per impilarli) */
+  .copy--hero { left: var(--pad); right: auto; margin: 0; width: 56vw; text-align: left; bottom: calc(var(--pad) + 30px); }
+  .copy--hero .cap--center { text-align: left; }
+  .title { font-size: 1.5rem; margin: 0.6rem 0 0.7rem; padding-left: 0; letter-spacing: 0.28em; }
+  .copy--dna { left: auto; right: 96px; top: 0; bottom: 0; margin: auto 0; width: min(21rem, 42vw); height: fit-content; padding: 0; }
+  .copy--dna .cap, .copy--dna .body--short { display: none; }
+  .copy--dna h2 { margin: 0 0 0.3rem; }
+  .genome { margin-top: 0.4rem; gap: 0; }
+  .seq { padding: 0.35rem 0; margin-bottom: 0.5rem; }
+  .seq__row { font-size: 0.6875rem; letter-spacing: 0.12em; gap: 0.5em; line-height: 1.5; }
+  .gene input { height: 44px; margin-top: -10px; }
+  .genome__actions { margin-top: 0; }
+  .copy--end { bottom: calc(var(--pad) + 20px); }
+  .closing { font-size: 1rem; margin-bottom: 0.6rem; }
+  .end__actions { margin-top: 0.7rem; }
+}
+
+/* ── senza WebGL: pagina editoriale ─────────────────────────────────────────────────── */
+.fallback-mark { display: none; }
+.no-webgl [data-track] { padding: 0; }
+.no-webgl [data-beat] {
+  height: auto; min-height: 62vh; display: grid; align-content: center;
+  padding: 13vh clamp(30px, 10vw, 170px); border-top: 1px solid var(--hair);
+}
+.no-webgl #hero { min-height: 100vh; border-top: 0; }
+.no-webgl [data-copy] {
+  position: static; opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+  width: auto; max-width: 44rem; margin: 0; height: auto; padding: 0; text-align: left;
+}
+.no-webgl .cap--center { text-align: left; }
+.no-webgl .title { padding-left: 0; }
+.no-webgl .end__actions { justify-content: flex-start; }
+.no-webgl .fallback-mark { display: block; width: clamp(120px, 22vw, 240px); height: auto; margin-bottom: 2.2rem; fill: var(--bio); }
+.no-webgl .fallback-only { display: block; margin-top: 1rem; }
+.no-webgl .genome, .no-webgl .bar, .no-webgl .read, .no-webgl .hint, .no-webgl .body--short, .no-webgl .spec--live { display: none; }
+.no-webgl .copy--hero .cap { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .title .ch { transition-duration: 0.6s; transition-delay: 0.2s; }
+  .copy--hero .cap, .copy--hero .hint { transition-delay: 0.4s; transition-duration: 0.6s; }
+  [data-copy] { transform: none; }
+  .loader { transition-duration: 0.3s; }
+  .seq__b.is-new { animation: none; }
+  .scale__t, .scale button::after, .gene input::-webkit-slider-thumb { transition: none; }
+}

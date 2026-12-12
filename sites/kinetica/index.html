@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KINETICA — Motion Is Everything</title>
+  <meta name="description" content="KINETICA, arte cinetica e design computazionale: una galleria impossibile in 3D in tempo reale. Cinque installazioni generate matematicamente e una scultura da comporre ed esportare.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KINETICA">
+  <meta property="og:title" content="KINETICA — Motion Is Everything">
+  <meta property="og:description" content="Una galleria impossibile: cinque installazioni cinetiche generate dal codice e una scultura da comporre ed esportare.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KINETICA — Motion Is Everything">
+  <meta name="twitter:description" content="Una galleria impossibile: cinque installazioni cinetiche generate dal codice e una scultura da comporre ed esportare.">
+  <meta name="twitter:image" content="media/og.jpg">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#hero">Vai al contenuto</a>
+
+  <!-- Loader: la scultura di barre si assembla secondo il progresso reale del caricamento -->
+  <div class="loader" data-loader aria-hidden="true">
+    <div class="loader__sculpture" data-loader-bars>
+      <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i>
+      <i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i>
+      <i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i>
+      <i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i>
+      <i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i>
+      <i style="--i:30"></i><i style="--i:31"></i><i style="--i:32"></i><i style="--i:33"></i><i style="--i:34"></i><i style="--i:35"></i>
+    </div>
+    <p class="loader__read"><span class="loader__pct" data-loader-pct>00</span><span class="loader__of">/ 36 barre</span><span class="loader__label" data-loader-label>Montaggio</span></p>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="mast">
+    <a class="brand" href="#hero" data-go="0" aria-label="KINETICA, torna all'ingresso">
+      <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="10" y="10" width="28" height="28" transform="rotate(0 24 24)"/>
+        <rect x="10" y="10" width="28" height="28" transform="rotate(30 24 24)"/>
+        <rect x="10" y="10" width="28" height="28" transform="rotate(60 24 24)"/>
+      </svg>
+      <span class="brand__name">KINETICA</span>
+    </a>
+    <p class="mast__tag">Arte cinetica <span aria-hidden="true">/</span> Design computazionale</p>
+  </header>
+
+  <!-- Navigazione: la pianta della galleria, sala corrente in rosso -->
+  <nav class="plan" data-plan aria-label="Pianta della galleria">
+    <button class="plan__toggle" type="button" data-plan-toggle aria-expanded="false" aria-controls="plan-sheet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="8" height="8"/><rect x="13.5" y="6.5" width="8" height="5"/><rect x="8.5" y="15.5" width="13" height="5"/></svg>
+      <span class="plan__toggle-no" data-plan-no>00</span>
+      <span class="sr-only">Apri la pianta della galleria</span>
+    </button>
+    <div class="plan__sheet" id="plan-sheet" data-plan-sheet>
+      <div class="plan__map">
+        <svg viewBox="0 0 200 92" aria-hidden="true" focusable="false">
+          <g class="plan__links">
+            <path d="M46 23H58M86 23H98M128 23H140M166 23H176M188 41V56M170 70H158M128 70H116"/>
+          </g>
+          <g class="plan__rooms">
+            <rect data-room="0" x="0.5" y="0.5" width="45" height="45"/>
+            <rect data-room="1" x="58" y="9" width="28" height="28"/>
+            <rect data-room="2" x="98" y="7" width="30" height="30"/>
+            <rect data-room="3" x="140" y="9" width="26" height="30"/>
+            <rect data-room="4" x="176" y="3" width="23.5" height="38"/>
+            <rect data-room="5" x="170" y="56" width="29.5" height="28"/>
+            <rect data-room="6" x="128" y="55" width="30" height="30"/>
+            <rect data-room="7" x="46" y="50" width="70" height="41.5"/>
+          </g>
+        </svg>
+        <button type="button" class="plan__hit" data-go="0" style="left:0%;top:0%;width:23%;height:50%" aria-label="Sala 00, ingresso"></button>
+        <button type="button" class="plan__hit" data-go="1" style="left:29%;top:9.8%;width:14%;height:30.4%" aria-label="Sala 01, Infinity"></button>
+        <button type="button" class="plan__hit" data-go="2" style="left:49%;top:7.6%;width:15%;height:32.6%" aria-label="Sala 02, Gravity"></button>
+        <button type="button" class="plan__hit" data-go="3" style="left:70%;top:9.8%;width:13%;height:32.6%" aria-label="Sala 03, Reflection"></button>
+        <button type="button" class="plan__hit" data-go="4" style="left:88%;top:3.3%;width:12%;height:41.3%" aria-label="Sala 04, Impossible Space"></button>
+        <button type="button" class="plan__hit" data-go="5" style="left:85%;top:60.9%;width:15%;height:30.4%" aria-label="Sala 05, The Human Trace"></button>
+        <button type="button" class="plan__hit" data-go="6" style="left:64%;top:59.8%;width:15%;height:32.6%" aria-label="Sala 06, atelier: crea la tua scultura"></button>
+        <button type="button" class="plan__hit" data-go="7" style="left:23%;top:54.3%;width:35%;height:45.7%" aria-label="Sala 07, navata finale"></button>
+      </div>
+      <p class="plan__now" aria-live="polite"><span data-plan-no2>00</span><span class="plan__dash" aria-hidden="true"></span><span data-plan-name>Ingresso</span></p>
+      <ol class="plan__list">
+        <li><button type="button" data-go="0"><span>00</span>Ingresso</button></li>
+        <li><button type="button" data-go="1"><span>01</span>Infinity</button></li>
+        <li><button type="button" data-go="2"><span>02</span>Gravity</button></li>
+        <li><button type="button" data-go="3"><span>03</span>Reflection</button></li>
+        <li><button type="button" data-go="4"><span>04</span>Impossible Space</button></li>
+        <li><button type="button" data-go="5"><span>05</span>The Human Trace</button></li>
+        <li><button type="button" data-go="6"><span>06</span>Atelier</button></li>
+        <li><button type="button" data-go="7"><span>07</span>Navata</button></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main data-track>
+    <!-- 00 — Ingresso -->
+    <section id="hero" data-beat="Ingresso" data-len="220" style="--len:220">
+      <!-- senza WebGL: al posto della scena resta il marchio, qui con il quadrato in sei rotazioni -->
+      <svg class="fallback-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect x="10" y="10" width="28" height="28"/>
+        <rect x="10" y="10" width="28" height="28" transform="rotate(15 24 24)"/>
+        <rect x="10" y="10" width="28" height="28" transform="rotate(30 24 24)"/>
+        <rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)"/>
+        <rect x="10" y="10" width="28" height="28" transform="rotate(60 24 24)"/>
+        <rect x="10" y="10" width="28" height="28" transform="rotate(75 24 24)"/>
+      </svg>
+      <div class="copy copy--hero" data-copy data-in="0" data-out="0.2" data-fade="0.08">
+        <h1 class="title" lang="en"><span>Nothing</span> <span>stands</span> <span>still.</span></h1>
+        <div class="hero__foot">
+          <p class="lede">Una galleria che non potrebbe esistere. Ogni opera è una formula: guardala muoversi, poi spostala tu.</p>
+          <p class="hint"><span class="hint__line" aria-hidden="true"></span>Scorri per entrare</p>
+        </div>
+      </div>
+      <div class="copy room room--plain" data-copy data-in="0.34" data-out="0.76" data-fade="0.08">
+        <div class="room__label">
+          <p class="room__kicker">Sala 00 <span aria-hidden="true">—</span> Ingresso</p>
+          <h2 class="room__title">Quattro stati</h2>
+          <p class="room__text">Barre d'acciaio lucidato sospese senza fili. Sfera, anello, spirale, forma: nessuna barra ha una posizione propria, ognuna la calcola dal suo numero d'ordine.</p>
+          <dl class="room__data">
+            <div><dt>Elementi</dt><dd data-count="hall">900</dd></div>
+            <div><dt>Materiale</dt><dd>Acciaio lucidato</dd></div>
+            <div><dt>Moto</dt><dd>Fusione sfasata</dd></div>
+          </dl>
+          <p class="room__hint">Avvicina il puntatore: le barre si scostano.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 — Infinity -->
+    <section id="infinity" data-beat="Infinity" data-len="150" style="--len:150">
+      <div class="copy room" data-copy data-in="0.03" data-out="0.84" data-fade="0.07">
+        <p class="room__no" aria-hidden="true">01</p>
+        <div class="room__label">
+          <p class="room__kicker" lang="en">Installation 01</p>
+          <h2 class="room__title" lang="en">Infinity</h2>
+          <p class="room__text">Un nastro di lamelle lungo un nodo torico. Scorre e si rivolta su se stesso con mezzo giro in più a ogni passaggio: non ha un dentro né un fuori.</p>
+          <dl class="room__data">
+            <div><dt>Elementi</dt><dd data-count="infinity">720</dd></div>
+            <div><dt>Materiale</dt><dd>Acciaio lucidato</dd></div>
+            <div><dt>Curva</dt><dd>Nodo torico (2, 3)</dd></div>
+          </dl>
+          <p class="room__hint"><span data-fine>Muovi il puntatore</span><span data-coarse>Trascina in orizzontale</span>: cambia il verso e la torsione.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 — Gravity -->
+    <section id="gravity" data-beat="Gravity" data-len="160" style="--len:160">
+      <div class="copy room" data-copy data-in="0.03" data-out="0.84" data-fade="0.07">
+        <p class="room__no" aria-hidden="true">02</p>
+        <div class="room__label">
+          <p class="room__kicker" lang="en">Installation 02</p>
+          <h2 class="room__title" lang="en">Gravity</h2>
+          <p class="room__text">Corpi sospesi, tre attrattori in orbita e un quarto: il tuo puntatore. La simulazione avanza a passo fisso, sessanta volte al secondo.</p>
+          <dl class="room__data">
+            <div><dt>Corpi</dt><dd data-count="gravity">420</dd></div>
+            <div><dt>Attrattori</dt><dd>3 + puntatore</dd></div>
+            <div><dt>Campo</dt><dd data-field-state>Attrattivo</dd></div>
+          </dl>
+          <button class="btn btn--line" type="button" data-invert aria-pressed="false">Inverti il campo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 — Reflection -->
+    <section id="reflection" data-beat="Reflection" data-len="150" style="--len:150">
+      <div class="copy room" data-copy data-in="0.03" data-out="0.84" data-fade="0.07">
+        <p class="room__no" aria-hidden="true">03</p>
+        <div class="room__label">
+          <p class="room__kicker" lang="en">Installation 03</p>
+          <h2 class="room__title" lang="en">Reflection</h2>
+          <p class="room__text">Due specchi affacciati moltiplicano la scultura fino a perderla di vista. In fondo alla sala uno specchio convesso piega tutto ciò che vede.</p>
+          <dl class="room__data">
+            <div><dt>Elementi</dt><dd data-count="reflection">260</dd></div>
+            <div><dt>Riflessioni</dt><dd data-count="levels">5 per lato</dd></div>
+            <div><dt>Superfici</dt><dd>2 piane, 1 convessa</dd></div>
+          </dl>
+          <p class="room__hint"><span data-fine>Muovi il puntatore</span><span data-coarse>Trascina in orizzontale</span>: gli specchi si piegano.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 — Impossible Space -->
+    <section id="impossible" data-beat="Impossible Space" data-len="180" style="--len:180">
+      <div class="copy room" data-copy data-in="0.03" data-out="0.4" data-fade="0.07">
+        <p class="room__no" aria-hidden="true">04</p>
+        <div class="room__label">
+          <p class="room__kicker" lang="en">Installation 04</p>
+          <h2 class="room__title" lang="en">Impossible Space</h2>
+          <p class="room__text">Pareti, pavimento e soffitto sono pannelli che ruotano mentre scorri. I frammenti rossi sono sparsi in profondità: compongono una figura da un solo punto della sala.</p>
+          <dl class="room__data">
+            <div><dt>Pannelli</dt><dd data-count="panels">54</dd></div>
+            <div><dt>Frammenti</dt><dd data-count="shards">36</dd></div>
+            <div><dt>Figura</dt><dd>Anamorfosi</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="copy mark" data-copy data-in="0.455" data-out="0.545" data-fade="0.03">
+        <p class="mark__text"><span class="mark__tick" aria-hidden="true"></span>Punto di vista esatto. Un passo più in là la figura si scompone.</p>
+      </div>
+      <div class="copy room room--plain" data-copy data-in="0.62" data-out="0.86" data-fade="0.06">
+        <div class="room__label">
+          <p class="room__text">Adesso il pavimento è una parete. La sala non è cambiata: è cambiato il verticale.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 — The Human Trace -->
+    <section id="trace" data-beat="The Human Trace" data-len="150" style="--len:150">
+      <div class="copy room" data-copy data-in="0.03" data-out="0.84" data-fade="0.07">
+        <p class="room__no" aria-hidden="true">05</p>
+        <div class="room__label">
+          <p class="room__kicker" lang="en">Installation 05</p>
+          <h2 class="room__title" lang="en">The Human Trace</h2>
+          <p class="room__text">Il gesto diventa una curva nello spazio; lungo la curva si dispongono le barre, ripetute attorno all'asse. La traccia svanisce in pochi secondi: se nessuno si muove, la sala ne disegna una da sola.</p>
+          <dl class="room__data">
+            <div><dt>Elementi</dt><dd data-count="trace">480</dd></div>
+            <div><dt>Simmetria</dt><dd data-count="traceSym">6 bracci</dd></div>
+            <div><dt>Origine</dt><dd data-trace-src>Traccia generata</dd></div>
+          </dl>
+          <p class="room__hint"><span data-fine>Disegna con il puntatore.</span><span data-coarse>Disegna con il dito, partendo in orizzontale.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 — Create your own sculpture -->
+    <section id="create" data-beat="Create" data-len="180" style="--len:180">
+      <div class="copy studio" data-copy data-in="0.16" data-out="0.86" data-fade="0.06">
+        <form class="panel" data-panel aria-labelledby="panel-title" onsubmit="return false">
+          <header class="panel__head">
+            <p class="panel__kicker">Sala 06 <span aria-hidden="true">—</span> Atelier</p>
+            <h2 class="panel__title" id="panel-title" lang="en">Create your own sculpture</h2>
+            <p class="panel__seed">Scultura n. <output data-seed>000000</output></p>
+          </header>
+
+          <div class="panel__tabs" data-tabs aria-label="Parametri">
+            <button type="button" data-tab="count" aria-pressed="true">Elementi</button>
+            <button type="button" data-tab="sym" aria-pressed="false">Simmetria</button>
+            <button type="button" data-tab="twist" aria-pressed="false">Rotazione</button>
+            <button type="button" data-tab="dist" aria-pressed="false">Distribuzione</button>
+            <button type="button" data-tab="finish" aria-pressed="false">Materiale</button>
+            <button type="button" data-tab="tint" aria-pressed="false">Colore</button>
+            <button type="button" data-tab="speed" aria-pressed="false">Velocità</button>
+            <button type="button" data-tab="beh" aria-pressed="false">Comportamento</button>
+          </div>
+
+          <div class="panel__fields">
+            <div class="field is-active" data-field="count">
+              <label for="f-count">Elementi</label><output for="f-count" data-out="count">480</output>
+              <input type="range" id="f-count" name="count" min="24" max="1200" step="1" value="480">
+            </div>
+            <div class="field" data-field="sym">
+              <label for="f-sym">Simmetria</label><output for="f-sym" data-out="sym">6</output>
+              <input type="range" id="f-sym" name="sym" min="1" max="12" step="1" value="6">
+            </div>
+            <div class="field" data-field="twist">
+              <label for="f-twist">Rotazione</label><output for="f-twist" data-out="twist">40°</output>
+              <input type="range" id="f-twist" name="twist" min="-180" max="180" step="1" value="40">
+            </div>
+            <fieldset class="field field--chips" data-field="dist">
+              <legend>Distribuzione</legend>
+              <label><input type="radio" name="dist" value="sphere" checked><span>Sfera</span></label>
+              <label><input type="radio" name="dist" value="ring"><span>Anello</span></label>
+              <label><input type="radio" name="dist" value="helix"><span>Elica</span></label>
+              <label><input type="radio" name="dist" value="phyllotaxis"><span>Fillotassi</span></label>
+              <label><input type="radio" name="dist" value="ribbon"><span>Nastro</span></label>
+              <label><input type="radio" name="dist" value="noise"><span>Rumore</span></label>
+            </fieldset>
+            <fieldset class="field field--chips" data-field="finish">
+              <legend>Materiale</legend>
+              <label><input type="radio" name="finish" value="lucido" checked><span>Acciaio lucido</span></label>
+              <label><input type="radio" name="finish" value="satinato"><span>Acciaio satinato</span></label>
+              <label><input type="radio" name="finish" value="laccato"><span>Laccato</span></label>
+              <label><input type="radio" name="finish" value="grafite"><span>Grafite</span></label>
+            </fieldset>
+            <fieldset class="field field--swatches" data-field="tint">
+              <legend>Colore</legend>
+              <label><input type="radio" name="tint" value="acciaio" checked><span style="--sw:#b9bec4">Acciaio</span></label>
+              <label><input type="radio" name="tint" value="grafite"><span style="--sw:#1b1c1e">Grafite</span></label>
+              <label><input type="radio" name="tint" value="vermiglio"><span style="--sw:#e63a1e">Vermiglio</span></label>
+              <label><input type="radio" name="tint" value="avorio"><span style="--sw:#ebe6d9">Avorio</span></label>
+            </fieldset>
+            <div class="field" data-field="speed">
+              <label for="f-speed">Velocità</label><output for="f-speed" data-out="speed">1,0×</output>
+              <input type="range" id="f-speed" name="speed" min="0" max="2" step="0.05" value="1">
+            </div>
+            <fieldset class="field field--chips" data-field="beh">
+              <legend>Comportamento</legend>
+              <label><input type="radio" name="beh" value="respiro" checked><span>Respiro</span></label>
+              <label><input type="radio" name="beh" value="onda"><span>Onda</span></label>
+              <label><input type="radio" name="beh" value="orbita"><span>Orbita</span></label>
+              <label><input type="radio" name="beh" value="sciame"><span>Sciame</span></label>
+            </fieldset>
+          </div>
+
+          <div class="panel__actions">
+            <button class="btn btn--line" type="button" data-random>Casuale</button>
+            <button class="btn btn--solid" type="button" data-export>Esporta PNG</button>
+          </div>
+          <p class="panel__status" data-status role="status" aria-live="polite"></p>
+        </form>
+        <p class="studio__nogl">La modalità CREATE disegna la scultura in tempo reale e richiede WebGL 2: su questo dispositivo non è disponibile.</p>
+      </div>
+    </section>
+
+    <!-- 07 — Finale -->
+    <section id="finale" data-beat="Navata" data-len="200" style="--len:200">
+      <div class="copy room room--plain" data-copy data-in="0.1" data-out="0.42" data-fade="0.06">
+        <div class="room__label">
+          <p class="room__kicker">Sala 07 <span aria-hidden="true">—</span> Navata</p>
+          <p class="room__text">Dal foro nel soffitto scendono le lamelle. Ognuna conosce il suo posto: arrivano d'acciaio, si fermano rosse, e insieme scrivono un nome.</p>
+          <dl class="room__data" data-gl-only>
+            <div><dt>Lamelle</dt><dd data-count="nave">—</dd></div>
+            <div><dt>Righe</dt><dd data-count="naveRows">—</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="copy end" data-copy data-in="0.78" data-out="1.3" data-fade="0.1">
+        <p class="end__kicker">Fine del percorso</p>
+        <h2 class="end__title" lang="en">Motion is everything.</h2>
+        <p class="end__text">KINETICA progetta sculture cinetiche, installazioni immersive e sistemi generativi per gli spazi che vogliono muoversi. Ogni lavoro nasce allo stesso modo: una regola, molti elementi, nessun pezzo fermo.</p>
+        <div class="end__actions">
+          <button class="btn btn--solid" type="button" data-restart>Ricomincia</button>
+          <button class="btn btn--line" type="button" data-share hidden>Condividi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    <p>KINETICA è un brand immaginario. Concept dimostrativo di Two Buttons — Creative Tech Studio.</p>
+  </footer>
+</body>
+</html>

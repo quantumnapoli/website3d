@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TEMPESTA — Beyond the Atmosphere</title>
+  <meta name="description" content="TEMPESTA, meteorologia e ricerca atmosferica: un simulatore da attraversare. Oceano, temporale, vortice, tempesta di sabbia e aurora generati in tempo reale nel browser.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#05070a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TEMPESTA">
+  <meta property="og:title" content="TEMPESTA — Beyond the Atmosphere">
+  <meta property="og:description" content="Un simulatore atmosferico da attraversare: nuvole volumetriche, oceano, fulmini e aurora in tempo reale. Chaos has a pattern.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TEMPESTA — Beyond the Atmosphere">
+  <meta name="twitter:description" content="Un simulatore atmosferico da attraversare, in tempo reale nel browser.">
+  <meta name="twitter:image" content="media/og.jpg">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- marchio: isobare a spirale spezzate -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="mark" viewBox="0 0 32 32">
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M18.79 17.02A3.43 3.43 0 0 1 18.36 19.08A4.34 4.34 0 0 1 16.42 20.78A5.26 5.26 0 0 1 13.36 21.08M10.83 19.86A6.95 6.95 0 0 1 8.55 16.19A7.95 7.95 0 0 1 8.99 11.29A8.95 8.95 0 0 1 12.65 7.17M16.89 5.86A10.7 10.7 0 0 1 23.55 7.69A11.76 11.76 0 0 1 28.08 13.76A12.81 12.81 0 0 1 27.91 22M13.21 14.98A3.43 3.43 0 0 1 13.64 12.92A4.34 4.34 0 0 1 15.58 11.22A5.26 5.26 0 0 1 18.64 10.92M21.17 12.14A6.95 6.95 0 0 1 23.45 15.81A7.95 7.95 0 0 1 23.01 20.71A8.95 8.95 0 0 1 19.35 24.83M15.11 26.14A10.7 10.7 0 0 1 8.45 24.31A11.76 11.76 0 0 1 3.92 18.24A12.81 12.81 0 0 1 4.09 10"/>
+    </symbol>
+  </svg>
+
+  <div class="loader" data-loader role="status">
+    <canvas class="loader__vortex" width="480" height="480" aria-hidden="true"></canvas>
+    <p class="loader__brand">TEMPESTA</p>
+    <p class="loader__label"><span data-loader-label>Si forma il vortice</span><span class="loader__pct" data-loader-pct>00</span></p>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <header class="bar bar--top">
+    <a class="brand" href="#hero" aria-label="TEMPESTA, torna all'inizio">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="brand__word">TEMPESTA</span>
+    </a>
+    <p class="bar__claim" lang="en">Beyond the Atmosphere</p>
+    <div class="bar__tools">
+      <button class="tool tool--console" type="button" data-console-toggle aria-expanded="false" aria-controls="console-panel">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><path class="knob" d="M7 3.2v3.6M13 8.2v3.6M9 13.2v3.6"/></svg><span>Console</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="bar bar--bottom">
+    <div class="instruments" role="group" aria-label="Strumenti del simulatore: valori di una simulazione creativa, non misure">
+      <p class="inst"><span class="inst__k">Quota</span><span class="inst__v"><b data-inst="alt">0007</b> m</span></p>
+      <p class="inst"><span class="inst__k">Vento</span><span class="inst__v"><b data-inst="wind">00</b> kn</span></p>
+      <p class="inst"><span class="inst__k">Copertura</span><span class="inst__v"><b data-inst="cover">0</b>/8</span></p>
+      <p class="inst inst--note"><span data-inst="mode">Simulazione creativa</span></p>
+    </div>
+    <nav class="synoptic" aria-label="Fenomeni atmosferici">
+      <ol>
+        <li><button type="button" data-goto="oceano" aria-label="1. Oceano e formazione delle nuvole">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8.6 13.6a3.5 3.5 0 0 1 .8-6.9 5 5 0 0 1 9.5 1 3 3 0 0 1 .5 5.9z"/><path d="M3 19.5c2.2-1.9 4.4-1.9 6.6 0s4.4 1.9 6.6 0 4.4-1.9 6.6 0M5 24c1.8-1.5 3.6-1.5 5.4 0s3.6 1.5 5.4 0 3.6-1.5 5.4 0"/></svg><span>01</span></button></li>
+        <li><button type="button" data-goto="temporale" aria-label="2. Temporale elettrico">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 9.5a9 9 0 0 1 18 0"/><path d="M15.5 8.5 10 17h5l-2.5 8 7-11h-5l2-5.5"/></svg><span>02</span></button></li>
+        <li><button type="button" data-goto="vortice" aria-label="3. Vortice atmosferico">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="3.4"/><path d="M14 10.6c4.2-.3 8-2.8 8.8-7.1M14 17.4c-4.2.3-8 2.8-8.8 7.1"/><path d="M19.6 16.5c1.6 1.8 2 4.4.9 6.7M8.4 11.5c-1.6-1.8-2-4.4-.9-6.7"/></svg><span>03</span></button></li>
+        <li><button type="button" data-goto="sabbia" aria-label="4. Tempesta di sabbia">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 22c3.6-6.6 6.6-9 9.6-9 3.4 0 4.2 4.2 7 5.8 1.6.9 3.4 1.3 5.4 1.4"/><path d="M5 8.5h9M11 4.8h11M17 12h7"/></svg><span>04</span></button></li>
+        <li><button type="button" data-goto="aurora" aria-label="5. Aurora boreale">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3.5 9.5c3.4-4.6 7 2.6 10.5-1s6.6-4 10.5-.6"/><path d="M6 11.5v8M10.5 11v12M15 10v9.5M19.5 7.5v13M23.5 9.5v7"/></svg><span>05</span></button></li>
+        <li><button type="button" data-goto="calma" aria-label="6. Ritorno alla calma">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 18.5h22M8 18.5a6 6 0 0 1 12 0"/><path d="M7 23h14M14 6.5v2.6M5.6 10l1.9 1.9M22.4 10l-1.9 1.9"/></svg><span>06</span></button></li>
+      </ol>
+      <p class="synoptic__name" data-nav-name aria-hidden="true">Hero</p>
+    </nav>
+  </div>
+
+  <main data-track>
+    <section id="hero" data-beat="Chaos has a pattern" data-len="220" style="--len:220">
+      <div class="card card--hero" data-copy data-in="0" data-out="0.7" data-fade="0.18">
+        <p class="eyebrow">Simulatore atmosferico</p>
+        <h1 class="title title--hero" lang="en"><span>Chaos has</span> <span>a pattern.</span></h1>
+        <p class="body">All'orizzonte si sta formando una tempesta. Non resterai a guardarla: ci entrerai.</p>
+        <p class="hint"><i aria-hidden="true"></i>Scorri verso la perturbazione</p>
+      </div>
+    </section>
+
+    <section id="oceano" data-beat="Oceano" data-len="240" style="--len:240">
+      <div class="card" data-copy data-in="0.16" data-out="0.84">
+        <p class="eyebrow"><b>01</b>Oceano</p>
+        <h2 class="title">Oceano e formazione delle&nbsp;nuvole</h2>
+        <p class="body">Il vento tocca l'acqua e la increspa. L'aria umida sale, si raffredda, si addensa: il cielo comincia qui, a pelo d'onda.</p>
+        <p class="line">Linea Osservazione — mare e cielo letti come un unico sistema</p>
+      </div>
+    </section>
+
+    <section id="temporale" data-beat="Temporale" data-len="260" style="--len:260">
+      <div class="card" data-copy data-in="0.2" data-out="0.82">
+        <p class="eyebrow eyebrow--alert"><b>02</b>Temporale</p>
+        <h2 class="title">Temporale elettrico</h2>
+        <p class="body">Sotto la nube l'aria si carica. Poi, in un istante, il cielo trova la strada più breve verso il mare.</p>
+        <p class="line">Linea Allerta — il rischio reso visibile, prima dei numeri</p>
+      </div>
+    </section>
+
+    <section id="vortice" data-beat="Vortice" data-len="320" style="--len:320">
+      <div class="card" data-copy data-in="0.3" data-out="0.76">
+        <p class="eyebrow"><b>03</b>Vortice</p>
+        <h2 class="title">Vortice atmosferico</h2>
+        <p class="body">Da dentro è solo violenza. Dall'alto il disordine mostra il suo disegno: bracci a spirale, un muro di nubi, un occhio fermo al centro.</p>
+        <p class="line">Linea Modelli — cerchiamo la forma dentro il caos</p>
+      </div>
+    </section>
+
+    <section id="sabbia" data-beat="Sabbia" data-len="280" style="--len:280">
+      <div class="card" data-copy data-in="0.16" data-out="0.74">
+        <p class="eyebrow eyebrow--alert"><b>04</b>Sabbia</p>
+        <h2 class="title">Tempesta di sabbia</h2>
+        <p class="body">Lo stesso vento, un'altra materia. Il mare si ferma e diventa duna; il muro dell'occhio scende a terra, si fa ocra e si chiude.</p>
+        <p class="line">Linea Campo — lo stesso metodo dove l'acqua manca</p>
+      </div>
+    </section>
+
+    <section id="aurora" data-beat="Aurora" data-len="260" style="--len:260">
+      <div class="card" data-copy data-in="0.3" data-out="0.86">
+        <p class="eyebrow"><b>05</b>Aurora</p>
+        <h2 class="title">Aurora boreale</h2>
+        <p class="body">Notte polare, aria immobile. Sopra il tempo che conosciamo ce n'è un altro: particelle arrivate dal Sole accendono l'alta atmosfera.</p>
+        <p class="line">Linea Alta atmosfera — dove il meteo incontra lo spazio</p>
+      </div>
+    </section>
+
+    <section id="console" data-beat="Console" data-len="220" style="--len:220">
+      <div class="card" data-copy data-in="0.14" data-out="0.86">
+        <p class="eyebrow">Console meteorologica</p>
+        <h2 class="title">Sei parametri, una sola atmosfera</h2>
+        <p class="body">Vento, nubi, pioggia, turbolenza, luce, elettricità: sono le manopole che lo scroll ha mosso fin qui. Ora sono tue. Porta il mare calmo alla tempesta, poi riportalo alla calma.</p>
+        <p class="actions"><button class="btn" type="button" data-console-open>Apri la console</button></p>
+        <p class="note">Simulazione creativa e dimostrativa: non è una previsione meteorologica.</p>
+      </div>
+    </section>
+
+    <section id="calma" data-beat="Calma" data-len="320" style="--len:320">
+      <div class="card" data-copy data-in="0.1" data-out="0.46">
+        <p class="eyebrow"><b>06</b>Calma</p>
+        <h2 class="title">Ritorno alla calma</h2>
+        <p class="body">L'ultimo groppo si scioglie. Si sale, oltre lo strato, dove il sole attraversa l'aria di taglio e tutto si fa caldo e quieto.</p>
+      </div>
+      <div class="finale" data-copy data-in="0.72" data-out="1.3" data-fade="0.14">
+        <svg class="finale__mark" viewBox="0 0 32 32" role="img" aria-label="Marchio TEMPESTA: isobare a spirale"><use href="#mark"/></svg>
+        <p class="finale__word">TEMPESTA</p>
+        <p class="finale__claim" lang="en">Beyond the Atmosphere</p>
+        <p class="finale__line">Ogni tempesta finisce. Resta l'aria, più leggibile di prima.</p>
+        <p class="actions"><button class="btn" type="button" data-restart>Ricomincia</button><button class="btn btn--ghost" type="button" data-share hidden>Condividi</button></p>
+      </div>
+    </section>
+  </main>
+
+  <form class="console" id="console-panel" aria-label="Console meteorologica" inert>
+    <div class="console__head">
+      <p class="console__title">Console meteorologica</p>
+      <p class="console__state" data-console-state role="status">Lo scroll guida i parametri</p>
+      <button class="console__close" type="button" data-console-close aria-label="Chiudi la console"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+    </div>
+    <div class="console__grid">
+      <label class="ctl"><span class="ctl__k">Vento</span><output class="ctl__v" data-val="wind">00</output>
+        <input type="range" min="0" max="100" step="1" value="20" data-param="wind"></label>
+      <label class="ctl"><span class="ctl__k">Densità delle nuvole</span><output class="ctl__v" data-val="cloud">00</output>
+        <input type="range" min="0" max="100" step="1" value="30" data-param="cloud"></label>
+      <label class="ctl"><span class="ctl__k">Precipitazioni</span><output class="ctl__v" data-val="precip">00</output>
+        <input type="range" min="0" max="100" step="1" value="0" data-param="precip"></label>
+      <label class="ctl"><span class="ctl__k">Turbolenza</span><output class="ctl__v" data-val="turb">00</output>
+        <input type="range" min="0" max="100" step="1" value="25" data-param="turb"></label>
+      <label class="ctl"><span class="ctl__k">Illuminazione atmosferica</span><output class="ctl__v" data-val="light">00</output>
+        <input type="range" min="0" max="100" step="1" value="37" data-param="light"></label>
+      <label class="ctl"><span class="ctl__k">Attività elettrica</span><output class="ctl__v" data-val="elec">00</output>
+        <input type="range" min="0" max="100" step="1" value="0" data-param="elec"></label>
+    </div>
+    <div class="console__side">
+      <div class="console__presets" role="group" aria-label="Preset">
+        <button class="btn btn--small" type="button" data-preset="calma">Calma</button>
+        <button class="btn btn--small btn--alert" type="button" data-preset="tempesta">Tempesta</button>
+      </div>
+      <button class="btn btn--small btn--ghost" type="button" data-release>Restituisci allo scroll</button>
+      <p class="console__note">Simulazione creativa, non una previsione.</p>
+    </div>
+  </form>
+
+  <footer class="concept-note">TEMPESTA è un brand immaginario. Concept dimostrativo di Two Buttons — Creative Tech Studio.</footer>
+</body>
+</html>

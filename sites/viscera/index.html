@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VISCERA — The Future Is Alive</title>
+  <meta name="description" content="VISCERA, laboratorio digitale vivente: un organismo sintetico che cresce, si attraversa scala dopo scala e si riscrive dal DNA. Esperienza 3D in tempo reale, generata dal codice.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#030605">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VISCERA">
+  <meta property="og:title" content="VISCERA — The Future Is Alive">
+  <meta property="og:description" content="Un organismo sintetico che cresce, si attraversa scala dopo scala e si riscrive dal DNA. In tempo reale, nel browser.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VISCERA — The Future Is Alive">
+  <meta name="twitter:description" content="Un organismo sintetico che cresce, si attraversa scala dopo scala e si riscrive dal DNA.">
+  <meta name="twitter:image" content="media/og.jpg">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#origine">Salta all'esperienza</a>
+
+  <div class="loader" data-loader role="status">
+    <svg class="loader__cell" viewBox="-60 -60 120 120" aria-hidden="true">
+      <defs>
+        <filter id="fusione" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3.4" result="b"/>
+          <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/>
+        </filter>
+      </defs>
+      <g filter="url(#fusione)" data-loader-cells></g>
+    </svg>
+    <p class="loader__read"><span>Coltura</span><span data-loader-stage>1 cellula</span><span><span data-loader-pct>000</span>%</span></p>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b></div>
+
+  <header class="top">
+    <a class="brand" href="#hero" aria-label="VISCERA, torna all'inizio">
+      <svg class="brand__mark" viewBox="0 0 28 24" aria-hidden="true"><path fill-rule="evenodd" d="M16.793 10.312A7 7 0 1 0 16.793 13.688A5 5 0 1 0 16.793 10.312ZM11.2 12a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0ZM23 12a1.25 1.25 0 1 1-2.5 0a1.25 1.25 0 1 1 2.5 0Z"/></svg>
+      <svg class="brand__word" viewBox="-4 -4 682 108" aria-hidden="true"><path d="M0 0L42 100L84 0M124 0V100M222 16C214 4 202 0 194 0C176 0 166 10 166 25C166 40 178 46 194 50C210 54 222 60 222 75C222 90 212 100 194 100C184 100 172 96 164 84M352 18A50 50 0 1 0 352 82M448 0H392V100H448M392 50H438M488 100V0H520A27 27 0 0 1 520 54H488M518 54L550 100M590 100L632 0L674 100M607 64H657"/></svg>
+    </a>
+    <p class="read" aria-hidden="true"><span class="read__mag" data-mag>×2 100</span><span class="read__beat" data-beat-label>The Future Is Alive</span></p>
+  </header>
+
+  <nav class="scale" data-scale aria-label="Scale di ingrandimento">
+    <ol>
+      <li><button type="button" aria-label="Scala 01, origine cellulare" data-goto="origine" data-at="0.45"><span class="scale__n">01</span><span class="scale__t">Origine cellulare</span></button></li>
+      <li><button type="button" aria-label="Scala 02, struttura molecolare" data-goto="molecole" data-at="0.45"><span class="scale__n">02</span><span class="scale__t">Struttura molecolare</span></button></li>
+      <li><button type="button" aria-label="Scala 03, tessuti sintetici" data-goto="tessuti" data-at="0.5"><span class="scale__n">03</span><span class="scale__t">Tessuti sintetici</span></button></li>
+      <li><button type="button" aria-label="Scala 04, materiali autorigeneranti" data-goto="rigenera" data-at="0.45"><span class="scale__n">04</span><span class="scale__t">Materiali autorigeneranti</span></button></li>
+      <li><button type="button" aria-label="Scala 05, ecosistemi" data-goto="ecosistemi" data-at="0.5"><span class="scale__n">05</span><span class="scale__t">Ecosistemi</span></button></li>
+      <li class="scale__dna"><button type="button" aria-label="Editor del DNA" data-goto="dna" data-at="0.4"><span class="scale__n">DNA</span><span class="scale__t">Editor del DNA</span></button></li>
+    </ol>
+    <i class="scale__cursor" data-scale-cursor aria-hidden="true"></i>
+  </nav>
+
+  <div class="bar" aria-hidden="true"><i data-bar></i><span data-bar-label>20 µm</span></div>
+
+  <main data-track>
+    <section id="hero" data-beat="The Future Is Alive" data-len="200" style="--len:200">
+      <div class="copy copy--hero" data-copy data-in="0" data-out="0.6" data-fade="0.16" data-veil="0.3">
+        <svg class="fallback-mark" viewBox="0 0 28 24" aria-hidden="true"><path fill-rule="evenodd" d="M16.793 10.312A7 7 0 1 0 16.793 13.688A5 5 0 1 0 16.793 10.312ZM11.2 12a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0ZM23 12a1.25 1.25 0 1 1-2.5 0a1.25 1.25 0 1 1 2.5 0Z"/></svg>
+        <p class="cap cap--center">Laboratorio digitale vivente</p>
+        <h1 class="title" lang="en" data-title>The Future Is Alive.</h1>
+        <p class="hint"><span class="only-fine">Avvicina il cursore alla membrana · scorri per entrare</span><span class="only-coarse">Tocca la membrana · scorri per entrare</span></p>
+      </div>
+    </section>
+
+    <section id="origine" data-beat="Origine cellulare" data-len="220" style="--len:220">
+      <div class="copy copy--left" data-copy data-in="0.14" data-out="0.57" data-fade="0.1">
+        <p class="cap"><span class="cap__n">Scala 01</span>Coltura di organismi sintetici</p>
+        <h2>Origine cellulare</h2>
+        <p class="body">Tutto comincia da una sola cellula sintetica. Si divide, si organizza, sceglie la propria forma. Noi scriviamo le condizioni di partenza: il resto lo fa la materia.</p>
+        <dl class="spec">
+          <div><dt>Divisione</dt><dd>1 → 2 → 4 → 8 → n</dd></div>
+          <div><dt>Membrana</dt><dd>traslucida, reattiva al contatto</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="molecole" data-beat="Struttura molecolare" data-len="220" style="--len:220">
+      <div class="copy copy--right" data-copy data-in="0.2" data-out="0.74" data-veil="0.82">
+        <p class="cap"><span class="cap__n">Scala 02</span>Progettazione molecolare</p>
+        <h2>Struttura molecolare</h2>
+        <p class="body">Oltre la membrana la materia è scrittura. Progettiamo eliche e reticoli come si progetta un'architettura: nodo per nodo, legame per legame.</p>
+        <dl class="spec">
+          <div><dt>Elica</dt><dd>doppio filamento, basi appaiate</dd></div>
+          <div><dt>Reticolo</dt><dd>nodi a passo costante</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="tessuti" data-beat="Tessuti sintetici" data-len="240" style="--len:240">
+      <div class="copy copy--left copy--low" data-copy data-in="0.2" data-out="0.76" data-veil="0.7">
+        <p class="cap"><span class="cap__n">Scala 03</span>Tessuti biomimetici</p>
+        <h2>Tessuti sintetici</h2>
+        <p class="body">Le cellule si intrecciano in tessuti porosi, percorsi da impulsi di luce. La linea Tessuti studia trame che conducono, respirano e prendono la forma dello spazio che devono abitare.</p>
+        <dl class="spec">
+          <div><dt>Trama</dt><dd>giroide, porosità continua</dd></div>
+          <div><dt>Segnale</dt><dd>impulsi lungo le pareti</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="rigenera" data-beat="Materiali autorigeneranti" data-len="220" style="--len:220">
+      <div class="copy copy--left" data-copy data-in="0.18" data-out="0.78" data-veil="0.78">
+        <p class="cap"><span class="cap__n">Scala 04</span>Materiali autorigeneranti</p>
+        <h2>Materiali autorigeneranti</h2>
+        <p class="body">Una ferita è un'informazione. Qui la membrana si apre dove passi e si richiude da sola, con cellule nuove al posto di quelle perdute.</p>
+        <p class="hint hint--left"><span class="only-fine">Passa il cursore sulla membrana</span><span class="only-coarse">Tocca la membrana</span></p>
+        <dl class="spec spec--live">
+          <div><dt>Ferite aperte</dt><dd data-wounds>0</dd></div>
+          <div><dt>Richiuse</dt><dd data-healed>0</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="ecosistemi" data-beat="Ecosistemi biologici del futuro" data-len="200" style="--len:200">
+      <div class="copy copy--left" data-copy data-in="0.26" data-out="0.8">
+        <p class="cap"><span class="cap__n">Scala 05</span>Ecosistemi</p>
+        <h2>Ecosistemi biologici del futuro</h2>
+        <p class="body">Nessun organismo vive da solo. L'ultima scala è il campo largo: colonie alla deriva che condividono lo stesso mezzo e cercano un equilibrio.</p>
+        <dl class="spec">
+          <div><dt>Campo</dt><dd>colonie alla deriva, plancton</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="dna" data-beat="Editor del DNA" data-len="260" style="--len:260">
+      <div class="copy copy--dna" data-copy data-in="0.12" data-out="0.9" data-fade="0.08" data-veil="0.75">
+        <p class="cap"><span class="cap__n">Interazione</span>Editor del DNA</p>
+        <h2>Riscrivi l'organismo</h2>
+        <p class="body body--short">Tre geni, una sequenza. Sposta un valore e la geometria cambia davvero: forma, numero di cellule, luce.</p>
+        <p class="fallback-only body">L'editor agisce sull'organismo in tempo reale e richiede WebGL 2: su questo dispositivo è disponibile la sola versione editoriale.</p>
+        <form class="genome" data-genome>
+          <div class="seq" aria-label="Sequenza di basi dell'organismo">
+            <p class="seq__row" data-strand="0"></p>
+            <p class="seq__row seq__row--c" data-strand="1" aria-hidden="true"></p>
+          </div>
+          <div class="gene gene--structure">
+            <label for="gene-structure">Struttura</label>
+            <output for="gene-structure" data-out="structure">grappolo · 10</output>
+            <input type="range" id="gene-structure" data-gene="structure" min="0" max="100" step="1" value="10">
+          </div>
+          <div class="gene gene--growth">
+            <label for="gene-growth">Crescita</label>
+            <output for="gene-growth" data-out="growth">— cellule</output>
+            <input type="range" id="gene-growth" data-gene="growth" min="0" max="100" step="1" value="78">
+          </div>
+          <div class="gene gene--luminosity">
+            <label for="gene-luminosity">Luminosità</label>
+            <output for="gene-luminosity" data-out="luminosity">55%</output>
+            <input type="range" id="gene-luminosity" data-gene="luminosity" min="0" max="100" step="1" value="55">
+          </div>
+          <div class="genome__actions">
+            <button type="button" class="btn" data-mutate>Mutazione casuale</button>
+            <button type="button" class="btn btn--quiet" data-reset>Ripristina</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="finale" data-beat="Forma definitiva" data-len="240" style="--len:240">
+      <div class="copy copy--end" data-copy data-in="0.47" data-out="1.2" data-fade="0.12" data-veil="0">
+        <h2 class="closing">Il futuro non si costruisce. Si coltiva.</h2>
+        <p class="cap cap--center">Biotecnologia · materiali viventi · ricerca biomimetica</p>
+        <div class="end__actions">
+          <button type="button" class="btn" data-restart>Ricomincia</button>
+          <button type="button" class="btn btn--quiet" data-share hidden>Condividi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    <p>VISCERA è un brand immaginario. Concept dimostrativo di Two Buttons — Creative Tech Studio.</p>
+  </footer>
+</body>
+</html>

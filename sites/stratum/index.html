@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>STRATUM — Earth Is Not Silent</title>
+  <meta name="description" content="STRATUM, tecnologie per il sottosuolo: un paesaggio che si spacca e una discesa in tempo reale attraverso strati, basalti, cristalli, faglie e magma. Concept dimostrativo, brand immaginario.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c0b0a">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="STRATUM">
+  <meta property="og:title" content="STRATUM — Earth Is Not Silent">
+  <meta property="og:description" content="There is another world beneath your feet. Dalla superficie alla camera magmatica, in un solo movimento.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="STRATUM — Earth Is Not Silent">
+  <meta name="twitter:description" content="There is another world beneath your feet. Dalla superficie alla camera magmatica, in un solo movimento.">
+  <meta name="twitter:image" content="media/og.jpg">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Salta al contenuto</a>
+  <!-- marchio e wordmark: definiti una volta, riusati con <use> -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="mark" viewBox="0 0 100 100">
+        <path d="M0 0H58L54.4 20H0zM0 24H53.68L49.72 46H0zM0 50H49L45.76 68H0zM0 72H45.04L40 100H0zM62 0H100V6H60.92zM60.2 10H100V30H56.6zM55.88 34H100V56H51.92zM51.2 60H100V78H47.96zM47.24 82H100V100H44z"/>
+      </symbol>
+      <path id="wm-glyphs" d="M468 698Q379 698 302 687.5Q225 677 167 651.5Q109 626 76 580.5Q43 535 43 466Q43 464 43 460.5Q43 457 44 453H285Q284 457 284 460.5Q284 464 284 467Q284 497 304 513Q324 529 360 534.5Q396 540 443 540Q462 540 482.5 539.5Q503 539 522.5 536.5Q542 534 557.5 529Q573 524 582.5 515.5Q592 507 592 494Q592 476 569.5 466Q547 456 508.5 450.5Q470 445 422.5 440Q375 435 324 427Q273 419 225.5 404.5Q178 390 139.5 365Q101 340 78.5 301Q56 262 56 206Q56 146 87.5 104Q119 62 173 36Q227 10 297 -2Q367 -14 443 -14Q521 -14 589.5 -2.5Q658 9 710.5 34Q763 59 793 99.5Q823 140 823 198V210H584V206Q584 186 571 170.5Q558 155 529 145.5Q500 136 453 136Q405 136 373 142Q341 148 325.5 158.5Q310 169 310 181Q310 199 332.5 209Q355 219 393.5 224.5Q432 230 479.5 235Q527 240 578 247.5Q629 255 676.5 268.5Q724 282 762.5 306Q801 330 823.5 367Q846 404 846 458Q846 543 796.5 596Q747 649 661.5 673.5Q576 698 468 698Z M1217 686V187H925V-2H1756V187H1464V686Z M1873 686V-2H2469Q2546 -2 2597.5 30Q2649 62 2675 114Q2701 166 2701 226Q2701 295 2670.5 348.5Q2640 402 2581 434L2717 686H2438L2334 471H2120V686ZM2120 300H2382Q2410 300 2429 282.5Q2448 265 2448 234Q2448 213 2439 198.5Q2430 184 2415.5 176.5Q2401 169 2382 169H2120Z M2770 686 3103 -2H3375L3708 686H3443L3402 595H3065L3025 686ZM3140 424H3327L3279 308Q3276 300 3271 286.5Q3266 273 3260 256Q3254 239 3248.5 222Q3243 205 3238 191H3231Q3225 208 3217 230Q3209 252 3201.5 273Q3194 294 3188 308Z M4051 686V187H3759V-2H4590V187H4298V686Z M5127 698Q4985 698 4892 658.5Q4799 619 4753 542.5Q4707 466 4707 355V-2H4954V344Q4954 430 4999.5 478Q5045 526 5127 526Q5210 526 5255.5 478Q5301 430 5301 344V-2H5548V355Q5548 466 5502 542.5Q5456 619 5362.5 658.5Q5269 698 5127 698Z M5716 686V-2H6104L6189 250Q6197 271 6205 298.5Q6213 326 6220.5 353.5Q6228 381 6233 401H6240Q6245 382 6252.5 356Q6260 330 6268.5 301.5Q6277 273 6285 250L6370 -2H6746V686H6499V386Q6499 361 6499.5 331Q6500 301 6501 272Q6502 243 6502 222H6494Q6487 245 6477.5 275.5Q6468 306 6458.5 335.5Q6449 365 6441 386L6333 686H6114L6006 386Q5995 354 5984.5 322.5Q5974 291 5966 264.5Q5958 238 5953 222H5945Q5946 238 5946.5 264.5Q5947 291 5947.5 322.5Q5948 354 5948 386V686Z"/>
+      <clipPath id="wm-west"><path d="M-20 -80H3745L3545 800H-20z"/></clipPath>
+      <clipPath id="wm-east"><path d="M3745 -80H6860V800H3545z"/></clipPath>
+      <mask id="wm-cuts" maskUnits="userSpaceOnUse" x="-20" y="-80" width="6880" height="900">
+        <rect x="-20" y="-80" width="6880" height="900" fill="#fff"/>
+        <rect x="-20" y="206" width="6880" height="22" fill="#000"/>
+        <rect x="-20" y="448" width="6880" height="22" fill="#000"/>
+      </mask>
+      <symbol id="wordmark" viewBox="0 -20 6820 770">
+        <g clip-path="url(#wm-west)"><use href="#wm-glyphs" mask="url(#wm-cuts)"/></g>
+        <g clip-path="url(#wm-east)"><g transform="translate(0 46)"><use href="#wm-glyphs" mask="url(#wm-cuts)"/></g></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- loader: una stratificazione che si deposita dal basso; ogni strato è una tappa reale del caricamento -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento di STRATUM">
+    <i class="loader__half loader__half--w" aria-hidden="true"></i>
+    <i class="loader__half loader__half--e" aria-hidden="true"></i>
+    <div class="loader__body">
+      <div class="loader__head">
+        <svg class="loader__mark" aria-hidden="true"><use href="#mark"/></svg>
+        <p class="loader__pct"><span data-loader-pct>0</span><small>%</small></p>
+      </div>
+      <ol class="loader__column" data-loader-column aria-hidden="true"></ol>
+      <p class="loader__stage" data-loader-stage>Deposito degli strati</p>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="brand" href="#superficie" data-jump="0" aria-label="STRATUM, torna in superficie">
+      <svg class="brand__mark" aria-hidden="true"><use href="#mark"/></svg>
+      <svg class="brand__word" viewBox="0 -20 6820 770" aria-hidden="true"><use href="#wordmark"/></svg>
+    </a>
+    <p class="top__claim" lang="en">Earth Is Not Silent</p>
+  </header>
+
+  <!-- indicatore di profondità: una carota di perforazione. È anche la navigazione. -->
+  <nav class="core" aria-label="Profondità: salta a uno strato">
+    <ol class="core__col">
+      <li><a href="#superficie" data-jump class="core__seg core__seg--surface"><i aria-hidden="true"></i><span>Superficie</span></a></li>
+      <li><a href="#sezione" data-jump class="core__seg core__seg--section"><i aria-hidden="true"></i><span>Sezione</span></a></li>
+      <li><a href="#sedimenti" data-jump class="core__seg core__seg--sediment"><i aria-hidden="true"></i><span>Strati sedimentari</span></a></li>
+      <li><a href="#basalti" data-jump class="core__seg core__seg--basalt"><i aria-hidden="true"></i><span>Formazioni rocciose</span></a></li>
+      <li><a href="#cristalli" data-jump class="core__seg core__seg--crystal"><i aria-hidden="true"></i><span>Cavità cristalline</span></a></li>
+      <li><a href="#faglie" data-jump class="core__seg core__seg--fault"><i aria-hidden="true"></i><span>Faglie geologiche</span></a></li>
+      <li><a href="#magma" data-jump class="core__seg core__seg--magma"><i aria-hidden="true"></i><span>Zone magmatiche</span></a></li>
+      <li><a href="#camera" data-jump class="core__seg core__seg--chamber"><i aria-hidden="true"></i><span>Camera magmatica</span></a></li>
+    </ol>
+    <div class="core__bit" data-core-bit aria-hidden="true">
+      <p class="core__read"><b data-depth>0</b><span>m</span></p>
+      <p class="core__unit">profondità simulata</p>
+    </div>
+  </nav>
+
+  <main class="track" id="contenuto" data-track tabindex="-1">
+
+    <section id="superficie" data-beat="Superficie" data-len="160" style="--len:160">
+      <div class="copy copy--hero" data-copy data-in="0" data-out="0.56" data-fade="0.14">
+        <p class="tag"><span>Tecnologie per il sottosuolo</span><span class="tag__n">Tav. 00 — Superficie</span></p>
+        <h1 class="title title--hero" lang="en">
+          <span class="ln"><span>There is <br class="br-m">another world</span></span>
+          <span class="ln"><span>beneath <br class="br-m">your feet.</span></span>
+        </h1>
+      </div>
+      <div class="copy copy--lede" data-copy data-in="0" data-out="0.5" data-fade="0.14">
+        <p class="lede">Sotto ogni paesaggio c’è un archivio. STRATUM costruisce gli strumenti per aprirlo e leggerlo, uno strato alla volta.</p>
+        <p class="hint"><i aria-hidden="true"></i>Scorri per scendere</p>
+        <p class="fallback-note">Questo dispositivo non mette a disposizione WebGL 2: stai leggendo la versione editoriale, senza la scena in tempo reale.</p>
+      </div>
+    </section>
+
+    <section id="sezione" data-beat="Sezione" data-len="230" style="--len:230">
+      <div class="copy copy--zone copy--section" data-copy data-in="0.1" data-out="0.9" data-fade="0.08">
+        <p class="tag"><span>Tav. 01</span><span class="tag__n">Sezione interattiva</span></p>
+        <h2 class="title title--section">La sezione</h2>
+        <p class="plate">La frattura ha aperto il rilievo come un libro. Sposta il taglio per togliere gli strati di superficie; accendi le onde per vedere quanto in fretta ogni roccia le lascia passare.</p>
+      </div>
+      <div class="lab" data-copy data-in="0.1" data-out="0.9" data-fade="0.08" data-lab>
+        <div class="lab__cut">
+          <label class="lab__label" for="cut">Taglio</label>
+          <output class="lab__out" for="cut" data-cut-out>Nessuno strato rimosso</output>
+          <input class="lab__range" id="cut" type="range" min="0" max="100" step="1" value="0" aria-describedby="cut-help">
+          <p class="sr-only" id="cut-help">Sposta il cursore verso destra per rimuovere gli strati superficiali e scoprire quelli sottostanti.</p>
+        </div>
+        <div class="lab__btns">
+          <button class="btn" type="button" data-waves aria-pressed="false"><i aria-hidden="true"></i><span data-waves-label>Accendi le onde sismiche</span></button>
+          <button class="btn btn--line" type="button" data-hypo>Sposta l’ipocentro</button>
+          <div class="lab__orbit" role="group" aria-label="Ruota la vista">
+            <button class="btn btn--sq" type="button" data-orbit="-1" aria-label="Ruota la vista a sinistra"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6"/></svg></button>
+            <button class="btn btn--sq" type="button" data-orbit="1" aria-label="Ruota la vista a destra"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 2 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <p class="lab__legend" data-legend><span class="lab__p">P · compressione, rapide</span><span class="lab__s">S · taglio, lente</span><span class="lab__tip" data-tip>Tocca la sezione per spostare l’ipocentro</span></p>
+      </div>
+      <div class="hypo" data-hypo-mark aria-hidden="true"><i></i><span>Ipocentro</span></div>
+    </section>
+
+    <section id="sedimenti" data-beat="Strati sedimentari" data-len="170" style="--len:170">
+      <div class="copy copy--zone copy--sediment" data-copy data-in="0.3" data-out="0.86">
+        <p class="tag"><span>N° 01</span><span class="tag__n">Linea Carota</span></p>
+        <h2 class="title title--sediment"><span class="ln"><span>Strati</span></span><span class="ln"><span>sedimentari</span></span></h2>
+        <p class="plate">Ogni banda è un deposito: sabbia, fango, cenere. Il più antico sta sotto, il più recente sopra. Si legge dal basso, come una pagina. <span class="plate__b">Carota è lo scanner STRATUM che legge i campioni di perforazione banda per banda.</span></p>
+      </div>
+    </section>
+
+    <section id="basalti" data-beat="Formazioni rocciose" data-len="170" style="--len:170">
+      <div class="copy copy--zone copy--basalt" data-copy data-in="0.16" data-out="0.84">
+        <p class="tag"><span>N° 02</span><span class="tag__n">Linea Colonna</span></p>
+        <h2 class="title title--basalt"><span class="ln"><span>Formazioni</span></span><span class="ln"><span>rocciose</span></span></h2>
+        <p class="plate">Quando la lava si raffredda si contrae e si spezza in colonne, spesso a sei lati. Nessuno le ha scolpite: è la geometria del raffreddamento. <span class="plate__b">Colonna è il rilievo strutturale STRATUM: giunti, fratture e direzioni di una formazione, in tre dimensioni.</span></p>
+      </div>
+    </section>
+
+    <section id="cristalli" data-beat="Cavità cristalline" data-len="190" style="--len:190">
+      <div class="copy copy--zone copy--crystal" data-copy data-in="0.2" data-out="0.84">
+        <p class="tag"><span>N° 03</span><span class="tag__n">Linea Lente</span></p>
+        <h2 class="title title--crystal"><span class="ln"><span>Cavità</span></span><span class="ln"><span>cristalline</span></span></h2>
+        <p class="plate">In una cavità chiusa i minerali hanno tempo e spazio: crescono verso il centro, una faccia alla volta. L’unica luce è quella della macchina. <span class="plate__b">Lente è l’ottica STRATUM per riconoscere i minerali dal modo in cui piegano la luce.</span></p>
+      </div>
+    </section>
+
+    <section id="faglie" data-beat="Faglie geologiche" data-len="170" style="--len:170">
+      <div class="copy copy--zone copy--fault" data-copy data-in="0.16" data-out="0.84">
+        <p class="tag"><span>N° 04</span><span class="tag__n">Linea Sismo</span></p>
+        <h2 class="title title--fault"><span class="ln"><span>Faglie</span></span><span class="ln"><span>geologiche</span></span></h2>
+        <p class="plate">Una faglia è una frattura lungo cui la roccia si è mossa. Gli strati non combaciano più: quello scarto è la misura dello spostamento. Quando la tensione si scarica, parte un’onda. <span class="plate__b">Sismo è la rete di ascolto STRATUM: sensori che registrano come le onde attraversano il terreno.</span></p>
+      </div>
+    </section>
+
+    <section id="magma" data-beat="Zone magmatiche" data-len="170" style="--len:170">
+      <div class="copy copy--zone copy--magma" data-copy data-in="0.16" data-out="0.84">
+        <p class="tag"><span>N° 05</span><span class="tag__n">Linea Termo</span></p>
+        <h2 class="title title--magma"><span class="ln"><span>Zone</span></span><span class="ln"><span>magmatiche</span></span></h2>
+        <p class="plate">Qui la roccia non è più solida per intero. Le vene incandescenti cercano le fratture e le allargano. L’aria trema: è il calore. <span class="plate__b">Termo è la sonda STRATUM per seguire la temperatura dove nessuno strumento può restare a lungo.</span></p>
+      </div>
+    </section>
+
+    <section id="camera" data-beat="Camera magmatica" data-len="270" style="--len:270">
+      <div class="copy copy--zone copy--chamber" data-copy data-in="0.07" data-out="0.4">
+        <p class="tag"><span>N° 06</span><span class="tag__n">Fine della discesa</span></p>
+        <h2 class="title title--chamber"><span class="ln"><span>Camera</span></span><span class="ln"><span>magmatica</span></span></h2>
+        <p class="plate">Il magma si raffredda. Quello che era fuoco diventa roccia, e la roccia, col tempo, diventa strato. Tutto quello che hai attraversato è cominciato così.</p>
+      </div>
+      <div class="copy copy--end" data-copy data-in="0.8" data-out="1.4" data-fade="0.1">
+        <h2 class="end__logo"><span class="sr-only">STRATUM</span><svg viewBox="0 -20 6820 770" aria-hidden="true"><use href="#wordmark"/></svg></h2>
+        <p class="end__claim" lang="en">Earth Is Not Silent</p>
+        <p class="end__line">Tecnologie per ascoltare, misurare e leggere il sottosuolo.</p>
+        <div class="end__actions">
+          <button class="btn" type="button" data-restart>Ricomincia dalla superficie</button>
+          <button class="btn btn--line" type="button" data-share hidden>Condividi</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="concept-note">
+    <p>STRATUM è un brand immaginario. Concept dimostrativo di Two Buttons — Creative Tech Studio. Profondità, sezioni e onde sono simulazioni a scopo dimostrativo.</p>
+  </footer>
+</body>
+</html>

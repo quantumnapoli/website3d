@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" role="img" aria-label="KINETICA">
+  <title>KINETICA</title>
+  <!-- marchio: studio di moto, un quadrato in tre rotazioni -->
+  <g fill="none" stroke="#1b1c1e" stroke-width="2">
+    <rect x="20" y="20" width="56" height="56"/>
+    <rect x="20" y="20" width="56" height="56" transform="rotate(30 48 48)"/>
+  </g>
+  <rect x="20" y="20" width="56" height="56" transform="rotate(60 48 48)" fill="none" stroke="#e63a1e" stroke-width="2"/>
+  <!-- wordmark compatto, tracciato a mano su una griglia di aste: non dipende da un font installato -->
+  <g fill="#1b1c1e">
+    <!-- K -->
+    <path d="M112 26h11v18l15-18h13l-16 19 17 25h-13l-12-18-4 5v13h-11z"/>
+    <!-- I -->
+    <path d="M157 26h11v44h-11z"/>
+    <!-- N -->
+    <path d="M176 26h11l17 26V26h11v44h-11l-17-26v26h-11z"/>
+    <!-- E -->
+    <path d="M223 26h32v9h-21v8h19v9h-19v9h21v9h-32z"/>
+    <!-- T -->
+    <path d="M259 26h37v9h-13v35h-11V35h-13z"/>
+    <!-- I -->
+    <path d="M301 26h11v44h-11z"/>
+    <!-- C -->
+    <path d="M342 25c11 0 19 6 21 16h-11c-1.600-4-5-7-10-7-7 0-11.500 5.500-11.500 14S335 62 342 62c5 0 8.400-3 10-7h11c-2 10-10 16-21 16-13 0-22.500-9.500-22.500-23S329 25 342 25z"/>
+    <!-- A -->
+    <path d="M383 26h13l16 44h-12l-2.800-8.500h-15.500L379 70h-12zm1.600 26.500h9.700L389.500 37z"/>
+  </g>
+</svg>

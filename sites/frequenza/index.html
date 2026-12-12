@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FREQUENZA — See What You Hear</title>
+  <meta name="description" content="FREQUENZA: sound design, strumenti elettronici e installazioni sonore. Un'esperienza 3D in tempo reale in cui il suono diventa materia, con un sintetizzatore da suonare nel browser.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FREQUENZA">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="FREQUENZA — See What You Hear">
+  <meta property="og:description" content="Il suono come materia: una sfera di metallo liquido, figure di Chladni e un sintetizzatore vero, tutto generato in tempo reale nel browser.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Una sfera di metallo liquido deformata dal suono su fondo nero, con il titolo Sound has a shape.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FREQUENZA — See What You Hear">
+  <meta name="twitter:description" content="Il suono come materia: sfera di metallo liquido, figure di Chladni e un sintetizzatore vero nel browser.">
+  <meta name="twitter:image" content="media/og.jpg">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- Loader: una linea piatta che prende ampiezza. La parte che oscilla è la frazione caricata. -->
+  <div class="loader" data-loader>
+    <canvas class="loader__wave" data-loader-wave aria-hidden="true"></canvas>
+    <p class="loader__read" role="status"><span data-loader-pct>000</span> % <span class="loader__label" data-loader-label>segnale</span></p>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="brand" href="#hero" aria-label="FREQUENZA, torna all'inizio">
+      <img src="media/logo.svg" alt="" width="1320" height="136">
+    </a>
+    <p class="top__read" aria-hidden="true"><span data-top-hz>— Hz</span><span class="top__sep"></span><span data-top-src>segnale simulato</span></p>
+    <div class="top__ctl">
+      <button class="tgl" type="button" data-goto="synth"><span class="tgl__keys" aria-hidden="true"><i></i><i></i><i></i></span>Synth</button>
+      <button class="tgl tgl--sound" type="button" data-sound aria-pressed="false">
+        <span class="tgl__meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-sound-label>Suono spento</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Telaio da hardware di studio: linee da 1 px ed etichette ruotate lungo i bordi -->
+  <div class="frame" aria-hidden="true">
+    <i class="frame__l"></i><i class="frame__r"></i>
+    <p class="frame__tag frame__tag--l">Frequenza <span>/</span> strumenti <span>·</span> sound design <span>·</span> installazioni</p>
+    <p class="frame__tag frame__tag--r"><span data-frame-ch>CH 00</span> <span>/</span> <span data-frame-name>Signal</span></p>
+  </div>
+
+  <main class="track" data-track>
+    <section id="hero" data-beat="Signal" data-len="140" style="--len:140">
+      <div class="copy copy--hero" data-copy data-in="0" data-out="0.74" data-fade="0.14">
+        <p class="kick"><span class="kick__hz">In</span><span lang="en">See What You Hear</span></p>
+        <h1 class="display display--hero" lang="en" data-eq><span class="ln">Sound has</span> <span class="ln">a shape.</span></h1>
+        <div class="hero__side">
+          <p class="lede">Strumenti elettronici, sound design, installazioni sonore. Qui il suono è materia: la sfera si muove su una composizione originale, generata nota per nota nel tuo browser.</p>
+          <div class="gate" data-gate>
+            <button class="btn btn--main" type="button" data-sound-on>Attiva il suono</button>
+            <button class="btn" type="button" data-sound-off>Continua in silenzio</button>
+          </div>
+          <p class="hint" data-gate-note>In silenzio la scena segue lo stesso spartito.</p>
+          <p class="nogl">Questo browser non mette a disposizione WebGL2: la scena e il sintetizzatore non possono partire. Qui sotto restano i testi di ogni sezione.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="frequency" data-beat="Frequency" data-len="170" style="--len:170">
+      <div class="copy copy--sec copy--r" data-copy>
+        <p class="kick"><span class="kick__hz">440 Hz</span>Onde stazionarie</p>
+        <h2 class="display" lang="en" data-eq>Frequency</h2>
+        <div class="body">
+          <p>Una nota tenuta non scorre sulla superficie: la divide. Ci sono zone che oscillano e linee che restano ferme, e ogni altezza disegna la sua mappa. I nostri oscillatori nascono da qui: prima la forma, poi il timbro.</p>
+          <p class="read" data-read="frequency" aria-hidden="true">modo l 3 · m 2 — 213 Hz</p>
+          <p class="hint"><span class="only-fine">Muovi il puntatore in orizzontale: cambia il modo di vibrazione.</span><span class="only-coarse">Tocca a sinistra o a destra: cambia il modo di vibrazione.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="rhythm" data-beat="Rhythm" data-len="170" style="--len:170">
+      <div class="copy copy--sec copy--l" data-copy>
+        <p class="kick"><span class="kick__hz">2 Hz</span>Frammentazione a tempo</p>
+        <h2 class="display" lang="en" data-eq>Rhythm</h2>
+        <div class="body">
+          <p>Centoventi colpi al minuto sono una frequenza di due hertz: troppo lenta per essere una nota, giusta per essere un passo. A ogni colpo la materia si spacca e si richiude. Sedici passi per giro, come nei sequencer che disegniamo.</p>
+          <p class="read" data-read="rhythm" aria-hidden="true">120 BPM — passo 01/16</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="resonance" data-beat="Resonance" data-len="190" style="--len:190">
+      <div class="copy copy--sec copy--r" data-copy>
+        <p class="kick"><span class="kick__hz">245 Hz</span>Figure di Chladni</p>
+        <h2 class="display" lang="en" data-eq>Resonance</h2>
+        <div class="body">
+          <p>Fai vibrare una lastra e la sabbia abbandona i punti che si muovono: si raccoglie dove tutto resta fermo. Cambia la frequenza e il disegno si riorganizza. Le nostre installazioni lavorano così: superfici accordate, da guardare mentre suonano.</p>
+          <p class="read" data-read="resonance" aria-hidden="true">figura n 1 · m 2 — 245 Hz</p>
+          <p class="hint">Scorri: la frequenza sale e la figura cambia.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="distortion" data-beat="Distortion" data-len="160" style="--len:160">
+      <div class="copy copy--sec copy--l" data-copy>
+        <p class="kick"><span class="kick__hz">8 kHz</span>Saturazione</p>
+        <h2 class="display" lang="en" data-eq>Distortion</h2>
+        <div class="body">
+          <p>Spingi un'onda oltre il margine e viene tagliata. Dal taglio nascono armoniche che prima non c'erano: la saturazione non è un difetto, è un colore. Nei nostri circuiti si dosa con una manopola sola.</p>
+          <p class="read" data-read="distortion" aria-hidden="true">drive 000 % — clip</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="synth" data-beat="Synth" data-len="230" style="--len:230">
+      <div class="copy copy--synth" data-copy data-in="0.06" data-out="0.94" data-fade="0.06">
+        <p class="kick"><span class="kick__hz">Out</span>Ingresso aperto</p>
+        <h2 class="display display--small" data-eq>Adesso suona tu.</h2>
+        <div class="body">
+          <p>Tastiera, otto pad, forma d'onda, filtro e intensità. Ogni nota lascia un'onda sulla sfera. Il registratore tiene quattro battute e le ripete: è la tua composizione.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="silence" data-beat="Silence" data-len="210" style="--len:210">
+      <div class="copy copy--sec copy--l" data-copy data-in="0.04" data-out="0.34" data-fade="0.08">
+        <p class="kick"><span class="kick__hz">0 Hz</span>Convergenza</p>
+        <h2 class="display" lang="en" data-eq>Silence</h2>
+        <div class="body">
+          <p>Tutte le frequenze tornano a un punto. Il volume scende, la materia si chiude. Anche il silenzio si progetta: è lo spazio che dà forma a tutto il resto.</p>
+          <p class="read" data-read="silence" aria-hidden="true">livello −00.0 dB</p>
+        </div>
+      </div>
+      <div class="copy copy--end" data-copy data-in="0.76" data-out="1.2" data-fade="0.08">
+        <p class="claim" lang="en">See What You Hear.</p>
+        <p class="end__line">Strumenti elettronici, sound design e installazioni sonore.</p>
+        <div class="end__ctl">
+          <button class="btn btn--main" type="button" data-restart>Ricomincia</button>
+          <button class="btn" type="button" data-share hidden>Condividi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigazione: lo spettro in basso. Barre FFT vive su tutta la larghezza, divise in cinque bande. -->
+  <nav class="spectrum" aria-label="Sezioni">
+    <canvas class="spectrum__bars" data-spectrum aria-hidden="true"></canvas>
+    <ol class="spectrum__bands">
+      <li><button type="button" data-goto="frequency"><span class="b__hz">440 Hz</span><span class="b__n" lang="en">Frequency</span></button></li>
+      <li><button type="button" data-goto="rhythm"><span class="b__hz">2 Hz</span><span class="b__n" lang="en">Rhythm</span></button></li>
+      <li><button type="button" data-goto="resonance"><span class="b__hz">245 Hz</span><span class="b__n" lang="en">Resonance</span></button></li>
+      <li><button type="button" data-goto="distortion"><span class="b__hz">8 kHz</span><span class="b__n" lang="en">Distortion</span></button></li>
+      <li><button type="button" data-goto="silence"><span class="b__hz">0 Hz</span><span class="b__n" lang="en">Silence</span></button></li>
+    </ol>
+  </nav>
+
+  <!-- Il sintetizzatore viene costruito da js/synth.js, caricato con import() quando la sua battuta si avvicina. -->
+  <section class="synth" data-synth aria-label="Sintetizzatore" hidden></section>
+
+  <footer class="concept-note">
+    <p>FREQUENZA è un brand immaginario. Concept dimostrativo di Two Buttons — Creative Tech Studio.</p>
+  </footer>
+</body>
+</html>
