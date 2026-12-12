@@ -97,4 +97,13 @@ export default async function (page, shot, ok) {
   await page.waitForFunction(() => window.__exp.debug.gravity.field > 0.95, null, { timeout: 30000 }).catch(() => {});
   const g2 = await page.evaluate(() => ({ ...window.__exp.debug.gravity }));
   ok('GRAVITY: un click sulla scena ripristina il campo', g2.field > 0.9 && g2.inversions === g1.inversions + 1, `campo ${g1.field.toFixed(2)} → ${g2.field.toFixed(2)}`);
+
+  // ——— Fondo della scena: vol3 check perde e ripristina il contesto prima di queste azioni, e al ripristino three
+  // riporta il colore di fondo a nero. Il sito lo rimette avorio: si legge il valore dal renderer (lineare). ———
+  const clear = await page.evaluate(() => {
+    const c = window.__exp.stage.renderer.getClearColor({ copy(o) { this.r = o.r; this.g = o.g; this.b = o.b; return this; } });
+    return [c.r, c.g, c.b];
+  });
+  ok('il fondo della scena è avorio (anche dopo il ripristino del contesto)', clear[0] > 0.85 && clear[1] > 0.8 && clear[2] > 0.75,
+    `lineare ${clear.map((v) => v.toFixed(3)).join(' ')}`);
 }

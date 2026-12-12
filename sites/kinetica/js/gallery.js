@@ -89,7 +89,12 @@ export function createGallery(ctx, layout, factories) {
           try {
             const prev = renderer.getRenderTarget();
             renderer.setRenderTarget(post.target);
-            const pending = renderer.compileAsync(mod.group, camera, scene);
+            // senza l'estensione compileAsync la chiederebbe comunque (three avvisa in console): si compila in modo
+            // sincrono a sala ancora nascosta e si lascia passare un fotogramma
+            const parallel = renderer.extensions.has('KHR_parallel_shader_compile');
+            const pending = parallel
+              ? renderer.compileAsync(mod.group, camera, scene)
+              : (renderer.compile(mod.group, camera, scene), new Promise((r) => setTimeout(r, 0)));
             renderer.setRenderTarget(prev);
             await pending;
           } catch (e) { /* si compilerà al primo disegno */ }

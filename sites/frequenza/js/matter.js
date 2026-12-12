@@ -1,9 +1,9 @@
-// FREQUENZA — la materia: un'icosfera densa divisa in celle, deformata nel vertex shader.
+// FREQUENZA — la materia: un'icosfera densa divisa in celle di Voronoi dai lati dritti, deformata nel vertex shader.
 // Qui si costruisce la geometria (una sola volta, a fette per non bloccare il thread principale) e si
 // espone l'interfaccia che la regia usa a ogni frame: parametri di forma, modi, impulsi.
 import * as THREE from 'three';
 import { rng } from '../_shared/engine/vol3/index.js';
-import { MATTER_VERT, MATTER_FRAG, CORE_VERT, CORE_FRAG } from './shaders/matter.glsl.js';
+import { MATTER_VERT, MATTER_FRAG, CORE_VERT, CORE_FRAG, PLATE_RIM } from './shaders/matter.glsl.js';
 
 /** Modi dell'onda stazionaria (l, m): armoniche sferiche reali, dal più semplice al più fitto. */
 export const MODES = [[2, 0], [3, 2], [4, 2], [5, 3], [6, 4], [7, 4], [8, 6], [10, 5]];
@@ -24,13 +24,66 @@ function legendre(l, m, x) {
 const MODE_K = MODES.map(([l, m]) => { let mx = 0; for (let i = 0; i <= 400; i++) mx = Math.max(mx, Math.abs(legendre(l, m, -1 + i / 200))); return 1 / mx; });
 
 /**
- * Costruisce la geometria: icosfera non indicizzata → celle attorno a punti di Fibonacci → vertici saldati
- * dentro la cella e duplicati sul bordo (indicizzata: circa un quarto dei vertici della versione non indicizzata).
+ * Taglia un poligono convesso (x, y, z in fila) col semispazio n·p ≥ 0. Il piano passa per l'origine, quindi i
+ * punti nuovi, riportati sulla sfera unitaria, restano sul piano: i due lati di un taglio combaciano.
+ */
+function clip(poly, nx, ny, nz) {
+  const out = [], n = poly.length / 3, nn = nx * nx + ny * ny + nz * nz;
+  let ax = poly[n * 3 - 3], ay = poly[n * 3 - 2], az = poly[n * 3 - 1];
+  let da = ax * nx + ay * ny + az * nz;
+  for (let i = 0; i < n; i++) {
+    const bx = poly[i * 3], by = poly[i * 3 + 1], bz = poly[i * 3 + 2];
+    const db = bx * nx + by * ny + bz * nz;
+    if ((da >= 0) !== (db >= 0)) {
+      const t = da / (da - db);
+      let x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
+      const r = (x * nx + y * ny + z * nz) / nn;
+      x -= nx * r; y -= ny * r; z -= nz * r;
+      const l = Math.hypot(x, y, z);
+      out.push(x / l, y / l, z / l);
+    }
+    if (db >= 0) out.push(bx, by, bz);
+    ax = bx; ay = by; az = bz; da = db;
+  }
+  return out;
+}
+
+/** Come clip(), ma per un parallelo y = h (piano che non passa per l'origine): i punti nuovi restano sul parallelo. */
+function clipLat(poly, h, above) {
+  const out = [], n = poly.length / 3, s = above ? 1 : -1, rr = Math.sqrt(1 - h * h);
+  let ax = poly[n * 3 - 3], ay = poly[n * 3 - 2], az = poly[n * 3 - 1];
+  let da = s * (ay - h);
+  for (let i = 0; i < n; i++) {
+    const bx = poly[i * 3], by = poly[i * 3 + 1], bz = poly[i * 3 + 2];
+    const db = s * (by - h);
+    if ((da >= 0) !== (db >= 0)) {
+      const t = da / (da - db);
+      const x = ax + (bx - ax) * t, z = az + (bz - az) * t, l = Math.hypot(x, z) || 1;
+      out.push((x / l) * rr, h, (z / l) * rr);
+    }
+    if (db >= 0) out.push(bx, by, bz);
+    ax = bx; ay = by; az = bz; da = db;
+  }
+  return out;
+}
+
+/**
+ * Cuciture: linee lungo cui la maglia ha sempre uno spigolo, [nx, ny, nz, w] con n·p = w.
+ * Le due diagonali sono gli angoli della lastra, l'equatore e i due paralleli ±PLATE_RIM il suo bordo.
+ */
+const SEAMS = [[1, 0, -1, 0], [1, 0, 1, 0], [0, 1, 0, 0], [0, 1, 0, PLATE_RIM], [0, 1, 0, -PLATE_RIM]];
+const EPS = 1e-6;
+const crosses = (a, b, c) => (a > EPS || b > EPS || c > EPS) && (a < -EPS || b < -EPS || c < -EPS);
+
+/**
+ * Costruisce la geometria: icosfera → celle di Voronoi attorno a punti di Fibonacci. I triangoli che stanno a
+ * cavallo di due o più celle vengono tagliati lungo le bisettrici (cerchi massimi), così ogni tessera ha lati
+ * dritti invece di seguire la maglia. Vertici saldati dentro la cella e duplicati sul bordo, geometria indicizzata.
  */
 async function buildGeometry(detail, cells, yieldFrame) {
   const ico = new THREE.IcosahedronGeometry(1, detail);
   const src = ico.attributes.position.array;
-  const tris = src.length / 9;
+  const srcTris = src.length / 9;
   const rand = rng(7);
 
   // centri delle celle: spirale di Fibonacci con un po' di disordine
@@ -45,31 +98,104 @@ async function buildGeometry(detail, cells, yieldFrame) {
     cr[i * 3] = rand(); cr[i * 3 + 1] = rand(); cr[i * 3 + 2] = rand();
   }
 
-  const map = new Map();
-  const pos = [], cen = [], rnd = [];
-  const index = new Uint32Array(tris * 3);
-  let count = 0, t0 = performance.now();
   const Q = 4096, W = 2 * Q + 1;
-  for (let t = 0; t < tris; t++) {
+  const qkey = (x, y, z) => ((Math.round(x * Q) + Q) * W + (Math.round(y * Q) + Q)) * W + (Math.round(z * Q) + Q);
+
+  // cella più vicina a un vertice dell'icosfera (ogni vertice è condiviso da sei triangoli: si calcola una volta)
+  const nearCache = new Map();
+  const nearest = (x, y, z) => {
+    const k = qkey(x, y, z);
+    let b = nearCache.get(k);
+    if (b === undefined) {
+      let bd = -2; b = 0;
+      for (let c = 0; c < cells; c++) { const dd = x * cx[c] + y * cy[c] + z * cz[c]; if (dd > bd) { bd = dd; b = c; } }
+      nearCache.set(k, b);
+    }
+    return b;
+  };
+
+  const map = new Map();
+  const pos = [], cen = [], rnd = [], index = [];
+  let count = 0, t0 = performance.now();
+  const vid = (x, y, z, cell) => {
+    const key = qkey(x, y, z) * 2048 + cell;
+    let id = map.get(key);
+    if (id === undefined) {
+      id = count++;
+      map.set(key, id);
+      pos.push(x, y, z);
+      cen.push(cx[cell], cy[cell], cz[cell]);
+      rnd.push(cr[cell * 3], cr[cell * 3 + 1], cr[cell * 3 + 2]);
+    }
+    return id;
+  };
+  // poligono convesso → ventaglio di triangoli (quelli degeneri si saltano)
+  const emit = (poly, cell) => {
+    const n = poly.length / 3;
+    if (n < 3) return;
+    const i0 = vid(poly[0], poly[1], poly[2], cell);
+    let i1 = vid(poly[3], poly[4], poly[5], cell);
+    for (let i = 2; i < n; i++) {
+      const i2 = vid(poly[i * 3], poly[i * 3 + 1], poly[i * 3 + 2], cell);
+      if (i0 !== i1 && i1 !== i2 && i0 !== i2) index.push(i0, i1, i2);
+      i1 = i2;
+    }
+  };
+
+  const dots = new Float32Array(cells);
+  const near = [];
+  for (let t = 0; t < srcTris; t++) {
     const o = t * 9;
-    const mx = (src[o] + src[o + 3] + src[o + 6]) / 3, my = (src[o + 1] + src[o + 4] + src[o + 7]) / 3, mz = (src[o + 2] + src[o + 5] + src[o + 8]) / 3;
-    let best = 0, bd = -2;
-    for (let c = 0; c < cells; c++) { const dd = mx * cx[c] + my * cy[c] + mz * cz[c]; if (dd > bd) { bd = dd; best = c; } }
-    for (let v = 0; v < 3; v++) {
-      const x = src[o + v * 3], y = src[o + v * 3 + 1], z = src[o + v * 3 + 2];
-      const key = (((Math.round(x * Q) + Q) * W + (Math.round(y * Q) + Q)) * W + (Math.round(z * Q) + Q)) * 2048 + best;
-      let id = map.get(key);
-      if (id === undefined) {
-        id = count++;
-        map.set(key, id);
-        pos.push(x, y, z);
-        cen.push(cx[best], cy[best], cz[best]);
-        rnd.push(cr[best * 3], cr[best * 3 + 1], cr[best * 3 + 2]);
+    const ax = src[o], ay = src[o + 1], az = src[o + 2], bx = src[o + 3], by = src[o + 4], bz = src[o + 5], ex = src[o + 6], ey = src[o + 7], ez = src[o + 8];
+    const ka = nearest(ax, ay, az), kb = nearest(bx, by, bz), kc = nearest(ex, ey, ez);
+    const same = ka === kb && kb === kc;
+    const seam = crosses(ax - az, bx - bz, ex - ez) || crosses(ax + az, bx + bz, ex + ez)
+      || crosses(ay, by, ey) || crosses(ay - PLATE_RIM, by - PLATE_RIM, ey - PLATE_RIM) || crosses(ay + PLATE_RIM, by + PLATE_RIM, ey + PLATE_RIM);
+    if (same && !seam) {
+      // caso comune: il triangolo sta tutto in una cella (le celle sono convesse) e non tocca nessuna cucitura
+      index.push(vid(ax, ay, az, ka), vid(bx, by, bz, ka), vid(ex, ey, ez, ka));
+    } else {
+      let pieces = [[ax, ay, az, bx, by, bz, ex, ey, ez]];
+      if (seam) {
+        for (const [nx, ny, nz, w] of SEAMS) {
+          const next = [];
+          for (const p of pieces) {
+            let lo = false, hi = false;
+            for (let i = 0; i < p.length; i += 3) { const d = p[i] * nx + p[i + 1] * ny + p[i + 2] * nz - w; if (d > EPS) hi = true; else if (d < -EPS) lo = true; }
+            if (!(lo && hi)) next.push(p);
+            else if (w === 0) next.push(clip(p, nx, ny, nz), clip(p, -nx, -ny, -nz));
+            else next.push(clipLat(p, w, true), clipLat(p, w, false));
+          }
+          pieces = next;
+        }
       }
-      index[t * 3 + v] = id;
+      if (same) {
+        for (const p of pieces) emit(p, ka);
+      } else {
+        // celle che possono possedere un punto del triangolo: quelle entro due raggi del triangolo dalla più vicina al baricentro
+        let mx = ax + bx + ex, my = ay + by + ey, mz = az + bz + ez;
+        const ml = Math.hypot(mx, my, mz); mx /= ml; my /= ml; mz /= ml;
+        const rho = Math.acos(Math.min(1, Math.min(mx * ax + my * ay + mz * az, mx * bx + my * by + mz * bz, mx * ex + my * ey + mz * ez)));
+        let bd = -2;
+        for (let c = 0; c < cells; c++) { const dd = mx * cx[c] + my * cy[c] + mz * cz[c]; dots[c] = dd; if (dd > bd) bd = dd; }
+        const lim = Math.cos(Math.min(Math.PI, Math.acos(Math.min(1, bd)) + 2 * rho + 1e-4));
+        near.length = 0;
+        for (let c = 0; c < cells; c++) if (dots[c] >= lim) near.push(c);
+        for (const p of pieces) {
+          for (const k of near) {
+            let poly = p;
+            for (const j of near) {
+              if (j === k) continue;
+              poly = clip(poly, cx[k] - cx[j], cy[k] - cy[j], cz[k] - cz[j]);
+              if (poly.length < 9) break;
+            }
+            if (poly.length >= 9) emit(poly, k);
+          }
+        }
+      }
     }
     // si cede il passo al browser ogni ~10 ms: il loader continua a muoversi, nessun blocco lungo
-    if ((t & 1023) === 0 && performance.now() - t0 > 10) { await yieldFrame(); t0 = performance.now(); }
+    if ((t & 255) === 0 && performance.now() - t0 > 10) { await yieldFrame(); t0 = performance.now(); }
   }
   ico.dispose();
 
@@ -77,9 +203,9 @@ async function buildGeometry(detail, cells, yieldFrame) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aCenter', new THREE.Float32BufferAttribute(cen, 3));
   g.setAttribute('aRand', new THREE.Float32BufferAttribute(rnd, 3));
-  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 4);
-  return { geometry: g, tris, verts: count };
+  return { geometry: g, tris: index.length / 3, verts: count };
 }
 
 export async function createMatter({ detail, cells, yieldFrame }) {

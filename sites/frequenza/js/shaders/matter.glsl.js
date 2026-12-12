@@ -68,7 +68,20 @@ export const CHLADNI = /* glsl */ `
 float chladni(vec2 p, float n, float m){
   return cos(n * PI * p.x) * cos(m * PI * p.y) - cos(m * PI * p.x) * cos(n * PI * p.y);
 }
+/* Gradiente della figura rispetto a p: serve alla normale esatta della lastra */
+vec2 chladniGrad(vec2 p, float n, float m){
+  float a = n * PI, b = m * PI;
+  return vec2(-a * sin(a * p.x) * cos(b * p.y) + b * sin(b * p.x) * cos(a * p.y),
+              -b * cos(a * p.x) * sin(b * p.y) + a * cos(b * p.x) * sin(a * p.y));
+}
 `;
+
+/**
+ * Semialtezza (in |d.y|) della fascia attorno all'equatore che diventa il bordo verticale della lastra.
+ * La geometria ha uno spigolo esatto sull'equatore e sui due paralleli ±PLATE_RIM (vedi js/matter.js):
+ * così le due facce arrivano dritte fino all'orlo e il bordo è una parete netta.
+ */
+export const PLATE_RIM = 0.004;
 
 export const MATTER_VERT = /* glsl */ `
 #define HALF_PI 1.57079633
@@ -181,10 +194,11 @@ float field(vec3 d){
 }
 
 /* Sfera → lastra: i due emisferi si stendono (proiezione azimutale equidistante) sulle due facce di una
-   lastra sottile; il disco diventa quadrato con la mappa ellittica inversa. uv esce in [0, 1]². */
+   lastra sottile; il disco diventa quadrato con la mappa ellittica inversa. uv esce in [0, 1]².
+   Ogni faccia arriva fino all'orlo (r = 1 al parallelo ±PLATE_RIM); la fascia tra i due paralleli è la parete. */
+const float PLATE_RIM = ${PLATE_RIM.toFixed(4)};
 vec3 plateMap(vec3 d, out vec2 uv){
-  float th = acos(clamp(d.y, -1., 1.));
-  float r = (d.y >= 0. ? th : PI - th) / HALF_PI;
+  float r = min(1., acos(clamp(abs(d.y), 0., 1.)) / (HALF_PI - asin(PLATE_RIM)));
   float ph = atan(d.z, d.x + 1e-6);
   vec2 c = r * vec2(cos(ph), sin(ph));
   float x2 = c.x * c.x, y2 = c.y * c.y;
@@ -193,8 +207,18 @@ vec3 plateMap(vec3 d, out vec2 uv){
     .5 * sqrt(max(0., 2. + x2 - y2 + S2 * c.x)) - .5 * sqrt(max(0., 2. + x2 - y2 - S2 * c.x)),
     .5 * sqrt(max(0., 2. - x2 + y2 + S2 * c.y)) - .5 * sqrt(max(0., 2. - x2 + y2 - S2 * c.y)));
   uv = sq * .5 + .5;
-  float side = d.y / (abs(d.y) + .05);
+  float side = clamp(d.y / PLATE_RIM, -1., 1.);
   return vec3(sq.x * 1.62, side * .028, sq.y * 1.62);
+}
+
+/* Normale della lastra, esatta: sulle facce segue la pendenza della figura, sulla parete guarda in fuori. */
+vec3 plateNormal(vec3 d){
+  vec2 uv;
+  vec3 pp = plateMap(d, uv);
+  vec2 g = mix(chladniGrad(uv, uChladni.x, uChladni.y), chladniGrad(uv, uChladni.z, uChladni.w), uChMix) * (uVib / 3.24);
+  float s = clamp(d.y / PLATE_RIM, -1., 1.);
+  vec3 outw = abs(pp.x) > abs(pp.z) ? vec3(sign(pp.x), 0., 0.) : vec3(0., 0., sign(pp.z));
+  return normalize(vec3(-g.x, 1., -g.y) * s + outw * (1. - abs(s)));
 }
 
 float gCh = 0.;
@@ -228,6 +252,8 @@ void main(){
   vec3 p1 = surf(normalize(d + t1 * e));
   vec3 p2 = surf(normalize(d + t2 * e));
   vec3 n = normalize(cross(p1 - P, p2 - P));
+  // sulla lastra le differenze finite scavalcherebbero l'orlo: lì la normale si calcola in forma chiusa
+  if (uPlate > .001) n = normalize(mix(n, plateNormal(d), uPlate));
   // punte degli acuti: solo spostamento, lungo la direzione radiale
   float hk = uAmp.z * uBands.z * (1. - uPlate);
   if (hk > .0005) P += d * hk * highField(d, uTime).w;

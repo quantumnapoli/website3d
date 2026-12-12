@@ -283,7 +283,12 @@ h2 {
 .fallback-only { display: none; }
 
 /* finale */
-.copy--end { left: 0; right: 0; bottom: 11vh; margin: 0 auto; width: min(90vw, 46rem); text-align: center; }
+/* --push: la nota di concept entra negli ultimi pixel di scroll e spinge in su la chiusura (js/hud.js),
+   così non ne copre mai i pulsanti */
+.copy--end {
+  left: 0; right: 0; bottom: 11vh; margin: 0 auto; width: min(90vw, 46rem); text-align: center;
+  transform: translate3d(0, calc(-1 * var(--push, 0px)), 0);
+}
 .closing { margin: 0 0 1.1rem; font-weight: 200; font-size: clamp(1.15rem, 0.9rem + 1vw, 1.75rem); letter-spacing: 0.24em; }
 .end__actions { justify-content: center; margin-top: 1.5rem; }
 
@@ -291,6 +296,7 @@ h2 {
   position: relative; z-index: 5; background: var(--black);
   padding: 26px var(--pad) calc(26px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hair);
   font: 400 0.6875rem/1.6 var(--mono); letter-spacing: 0.1em; color: var(--dim); text-align: center;
+  text-wrap: balance;
 }
 
 /* ── verticale da telefono: soggetto in alto, testi e comandi sotto il pollice ──────── */
@@ -350,6 +356,8 @@ h2 {
   .copy--end { bottom: calc(var(--pad) + 20px); }
   .closing { font-size: 1rem; margin-bottom: 0.6rem; }
   .end__actions { margin-top: 0.7rem; }
+  /* la nota resta sotto l'ultima tacca della scala */
+  .concept-note { padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); }
 }
 
 /* ── senza WebGL: pagina editoriale ─────────────────────────────────────────────────── */
@@ -371,11 +379,14 @@ h2 {
 .no-webgl .fallback-only { display: block; margin-top: 1rem; }
 .no-webgl .genome, .no-webgl .bar, .no-webgl .read, .no-webgl .hint, .no-webgl .body--short, .no-webgl .spec--live { display: none; }
 .no-webgl .copy--hero .cap { opacity: 1; }
+/* la pagina editoriale scorre davvero: l'intestazione resta in cima al documento, non sopra i testi */
+.no-webgl .top { position: absolute; }
 
 @media (prefers-reduced-motion: reduce) {
   .title .ch { transition-duration: 0.6s; transition-delay: 0.2s; }
   .copy--hero .cap, .copy--hero .hint { transition-delay: 0.4s; transition-duration: 0.6s; }
   [data-copy] { transform: none; }
+  .copy--end { transform: translate3d(0, calc(-1 * var(--push, 0px)), 0); }
   .loader { transition-duration: 0.3s; }
   .seq__b.is-new { animation: none; }
   .scale__t, .scale button::after, .gene input::-webkit-slider-thumb { transition: none; }

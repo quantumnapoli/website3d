@@ -7,35 +7,69 @@
 import * as THREE from 'three';
 import { PALETTE } from './shaders/matter.glsl.js';
 
-const COLS = 132;
-const SIDE = 26;
+/** Colonne del wordmark a piena larghezza (desktop). Sugli schermi stretti ne servono meno, più larghe: vedi colsFor(). */
+export const FULL_COLS = 132;
+const WORD = 'FREQUENZA';
+const FS = 200, H = 260;
 
-async function sampleWordmark() {
-  const FS = 200, H = 260;
+/**
+ * Quante colonne dare al wordmark perché ogni barra resti leggibile: almeno 5,6 px CSS per colonna,
+ * mai meno di 53 colonne (cinque per lettera più un vuoto tra una lettera e l'altra).
+ */
+export const colsFor = (widthPx) => Math.max(53, Math.min(FULL_COLS, Math.round(widthPx / 5.6)));
+
+/** Tratti verticali pieni di una colonna di pixel: [colonna, y0, y1] in pixel del canvas. */
+function columnRuns(img, W, cx, col, runs, ext) {
+  let on = false, y0 = 0;
+  for (let y = 0; y <= H; y++) {
+    const a = y < H ? img[(y * W + cx) * 4 + 3] : 0;
+    if (a > 127 && !on) { on = true; y0 = y; }
+    else if (a <= 127 && on) { on = false; runs.push([col, y0, y]); ext.top = Math.min(ext.top, y0); ext.bot = Math.max(ext.bot, y); }
+  }
+}
+
+async function sampleWordmark(cols) {
   if (document.fonts && document.fonts.load) await document.fonts.load(`900 ${FS}px Unbounded`);
   const c = document.createElement('canvas');
-  let x = c.getContext('2d', { willReadFrequently: true });
-  x.font = `900 ${FS}px Unbounded`;
-  const W = Math.ceil(x.measureText('FREQUENZA').width + 8);
-  c.width = W; c.height = H;
-  x = c.getContext('2d', { willReadFrequently: true });
-  x.font = `900 ${FS}px Unbounded`; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
-  x.fillText('FREQUENZA', 4, 200);
-  const img = x.getImageData(0, 0, W, H).data;
-  const pitch = W / COLS;
-  const runs = [];
-  let top = H, bot = 0;
-  for (let i = 0; i < COLS; i++) {
-    const cx = Math.floor((i + 0.5) * pitch);
-    let on = false, y0 = 0;
-    for (let y = 0; y <= H; y++) {
-      const a = y < H ? img[(y * W + cx) * 4 + 3] : 0;
-      if (a > 127 && !on) { on = true; y0 = y; }
-      else if (a <= 127 && on) { on = false; runs.push([i, y0, y]); top = Math.min(top, y0); bot = Math.max(bot, y); }
-    }
+  const pen = () => { const x = c.getContext('2d', { willReadFrequently: true }); x.font = `900 ${FS}px Unbounded`; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; return x; };
+  const runs = [], ext = { top: H, bot: 0 };
+  let width, count;
+
+  if (cols >= FULL_COLS) {
+    // piena larghezza: la parola intera, campionata a passo costante
+    const W = Math.ceil(pen().measureText(WORD).width + 8);
+    c.width = W; c.height = H;
+    const x = pen();
+    x.fillText(WORD, 4, 200);
+    const img = x.getImageData(0, 0, W, H).data;
+    const pitch = W / FULL_COLS;
+    for (let i = 0; i < FULL_COLS; i++) columnRuns(img, W, Math.floor((i + 0.5) * pitch), i, runs, ext);
+    width = W; count = FULL_COLS;
+  } else {
+    // poche colonne: ogni lettera riceve un numero intero di colonne sul proprio inchiostro e tra due lettere
+    // resta sempre una colonna vuota, così la parola si legge lettera per lettera anche a 320 px
+    const letters = [...WORD];
+    const m = pen();
+    const ink = letters.map((ch) => { const b = m.measureText(ch); return { l: b.actualBoundingBoxLeft, w: b.actualBoundingBoxLeft + b.actualBoundingBoxRight }; });
+    const total = ink.reduce((s, b) => s + b.w, 0);
+    const budget = cols - (letters.length - 1);
+    const per = ink.map((b) => Math.max(4, Math.round((b.w / total) * budget)));
+    const W = Math.ceil(Math.max(...ink.map((b) => b.w)) + 16);
+    c.width = W; c.height = H;
+    const x = pen();
+    let col = 0;
+    letters.forEach((ch, k) => {
+      x.clearRect(0, 0, W, H);
+      x.fillText(ch, 8 + ink[k].l, 200);
+      const img = x.getImageData(0, 0, W, H).data;
+      for (let i = 0; i < per[k]; i++) columnRuns(img, W, Math.min(W - 1, Math.floor(8 + ((i + 0.5) / per[k]) * ink[k].w)), col + i, runs, ext);
+      col += per[k] + 1;
+    });
+    count = col - 1;
+    width = count * (total / budget);
   }
-  const hh = Math.max(1, bot - top);
-  return { runs: runs.map(([i, a, b]) => [i, (a - top) / hh, (b - top) / hh]), aspect: W / hh };
+  const hh = Math.max(1, ext.bot - ext.top);
+  return { runs: runs.map(([i, a, b]) => [i, (a - ext.top) / hh, (b - ext.top) / hh]), aspect: width / hh, cols: count };
 }
 
 const VERT = /* glsl */ `
@@ -81,9 +115,11 @@ void main(){
   gl_FragColor = vec4(col * vVis * uFade, 1.);
 }`;
 
-export async function createLogo() {
-  const { runs, aspect } = await sampleWordmark();
+export async function createLogo({ cols = FULL_COLS } = {}) {
+  const { runs, aspect, cols: COLS } = await sampleWordmark(cols);
   const pitch = 1 / COLS;
+  // colonne ai lati, solo per la linea e per l'onda: un quinto della larghezza del wordmark per parte
+  const SIDE = Math.ceil(COLS * 0.2);
   const height = 1 / aspect;
   const bars = [];
   const filled = new Set();
@@ -103,7 +139,7 @@ export async function createLogo() {
   mesh.visible = false;
   mesh.renderOrder = 5;
   return {
-    mesh, uniforms: U, bars: bars.length, runs: runs.length, aspect,
+    mesh, uniforms: U, bars: bars.length, runs: runs.length, aspect, cols, columns: COLS,
     /** Adatta il logo alla larghezza visibile: frac è la frazione dello schermo occupata dal wordmark. */
     fit(camera, distance, frac) {
       const h = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);

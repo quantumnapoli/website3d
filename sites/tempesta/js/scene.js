@@ -53,7 +53,7 @@ export async function buildScene(ctx) {
     uRes: { value: new THREE.Vector2(1, 1) },
   };
 
-  const skyMat = passMaterial(skyFrag({ steps: STEPS, light: quality.pick(4, 3, 3), aurora: quality.pick(22, 18, 12) }), {
+  const skyMat = passMaterial(skyFrag({ steps: STEPS, light: quality.pick(4, 3, 3), aurora: quality.pick(22, 18, 12), sub: quality.pick(4, 4, 3), fine: quality.pick(40, 32, 18) }), {
     ...shared, uSunCol: { value: L.sunCloud }, uFar: { value: 42000 }, uSteps: { value: STEPS }, uTint: { value: L.tint }, uAurora: { value: 0 }, uAurT: { value: 0 }, uRain: { value: new THREE.Vector4() },
   });
   const surfMat = passMaterial(surfaceFrag({ steps: Math.round(34 * quality.steps), octaves: quality.pick(12, 11, 9) }), {

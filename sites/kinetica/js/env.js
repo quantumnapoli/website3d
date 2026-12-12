@@ -36,9 +36,12 @@ export function createEnvironment(renderer) {
   let rt = null;
   const env = {
     texture: null,
-    /** Il risultato vive solo sulla GPU: si rigenera al ripristino del contesto. */
-    generate() {
-      if (rt) rt.dispose();
+    /**
+     * Il risultato vive solo sulla GPU: si rigenera al ripristino del contesto. In quel caso (lost = true) il
+     * vecchio target non si libera: i suoi oggetti appartenevano al contesto perduto e cancellarli dà solo avvisi.
+     */
+    generate(lost = false) {
+      if (rt && !lost) rt.dispose();
       rt = pmrem.fromScene(scene, 0.03, 0.1, 100);
       env.texture = rt.texture;
       return env.texture;

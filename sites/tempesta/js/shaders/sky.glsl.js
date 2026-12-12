@@ -7,7 +7,7 @@
 // Raymarching:
 //  - il raggio viene tagliato sullo strato [base, cima] e, se guarda in basso, sulla superficie;
 //  - i passi sono distribuiti in modo quadratico (fitti vicino, radi lontano) con uno sfasamento per pixel
-//    (interleaved gradient noise): la composizione poi lo scioglie con un filtro a croce;
+//    preso da una piastrella 3×3: il filtro 3×3 che segue lo scioglie esattamente (vedi jitter3);
 //  - per ogni campione denso si marcia verso il sole con pochi campioni a passo crescente (ombra propria);
 //  - legge di Beer più un termine di scattering multiplo approssimato (la luce non muore mai del tutto) e
 //    il termine "powder" che scurisce i bordi rivolti alla luce;
@@ -16,8 +16,10 @@
 import { glsl } from '../../_shared/engine/vol3/index.js';
 import { atmosphere, clouds } from './atmosphere.glsl.js';
 
-export const skyFrag = ({ steps = 36, light = 4, aurora = 18 } = {}) => /* glsl */ `
+export const skyFrag = ({ steps = 36, light = 4, aurora = 18, sub = 4, fine = 32 } = {}) => /* glsl */ `
 #define STEPS ${steps}
+#define SUB ${sub}
+#define FINE ${fine}
 #define LIGHT ${light}
 #define AURORA ${aurora}
 varying vec2 vUv;
@@ -37,6 +39,29 @@ ${glsl.cameraRay}
 ${atmosphere}
 ${clouds}
 
+// Nodo del raggio: il punto dove si controlla se c'è nube. Restituisce la densità di forma (senza erosione);
+// w = meteo locale, low = rumore a bassa frequenza (resta quello passato se il punto è fuori dal profilo),
+// R = torsione del vortice, cov = copertura locale.
+float cloudNode(vec3 p, float thick, float lowIn, out vec3 w, out float low, out mat2 R, out float cov){
+  w = weather(p.xz);
+  low = lowIn; cov = w.x; R = mat2(1., 0., 0., 1.);
+  float prof = cloudProfile((p.y - uSlab.x) / thick, w.y, w.x);
+  if (prof * w.x < .004) return 0.;
+  vec3 q = p;
+  if (w.z != 0.){ R = rot2(w.z); q.xz = uVortex.xy + R * (p.xz - uVortex.xy); }
+  q += uWindOff;
+  low = texture(uNoise, q * vec3(4.1e-5, 8e-5, 4.1e-5) + vec3(.13, .5, .71)).a;
+  cov = clamp(w.x + (low - .5) * .6 * (1. - .6 * w.x), 0., 1.);
+  return cloudBase(q, prof, cov);
+}
+
+// Il raggio è diviso in tratti da nodi a passo quadratico (fitti vicino, radi lontano), sfasati per pixel.
+// Nei nodi si controlla soltanto se c'è nube (una o due letture). Un tratto che tocca la nube viene poi
+// integrato a passo fine: SUB campioni completi (densità con erosione + cammino verso il sole). Se il tratto
+// entra nella nube, il bordo si cerca prima per bisezione e si integra solo la parte dentro.
+// Perché: una nube densa diventa opaca in poche decine di metri mentre i nodi distano centinaia di metri;
+// con un solo campione per tratto il colore dipendeva da dove cadeva per caso quel campione (nube "a gradoni"
+// che lo sfasamento trasformava in retino). I campioni fini costano solo dove la nube c'è e finché non è opaca.
 vec4 marchClouds(vec3 ro, vec3 rd, float tMax, float jit){
   float ry = abs(rd.y) < 1e-4 ? (rd.y < 0. ? -1e-4 : 1e-4) : rd.y;
   float tA = (uSlab.x - ro.y) / ry, tB = (uSlab.y - ro.y) / ry;
@@ -52,56 +77,92 @@ vec4 marchClouds(vec3 ro, vec3 rd, float tMax, float jit){
   vec3 col = vec3(0.);
   float T = 1.;
   float n = min(uSteps, float(STEPS));
-  for (int i = 0; i < STEPS; i++){
-    if (float(i) >= n) break;
-    float u = (float(i) + jit) / n;
-    float t = t0 + span * u * (.1 + .9 * u);
-    float dt = span * (.1 + 1.8 * u) / n;
-    vec3 p = ro + rd * t;
-    vec3 w = weather(p.xz);
-    float h = (p.y - uSlab.x) / thick;
-    float prof = cloudProfile(h, w.y);
-    if (prof * w.x < .004) continue;
-    mat2 R = mat2(1., 0., 0., 1.);
-    vec3 q = p;
-    if (w.z != 0.){ R = rot2(w.z); q.xz = uVortex.xy + R * (p.xz - uVortex.xy); }
-    q += uWindOff;
-    float low = texture(uNoise, q * vec3(4.1e-5, 8e-5, 4.1e-5) + vec3(.13, .5, .71)).a;
-    float cov = clamp(w.x + (low - .5) * .6 * (1. - .6 * w.x), 0., 1.);
-    float d = cloudBase(q, prof, cov);
-    if (d <= 0.) continue;
-    // erosione dei bordi col Worley fine: più turbolenza, più bordi sfilacciati
-    float det = texture(uNoise, q * 1.07e-3 + vec3(0., uShape.w * 4., 0.)).g;
-    float er = (1. - det) * uShape.z * (1. - .55 * d);
-    d = clamp((d - er) / (1. - er), 0., 1.);
-    if (d <= .002) continue;
+  int budget = FINE;             // campioni fini ancora disponibili per questo raggio
 
-    // cammino verso la luce: densità integrata con campioni a passo crescente
-    vec2 lr = R * L.xz;
-    vec3 Lq = vec3(lr.x, L.y, lr.y);
-    float od = 0.;
-    float s = 90., seg = 130.;
-    for (int k = 0; k < LIGHT; k++){
-      float pf = cloudProfile(h + hy * s, w.y);
-      if (pf > .004) od += cloudBase(q + Lq * s, pf, cov) * seg;
-      s *= 2.3; seg *= 2.1;
+  // nodo di partenza: l'ingresso nello strato (oppure la camera, se è dentro lo strato)
+  vec3 wP; mat2 RP; float lowP, covP;
+  float tP = t0;
+  float dP = cloudNode(ro + rd * t0, thick, .5, wP, lowP, RP, covP);
+
+  for (int i = 0; i <= STEPS; i++){
+    if (float(i) > n) break;
+    float u = min((float(i) + jit) / n, 1.);
+    float tN = t0 + span * u * (.1 + .9 * u);
+    vec3 wN; mat2 RN; float lowN, covN;
+    float dN = cloudNode(ro + rd * tN, thick, lowP, wN, lowN, RN, covN);
+
+    if (dP > 0. || dN > 0.){
+      float a = tP, lowA = lowP;
+      if (dP <= 0.){
+        // ingresso nella nube: il bordo sta tra il nodo vuoto e questo
+        float lo = tP, hi = tN;
+        for (int k = 0; k < 4; k++){
+          float tm = .5 * (lo + hi);
+          vec3 pm = ro + rd * tm, qm = pm;
+          if (wN.z != 0.) qm.xz = uVortex.xy + RN * (pm.xz - uVortex.xy);
+          qm += uWindOff;
+          if (cloudBase(qm, cloudProfile((pm.y - uSlab.x) / thick, wN.y, wN.x), covN) > 0.) hi = tm; else lo = tm;
+        }
+        a = lo; lowA = lowN;
+      }
+      int M = budget > 0 ? SUB : 1;
+      budget -= M;
+      float len = tN - a, ls = len / float(M);
+      bool done = false;
+      for (int j = 0; j < SUB; j++){
+        if (j >= M) break;
+        float f = (float(j) + .5) / float(M);
+        float t = a + len * f;
+        vec3 p = ro + rd * t;
+        vec3 w = weather(p.xz);
+        float h = (p.y - uSlab.x) / thick;
+        float prof = cloudProfile(h, w.y, w.x);
+        if (prof * w.x < .004) continue;
+        mat2 R = mat2(1., 0., 0., 1.);
+        vec3 q = p;
+        if (w.z != 0.){ R = rot2(w.z); q.xz = uVortex.xy + R * (p.xz - uVortex.xy); }
+        q += uWindOff;
+        float low = mix(lowA, lowN, f);
+        float cov = clamp(w.x + (low - .5) * .6 * (1. - .6 * w.x), 0., 1.);
+        float d = cloudBase(q, prof, cov);
+        if (d <= 0.) continue;
+        // erosione dei bordi col Worley fine: più turbolenza, più bordi sfilacciati
+        float det = texture(uNoise, q * 1.07e-3 + vec3(0., uShape.w * 4., 0.)).g;
+        float er = (1. - det) * uShape.z * (1. - .55 * d);
+        d = clamp((d - er) / (1. - er), 0., 1.);
+        if (d <= .002) continue;
+
+        // cammino verso la luce: densità integrata con campioni a passo crescente
+        vec2 lr = R * L.xz;
+        vec3 Lq = vec3(lr.x, L.y, lr.y);
+        float od = 0.;
+        float s = 90., seg = 130.;
+        for (int k = 0; k < LIGHT; k++){
+          float pf = cloudProfile(h + hy * s, w.y, w.x);
+          if (pf > .004) od += cloudBase(q + Lq * s, pf, cov) * seg;
+          s *= 2.3; seg *= 2.1;
+        }
+        float dens = cloudDense(w.y);
+        float tau = od * uSlab.w * dens;
+        float beer = exp(-tau) + .3 * exp(-tau * .16);
+        float powder = 1. - exp(-d * 5. - tau * 1.5);
+        vec3 sun = uSunCol * beer * phase * mix(1., powder, .55 * (1. - max(cosT, 0.)));
+        vec3 amb = mix(uAmbBot, uAmbTop, clamp(h * 1.15, 0., 1.)) * (.55 + .45 * exp(-d * 2.5));
+        vec3 fa = p - uFlashA.xyz, fb = p - uFlashB.xyz;
+        vec3 flash = uFlashCol * (uFlashA.w / (1. + dot(fa, fa) * 9e-6) + uFlashB.w / (1. + dot(fb, fb) * 9e-6));
+        vec3 S = (sun + amb + flash) * uTint;
+        // prospettiva aerea: le nubi lontane prendono il colore dell'aria
+        S = fogMix(S, rd, 1. - exp(-t * uFogK));
+
+        float Ts = exp(-d * uSlab.w * dens * ls);
+        col += T * S * (1. - Ts);
+        T *= Ts;
+        if (T < .015){ T = 0.; done = true; break; }
+      }
+      if (done) break;
     }
-    float dens = cloudDense(w.y);
-    float tau = od * uSlab.w * dens;
-    float beer = exp(-tau) + .3 * exp(-tau * .16);
-    float powder = 1. - exp(-d * 5. - tau * 1.5);
-    vec3 sun = uSunCol * beer * phase * mix(1., powder, .55 * (1. - max(cosT, 0.)));
-    vec3 amb = mix(uAmbBot, uAmbTop, clamp(h * 1.15, 0., 1.)) * (.55 + .45 * exp(-d * 2.5));
-    vec3 fa = p - uFlashA.xyz, fb = p - uFlashB.xyz;
-    vec3 flash = uFlashCol * (uFlashA.w / (1. + dot(fa, fa) * 9e-6) + uFlashB.w / (1. + dot(fb, fb) * 9e-6));
-    vec3 S = (sun + amb + flash) * uTint;
-    // prospettiva aerea: le nubi lontane prendono il colore dell'aria
-    S = fogMix(S, rd, 1. - exp(-t * uFogK));
-
-    float Ts = exp(-d * uSlab.w * dens * dt);
-    col += T * S * (1. - Ts);
-    T *= Ts;
-    if (T < .015){ T = 0.; break; }
+    tP = tN; dP = dN; lowP = lowN;
+    if (u >= 1.) break;
   }
   return vec4(col, T);
 }
@@ -134,24 +195,46 @@ vec4 rainShafts(vec3 ro, vec3 rd, float tMax){
   return vec4(col, T);
 }
 
+// Nastro periodico (periodo 1, centro in d = 0, d = distanza dal centro in periodi, 0..0,5) di larghezza s0,
+// già mediato su una finestra larga W: gaussiana allargata che conserva l'energia; quando la finestra copre
+// il periodo intero diventa la media. È il filtro analitico che toglie il tratteggio dalle tende lontane.
+float ribbon(float d, float s0, float W){
+  float s2 = min(s0 * s0 + W * W * (1. / 12.), .25);
+  float k = .5 / s2;
+  return s0 * inversesqrt(s2) * (exp(-d * d * k) + exp(-(1. - d) * (1. - d) * k) + exp(-(1. + d) * (1. + d) * k));
+}
+
 // Aurora: il raggio attraversa una pila di quote; a ogni quota si legge lo stesso disegno in pianta (nastri
-// sottili lungo le linee di livello di un rumore dolce). Poiché il disegno è lo stesso a tutte le quote, i nastri
-// diventano tende verticali; un rumore più fine, stirato, disegna i raggi. Verde in basso, viola in cima.
+// sottili e sinuosi). Poiché il disegno è lo stesso a tutte le quote, i nastri diventano tende verticali; un
+// rumore più fine, stirato, disegna i raggi. Verde in basso, viola in cima.
+// Verso l'orizzonte una quota e un pixel coprono più di un nastro: lì il nastro si legge già mediato sul tratto
+// di disegno che il campione rappresenta (passo di quota lungo il raggio + impronta del pixel), invece di essere
+// campionato a caso. Le tende lontane si fondono in un chiarore continuo, come accade davvero.
 vec3 aurora(vec3 ro, vec3 rd, float jit){
   vec3 acc = vec3(0.);
   float ry = max(rd.y, .03);
+  float px = length(fwidth(rd));                       // angolo di un pixel del target (rd non porta sfasamento)
+  vec2 along = rd.xz / ry;                             // spostamento in pianta per metro di quota
+  vec2 dA = normalize(rd.xz + 1e-6), dP = vec2(-dA.y, dA.x);
+  float dAlt = 15000. / float(AURORA);
   for (int i = 0; i < AURORA; i++){
     float f = (float(i) + jit) / float(AURORA);
     float alt = 7000. + 15000. * f;
     float t = (alt - ro.y) / ry;
     vec2 xz = (ro.xz + rd.xz * t) * 1.1e-4;
     // nastri sinuosi (analitici: nessuna sfaccettatura), che si ripetono in profondità e ondeggiano piano
-    float w = xz.y * .42 + .5 * sin(xz.x * .55 + uAurT * .021) + .26 * sin(xz.x * 1.43 - uAurT * .033 + 1.7) + .11 * sin(xz.x * 3.7 + uAurT * .05);
-    float ridge = abs(fract(w) - .5) * 2.;
-    float band = exp(-ridge * ridge * 46.) + .1 * exp(-ridge * ridge * 5.);
-    // raggi: rumore fine stirato lungo il nastro; in lontananza si spegne prima di diventare più fitto del pixel
+    float a1 = xz.x * .55 + uAurT * .021, a2 = xz.x * 1.43 - uAurT * .033 + 1.7, a3 = xz.x * 3.7 + uAurT * .05;
+    float w = xz.y * .42 + .5 * sin(a1) + .26 * sin(a2) + .11 * sin(a3);
+    vec2 gw = vec2(.275 * cos(a1) + .3718 * cos(a2) + .407 * cos(a3), .42);   // gradiente del disegno
+    // tratto di disegno coperto dal campione: passo di quota + pixel (di lato, e in profondità stirato da 1/ry)
+    float foot = t * px * 1.1e-4;
+    float W = abs(dot(gw, along)) * dAlt * 1.1e-4 + foot * (abs(dot(gw, dP)) + abs(dot(gw, dA)) / ry);
+    float d = abs(fract(w) - .5);
+    float band = ribbon(d, .0521, W) + .1 * ribbon(d, .158, W);
+    // raggi: rumore fine stirato lungo il nastro; si spengono dove il campione copre più di un raggio
     float rays = texture(uNoise, vec3(xz.x * .34 + uAurT * .004, w * .21, .61)).b;
-    band *= mix(.75, .3 + 1.45 * rays * rays, 1. / (1. + t * 3e-5));
+    float Wx = abs(along.x) * dAlt * 1.1e-4 + foot * (abs(dP.x) + abs(dA.x) / ry);
+    band *= mix(.75, .3 + 1.45 * rays * rays, (1. - smoothstep(.05, .22, Wx)) / (1. + t * 3e-5));
     float prof = smoothstep(0., .1, f) * exp(-f * 2.6);
     vec3 c = mix(vec3(.08, 1., .42), vec3(.5, .16, 1.), smoothstep(.12, .8, f));
     acc += c * band * prof;
@@ -159,9 +242,19 @@ vec3 aurora(vec3 ro, vec3 rd, float jit){
   return acc * (6.5 / float(AURORA)) * smoothstep(.03, .22, rd.y);
 }
 
+// Sfasamento del raymarching: una piastrella 3×3 con i nove valori (k + ½)/9. Qualunque finestra 3×3 del target
+// li contiene tutti una volta sola, quindi il filtro 3×3 che segue (skyFilterFrag) restituisce esattamente la
+// media di nove raggi sfasati: dove la nube è continua non resta alcun retino (con un rumore "quasi uniforme"
+// come l'interleaved gradient noise restava un tratteggio diagonale, visibile a scala piena).
+const float JIT3[9] = float[9](0., 5., 7., 3., 8., 1., 6., 2., 4.);
+float jitter3(vec2 fc){
+  ivec2 c = ivec2(fc) % 3;
+  return (JIT3[c.x + c.y * 3] + .5) / 9.;
+}
+
 void main(){
   vec3 ro = rayOrigin(), rd = rayDir(vUv);
-  float jit = ign(gl_FragCoord.xy);
+  float jit = jitter3(gl_FragCoord.xy);
   float tMax = uFar;
   if (rd.y < -1e-4) tMax = min(tMax, ro.y / -rd.y);
   vec4 res = marchClouds(ro, rd, tMax, jit);

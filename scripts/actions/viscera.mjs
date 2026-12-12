@@ -1,5 +1,6 @@
 // Azioni di verifica per VISCERA: editor del DNA (tre cursori, mutazione, ripristino), membrana che si
-// ferisce e si richiude, reazione dell'organismo al puntatore, scala degli ingrandimenti, finale e "Ricomincia".
+// ferisce e si richiude, reazione dell'organismo al puntatore, scala degli ingrandimenti, finale, fondo pagina
+// (la nota di concept non copre i pulsanti) e "Ricomincia".
 // Ogni controllo legge lo stato vero della scena da window.__exp.debug: numero di cellule, uniform, sequenza.
 export default async function (page, shot, ok) {
   const local = (id, t) => page.evaluate(([id, t]) => {
@@ -106,6 +107,30 @@ export default async function (page, shot, ok) {
   const fin = await page.evaluate(() => ({ ...window.__exp.debug.finale, vis: getComputedStyle(document.querySelector('[data-restart]')).visibility, v: parseFloat(document.querySelector('.copy--end').style.getPropertyValue('--v')) }));
   await shot('finale-logo');
   ok('finale: particelle ricomposte nel logo, chiusura visibile', fin.progress === 1 && fin.particles > 5000 && fin.vis === 'visible' && fin.v > 0.95, JSON.stringify(fin));
+
+  // ── fondo pagina: la nota di concept entra dopo p = 1 e non deve coprire i pulsanti della chiusura.
+  // Si prova a finestra larga e a larghezza da telefono, dove la nota è più alta dello spazio sotto i pulsanti.
+  const vp = page.viewportSize();
+  const atBottom = () => page.evaluate(async () => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((r) => setTimeout(r, 900));
+    const b = document.querySelector('[data-restart]'), r = b.getBoundingClientRect();
+    const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const note = document.querySelector('.concept-note').getBoundingClientRect();
+    return { free: el === b, gap: Math.round(note.top - r.bottom), rest: Math.round(document.documentElement.scrollHeight - innerHeight - scrollY) };
+  });
+  const wide = await atBottom();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(700);
+  const narrow = await atBottom();
+  await shot('fondo-pagina-stretto');
+  await page.setViewportSize(vp);
+  await page.waitForTimeout(700);
+  ok('a fondo pagina la nota di concept non copre "Ricomincia" (finestra larga e stretta)',
+    wide.free && narrow.free && wide.gap >= 8 && narrow.gap >= 8 && wide.rest === 0 && narrow.rest === 0,
+    `libero ${wide.free}/${narrow.free}, distanza dalla nota ${wide.gap}px / ${narrow.gap}px`);
+
+  await seek(1, 1200);
   await page.click('[data-restart]');
   await page.waitForTimeout(4200);
   const back = await page.evaluate(() => ({ p: window.__exp.timeline.p, cells: window.__exp.debug.organism.cells }));

@@ -16,6 +16,11 @@
 
 :root {
   --ivory: #f4f1ea;
+  /* Fondo dei cartellini sopra la scena: avorio quasi pieno, mai del tutto opaco. Un livello fisso interamente
+     opaco sopra il canvas WebGL fa scartare al compositore di Chromium una fascia del canvas specchiata in
+     verticale rispetto al livello (verificato in emulazione: testata in alto → fascia vuota in basso, pannello in
+     basso → fascia vuota in alto). A .985 la differenza non si vede e il canvas resta intero. */
+  --paper: rgba(244, 241, 234, .985);
   --ink: #1b1c1e;
   --ink-2: #54565b;
   --rule: rgba(27, 28, 30, .22);
@@ -57,7 +62,7 @@ section[data-beat] { height: calc(var(--len) * 1vh); position: relative; }
 
 /* ——— Testata ——— */
 /* come il cartellino e la pianta, la testata sta su un fondo avorio: resta leggibile anche sui pannelli grafite della sala 04 */
-.mast { position: fixed; z-index: 6; left: calc(var(--m) - 8px); top: var(--m); padding: 0 14px 0 8px; background: var(--ivory); display: flex; align-items: center; gap: clamp(16px, 2.6vw, 44px); pointer-events: none; }
+.mast { position: fixed; z-index: 6; left: calc(var(--m) - 8px); top: var(--m); padding: 0 14px 0 8px; background: var(--paper); display: flex; align-items: center; gap: clamp(16px, 2.6vw, 44px); pointer-events: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; pointer-events: auto; min-height: 44px; }
 .brand__mark { width: 30px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 1.6; }
 .brand__name { font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
@@ -65,7 +70,7 @@ section[data-beat] { height: calc(var(--len) * 1vh); position: relative; }
 .is-ready .mast__tag { opacity: 1; }
 
 /* ——— Pianta della galleria ——— */
-.plan { position: fixed; z-index: 6; right: var(--m); top: var(--m); width: 208px; opacity: 0; transition: opacity .6s ease .2s; background: var(--ivory); box-shadow: 0 0 0 min(12px, calc(var(--m) - 4px)) var(--ivory); }
+.plan { position: fixed; z-index: 6; right: var(--m); top: var(--m); width: 208px; opacity: 0; transition: opacity .6s ease .2s; background: var(--paper); box-shadow: 0 0 0 min(12px, calc(var(--m) - 4px)) var(--paper); }
 .is-ready .plan { opacity: 1; }
 .plan__toggle { display: none; }
 .plan__map { position: relative; aspect-ratio: 200 / 92; }
@@ -109,7 +114,7 @@ body[data-beat="finale"] .plan__rooms rect.is-current { fill: var(--ink); stroke
 }
 /* il cartellino è un cartellino: fondo avorio pieno, così le opere che gli passano dietro non toccano il testo
    (l'ombra piena allarga il fondo senza spostare l'allineamento al margine di pagina) */
-.room__label { border-top: 1px solid var(--ink); padding-top: 12px; background: var(--ivory); box-shadow: 0 0 0 min(14px, calc(var(--m) - 4px)) var(--ivory); }
+.room__label { border-top: 1px solid var(--ink); padding-top: 12px; background: var(--paper); box-shadow: 0 0 0 min(14px, calc(var(--m) - 4px)) var(--paper); }
 .room__kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .room__title { font-weight: 800; font-size: clamp(1.9rem, 3.1vw, 3.2rem); line-height: .95; letter-spacing: -.04em; text-transform: uppercase; margin-top: 6px; }
 .room__text { margin-top: 12px; font-size: 15px; line-height: 1.45; max-width: 44ch; }
@@ -123,7 +128,7 @@ body[data-beat="finale"] .plan__rooms rect.is-current { fill: var(--ink); stroke
 @media (pointer: fine), (pointer: none) { [data-coarse] { display: none; } }
 
 .mark { left: 50%; bottom: calc(var(--m) + 8px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--m)); }
-.mark__text { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; background: var(--ivory); padding: 8px 14px 8px 12px; }
+.mark__text { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; background: var(--paper); padding: 8px 14px 8px 12px; }
 .mark__tick { width: 1px; height: 26px; background: var(--ink); flex: none; }
 
 /* ——— Pulsanti ——— */
@@ -141,10 +146,8 @@ body[data-beat="finale"] .plan__rooms rect.is-current { fill: var(--ink); stroke
 
 /* ——— Atelier: CREATE YOUR OWN SCULPTURE ——— */
 .studio { right: var(--m); top: calc(var(--m) + 150px); bottom: var(--m); width: min(372px, 30vw); display: flex; }
-/* Il fondo non è del tutto opaco di proposito: con un fondo pieno Chromium promuove a livello composito le
-   aree a scorrimento interne (schede, campi) e, con il pannello ancorato in basso, il canvas fisso viene scartato
-   in una fascia alta quanto il pannello in cima allo schermo (verificato in emulazione mobile). A .985 non si nota. */
-.panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: rgba(244, 241, 234, .985); border: 1px solid var(--ink); }
+/* fondo --paper (non del tutto opaco) per la ragione scritta in :root */
+.panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--ink); }
 .panel__head { padding: 14px 18px 12px; border-bottom: 1px solid var(--ink); }
 .panel__kicker, .panel__seed { font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
 .panel__title { font-weight: 800; font-size: clamp(1.25rem, 1.75vw, 1.7rem); line-height: 1; letter-spacing: -.035em; text-transform: uppercase; margin: 6px 0 8px; }
@@ -214,7 +217,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
 @media (max-width: 900px), (max-height: 620px) {
   .mast__tag { display: none; }
   .plan { width: auto; right: calc(var(--m) - 4px); top: calc(var(--m) - 0px); background: none; box-shadow: none; }
-  .plan__toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 8px; justify-content: center; background: var(--ivory); border: 1px solid var(--ink); }
+  .plan__toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 8px; justify-content: center; background: var(--paper); border: 1px solid var(--ink); }
   .plan__toggle svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.2; }
   .plan__toggle-no { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--red); }
   body[data-beat="impossible"] .plan__toggle-no, body[data-beat="finale"] .plan__toggle-no { color: var(--ink); }
@@ -276,7 +279,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
   .panel__status { padding: 0 var(--m) 8px; min-height: 0; }
   .panel__status:empty { display: none; }
 
-  .end { right: var(--m); width: auto; bottom: calc(var(--m) + 12px); }
+  /* in verticale il modello della galleria passa dietro al testo mentre la camera arretra: cartellino come nelle sale */
+  .end { right: var(--m); width: auto; bottom: calc(var(--m) + 12px); padding-top: 14px; background: var(--paper); box-shadow: 0 0 0 min(14px, calc(var(--m) - 4px)) var(--paper); }
   .end__title { font-size: clamp(2.6rem, 14vw, 5rem); }
 }
 

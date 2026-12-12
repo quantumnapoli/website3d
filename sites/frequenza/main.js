@@ -200,9 +200,15 @@ createApp({
     const keysOf = (id) => (id === 'tall' ? keysTall() : keysWide(id === 'short'));
     let layout = layoutOf(), tall = layout === 'tall';
     const rig = new CameraRig(camera, keysOf(layout), { parallax: [0.2, 0.12], parallaxTarget: 0.2, baseAspect: tall ? 0.46 : 16 / 9, maxFov: 60 });
+    // Il wordmark occupa il 74 % della larghezza; in verticale l'88 % (6 % di margine per lato) e, sugli schermi
+    // stretti, meno colonne e più larghe: logo.js le calcola dalla larghezza in pixel che il logo avrà davvero.
+    const logoFrac = () => (tall ? 0.88 : 0.74);
+    let logoCols = null;
     stage.onResize((s) => {
       const id = layoutOf();
       if (id !== layout) { layout = id; tall = id === 'tall'; rig.baseAspect = tall ? 0.46 : 16 / 9; rig.setKeys(keysOf(id)); }
+      // se la larghezza cambia abbastanza da volere un altro numero di colonne, il logo si ricostruisce al prossimo fotogramma
+      if (logo && logoCols && logoCols(window.innerWidth * logoFrac()) !== logo.cols) { disposeTree(logo.mesh); logo = null; }
       grains.uniforms.uPx.value = s.ph / 900;
     });
 
@@ -245,7 +251,10 @@ createApp({
     function loadLogo() {
       if (logo || logoLoading) return;
       logoLoading = true;
-      import('./js/logo.js').then((m) => m.createLogo()).then((l) => { logo = l; scene.add(l.mesh); logoLoading = false; }).catch(() => { logoLoading = false; });
+      import('./js/logo.js').then((m) => {
+        logoCols = m.colsFor;
+        return m.createLogo({ cols: m.colsFor(window.innerWidth * logoFrac()) });
+      }).then((l) => { logo = l; scene.add(l.mesh); logoLoading = false; }).catch(() => { logoLoading = false; });
     }
 
     const readHz = (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)} kHz` : `${Math.round(v)} Hz`);
@@ -392,7 +401,7 @@ createApp({
         if (logo.mesh.visible) {
           logo.uniforms.uForm.value = form;
           logo.uniforms.uLine.value = line;
-          logo.fit(camera, camera.position.length(), tall ? 0.9 : 0.74);
+          logo.fit(camera, camera.position.length(), logoFrac());
           logo.mesh.position.y = 0;
         }
       }

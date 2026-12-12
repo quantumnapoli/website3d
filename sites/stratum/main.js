@@ -26,10 +26,31 @@ const loader = createLoader(STAGES, { reduced });
 // ipocentri predefiniti (coordinate di roccia): il comando "Sposta l'ipocentro" li scorre, anche da tastiera
 const HYPOS = [[-4.5, -2, -13], [-9, 5.5, -24], [-3.5, -11, 1], [7.5, -3, -17]];
 
+/**
+ * Renderer software (SwiftShader, llvmpipe: macchine virtuali, GPU bloccata dal browser). Lì ogni pixel e ogni
+ * campione MSAA si pagano per intero sulla CPU: l'antialias multicampione si spegne e la risoluzione dinamica può
+ * scendere più in basso del solito. Si chiede a un contesto di prova, prima di creare lo stage, perché la scala
+ * minima è un'opzione dello stage. Firefox dichiara il renderer in RENDERER (e avvisa in console se si chiede
+ * l'estensione); gli altri browser lo dichiarano solo attraverso l'estensione.
+ */
+function softwareRenderer() {
+  try {
+    const g = document.createElement('canvas').getContext('webgl2');
+    if (!g) return '';
+    let name = String(g.getParameter(g.RENDERER) || '');
+    if (!/firefox/i.test(navigator.userAgent)) {
+      const info = g.getExtension('WEBGL_debug_renderer_info');
+      if (info) name = String(g.getParameter(info.UNMASKED_RENDERER_WEBGL) || name);
+    }
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name) ? name : '';
+  } catch (e) { return ''; }
+}
+const softGL = softwareRenderer();
+
 createApp({
   loader,
   fallback: fallbackUI,
-  stage: { fov: 37, near: 0.3, far: 520, clearColor: 0x0c0b0a },
+  stage: { fov: 37, near: 0.3, far: 520, clearColor: 0x0c0b0a, ...(softGL ? { minScale: 0.4 } : {}) },
   async build(ctx) {
     const { stage, timeline } = ctx;
     const { renderer, scene, camera } = stage;
@@ -43,16 +64,7 @@ createApp({
 
     // catena di post: target HDR con MSAA, bloom per soglia (lava, cristalli, orizzonte), passata finale del sito
     const PU = { uHeat: { value: 0 }, uExposure: { value: 1 }, uGrain: { value: 0.045 }, uVignette: { value: 0.42 } };
-    // Renderer software (SwiftShader, llvmpipe: macchine virtuali, GPU bloccata dal browser): lì ogni campione MSAA
-    // si paga per intero sulla CPU, quindi l'antialias multicampione si spegne. Firefox dichiara il renderer in
-    // RENDERER (e avvisa in console se si chiede l'estensione), gli altri browser solo attraverso l'estensione.
-    const gl = renderer.getContext();
-    let gpuName = String(gl.getParameter(gl.RENDERER) || '');
-    if (!/firefox/i.test(navigator.userAgent)) {
-      const info = gl.getExtension('WEBGL_debug_renderer_info');
-      if (info) gpuName = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || gpuName);
-    }
-    const softGL = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName);
+    // (su renderer software niente MSAA: vedi softwareRenderer)
     const post = createPost(stage, {
       msaa: softGL ? 0 : quality.pick(4, 2, 0),
       bloom: { strength: 0.55, threshold: 1, knee: 0.55, radius: 1, spread: 0.85 },
@@ -250,7 +262,7 @@ createApp({
 
     // ------------------------------------------------------------ API di prova
     window.__exp.debug = {
-      state, uniforms: U, terrain, actions, ui, dir, post, gpu: { name: gpuName, software: softGL },
+      state, uniforms: U, terrain, actions, ui, dir, post, gpu: { software: !!softGL, name: softGL },
       whenDeep,
       get cutY() { return state.cutY; },
       get waves() { return { on: state.lab.waves, k: state.lab.wavesK, t: state.lab.waveT, hypo: U.waves.uHypo.value.toArray() }; },

@@ -82,6 +82,14 @@ float cloudProfile(float h, float tall){
   float top = mix(.2, 1., tall);
   return smoothstep(0., .07, h) * (1. - smoothstep(top * .45, top, h));
 }
+// Profilo per il raymarching: dove la copertura è bassa (cumuli isolati) la densità comincia a calare appena
+// sopra la base, così la cima di ogni nube la decide il rumore (base piatta, cupola sopra) e non il taglio
+// dello strato: senza, una nube sola in uno strato sottile si legge come una lastra dal profilo rettangolare.
+float cloudProfile(float h, float tall, float cov){
+  float top = mix(.2, 1., tall);
+  float knee = mix(.1, .45, smoothstep(.2, .45, cov));
+  return smoothstep(0., .07, h) * (1. - smoothstep(top * knee, top, h));
+}
 
 // forma senza erosione: una lettura sola, serve per la luce (cammino verso il sole) e per le ombre sul mare
 float cloudBase(vec3 q, float prof, float cov){

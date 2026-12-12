@@ -243,9 +243,9 @@ void main(){
   vec4 mv = viewMatrix * vec4(x, y, z + sin(life * 3. + aSeed.y * 17.) * 1.2, 1.);
   gl_Position = projectionMatrix * mv;
   float fade = sin(life * 3.14159);
-  vA = fade * uDust * passed * burst * (.16 + .34 * aSeed.w);
+  vA = fade * uDust * passed * burst * (.1 + .2 * aSeed.w);
   // polvere, non fiocchi: i granelli vicini alla macchina restano piccoli
-  gl_PointSize = clamp(uPx * (.5 + aSeed.w * 1.3) * (.5 + life * 1.5) / max(-mv.z, 1.), 1., 9.);
+  gl_PointSize = clamp(uPx * (.5 + aSeed.w * 1.3) * (.5 + life * 1.5) / max(-mv.z, 1.), 1., 7.);
 }
 `;
 export const DUST_FRAG = /* glsl */ `

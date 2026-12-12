@@ -30,6 +30,9 @@ export function createHud() {
   const mag = $('[data-mag]'), beatLabel = $('[data-beat-label]');
   const wounds = $('[data-wounds]'), healed = $('[data-healed]');
   const restartBtn = $('[data-restart]'), shareBtn = $('[data-share]');
+  // la nota di concept sta in fondo al documento ed entra dopo p = 1: la chiusura le fa posto
+  const foot = $('.concept-note'), endCopy = $('.copy--end');
+  let footH = 0, maxScroll = 0, endGap = 0, lastPush = -1;
   const copies = [...document.querySelectorAll('[data-copy]')].map((el) => ({ el, k: parseFloat(el.dataset.veil ?? 0.55), rect: null }));
   // il titolo dell'hero si spezza in lettere: emergono dall'oscurità una dopo l'altra (solo opacità)
   const title = $('[data-title]');
@@ -80,6 +83,12 @@ export function createHud() {
     for (const c of copies) {
       const r = c.el.getBoundingClientRect();
       c.rect = { x: (r.left + r.width / 2) / W, y: 1 - (r.top + r.height / 2) / H, rx: Math.max(0.14, (r.width * 0.95) / W), ry: Math.max(0.12, (r.height * 1.1) / H) };
+    }
+    if (ctx && foot && endCopy) {
+      footH = foot.offsetHeight;
+      maxScroll = document.documentElement.scrollHeight - H;
+      endGap = parseFloat(getComputedStyle(endCopy).bottom) || 0;
+      lastPush = -1;
     }
     if (ctx && nav) {
       const nr = nav.getBoundingClientRect();
@@ -149,6 +158,14 @@ export function createHud() {
         }
         y = Math.round(y * 2) / 2;
         if (y !== last.y) { last.y = y; cursor.style.transform = `translateY(${y}px)`; }
+      }
+
+      // negli ultimi pixel di scroll la nota di concept sale dal fondo: la chiusura sale con lei, con un
+      // margine, invece di finire coperta (su telefono la nota è più alta dello spazio sotto i pulsanti)
+      if (footH) {
+        const vis = footH - (maxScroll - window.scrollY);
+        const push = Math.max(0, Math.round(vis + 18 - endGap));
+        if (push !== lastPush) { lastPush = push; endCopy.style.setProperty('--push', `${push}px`); }
       }
 
       // letture vive della membrana

@@ -372,6 +372,8 @@ html:not(.is-entered) .copy--hero .ln > span { transform: translateY(108%); }
   .core__unit { display: none; }
   /* in alto a destra passa la lettura della profondità: il motto resta nel finale */
   .top__claim { display: none; }
+  /* la carota occupa quasi tutta l'altezza: la lettura sta di fianco alla punta, non sotto (in fondo uscirebbe dallo schermo) */
+  .core__read { margin-top: -0.7em; margin-right: 10px; }
   .copy--hero { top: 58px; }
   .title--hero { font-size: min(8.2vw, 19vh); white-space: nowrap; }
   .br-m { display: none; }
@@ -386,7 +388,7 @@ html:not(.is-entered) .copy--hero .ln > span { transform: translateY(108%); }
   .lab__legend { display: none; }
   .lab__range { height: 40px; }
   .copy--end { bottom: 14px; }
-  .end__logo { width: min(46vw, 420px); }
+  .end__logo { width: min(34vw, 320px); }
   .end__line { display: none; }
   .loader__column { height: 34vh; }
   .loader__pct { font-size: 3.4rem; }

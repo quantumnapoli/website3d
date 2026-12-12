@@ -19,6 +19,7 @@ import { createTrace, TRACE_COUNT, TRACE_SYM } from './js/rooms/trace.js';
 
 const NAMES = ['Ingresso', 'Infinity', 'Gravity', 'Reflection', 'Impossible Space', 'The Human Trace', 'Atelier', 'Navata'];
 const CREATE_MAX = quality.pick(1200, 800, 480);
+const CLEAR = 0xf4f1ea; // avorio: fondo della scena e della pagina
 
 // Passata finale. I colori della scena sono già "da schermo" (l'avorio delle pareti è l'avorio della pagina):
 // la curva è lineare fino a 0.9 e comprime solo ciò che sta sopra, così i bianchi restano puliti e i colpi di
@@ -41,7 +42,7 @@ const loader = createLoader();
 createApp({
   loader,
   damping: 7,
-  stage: { fov: 40, near: 0.1, far: 700, clearColor: 0xf4f1ea },
+  stage: { fov: 40, near: 0.1, far: 700, clearColor: CLEAR },
   fallback() {
     // senza WebGL 2 la pagina resta un catalogo leggibile: niente scena, niente pianta, niente generatore
     fillCounts({ hall: 900, infinity: 720, gravity: 420, reflection: 260, levels: '5 per lato', panels: 54, shards: 36, trace: 480, traceSym: '6 bracci' });
@@ -170,8 +171,11 @@ createApp({
     return {
       update,
       restore() {
+        // al ripristino three ricrea il proprio stato e il colore di fondo torna nero: lo stage condiviso lo
+        // imposta solo all'avvio, quindi va rimesso qui (si vede dai varchi aperti e nello spaccato finale)
+        renderer.setClearColor(CLEAR, 1);
         // ciò che viveva solo sulla GPU: l'ambiente filtrato e i target delle installazioni
-        scene.environment = envMap.generate();
+        scene.environment = envMap.generate(true);
         gallery.restore();
       },
     };
