@@ -155,7 +155,15 @@ scroll è reversibile (verificato: scarto 0.0000 tra andata e ritorno).
   quintica e gradiente in forma chiusa, sommato in ottave a banda limitata (un'ottava entra solo se il suo periodo
   copre qualche pixel) con il dominio ruotato tra un'ottava e l'altra. La normale si piega con quel gradiente,
   frammento per frammento. Le derivate di schermo valgono per blocchi di 2×2 pixel: usate sul rumore fine davano
-  una grana a quadretti, quindi restano solo per le strutture larghe (giunti, bande dell'agata, vene).
+  una grana a quadretti e, sui rilievi ripidi o lucidi, una luce a blocchi. Ovunque la pendenza si possa scrivere
+  in forma chiusa la normale si piega per frammento: grana, laminazioni, smusso degli strati, bande dell'agata,
+  solco delle faglie. Alle derivate di schermo restano i giunti della parete di basalto e le vene del magma (celle
+  di Worley, senza gradiente in forma chiusa): lì il rilievo piega solo la luce diffusa, non il riflesso del faro.
+- **Faglie senza scaletta**: la coordinata stratigrafica salta oltre ogni piano di faglia, quindi le larghezze di
+  sfumatura si calcolano sulla coordinata continua, non su quella che salta. Entro mezzo pixel dal piano si
+  mescolano strati e fronte d'onda delle due facce. Il solco di roccia macinata ha un fianco in luce e uno in
+  ombra, e il passaggio è più stretto di un pixel: la luce del faro si calcola in quattro punti lungo l'impronta
+  del pixel e se ne fa la media. Fascia scura e filo chiaro al centro non scendono mai sotto il pixel di larghezza.
 - **Confini di strato netti ma lisci**: lo smusso tra due unità di durezza diversa ha una pendenza nota in forma
   chiusa e una larghezza che non scende sotto i tre pixel (`fwidth`); il giunto scuro è largo almeno un pixel; sul
   confine il fronte delle onde è la miscela dei fronti delle due unità, non un fronte a velocità intermedia.
@@ -247,7 +255,7 @@ Fuori dalla battuta i comandi si spengono e la scena torna a seguire lo scroll.
 ## Performance misurate
 
 Misure di `scripts/vol3.mjs perf` (scroll reale con la rotella lungo tutta la pagina). **Tutte le misure sono su
-GPU software** (SwiftShader su CPU, 4 core condivisi con altri processi: carico medio della macchina tra 2.1 e 3.6
+GPU software** (SwiftShader su CPU, 4 core condivisi con altri processi: carico medio della macchina tra 1.7 e 2.4
 all'avvio di ogni corsa). Non sono fps di hardware reale, che qui non è stato misurato.
 
 Il sito ha due profili grafici, e le misure sono due per ogni formato:
@@ -265,33 +273,39 @@ Il sito ha due profili grafici, e le misure sono due per ogni formato:
 | Formato | 1440×900 | 1440×900 | 390×844 | 390×844 |
 | Livello di qualità | mid | mid | low | low |
 | MSAA | assente | 2× | assente | assente |
-| Risoluzione (fine caricamento → fine scroll) | scala 0.6 → 0.4, 576×360 | scala 0.6 → 0.55, 792×495 | scala 0.9 → 0.75, 292×633 | scala 0.9 → 0.75, 292×633 |
-| fps medi | 19.0 | 8.1 | 28.1 | 28.5 |
-| Tempo di frame p50 / p95 / p99 | 50 / 83.2 / 100 ms | 116.7 / 200 / 249.9 ms | 33.3 / 50 / 66.7 ms | 33.3 / 50 / 50.1 ms |
-| Frame oltre 33 ms | 84.9 % | 100 % | 36.2 % | 33.1 % |
-| Caricamento (fino a `ready`) | 4699 ms | 4623 ms | 2645 ms | 2568 ms |
-| Long task più lungo al caricamento | 577 ms | 592 ms | 393 ms | 383 ms |
-| Long task durante lo scroll (numero / più lungo) | 446 / 370 ms | 823 / 361 ms | 44 / 366 ms | 29 / 336 ms |
-| LCP | 436 ms | 388 ms | 312 ms | 300 ms |
+| Risoluzione (fine caricamento → fine scroll) | scala 0.8 → 0.4, 576×360 | scala 0.6 → 0.55, 792×495 | scala 0.8 → 0.65, 253×548 | scala 0.8 → 0.75, 292×633 |
+| fps medi | 17.3 | 7.8 | 32.9 | 28.5 |
+| Tempo di frame p50 / p95 / p99 | 50 / 100 / 116.8 ms | 116.7 / 183.4 / 233.3 ms | 33.3 / 50 / 50.1 ms | 33.3 / 50 / 66.7 ms |
+| Frame oltre 33 ms | 89.3 % | 100 % | 23 % | 32.5 % |
+| Caricamento (fino a `ready`) | 4194 ms | 4624 ms | 2721 ms | 3078 ms |
+| Long task più lungo al caricamento | 479 ms | 616 ms | 429 ms | 633 ms |
+| Long task durante lo scroll (numero / più lungo) | 603 / 575 ms | 853 / 589 ms | 15 / 516 ms | 41 / 508 ms |
+| LCP | 384 ms | 476 ms | 312 ms | 316 ms |
 | CLS | 0.0005 | 0.0005 | 0.002 | 0.002 |
-| INP (click) | 80 ms | 168 ms | 64 ms | 64 ms |
+| INP (click) | 88 ms | 240 ms | 80 ms | 64 ms |
 | Chiamate / triangoli (ultimo frame, finale) | 12 / 10 726 | 12 / 10 726 | 10 / 6 126 | 10 / 6 126 |
 | Heap JS | 14 MB | 15 MB | 11 MB | 11 MB |
-| Risorse trasferite | 1140 KB | 1140 KB | 1140 KB | 1140 KB |
+| Risorse trasferite | 1144 KB | 1144 KB | 1144 KB | 1144 KB |
 | Errori in console | 0 | 0 | 0 | 0 |
 
 Come leggere la tabella:
 
-- **Mobile**: i due profili coincidono. Al livello «low» l'MSAA è spento comunque e la scala non scende sotto 0.75
-  in nessuno dei due casi: la differenza tra 28.1 e 28.5 fps è rumore di misura.
-- **Desktop**: il profilo pieno, disegnato dalla CPU, scende a 8.1 fps con la scala al minimo (0.55). È il costo
+- **Mobile**: i due profili sono la stessa scena. Al livello «low» l'MSAA è spento comunque; la differenza tra
+  32.9 e 28.5 fps si accompagna a una scala finale diversa della risoluzione dinamica (0.65 in una corsa, 0.75
+  nell'altra, cioè un quarto di pixel in meno); in corse precedenti entrambe erano a 0.75, con 28.1 e 28.5 fps.
+- **Desktop**: il profilo pieno, disegnato dalla CPU, scende a 7.8 fps con la scala al minimo (0.55). È il costo
   di MSAA e di una risoluzione quasi doppia in pixel su un renderer software, non una previsione per una GPU vera.
-- **Variazione tra corse**: il valore desktop a profilo ridotto dipende molto dal carico della macchina. Dopo le
-  correzioni della grana, quattro corse hanno dato 15.4, 16.3 e 19.0 fps con carico tra 3 e 4, e 11.7 fps in una
-  corsa durante la quale il carico è salito a 7. In un confronto diretto a corse alternate con la versione
-  precedente (rilievo dalle derivate di schermo) i valori sono stati 17.4 e 18.3 fps prima, 16.3 e 15.4 dopo: la
-  grana per frammento costa su GPU software circa due fps, una differenza dello stesso ordine della variazione
-  tra corse. La tabella riporta l'ultima corsa, fatta sul codice definitivo.
+- **Variazione tra corse**: i valori dipendono molto dal carico della macchina. Dopo le correzioni della grana il
+  desktop a profilo ridotto ha dato, in quattro corse, tra 15.4 e 19.0 fps (11.7 in una quinta, con il carico salito
+  a 7); nelle due serie di misure il long task più lungo è andato da 336 a 589 ms durante lo scroll e da 383 a
+  633 ms al caricamento. La tabella riporta l'ultima corsa di ogni colonna, fatta sul codice definitivo.
+- **Costo delle correzioni di shading**, misurato con confronti diretti a corse alternate contro la versione
+  precedente. Grana per frammento al posto del rilievo dalle derivate di schermo: 17.4 e 18.3 fps prima, 16.3 e
+  15.4 dopo (circa due fps su GPU software, dello stesso ordine della variazione tra corse). Faglie e bande
+  dell'agata per frammento, a progresso fisso e scala 1, profilo pieno, tempo medio di frame prima → dopo su due
+  corse: desktop 224 → 230 ms nella geode, 323 → 299 ms nelle faglie, 318 → 322 ms nel magma; mobile 49.2 →
+  50.5 ms, 71.4 → 67.7 ms, 66.3 → 65.6 ms. Nessuna differenza fuori dal rumore (le due corse della stessa versione
+  distano fino a 43 ms su desktop e 7 ms su mobile).
 
 Cosa è stato fatto per il costo per pixel: ottave di grana calcolate solo dove sono risolvibili (banda limitata),
 nebbia che scarta i frammenti prima del rumore, colonne ordinate dall'alto, gruppi spenti fuori dal loro
@@ -314,6 +328,8 @@ NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum --mobile
 # profilo pieno (nasconde il nome del renderer: il sito non riconosce la GPU software)
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=stratum --hw --vp=desktop --out=.test-output/stratum/shots-hw
+# faglie, geode e vene da guardare ingrandite (confini continui, niente blocchi di 2×2 pixel)
+NODE_PATH=$(npm root -g) node scripts/vol3.mjs shots --site=stratum --hw --vp=desktop,mobile --points=0.657,0.55,0.72 --out=.test-output/stratum/shots-hw-faglie
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum --hw
 NODE_PATH=$(npm root -g) node scripts/vol3.mjs perf --site=stratum --mobile --hw
 ```
@@ -331,15 +347,15 @@ Voti 1–10 sui quindici criteri del §10 del prompt. «Misurato» = c'è un num
 | 1 | Originalità creativa | 8 | soggettivo | la carota di perforazione come navigazione, il marchio che torna come monolite, la larghezza del carattere che cambia con la roccia |
 | 2 | Impatto della prima schermata | 8 | soggettivo | titolo monumentale sul massiccio in controluce; su telefono la metà bassa resta scura finché la frattura non si apre |
 | 3 | Qualità del rendering 3D | 7 | soggettivo | forte in sezione, sedimenti, cristalli e finale; valutato solo su GPU software, a profilo ridotto e a profilo pieno (`--hw`: scala 1, MSAA 2×) |
-| 4 | Qualità dei materiali | 7 | soggettivo | strati con grana continua e confini lisci, cristalli convincenti, basalto scuro a colonne a contatto; a profilo ridotto (scala fino a 0.4, senza MSAA) l'immagine resta morbida |
-| 5 | Fluidità delle animazioni | 6 | misurato | su GPU software 19.0 fps desktop e 28.1 mobile a profilo ridotto, 8.1 e 28.5 a profilo pieno; scroll reversibile con scarto 0.0000; nessuna misura su hardware reale |
+| 4 | Qualità dei materiali | 7 | soggettivo | strati con grana continua e confini lisci (anche a cavallo delle faglie), agata levigata senza blocchi, cristalli convincenti, basalto scuro a colonne a contatto; a profilo ridotto (scala fino a 0.4, senza MSAA) l'immagine resta morbida |
+| 5 | Fluidità delle animazioni | 6 | misurato | su GPU software 17.3 fps desktop e 32.9 mobile a profilo ridotto, 7.8 e 28.5 a profilo pieno; scroll reversibile con scarto 0.0000; nessuna misura su hardware reale |
 | 6 | Qualità tipografica | 8 | soggettivo + misurato | sistema coerente; nessun titolo tagliato alle larghezze misurate (320, 390, 844, 1024, 1440 px) |
 | 7 | Coerenza narrativa | 8 | soggettivo | una sola discesa senza tagli, dalla superficie al marchio |
 | 8 | Innovazione delle interazioni | 8 | misurato + soggettivo | taglio solido, onde per strato, ipocentro a clic: 8 controlli automatici superati sulla sezione |
 | 9 | Usabilità | 8 | misurato | salti dalla carota, «Ricomincia», rotella avanti e indietro: superati |
 | 10 | Accessibilità | 8 | misurato | tastiera sul taglio verificata, reduced-motion e fallback senza WebGL verificati; non provato con un lettore di schermo reale |
 | 11 | Esperienza mobile | 7 | soggettivo + misurato | regia verticale e orizzontale, nessuno scroll orizzontale; provata solo in emulazione |
-| 12 | Performance | 6 | misurato | vedi tabella; long task fino a 592 ms al caricamento |
+| 12 | Performance | 6 | misurato | vedi tabella; long task fino a 633 ms al caricamento e fino a 589 ms durante lo scroll |
 | 13 | Stabilità tecnica | 9 | misurato | 20 controlli su 20, console pulita, contesto WebGL ripristinato |
 | 14 | Memorabilità del brand | 8 | soggettivo | marchio, logotipo e monolite sono lo stesso segno |
 | 15 | Differenziazione dagli altri quattro | 8 | soggettivo | l'unico sito minerale, scuro e «museale», con geometria rasterizzata e piani di taglio come tecnica dominante |
@@ -347,10 +363,11 @@ Voti 1–10 sui quindici criteri del §10 del prompt. «Misurato» = c'è un num
 ## Limiti noti
 
 - **Nessuna misura su hardware reale**: fps e fluidità sono misurati solo su GPU software. Su quella GPU il desktop
-  resta sotto i 30 fps (19.0 a profilo ridotto, 8.1 a profilo pieno) e l'immagine del profilo ridotto, a scala 0.4
+  resta sotto i 30 fps (17.3 a profilo ridotto, 7.8 a profilo pieno) e l'immagine del profilo ridotto, a scala 0.4
   e senza MSAA, è morbida.
-- **Profilo ridotto**: senza MSAA e a scala bassa gli spigoli della geometria (cresta tra tappo e parete, anelli
-  del pozzo) restano a gradini; la grana e i confini di strato sono continui anche lì. Con il taglio attivo, sul
+- **Profilo ridotto e livello «low»**: senza MSAA (profilo ridotto, e telefoni anche a profilo pieno) gli spigoli
+  della geometria (cresta tra tappo e parete, orli degli anelli del pozzo) restano a gradini, più evidenti a scala
+  bassa; la grana, i confini di strato e le faglie sono continui anche lì. Con il taglio attivo, sul
   bordo lontano del tappo visto di striscio restano chiazze scure: è il terreno più basso del piano, ancora
   nell'ombra dei rilievi che il taglio ha tolto (le ombre d'orizzonte sono precalcolate e si liberano solo
   nelle prime 2.5 unità sotto il piano).
@@ -359,7 +376,8 @@ Voti 1–10 sui quindici criteri del §10 del prompt. «Misurato» = c'è un num
 - **Browser**: provato solo in Chromium senza interfaccia (Playwright). Safari e Firefox non sono stati provati; il
   ramo che riconosce il renderer software in Firefox non è verificato.
 - **Caricamento**: campo di quota e geometrie si costruiscono sul thread principale (a tappe, non in un worker):
-  restano long task fino a circa 0.6 secondi durante il loader (misurati: tra 383 e 592 ms).
+  restano long task fino a circa 0.6 secondi durante il loader (misurati: tra 383 e 633 ms). Anche durante lo
+  scroll c'è almeno un long task lungo (il più lungo misurato: tra 336 e 589 ms); la causa non è stata isolata.
 - **Nebbia «volumetrica»**: è simulata (nebbia d'altezza analitica più banchi di rumore su piani), non un volume
   attraversato a passi.
 - **Cristalli**: sono opachi; rifrazione e dispersione sono finte (un ambiente procedurale letto lungo il raggio

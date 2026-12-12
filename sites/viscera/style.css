@@ -217,7 +217,7 @@ h2 {
 .title .w { display: inline-block; white-space: nowrap; }
 .title .ch { display: inline-block; opacity: 0; transition: opacity 1s var(--ease) calc(0.2s + var(--i) * 40ms); }
 .is-ready .title .ch { opacity: 1; }
-.copy--hero .cap, .copy--hero .hint { opacity: 0; transition: opacity 1.2s var(--ease) 1s; }
+.copy--hero .cap, .copy--hero .hint { opacity: 0; transition: opacity 0.7s var(--ease) 0.3s; }
 .is-ready .copy--hero .cap, .is-ready .copy--hero .hint { opacity: 1; }
 
 .copy--left { left: clamp(30px, 8.5vw, 136px); bottom: 15vh; width: min(30rem, 78vw); }

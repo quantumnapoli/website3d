@@ -5,9 +5,10 @@
 //     grandi e fuori fuoco ai bordi del quadro;
 //   · correnti: scie di plancton che percorrono linee di flusso, tutte attorno a una direzione dominante;
 //   · plancton in sospensione, trascinato dalla stessa corrente, con il suo cerchio di confusione.
-// Il velo di luce del mezzo (gradiente, fasci dall'alto) lo disegna la composizione dietro a tutto: qui se
-// ne espone solo l'intensità (water). La profondità scritta dalla composizione nasconde ciò che passa
-// dietro l'organismo. Tutto il moto è funzione del tempo e di semi: niente stato, lo scroll resta reversibile.
+// Il velo di luce del mezzo (gradiente, fasci dall'alto) lo calcola la passata dell'organismo, a risoluzione
+// ridotta, e la composizione lo tinge dietro a tutto: qui se ne espone solo l'intensità (water). La
+// profondità scritta dalla composizione nasconde ciò che passa dietro l'organismo. Tutto il moto è
+// funzione del tempo e di semi: niente stato, lo scroll resta reversibile.
 import * as THREE from 'three';
 import { quality, rng, seg } from '../_shared/engine/vol3/index.js';
 import {

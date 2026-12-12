@@ -78,15 +78,16 @@ createApp({
     const tri = new THREE.BufferGeometry();
     tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
     const tiny = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+    const tinyO = new THREE.WebGLRenderTarget(4, 4, { count: 2, type: THREE.HalfFloatType, depthBuffer: false });
     const tinyDepth = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: true });
     const compileCam = new THREE.PerspectiveCamera();
-    async function compile({ material, group, camera }) {
+    async function compile({ material, group, camera, target = tiny }) {
       if (material) {
         const s = new THREE.Scene(), m = new THREE.Mesh(tri, material);
         m.frustumCulled = false; s.add(m);
-        renderer.setRenderTarget(tiny);
+        renderer.setRenderTarget(target);
         await renderer.compileAsync(s, compileCam);
-        renderPass(renderer, material, tiny);
+        renderPass(renderer, material, target);
       }
       if (group) {
         renderer.setRenderTarget(tinyDepth);
@@ -96,7 +97,8 @@ createApp({
     }
 
     await ctx.load([
-      { label: 'membrana', weight: 5, run: async () => { scenes.organism = createOrganism(env); await compile({ material: scenes.organism.material }); } },
+      // l'organismo si scalda su un target a due bersagli come quello vero: stesso programma, stessa routine di disegno
+      { label: 'membrana', weight: 5, run: async () => { scenes.organism = createOrganism(env); await compile({ material: scenes.organism.material, target: tinyO }); } },
       { label: 'mezzo', weight: 2, run: () => compile({ material: medium }) },
       { label: 'ottica', weight: 2, run: async () => {
         renderer.setRenderTarget(post.target);

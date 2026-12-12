@@ -66,9 +66,9 @@ void main(){
   float wSed = a1, wBas = (1. - a1) * a2, wGeo = (1. - a2) * a3, wFau = (1. - a3) * a4, wMag = 1. - a4;
 
   // grana: rumore quintico a banda limitata con gradiente analitico (px = unità di mondo coperte da un pixel).
-  // La normale si piega per frammento con il gradiente; alle derivate di schermo (bumpNormal) restano solo le
-  // strutture di zona senza gradiente in forma chiusa: giunti del basalto, bande dell'agata, vene. Il solco delle
-  // faglie, che è il più ripido, ha la sua pendenza analitica (groove).
+  // La normale si piega per frammento con il gradiente; lo stesso vale per le bande dell'agata (gGeo) e per il solco
+  // delle faglie (grooveN), che hanno una pendenza in forma chiusa. Alle derivate di schermo (bumpNormal) restano
+  // solo i giunti del basalto e le vene, che nascono da celle di Worley: lì il rilievo piega la sola luce diffusa.
   // le derivate di schermo si prendono qui, fuori dai rami, e solo su grandezze continue
   vec3 dpx = dFdx(p), dpy = dFdy(p);
   float px = length(abs(dpx) + abs(dpy));
@@ -78,6 +78,7 @@ void main(){
   float nLow = gLow.x - .03, nHi = gHi.x;
   vec3 alb = vec3(0.), emi = vec3(0.);
   vec4 grv = vec4(0., 1., 0., 99.); vec2 grk = vec2(0.);   // solco di faglia: (normale del piano, distanza), (impronta, peso)
+  vec3 gGeo = vec3(0.);                                    // pendenza delle bande dell'agata
   float relief = 0., spec = .03, gloss = 30., lamK = 0., hardK = 0.;
 
   if (wSed > .001){
@@ -99,15 +100,20 @@ void main(){
     relief -= (1. - joint) * .7 * wBas;
   }
   if (wGeo > .001){
-    float d = distance(p, uGeodeC);
-    float bands = sin(d * 5. + (nLow - .5) * 10.);
+    vec3 dc = p - uGeodeC;
+    float d = length(dc);
+    float ph = d * 5. + (nLow - .5) * 10.;
+    float bands = sin(ph);
     // agata scura: fondo ardesia, chiazze di rame ossidato, sottili bande chiare
     vec3 c = mix(vec3(.012, .017, .018), vec3(.02, .1, .088), smoothstep(.45, .7, nLow));
     c = mix(c, vec3(.045, .047, .046), smoothstep(-.2, .6, bands) * .6);
     c = mix(c, vec3(.2, .19, .16), smoothstep(.92, 1., bands) * .7);
     alb += c * wGeo; spec += .09 * wGeo; gloss = mix(gloss, 24., wGeo);
-    // parete levigata: qui la grana fine non fa rilievo (sotto il faro diventerebbe un pulviscolo di riflessi)
-    relief += bands * .1 * wGeo;
+    // parete levigata: qui la grana fine non fa rilievo (sotto il faro diventerebbe un pulviscolo di riflessi).
+    // Le bande sono in leggero rilievo: l'altezza è .1 · sin(ph) e ph dipende dalla distanza dal centro e dalla grana
+    // larga, quindi la pendenza si scrive in forma chiusa. Con le derivate di schermo la parete lucida prendeva la
+    // luce a blocchi di 2×2 pixel, come se fosse resa a metà risoluzione
+    gGeo = (cos(ph) * .1 * wGeo) * (dc * (5. / max(d, 1e-3)) + gLow.yzw * (10. * .4));
   }
   if (wFau > .001){
     // oltre ogni piano di faglia la coordinata stratigrafica salta; fd = quanto varia in un pixel la distanza dal
@@ -168,15 +174,18 @@ void main(){
   }
 
   // forme larghe + grana fine (spenta nella geode), poi le strutture di zona, poi laminazioni e smusso degli strati
-  N = tiltNormal(N, gLow.yzw * (.4 * .5) + gHi.yzw * (2.6 * .13 * (1. - wGeo)), 1.7);
-  N = bumpNormal(p, N, relief, 1.7);
+  N = tiltNormal(N, gLow.yzw * (.4 * .5) + gHi.yzw * (2.6 * .13 * (1. - wGeo)) + gGeo, 1.7);
   strataLamD = lamK; strataHardD = hardK;
   // il faro arriva radente sulle pareti: basta una piega minima perché le laminazioni si leggano
   N = strataNormal(N, .09, .45);
+  // giunti del basalto e vene: il loro rilievo viene dalle derivate di schermo, che valgono per blocchi di 2×2 pixel.
+  // Piega solo la luce diffusa (Nd), su roccia quasi nera; il riflesso del faro usa la normale per frammento (N),
+  // altrimenti lungo i bordi delle vene si accendono puntini chiari
+  vec3 Nd = bumpNormal(p, N, relief, 1.7);
   vec3 L; float att;
   lampLight(p, N, L, att);
   vec3 Hh = normalize(L + V);
-  float dif = max(dot(N, L), 0.), hi = pow(max(dot(N, Hh), 0.), gloss);
+  float dif = max(dot(Nd, L), 0.), hi = pow(max(dot(N, Hh), 0.), gloss);
   if (grk.y > 0. && abs(grv.w) < .22 + grk.x){
     // solco di faglia: un fianco guarda il faro e l'altro gli volta le spalle, e il passaggio da luce a ombra è
     // molto più stretto di un pixel. La luce si calcola in quattro punti lungo l'impronta del pixel e si fa la
@@ -192,7 +201,7 @@ void main(){
   // luce del cielo: entra dalla frattura e illumina il fondo del canyon in una striscia, poi si perde nel pozzo
   float under = exp(-pow((p.x - fractureX(p.z) - uShift) / (uGap * .5 + .8), 2.));
   float skyK = uSky * mix(under, 1., 1. - smoothstep(uFloor - 14., uFloor - 2., y)) * exp(min(y - uFloor, 0.) * .045);
-  light += uSkyCol * skyK * (.35 + .65 * max(N.y, 0.));
+  light += uSkyCol * skyK * (.35 + .65 * max(Nd.y, 0.));
   light += uAmb * (.6 + .4 * nLow);
   vec3 col = alb * light;
   col += uLampCol * att * hi * spec;
