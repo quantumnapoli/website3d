@@ -33,9 +33,10 @@
   <meta property="og:title" content="Emanuele Esposito — Lato A / Lato B">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230d0d0d'/><circle cx='32' cy='32' r='12' fill='%23e62b20'/><circle cx='32' cy='32' r='2.5' fill='%23e7e4e0'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Martian+Mono:wdth,wght@87.5,400..500&family=Onest:wght@400..700&display=swap" rel="stylesheet">
+  <!-- font serviti dal sito (cartella fonts/), nessuna richiesta a Google -->
+  <link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="preload" as="image" href="media/cut/hero.webp">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
@@ -209,7 +210,10 @@
       </div>
       <div class="tour__dates" aria-live="polite">
         <div class="tour__widget"></div>
-        <p class="tour__state" data-state="load"><span class="tour__dot" aria-hidden="true"></span><span class="tour__state-t">Carico le date da Bandsintown…</span></p>
+        <div class="tour__state" data-state="idle">
+          <p class="tour__state-p"><span class="tour__dot" aria-hidden="true"></span><span class="tour__state-t">Le date arrivano da Bandsintown, che può usare cookie: si caricano solo se accetti i cookie o se le chiedi tu.</span></p>
+          <button class="btn btn--ink tour__load" type="button"><span>Mostra le date</span><span class="btn__arrow" aria-hidden="true">↓</span></button>
+        </div>
       </div>
       <div class="tour__cta">
         <a class="btn btn--ink" href="https://www.bandsintown.com/a/860911-emanuele-esposito" target="_blank" rel="noopener" data-magnetic><span>Tutte le date su Bandsintown</span><span class="btn__arrow" aria-hidden="true">↗</span></a>
@@ -558,7 +562,7 @@
 
   <footer class="site-foot">
     <span class="site-foot__by">Fatto da <strong>Two Buttons</strong></span>
-    <a href="https://gettermscdn.com/view/kVOhv/privacy/en-us" target="_blank" rel="noopener">Privacy Policy</a>
+    <a href="privacy.html">Privacy Policy</a>
     <a href="https://gettermscdn.com/view/kVOhv/cookies/en-us" target="_blank" rel="noopener">Cookie Policy</a>
   </footer>
 

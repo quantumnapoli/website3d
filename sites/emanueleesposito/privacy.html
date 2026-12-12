@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- lingua: come nella home, decide il browser (italiano → italiano, altrimenti inglese); ?lang=it|en la forza -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search).get('lang'), b = '';
+      try { b = (navigator.languages && navigator.languages[0]) || navigator.language || ''; } catch (e) {}
+      document.documentElement.lang = (q === 'it' || q === 'en') ? q : (/^it\b/i.test(b) ? 'it' : 'en');
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy — Emanuele Esposito</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050203">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <style>
+    :root { --paper: #e7e4e0; --ink: #050203; --gray-ink: #57534f; --red-deep: #c01a11; --pad: clamp(18px, 4vw, 48px); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 'Onest', system-ui, sans-serif; }
+    html[lang="it"] [lang="en"], html[lang="en"] [lang="it"] { display: none; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px var(--pad); border-bottom: 1px solid rgba(5,2,3,.15); }
+    .top a { color: var(--ink); font: 600 12px/1 'Anybody', sans-serif; font-stretch: 140%; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; }
+    .lang { display: flex; gap: 10px; }
+    .lang a[aria-current] { text-decoration: underline; text-decoration-color: var(--red-deep); text-underline-offset: 4px; }
+    main { max-width: 760px; margin: 0 auto; padding: 56px var(--pad) 96px; }
+    h1 { margin: 0 0 10px; font: 900 clamp(48px, 9vw, 96px)/.88 'Anybody', sans-serif; font-stretch: 50%; text-transform: uppercase; }
+    .upd { margin: 0 0 40px; font: 400 13px/1.4 'Martian Mono', monospace; color: var(--gray-ink); }
+    h2 { margin: 44px 0 10px; font: 700 13px/1.3 'Anybody', sans-serif; font-stretch: 140%; letter-spacing: .18em; text-transform: uppercase; color: var(--red-deep); }
+    p, li { max-width: 68ch; }
+    ul { padding-left: 1.2em; }
+    li + li { margin-top: 6px; }
+    a { color: var(--red-deep); text-underline-offset: 3px; }
+    strong { font-weight: 700; }
+    code { font: 400 14px 'Martian Mono', monospace; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="./"><span lang="it">← Torna al sito</span><span lang="en">← Back to the site</span></a>
+    <nav class="lang" aria-label="Lingua / Language"><a href="?lang=it" hreflang="it">IT</a><a href="?lang=en" hreflang="en">EN</a></nav>
+  </header>
+
+  <!-- ===================== ITALIANO ===================== -->
+  <main lang="it">
+    <h1>Privacy</h1>
+    <p class="upd">Informativa ai sensi del Regolamento UE 2016/679 (GDPR) · aggiornata il 12 dicembre 2026</p>
+
+    <h2>Chi è il titolare</h2>
+    <p>Il titolare del trattamento è <strong>Emanuele Esposito</strong>. Per qualsiasi richiesta sulla privacy scrivi a
+      <a href="mailto:booking@emanueleesposito.com">booking@emanueleesposito.com</a>.</p>
+
+    <h2>Quali dati raccoglie questo sito</h2>
+    <p>Questo sito <strong>non ha moduli, account, newsletter né strumenti di statistica o di pubblicità</strong>.
+      Non ti chiede dati e non ne conserva. Quello che succede quando lo visiti è questo:</p>
+    <ul>
+      <li><strong>Hosting.</strong> Il sito è ospitato da Netlify. Come ogni server, per mostrarti le pagine riceve
+        dati tecnici della connessione (indirizzo IP, tipo di browser, data e ora della richiesta) e li tratta secondo la
+        propria <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">informativa</a>.</li>
+      <li><strong>Banner dei cookie.</strong> Il banner è fornito da GetTerms. La tua scelta resta salvata solo nel tuo
+        browser (<code>getterms_cookie_consent</code>), così non te la chiediamo a ogni visita.</li>
+      <li><strong>Preferenza audio.</strong> Se scegli musica, solo effetti o silenzio, la scelta resta nel tuo browser
+        (<code>ee-audio</code>). Non esce dal tuo dispositivo.</li>
+      <li><strong>Caratteri e immagini</strong> sono serviti dal sito stesso: nessuna richiesta a Google o ad altri.</li>
+    </ul>
+
+    <h2>Servizi di terzi, solo se li chiedi</h2>
+    <ul>
+      <li><strong>Spotify.</strong> Il player si carica solo quando apri un brano. Da quel momento Spotify riceve i dati
+        della tua connessione e può usare cookie, secondo la sua
+        <a href="https://www.spotify.com/it/legal/privacy-policy/" target="_blank" rel="noopener">informativa</a>.</li>
+      <li><strong>Bandsintown.</strong> Le date del tour si caricano solo se accetti i cookie di marketing nel banner o se
+        clicchi “Mostra le date”. Da quel momento vale l'<a href="https://corp.bandsintown.com/privacy" target="_blank" rel="noopener">informativa di Bandsintown</a>.</li>
+      <li><strong>Link esterni</strong> (Instagram, YouTube, TikTok, SoundCloud, Beatport, il modulo contatti ufficiale):
+        sono semplici collegamenti. Si aprono solo se ci clicchi e da lì valgono le regole di quei siti.</li>
+    </ul>
+
+    <h2>Perché</h2>
+    <p>I dati tecnici servono solo a mostrarti il sito e a tenerlo sicuro (legittimo interesse, art. 6.1.f GDPR). I servizi
+      di terzi partono solo su tua richiesta o con il tuo consenso (art. 6.1.a), che puoi ritirare quando vuoi.</p>
+
+    <h2>Per quanto tempo</h2>
+    <p>Noi non conserviamo dati personali. Le preferenze salvate nel tuo browser restano finché non le cambi o non cancelli i
+      dati del sito dal browser. I dati trattati da Netlify, Spotify e Bandsintown seguono i tempi indicati nelle loro informative.</p>
+
+    <h2>I tuoi diritti</h2>
+    <p>Puoi chiedere accesso, rettifica, cancellazione, limitazione, opposizione e portabilità dei tuoi dati scrivendo a
+      <a href="mailto:booking@emanueleesposito.com">booking@emanueleesposito.com</a>. Puoi anche presentare reclamo al
+      <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.
+      Per cancellare le preferenze salvate nel browser basta eliminare i dati del sito dalle impostazioni del browser.</p>
+
+    <h2>Cookie</h2>
+    <p>I dettagli sui cookie sono nella <a href="https://gettermscdn.com/view/kVOhv/cookies/it" target="_blank" rel="noopener">Cookie Policy</a>.</p>
+  </main>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <main lang="en">
+    <h1>Privacy</h1>
+    <p class="upd">Notice under EU Regulation 2016/679 (GDPR) · updated 12 December 2026</p>
+
+    <h2>Who is the controller</h2>
+    <p>The data controller is <strong>Emanuele Esposito</strong>. For any privacy request, write to
+      <a href="mailto:booking@emanueleesposito.com">booking@emanueleesposito.com</a>.</p>
+
+    <h2>What data this site collects</h2>
+    <p>This site has <strong>no forms, accounts, newsletter, analytics or advertising tools</strong>. It does not ask for
+      your data and does not keep any. This is what happens when you visit:</p>
+    <ul>
+      <li><strong>Hosting.</strong> The site is hosted by Netlify. Like any server, to show you the pages it receives
+        technical connection data (IP address, browser type, date and time of the request) and handles it under its own
+        <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">privacy policy</a>.</li>
+      <li><strong>Cookie banner.</strong> The banner is provided by GetTerms. Your choice is stored only in your browser
+        (<code>getterms_cookie_consent</code>), so we don't ask you on every visit.</li>
+      <li><strong>Audio preference.</strong> If you pick music, effects only or silence, the choice stays in your browser
+        (<code>ee-audio</code>). It never leaves your device.</li>
+      <li><strong>Fonts and images</strong> are served by the site itself: no requests to Google or anyone else.</li>
+    </ul>
+
+    <h2>Third-party services, only if you ask</h2>
+    <ul>
+      <li><strong>Spotify.</strong> The player loads only when you open a track. From then on Spotify receives your
+        connection data and may use cookies, under its
+        <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener">privacy policy</a>.</li>
+      <li><strong>Bandsintown.</strong> Tour dates load only if you accept marketing cookies in the banner or click
+        “Show dates”. From then on the <a href="https://corp.bandsintown.com/privacy" target="_blank" rel="noopener">Bandsintown privacy policy</a> applies.</li>
+      <li><strong>External links</strong> (Instagram, YouTube, TikTok, SoundCloud, Beatport, the official contact form)
+        are plain links. They open only if you click them, and those sites' rules apply there.</li>
+    </ul>
+
+    <h2>Why</h2>
+    <p>Technical data is used only to show you the site and keep it secure (legitimate interest, Art. 6(1)(f) GDPR).
+      Third-party services start only at your request or with your consent (Art. 6(1)(a)), which you can withdraw at any time.</p>
+
+    <h2>How long</h2>
+    <p>We keep no personal data. Preferences stored in your browser stay until you change them or clear the site's data in
+      your browser. Data handled by Netlify, Spotify and Bandsintown follows the periods stated in their policies.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask for access, rectification, erasure, restriction, objection and portability by writing to
+      <a href="mailto:booking@emanueleesposito.com">booking@emanueleesposito.com</a>. You can also lodge a complaint with
+      the <a href="https://www.garanteprivacy.it/home_en" target="_blank" rel="noopener">Italian Data Protection Authority</a>.
+      To delete the preferences stored in your browser, clear the site's data in your browser settings.</p>
+
+    <h2>Cookies</h2>
+    <p>Cookie details are in the <a href="https://gettermscdn.com/view/kVOhv/cookies/en-us" target="_blank" rel="noopener">Cookie Policy</a>.</p>
+  </main>
+
+  <script>
+    // il selettore IT / EN segna la lingua attiva
+    document.querySelectorAll('.lang a').forEach(function (a) { if (a.getAttribute('hreflang') === document.documentElement.lang) a.setAttribute('aria-current', 'true'); });
+  </script>
+</body>
+</html>

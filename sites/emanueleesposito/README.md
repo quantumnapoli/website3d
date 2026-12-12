@@ -188,6 +188,26 @@ Biografia del press kit (pagina 2, testuale):
 >
 > His influence extends far beyond the Dancefloor, Partner and Co-Owner of some Record Labels including "Switch Records" He has built a solid reputation for his work as Writer, Composer, Producer and Sound Engineer, As the founder and CEO of "AUDIO-LAB", His state of the art recording studio, He serves as a sought after Mixing and Mastering Engineer, collaborating with international labels and top tier artists.
 
+### Revisione 29 del committente (testuale)
+
+> 1️⃣ Font in casa 
+> Chiedi all'AI di scaricare i font e servirli dal tuo dominio, senza caricarli da Google. Vale lo stesso per mappe e video incorporati: falli partire solo dopo un clic o dopo il consenso.
+>
+> 2️⃣ Privacy policy tua, non copiata 
+> Deve dire chi sei, quali dati raccogli, perché, per quanto tempo li tieni e come l'utente può chiederne la cancellazione. Se la copi da un altro sito, descrive i dati di qualcun altro.
+>
+> 3️⃣ Banner dei cookie fatto bene 
+> Analytics, pixel e strumenti di tracciamento partono solo dopo il "sì". Il banner si deve poter chiudere con la X senza accettare, e in quel caso restano solo i cookie tecnici.
+>
+> 4️⃣ Partita IVA in homepage 
+> Se il sito è di un'attività, deve esserci, anche se online non vendi niente. Il footer va benissimo.
+>
+> 5️⃣ Form leggeri 
+> Nel modulo di contatto chiedi solo i dati che ti servono davvero. Meno dati raccogli, meno devi proteggerne.
+>
+> 6️⃣ Il controllo finale 
+> Prima di pubblicare, chiedi all'AI di elencarti tutte le richieste che la pagina fa verso altri domini prima del consenso. Tutto ciò che compare va tolto o messo dietro al banner. Se vuoi verificarlo da solo, apri il sito in incognito, premi F12, vai su "Network" e ricarica la pagina.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -398,6 +418,23 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 29 (privacy):
+  1. **Font in casa**: Anybody, Martian Mono e Onest scaricati in `fonts/` (woff2, sottoinsiemi latin, latin-ext, math,
+     symbols; licenza SIL OFL) con `fonts/fonts.css`; tolti i link a fonts.googleapis.com / fonts.gstatic.com. Spotify
+     parte solo al clic su un brano (com'era già). Bandsintown (tour) parte solo dopo il consenso Marketing del banner
+     (letto da `localStorage.getterms_cookie_consent` e dall'evento `getterms:consent`) o al clic su "Mostra le date".
+  2. **Privacy policy**: il link del footer portava a una pagina GetTerms vuota (il piano attuale genera solo la Cookie
+     Policy). Nuova `privacy.html` (IT/EN, stessa scelta lingua del sito) scritta su ciò che il sito fa davvero: niente
+     moduli né statistiche, hosting Netlify, scelta cookie e preferenza audio salvate solo nel browser, Spotify e
+     Bandsintown solo su richiesta, link esterni, base giuridica, tempi, diritti e reclamo al Garante. Titolare
+     Emanuele Esposito, contatto booking@emanueleesposito.com (dal press kit): **da confermare**.
+  3. **Banner**: già opt-in (GetTerms, impostazione globale); la scansione GetTerms non trova cookie. Aggiunta la **X**
+     (iniettata nello shadow DOM del banner): chiude senza accettare, come "Rifiuta tutto", quindi restano solo i cookie
+     tecnici. Sulla barra desktop sta centrata a destra con spazio riservato, al telefono in alto a destra.
+  4. **Partita IVA**: non inserita, serve il numero vero (nessun dato inventato).
+  5. **Form**: il sito non ha moduli (il contatto è il form ufficiale esterno su komi.io).
+  6. **Controllo finale**: prima del consenso, in incognito, percorrendo tutta la pagina, l'unico dominio esterno
+     contattato è gettermscmp.com (il banner stesso). Script di verifica nello scratchpad (`tnet.cjs`, `tcons.cjs`).
 - Revisione 28: numeri e biografia aggiornati dal press kit. Bio (tre schermate, IT/EN): "DJ carismatico e producer
   visionario. 3 dischi di Platino e 2 d'Oro, centinaia di brani pubblicati, decine di collaborazioni con top artist." /
   "Oltre 200 milioni di stream nel mondo e il primo posto su Shazam con It's Not Right." / "Da oltre vent'anni, dai

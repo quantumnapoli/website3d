@@ -21,13 +21,46 @@ const finePointer = window.matchMedia('(pointer: fine)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// Banner dei cookie (GetTerms, in uno shadow DOM): finché è aperto in basso, la sua altezza va in --cookie-h,
+// Banner dei cookie (GetTerms, in uno shadow DOM): gli si aggiunge la X per chiudere senza accettare e, finché è
+// aperto in basso, la sua altezza va in --cookie-h,
 // così il bottone del loader e l'invito "Scorri per continuare" salgono sopra la barra invece di finirci sotto.
 (() => {
   const root = document.documentElement;
   let wrap = null, mo = null, ro = null, bar = null;
+  // X di chiusura: chiude il banner SENZA accettare (= "Rifiuta tutto": restano solo i cookie tecnici)
+  const addClose = (el) => {
+    if (!el || el.querySelector('.ee-x')) return;
+    const reject = [...el.querySelectorAll('button')].find((b) => /rifiuta|reject|decline/i.test(b.textContent));
+    if (!reject) return;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'ee-x';
+    x.setAttribute('aria-label', document.documentElement.lang === 'it' ? 'Chiudi senza accettare (solo cookie tecnici)' : 'Close without accepting (technical cookies only)');
+    x.title = x.getAttribute('aria-label');
+    x.textContent = '×';
+    x.style.cssText = 'position:absolute;right:6px;z-index:2;width:36px;height:36px;padding:0;border:0;border-radius:50%;'
+      + 'background:transparent;color:inherit;font:300 26px/36px system-ui,sans-serif;cursor:pointer;opacity:.7';
+    x.dataset.pad = getComputedStyle(el).paddingRight;
+    x.addEventListener('mouseenter', () => { x.style.opacity = '1'; });
+    x.addEventListener('mouseleave', () => { x.style.opacity = '.7'; });
+    x.addEventListener('click', () => reject.click());
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.appendChild(x);
+    placeClose(el);
+  };
+  // barra bassa (desktop): X centrata a destra e spazio riservato, così non copre "Accetta";
+  // banner alto (telefono, testo sopra i bottoni): X in alto a destra
+  const placeClose = (el) => {
+    const x = el && el.querySelector('.ee-x');
+    if (!x) return;
+    const slim = el.offsetHeight < 130;
+    x.style.top = slim ? '50%' : '6px';
+    x.style.transform = slim ? 'translateY(-50%)' : 'none';
+    el.style.paddingRight = slim ? `calc(${x.dataset.pad || '0px'} + 40px)` : '';
+  };
   const measure = () => {
     const el = wrap && wrap.shadowRoot && wrap.shadowRoot.getElementById('gtCookieWidget');
+    if (el) { addClose(el); placeClose(el); }
     if (el !== bar) { if (ro) ro.disconnect(); bar = el; if (bar && window.ResizeObserver) { ro = new ResizeObserver(measure); ro.observe(bar); } }
     let h = 0;
     if (bar) {
@@ -486,10 +519,11 @@ bioStops.push(bioTl.duration());
 gsap.fromTo('.bio__rule i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#bio', start: 'top top', end: () => '+=' + window.innerHeight * 2.4, scrub: true } });
 
 /* ---------------- 2b. TOUR (widget Bandsintown) ---------------- */
-// Le date non sono scritte nel sito: le porta il widget ufficiale Bandsintown, caricato quando la sezione si avvicina.
-// Se il widget non arriva (rete, blocchi, consenso cookie) resta il rimando a Bandsintown.
+// Le date non sono scritte nel sito: le porta il widget ufficiale Bandsintown. È un servizio di terzi che può usare
+// cookie, quindi parte solo dopo il consenso (categoria Marketing del banner GetTerms) oppure se il visitatore clicca
+// "Mostra le date". Prima di allora la pagina non fa nessuna richiesta a Bandsintown.
 (() => {
-  const box = $('.tour__widget'), state = $('.tour__state'), stateT = $('.tour__state-t');
+  const box = $('.tour__widget'), state = $('.tour__state'), stateT = $('.tour__state-t'), btn = $('.tour__load');
   if (!box || !state) return;
   const opts = {
     'artist-name': 'id_860911', language: LANG, 'display-local-dates': 'false', 'display-past-dates': 'false',
@@ -498,7 +532,7 @@ gsap.fromTo('.bio__rule i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrig
     'display-limit': '12', 'display-start-time': 'false', 'display-lineup': 'false', 'display-play-my-city': 'false',
     'display-details': 'false', 'widget-width': '100%', 'bit-logo-color': '#57534f',
   };
-  let done = false, refreshT = 0;
+  let started = false, done = false, near = false, consented = false, refreshT = 0;
   const refresh = () => { clearTimeout(refreshT); refreshT = setTimeout(() => ScrollTrigger.refresh(), 250); };
   const fail = () => {
     if (done) return; done = true;
@@ -516,6 +550,9 @@ gsap.fromTo('.bio__rule i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrig
     if (done) refresh(); // il widget può crescere dopo (date caricate in un secondo momento)
   });
   const load = () => {
+    if (started) return; started = true;
+    state.dataset.state = 'load';
+    stateT.textContent = tr('tourLoading');
     const a = document.createElement('a');
     a.className = 'bit-widget-initializer';
     Object.entries(opts).forEach(([k, v]) => a.setAttribute('data-' + k, v));
@@ -529,7 +566,18 @@ gsap.fromTo('.bio__rule i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrig
     document.body.appendChild(sc);
     setTimeout(fail, 12000);
   };
-  const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '150% 0px' });
+  // consenso GetTerms: preferenze salvate in localStorage e evento "getterms:consent" a ogni scelta
+  const okPrefs = (p) => !!(p && (p.Marketing === true || p.marketing === true));
+  try { consented = okPrefs((JSON.parse(localStorage.getItem('getterms_cookie_consent')) || {}).cookie_preferences); } catch (e) {}
+  window.addEventListener('getterms:consent', (e) => {
+    const d = e.detail || {};
+    consented = okPrefs(d.preferences || d);
+    if (consented && near) load();
+  });
+  btn && btn.addEventListener('click', load);
+  const io = new IntersectionObserver((en) => {
+    if (en.some((e) => e.isIntersecting)) { near = true; io.disconnect(); if (consented) load(); }
+  }, { rootMargin: '150% 0px' });
   io.observe($('#tour'));
 })();
 

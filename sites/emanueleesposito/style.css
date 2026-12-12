@@ -320,10 +320,13 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .tour__title { margin: 22px 0 0; font: 900 clamp(60px, 10vw, 180px)/.84 var(--f-d); font-stretch: 50%; text-transform: uppercase; }
 .tour__note { max-width: 30ch; margin: 0 0 8px; font: 400 15px/1.45 var(--f-t); color: var(--gray-ink); }
 .tour__dates { position: relative; min-height: 120px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.tour__state { display: flex; align-items: center; gap: 14px; margin: 0; padding: 40px 12px; font: 400 13px/1.4 var(--f-m); color: var(--gray-ink); }
+.tour__state { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; padding: 34px 12px; }
 .tour__state[hidden] { display: none; }
-.tour__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: tourDot 1.2s var(--ease) infinite alternate; }
-.tour__state[data-state="fail"] .tour__dot { animation: none; }
+.tour__state-p { display: flex; align-items: center; gap: 14px; margin: 0; max-width: 62ch; font: 400 13px/1.5 var(--f-m); color: var(--gray-ink); }
+.tour__state:not([data-state="idle"]) .tour__load { display: none; }
+.tour__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+/* il pallino pulsa solo mentre le date si stanno davvero caricando */
+.tour__state[data-state="load"] .tour__dot { animation: tourDot 1.2s var(--ease) infinite alternate; }
 @keyframes tourDot { from { transform: scale(.6); opacity: .4; } to { transform: scale(1); opacity: 1; } }
 .tour__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 44px; }
 /* dentro il widget (classi bit-*): caratteri del sito, righe come la tracklist, date in mono */
