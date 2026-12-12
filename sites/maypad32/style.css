@@ -273,22 +273,138 @@ p { margin: 0; }
 .perks p { color: var(--dim); font-size: 17px; }
 
 /* ============ 5. MONDO 3 · MISSIONI ============ */
-.map { position: relative; padding: 16vh var(--pad) 12vh; overflow: hidden; }
-.map-head { max-width: 1000px; margin-bottom: 10vh; }
+.map { position: relative; padding: 16vh var(--pad) 12vh; }
+.map-head { max-width: 1320px; margin: 0 auto 8vh; }
 .map-head > p:last-child { margin-top: 22px; color: var(--dim); font-size: clamp(18px, 1.4vw, 21px); }
-.map-path { position: absolute; left: 50%; top: 30vh; bottom: 0; width: 40vw; transform: translateX(-50%); height: calc(100% - 34vh); z-index: 0; overflow: visible; }
-.map-path path { fill: none; stroke: var(--violet); stroke-width: 3; stroke-dasharray: 2 10; stroke-linecap: square; vector-effect: non-scaling-stroke; opacity: .7; }
-.quest { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4vw; align-items: center; margin: 0 auto 12vh; max-width: 1300px;
-  padding: clamp(24px, 3vw, 44px); background: rgba(10, 10, 34, .9); border: 2px solid var(--line); }
-.quest-n { font: 400 12px/1.5 var(--f-pix); color: var(--gold); text-transform: uppercase; margin-bottom: 16px; }
-.quest h3 { font-size: clamp(26px, 2.6vw, 42px); margin-bottom: 18px; }
-.quest-copy > p:not(.quest-n) { color: var(--dim); }
-.quest-copy b { color: var(--fg); }
-.quest-logo { width: 220px; height: auto; margin: 0 0 18px -8px; }
-.links { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--cyan); color: var(--cyan); text-decoration: none; font: 600 15px/1 var(--f-body); }
-.links a:hover { background: var(--cyan); color: var(--night); }
-.quest-play { display: grid; gap: 16px; }
+/* Missioni come livelli: card impilate (desktop: sticky + scrub GSAP in main.js), ognuna con la sua scena giocabile */
+.mis-stack { max-width: 1320px; margin: 0 auto; }
+.mis { position: relative; margin-bottom: 16vh; }
+.mis:last-child { margin-bottom: 0; }
+.mis-in { --shade: 0; position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 clamp(24px, 3vw, 52px); padding: 0 clamp(20px, 2.6vw, 40px) clamp(20px, 2.6vw, 40px); transform-origin: 50% 0;
+  background: linear-gradient(rgba(160, 170, 255, .05) 1px, transparent 1px) 0 0 / 100% 32px, #0b0b26;
+  border: 3px solid var(--mc); box-shadow: 12px 12px 0 color-mix(in srgb, var(--mc) 30%, transparent); }
+.mis-in::after { content: ""; position: absolute; inset: -3px; background: #03030c; opacity: var(--shade); pointer-events: none; }
+.mis-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; margin: 0 calc(-1 * clamp(20px, 2.6vw, 40px)) clamp(20px, 3.4vh, 36px);
+  padding: 10px clamp(20px, 2.6vw, 40px); background: var(--mc); color: var(--night); font: 400 11px/1.5 var(--f-pix); text-transform: uppercase; }
+.mis-n { padding: 6px 10px; background: var(--night); color: var(--mc); }
+.mis-obj { flex: 1; }
+.mis-st { padding: 6px 10px; background: var(--night); color: var(--mc); white-space: nowrap; }
+.mis-copy { align-self: center; }
+.mis-copy > .mis-big { margin-bottom: 14px; font: 400 clamp(56px, 7vw, 112px)/1 var(--f-pix); color: transparent; -webkit-text-stroke: 2px var(--mc); text-shadow: 8px 8px 0 color-mix(in srgb, var(--mc) 22%, transparent); }
+.mis-copy h3 { font-size: clamp(28px, 3vw, 50px); line-height: 1; margin-bottom: 20px; }
+.mis-copy > p { color: var(--dim); }
+.mis-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; padding: 0; }
+.mis-chips li { padding: 6px 10px; border: 2px solid color-mix(in srgb, var(--mc) 60%, transparent); color: var(--mc); font: 600 14px/1.2 var(--f-body); }
+.mis-copy > .mis-how { margin-top: 14px; font-size: 16px; }
+.mis-how b { color: var(--mc); font-weight: 600; }
+.mis-stage { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; }
+
+/* mini MAYpad: il controller disegnato in CSS che comanda la scena */
+.mp { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 340px; padding: 14px 16px;
+  background: linear-gradient(180deg, #2c2080, #18104e); border: 3px solid var(--fg); border-radius: 24px 24px 40px 40px; box-shadow: 8px 8px 0 rgba(0, 0, 0, .55); }
+.mp-stick { position: relative; width: 74px; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 3px solid #05050f;
+  background: radial-gradient(circle, #0c0c2a 55%, #02020a); cursor: grab; touch-action: none; }
+.mp-stick:active { cursor: grabbing; }
+.mp-stick i { width: 42px; aspect-ratio: 1; border-radius: 50%; pointer-events: none; box-shadow: 0 5px 0 rgba(0, 0, 0, .6);
+  background: radial-gradient(circle at 34% 30%, #fff 0 9%, var(--mc) 10% 62%, #0b4a58 100%); }
+.mp-scr { margin: 0; padding: 8px 10px; list-style: none; background: #04150e; border: 3px solid #000; font: 400 11px/1.65 var(--f-pix); color: #5dff9b; text-transform: uppercase; min-width: 0; }
+.mp-scr p, .mp-scr li { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.mp-scr span { color: #2f9b62; }
+.mp-btns { display: grid; gap: 8px; }
+.mp-btns button { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #05050f; background: var(--mag); color: var(--night); font: 400 11px/1 var(--f-pix); cursor: pointer; box-shadow: 0 4px 0 #05050f; }
+.mp-btns button + button { background: var(--gold); }
+.mp-btns button:active { transform: translateY(3px); box-shadow: 0 1px 0 #05050f; }
+
+/* Missione 01: campo di volo (canvas) e pad sovrapposto */
+.mis--drone .mis-stage { grid-template-columns: minmax(0, 1fr); }
+.fly { display: block; width: 100%; height: 100%; min-height: 300px; background: #040818; border: 2px solid rgba(34, 228, 255, .45); cursor: crosshair; touch-action: manipulation; }
+.mis--drone .mp { position: absolute; left: -36px; bottom: -30px; }
+
+/* Missione 02: casa in sezione con le stanze che si accendono, pad come pannello */
+.mis--home .mis-stage { grid-template-columns: minmax(0, 1fr); }
+.house { position: relative; display: grid; align-content: end; padding: 28px 250px 18px 28px; align-self: stretch; min-height: 300px; overflow: hidden; border: 2px solid rgba(255, 210, 63, .4); }
+.house::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: #14402c; box-shadow: inset 0 4px 0 #1f5c3e; }
+.mis--home .mp--panel { position: absolute; right: -34px; bottom: -28px; }
+.sky { position: absolute; inset: 0; background: radial-gradient(1px 1px at 12% 20%, #fff 50%, transparent), radial-gradient(1px 1px at 28% 8%, #fff 50%, transparent),
+  radial-gradient(1.5px 1.5px at 66% 14%, #fff 50%, transparent), radial-gradient(1px 1px at 84% 30%, #fff 50%, transparent), radial-gradient(1px 1px at 44% 26%, #fff 50%, transparent),
+  linear-gradient(#0a0830, #1c1452 70%, #2a1c5c); }
+.moon { position: absolute; right: 18%; top: 12%; width: 44px; aspect-ratio: 1; border-radius: 50%; background: #fff6d6; box-shadow: 0 0 40px rgba(255, 246, 214, .5), inset -10px -4px 0 #e6d9a8; }
+.roof { position: relative; display: block; width: 100%; height: auto; margin-bottom: -2px; }
+.roof path { fill: var(--mag); } .roof rect { fill: #b81f9a; }
+.rooms { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; background: #3a2a8a; border: 3px solid #3a2a8a; }
+.room { position: relative; aspect-ratio: 3 / 2; padding: 0; border: 0; background: #0a0a26; cursor: pointer; overflow: hidden; }
+.room svg { position: absolute; inset: auto 0 0; width: 100%; height: 100%; fill: #22224e; }
+.room .lamp { position: absolute; left: 50%; top: 0; width: 2px; height: 22%; background: #555a90; transform-origin: 50% 0; }
+.room .lamp::before { content: ""; position: absolute; left: -9px; bottom: -6px; width: 20px; height: 8px; background: #555a90; border-radius: 10px 10px 2px 2px; }
+.room .lamp::after { content: ""; position: absolute; left: -60px; top: 100%; width: 122px; height: 200px; background: radial-gradient(ellipse 50% 60% at 50% 0, rgba(255, 220, 120, .55), transparent 70%); opacity: 0; }
+.room[aria-pressed="true"] { background: radial-gradient(ellipse 80% 90% at 50% 10%, #ffe9a6, #ffb63f 70%, #d9871c); }
+.room[aria-pressed="true"] svg { fill: #7a4310; }
+.room[aria-pressed="true"] .lamp, .room[aria-pressed="true"] .lamp::before { background: #fff3b0; }
+.room[aria-pressed="true"] .lamp::after { opacity: 1; }
+.mp--panel { grid-template-columns: minmax(0, 1fr); width: 240px; border-radius: 22px; }
+.mp-rooms li b { color: #2f9b62; } .mp-rooms li.is-on b { color: var(--gold); }
+.mp-btns--wide { grid-template-columns: 1fr 1fr; }
+.mp-btns--wide button { width: auto; height: auto; min-height: 44px; border-radius: 10px; font: 600 14px/1.1 var(--f-body); padding: 6px; }
+
+/* Missione 03: il banco con lo schema del pad, i moduli si accendono */
+.mods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.mods button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid rgba(127, 178, 255, .4); background: transparent; color: var(--dim); font: 600 15px/1 var(--f-body); cursor: pointer; }
+.mods button::before { content: ""; width: 10px; height: 10px; border: 2px solid currentColor; }
+.mods button[aria-pressed="true"] { background: var(--mag); border-color: var(--mag); color: var(--night); }
+.mods button[aria-pressed="true"]::before { background: var(--night); }
+.mis--next .mis-stage { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+.bench { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; }
+.bp { width: 100%; height: 100%; min-height: 220px; padding: 18px; background: linear-gradient(rgba(127, 178, 255, .12) 1px, transparent 1px) 0 0 / 24px 24px,
+  linear-gradient(90deg, rgba(127, 178, 255, .12) 1px, transparent 1px) 0 0 / 24px 24px, #0a1a48; border: 2px solid #7fb2ff; overflow: visible; }
+.bp-body { fill: none; stroke: #7fb2ff; stroke-width: 2; stroke-dasharray: 6 5; }
+.bp-m * { fill: none; stroke: rgba(127, 178, 255, .4); stroke-width: 2.5; }
+.bp-m.is-on * { stroke: var(--mag); fill: rgba(255, 43, 214, .18); }
+.bp-m.is-on path { fill: none; }
+.idea { padding: 16px 20px; border: 3px solid var(--mc); background: #170a32; min-height: 136px; }
+.idea-k { font: 400 11px/1.5 var(--f-pix); color: var(--mag); text-transform: uppercase; margin-bottom: 8px; }
+.idea-t { font: 800 clamp(20px, 2vw, 30px)/1.1 var(--f-disp); text-transform: uppercase; margin-bottom: 8px; }
+.idea-d { color: var(--dim); font-size: 16px; }
+@media (max-width: 1100px) {
+  .house { padding-right: 28px; }
+  .mis--home .mp--panel { position: relative; right: auto; bottom: auto; margin: -20px 0 0 auto; }
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  .mis { position: sticky; top: calc(var(--hud-h) + 14px); }
+  .mis-in { min-height: min(800px, calc(100svh - var(--hud-h) - 40px)); }
+}
+
+/* ============ 5b. PRG32 · Università Parthenope ============ */
+/* Fuori dal gioco di MAYpad32: carta chiara, tipografia accademica, niente HUD da videogioco nei testi */
+.uni { --u-ink: #16182e; --u-blue: #12306b; --u-mute: #474a66; --u-paper: #f3efe6; position: relative; padding: 14vh var(--pad) 14vh; background: var(--u-paper); color: var(--u-ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.uni-sheet { position: relative; max-width: 1320px; margin: 0 auto; }
+.uni-k { display: inline-block; padding-top: 14px; border-top: 3px solid var(--u-blue); font-size: 13px; font-weight: 650; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase; color: var(--u-blue); }
+.uni h2 { margin-top: 26px; font: 600 clamp(42px, 6vw, 100px)/.98 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', serif; letter-spacing: -.02em; text-transform: none; color: var(--u-blue); }
+.uni-lead { max-width: 62ch; margin-top: 28px; font: 400 clamp(19px, 1.45vw, 23px)/1.55 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', serif; color: #262a44; }
+.uni code { padding: 1px 6px; background: #e3ddcd; color: var(--u-ink); font: 500 .85em ui-monospace, Menlo, monospace; }
+.uni-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 4.5vw, 80px); margin-top: 9vh; align-items: start; }
+.uni-logo { display: inline-block; padding: 16px 22px; background: #0b0b26; border-radius: 4px; }
+.uni-logo img { display: block; width: 200px; height: auto; }
+.uni-facts { margin: 30px 0; }
+.uni-facts div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 13px 0; border-top: 1px solid rgba(22, 24, 46, .2); }
+.uni-facts dt { font-size: 12px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--u-mute); padding-top: 3px; }
+.uni-facts dd { margin: 0; font-size: 17px; line-height: 1.45; }
+.uni-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.uni-links a { display: grid; gap: 4px; padding: 14px 18px; border: 2px solid var(--u-blue); background: #fffdf8; color: var(--u-blue); text-decoration: none; }
+.uni-links b { font-size: 18px; font-weight: 700; }
+.uni-links span { font-size: 15px; color: var(--u-mute); }
+.uni-links a:hover, .uni-links a:focus-visible { background: var(--u-blue); color: var(--u-paper); }
+.uni-links a:hover span, .uni-links a:focus-visible span { color: #d9def0; }
+.uni-note { margin-top: 26px; padding-left: 14px; border-left: 3px solid #c6bea9; font-size: 15px; line-height: 1.55; color: var(--u-mute); }
+.uni-play { display: grid; gap: 16px; min-width: 0; }
+.uni .term { border-color: var(--u-ink); box-shadow: 10px 10px 0 rgba(18, 48, 107, .18); }
+.uni .term-bar { border-bottom-color: #2b2e55; }
+.uni .pong canvas { border-color: var(--u-ink); }
+.uni .pong-hint, .uni .tw-hint { color: var(--u-mute); }
+.uni .tw-hint b { color: #7a4f00; }
+
+/* terminale e Pong di PRG32 */
 .term { background: #05050f; border: 2px solid var(--violet); }
 .term-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 2px solid var(--violet); font: 500 14px/1 ui-monospace, Menlo, monospace; color: var(--dim); }
 .term-bar i { width: 10px; height: 10px; background: var(--mag); margin-right: 2px; }
@@ -307,26 +423,6 @@ p { margin: 0; }
 .pong { display: grid; gap: 8px; }
 .pong canvas { width: 100%; height: auto; aspect-ratio: 320 / 200; image-rendering: pixelated; background: #000; border: 3px solid var(--fg); touch-action: none; }
 .pong-hint { font: 500 15px/1.5 var(--f-body); color: var(--dim); }
-.radar { position: relative; aspect-ratio: 1; max-width: 340px; width: 100%; justify-self: center; border-radius: 50%; border: 2px solid var(--cyan);
-  background: repeating-radial-gradient(circle, transparent 0 18%, rgba(34, 228, 255, .3) 18% calc(18% + 2px)), #04101a; overflow: hidden; }
-.radar i { position: absolute; inset: 0; background: conic-gradient(from 0deg, rgba(34, 228, 255, .55), transparent 25%); animation: spin 3s linear infinite; border-radius: 50%; }
-.radar b { position: absolute; width: 10px; height: 10px; background: var(--gold); box-shadow: 0 0 12px var(--gold); animation: blink 1.5s steps(2) infinite; }
-.radar b:nth-of-type(1) { left: 30%; top: 34%; } .radar b:nth-of-type(2) { left: 64%; top: 58%; animation-delay: -.5s; } .radar b:nth-of-type(3) { left: 46%; top: 76%; animation-delay: -1s; background: var(--mag); box-shadow: 0 0 12px var(--mag); }
-@keyframes spin { to { transform: rotate(360deg); } }
-.quest-q { justify-self: center; font: 400 clamp(120px, 16vw, 240px)/1 var(--f-pix); color: var(--gold); text-shadow: 10px 10px 0 var(--mag); animation: bit-bob 2s steps(4) infinite; }
-.quest--drone { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
-.quest--home { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
-/* domotica: casetta a pixel, le finestre si accendono al tocco (animazioni GSAP in main.js) */
-.home { justify-self: center; width: min(100%, 340px); display: grid; justify-items: center; }
-.home-roof { width: 100%; aspect-ratio: 2.4; background: var(--mag); clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .25); }
-.home-win { width: 88%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 18px; background: #10103a; border: 3px solid var(--mag); border-top: 0; }
-.home-win button { aspect-ratio: 1; min-height: 44px; background: #05050f; border: 3px solid #2a2a66; cursor: pointer; }
-.home-win button[aria-pressed="true"] { background: var(--gold); border-color: #fff3b0; box-shadow: 0 0 24px rgba(255, 210, 63, .7); }
-.home-n { margin-top: 14px; font: 400 12px/1 var(--f-pix); color: var(--gold); text-transform: uppercase; }
-/* PRG32: progetto separato, cornice diversa (tratteggio verde "open source") */
-.quest--prg { margin-top: 4vh; padding: clamp(20px, 3vw, 40px); border: 3px dashed #5dff9b; background: rgba(5, 30, 20, .35); }
-.quest-copy > p.prg-sep { color: var(--night); }   /* vince sul grigio dei paragrafi della missione */
-.prg-sep { display: inline-block; margin: -4px 0 16px; padding: 6px 10px; font: 400 11px/1.2 var(--f-pix); text-transform: uppercase; color: var(--night); background: #5dff9b; }
 
 /* ============ 6. LOADOUT ============ */
 /* Qui niente transition né @keyframes: carte, mazzo, slot, monete e gettone li muove solo GSAP (main.js). */
@@ -437,7 +533,6 @@ p { margin: 0; }
 .roll-h { font: 400 clamp(20px, 2.4vw, 32px)/1.3 var(--f-pix); color: var(--gold); text-transform: uppercase; }
 .roll-block { display: grid; justify-items: center; gap: 14px; }
 .roll-role { font: 400 12px/1 var(--f-pix); color: var(--mag); text-transform: uppercase; }
-.roll-sep { justify-self: center; margin-bottom: 18px; padding: 6px 10px; font: 400 11px/1.2 var(--f-pix); text-transform: uppercase; color: var(--night); background: #5dff9b; }
 .roll-name { font: 800 clamp(26px, 3vw, 44px)/1.1 var(--f-disp); text-transform: uppercase; }
 .roll-sub { color: var(--dim); font-size: 17px; }
 .roll-logo { width: 160px; height: auto; filter: brightness(1.8) saturate(1.3); }
@@ -514,9 +609,24 @@ p { margin: 0; }
   .hud-stats .hud-world { display: none; }
   .hud-sfx, .hud-mus { width: 40px; height: 40px; }
   .lvl-bar { display: none; }
-  .quest, .quest--drone, .quest--home { grid-template-columns: minmax(0, 1fr); }
-  .quest--home .home { order: -1; max-width: 240px; }
-  .quest-play, .term { min-width: 0; }
+  .mis { margin-bottom: 9vh; }
+  .mis-in { grid-template-columns: minmax(0, 1fr); padding: 0 16px 18px; box-shadow: 6px 6px 0 color-mix(in srgb, var(--mc) 30%, transparent); }
+  .mis-bar { flex-wrap: wrap; gap: 6px 12px; margin: 0 -16px 20px; padding: 10px 16px; }
+  .mis-obj { order: 3; flex-basis: 100%; }
+  .mis-n { flex: 1; }
+  .mis-chips { margin: 16px 0; }
+  .mis-stage { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+  .fly { height: auto; aspect-ratio: 4 / 3; min-height: 0; }
+  .mis--drone .mp { position: relative; left: auto; bottom: auto; margin: -34px auto 0; }
+  .mp { width: min(100%, 340px); justify-self: center; }
+  .house { min-height: 0; padding: 22px 12px 18px; }
+  .mis--home .mp--panel { position: relative; right: auto; bottom: auto; margin: -24px auto 0; }
+  .mis-copy > .mis-big { margin-bottom: 10px; -webkit-text-stroke-width: 1.5px; }
+  .mp--panel { width: min(100%, 340px); }
+  .bp { min-height: 0; aspect-ratio: 5 / 3; padding: 10px; }
+  .uni-grid { grid-template-columns: minmax(0, 1fr); }
+  .uni-facts div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .term { min-width: 0; }
   .title { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding-top: calc(var(--hud-h) + 4vh); gap: 2vh; padding-bottom: 130px; }
   .title-pad { min-height: 34vh; order: -1; }
   .title-claim { margin: 18px 0 22px; }
@@ -548,9 +658,7 @@ p { margin: 0; }
   .board-save { min-height: 56px; padding: 0 12px; }
   .perks { grid-template-columns: 1fr; }
 
-  .quest--drone .radar { order: -1; max-width: 220px; }
   .term-code { height: 200px; font-size: 11px; }
-  .map-path { width: 80vw; }
   .px-face { width: 120px; height: 120px; }
   .toasts { left: 14px; right: 14px; justify-items: stretch; }
   .boot-log { font-size: 9px; }
@@ -604,5 +712,5 @@ p { margin: 0; }
 }
 @media (max-height: 560px) and (orientation: landscape) { .boot-log { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track, .radar i, .bit, .quest-q, .tag-dot, .hud-mus svg { animation: none !important; }
+  .marquee-track, .bit, .tag-dot, .hud-mus svg { animation: none !important; }
 }

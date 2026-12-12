@@ -63,20 +63,25 @@ sovrappongono più (se due riquadri si toccano, il secondo scala in verticale).
 | 4.3 | Sotto i fili si scopre la scheda vera; a fili zero K.O. con flash e "0 fili" | — | | 🆕 |
 | 4.4 | Prima/dopo trascinabile | drag | sostituito da 4.1 | ✅ → rimosso |
 
-## 5. Mondo 3 — Missioni
+## 5. Mondo 3 — Missioni (e, a parte, PRG32)
 
 | # | Effetto | Interazione | Tecnica | Stato |
 |---|---|---|---|---|
-| 5.1 | Codice `game.c` che si scrive, Pong giocabile accanto | | | ✅ |
-| 5.2 | **Riprogramma il gioco dal codice**: i numeri del codice si trascinano (o +/−) e il Pong cambia subito: larghezza racchetta, velocità racchetta e palla; il colore della palla si cambia cliccando `PRG32_COLOR_YELLOW` | drag sui numeri, frecce su numero a fuoco | variabili lette dal Pong a ogni frame | 🆕 |
-| 5.3 | Radar della missione droni che segue il puntatore | mouse/dito | | ⏳ |
-| 5.4 | **Domotica**: casetta a pixel con sei finestre; all'arrivo fa un giro di prova delle luci, poi si accendono al tocco (tutte accese = trofeo) | click, dito | GSAP (`back.out`), `aria-pressed` | 🆕 v3.3 |
+| 5.1 | Codice `game.c` che si scrive, Pong giocabile accanto (ora nella sezione PRG32 · UniParthenope) | | | ✅ |
+| 5.2 | **Riprogramma il gioco dal codice**: i numeri del codice si trascinano (o +/−) e il Pong cambia subito: larghezza racchetta, velocità racchetta e palla; il colore della palla si cambia cliccando `PRG32_COLOR_YELLOW` | drag sui numeri, frecce su numero a fuoco | variabili lette dal Pong a ogni frame | ✅ |
+| 5.3 | **Missioni come livelli impilati**: tre card a schermo intero con barra di missione, numero gigante, obiettivo e contatore; su desktop ogni card resta sticky, la successiva la copre e quella sotto arretra (scala 0,92) e si scurisce | scroll | `position: sticky` + scrub GSAP su `scale` e `--shade` (sul modello di 001 card_stack); solo da 1024×700 in su, sotto si impilano normali | 🆕 v3.4 |
+| 5.4 | **Missione 01 · drone**: campo di volo visto dall'alto (strade, edifici, eliporto) su canvas 2D; il drone segue lo stick del mini MAYpad (trascinamento o frecce), un tocco sul campo gli dà un waypoint, A = turbo, B = rientro; lo schermo del pad mostra link, velocità e checkpoint; 3 checkpoint = trofeo. Senza comandi vola da solo un otto (e non raccoglie) | drag sullo stick, frecce con lo stick a fuoco, tap/click sul campo | canvas 2D, rAF solo con la scena in vista, molla `elastic.out` sullo stick | 🆕 v3.4 |
+| 5.5 | **Missione 02 · domotica**: casa in sezione sotto il cielo notturno, sei stanze con arredi e lampade; tocchi una stanza o usi il pannello del pad (lista stanze ON/OFF, "Tutto acceso", "Notte"), i due restano sincronizzati; all'arrivo un giro di prova delle luci; tutte accese = trofeo | click, dito | GSAP (lampada che oscilla `elastic`, righe del pad, pop della stanza), `aria-pressed` | 🆕 v3.4 |
+| 5.6 | **Missione 03 · banco del maker**: sei moduli da accendere (Display, Joystick, Pulsanti, Suono, Wi-Fi, Bluetooth LE) che si illuminano sullo schema blueprint del pad; la combinazione diventa un'idea di progetto che si decodifica a scatti; tre idee diverse = trofeo | click, dito | SVG, GSAP (pop del modulo, scramble del titolo) | 🆕 v3.4 |
 
-Regola v3.3 (feedback di Raffaele Montella): MAYpad32 è hardware generico, PRG32 è un framework open source separato.
-Le missioni del prodotto vengono prima (robot e droni, domotica, il tuo progetto); PRG32 e il Pong stanno in un
-"Bonus stage · progetto separato" con cornice tratteggiata verde e l'etichetta "PRG32 non è MAYpad32"; nei crediti
-il framework e i suoi contributor stanno in un blocco a parte, dopo il prodotto. Nella marquee, nella cutscene, nel boss
-e sullo schermo della console 3D non si parla più di PRG32.
+Regola v3.3–v3.4 (feedback di Raffaele Montella e del committente): MAYpad32 è hardware generico, PRG32 è un framework
+open source dell'Università Parthenope. Le missioni parlano solo di MAYpad32. PRG32 sta **fuori dal Mondo 3**, in una
+sezione propria (`#prg32`) che rompe di proposito lo stile del gioco: foglio chiaro che si apre con un `clip-path`
+scrubbato, titolo serif, scheda dell'ateneo (responsabile scientifico, studenti, natura del progetto), link a
+Construction Kit, Cartridge Store e GitHub, nota "nessun accordo" presa dal README di PRG32; codice e Pong restano lì.
+La dicitura "progetto separato" non compare più: la separazione la fa la sezione. Nei crediti il blocco è "Dall'ateneo".
+Le idee della Missione 03 sono esempi d'uso generici (prototipi, laboratori, IoT, drone, macchinina, domotica), non
+promesse di prodotto.
 
 ## 6. Loadout — comprare è una partita
 

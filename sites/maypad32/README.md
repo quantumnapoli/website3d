@@ -120,6 +120,17 @@ L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.
   droni, 02 domotica (nuova), 03 il tuo progetto, poi PRG32 come "Bonus stage · progetto separato"; crediti con il
   prodotto prima e il framework con i suoi contributor in un blocco "Progetto separato". L'impianto da videogioco del sito
   resta una metafora di presentazione, non dice che MAYpad32 è una console.
+- **v3.4 · PRG32 a parte, missioni giocabili** (richiesta del committente, con lo screenshot della Missione 01): "devi
+  dividerlo meglio e devi fare proprio come se fosse un blocco a parte, non scrivere Progetto separato, ma dividerlo per
+  rimandare roprio all'università / poi i blocchi di quello che si può fare falli megliomolto meglio".
+  Fatto: PRG32 esce dal Mondo 3 ed è una sezione a sé (`#prg32`, HUD "PRG32 · UniParthenope") con un'altra identità
+  (foglio chiaro, titolo serif "PRG32 nasce all'università"): ateneo, responsabile scientifico, studenti, natura del
+  progetto, link a Construction Kit, Cartridge Store e GitHub, nota che tra l'università e chi produce schede compatibili
+  non c'è alcun accordo; codice `game.c` e Pong restano lì. Tutto dal README ufficiale di
+  [riscv-prg32/PRG32](https://github.com/riscv-prg32/PRG32). Nessun "progetto separato" né "PRG32 non è MAYpad32" nel
+  sito; nei crediti il blocco è "Dall'ateneo" e i contributor sono "PRG32 · UniParthenope". Le tre missioni diventano
+  livelli impilati e giocabili: drone da guidare con lo stick del mini pad fino a 3 checkpoint, casa in sezione con le
+  stanze e il pannello del pad sincronizzati, banco del maker dove i moduli accesi diventano un'idea di progetto.
 - **v3.2 · glitch corretti** (segnalati dal committente con tre screenshot): la foto del boot che diventava nera e
   spariva sopra la console 3D; i testi del titolo che prima stavano sopra la console e poi sotto mentre si scorre;
   la console e le etichette del Mondo 1 che sparivano prima della fine della sezione.
@@ -153,7 +164,8 @@ L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.
 | 2 | Cutscene | pin | lo schermo 3D diventa il video scrubbato in letterbox con sottotitoli | sottotitoli a macchina | bande letterbox che si chiudono |
 | 3 | Mondo 1 · Assembla | pin | i tre livelli del `.glb` arrivano, camera in orbita, esploso e ricomposto, etichette olografiche | item get | wipe a pixel |
 | 4 | Mondo 2 · Boss | — | fili con la fisica da tagliare sopra la foto della scheda, ritratto del boss, barra vita = fili | "0 fili" | K.O. |
-| 5 | Mondo 3 · Missioni | — | radar dei droni, casetta della domotica con le luci al tocco; a parte, il bonus stage PRG32 con `game.c` trascinabile + Pong | robot e droni, domotica, il tuo progetto; PRG32 come progetto separato | wipe a pixel |
+| 5 | Mondo 3 · Missioni | card impilate (sticky) | drone da guidare con lo stick del mini pad, casa in sezione con il pannello del pad, banco del maker con i moduli | robot e droni, domotica, il tuo progetto | wipe a pixel |
+| 5b | PRG32 · UniParthenope | — | foglio chiaro che si apre, `game.c` trascinabile + Pong | l'ateneo, i link ufficiali, la nota "nessun accordo" | — |
 | 6 | Loadout (bundle) | pin leggero | scheda 3D che cambia composizione col bundle, carte olografiche | prezzi, slot inventario | "Player 1 ready" |
 | 7 | Crediti | — | titoli di coda | nomi del team | — |
 | 8 | Continue? | — | conto alla rovescia, insert coin | numeri giganti | game over / rigioca |

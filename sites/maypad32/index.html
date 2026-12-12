@@ -214,65 +214,128 @@
           <h2 id="map-h" data-split="words">Una scheda, tante missioni</h2>
           <p>MAYpad32 è hardware generico: cosa diventa lo decidi tu.</p>
         </header>
-        <svg class="map-path" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 C 10 40, 90 80, 50 120 S 10 200, 50 240 S 90 280, 50 300"/></svg>
-        <article class="quest quest--drone">
-          <div class="quest-copy">
-            <p class="quest-n">Missione 01</p>
-            <h3>Telecomando per robot e droni</h3>
-            <p>Joystick, pulsanti e display in mano, Wi-Fi e Bluetooth LE sull'ESP32-C6: MAYpad32 diventa il controller portatile del tuo robot o del tuo drone.</p>
-          </div>
-          <div class="radar" aria-hidden="true"><i></i><b></b><b></b><b></b></div>
-        </article>
-        <article class="quest quest--home">
-          <div class="quest-copy">
-            <p class="quest-n">Missione 02</p>
-            <h3>Domotica a casa</h3>
-            <p>Display e pulsanti per un pannello di controllo in salotto, Wi-Fi e Bluetooth LE per parlare con i dispositivi di casa: MAYpad32 non sa di essere un joypad.</p>
-          </div>
-          <div class="home" role="group" aria-label="Pannello luci dimostrativo: tocca le finestre">
-            <i class="home-roof" aria-hidden="true"></i>
-            <div class="home-win">
-              <button type="button" aria-pressed="false" aria-label="Luce cucina"></button><button type="button" aria-pressed="false" aria-label="Luce soggiorno"></button><button type="button" aria-pressed="false" aria-label="Luce studio"></button>
-              <button type="button" aria-pressed="false" aria-label="Luce camera"></button><button type="button" aria-pressed="false" aria-label="Luce bagno"></button><button type="button" aria-pressed="false" aria-label="Luce ingresso"></button>
+        <div class="mis-stack">
+          <article class="mis mis--drone" style="--mc: var(--cyan)" aria-labelledby="m1-h">
+            <div class="mis-in">
+              <p class="mis-bar"><span class="mis-n">Missione 01</span><span class="mis-obj">Obiettivo · 3 checkpoint</span><span class="mis-st" data-st="drone" aria-live="polite">0/3</span></p>
+              <div class="mis-copy">
+                <p class="mis-big" aria-hidden="true">01</p>
+                <h3 id="m1-h">Telecomando per robot e droni</h3>
+                <p>Joystick, pulsanti e display in mano, Wi-Fi e Bluetooth LE sull'ESP32-C6: MAYpad32 diventa il controller portatile del tuo robot o del tuo drone.</p>
+                <ul class="mis-chips" aria-label="Cosa usa"><li>Joystick</li><li>4 pulsanti</li><li>Display</li><li>Wi-Fi</li><li>Bluetooth LE</li></ul>
+                <p class="mis-how"><b>Prova:</b> muovi lo stick del pad, oppure tocca il campo per mandare il drone lì.</p>
+              </div>
+              <div class="mis-stage">
+                <canvas class="fly" width="640" height="420" aria-label="Campo di volo dimostrativo: un drone visto dall'alto da guidare verso i checkpoint dorati"></canvas>
+                <div class="mp" aria-label="MAYpad32 usato come telecomando">
+                  <button class="mp-stick" type="button" aria-label="Stick: trascinalo, o usa le frecce quando è selezionato"><i></i></button>
+                  <div class="mp-scr" aria-hidden="true"><p><span>LINK</span><b class="mp-ok">BLE ●</b></p><p><span>VEL</span><b data-tm="vel">0</b></p><p><span>CP</span><b data-tm="cp">0/3</b></p></div>
+                  <div class="mp-btns"><button type="button" data-act="boost" aria-label="Pulsante A: turbo">A</button><button type="button" data-act="home" aria-label="Pulsante B: rientro alla base">B</button></div>
+                </div>
+              </div>
             </div>
-            <p class="home-n" aria-live="polite">0/6 luci</p>
-          </div>
-        </article>
-        <article class="quest quest--next">
-          <div class="quest-copy">
-            <p class="quest-n">Missione 03</p>
-            <h3>Il tuo prossimo progetto</h3>
-            <p>Prototipi, laboratori in classe, controller IoT: se la tua idea ha bisogno di uno schermo, di un suono e di qualche pulsante, MAYpad32 è pronta.</p>
-          </div>
-          <p class="quest-q" aria-hidden="true">?</p>
-          <button class="bit" type="button" style="--x:92%;--y:70%" aria-label="Bit nascosto"></button>
-        </article>
-        <article class="quest quest--code quest--prg" aria-label="PRG32, progetto open source separato da MAYpad32">
-          <div class="quest-copy">
-            <p class="quest-n">Bonus stage · progetto separato</p>
-            <p class="prg-sep">PRG32 non è MAYpad32</p>
-            <h3>Giochi retro e coding con PRG32</h3>
-            <img class="quest-logo" src="media/brand/logo-prg32.webp" alt="PRG32 retro gaming &amp; coding" width="600" height="359" loading="lazy" decoding="async">
-            <p><b>PRG32</b> è un framework open source nato all'università, indipendente da MAYpad32: insegna l'assembly RISC-V e il C con i giochi retro, attorno al ciclo <code>init / update / draw</code>. MAYpad32 è uno degli hardware su cui gira: è compatibile con PRG32 e il codice va nativo sull'ESP32-C6.</p>
-            <ul class="links">
-              <li><a href="https://github.com/riscv-prg32" target="_blank" rel="noopener">PRG32 su GitHub ↗</a></li>
-              <li><a href="https://github.com/riscv-prg32/PRG32/blob/main/docs/hardware/images/prg32-electrical-schematic.svg" target="_blank" rel="noopener">Schema elettrico ↗</a></li>
-              <li><a href="https://github.com/riscv-prg32/PRG32/blob/main/docs/hardware/images/prg32-breadboard-prototype.svg" target="_blank" rel="noopener">Schema su breadboard ↗</a></li>
-            </ul>
-          </div>
-          <div class="quest-play">
-            <div class="term">
-              <p class="term-bar"><i></i><i></i><i></i> pong/c/game.c · dal repo PRG32</p>
-              <pre class="term-code" aria-label="Estratto di examples/games/pong/c/game.c dal repo PRG32"></pre>
+          </article>
+          <article class="mis mis--home" style="--mc: var(--gold)" aria-labelledby="m2-h">
+            <div class="mis-in">
+              <p class="mis-bar"><span class="mis-n">Missione 02</span><span class="mis-obj">Obiettivo · accendi tutta la casa</span><span class="mis-st home-n" aria-live="polite">0/6 luci</span></p>
+              <div class="mis-copy">
+                <p class="mis-big" aria-hidden="true">02</p>
+                <h3 id="m2-h">Domotica a casa</h3>
+                <p>Display e pulsanti per un pannello di controllo in salotto, Wi-Fi e Bluetooth LE per parlare con i dispositivi di casa: MAYpad32 non sa di essere un joypad.</p>
+                <ul class="mis-chips" aria-label="Cosa usa"><li>Display</li><li>4 pulsanti</li><li>Wi-Fi</li><li>Bluetooth LE</li></ul>
+                <p class="mis-how"><b>Prova:</b> tocca le stanze o usa il pannello del pad.</p>
+              </div>
+              <div class="mis-stage">
+                <div class="house" role="group" aria-label="Casa dimostrativa: tocca una stanza per accendere o spegnere la luce">
+                  <i class="sky" aria-hidden="true"><b class="moon"></b></i>
+                  <svg class="roof" viewBox="0 0 300 70" aria-hidden="true"><path d="M150 4 L296 66 H4 Z"/><rect x="214" y="12" width="20" height="34"/></svg>
+                  <div class="rooms">
+                    <button class="room" type="button" aria-pressed="false" data-room="Camera" aria-label="Luce camera"><svg viewBox="0 0 60 40" aria-hidden="true"><rect x="8" y="24" width="36" height="9"/><rect x="8" y="18" width="10" height="7"/><rect x="48" y="22" width="6" height="11"/></svg><i class="lamp"></i></button>
+                    <button class="room" type="button" aria-pressed="false" data-room="Bagno" aria-label="Luce bagno"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M10 24 H42 V30 Q42 34 38 34 H14 Q10 34 10 30 Z"/><rect x="46" y="14" width="8" height="10"/><rect x="48" y="24" width="4" height="10"/></svg><i class="lamp"></i></button>
+                    <button class="room" type="button" aria-pressed="false" data-room="Studio" aria-label="Luce studio"><svg viewBox="0 0 60 40" aria-hidden="true"><rect x="10" y="22" width="34" height="3"/><rect x="12" y="25" width="3" height="9"/><rect x="39" y="25" width="3" height="9"/><rect x="20" y="10" width="16" height="10"/><rect x="27" y="20" width="2" height="2"/></svg><i class="lamp"></i></button>
+                    <button class="room" type="button" aria-pressed="false" data-room="Cucina" aria-label="Luce cucina"><svg viewBox="0 0 60 40" aria-hidden="true"><rect x="6" y="8" width="12" height="26"/><rect x="22" y="22" width="32" height="12"/><rect x="26" y="10" width="24" height="6"/></svg><i class="lamp"></i></button>
+                    <button class="room" type="button" aria-pressed="false" data-room="Soggiorno" aria-label="Luce soggiorno"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 22 H44 V34 H8 Z M4 20 H10 V34 H4 Z M42 20 H48 V34 H42 Z"/><rect x="50" y="12" width="6" height="22"/></svg><i class="lamp"></i></button>
+                    <button class="room" type="button" aria-pressed="false" data-room="Ingresso" aria-label="Luce ingresso"><svg viewBox="0 0 60 40" aria-hidden="true"><rect x="20" y="6" width="18" height="28"/><rect x="33" y="19" width="3" height="3"/><rect x="44" y="26" width="8" height="8"/></svg><i class="lamp"></i></button>
+                  </div>
+                </div>
+                <div class="mp mp--panel" aria-label="MAYpad32 usato come pannello di casa">
+                  <ul class="mp-scr mp-rooms" aria-hidden="true"></ul>
+                  <div class="mp-btns mp-btns--wide"><button type="button" data-scene="on">Tutto acceso</button><button type="button" data-scene="off">Notte</button></div>
+                </div>
+              </div>
             </div>
-            <div class="pong">
-              <canvas width="320" height="200" aria-label="Pong giocabile: muovi la racchetta con le frecce, il mouse o il dito"></canvas>
-              <p class="pong-hint"><kbd>←</kbd><kbd>→</kbd> o trascina · 3 punti = missione compiuta</p>
-              <p class="tw-hint">Riprogramma il gioco: trascina i <b>numeri gialli</b> nel codice, o clicca il colore della palla.</p>
+          </article>
+          <article class="mis mis--next" style="--mc: var(--mag)" aria-labelledby="m3-h">
+            <div class="mis-in">
+              <p class="mis-bar"><span class="mis-n">Missione 03</span><span class="mis-obj">Obiettivo · inventa il tuo progetto</span><span class="mis-st" data-st="idea" aria-live="polite">0/3 idee</span></p>
+              <div class="mis-copy">
+                <p class="mis-big" aria-hidden="true">03</p>
+                <h3 id="m3-h">Il tuo prossimo progetto</h3>
+                <p>Prototipi, laboratori in classe, controller IoT: se la tua idea ha bisogno di uno schermo, di un suono e di qualche pulsante, MAYpad32 è pronta.</p>
+                <p class="mis-how"><b>Prova:</b> accendi i moduli sul banco e guarda che progetto viene fuori.</p>
+                <div class="mods" role="group" aria-label="Moduli da accendere">
+                  <button type="button" aria-pressed="true" data-mod="scr">Display</button><button type="button" aria-pressed="false" data-mod="joy">Joystick</button><button type="button" aria-pressed="true" data-mod="btn">Pulsanti</button>
+                  <button type="button" aria-pressed="false" data-mod="snd">Suono</button><button type="button" aria-pressed="false" data-mod="wifi">Wi-Fi</button><button type="button" aria-pressed="false" data-mod="ble">Bluetooth LE</button>
+                </div>
+              </div>
+              <div class="mis-stage">
+                <div class="bench">
+                  <svg class="bp" viewBox="0 0 400 240" aria-hidden="true">
+                    <path class="bp-body" d="M70 40 H330 Q380 40 386 96 L392 160 Q396 210 352 212 Q322 214 300 186 L282 164 H118 L100 186 Q78 214 48 212 Q4 210 8 160 L14 96 Q20 40 70 40 Z"/>
+                    <g class="bp-m" data-mod="scr"><rect x="140" y="62" width="120" height="78"/><path d="M152 76 H220 M152 92 H246 M152 108 H200"/></g>
+                    <g class="bp-m" data-mod="joy"><circle cx="78" cy="118" r="30"/><circle cx="78" cy="118" r="12"/></g>
+                    <g class="bp-m" data-mod="btn"><circle cx="322" cy="92" r="11"/><circle cx="346" cy="116" r="11"/><circle cx="298" cy="116" r="11"/><circle cx="322" cy="140" r="11"/></g>
+                    <g class="bp-m" data-mod="snd"><path d="M174 160 H226 M174 170 H226 M174 180 H226"/></g>
+                    <g class="bp-m" data-mod="wifi"><path d="M168 26 Q200 6 232 26 M178 32 Q200 18 222 32"/><circle cx="200" cy="38" r="3"/></g>
+                    <g class="bp-m" data-mod="ble"><path d="M352 40 L370 54 L360 62 L370 70 L352 84 V40 M352 62 L344 56 M352 62 L344 68"/></g>
+                  </svg>
+                  <div class="idea" aria-live="polite"><p class="idea-k">Sul banco</p><p class="idea-t">Pannello di controllo per il laboratorio</p><p class="idea-d">Display e pulsanti: leggi i valori e comandi il banco senza un PC.</p></div>
+                </div>
+              </div>
+            </div>
+            <button class="bit" type="button" style="--x:calc(100% - 56px);--y:46%" aria-label="Bit nascosto"></button>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5b. PRG32: il framework dell'Università Parthenope (fuori dal gioco di MAYpad32) -->
+      <section class="uni" id="prg32" data-world="PRG32 · UniParthenope" aria-labelledby="uni-h">
+        <div class="uni-sheet">
+          <header class="uni-head">
+            <p class="uni-k">Università degli Studi di Napoli “Parthenope” · open source</p>
+            <h2 id="uni-h">PRG32 nasce all'università</h2>
+            <p class="uni-lead"><b>PRG32</b> è un runtime educativo open source per insegnare l'assembly RISC-V e il C nei corsi universitari di architettura dei calcolatori: si impara scrivendo giochi retro attorno al ciclo <code>init / update / draw</code>, con il codice che gira nativo sull'ESP32-C6.</p>
+          </header>
+          <div class="uni-grid">
+            <div class="uni-info">
+              <div class="uni-logo"><img src="media/brand/logo-prg32.webp" alt="PRG32 retro gaming &amp; coding" width="600" height="359" loading="lazy" decoding="async"></div>
+              <dl class="uni-facts">
+                <div><dt>Ateneo</dt><dd>Università degli Studi di Napoli “Parthenope”</dd></div>
+                <div><dt>Responsabile scientifico</dt><dd>Raffaele Montella, professore associato di Informatica, responsabile dell'HPSC Lab</dd></div>
+                <div><dt>Studenti</dt><dd>Simone Boscaglia, Ivan Cafiero, Dario Caramiello</dd></div>
+                <div><dt>Natura</dt><dd>Progetto di ricerca pubblico, open source e open hardware, senza scopo di lucro</dd></div>
+              </dl>
+              <ul class="uni-links">
+                <li><a href="https://kit.prg32.uniparthenope.it" target="_blank" rel="noopener"><b>Construction Kit ↗</b><span>Scrivi un gioco nel browser: blocchi, C, assembly RISC-V o Python</span></a></li>
+                <li><a href="https://store.prg32.uniparthenope.it/" target="_blank" rel="noopener"><b>Cartridge Store ↗</b><span>Le cartucce PRG32 pubblicate</span></a></li>
+                <li><a href="https://github.com/riscv-prg32" target="_blank" rel="noopener"><b>Codice su GitHub ↗</b><span>Firmware, toolchain, emulatore e schemi</span></a></li>
+              </ul>
+              <p class="uni-note">Tra l'Università Parthenope e chi produce schede compatibili, come MAY con MAYpad32, non c'è alcun accordo né sponsorizzazione: MAYpad32 è una delle schede su cui PRG32 può girare.</p>
+            </div>
+            <div class="uni-play">
+              <div class="term">
+                <p class="term-bar"><i></i><i></i><i></i> pong/c/game.c · dal repo PRG32</p>
+                <pre class="term-code" aria-label="Estratto di examples/games/pong/c/game.c dal repo PRG32"></pre>
+              </div>
+              <div class="pong">
+                <canvas width="320" height="200" aria-label="Pong giocabile: muovi la racchetta con le frecce, il mouse o il dito"></canvas>
+                <p class="pong-hint"><kbd>←</kbd><kbd>→</kbd> o trascina · 3 punti = rally riuscito</p>
+                <p class="tw-hint">Riprogramma il gioco: trascina i <b>numeri gialli</b> nel codice, o clicca il colore della palla.</p>
+              </div>
             </div>
           </div>
-          <button class="bit" type="button" style="--x:calc(100% - 60px);--y:12px" aria-label="Bit nascosto"></button>
-        </article>
+          <button class="bit" type="button" style="--x:calc(100% - 60px);--y:40px" aria-label="Bit nascosto"></button>
+        </div>
       </section>
 
       <!-- 6. LOADOUT: i tre bundle come selezione del personaggio -->
@@ -395,13 +458,13 @@
               <p class="roll-sub">Mad About You — MAY SRL</p>
             </div>
             <div class="roll-block">
-              <p class="roll-sep">Progetto separato</p>
-              <p class="roll-role">Framework open source</p>
+              <p class="roll-role">Dall'ateneo</p>
               <img class="roll-logo roll-logo--prg" src="media/brand/logo-prg32.webp" alt="PRG32" width="600" height="359" loading="lazy" decoding="async">
-              <p class="roll-sub">Non fa parte di MAYpad32: ci gira sopra · github.com/riscv-prg32</p>
+              <p class="roll-name">Università degli Studi di Napoli “Parthenope”</p>
+              <p class="roll-sub">Framework open source · github.com/riscv-prg32</p>
             </div>
             <div class="roll-block">
-              <p class="roll-role">Contributor PRG32</p>
+              <p class="roll-role">PRG32 · UniParthenope</p>
               <ul class="crew">
                 <li><canvas class="px-face" data-src="media/team/raffaele.webp" width="160" height="160" aria-hidden="true"></canvas><p>Raffaele Montella</p></li>
                 <li><canvas class="px-face" data-src="media/team/simone.webp" width="160" height="160" aria-hidden="true"></canvas><p>Simone Boscaglia</p></li>
@@ -438,7 +501,7 @@
       </section>
       <div class="cont-row">
         <a href="#top" class="cont-again">Rigioca dal titolo ↺</a>
-        <a href="https://github.com/riscv-prg32" target="_blank" rel="noopener">Framework PRG32 (open source) ↗</a>
+        <a href="https://github.com/riscv-prg32" target="_blank" rel="noopener">PRG32 · Università Parthenope ↗</a>
         <span class="cont-konami" title="Prova a digitarlo">↑↑↓↓←→←→BA</span>
       </div>
       <button class="bit" type="button" style="--x:12%;--y:30%" aria-label="Bit nascosto"></button>

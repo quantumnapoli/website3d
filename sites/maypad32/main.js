@@ -14,6 +14,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const html = document.documentElement;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const GLYPHS = '01<>/#$%&*+=?ABCDEF';
 const center = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
 html.classList.add('is-booting');
@@ -389,7 +390,294 @@ $('.wires-again').addEventListener('click', () => {
 hpN.textContent = String(WIRES);
 gsap.from('.perks li', { y: 50, opacity: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.perks', start: 'top 85%' } });
 
-// ---------------- 5. MONDO 3: missioni ----------------
+// ---------------- 5. MONDO 3: missioni (tre livelli giocabili) ----------------
+const TAU = Math.PI * 2;
+// card impilate (sul modello di 001 card_stack del catalogo): su desktop ogni missione resta sticky,
+// la successiva la copre e quella sotto arretra e si scurisce, legata allo scroll
+const misCards = $$('.mis');
+gsap.matchMedia().add('(min-width: 1024px) and (min-height: 700px)', () => {
+  misCards.slice(0, -1).forEach((c, i) => {
+    gsap.to($('.mis-in', c), {
+      scale: 0.92, '--shade': 0.62, ease: 'none',
+      scrollTrigger: { trigger: misCards[i + 1], start: 'top bottom', end: () => `top ${$('.hud').offsetHeight + 14}px`, scrub: true },
+    });
+  });
+});
+misCards.forEach((c) => {
+  if (reducedMotion) return;
+  gsap.from([$('.mis-bar', c), ...$$('.mis-copy > *', c), $('.mis-stage', c)], {
+    y: 40, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, scrollTrigger: { trigger: c, start: 'top 80%' },
+  });
+});
+
+// Missione 01: drone visto dall'alto, guidato dallo stick del mini pad o con un tocco sul campo
+(() => {
+  const cv = $('.fly'); const g = cv.getContext('2d');
+  const stick = $('.mp-stick'); const knob = $('i', stick);
+  const tmVel = $('[data-tm="vel"]'); const tmCp = $('[data-tm="cp"]'); const st = $('[data-st="drone"]');
+  const d = { x: 0, y: 0, vx: 0, vy: 0, a: -Math.PI / 2, rot: 0, boost: 0 };
+  const input = { x: 0, y: 0 }; const trail = [];
+  // città vista dall'alto: strade ed edifici in coordinate relative al campo
+  const BLOCKS = [[0.06, 0.08, 0.16, 0.2], [0.28, 0.1, 0.1, 0.12], [0.66, 0.06, 0.12, 0.24], [0.84, 0.1, 0.1, 0.12],
+    [0.08, 0.58, 0.12, 0.14], [0.26, 0.66, 0.14, 0.2], [0.68, 0.6, 0.18, 0.14], [0.88, 0.62, 0.08, 0.26]];
+  let W = 0, H = 0, dpr = 1, k = 1, vign = null, target = null, lastUser = -1e9, cps = 0, cp = null, running = false, last = 0, tmT = 0;
+  const home = () => ({ x: W * 0.5, y: H * 0.8 });
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const kx = W ? r.width / W : 0, ky = H ? r.height / H : 0;
+    W = r.width; H = r.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    k = Math.max(1, Math.min(1.8, Math.min(W, H) / 340));
+    vign = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    vign.addColorStop(0, 'rgba(4, 8, 24, 0)'); vign.addColorStop(1, 'rgba(4, 8, 24, .7)');
+    if (kx) { d.x *= kx; d.y *= ky; if (cp) { cp.x *= kx; cp.y *= ky; } } else { Object.assign(d, home()); spawn(); }
+    draw(performance.now());
+  }
+  function spawn() {
+    let p, n = 0;
+    do { p = { x: 40 + Math.random() * (W - 80), y: 40 + Math.random() * (H - 80) }; n += 1; } while (n < 30 && Math.hypot(p.x - d.x, p.y - d.y) < Math.min(W, H) * 0.4);
+    cp = { ...p, t: 0 };
+  }
+  const user = (now) => { lastUser = now; };
+  function collect() {
+    cps += 1;
+    const r = cv.getBoundingClientRect();
+    hud.add(50, { x: r.left + cp.x, y: r.top + cp.y - 30 });
+    burst(r.left + cp.x, r.top + cp.y, 14);
+    sfx.coin();
+    st.textContent = `${Math.min(cps, 3)}/3`; tmCp.textContent = `${Math.min(cps, 3)}/3`;
+    if (cps === 3) hud.achieve('drone', 'Missione 01: tre checkpoint in volo', 200, 'CP');
+    spawn();
+  }
+  function step(dt, now) {
+    let ax = input.x, ay = input.y;
+    const pilot = now - lastUser < 3500;
+    if (target) {
+      const dx = target.x - d.x, dy = target.y - d.y, L = Math.hypot(dx, dy);
+      if (L < 10) target = null; else { const k = Math.min(1, L / 70); ax = (dx / L) * k; ay = (dy / L) * k; }
+    } else if (!pilot && !reducedMotion) {
+      // pilota automatico: un otto lento sul campo finché nessuno tocca i comandi (non raccoglie checkpoint)
+      const s = now / 2600, px = W * (0.5 + 0.32 * Math.sin(s)), py = H * (0.5 + 0.24 * Math.sin(2 * s));
+      const dx = px - d.x, dy = py - d.y, L = Math.hypot(dx, dy) || 1, k = Math.min(1, L / 90) * 0.55;
+      ax = (dx / L) * k; ay = (dy / L) * k;
+    }
+    const acc = 950 * k * (1 + d.boost * 1.4);
+    d.vx += ax * acc * dt; d.vy += ay * acc * dt;
+    const damp = Math.pow(0.04, dt); d.vx *= damp; d.vy *= damp;
+    d.x += d.vx * dt; d.y += d.vy * dt;
+    const m = 22 * k;
+    if (d.x < m || d.x > W - m) { d.vx *= -0.6; d.x = Math.max(m, Math.min(W - m, d.x)); }
+    if (d.y < m || d.y > H - m) { d.vy *= -0.6; d.y = Math.max(m, Math.min(H - m, d.y)); }
+    const sp = Math.hypot(d.vx, d.vy);
+    if (sp > 24) { let da = Math.atan2(d.vy, d.vx) - d.a; da = Math.atan2(Math.sin(da), Math.cos(da)); d.a += da * Math.min(1, dt * 6); }
+    d.rot += dt * (28 + sp * 0.08);
+    trail.push({ x: d.x, y: d.y }); if (trail.length > 26) trail.shift();
+    if (cp) { cp.t += dt; if (pilot && Math.hypot(cp.x - d.x, cp.y - d.y) < 28 * k) collect(); }
+    if (now - tmT > 120) { tmT = now; tmVel.textContent = String(Math.round(sp / (8 * k))); }
+  }
+  function draw(now) {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    // strade (una orizzontale e una verticale con la mezzeria tratteggiata), griglia, edifici
+    const ry = H * 0.44, rx = W * 0.5, rw = 34 * k;
+    g.fillStyle = '#0b1230'; g.fillRect(0, ry - rw / 2, W, rw); g.fillRect(rx - rw / 2, 0, rw, H);
+    g.strokeStyle = 'rgba(255, 210, 63, .35)'; g.lineWidth = 2; g.setLineDash([10, 12]); g.beginPath();
+    g.moveTo(0, ry); g.lineTo(W, ry); g.moveTo(rx, 0); g.lineTo(rx, H); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = 'rgba(34, 228, 255, .07)'; g.lineWidth = 1; g.beginPath();
+    for (let x = 16; x < W; x += 32) { g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); }
+    for (let y = 16; y < H; y += 32) { g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); }
+    g.stroke();
+    BLOCKS.forEach(([bx, by, bw, bh]) => {
+      const x = bx * W, y = by * H, w = bw * W, hh = bh * H;
+      g.fillStyle = 'rgba(0, 0, 0, .5)'; g.fillRect(x + 6 * k, y + 8 * k, w, hh);
+      g.fillStyle = '#121a44'; g.fillRect(x, y, w, hh);
+      g.strokeStyle = 'rgba(34, 228, 255, .3)'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, hh - 2);
+      g.fillStyle = 'rgba(34, 228, 255, .12)'; g.fillRect(x + w * 0.2, y + hh * 0.2, w * 0.25, hh * 0.25);
+    });
+    const h = home();
+    g.strokeStyle = 'rgba(238, 240, 255, .28)'; g.lineWidth = 2; g.beginPath(); g.arc(h.x, h.y, 24 * k, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(238, 240, 255, .32)'; g.font = `700 ${Math.round(18 * k)}px "Chakra Petch", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', h.x, h.y + 1);
+    if (target) {
+      g.strokeStyle = 'rgba(34, 228, 255, .7)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(target.x, target.y); g.stroke(); g.setLineDash([]);
+      g.beginPath(); g.moveTo(target.x - 8, target.y); g.lineTo(target.x + 8, target.y); g.moveTo(target.x, target.y - 8); g.lineTo(target.x, target.y + 8); g.stroke();
+    }
+    if (cp) {
+      const p = 1 + 0.14 * Math.sin(cp.t * 6);
+      g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.beginPath(); g.arc(cp.x, cp.y, 15 * k * p, 0, TAU); g.stroke();
+      g.globalAlpha = 0.3; g.beginPath(); g.arc(cp.x, cp.y, 25 * k * p, 0, TAU); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = '#ffd23f'; g.fillRect(cp.x - 3, cp.y - 3, 6, 6);
+    }
+    trail.forEach((q, i) => { g.fillStyle = `rgba(34, 228, 255, ${(i / trail.length) * 0.35})`; g.fillRect(q.x - 2, q.y - 2, 4, 4); });
+    const ph = (now / 1100) % 1;
+    g.strokeStyle = `rgba(93, 255, 155, ${(1 - ph) * 0.45})`; g.lineWidth = 2; g.beginPath(); g.arc(d.x, d.y, (24 + ph * 44) * k, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(0, 0, 0, .45)'; g.beginPath(); g.ellipse(d.x + 10 * k, d.y + 16 * k, 24 * k, 15 * k, 0, 0, TAU); g.fill();
+    g.save(); g.translate(d.x, d.y); g.scale(k, k); g.rotate(d.a);
+    g.save(); g.rotate(Math.PI / 4);
+    g.strokeStyle = '#eef0ff'; g.lineWidth = 4; g.beginPath(); g.moveTo(-17, -17); g.lineTo(17, 17); g.moveTo(17, -17); g.lineTo(-17, 17); g.stroke();
+    [[-17, -17], [17, -17], [17, 17], [-17, 17]].forEach(([x, y], i) => {
+      g.fillStyle = 'rgba(180, 183, 227, .2)'; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill();
+      g.save(); g.translate(x, y); g.rotate(d.rot * (i % 2 ? 1 : -1));
+      g.strokeStyle = 'rgba(238, 240, 255, .75)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-11, 0); g.lineTo(11, 0); g.stroke(); g.restore();
+    });
+    g.restore();
+    g.fillStyle = '#1d3fd6'; g.fillRect(-10, -8, 20, 16);
+    g.strokeStyle = '#eef0ff'; g.lineWidth = 2; g.strokeRect(-10, -8, 20, 16);
+    g.fillStyle = '#22e4ff'; g.fillRect(8, -3, 5, 6);
+    g.fillStyle = '#ff4766'; g.fillRect(-13, -3, 4, 6);
+    g.restore();
+    if (vign) { g.fillStyle = vign; g.fillRect(0, 0, W, H); }
+  }
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    step(dt, now); draw(now);
+    requestAnimationFrame(loop);
+  }
+  new IntersectionObserver(([e]) => {
+    const was = running; running = e.isIntersecting;
+    if (running && !was) { if (!W) resize(); last = 0; requestAnimationFrame(loop); }
+  }).observe(cv);
+  new ResizeObserver(resize).observe(cv);
+
+  // stick: trascinamento (mouse o dito) e frecce da tastiera
+  const R = 22; let drag = false; const keys = new Set();
+  const setStick = (x, y) => { gsap.set(knob, { x: x * R, y: y * R }); input.x = x; input.y = y; target = null; user(performance.now()); };
+  const release = () => { drag = false; input.x = 0; input.y = 0; gsap.to(knob, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }); };
+  function fromPointer(e) {
+    const r = stick.getBoundingClientRect();
+    let x = (e.clientX - (r.left + r.width / 2)) / R, y = (e.clientY - (r.top + r.height / 2)) / R;
+    const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+    setStick(x, y);
+  }
+  stick.addEventListener('pointerdown', (e) => { drag = true; stick.setPointerCapture(e.pointerId); fromPointer(e); sfx.blip(); });
+  stick.addEventListener('pointermove', (e) => { if (drag) fromPointer(e); });
+  stick.addEventListener('pointerup', release);
+  stick.addEventListener('pointercancel', release);
+  const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const fromKeys = () => {
+    let x = 0, y = 0; keys.forEach((k) => { x += KEYS[k][0]; y += KEYS[k][1]; });
+    const L = Math.hypot(x, y); if (L) setStick(x / L, y / L); else release();
+  };
+  stick.addEventListener('keydown', (e) => { if (!KEYS[e.key]) return; e.preventDefault(); e.stopPropagation(); keys.add(e.key); fromKeys(); });
+  stick.addEventListener('keyup', (e) => { if (!KEYS[e.key]) return; keys.delete(e.key); fromKeys(); });
+  stick.addEventListener('blur', () => { keys.clear(); release(); });
+  cv.addEventListener('click', (e) => {
+    const r = cv.getBoundingClientRect();
+    target = { x: e.clientX - r.left, y: e.clientY - r.top }; user(performance.now()); sfx.blip();
+  });
+  $('[data-act="boost"]').addEventListener('click', () => {
+    user(performance.now()); sfx.dash();
+    d.vx += Math.cos(d.a) * 320; d.vy += Math.sin(d.a) * 320;
+    gsap.fromTo(d, { boost: 1 }, { boost: 0, duration: 1.2, ease: 'power2.out' });
+  });
+  $('[data-act="home"]').addEventListener('click', () => { target = home(); user(performance.now()); sfx.select(); });
+})();
+
+// Missione 02, domotica: stanze in sezione e pannello sul pad, sincronizzati; all'arrivo un giro di prova delle luci
+const rooms = $$('.room');
+const homeN = $('.home-n');
+const mpRooms = $('.mp-rooms');
+mpRooms.innerHTML = rooms.map((r) => `<li><span>${r.dataset.room}</span><b>OFF</b></li>`).join('');
+const roomRows = $$('li', mpRooms);
+const lit = () => rooms.filter((r) => r.getAttribute('aria-pressed') === 'true').length;
+function setLight(i, on, quiet) {
+  const r = rooms[i];
+  if ((r.getAttribute('aria-pressed') === 'true') === on) return;
+  r.setAttribute('aria-pressed', String(on));
+  roomRows[i].classList.toggle('is-on', on);
+  $('b', roomRows[i]).textContent = on ? 'ON' : 'OFF';
+  homeN.textContent = `${lit()}/6 luci`;
+  if (reducedMotion) return;
+  gsap.fromTo($('.lamp', r), { rotation: on ? -22 : 10 }, { rotation: 0, duration: 1.2, ease: 'elastic.out(1, 0.3)' });
+  gsap.fromTo(roomRows[i], { x: 6 }, { x: 0, duration: 0.35, ease: 'power2.out' });
+  if (on && !quiet) gsap.fromTo(r, { scale: 1.06 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' });
+}
+const homeCheck = () => { if (lit() === 6) hud.achieve('home', 'Missione 02: tutta la casa accesa', 150, '⌂'); };
+rooms.forEach((r, i) => r.addEventListener('click', () => { setLight(i, r.getAttribute('aria-pressed') !== 'true'); sfx.select(); homeCheck(); }));
+$$('[data-scene]').forEach((b) => b.addEventListener('click', () => {
+  const on = b.dataset.scene === 'on';
+  rooms.forEach((_, i) => gsap.delayedCall(i * 0.09, () => setLight(i, on, true)));
+  sfx.select();
+  if (on) gsap.delayedCall(0.6, homeCheck);
+}));
+if (!reducedMotion) {
+  ScrollTrigger.create({
+    trigger: '.house', start: 'top 70%', once: true,
+    onEnter: () => {
+      rooms.forEach((_, i) => gsap.delayedCall(i * 0.12, () => setLight(i, true, true)));
+      rooms.forEach((_, i) => gsap.delayedCall(1.5 + i * 0.08, () => setLight(i, false, true)));
+    },
+  });
+}
+
+// Missione 03: i moduli accesi sul banco diventano un'idea di progetto (esempi d'uso, nessuna promessa di prodotto)
+(() => {
+  const IDEAS = [
+    { need: ['scr', 'snd', 'joy'], t: 'Console per giochi retro', d: 'Schermo, suono e joystick: scrivi i tuoi giochi, anche con PRG32.' },
+    { need: ['scr', 'btn', 'wifi'], t: 'Pannello domotico da parete', d: 'Display e pulsanti in salotto, Wi-Fi per comandare luci e prese di casa.' },
+    { need: ['joy', 'ble'], t: 'Telecomando per una macchinina', d: 'Joystick e Bluetooth LE: la guidi dal pad, senza fili.' },
+    { need: ['joy', 'wifi'], t: 'Controller per un drone', d: 'Joystick in mano e Wi-Fi sull\'ESP32-C6 per parlare con il drone.' },
+    { need: ['scr', 'wifi'], t: 'Cruscotto IoT', d: 'Il display mostra i dati che arrivano via Wi-Fi dai tuoi sensori.' },
+    { need: ['snd', 'btn'], t: 'Tastiera musicale a 4 tasti', d: 'Ogni pulsante una nota: il primo strumento da programmare in classe.' },
+    { need: ['btn', 'ble'], t: 'Telecomando per le slide', d: 'Pulsanti e Bluetooth LE: avanti e indietro con la presentazione.' },
+    { need: ['scr', 'joy'], t: 'Menu e giochi sul display', d: 'Il joystick muove il cursore, il display risponde: il tuo primo videogioco.' },
+    { need: ['scr', 'snd'], t: 'Timer con allarme', d: 'Il conto alla rovescia sul display, il suono quando scade.' },
+    { need: ['scr', 'btn'], t: 'Pannello di controllo per il laboratorio', d: 'Display e pulsanti: leggi i valori e comandi il banco senza un PC.' },
+    { need: ['btn'], t: 'Quiz a pulsanti per la classe', d: 'Quattro pulsanti, quattro risposte: vince chi preme per primo.' },
+    { need: ['scr'], t: 'Display per i tuoi esperimenti', d: 'Valori, grafici e messaggi del tuo codice, subito a schermo.' },
+    { need: ['joy'], t: 'Comandi per un robot', d: 'Il joystick dà la direzione, l\'ESP32-C6 muove i motori.' },
+    { need: ['snd'], t: 'Campanello programmabile', d: 'Melodie e suoni che decidi tu, scritti nel codice.' },
+    { need: ['wifi'], t: 'Sensore connesso', d: 'L\'ESP32-C6 manda i dati in rete via Wi-Fi.' },
+    { need: ['ble'], t: 'Beacon Bluetooth LE', d: 'Il pad si fa trovare dai telefoni vicini.' },
+  ];
+  const mods = $$('.mods button');
+  const parts = Object.fromEntries($$('.bp-m').map((p) => [p.dataset.mod, p]));
+  const t = $('.idea-t'), dsc = $('.idea-d'), st = $('[data-st="idea"]');
+  const seen = new Set();
+  const on = () => mods.filter((m) => m.getAttribute('aria-pressed') === 'true').map((m) => m.dataset.mod);
+  function scramble(el, text) {
+    if (reducedMotion) { el.textContent = text; return; }
+    const o = { k: 0 };
+    gsap.to(o, {
+      k: 1, duration: 0.6, ease: 'none', overwrite: true,
+      onUpdate: () => { const n = Math.floor(o.k * text.length); el.textContent = text.slice(0, n) + Array.from(text.slice(n), (c) => (c === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join(''); },
+      onComplete: () => { el.textContent = text; },
+    });
+  }
+  function update(fromUser) {
+    const sel = on();
+    mods.forEach((m) => parts[m.dataset.mod].classList.toggle('is-on', m.getAttribute('aria-pressed') === 'true'));
+    const idea = IDEAS.filter((i) => i.need.every((n) => sel.includes(n))).sort((a, b) => b.need.length - a.need.length)[0]
+      || { t: 'Banco vuoto', d: 'Accendi almeno un modulo e guarda cosa ne esce.' };
+    if (t.textContent === idea.t) return;
+    scramble(t, idea.t); dsc.textContent = idea.d;
+    if (!reducedMotion) gsap.fromTo('.idea', { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)' });
+    if (fromUser && idea.need) {
+      seen.add(idea.t);
+      st.textContent = `${Math.min(seen.size, 3)}/3 idee`;
+      if (seen.size === 3) hud.achieve('ideas', 'Missione 03: tre idee sul banco', 150, '?');
+    }
+  }
+  mods.forEach((m) => m.addEventListener('click', () => {
+    const v = m.getAttribute('aria-pressed') !== 'true';
+    m.setAttribute('aria-pressed', String(v));
+    sfx.select();
+    if (v && !reducedMotion) gsap.fromTo(parts[m.dataset.mod], { scale: 1.18, svgOrigin: '200 120' }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
+    update(true);
+  }));
+  update(false);
+})();
+
+// ---------------- 5b. PRG32 · Università Parthenope ----------------
+// sezione a sé: il foglio chiaro si apre sopra il mondo di gioco, poi codice e Pong del repo PRG32
+if (!reducedMotion) {
+  gsap.fromTo('.uni', { clipPath: 'inset(7% 5% 0% 5% round 32px)' }, {
+    clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+    scrollTrigger: { trigger: '.uni', start: 'top bottom', end: 'top 20%', scrub: true },
+  });
+  gsap.from('.uni-facts > div, .uni-links li', { y: 24, opacity: 0, stagger: 0.06, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '.uni-grid', start: 'top 80%' } });
+}
 const term = $('.term-code');
 let tweaks = 0;
 new IntersectionObserver(([e], o) => {
@@ -405,34 +693,8 @@ new IntersectionObserver(([e], o) => {
 const pong = createPong($('.pong canvas'), {
   onPoint: (n) => { const c = center($('.pong canvas')); hud.add(25 * n, { x: c.x, y: c.y - 60 }); },
   onMiss: () => hud.hurt(center($('.pong canvas'))),
-  onWin: () => hud.achieve('pong', 'Bonus stage PRG32: rally da 3', 400, 'C'),
+  onWin: () => hud.achieve('pong', 'PRG32: rally da 3', 400, 'C'),
 });
-$$('.quest').forEach((q, i) => {
-  gsap.from(q, { x: i % 2 ? 80 : -80, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: q, start: 'top 82%' } });
-});
-// Missione 02, domotica: le finestre si accendono al tocco; all'arrivo la casa fa un giro di prova delle luci
-const homeWins = $$('.home-win button');
-const homeN = $('.home-n');
-const lit = () => homeWins.filter((w) => w.getAttribute('aria-pressed') === 'true').length;
-function setLight(w, on, quiet) {
-  w.setAttribute('aria-pressed', String(on));
-  homeN.textContent = `${lit()}/6 luci`;
-  if (!reducedMotion && !quiet) gsap.fromTo(w, { scale: on ? 1.25 : 0.85 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' });
-}
-homeWins.forEach((w) => w.addEventListener('click', () => {
-  setLight(w, w.getAttribute('aria-pressed') !== 'true');
-  sfx.select();
-  if (lit() === 6) hud.achieve('home', 'Missione 02: tutta la casa accesa', 150, '⌂');
-}));
-if (!reducedMotion) {
-  ScrollTrigger.create({
-    trigger: '.home', start: 'top 75%', once: true,
-    onEnter: () => gsap.timeline()
-      .call(() => homeWins.forEach((w, i) => gsap.delayedCall(i * 0.12, () => setLight(w, true))))
-      .call(() => homeWins.forEach((w, i) => gsap.delayedCall(i * 0.08, () => setLight(w, false, true))), null, 1.4),
-  });
-}
-gsap.fromTo('.map-path path', { strokeDashoffset: 0 }, { strokeDashoffset: -240, ease: 'none', scrollTrigger: { trigger: '.map', start: 'top bottom', end: 'bottom top', scrub: true } });
 
 // ---------------- 6. LOADOUT ----------------
 const BUNDLES = [
@@ -852,7 +1114,6 @@ $('.board-save').addEventListener('click', () => {
 renderBoard();
 
 // ---------------- titoli che si decodificano (glifi a caso → testo) ----------------
-const GLYPHS = '01<>/#$%&*+=?ABCDEF';
 $$('[data-shuffle]').forEach((el) => {
   const text = el.textContent;
   el.setAttribute('aria-label', text);
