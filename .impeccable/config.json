@@ -74,6 +74,15 @@
         ],
         "createdAt": "2026-12-04T12:24:45.454Z",
         "reason": "img.portrait__src è la sorgente campionata dal canvas del ritratto a particelle: resta nel DOM per l'alt, il canvas la mostra"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "sites/emanueleesposito/privacy.html"
+        ],
+        "createdAt": "2026-12-12T07:34:28.313Z",
+        "reason": "Claude: la pagina privacy riusa --paper #e7e4e0 della palette del sito (style.css), grigio caldo scelto per il brand, non un crema di default"
       }
     ]
   }
