@@ -24,9 +24,13 @@ della hero perché l'animazione deve partire dall'occhio; si entra nell'occhio s
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
 | 1 | ~~Intro dall'occhio, v1~~ | vicolo con poster e lui che li attacca | 15 s | 15 | OK | scartata dal committente ("le opere non sono le sue", troppo lenta) |
-| 2 | Intro drone | accelerazione nell'occhio sinistro → drone FPV velocissimo in una Napoli notturna futuristica, murales con le sole opere del volto, piazza del Gesù Nuovo con la Guglia, facciata a punte di diamante | 7 s generati, **usati 0–5,9 s**, 854×480, senza audio | 7 | piano sequenza OK dopo il taglio (a 5,95 s il modello metteva un taglio netto vicolo → occhio) | `assets/video/intro-occhio.mp4` (all-intra) |
+| 2 | ~~Intro drone, v2~~ | accelerazione nell'occhio sinistro → drone FPV velocissimo in una Napoli notturna futuristica, murales con le sole opere del volto, piazza del Gesù Nuovo con la Guglia, facciata a punte di diamante | 7 s generati, **usati 0–5,9 s**, 854×480, senza audio | 7 | piano sequenza OK dopo il taglio (a 5,95 s il modello metteva un taglio netto vicolo → occhio) | sostituita dalla clip 5 |
+| 3 | ~~12 s con muri reali~~ | 13 foto come riferimento, attraversava i muri | 12 s | 12 | OK | scartata dal committente (posti da inventare, niente muri attraversati) |
+| 4 | ~~rifatta~~ | come la 5 | 12 s | 12 | — | bloccata dal filtro di sicurezza di Higgsfield (falso positivo) |
+| 5 | Intro drone 12 s | ritratto come riferimento 1 + 11 foto delle opere; entrata nell'occhio in ~1 s, vicoli inventati, drone rasente ai muri con i poster, lui che attacca un manifesto, piazza del Gesù Nuovo con la Guglia; **usati 1,45–9,95 s** | 12 s generati, tagliati a 10 s, 854×480, senza audio | 12 | piano sequenza OK | `assets/video/intro-occhio.mp4` (all-intra) |
 
-Job Higgsfield: v1 `ce87c40e-26ad-4da7-ae4f-e1d06bb34222`, v2 `309cc4f4-cd22-4fd9-bd05-f53bab7e99ca`. Crediti totali: 22.
+Job Higgsfield: v1 `ce87c40e-26ad-4da7-ae4f-e1d06bb34222`, v2 `309cc4f4-cd22-4fd9-bd05-f53bab7e99ca`, v3 `8f386459-3bed-46a1-b03d-8123f3018f65`, v4 `6c01565f-4ae3-4874-ba48-84aeae0c67c7`, v5 `16d31892-282d-486e-9d39-a889d74087bd` (Happy Wan). Crediti totali: 58.
+Nella clip 5 restano due difetti noti: un manifesto con lettere parziali (circa 4,5 s) e una tag di graffiti su un muro.
 Il rientro nell'occhio destro si fa nel codice (la foto della hero è in alta risoluzione), non nel video.
 
 ## Integrazione prevista nella hero
