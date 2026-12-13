@@ -144,7 +144,7 @@
         const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
         const U = {}; ['uA', 'uB', 'uRectA', 'uRectB', 'uP', 'uTime', 'uAspect', 'uIn', 'uOrigin'].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
         gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
-        window.__gal = G; Object.assign(G, { ok: true, U, tex: new Map(), A: null, B: null, p: 0, inn: 0, origin: [1, .5], raf: 0, t0: performance.now() });
+        Object.assign(G, { ok: true, U, tex: new Map(), A: null, B: null, p: 0, inn: 0, origin: [1, .5], raf: 0, t0: performance.now() });
       } catch (err) { console.info('Galleria senza WebGL:', err.message); }
     })();
 

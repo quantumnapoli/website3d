@@ -53,6 +53,24 @@ Il rientro nell'occhio destro si fa nel codice (la foto della hero è in alta ri
 - Sostituisce il vecchio parallax della hero (scale 1.12 del media e spostamento del titolo).
 - Verificato con Playwright a 1440×900 e 390×844 (fermo a 9,2 s e a 2,7 s): nessun errore JS.
 
+## Immagini più grandi e galleria (richiesta del 13/12/2026)
+
+> "fai queste immagini più grandi quando scorrono poi nell'immagine 2 rendila anche più grande, e quando si clicca e si
+> apre la galleria, falla più figa, con effetti unici di scorrimento, prendi il migliore da qui
+> https://website3d-libreria-effetti.netlify.app/"
+
+- Tunnel "dove stanno": `.t-item` da `clamp(260px,32vw,560px)` a `clamp(300px,46vw,880px)`, su mobile da 62vw a 84vw.
+- Mazzo "umane tra gli umani": `.card` da `min(40vh,76vw)` a `min(58vh,88vw)`, su mobile da 74vw a 86vw.
+- Galleria: effetto **087 hover liquid morph** della libreria ("la foto si scioglie nella sua gemella"), riscritto in
+  WebGL puro (il sito non carica three.js). Fronte irregolare fbm che parte dal lato della freccia o dal punto della
+  miniatura cliccata, aberrazione cromatica e una traccia di inchiostro rosso sul bordo del fronte.
+  - Apertura: la miniatura vola (FLIP) fino al riquadro della foto, poi il canvas prende il suo posto.
+  - Numero grande in Anton, didascalia, striscia di miniature cliccabili in basso.
+  - Comandi: frecce ←/→, rotella (una foto per gesto), swipe su touch, tap fuori dalla foto per chiudere, Esc.
+  - Senza WebGL o con `prefers-reduced-motion`: la vecchia `<img>` con dissolvenza.
+- Verificato con Playwright a 1440×900 e 390×844: apertura, morph a metà (fotogrammi a 25/50/75%), cambio foto,
+  chiusura, nessun errore JS.
+
 ## Stato
 
 - Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (ultimo deploy `6b1e4a5e64916b85f2f9d02e`: tuffo dal ritratto in movimento; prima `6b1e4876141431de7a4194ac`). Deploy originale, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
