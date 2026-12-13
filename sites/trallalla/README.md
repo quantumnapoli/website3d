@@ -135,4 +135,4 @@ Mancavano e sono stati aggiunti:
 
 ## Stato
 
-- Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (ultimo deploy `6b1e56c735f0585a6062923f`: iride nella pupilla, galleria a morphing, immagini più grandi, aree dal libro, credits Two Buttons; prima `6b1e4a5e64916b85f2f9d02e` e `6b1e4876141431de7a4194ac`). Deploy originale, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
+- Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (ultimo deploy `6b1eaba2317481a0922cd5bc`: nuova intro drone da 12 s, galleria fluid cursor paint, mazzo centrato; prima `6b1e56c735f0585a6062923f`, `6b1e4a5e64916b85f2f9d02e` e `6b1e4876141431de7a4194ac`). Deploy originale, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
