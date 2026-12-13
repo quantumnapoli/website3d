@@ -72,47 +72,258 @@
   });
   const penOf = (sel) => pens.get($(sel));
 
-  /* ════════ Visore delle foto ════════ */
+  /* ════════ Galleria: le foto si sciolgono una nell'altra (morphing liquido in WebGL) ════════
+     Effetto 087 "Hover Liquid Morph" della libreria, riscritto in WebGL puro: un fronte d'inchiostro
+     irregolare nasce dal lato da cui si arriva e si allarga; dentro il fronte le due foto sono deformate
+     da un campo di rumore che scorre, con aberrazione cromatica. Si apre volando dalla miniatura cliccata.
+     Si naviga con frecce, rotellina, trascinamento/swipe, tastiera e striscia di miniature. */
   const viewer = $('[data-viewer]');
   if (viewer && typeof viewer.showModal === 'function') {
     const img = $('.viewer-img', viewer), text = $('.viewer-text', viewer), count = $('.viewer-count', viewer);
-    let list = [], index = 0, opener = null;
+    const nowEl = $('.viewer-now', viewer), totEl = $('.viewer-tot', viewer), strip = $('.viewer-strip', viewer);
+    const canvas = $('.viewer-gl', viewer);
+    const anim = hasGsap && !reduce;
+    let list = [], index = 0, opener = null, busy = false;
     const visible = () => $$('[data-zoom]').filter((a) => a.offsetParent !== null);
-    const show = (i) => {
-      index = (i + list.length) % list.length;
-      const link = list[index], thumb = $('img', link), cap = link.closest('figure')?.querySelector('figcaption');
-      img.src = link.getAttribute('href');
-      img.alt = thumb ? thumb.alt : '';
-      text.textContent = cap ? cap.textContent : '';
-      count.textContent = `${index + 1} di ${list.length}`;
-      if (hasGsap && !reduce) gsap.fromTo(img, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .5, ease: 'expo.out' });
+    const pad = (n) => String(n).padStart(2, '0');
+    const capOf = (link) => link.closest('figure')?.querySelector('figcaption')?.textContent.trim()
+      || $('img', link)?.alt || '';
+
+    /* ---- WebGL ---- */
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false });
+    const G = { ok: false };
+    if (gl && anim) (function setup() {
+      const vs = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
+      const fs = `precision highp float;
+        uniform sampler2D uA, uB; uniform vec4 uRectA, uRectB; uniform float uP, uTime, uAspect, uIn; uniform vec2 uOrigin;
+        varying vec2 vUv;
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+          return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y); }
+        float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
+        // una foto "contain" nel suo rettangolo (x, y, w, h in uv dello schermo); fuori è trasparente
+        vec4 photo(sampler2D t, vec4 r, vec2 uv, vec2 off){
+          vec2 q = (uv - r.xy) / r.zw;
+          float inside = step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.);
+          vec2 qa = (uv + off - r.xy) / r.zw, qb = (uv - off - r.xy) / r.zw;
+          vec4 c = texture2D(t, vec2(q.x, 1. - q.y));
+          c.r = texture2D(t, vec2(qa.x, 1. - qa.y)).r; c.b = texture2D(t, vec2(qb.x, 1. - qb.y)).b;
+          return vec4(c.rgb, inside);
+        }
+        void main(){
+          vec2 uv = vUv, asp = vec2(uAspect, 1.); float t = uTime;
+          vec2 q = uv * asp * 2.2;
+          vec2 flow = vec2(fbm(q + vec2(0., t * .18)), fbm(q + vec2(5.2, 1.3) - vec2(t * .15, 0.))) - .5;
+          float d = length((uv - uOrigin) * asp);
+          float n = fbm(uv * asp * 3. + t * .12);
+          vec2 o = uOrigin * asp;
+          float reach = max(max(length(o), length(o - vec2(asp.x, 0.))), max(length(o - vec2(0., 1.)), length(o - asp))) + .4;
+          float tl = 1. - smoothstep(uP * reach - .26, uP * reach, d + (n - .5) * .45);
+          if (uP <= .001) tl = 0.; if (uP >= .999) tl = 1.;
+          float band = 4. * tl * (1. - tl);
+          vec2 wA = flow * .24 * (tl + band * .6), wB = -flow * .24 * ((1. - tl) + band * .6);
+          vec2 ca = flow * .04 * band + (uv - uOrigin) * .008 * band;
+          // all'apertura la foto "si posa": un po' di increspatura che si spegne
+          vec2 settle = flow * .05 * (1. - uIn);
+          vec4 A = photo(uA, uRectA, uv + wA + settle, ca), B = photo(uB, uRectB, uv + wB, ca);
+          float m = smoothstep(0., 1., tl);
+          vec3 col = mix(A.rgb, B.rgb, m); float al = mix(A.a, B.a, m);
+          col += vec3(.95, .93, .88) * pow(band, 3.) * .08 * al;
+          // il bordo del fronte lascia una scia rossa d'inchiostro
+          col = mix(col, vec3(.95, .06, .06), smoothstep(.55, 1., band) * .35 * max(A.a, B.a));
+          gl_FragColor = vec4(col, max(al, smoothstep(.4, 1., band) * max(A.a, B.a)) * uIn);
+        }`;
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      try {
+        const pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
+        gl.useProgram(pr);
+        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        const U = {}; ['uA', 'uB', 'uRectA', 'uRectB', 'uP', 'uTime', 'uAspect', 'uIn', 'uOrigin'].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
+        gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
+        window.__gal = G; Object.assign(G, { ok: true, U, tex: new Map(), A: null, B: null, p: 0, inn: 0, origin: [1, .5], raf: 0, t0: performance.now() });
+      } catch (err) { console.info('Galleria senza WebGL:', err.message); }
+    })();
+
+    const loadTex = (src) => {
+      if (G.tex.has(src)) return G.tex.get(src);
+      const pr = new Promise((ok) => {
+        const im = new Image(); im.decoding = 'async';
+        im.onload = () => {
+          const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          ok({ t, w: im.naturalWidth, h: im.naturalHeight });
+        };
+        im.onerror = () => ok(null);
+        im.src = src;
+      });
+      G.tex.set(src, pr); return pr;
     };
-    document.addEventListener('click', (e) => {
+    // rettangolo della foto a schermo (contain nello spazio libero tra testata, frecce e miniature)
+    const box = (w, h) => {
+      const W = innerWidth, H = innerHeight, mob = W < 900;
+      const mx = mob ? 12 : 110, top = mob ? 150 : 110, bottom = mob ? 160 : 120;
+      const bw = W - mx * 2, bh = H - top - bottom, k = Math.min(bw / w, bh / h);
+      const rw = w * k, rh = h * k;
+      return { x: (W - rw) / 2, y: top + (bh - rh) / 2, w: rw, h: rh };
+    };
+    const rectUv = (t) => { const r = box(t.w, t.h); return [r.x / innerWidth, 1 - (r.y + r.h) / innerHeight, r.w / innerWidth, r.h / innerHeight]; };
+    const draw = () => {
+      if (!G.A) return;
+      const W = Math.round(innerWidth * Math.min(devicePixelRatio, 2)), H = Math.round(innerHeight * Math.min(devicePixelRatio, 2));
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const B = G.B || G.A;
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.A.t);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.t);
+      gl.uniform4fv(G.U.uRectA, rectUv(G.A)); gl.uniform4fv(G.U.uRectB, rectUv(B));
+      gl.uniform1f(G.U.uP, G.B ? G.p : 0); gl.uniform1f(G.U.uIn, G.inn);
+      gl.uniform1f(G.U.uTime, (performance.now() - G.t0) / 1000); gl.uniform1f(G.U.uAspect, innerWidth / innerHeight);
+      gl.uniform2fv(G.U.uOrigin, G.origin);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    const loop = () => { draw(); G.raf = viewer.open ? requestAnimationFrame(loop) : 0; };
+
+    /* ---- testi e miniature ---- */
+    const setText = (dir) => {
+      const link = list[index];
+      nowEl.textContent = pad(index + 1); totEl.textContent = '/ ' + pad(list.length);
+      text.textContent = capOf(link); count.textContent = `${index + 1} di ${list.length}`;
+      $$('.viewer-thumb', strip).forEach((b, i) => { b.classList.toggle('is-on', i === index); b.setAttribute('aria-current', i === index ? 'true' : 'false'); });
+      const on = $$('.viewer-thumb', strip)[index];
+      if (on) strip.scrollTo({ left: on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2 });
+      if (anim) {
+        gsap.fromTo(nowEl, { yPercent: dir >= 0 ? 100 : -100 }, { yPercent: 0, duration: .7, ease: 'expo.out' });
+        gsap.fromTo(text, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: 'expo.out', delay: .1 });
+      }
+    };
+    const buildStrip = () => {
+      strip.innerHTML = '';
+      list.forEach((link, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'viewer-thumb'; b.setAttribute('role', 'listitem');
+        b.setAttribute('aria-label', `Foto ${i + 1}: ${capOf(link)}`);
+        b.style.backgroundImage = `url("${$('img', link)?.currentSrc || link.getAttribute('href')}")`;
+        b.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect(); go(i, [e.clientX / r.width, 1 - e.clientY / r.height]); });
+        strip.appendChild(b);
+      });
+    };
+
+    /* ---- navigazione ---- */
+    const go = async (i, origin) => {
+      const next = (i + list.length) % list.length;
+      if (next === index || busy) return;
+      const dir = i > index ? 1 : -1;
+      index = next;
+      const src = list[index].getAttribute('href');
+      img.src = src; img.alt = $('img', list[index])?.alt || '';
+      setText(dir);
+      if (!G.ok) { if (anim) gsap.fromTo(img, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .5, ease: 'expo.out' }); return; }
+      busy = true;
+      const t = await loadTex(src);
+      if (!t) { busy = false; return; }
+      G.B = t; G.p = 0;
+      G.origin = origin || (dir > 0 ? [1.02, .5] : [-.02, .5]);
+      gsap.to(G, { p: 1, duration: 1.25, ease: 'power2.inOut', onComplete: () => { G.A = G.B; G.B = null; G.p = 0; busy = false; } });
+      // precarica la successiva
+      loadTex(list[(index + dir + list.length) % list.length].getAttribute('href'));
+    };
+    const step = (d) => go(index + d);
+
+    /* ---- apertura e chiusura ---- */
+    const flyFrom = (link, toRect, back) => new Promise((done) => {
+      const th = $('img', link), r = (th || link).getBoundingClientRect();
+      if (!anim || !th || r.width === 0 || r.bottom < 0 || r.top > innerHeight) return done();
+      const fly = document.createElement('img');
+      fly.className = 'viewer-fly'; fly.src = th.currentSrc || th.src; fly.alt = '';
+      Object.assign(fly.style, { left: toRect.x + 'px', top: toRect.y + 'px', width: toRect.w + 'px', height: toRect.h + 'px' });
+      viewer.appendChild(fly);
+      const from = { x: r.left - toRect.x, y: r.top - toRect.y, scaleX: r.width / toRect.w, scaleY: r.height / toRect.h };
+      gsap.set(fly, { transformOrigin: '0 0' });
+      const tw = back
+        ? gsap.fromTo(fly, { x: 0, y: 0, scaleX: 1, scaleY: 1 }, { ...from, duration: .8, ease: 'expo.inOut' })
+        : gsap.fromTo(fly, from, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: .9, ease: 'expo.inOut' });
+      tw.eventCallback('onComplete', () => { done(); fly.remove(); });
+    });
+
+    document.addEventListener('click', async (e) => {
       const link = e.target.closest('[data-zoom]');
-      if (!link) return;
+      if (!link || viewer.open) return;
       e.preventDefault();
-      list = visible(); opener = link;
-      show(list.indexOf(link));
+      list = visible(); opener = link; index = list.indexOf(link);
+      const src = link.getAttribute('href');
+      img.src = src; img.alt = $('img', link)?.alt || '';
+      buildStrip(); setText(1);
+      viewer.classList.toggle('is-gl', G.ok);
       viewer.showModal();
       window.__lenis?.stop();
+      if (anim) gsap.fromTo($$('.viewer-meta, .viewer-strip, .viewer-btn, .viewer-close', viewer), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8, ease: 'expo.out', stagger: .05, delay: .3 });
+      if (!G.ok) { if (anim) gsap.fromTo(img, { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: .7, ease: 'expo.out' }); return; }
+      const th = $('img', link);
+      const tex = await loadTex(src);
+      if (!tex) { viewer.classList.remove('is-gl'); return; }
+      G.A = tex; G.B = null; G.p = 0; G.inn = 0;
+      if (!G.raf) loop();
+      await flyFrom(link, box(tex.w, tex.h), false);
+      gsap.to(G, { inn: 1, duration: .5, ease: 'power2.out' });
+      loadTex(list[(index + 1) % list.length].getAttribute('href'));
     });
-    $('.viewer-prev', viewer).addEventListener('click', () => show(index - 1));
-    $('.viewer-next', viewer).addEventListener('click', () => show(index + 1));
-    $('.viewer-close', viewer).addEventListener('click', () => viewer.close());
-    viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
-    viewer.addEventListener('close', () => { window.__lenis?.start(); opener?.focus({ preventScroll: true }); });
+
+    const close = async () => {
+      if (!viewer.open || viewer.dataset.closing) return;
+      viewer.dataset.closing = '1';
+      if (anim) {
+        gsap.to($$('.viewer-meta, .viewer-strip, .viewer-btn, .viewer-close', viewer), { opacity: 0, duration: .3 });
+        const link = list[index];
+        if (G.ok && G.A) {
+          const back = link === opener || link.getBoundingClientRect().height > 0;
+          gsap.to(G, { inn: 0, duration: .25 });
+          if (back) await flyFrom(link, box(G.A.w, G.A.h), true);
+        }
+      }
+      delete viewer.dataset.closing;
+      viewer.close();
+    };
+    $('.viewer-prev', viewer).addEventListener('click', () => step(-1));
+    $('.viewer-next', viewer).addEventListener('click', () => step(1));
+    $('.viewer-close', viewer).addEventListener('click', close);
+    viewer.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    viewer.addEventListener('close', () => { window.__lenis?.start(); opener?.focus({ preventScroll: true }); cancelAnimationFrame(G.raf); G.raf = 0; });
     viewer.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     });
-    let tx = null;
-    viewer.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
-    viewer.addEventListener('touchend', (e) => {
-      if (tx === null) return;
-      const dx = e.changedTouches[0].clientX - tx;
-      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
-      tx = null;
-    });
+    // rotellina: una foto per gesto
+    let wheelLock = 0;
+    viewer.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(d) < 12 || performance.now() < wheelLock) return;
+      wheelLock = performance.now() + 900; step(d > 0 ? 1 : -1);
+    }, { passive: false });
+    // trascinamento e swipe: il fronte parte dal punto in cui si lascia
+    let sx = null, sy = 0;
+    const down = (x, y) => { sx = x; sy = y; };
+    const up = (x, y) => {
+      if (sx === null) return;
+      const dx = x - sx; sx = null;
+      if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+      else if (Math.abs(dx) < 6 && Math.abs(y - sy) < 6 && G.ok && G.A) {
+        // tap fuori dalla foto: chiude
+        const r = box(G.A.w, G.A.h);
+        if (x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) close();
+      }
+    };
+    canvas.addEventListener('pointerdown', (e) => down(e.clientX, e.clientY));
+    canvas.addEventListener('pointerup', (e) => up(e.clientX, e.clientY));
+    viewer.addEventListener('touchstart', (e) => { if (e.target === canvas) return; down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    viewer.addEventListener('touchend', (e) => { if (e.target === canvas) return; up(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
   }
 
   // Link ancora senza destinazione: non saltare in cima

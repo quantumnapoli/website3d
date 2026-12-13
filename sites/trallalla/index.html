@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/face.svg">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -497,11 +497,16 @@
     </div>
   </footer>
 
-  <dialog class="viewer" aria-label="Foto ingrandita" data-viewer>
+  <dialog class="viewer" aria-label="Galleria delle foto" data-viewer>
+    <canvas class="viewer-gl" aria-hidden="true"></canvas>
     <figure class="viewer-fig">
       <img class="viewer-img" src="assets/img/vicolo-cielo.webp" loading="lazy" alt="">
-      <figcaption class="viewer-cap"><span class="viewer-text"></span><span class="viewer-count"></span></figcaption>
     </figure>
+    <div class="viewer-meta">
+      <p class="viewer-num" aria-hidden="true"><span class="viewer-now">01</span><span class="viewer-tot">/ 01</span></p>
+      <p class="viewer-cap"><span class="viewer-text"></span><span class="viewer-count"></span></p>
+    </div>
+    <div class="viewer-strip" role="list"></div>
     <button class="viewer-btn viewer-prev" type="button" aria-label="Foto precedente">‹</button>
     <button class="viewer-btn viewer-next" type="button" aria-label="Foto successiva">›</button>
     <button class="viewer-close" type="button">Chiudi</button>
@@ -511,6 +516,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js?v=15"></script>
+  <script src="main.js?v=16"></script>
 </body>
 </html>
