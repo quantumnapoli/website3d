@@ -94,6 +94,19 @@ Mancavano e sono stati aggiunti:
 - Verificato con Playwright a 1440×900 e 390×844: nessun errore JS. I 404 delle immagini di Instagram in locale dipendono
   dalle maiuscole nei nomi: Netlify li serve senza distinzione, sul sito online si vedono.
 
+## Correzione: l'iride si apriva fuori dalla pupilla (13/12/2026)
+
+> "ma cosa è sto cesso? l'avevi fatto che si apriva dall'occhio" (screenshot: cerchio sotto la pupilla)
+
+- Causa principale: con uno scroll a scatto (swipe veloce su telefono, rotella, pagina giù) lo zoom partiva prima che il
+  ritratto venisse fermato, e il cerchio restava sulle pupille della foto ferma (più in basso). Ora `freeze()`
+  ridisegna subito, e il video si ferma su un campione esatto della tabella `EYES` (fotogramma e pupille coincidono).
+- Tabella `EYES` rifatta seguendo l'iride di ciascun occhio (template matching sul fotogramma 0, correlazione ≥ 0,94
+  fuori dai battiti di ciglia), non più il volto intero: gli occhi si muovono rispetto ai disegni sulla pelle.
+  Punto = centro dell'iride misurato sul fotogramma 0.
+- Verificato con Playwright a 1440×900, 390×844 e 788×700, fermando il ritratto a 0,5 / 3,2 / 6 / 8,5 / 10,4 / 13 s e
+  saltando di colpo a metà zoom: il cerchio si apre dentro l'iride in tutti i casi.
+
 ## Stato
 
 - Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (ultimo deploy `6b1e4a5e64916b85f2f9d02e`: tuffo dal ritratto in movimento; prima `6b1e4876141431de7a4194ac`). Deploy originale, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
