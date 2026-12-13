@@ -333,6 +333,23 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "trallalla",
+      "name": "Trallallà",
+      "sector": "art",
+      "status": "wip",
+      "lab": false,
+      "category": "Street artist · Napoli",
+      "concept": "Sito esistente dello street artist napoletano. Allo scroll la hero si ferma, le scritte svaniscono, il ritratto accelera dentro l'occhio sinistro e un'iride si apre su un volo di drone guidato dallo scroll in una Napoli notturna (piazza del Gesù Nuovo, la Guglia, le punte di diamante, murales con le sole opere del volto); poi l'iride si richiude sulla pupilla destra e si torna al ritratto.",
+      "colors": {
+        "bg": "#0E0F12",
+        "fg": "#F4F2EE",
+        "accent": "#F20F10"
+      },
+      "netlify": "trallalla-napoli",
+      "siteId": "94b64f66-08c9-4c0a-a4b3-879cfe90ff3b",
+      "url": "https://trallalla-napoli.netlify.app"
     }
   ]
 }
