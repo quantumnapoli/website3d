@@ -47,3 +47,7 @@ Il rientro nell'occhio destro si fa nel codice (la foto della hero è in alta ri
   tenendo conto di `object-fit: cover` e `object-position: 50% 40%`. Il ritratto animato in loop si ferma appena si scrolla.
 - Sostituisce il vecchio parallax della hero (scale 1.12 del media e spostamento del titolo).
 - Verificato con Playwright a 1440×900 e 390×844: nessun errore JS, iride e scrub corretti.
+
+## Stato
+
+- Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (deploy `6b1e4876141431de7a4194ac`, via API Netlify; il README non viene pubblicato). Deploy precedente, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
