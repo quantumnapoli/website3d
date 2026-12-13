@@ -577,7 +577,7 @@ html:not(.js) .loader { display: none; }
   position: absolute; left: var(--gutter); top: 18px; right: 200px;
   display: flex; align-items: baseline; gap: 1.4em; pointer-events: none;
 }
-.viewer-num { margin: 0; font-family: var(--display); font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .9; font-variant-numeric: tabular-nums; }
+.viewer-num { margin: 0; font-family: var(--display); font-size: clamp(1.6rem, 3vw, 2.8rem); line-height: .9; font-variant-numeric: tabular-nums; }
 .viewer-now { display: inline-block; color: var(--red); overflow: hidden; }
 .viewer-tot { margin-left: .2em; opacity: .9; }
 .viewer-cap { margin: 0; display: flex; gap: 1.2em; align-items: baseline; font-weight: 600; font-size: var(--t-m); overflow: hidden; }
@@ -730,3 +730,6 @@ html:not(.js) .loader { display: none; }
   .pass-fig img { max-height: 70vh; }
   .thanks-grid > .thanks-fig:not(.thanks-wide), .thanks-list { grid-column: 1 / -1; }
 }
+
+/* titoli delle foto in maiuscolo (galleria, archivio, mazzo, tunnel) */
+.viewer-text, .a-item figcaption, .card figcaption, .t-item figcaption { text-transform: uppercase; letter-spacing: .04em; }
