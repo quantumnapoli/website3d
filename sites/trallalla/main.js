@@ -72,11 +72,13 @@
   });
   const penOf = (sel) => pens.get($(sel));
 
-  /* ════════ Galleria: le foto si sciolgono una nell'altra (morphing liquido in WebGL) ════════
-     Effetto 087 "Hover Liquid Morph" della libreria, riscritto in WebGL puro: un fronte d'inchiostro
-     irregolare nasce dal lato da cui si arriva e si allarga; dentro il fronte le due foto sono deformate
-     da un campo di rumore che scorre, con aberrazione cromatica. Si apre volando dalla miniatura cliccata.
-     Si naviga con frecce, rotellina, trascinamento/swipe, tastiera e striscia di miniature. */
+  /* ════════ Galleria: la foto si dipinge col cursore e si scioglie nella successiva (WebGL) ════════
+     Effetto 149 "Fluid Cursor Paint" della libreria, riscritto in WebGL puro: il puntatore (o il dito)
+     deposita velocità in una texture a bassa risoluzione che ogni fotogramma viene trasportata da se stessa
+     e da un rumore a ricciolo e si spegne piano; la scia piega la foto e ne separa i canali dove è veloce.
+     Da fermi parte una traiettoria automatica; a ogni cambio di foto una pennellata attraversa lo schermo.
+     Il passaggio tra due foto resta il fronte d'inchiostro dell'effetto 087 (Hover Liquid Morph).
+     Si apre volando dalla miniatura cliccata; frecce, rotellina, swipe, tastiera e striscia di miniature. */
   const viewer = $('[data-viewer]');
   if (viewer && typeof viewer.showModal === 'function') {
     const img = $('.viewer-img', viewer), text = $('.viewer-text', viewer), count = $('.viewer-count', viewer);
@@ -95,7 +97,7 @@
     if (gl && anim) (function setup() {
       const vs = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
       const fs = `precision highp float;
-        uniform sampler2D uA, uB; uniform vec4 uRectA, uRectB; uniform float uP, uTime, uAspect, uIn; uniform vec2 uOrigin;
+        uniform sampler2D uA, uB, uFluid; uniform vec4 uRectA, uRectB; uniform float uP, uTime, uAspect, uIn, uEnc, uDeforma, uRgb; uniform vec2 uOrigin;
         varying vec2 vUv;
         float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
@@ -111,7 +113,14 @@
           return vec4(c.rgb, inside);
         }
         void main(){
-          vec2 uv = vUv, asp = vec2(uAspect, 1.); float t = uTime;
+          vec2 asp = vec2(uAspect, 1.); float t = uTime;
+          // scia del pennello (149): sposta le UV contro il gesto e separa R e B lungo la sua direzione
+          vec4 fr = texture2D(uFluid, vUv);
+          vec3 f = uEnc > .5 ? vec3((fr.xy - .5) * .5, fr.z * 1.2) : fr.xyz;
+          vec2 fv = f.xy / asp; float vel = length(f.xy);
+          vec2 fdir = vel > 1e-5 ? fv / max(length(fv), 1e-5) : vec2(0.);
+          vec2 uv = vUv - fv * uDeforma;
+          vec2 fsep = fdir * min(vel * uRgb * .18, .018);
           vec2 q = uv * asp * 2.2;
           vec2 flow = vec2(fbm(q + vec2(0., t * .18)), fbm(q + vec2(5.2, 1.3) - vec2(t * .15, 0.))) - .5;
           float d = length((uv - uOrigin) * asp);
@@ -122,7 +131,7 @@
           if (uP <= .001) tl = 0.; if (uP >= .999) tl = 1.;
           float band = 4. * tl * (1. - tl);
           vec2 wA = flow * .24 * (tl + band * .6), wB = -flow * .24 * ((1. - tl) + band * .6);
-          vec2 ca = flow * .04 * band + (uv - uOrigin) * .008 * band;
+          vec2 ca = flow * .04 * band + (uv - uOrigin) * .008 * band + fsep;
           // all'apertura la foto "si posa": un po' di increspatura che si spegne
           vec2 settle = flow * .05 * (1. - uIn);
           vec4 A = photo(uA, uRectA, uv + wA + settle, ca), B = photo(uB, uRectB, uv + wB, ca);
@@ -131,20 +140,70 @@
           col += vec3(.95, .93, .88) * pow(band, 3.) * .08 * al;
           // il bordo del fronte lascia una scia rossa d'inchiostro
           col = mix(col, vec3(.95, .06, .06), smoothstep(.55, 1., band) * .35 * max(A.a, B.a));
+          // vernice ancora fresca dove passa il pennello
+          col += vec3(1., .96, .9) * smoothstep(0., 1., f.z) * .04 * al;
           gl_FragColor = vec4(col, max(al, smoothstep(.4, 1., band) * max(A.a, B.a)) * uIn);
         }`;
+      // simulazione della scia (149): trasporto, rumore a ricciolo, dissolvenza e pennello a segmento
+      const simFs = `precision highp float;
+        varying vec2 vUv;
+        uniform sampler2D uPrec; uniform float uAspect, uRaggio, uAttivo, uTempo, uDt, uEnc; uniform vec2 uPa, uPb, uVel;
+        float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+        float rn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+          return mix(mix(h12(i), h12(i + vec2(1., 0.)), u.x), mix(h12(i + vec2(0., 1.)), h12(i + vec2(1., 1.)), u.x), u.y); }
+        float pot(vec2 p){ return rn(p) * .65 + rn(p * 2.1 + 3.7) * .35; }
+        vec2 curl(vec2 p){ float e = .01; return vec2(pot(p + vec2(0., e)) - pot(p - vec2(0., e)), -(pot(p + vec2(e, 0.)) - pot(p - vec2(e, 0.)))) / (2. * e); }
+        float seg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-8), 0., 1.); return length(pa - ba * h); }
+        vec4 dec(vec4 r){ return uEnc > .5 ? vec4((r.xy - .5) * .5, r.z * 1.2, 0.) : r; }
+        void main(){
+          vec2 uv = vUv, asp = vec2(uAspect, 1.); float k = uDt * 60.;
+          vec4 s0 = dec(texture2D(uPrec, uv));
+          vec2 c = curl(uv * asp * 3.2 + vec2(0., uTempo * .06));
+          vec4 s = dec(texture2D(uPrec, uv - (s0.xy * .55 + c * .0009 * (.3 + s0.z)) * k / asp));
+          s.xy *= pow(.972, k); s.z *= pow(.982, k);
+          if (uEnc > .5) { s.xy = sign(s.xy) * max(abs(s.xy) - .0025, 0.); s.z = max(s.z - .006, 0.); }
+          float d = seg(uv * asp, uPa * asp, uPb * asp);
+          float pen = exp(-d * d / (uRaggio * uRaggio)) * uAttivo;
+          s.xy += uVel * asp * pen * .9 * k;
+          s.z += pen * min(1., length(uVel) * 40.) * min(1., k);
+          s.xy = clamp(s.xy, vec2(-.25), vec2(.25)); s.z = min(s.z, 1.2);
+          gl_FragColor = uEnc > .5 ? vec4(s.xy * 2. + .5, s.z / 1.2, 1.) : vec4(s.xyz, 1.);
+        }`;
       const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const prog = (f) => { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link'); return pr; };
+      const unis = (pr, names) => { const o = {}; names.forEach((k) => (o[k] = gl.getUniformLocation(pr, k))); return o; };
       try {
-        const pr = gl.createProgram();
-        gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
-        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
-        gl.useProgram(pr);
+        const pr = prog(fs), sp = prog(simFs);
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        const U = {}; ['uA', 'uB', 'uRectA', 'uRectB', 'uP', 'uTime', 'uAspect', 'uIn', 'uOrigin'].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
-        gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
-        Object.assign(G, { ok: true, U, tex: new Map(), A: null, B: null, p: 0, inn: 0, origin: [1, .5], raf: 0, t0: performance.now() });
+        const U = unis(pr, ['uA', 'uB', 'uFluid', 'uRectA', 'uRectB', 'uP', 'uTime', 'uAspect', 'uIn', 'uOrigin', 'uEnc', 'uDeforma', 'uRgb']);
+        const S = unis(sp, ['uPrec', 'uAspect', 'uRaggio', 'uAttivo', 'uTempo', 'uDt', 'uEnc', 'uPa', 'uPb', 'uVel']);
+        gl.useProgram(pr); gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1); gl.uniform1i(U.uFluid, 2);
+        gl.useProgram(sp); gl.uniform1i(S.uPrec, 2);
+        // la scia vive in mezza precisione se il browser lo permette, altrimenti in 8 bit codificati
+        const half = gl.getExtension('OES_texture_half_float'); gl.getExtension('OES_texture_half_float_linear'); gl.getExtension('EXT_color_buffer_half_float');
+        const full = gl.getExtension('OES_texture_float'); gl.getExtension('OES_texture_float_linear');
+        const makeRT = (w, h, type) => {
+          const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, type, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+          const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          return ok ? { t, fb } : null;
+        };
+        let rtType = null;
+        for (const ty of [half && half.HALF_FLOAT_OES, full && gl.FLOAT, gl.UNSIGNED_BYTE]) {
+          if (!ty) continue;
+          const probe = makeRT(4, 4, ty);
+          if (probe) { gl.deleteTexture(probe.t); gl.deleteFramebuffer(probe.fb); rtType = ty; break; }
+        }
+        const enc = rtType === gl.UNSIGNED_BYTE ? 1 : 0;
+        Object.assign(G, { ok: true, pr, sp, U, S, buf, enc, rtType, makeRT, rt: null, rtW: 0, rtH: 0,
+          tex: new Map(), A: null, B: null, p: 0, inn: 0, origin: [1, .5], raf: 0, t0: performance.now(), tPrev: 0,
+          pen: { x: .5, y: .5, px: .5, py: .5, on: false, down: false, last: -1e9 }, auto: 0, sweep: null });
       } catch (err) { console.info('Galleria senza WebGL:', err.message); }
     })();
 
@@ -165,20 +224,78 @@
       });
       G.tex.set(src, pr); return pr;
     };
-    // rettangolo della foto a schermo (contain nello spazio libero tra testata, frecce e miniature)
+    // rettangolo della foto a schermo: la più grande possibile nello spazio libero tra numero, frecce e miniature.
+    // Su desktop si provano due soluzioni: sotto il numero, oppure fino al bordo alto tenendo il numero di lato
+    // (meglio per le foto verticali); si sceglie quella che rende la foto più grande.
+    const numEl = $('.viewer-num', viewer), closeEl = $('.viewer-close', viewer);
     const box = (w, h) => {
       const W = innerWidth, H = innerHeight, mob = W < 900;
-      const mx = mob ? 12 : 110, top = mob ? 150 : 110, bottom = mob ? 160 : 120;
-      const bw = W - mx * 2, bh = H - top - bottom, k = Math.min(bw / w, bh / h);
-      const rw = w * k, rh = h * k;
-      return { x: (W - rw) / 2, y: top + (bh - rh) / 2, w: rw, h: rh };
+      const fit = (x0, y0, bw, bh) => { const k = Math.min(bw / w, bh / h), rw = w * k, rh = h * k; return { x: x0 + (bw - rw) / 2, y: y0 + (bh - rh) / 2, w: rw, h: rh }; };
+      const nb = numEl.getBoundingClientRect();
+      if (mob) {
+        const top = Math.max(nb.bottom, 60) + 52, bottom = 150;   // numero + didascalia su due righe; frecce e miniature sotto
+        return fit(0, top, W, H - top - bottom);
+      }
+      const bottom = 100, side = 96;
+      const under = fit(side, nb.bottom + 14, W - side * 2, H - nb.bottom - 14 - bottom);
+      const sideX = Math.max(side, nb.right + 24, W - closeEl.getBoundingClientRect().left + 16);
+      const beside = fit(sideX, 16, W - sideX * 2, H - 16 - bottom);
+      return beside.w * beside.h > under.w * under.h ? beside : under;
     };
     const rectUv = (t) => { const r = box(t.w, t.h); return [r.x / innerWidth, 1 - (r.y + r.h) / innerHeight, r.w / innerWidth, r.h / innerHeight]; };
+    const attrib = (pr) => { const loc = gl.getAttribLocation(pr, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, G.buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); };
+    const clearRT = () => { G.rt.forEach((r) => { gl.bindFramebuffer(gl.FRAMEBUFFER, r.fb); gl.clearColor(G.enc ? .5 : 0, G.enc ? .5 : 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+    // un passo della scia: dove disegna il pennello (mouse, dito, traiettoria automatica o pennellata di cambio foto)
+    const simStep = (now, dt) => {
+      const sw = Math.max(64, Math.round(innerWidth / 5)), shh = Math.max(64, Math.round(innerHeight / 5));
+      if (!G.rt || G.rtW !== sw || G.rtH !== shh) {
+        G.rt?.forEach((r) => { gl.deleteTexture(r.t); gl.deleteFramebuffer(r.fb); });
+        G.rt = [G.makeRT(sw, shh, G.rtType), G.makeRT(sw, shh, G.rtType)]; G.rtW = sw; G.rtH = shh; clearRT();
+      }
+      const P = G.pen; let ax, ay, bx, by, on = 0;
+      if (G.sweep) {
+        // pennellata che attraversa la foto dal lato da cui arriva la successiva
+        const s = G.sweep, k = Math.min((now - s.t0) / s.dur, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        ax = s.x; ay = s.y;
+        bx = s.x0 + (s.x1 - s.x0) * e; by = s.y0 + (s.y1 - s.y0) * e + Math.sin(e * Math.PI * 2) * .06;
+        s.x = bx; s.y = by; on = 1;
+        if (k >= 1) G.sweep = null;
+      } else if (!P.down && now - P.last > 3000 && !reduce) {
+        // da fermi: lemniscata sulla foto, come anteprima dell'effetto
+        G.auto += dt * 1.5;
+        const r = G.A ? box(G.A.w, G.A.h) : { x: innerWidth * .25, y: innerHeight * .25, w: innerWidth * .5, h: innerHeight * .5 };
+        const cx = (r.x + r.w / 2) / innerWidth, cy = 1 - (r.y + r.h / 2) / innerHeight;
+        const sn = Math.sin(G.auto), cs = Math.cos(G.auto), q = 1 + sn * sn;
+        const nx = cx + (cs / q) * (r.w / innerWidth) * .42, ny = cy + (sn * cs / q) * (r.h / innerHeight) * .55;
+        if (!G.autoOn) { G.ax = nx; G.ay = ny; G.autoOn = true; }
+        ax = G.ax; ay = G.ay; bx = nx; by = ny; G.ax = nx; G.ay = ny; on = 1;
+      } else {
+        G.autoOn = false;
+        ax = P.px; ay = P.py; bx = P.x; by = P.y; on = P.on ? 1 : 0;
+        P.px = P.x; P.py = P.y;
+      }
+      const f60 = 1 / (dt * 60); let vx = (bx - ax) * f60, vy = (by - ay) * f60;
+      const vl = Math.hypot(vx, vy); if (vl > .06) { vx *= .06 / vl; vy *= .06 / vl; }
+      gl.useProgram(G.sp); attrib(G.sp);
+      gl.uniform1f(G.S.uAspect, innerWidth / innerHeight); gl.uniform1f(G.S.uRaggio, innerWidth < 900 ? .085 : .065);
+      gl.uniform1f(G.S.uAttivo, on); gl.uniform1f(G.S.uTempo, (now - G.t0) / 1000); gl.uniform1f(G.S.uDt, dt); gl.uniform1f(G.S.uEnc, G.enc);
+      gl.uniform2f(G.S.uPa, ax, ay); gl.uniform2f(G.S.uPb, bx, by); gl.uniform2f(G.S.uVel, vx, vy);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.rt[0].t);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, G.rt[1].fb); gl.viewport(0, 0, G.rtW, G.rtH);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      G.rt.reverse();
+    };
     const draw = () => {
       if (!G.A) return;
+      const now = performance.now(), dt = Math.min(.05, Math.max(.001, (now - (G.tPrev || now - 16)) / 1000)); G.tPrev = now;
+      simStep(now, dt);
       const W = Math.round(innerWidth * Math.min(devicePixelRatio, 2)), H = Math.round(innerHeight * Math.min(devicePixelRatio, 2));
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      gl.useProgram(G.pr); attrib(G.pr);
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.rt[0].t);
+      gl.uniform1f(G.U.uEnc, G.enc); gl.uniform1f(G.U.uDeforma, innerWidth < 900 ? .7 : .62); gl.uniform1f(G.U.uRgb, 1.1);
       const B = G.B || G.A;
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.A.t);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.t);
@@ -230,6 +347,11 @@
       if (!t) { busy = false; return; }
       G.B = t; G.p = 0;
       G.origin = origin || (dir > 0 ? [1.02, .5] : [-.02, .5]);
+      if (!reduce) {
+        const r = box(t.w, t.h), y = 1 - (r.y + r.h * (.35 + Math.random() * .3)) / innerHeight;
+        const xa = r.x / innerWidth, xb = (r.x + r.w) / innerWidth, from = dir > 0 ? xb : xa, to = dir > 0 ? xa : xb;
+        G.sweep = { t0: performance.now(), dur: 900, x0: from, y0: y, x1: to, y1: y + (Math.random() - .5) * .2, x: from, y };
+      }
       gsap.to(G, { p: 1, duration: 1.25, ease: 'power2.inOut', onComplete: () => { G.A = G.B; G.B = null; G.p = 0; busy = false; } });
       // precarica la successiva
       loadTex(list[(index + dir + list.length) % list.length].getAttribute('href'));
@@ -268,7 +390,9 @@
       const th = $('img', link);
       const tex = await loadTex(src);
       if (!tex) { viewer.classList.remove('is-gl'); return; }
-      G.A = tex; G.B = null; G.p = 0; G.inn = 0;
+      G.A = tex; G.B = null; G.p = 0; G.inn = 0; G.tPrev = 0; G.sweep = null;
+      Object.assign(G.pen, { on: false, down: false, last: performance.now() - 2000 });
+      if (G.rt) clearRT();
       if (!G.raf) loop();
       await flyFrom(link, box(tex.w, tex.h), false);
       gsap.to(G, { inn: 1, duration: .5, ease: 'power2.out' });
@@ -308,20 +432,35 @@
       wheelLock = performance.now() + 900; step(d > 0 ? 1 : -1);
     }, { passive: false });
     // trascinamento e swipe: il fronte parte dal punto in cui si lascia
-    let sx = null, sy = 0;
-    const down = (x, y) => { sx = x; sy = y; };
-    const up = (x, y) => {
+    // sulla foto: un colpo rapido cambia foto, un trascinamento lento dipinge (effetto 149)
+    let sx = null, sy = 0, st0 = 0;
+    const down = (x, y) => { sx = x; sy = y; st0 = performance.now(); };
+    const up = (x, y, onPhoto) => {
       if (sx === null) return;
-      const dx = x - sx; sx = null;
-      if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+      const dx = x - sx, quick = performance.now() - st0 < 320; sx = null;
+      if (Math.abs(dx) > 50 && (quick || !onPhoto || !G.ok)) step(dx < 0 ? 1 : -1);
       else if (Math.abs(dx) < 6 && Math.abs(y - sy) < 6 && G.ok && G.A) {
         // tap fuori dalla foto: chiude
         const r = box(G.A.w, G.A.h);
         if (x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) close();
       }
     };
-    canvas.addEventListener('pointerdown', (e) => down(e.clientX, e.clientY));
-    canvas.addEventListener('pointerup', (e) => up(e.clientX, e.clientY));
+    canvas.addEventListener('pointerdown', (e) => { down(e.clientX, e.clientY); paintAt(e, true); });
+    canvas.addEventListener('pointerup', (e) => { up(e.clientX, e.clientY, true); G.pen && (G.pen.down = false); });
+    canvas.addEventListener('pointercancel', () => { sx = null; G.pen && (G.pen.down = false); });
+    canvas.addEventListener('pointermove', (e) => paintAt(e, false), { passive: true });
+    // il pennello segue il mouse; col dito dipinge solo mentre è appoggiato (al primo contatto nessuna riga)
+    function paintAt(e, isDown) {
+      const P = G.pen; if (!P) return;
+      const x = e.clientX / innerWidth, y = 1 - e.clientY / innerHeight;
+      if (isDown) { P.down = e.pointerType !== 'mouse'; P.px = P.x = x; P.py = P.y = y; }
+      else {
+        if (e.pointerType !== 'mouse' && !P.down) return;
+        if (!P.on) { P.px = x; P.py = y; }
+        P.x = x; P.y = y;
+      }
+      P.on = true; P.last = performance.now();
+    }
     viewer.addEventListener('touchstart', (e) => { if (e.target === canvas) return; down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     viewer.addEventListener('touchend', (e) => { if (e.target === canvas) return; up(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
   }
@@ -800,11 +939,14 @@
     const cards = $$('.stack .card');
     if (!cards.length) return;
     const rots = [-5, 4, -2.5, 6, -4];
-    cards.forEach((c, i) => gsap.set(c, { yPercent: i === 0 ? 0 : 140, rotate: rots[i % rots.length], zIndex: i }));
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.stack', start: 'top top', end: () => '+=' + innerHeight * (cards.length - 1) * .7, pin: true, scrub: .6 } });
+    // la centratura del CSS (translate -50% -50%) passa a GSAP: a riposo yPercent -50, in attesa sotto lo schermo
+    cards.forEach((c, i) => gsap.set(c, { translate: 'none', x: 0, y: 0, xPercent: -50, yPercent: i === 0 ? -50 : 110, rotate: rots[i % rots.length], zIndex: i }));
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.stack', start: 'top top', end: () => '+=' + innerHeight * (cards.length - 1) * .7, pin: true, scrub: true } });
     cards.slice(1).forEach((c, i) => {
-      tl.to(c, { yPercent: 0, ease: 'power2.out', duration: 1 }, i)
-        .to(cards[i], { scale: .9, opacity: .55, duration: 1, ease: 'none' }, i);
+      tl.to(c, { yPercent: -50, ease: 'power2.out', duration: 1 }, i)
+        .to(cards[i], { scale: .9, opacity: .55, duration: 1, ease: 'none' }, i)
+        // la didascalia della carta coperta sparisce: sotto resta leggibile solo quella in cima
+        .to($('figcaption', cards[i]), { opacity: 0, duration: .4, ease: 'none' }, i);
     });
   })();
 
@@ -968,4 +1110,14 @@
   });
 
   addEventListener('load', () => ScrollTrigger.refresh());
+  // se l'altezza della pagina cambia dopo il caricamento (font, immagini, saggio aperto) si ricalcolano i punti di aggancio
+  if ('ResizeObserver' in window) {
+    let lastH = 0, rt = 0;
+    new ResizeObserver(() => {
+      const h = document.documentElement.scrollHeight;
+      if (Math.abs(h - lastH) < 4) return;
+      lastH = h; clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 250);
+    }).observe(document.body);
+  }
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
 })();

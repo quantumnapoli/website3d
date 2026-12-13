@@ -107,6 +107,28 @@ Mancavano e sono stati aggiunti:
 - Verificato con Playwright a 1440×900, 390×844 e 788×700, fermando il ritratto a 0,5 / 3,2 / 6 / 8,5 / 10,4 / 13 s e
   saltando di colpo a metà zoom: il cerchio si apre dentro l'iride in tutti i casi.
 
+## Galleria "fluid cursor paint" e mazzo centrato (13/12/2026)
+
+> "Da mobile, il layout va in contrapposizione alle foto, mentre da desktop le foto non sono centrate, ma sono tagliate.
+> le foto di galleria devono avere questo effetto https://website3d-libreria-effetti.netlify.app/#149_fluid_cursor_paint
+> e falle più grandi possibili"
+
+- **Mazzo "umane tra gli umani"**: le carte erano appese al centro invece che centrate (GSAP assorbiva il
+  `translate: -50% -50%` del CSS e lo script lo azzerava con `yPercent: 0`; sulla carta con didascalia su due righe lo
+  trasformava in pixel). Ora la centratura è tutta in GSAP (`xPercent/yPercent -50`, `x/y 0`). Carta dimensionata
+  sull'altezza dello schermo (`calc((100svh - 190px) / 1.4)`), il mazzo taglia le carte che devono ancora entrare
+  (`overflow: clip`, non finiscono più sotto il libro), scrub senza ritardo, si vede solo la didascalia della carta in
+  cima. Ricalcolo dei punti di aggancio se l'altezza della pagina cambia (ResizeObserver, `document.fonts.ready`).
+- **Galleria**: effetto **149 Fluid Cursor Paint** riscritto in WebGL puro (scia di velocità in una texture a bassa
+  risoluzione, mezza precisione se disponibile, altrimenti 8 bit codificati; trasporto, rumore a ricciolo, dissolvenza;
+  la scia piega la foto e ne separa R e B). Il mouse dipinge; col dito un trascinamento lento dipinge e un colpo rapido
+  cambia foto. Da fermi dopo 3 s parte una lemniscata automatica sulla foto; a ogni cambio una pennellata attraversa
+  la foto dal lato da cui arriva. Il passaggio tra due foto resta il fronte d'inchiostro dell'effetto 087.
+- **Foto più grandi possibili**: su desktop si sceglie tra "sotto il numero" e "fino al bordo alto col numero di lato"
+  quella che rende la foto più grande (le verticali vanno a tutta altezza); su telefono tutta la larghezza. Fondo
+  della galleria quasi opaco.
+- Verificato con Playwright a 1440×900, 1000×520 e 390×844: nessun errore JS.
+
 ## Stato
 
 - Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (ultimo deploy `6b1e56c735f0585a6062923f`: iride nella pupilla, galleria a morphing, immagini più grandi, aree dal libro, credits Two Buttons; prima `6b1e4a5e64916b85f2f9d02e` e `6b1e4876141431de7a4194ac`). Deploy originale, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
