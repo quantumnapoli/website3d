@@ -100,9 +100,9 @@ python3 tools/build_atlas.py
 - [x] Screenshot desktop e mobile controllati
 - [ ] Dati reali da TMDB (bloccato: `api.themoviedb.org` e `image.tmdb.org` non raggiungibili da questo ambiente)
 - [ ] Verifica 60 fps su GPU reale (nei test headless il rendering è software)
-- [ ] Deploy Netlify
+- [x] Deploy Netlify (il test remoto non è eseguibile da questo ambiente: host non consentito)
 
 ## Stato e note
 
-- Stato: motore completo, in attesa dei dati TMDB.
-- URL: —
+- Stato: online come anteprima tecnica (segnaposto), in attesa dei dati TMDB.
+- URL: https://cinevoro-3d-concept.netlify.app (siteId 8db032bd-eb09-4ad6-bc90-0b32c23b8348)
