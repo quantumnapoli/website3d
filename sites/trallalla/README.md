@@ -71,6 +71,29 @@ Il rientro nell'occhio destro si fa nel codice (la foto della hero è in alta ri
 - Verificato con Playwright a 1440×900 e 390×844: apertura, morph a metà (fotogrammi a 25/50/75%), cambio foto,
   chiusura, nessun errore JS.
 
+## Confronto con il PDF del libro (richiesta del 13/12/2026)
+
+> "Rispetto a quello che c'è in questo PDF, abbiamo mancato qualcosa? Vedo meno testo: prova a rivedere e, se manca,
+> aggiungi le altre aree." · "per 2 buttons, solo nei credits sito fatto da.. non da massimo morgante"
+
+PDF: *Save the mermaids*, II edizione (29 pagine). Il saggio intero c'era già, ma chiuso nel "Leggi il saggio intero".
+Mancavano e sono stati aggiunti:
+
+- **Epigrafi**: Kafka per intero (prima solo la prima frase) e quella di Emilio Garroni, in testa al saggio.
+- **Sette parole** (`#passaggi`, nuova sezione dopo il saggio): sette passaggi testuali del saggio, ciascuno con una
+  parola gigante (fragili, altrove, ciacione, mute, umane, ormai, compassione) e una foto del libro che non era usata
+  (bottega, sirena 1926, doo doo, memento vivi, stanza, disegno ormai, cartiera). Lettere che salgono, la parola si
+  allarga con lo scroll, la foto si scopre di lato con parallasse, la citazione si accende parola per parola. In fondo
+  la nota biografica di Luca Forgione, ora visibile senza aprire il saggio.
+- **Archivio**: due foto in più dal libro (al lavoro sul muro, in cornice e su tela): 28 in tutto.
+- **Libro**: indirizzo completo dell'editore e la pagina d'apertura *Forza Limone*.
+- **Grazie** (`#grazie`, nuova sezione prima dei contatti): i ringraziamenti del libro testuali, con i due ritratti
+  di Riccardo Piccirillo non usati prima.
+- **Credits**: "Sito di Two Buttons" con link a twobuttons.it (al posto del nome personale).
+- Tutte le nuove foto entrano nella galleria a morphing liquido (42 foto apribili).
+- Verificato con Playwright a 1440×900 e 390×844: nessun errore JS. I 404 delle immagini di Instagram in locale dipendono
+  dalle maiuscole nei nomi: Netlify li serve senza distinzione, sul sito online si vedono.
+
 ## Stato
 
 - Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (ultimo deploy `6b1e4a5e64916b85f2f9d02e`: tuffo dal ritratto in movimento; prima `6b1e4876141431de7a4194ac`). Deploy originale, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/face.svg">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -171,10 +171,10 @@
         <h2 id="archive-title" class="archive-title">tutte le sirene</h2>
         <p class="archive-note">Una sirena di carta dura finché il muro la tiene. Queste foto sono quello che resta.</p>
         <div class="filters" role="group" aria-label="Filtra le foto">
-          <button type="button" class="filter is-on" data-filter="tutte" aria-pressed="true">tutte <sup>26</sup></button>
-          <button type="button" class="filter" data-filter="muri" aria-pressed="false">sui muri <sup>9</sup></button>
+          <button type="button" class="filter is-on" data-filter="tutte" aria-pressed="true">tutte <sup>28</sup></button>
+          <button type="button" class="filter" data-filter="muri" aria-pressed="false">sui muri <sup>10</sup></button>
           <button type="button" class="filter" data-filter="barche" aria-pressed="false">sulle barche <sup>7</sup></button>
-          <button type="button" class="filter" data-filter="ovunque" aria-pressed="false">dappertutto <sup>10</sup></button>
+          <button type="button" class="filter" data-filter="ovunque" aria-pressed="false">dappertutto <sup>11</sup></button>
         </div>
       </header>
       <div class="archive-grid">
@@ -282,6 +282,14 @@
             <a href="assets/img/barca-grande.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Quattro sirene su una barca a vela"><img src="assets/img/barca-grande.webp" width="1575" height="791" alt="Una barca a vela in secca nel cantiere, con quattro sirene incollate lungo lo scafo" loading="lazy" decoding="async"></a>
             <figcaption>Quattro sirene su una barca a vela</figcaption>
           </figure>
+          <figure class="a-item" data-cat="muri">
+            <a href="assets/img/felpa.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Al lavoro sul muro"><img src="assets/img/felpa.webp" width="688" height="574" alt="Di spalle, con la felpa nera, mentre incolla una sirena su un muro bianco" loading="lazy" decoding="async"></a>
+            <figcaption>Al lavoro sul muro</figcaption>
+          </figure>
+          <figure class="a-item" data-cat="ovunque">
+            <a href="assets/img/cornici.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: In cornice e su tela"><img src="assets/img/cornici.webp" width="1575" height="788" alt="Due sirene incorniciate su un muro giallo e una sirena dipinta su fondo rosso con due teschi" loading="lazy" decoding="async"></a>
+            <figcaption>In cornice e su tela</figcaption>
+          </figure>
       </div>
     </section>
 
@@ -364,7 +372,10 @@
     <!-- 6. Il saggio -->
     <section class="essay-sec" id="saggio" data-bg="#F4F2EE" data-fg="#17181C" aria-labelledby="essay-title">
       <div class="essay-head">
-        <p class="kafka">«Ora, le Sirene hanno un’arma ancora più terribile del canto, il silenzio.» <span>Franz Kafka</span></p>
+        <div class="epigraphs">
+          <p class="kafka">«Ora, le Sirene hanno un’arma ancora più terribile del canto, il silenzio. Non è accaduto, ma si potrebbe pensare che qualcuno si sia salvato dal loro canto, ma certo non dal loro silenzio. Al sentimento di averle sconfitte con la propria forza, al conseguente orgoglio che travolge ogni cosa, nessun mortale può resistere.» <span>Franz Kafka</span></p>
+          <p class="kafka">«Non si torna mai all’innocenza. Non solo se si è scoperto di essere colpevoli, ma anche se si è scoperto di essere innocenti.» <span>Emilio Garroni</span></p>
+        </div>
         <h2 id="essay-title" class="essay-title" data-split>il silenzio delle sirene</h2>
         <p class="essay-by">Un saggio di Luca Forgione, dal libro <em>Save the mermaids</em></p>
       </div>
@@ -402,6 +413,59 @@
             <p class="essay-bio"><em>Luca Forgione non poteva nascere che a Napoli in un giorno di luglio. Legge di tutto e scrive di argomenti astratti. Talvolta ascolta solo jazz e gira in moto anche sotto la pioggia. Nuota in mare aperto fuori stagione e insegna filosofia del linguaggio all’Università della Basilicata.</em></p>
         </div>
       </details>
+    </section>
+
+    <!-- 6b. Il saggio in sette parole -->
+    <section class="passages" id="passaggi" data-bg="#17181C" data-fg="#F4F2EE" aria-labelledby="passages-title">
+      <header class="passages-head">
+        <h2 id="passages-title" class="passages-title">sette parole</h2>
+        <p class="passages-note">Il saggio di Luca Forgione in sette passaggi, ognuno con una sirena dal libro.</p>
+      </header>
+      <div class="pass-list">
+        <article class="pass">
+          <p class="pass-n">01 / 07</p>
+          <h3 class="pass-w">fragili</h3>
+          <figure class="pass-fig"><a href="assets/img/bottega.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Una sirena incollata sopra l’insegna di una bottega, in un vicolo del centro storico"><img src="assets/img/bottega.webp" width="691" height="492" loading="lazy" decoding="async" alt="Una sirena incollata sopra l’insegna di una bottega, in un vicolo del centro storico"></a></figure>
+          <blockquote class="pass-q"><p data-words>«Credo che questa lezione sia in qualche misura esaltata dalla cosiddetta street art o, meglio, arte urbana, per sua natura forse il mezzo più fragile di tutti, esposto per definizione alle intemperie e alla caducità del tempo.»</p></blockquote>
+        </article>
+        <article class="pass">
+          <p class="pass-n">02 / 07</p>
+          <h3 class="pass-w">altrove</h3>
+          <figure class="pass-fig"><a href="assets/img/sirena-1926.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Una sirena con la coda azzurra e la scritta 1926 incollata su un muro giallo"><img src="assets/img/sirena-1926.webp" width="555" height="788" loading="lazy" decoding="async" alt="Una sirena con la coda azzurra e la scritta 1926 incollata su un muro giallo"></a></figure>
+          <blockquote class="pass-q"><p data-words>«Fissando il loro sguardo, ora mi accorgo che i loro occhi, grandi e neri, non riflettono più le immagini di Ulisse e, ancor prima, di Orfeo.»</p></blockquote>
+        </article>
+        <article class="pass">
+          <p class="pass-n">03 / 07</p>
+          <h3 class="pass-w">ciacione</h3>
+          <figure class="pass-fig"><a href="assets/img/doo-doo.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Un uomo seduto su un divano dorato davanti a un grande pannello con quattro sirene e la scritta doo doo"><img src="assets/img/doo-doo.webp" width="791" height="789" loading="lazy" decoding="async" alt="Un uomo seduto su un divano dorato davanti a un grande pannello con quattro sirene e la scritta doo doo"></a></figure>
+          <blockquote class="pass-q"><p data-words>«È evidente: sono <em>ciacione</em>, termine del napoletano che indica le bellezze femminili dalle forme morbide e opulente. Sensuali, grasse, terribilmente grasse, scendendo dai decumani le immaginavo ballare in una coreografia burlesque.»</p></blockquote>
+        </article>
+        <article class="pass">
+          <p class="pass-n">04 / 07</p>
+          <h3 class="pass-w">mute</h3>
+          <figure class="pass-fig"><a href="assets/img/memento-vivi.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Disegno di una sirena con due teschi sul seno e la scritta memento vivi"><img src="assets/img/memento-vivi.webp" width="519" height="692" loading="lazy" decoding="async" alt="Disegno di una sirena con due teschi sul seno e la scritta memento vivi"></a></figure>
+          <blockquote class="pass-q"><p data-words>«Le sirene di Trallallà sono mute, non chiedono nulla, la bocca è serrata, quelle montagne di grasso si concentrano completamente nel silenzio del loro sguardo da ammaliatrici.»</p></blockquote>
+        </article>
+        <article class="pass">
+          <p class="pass-n">05 / 07</p>
+          <h3 class="pass-w">umane</h3>
+          <figure class="pass-fig"><a href="assets/img/stanza-luce.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Una donna sdraiata su un letto in una stanza in penombra, sotto un grande disegno di sirene"><img src="assets/img/stanza-luce.webp" width="688" height="516" loading="lazy" decoding="async" alt="Una donna sdraiata su un letto in una stanza in penombra, sotto un grande disegno di sirene"></a></figure>
+          <blockquote class="pass-q"><p data-words>«In un solo istante, mentre la luce a San Domenico si fa ancora più densa, tutto diventa palese: le sirene sono diventate completamente umane.»</p></blockquote>
+        </article>
+        <article class="pass">
+          <p class="pass-n">06 / 07</p>
+          <h3 class="pass-w">ormai</h3>
+          <figure class="pass-fig"><a href="assets/img/disegno-ormai.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Disegno a tratto di una sirena con la parola ormai scritta sulla pancia"><img src="assets/img/disegno-ormai.webp" width="370" height="782" loading="lazy" decoding="async" alt="Disegno a tratto di una sirena con la parola ormai scritta sulla pancia"></a></figure>
+          <blockquote class="pass-q"><p data-words>«Nessun oggetto del desiderio, se non il desiderio stesso di diventare ciò che ormai già sono, umane tra gli umani (“ormai”, altro locus fondamentale di Trallallà che campeggia in diverse mura napoletane).»</p></blockquote>
+        </article>
+        <article class="pass">
+          <p class="pass-n">07 / 07</p>
+          <h3 class="pass-w">compassione</h3>
+          <figure class="pass-fig"><a href="assets/img/cartiera.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: Una sirena con un cuore rosso disegnata su una vecchia fattura della Cartiera Fedrigoni di Verona"><img src="assets/img/cartiera.webp" width="511" height="649" loading="lazy" decoding="async" alt="Una sirena con un cuore rosso disegnata su una vecchia fattura della Cartiera Ferrigon di Verona"></a></figure>
+          <blockquote class="pass-q"><p data-words>«Il silenzio della sirena invoca la compassione per tutta la nostra umana fragilità.»</p></blockquote>
+        </article>
+      </div>
+      <p class="passages-bio">Luca Forgione non poteva nascere che a Napoli in un giorno di luglio. Legge di tutto e scrive di argomenti astratti. Talvolta ascolta solo jazz e gira in moto anche sotto la pioggia. Nuota in mare aperto fuori stagione e insegna filosofia del linguaggio all’Università della Basilicata.</p>
     </section>
 
     <!-- 7. Umane -->
@@ -443,9 +507,10 @@
         <p>Seconda edizione, dicembre 2021: riveduta, ampliata, corretta e rimaneggiata, praticamente un altro libro.</p>
         <dl class="book-facts">
           <div><dt>Testo</dt><dd>Luca Forgione</dd></div>
-          <div><dt>Editore</dt><dd>Magma sas di Alfonso Gargano, Napoli</dd></div>
+          <div><dt>Editore</dt><dd>Magma sas di Alfonso Gargano, via F.S. Correra 29, 80134 Napoli</dd></div>
           <div><dt>Progetto grafico</dt><dd>LSD</dd></div>
           <div><dt>Formato</dt><dd>20 × 20 cm</dd></div>
+          <div><dt>In apertura</dt><dd><em>Forza Limone</em></dd></div>
         </dl>
         <a class="btn magnetic" href="mailto:alfonso-gargano@libero.it?subject=Save%20the%20mermaids%2C%20richiesta%20copia"><span>Chiedi una copia all’editore</span></a>
       </div>
@@ -457,6 +522,20 @@
           <img src="assets/pdf/s17.webp" loading="lazy" width="1732" height="866" alt="Doppia pagina: una grande sirena con le perle sulla chiglia di una barca">
           <img src="assets/pdf/s20.webp" loading="lazy" width="1732" height="866" alt="Doppia pagina: una sirena sul camion frigo al porto">
         </div>
+      </div>
+    </section>
+
+    <!-- 9. Grazie: i ringraziamenti del libro -->
+    <section class="thanks" id="grazie" data-bg="#0E0F12" data-fg="#F4F2EE" aria-labelledby="thanks-title">
+      <h2 id="thanks-title" class="thanks-title">grazie</h2>
+      <div class="thanks-grid">
+        <figure class="thanks-fig thanks-wide"><a href="assets/img/ritratto-corridoio.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: ritratto di Trallallà in un corridoio con le sirene"><img src="assets/img/ritratto-corridoio.webp" width="1576" height="791" loading="lazy" decoding="async" alt="Trallallà in un lungo corridoio a volta, con due sirene incollate sulle pareti"></a></figure>
+        <figure class="thanks-fig"><a href="assets/img/ritratto-arco.webp" data-zoom data-cursor="guarda" aria-label="Apri la foto: ritratto di Trallallà sotto le arcate"><img src="assets/img/ritratto-arco.webp" width="791" height="789" loading="lazy" decoding="async" alt="Ritratto in bianco e nero di Trallallà sotto le arcate, con una sirena in fondo"></a><figcaption>Ritratti di Riccardo Piccirillo</figcaption></figure>
+        <ul class="thanks-list">
+          <li><strong>Black Napkin, MCCF, Ugo Di Fenza</strong> per aver concesso le loro immagini;</li>
+          <li><strong>Giulia Pizzuti</strong> per il supporto alla sopportazione, oltre che per i magnifici scatti;</li>
+          <li><strong>Riccardo Piccirillo</strong> per aver accresciuto l’ego di Trallallà con i suoi ritratti.</li>
+        </ul>
       </div>
     </section>
 
@@ -492,7 +571,7 @@
     </svg>
     <div class="footer-row">
       <p>«Ormai» è l’altra parola che Trallallà lascia sui muri di Napoli.</p>
-      <p class="credits">Foto di Black Napkin, MCCF, Ugo Di Fenza, Giulia Pizzuti e Riccardo Piccirillo. Testi da <em>Save the mermaids</em>, II edizione, 2021.<br><span class="made-by">Sito di Massimo Morgante</span></p>
+      <p class="credits">Foto di Black Napkin, MCCF, Ugo Di Fenza, Giulia Pizzuti e Riccardo Piccirillo. Testi da <em>Save the mermaids</em>, II edizione, 2021.<br><span class="made-by">Sito di <a href="https://twobuttons.it" target="_blank" rel="noopener">Two Buttons</a></span></p>
       <a class="to-top" href="#top">Torna su</a>
     </div>
   </footer>
@@ -516,6 +595,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js?v=16"></script>
+  <script src="main.js?v=17"></script>
 </body>
 </html>

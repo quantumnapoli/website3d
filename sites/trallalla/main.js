@@ -754,6 +754,22 @@
     });
   });
 
+  /* ════════ Sette parole: la parola si allarga, la foto si scopre ════════ */
+  $$('.pass').forEach((el, i) => {
+    const w = $('.pass-w', el), img = $('.pass-fig img', el), fig = $('.pass-fig', el);
+    const word = w.textContent.trim();
+    w.setAttribute('aria-label', word);
+    w.style.setProperty('--len', word.length);
+    w.innerHTML = `<span aria-hidden="true" style="display:inline-block;white-space:nowrap">${[...word].map((c) => `<span class="ch" style="display:inline-block">${c}</span>`).join('')}</span>`;
+    gsap.from($$('.ch', w), { yPercent: 90, opacity: 0, rotate: i % 2 ? -8 : 8, duration: 1.1, ease: 'expo.out', stagger: .03, scrollTrigger: { trigger: el, start: 'top 82%', once: true } });
+    gsap.fromTo(w, { fontVariationSettings: "'wdth' 62" }, { fontVariationSettings: "'wdth' 125", ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'center 40%', scrub: true } });
+    // la foto si scopre dal lato opposto alla parola, come una sirena che si stacca dal muro
+    const from = i % 2 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)';
+    gsap.fromTo(fig, { clipPath: from }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: fig, start: 'top 80%', once: true } });
+    gsap.fromTo(img, { scale: 1.18, yPercent: -6 }, { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  gsap.from('.thanks-list li', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '.thanks-list', start: 'top 85%', once: true } });
+
   /* ════════ Umane: parole che mostrano le foto ════════ */
   (function hoverWords() {
     const float = $('.hw-float'), fimg = $('img', float);

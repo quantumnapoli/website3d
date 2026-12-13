@@ -244,7 +244,7 @@ html:not(.js) .loader { display: none; }
   line-height: 1.02; letter-spacing: -.02em;
   margin: 0;
 }
-.mf-text .w, .essay-lead .w { opacity: .14; }
+.mf-text .w, .essay-lead .w, .pass-q .w { opacity: .14; }
 .inl {
   display: inline-block; vertical-align: -.08em;
   position: relative;
@@ -664,5 +664,68 @@ html:not(.js) .loader { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .loader { display: none; }
   .hero-scroll::after { animation: none; }
-  .mf-text .w, .essay-lead .w { opacity: 1 !important; }
+  .mf-text .w, .essay-lead .w, .pass-q .w { opacity: 1 !important; }
+}
+
+/* ───────── epigrafi del saggio (Kafka e Garroni) ───────── */
+.epigraphs { display: grid; gap: clamp(28px, 5vh, 48px); max-width: 30em; margin: 0 0 clamp(36px, 6vh, 64px) auto; }
+.epigraphs .kafka { margin: 0; max-width: none; }
+
+/* ───────── 6b. sette parole: il saggio in sette passaggi ───────── */
+.passages { padding: clamp(110px, 18vh, 200px) var(--gutter) clamp(90px, 14vh, 160px); color: var(--bone); }
+.passages-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px var(--gutter); align-items: end; margin-bottom: clamp(60px, 12vh, 140px); }
+.passages-title { grid-column: 1 / span 8; margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(3.4rem, 11vw, 12rem); line-height: .84; }
+.passages-note { grid-column: 9 / span 4; margin: 0; font-size: var(--t-m); opacity: .75; max-width: 26em; }
+.pass-list { display: grid; gap: clamp(90px, 18vh, 200px); }
+.pass {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px var(--gutter);
+  align-items: center; border-top: 1px solid rgb(244 242 238 / .22); padding-top: 18px;
+}
+.pass-n { grid-column: 1 / span 2; grid-row: 1; align-self: start; margin: 0; font-weight: 700; font-size: var(--t-s); letter-spacing: .04em; color: var(--red); }
+.pass-w {
+  grid-column: 1 / -1; grid-row: 2; margin: 0;
+  font-weight: 900; line-height: .86; letter-spacing: -.035em;
+  /* la parola allargata (wdth 125) deve stare nella riga: dimensione in base al numero di lettere */
+  font-size: min(clamp(3.6rem, 13vw, 14rem), calc((100vw - 2 * var(--gutter)) / (var(--len, 8) * .74)));
+  font-variation-settings: "wdth" 62; text-transform: lowercase;
+}
+.pass-fig { grid-column: 1 / span 5; grid-row: 3; margin: 0; overflow: hidden; }
+.pass-fig a { display: block; }
+.pass-fig img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; object-position: left center; }
+.pass-q { grid-column: 7 / span 6; grid-row: 3; margin: 0; }
+.pass-q p { margin: 0; font-family: var(--serif); font-size: var(--t-xl); line-height: 1.24; }
+.pass-q em { color: var(--red); }
+/* righe pari: foto a destra, parola allineata a destra */
+.pass:nth-child(even) .pass-w { text-align: right; }
+.pass:nth-child(even) .pass-fig { grid-column: 8 / span 5; }
+.pass:nth-child(even) .pass-q { grid-column: 1 / span 6; }
+.pass:nth-child(even) .pass-fig img { object-position: right center; }
+.passages-bio { max-width: 34em; margin: clamp(90px, 16vh, 180px) 0 0 auto; font-family: var(--serif); font-style: italic; font-size: var(--t-l); line-height: 1.45; opacity: .8; }
+
+/* ───────── 9. grazie: i ringraziamenti del libro ───────── */
+.thanks { padding: clamp(110px, 18vh, 200px) var(--gutter); color: var(--bone); }
+.thanks-title { margin: 0 0 clamp(40px, 7vh, 80px); font-family: var(--display); font-weight: 400; font-size: clamp(3.4rem, 11vw, 12rem); line-height: .84; }
+.thanks-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px) var(--gutter); align-items: start; }
+.thanks-fig { margin: 0; }
+.thanks-fig a { display: block; overflow: hidden; }
+.thanks-fig img { display: block; width: 100%; height: auto; transition: transform 1.2s var(--ease); }
+.thanks-fig a:hover img { transform: scale(1.04); }
+.thanks-fig figcaption { margin-top: .7em; font-size: var(--t-s); font-weight: 600; opacity: .75; }
+.thanks-wide { grid-column: 1 / -1; }
+.thanks-grid > .thanks-fig:not(.thanks-wide) { grid-column: 1 / span 5; }
+.thanks-list { grid-column: 7 / span 6; list-style: none; margin: 0; padding: 0; font-family: var(--serif); font-size: var(--t-xl); line-height: 1.22; }
+.thanks-list li + li { margin-top: .8em; }
+.thanks-list strong { font-family: var(--sans); font-weight: 800; font-size: .62em; letter-spacing: .02em; display: block; margin-bottom: .2em; color: var(--red); }
+
+.made-by a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.made-by a:hover { color: var(--red); }
+
+@media (max-width: 760px) {
+  .passages-title, .passages-note { grid-column: 1 / -1; }
+  .pass-n { grid-column: 1 / -1; }
+  .pass-fig, .pass:nth-child(even) .pass-fig { grid-column: 1 / -1; grid-row: 3; }
+  .pass-q, .pass:nth-child(even) .pass-q { grid-column: 1 / -1; grid-row: 4; }
+  .pass:nth-child(even) .pass-w { text-align: left; }
+  .pass-fig img { max-height: 70vh; }
+  .thanks-grid > .thanks-fig:not(.thanks-wide), .thanks-list { grid-column: 1 / -1; }
 }
