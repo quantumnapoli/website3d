@@ -101,7 +101,7 @@ export default async function (page, shot, ok) {
   await page.click('.js-work-next');
   await wait(1800);
   const wn = await page.evaluate(() => document.querySelector('.js-work-num').textContent);
-  ok('portfolio: lavoro successivo', (await active()) === 'work' && wn === '02 / 05', wn);
+  ok('portfolio: lavoro successivo', (await active()) === 'work' && wn === '02 / 06', wn);
   await shot('portfolio');
 
   // esperimenti: pulsante blu del cabinato (click 3D)
@@ -111,7 +111,7 @@ export default async function (page, shot, ok) {
   await click3D(['lab', 'buttons', 1]);
   await wait(2200);
   const ln = await page.evaluate(() => document.querySelector('.js-lab-num').textContent);
-  ok('cabinato: il pulsante blu passa all’esperimento successivo', (await active()) === 'lab' && ln === '02 / 07', ln);
+  ok('cabinato: il pulsante blu passa all’esperimento successivo', (await active()) === 'lab' && ln === '02 / 06', ln);
   await shot('cabinato');
 
   // flipper: click 3D, la camera si mette davanti al flipper e si gioca da tastiera
@@ -155,7 +155,7 @@ export default async function (page, shot, ok) {
   await page.click('.js-play-next');
   await wait(600);
   const pn = await page.evaluate(() => document.querySelector('.js-play-num').textContent);
-  ok('dentro il gioco: Next passa all’esperimento successivo', pn === '03 / 07', pn);
+  ok('dentro il gioco: Next passa all’esperimento successivo', pn === '03 / 06', pn);
   await page.keyboard.press('Escape');
   await wait(1800);
   const back = await page.evaluate(() => ({ hidden: document.getElementById('play').hidden, src: document.querySelector('.js-play-frame').src, dive: window.__loft.dive.on }));

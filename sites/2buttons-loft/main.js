@@ -68,6 +68,7 @@ const CATS = [
 ];
 const STEPS = [[tx('Attrarre.'), tx('Catturare l’attenzione.')], [tx('Coinvolgere.'), tx('Trasformare la curiosità in coinvolgimento.')], [tx('Ricordare.'), tx('Lasciare un segno che resta.')], [tx('Agire.'), tx('Spingere all’azione.')]];
 const WORK = [
+  { name: 'Emanuele Esposito', kind: tx('Sito online'), url: 'https://emanueleesposito-concept.netlify.app/', domain: 'emanueleesposito-concept.netlify.app', cover: 'media/work/esposito.webp', video: 'media/work/esposito.mp4' },
   { name: 'Ecohome Specialist', kind: tx('Sito online'), url: 'https://www.ecohomespecialist.it/', domain: 'ecohomespecialist.it', cover: 'media/work/ecohome.webp', video: 'media/work/ecohome.mp4' },
   { name: 'Speaqi Guides', kind: tx('Sito online'), url: 'https://guides.speaqi.com/', domain: 'guides.speaqi.com', cover: 'media/work/speaqi.webp', video: 'media/work/speaqi.mp4' },
   { name: 'Futura Dischi', kind: tx('Sito online'), url: 'https://futuradischi.it/', domain: 'futuradischi.it', cover: 'media/work/futuradischi.webp', video: 'media/work/futuradischi.mp4' },
@@ -79,7 +80,6 @@ const LAB = [
   { name: 'Wild Hop', kind: tx('Birrificio artigianale · Brand di fantasia'), url: 'https://wildhop-3d-concept.netlify.app/', domain: 'wildhop-3d-concept.netlify.app', cover: 'media/work/wildhop.webp', video: 'media/work/wildhop.mp4' },
   { name: 'Stadio Maradona', kind: tx('Stadio · Napoli'), url: 'https://stadio-maradona-3d-concept.netlify.app/', domain: 'stadio-maradona-3d-concept.netlify.app', cover: 'media/work/maradona.webp', video: 'media/work/maradona.mp4' },
   { name: 'Anyma', kind: tx('Concept 3D'), url: 'https://anyma-3d-concept.netlify.app/', domain: 'anyma-3d-concept.netlify.app', cover: 'media/work/anyma.webp', video: 'media/work/anyma.mp4' },
-  { name: 'Emanuele Esposito', kind: 'Concept', url: 'https://emanueleesposito-concept.netlify.app/', domain: 'emanueleesposito-concept.netlify.app', cover: 'media/work/esposito.webp', video: 'media/work/esposito.mp4' },
   { name: 'Testudo Guscio', kind: 'Concept', url: 'https://testudo-guscio.netlify.app/', domain: 'testudo-guscio.netlify.app', cover: 'media/work/testudo.webp' },
   { name: 'Immersive Concepts', kind: tx('Concept immersivo'), url: 'https://immersive-10-concepts.netlify.app/', domain: 'immersive-10-concepts.netlify.app', cover: 'media/work/immersive.webp', video: 'media/work/immersive.mp4' },
 ];

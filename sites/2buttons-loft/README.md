@@ -1187,7 +1187,26 @@ Cosa è cambiato:
   riservati» (il file di embedding consente l'installazione). È usato come materiale fornito dal committente: se la
   licenza che ha acquistato non copre l'uso sul web (@font-face), va verificata o estesa.
 
+## Trentesima richiesta (testuale)
+
+> emanueleesposito è diventato un sito ufficiale, quindi puoi pubblicarlo, proprio come primo (prima di ecohome)
+
+Cosa è cambiato:
+- **Emanuele Esposito passa dagli Esperimenti al Portfolio, ed è il primo**, prima di Ecohome Specialist. Il tipo diventa
+  «Sito online» (era «Concept»). Il Portfolio ora ha 6 lavori e gli Esperimenti 6: i contatori diventano 01 / 06
+  (cartellino, cabinato e gioco), il cartellino iniziale dello schermo del set mostra già Emanuele, e la rivista del bagno
+  (portfolio + esperimenti, 12 pagine) non cambia numero.
+- **Indirizzo.** Il link resta `emanueleesposito-concept.netlify.app`, l'unico indirizzo pubblicato che conosciamo: se il
+  sito ufficiale avrà un dominio suo, basta cambiare `url` e `domain` in `WORK` (`main.js`) e il link nel cartellino di
+  `index.html`.
+- **Copertina e registrazione** (`media/work/esposito.*`) non sono state rifatte: restano quelle di prima. Ora il sito ha
+  il banner dei cookie, quindi una nuova registrazione lo mostrerebbe: da rifare solo se lo chiedi.
+- (I paragrafi più sopra che dicono «cinque siti online» e «sette concept» descrivono lo stato di allora.)
+
 ## Verifiche
+
+- **Trentesima richiesta:** `test-sites` passa; `check-immersive` con i contatori nuovi (02 / 06 nel Portfolio, nel cabinato e nel
+  gioco). Schermata guardata: Portfolio con Emanuele Esposito sul maxischermo, 01 / 06 e link giusto, nessun errore in console.
 
 - **Ventinovesima richiesta:** `test-sites` passa. Provati con il font nuovo, su computer (1440×900) e telefono (390×844): vista d'insieme
   con i nove numeri a pavimento (un clic su ciascuno porta alla sua area, nessun errore in console) e l'area di Guglielmo
