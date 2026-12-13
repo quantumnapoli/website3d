@@ -28,7 +28,8 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
 - **Settore** (`sector`): `agency`
 - **Sito ufficiale**: non ancora
 - **Materiali usati** (tutti già presenti in `sites/2buttons/`, copiati qui):
-  - `fonts/Gatega-*.woff2` (copyright agnyhasyastudio).
+  - `fonts/Gatega-*.woff2` (copyright agnyhasyastudio): usato fino al giro 27, poi tolto.
+  - `fonts/Heros-*.woff2`: TeX Gyre Heros (GUST Font License, licenza e README in `fonts/`), clone libero di Helvetica per i titoli dove Helvetica Neue non è installata (giro 28).
   - `fonts/Fustat-*.woff2` (Google Fonts, SIL Open Font License), richiesto dal committente per il testo.
   - `media/work/*.webp` e `*.mp4`: copertine e registrazioni dello scroll dei siti nel Portfolio e negli Experiment.
 - **Informazioni verificate**: nome dello studio, i due soci (Massimo, Guglielmo), le quattro categorie
@@ -82,7 +83,7 @@ Da qui la versione 2 (clay):
   la camera oscilla appena attorno al suo asse, le foglie delle piante ondeggiano (come `MeshWobbleMaterial`).
 - Pannelli: si aprono quando arrivi in un'area e si chiudono quando te ne allontani; allontanandoti del tutto torna la
   vista d'insieme. Lo scroll della pagina non c'è più (solo nel fallback senza WebGL).
-- **Font**: Fustat (Google Fonts, OFL, self-hosted in `fonts/`) per il testo; Gatega resta per titoli, logo e menu.
+- **Font**: Fustat (Google Fonts, OFL, self-hosted in `fonts/`) per il testo; dal giro 28 Helvetica Neue per i titoli (TeX Gyre Heros dove non è installata).
 
 ## Quarta richiesta (testuale)
 
@@ -1141,8 +1142,42 @@ Cosa è cambiato:
   schermo delle frecce e la versione inglese seguono.
 - **Telefono:** stesso menu numerato, stessi segnaposto ed etichette; dal menu si va anche nel bagno e alla console.
 
+## Ventottesima richiesta (testuale)
+
+> Allora, non mi piacciono i numeri che stanno così volanti. Scrivili sul pavimento, con scritto 1, 2, 3 fatti bold. Poi cambia il font per i titoli in heue elvena. (bold per i numeri, sisitema un po' di cose
+
+(Con la richiesta il committente ha mandato una schermata della vista d'insieme con i segnaposto 01-09 sospesi sopra le aree.)
+
+Cosa è cambiato:
+- **Numeri sul pavimento.** I segnaposto sospesi sono stati tolti. Ora 1, 2, 3 … 9 sono dipinti sul pavimento in grassetto,
+  alti circa un metro e mezzo, nel punto libero davanti a ogni area: 1 davanti alla scrivania di Massimo, 2 davanti alla
+  libreria del bagno, 3 accanto all'ologramma, 4 davanti al tappeto di Guglielmo, 5 sotto il portfolio, 6 davanti al
+  cabinato, 7 accanto al biliardo, 8 davanti alla console, 9 tra il bar e la console. Ogni punto è stato scelto perché
+  dalla vista d'insieme non lo copre nessun mobile. Nella vista d'insieme sono pieni e si cliccano (portano all'area,
+  anche al bagno e alla console). Al passaggio del mouse prendono il colore dell'atmosfera e si accende anche l'anello a
+  terra dell'area. Dentro le aree restano appena accennati, come una segnaletica dipinta. Sul telefono sono gli stessi
+  e si toccano.
+- **Titoli in Helvetica Neue.** Helvetica Neue è un font commerciale e non si può distribuire con il sito. Per questo i
+  titoli usano Helvetica Neue dove è già installata (Mac, iPhone, iPad). Altrove usano TeX Gyre Heros, clone libero di
+  Helvetica (licenza GUST, file e licenza in `fonts/`). Il cambio vale anche per i titoli disegnati nella scena (rotolo
+  dei crediti, rivista, schermi, foto di Massimo e Guglielmo). Gatega è stata tolta. I titoli grandi sono in regular
+  con la spaziatura stretta tipica di Helvetica; i numeri sono in grassetto (pavimento, menu, percentuale del caricamento).
+- **Sistemato:**
+  - Nella vista d'insieme del computer il titolo "Benvenuti da Two Buttons" non copre più il loft: l'inquadratura sposta
+    il plastico a destra.
+  - Gli spazi larghi in "Two  Buttons · Il  loft" (etichetta in alto e righe piccole sopra i titoli) venivano dalle cifre
+    tabellari di Fustat, che allargano anche gli spazi: tolte da quelle righe.
+  - Tolti gli spazi aggiunti apposta per Gatega, che con Helvetica non servono più.
+
 ## Verifiche
 
+- **Ventottesima richiesta:** `test-sites` passa; `check-immersive`: 83 verdi e 1 rosso (il noto "demo play avanza"),
+  con due prove nuove: i nove numeri sono sul pavimento (e i segnaposto sospesi non ci sono più); un clic sul 4 dipinto
+  porta da Guglielmo. Per ogni numero, nella vista d'insieme del computer (1440×900) e del telefono (390×844), si è
+  controllato che un clic nel suo centro colpisca il numero stesso e non un mobile davanti. Schermate guardate: vista
+  d'insieme su computer e telefono, bar e strategia da dentro (numeri appena accennati), rotolo dei crediti e foto di
+  Massimo con il font nuovo. Helvetica Neue vera non c'è nell'ambiente di prova: lì si è visto TeX Gyre Heros, cioè
+  quello che vedrà chi apre il sito da Windows o Android.
 - **Ventisettesima richiesta:** `test-sites` passa; `check-immersive`: 82 verdi e 1 rosso (il noto "demo play avanza"),
   con le prove nuove: tasto 7 al biliardo con etichetta "07 / 09", freccia giù da Portfolio a Esperimenti, tasto 8 apre
   la console, 9 ne esce al bar, 2 entra nel bagno, 3 ne esce a Cosa facciamo, menu con 0-9 e le voci bagno e console.

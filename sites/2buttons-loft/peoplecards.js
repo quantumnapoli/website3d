@@ -132,7 +132,7 @@ function bandTexture(name, line, color) {
   let x = 20;
   while (x < cv.width) {
     for (const [i, s] of unit.entries()) {
-      c.font = i ? '500 40px Fustat, sans-serif' : '600 52px Gatega, Fustat, sans-serif';
+      c.font = i ? '500 40px Fustat, sans-serif' : '700 52px Display, Fustat, sans-serif';
       c.fillStyle = i ? 'rgba(255,255,255,0.82)' : '#ffffff';
       c.fillText(s, x, 50); x += c.measureText(s).width + 34;
       c.fillStyle = color; c.beginPath(); c.arc(x - 17, 48, 7, 0, Math.PI * 2); c.fill(); x += 20;
@@ -201,7 +201,7 @@ export function createPeopleCards({ scene, people, gsap, reducedMotion = false, 
     scene.add(g);
 
     const S = { g, face, holo, mats: [padM, coneM, sparkM, holoM, bandM], holoM, ready: false, k: 0, r: 0, t0: 0, off: new THREE.Vector3() };
-    Promise.all([loadImg(P.photos[0]), document.fonts?.load('600 52px Gatega').catch(() => 0)]).then(([a]) => {
+    Promise.all([loadImg(P.photos[0]), document.fonts?.load('700 52px Display').catch(() => 0)]).then(([a]) => {
       const b = a;
       const asp = a.width / a.height;
       holo.scale.x = HOLO_H * asp;

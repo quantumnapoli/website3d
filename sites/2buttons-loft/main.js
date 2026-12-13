@@ -188,14 +188,14 @@ async function start() {
     smoothScroll();
     noWebGLFallback();
     ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom' });
-    await fontsReady(['400 16px Gatega', '700 16px Gatega', '400 16px Fustat']);
+    await fontsReady(['400 16px Display', '700 16px Display', '400 16px Fustat']);
     progress(1); reveal();
     readyResolve();
     return;
   }
 
   root.classList.add('is-free'); // la pagina non scorre: rotella e dita muovono la camera
-  await fontsReady(['300 120px Gatega', '400 40px Gatega', '700 220px Gatega', '400 16px Fustat', '600 16px Fustat']);
+  await fontsReady(['400 120px Display', '400 40px Display', '700 220px Display', '400 16px Fustat', '600 16px Fustat']);
   progress(0.1);
   const stage = createStage({ fov: 30, near: 0.1, far: 120, clearColor: 0xdcdbe4, clearAlpha: 1, exposure: 1.0, toneMapping: THREE.NeutralToneMapping, dprMax: 1.5 });
   stage.setActive(false); // il render lo fa la catena di post-processing
@@ -276,6 +276,7 @@ async function start() {
   const L = XL - 0.3, R = XR + 0.3;
   const fitPts = [[L, 0, -5.8], [R, 0, -5.8], [L, 4.2, -5.8], [R, 4.2, -5.8], [L, -0.6, 3.5], [R, -0.6, 3.5], [XL + 2, -0.6, 5.6], [XR - 2, -0.6, 5.6], [L, 4.2, 3.5], [R, 4.2, 3.5]].map((p) => new THREE.Vector3(...p));
   const probe = new THREE.PerspectiveCamera();
+  const UP = new THREE.Vector3(0, 1, 0);
   function computePoses() {
     const W = innerWidth, H = innerHeight, aspect = W / H;
     STOPS.forEach((s, i) => {
@@ -296,13 +297,22 @@ async function start() {
         }
         let k = 1;
         probe.aspect = aspect; probe.fov = P.fov; probe.updateProjectionMatrix();
+        // vista d'insieme su uno schermo largo: il titolo sta a sinistra, quindi il plastico si sposta a destra e non ci
+        // finisce sotto (la camera scivola di lato, sempre della stessa frazione della distanza)
+        const side = i === 0 && !tall && W >= 900;
+        const right = new THREE.Vector3().crossVectors(dir, UP).negate().normalize();
+        const off = side ? 0.1 : 0;
+        const look0 = P.look.clone();
+        const [x0, x1] = tall ? [-1.06, 1.06] : side ? [-0.47, 0.91] : [-0.8, 0.8];
         for (let it = 0; it < 40; it++) {
+          P.look.copy(look0).addScaledVector(right, -base * k * off);
           probe.position.copy(P.look).addScaledVector(dir, base * k); probe.lookAt(P.look); probe.updateMatrixWorld();
-          const ok = fitPts.every((p) => { const v = p.clone().project(probe); return Math.abs(v.x) < (tall ? 1.06 : 0.8) && Math.abs(v.y) < (tall ? 0.6 : 0.74); });
+          const ok = fitPts.every((p) => { const v = p.clone().project(probe); return v.x > x0 && v.x < x1 && Math.abs(v.y) < (tall ? 0.6 : 0.74); });
           if (ok) break;
-          k *= 1.06;
+          k *= 1.04;
         }
         if (aspect > 1.9) k *= 0.96;
+        P.look.copy(look0).addScaledVector(right, -base * k * off);
         P.pos.copy(P.look).addScaledVector(dir, base * k);
       } else if (aspect < 1 && s.m) {
         // telefono in verticale, posa dedicata: indietreggiando la camera finirebbe dietro il bar
@@ -584,12 +594,46 @@ async function start() {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
 
-  // pin delle aree, agganciati alle ancore 3D (con la stessa distorsione della lente)
-  const bathPinAt = new THREE.Vector3();
-  loft.bath.bookPick.updateWorldMatrix(true, false); loft.bath.bookPick.getWorldPosition(bathPinAt); bathPinAt.y += 0.9;
-  const PIN_AT = { bath: bathPinAt, dj: Z.bar.djAnchor };
-  const pins = $$('.pin').map((el) => ({ el, id: el.dataset.go, anchor: Z[el.dataset.go]?.anchor || PIN_AT[el.dataset.go] }));
-  const pinsWrap = $('.pins');
+  // i numeri delle aree, dipinti sul pavimento in grassetto (Helvetica Neue / Heros): si cliccano nella vista d'insieme
+  const floorNums = [];
+  {
+    const at = (x, z) => [x, z];
+    const bk = new THREE.Vector3(); loft.bath.bookPick.updateWorldMatrix(true, false); loft.bath.bookPick.getWorldPosition(bk);
+    const FLOOR_AT = {
+      mind: at(Z.mind.anchor.x + 2.0, Z.mind.anchor.z + 1.0),
+      bath: at(bk.x, bk.z + 1.35),
+      make: at(Z.make.holoAt.x + 2.3, Z.make.holoAt.z - 0.75),
+      strategy: at(Z.strategy.anchor.x, Z.strategy.anchor.z + 2.55),
+      work: at(Z.work.anchor.x, Z.work.anchor.z + 3.0),
+      lab: at(Z.lab.anchor.x - 2.55, Z.lab.anchor.z - 0.35),
+      method: at(Z.method.anchor.x - 2.75, Z.method.anchor.z - 0.95),
+      dj: at(Z.bar.djAnchor.x, Z.bar.djAnchor.z + 1.45),
+      bar: at(Z.bar.anchor.x + 2.85, Z.bar.anchor.z + 0.1),
+    };
+    const geo = new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2);
+    const draw = (cv, n) => {
+      const c = cv.getContext('2d'), w = cv.width;
+      c.clearRect(0, 0, w, w);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `700 ${w * 0.82}px Display, "Helvetica Neue", Helvetica, Arial, sans-serif`;
+      c.fillText(String(n), w / 2, w * 0.54);
+    };
+    AREAS.forEach((id, k) => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      draw(cv, k + 1);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: COLORS.paper, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      const [x, z] = FLOOR_AT[id];
+      m.position.set(x, 0.012, z);
+      m.renderOrder = 2;
+      m.userData.area = id; m.userData.noAO = true; m.userData.cv = cv; m.userData.n = k + 1;
+      scene.add(m);
+      floorNums.push(m);
+    });
+    // il font del titolo arriva dopo: i numeri si ridisegnano appena è pronto
+    document.fonts?.load('700 200px Display').then(() => floorNums.forEach((m) => { draw(m.userData.cv, m.userData.n); m.material.map.needsUpdate = true; })).catch(() => {});
+  }
+  const areaName = (id) => AREA_LABEL[id] || STOPS[IDX[id]].label;
 
   /* ---------------- lente: stessa distorsione in JS per pin e picking ---------------- */
   const lensK = () => lens.uniforms.uK.value;
@@ -658,9 +702,11 @@ async function start() {
     if (djM.on) { const c = hitIn(Z.bar.djControls, cx, cy); if (c) return c.o; }
     // al cabinato i tasti vengono prima di Guglielmo, che ci sta accanto con le mani sui comandi
     if (nav.active === IDX.lab) { const l = hitIn(Z.lab.buttons, cx, cy); if (l) return l.o; }
+    const ov = overview() && (nav.active < 0 || !STOPS[nav.active].panel);
+    if (ov && ovS > 0.5) { const f = hitIn(floorNums, cx, cy); if (f) return f.o; }
     const h = hitIn(allPicks, cx, cy);
     if (h) return h.o;
-    if (overview() && (nav.active < 0 || !STOPS[nav.active].panel)) { const z = hitIn(proxies, cx, cy); if (z) return z.o; }
+    if (ov) { const z = hitIn(proxies, cx, cy); if (z) return z.o; }
     return null;
   }
   const isUI = (el) => !!(el && el.closest && el.closest('a, button, input, select, textarea, label, [data-ui], .stop.is-on .panel__card, .play'));
@@ -676,6 +722,7 @@ async function start() {
     if (o.userData.bath) return BATH_TIPS[o.userData.bath];
     if (o.userData.wcBtn) return o.userData.wcBtn === 'massimo' ? tx('Massimo va in bagno') : tx('Guglielmo va in bagno');
     if (o.userData.djc) return tx(o.userData.djc.label);
+    if (o.userData.area) return tx('Vai a: {x}', { x: `${AREA_N[o.userData.area]} · ${areaName(o.userData.area)}` });
     const zid = proxyOf.get(o);
     if (zid) return tx('Vai a: {x}', { x: STOPS[IDX[zid]].label });
     if (o.userData.bathDoor) return bath.st.occ && bath.st.occ !== 'user' ? tx('Occupato: bussa') : bath.st.unlocked ? tx('Entra nel bagno') : tx('Digita il codice');
@@ -706,8 +753,6 @@ async function start() {
     root.classList.toggle('is-picking', !!o);
     root.classList.toggle('is-holo', o === holoPick);
     if (o) { bump(visualOf(o), o.userData.ball ? 1.12 : 1.05); lsfx.hover3D(); }
-    const zid = o && (proxyOf.get(o) || zoneOf.get(o));
-    pins.forEach((p) => p.el.classList.toggle('is-hover', p.id === zid));
     if (tip) { tip.textContent = o ? tipText(o) : ''; tip.classList.toggle('is-on', !!o); }
   }
   // un oggetto è "vicino" se la camera gli sta accanto: allora si usa senza volare nell'area
@@ -782,7 +827,7 @@ async function start() {
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
     // nel percorso guidato uno swipe può partire anche sopra le etichette delle aree (un tocco resta un clic sull'etichetta)
-    if ((isUI(e.target) && !(GUIDED && e.target.closest('.pin'))) || state.playing || pin.st.active || dive.on || !menu.hidden || hold.i >= 0) return;
+    if (isUI(e.target) || state.playing || pin.st.active || dive.on || !menu.hidden || hold.i >= 0) return;
     if (!ptrs.size && (e.button === 0 || e.pointerType !== 'mouse')) {
       // 1) gli schermi da tenere premuti
       const o = hit(e.clientX, e.clientY);
@@ -896,6 +941,7 @@ async function start() {
       return;
     }
     if (o.userData.wcBtn) { lsfx.pick3D(); wcCall(o.userData.wcBtn); return; }
+    if (o.userData.area) { lsfx.pick3D(); goArea(o.userData.area); return; }
     if (o.userData.bathDoor) { lsfx.pick3D(); askCode(); return; }
     const zid = proxyOf.get(o);
     if (zid) { lsfx.pick3D(); go(IDX[zid]); return; }
@@ -933,7 +979,7 @@ async function start() {
   // centrare col dito). Restano gli oggetti che portano altrove: le aree nella vista d'insieme, la porta del bagno,
   // la console (cambia il disco). Il biliardo, gli esperimenti del cabinato e i tasti del bagno si guardano
   function guidedTap(o) {
-    if (o && (proxyOf.has(o) || o.userData.bathDoor)) { pick(o); return; }
+    if (o && (proxyOf.has(o) || o.userData.bathDoor || o.userData.area)) { pick(o); return; }
     const i = atIdx(), id = STOPS[i]?.id;
     if (o === Z.bar.djPick) { lsfx.pick3D(); changeRecord(0); return; }
     if (pcards.isOpen()) { pcards.hide(); if (nav.active < 0) go(i); return; }
@@ -3023,26 +3069,18 @@ async function start() {
     const ovT = nav.flight || dive.on || rig.st.walk || (nav.active >= 0 && STOPS[nav.active].panel) ? 0 : clamp((rig.cur.r - 7) / 5, 0, 1);
     ovS += (ovT - ovS) * Math.min(1, dt * 6);
     const ovM = ovS;
-    // lo stile si riscrive solo quando cambia (prima a ogni frame, anche a pin spenti)
-    const ovQ = Math.round(ovS * 200) / 200;
-    if (ovQ !== ovLast) { ovLast = ovQ; pinsWrap.style.opacity = String(ovQ); pinsWrap.classList.toggle('is-off', ovQ < 0.05); }
-    const hoverId = hovered && (proxyOf.get(hovered) || zoneOf.get(hovered));
+    const hoverId = hovered && (proxyOf.get(hovered) || zoneOf.get(hovered) || hovered.userData.area);
     for (const [k, m] of markerList) {
       const target = ovM * (k === hoverId ? 0.9 : 0.28 + 0.12 * Math.sin(t * 2 + k.length));
       m.material.opacity += (target - m.material.opacity) * 0.15;
       m.material.color.copy(k === hoverId ? loft.moodColor : PAPER);
     }
-    if (ovS > 0.01) {
-      camera.updateMatrixWorld();
-      for (const p of pins) {
-        tmpV.copy(p.anchor).project(camera);
-        const [x, y] = sceneToScreen((tmpV.x + 1) / 2, (tmpV.y + 1) / 2);
-        // se l'etichetta uscirebbe dal bordo destro, il pin si apre verso sinistra
-        if (p.wW !== W) { p.el.classList.remove('is-flip'); p.w = p.el.offsetWidth; p.wW = W; }
-        const flip = x * W + p.w > W - 8;
-        p.el.classList.toggle('is-flip', flip);
-        p.el.style.transform = `translate3d(${(x * W).toFixed(1)}px, ${((1 - y) * H).toFixed(1)}px, 0)${flip ? ' translateX(-100%)' : ''}`;
-      }
+    // i numeri a terra: pieni nella vista d'insieme, appena accennati dentro le aree (sono dipinti sul pavimento)
+    for (const m of floorNums) {
+      const on = m.userData.area === hoverId;
+      const target = intro.on ? 0 : 0.07 + ovM * (on ? 0.91 : 0.83);
+      m.material.opacity += (target - m.material.opacity) * 0.15;
+      m.material.color.copy(on ? loft.moodColor : PAPER);
     }
 
     // hover sugli oggetti 3D (solo mouse)
@@ -3150,7 +3188,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { camera, scene, view, intro, gsap, hit, pick, renderer, holo, holoPick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { floorNums, camera, scene, view, intro, gsap, hit, pick, renderer, holo, holoPick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

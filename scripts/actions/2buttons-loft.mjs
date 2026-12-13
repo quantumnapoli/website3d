@@ -29,12 +29,14 @@ export default async function (page, shot, ok) {
 
   // col rendering software i frame sono lenti: gsap segue il tempo reale invece di rallentare
   await page.evaluate(() => window.gsap?.ticker.lagSmoothing(0));
-  // vista d'insieme → click sul pin 03
+  // vista d'insieme → clic sul 4 dipinto sul pavimento (Guglielmo, la strategia)
   await page.evaluate(() => window.__exp.seek(0));
-  await wait(1200);
-  await page.click('.pin[data-go="strategy"]');
+  await page.waitForFunction(() => { const L = window.__loft; return !L.nav.flight && L.floorNums[3].material.opacity > 0.6; }, null, { timeout: 60000 }).catch(() => {});
+  ok('i numeri delle aree sono dipinti sul pavimento (1-9, bagno e console compresi)', await page.evaluate(() => window.__loft.floorNums.map((m) => m.userData.area).join() === 'mind,bath,make,strategy,work,lab,method,dj,bar' && !document.querySelector('.pin')));
+  const n4 = await page.evaluate(() => window.__loft.screenOf(window.__loft.floorNums[3]));
+  await page.mouse.click(n4[0], n4[1]);
   await arrive('strategy');
-  ok('il pin porta la camera nell’area', (await active()) === 'strategy', await active());
+  ok('il numero a pavimento porta la camera nell’area', (await active()) === 'strategy', await active());
   await shot('pin-strategy');
 
   // bottone blu sul muro (click 3D)
