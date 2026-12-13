@@ -107,7 +107,7 @@ a { color: inherit; }
 .notice { position: fixed; z-index: 7; left: 50%; bottom: calc(var(--pad) + 24px); transform: translateX(-50%); max-width: min(560px, 90vw); padding: 10px 16px; border-radius: 12px; background: rgba(255, 91, 46, .12); border: 1px solid rgba(255, 91, 46, .45); font-size: 12px; text-align: center; }
 .notice strong { color: var(--hot); font-weight: 500; }
 
-.credits { position: fixed; z-index: 3; left: var(--pad); right: var(--pad); bottom: 8px; display: flex; justify-content: space-between; gap: 16px; font-size: 10.5px; color: var(--mute); pointer-events: none; }
+.credits { position: fixed; z-index: 3; left: var(--pad); right: var(--pad); bottom: 8px; display: flex; justify-content: space-between; gap: 16px; font-size: 11px; color: var(--mute); pointer-events: none; }
 .credits a { pointer-events: auto; }
 .credits [hidden] { display: none; }
 
@@ -136,7 +136,7 @@ a { color: inherit; }
   .sheet__close { top: 14px; }
   .notice { bottom: 96px; }
   .has-sheet .notice, .caption.is-on ~ .notice { opacity: 0; }
-  .credits { font-size: 9.5px; flex-direction: column; gap: 2px; }
+  .credits { font-size: 11px; line-height: 1.35; flex-direction: column; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
