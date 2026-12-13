@@ -55,4 +55,4 @@ Il rientro nell'occhio destro si fa nel codice (la foto della hero è in alta ri
 
 ## Stato
 
-- Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (deploy `6b1e4876141431de7a4194ac`, via API Netlify; il README non viene pubblicato). Deploy precedente, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
+- Pubblicato il 13/12/2026 su https://trallalla-napoli.netlify.app (ultimo deploy `6b1e4a5e64916b85f2f9d02e`: tuffo dal ritratto in movimento; prima `6b1e4876141431de7a4194ac`). Deploy originale, per tornare indietro: `6ac7e7d0cb479ac5b19428c0`.
