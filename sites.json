@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "cinevoro",
+      "name": "Cinevoro",
+      "sector": "media",
+      "status": "dev",
+      "category": "Esploratore di film · progetto proprio",
+      "concept": "Cinquemila film, scegline uno: un muro vivo di locandine su Voronoi calcolato in GPU",
+      "reference": "https://nothing-to-watch.port80.ch/",
+      "colors": {
+        "bg": "#0b0a09",
+        "fg": "#f2ede4",
+        "accent": "#ff5b2e"
+      }
     }
   ]
 }

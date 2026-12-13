@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cinevoro — cinquemila film, scegline uno</title>
+  <meta name="description" content="Un muro vivo di cinquemila locandine: trascina, avvicinati, scegli. Esploratore di film in WebGL con diagramma di Voronoi calcolato sulla GPU.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0a09">
+  <meta property="og:title" content="Cinevoro — cinquemila film, scegline uno">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 10h20l-6 22 10 22H8z' fill='%23ff5b2e'/><path d='M36 10h20v44H42l-8-20z' fill='%23f2ede4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" role="status" aria-live="polite">
+    <p class="loader__brand">Cinevoro</p>
+    <p class="loader__count"><span class="js-load-num">0</span><span class="loader__of"> / <span class="js-total">5000</span> locandine</span></p>
+    <div class="loader__bar"><i></i></div>
+  </div>
+
+  <canvas id="gl" aria-label="Muro interattivo di locandine: trascina per esplorare, rotella o pizzico per lo zoom, clic per aprire un film" tabindex="0"></canvas>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Cinevoro, torna all'inizio">
+      <span class="brand__word">Cinevoro</span>
+      <span class="brand__tag"><span class="js-total-it">5.000</span> film. Scegline uno.</span>
+    </a>
+
+    <div class="tools">
+      <form class="search" role="search" autocomplete="off">
+        <label class="sr-only" for="q">Cerca un film</label>
+        <input id="q" type="search" placeholder="Cerca un titolo" spellcheck="false">
+        <ul class="search__results" role="listbox" hidden></ul>
+      </form>
+      <div class="seg" role="group" aria-label="Disposizione del muro">
+        <button type="button" data-layout="fame" aria-pressed="true">Notorietà</button>
+        <button type="button" data-layout="year" aria-pressed="false">Anno</button>
+        <button type="button" data-layout="genre" aria-pressed="false">Genere</button>
+      </div>
+      <button type="button" class="btn-ghost js-genres" aria-expanded="false" aria-controls="genres">Filtra</button>
+      <button type="button" class="btn-hot js-random">Sorprendimi</button>
+    </div>
+    <div class="genres" id="genres" hidden></div>
+  </header>
+
+  <div class="caption" aria-live="polite">
+    <p class="caption__meta"><span class="js-cap-rank"></span><span class="js-cap-year"></span></p>
+    <p class="caption__title js-cap-title"></p>
+  </div>
+
+  <div class="hint" aria-hidden="true">
+    <span class="hint__desk">Trascina · rotella per avvicinarti · clic per aprire</span>
+    <span class="hint__touch">Trascina · pizzica · tocca due volte per aprire</span>
+  </div>
+
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" class="js-zoom-in" aria-label="Avvicina">+</button>
+    <button type="button" class="js-zoom-out" aria-label="Allontana">−</button>
+    <button type="button" class="js-zoom-fit" aria-label="Mostra tutto il muro">◯</button>
+  </div>
+
+  <aside class="sheet" aria-hidden="true" aria-labelledby="sheet-title" role="dialog">
+    <button type="button" class="sheet__close js-close" aria-label="Chiudi la scheda">×</button>
+    <div class="sheet__poster"></div>
+    <div class="sheet__body">
+      <p class="sheet__kicker js-s-kicker"></p>
+      <h2 class="sheet__title" id="sheet-title"></h2>
+      <p class="sheet__orig js-s-orig"></p>
+      <dl class="sheet__facts">
+        <div><dt>Anno</dt><dd class="js-s-year">—</dd></div>
+        <div><dt>Voto TMDB</dt><dd class="js-s-rating">—</dd></div>
+        <div><dt>Generi</dt><dd class="js-s-genres">—</dd></div>
+      </dl>
+      <p class="sheet__plot js-s-plot"></p>
+      <div class="sheet__links"></div>
+    </div>
+  </aside>
+
+  <div class="notice js-notice" hidden>
+    <strong>Anteprima tecnica.</strong> Le locandine sono segnaposto numerati: i dati dei film arrivano da TMDB appena l'accesso è attivo.
+  </div>
+
+  <noscript><p class="nojs">Cinevoro è un esploratore interattivo e richiede JavaScript e WebGL.</p></noscript>
+  <div class="fallback" hidden>
+    <h1>Cinevoro</h1>
+    <p>Il tuo browser non supporta WebGL 2: ecco l'elenco dei film, dal più votato.</p>
+    <ol class="fallback__list"></ol>
+  </div>
+
+  <footer class="credits concept-note">
+    <span class="js-credit-data">Dati e locandine: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Questo prodotto usa l'API di TMDB ma non è approvato né certificato da TMDB.</span>
+    <span>Concept dimostrativo indipendente.</span>
+  </footer>
+</body>
+</html>
