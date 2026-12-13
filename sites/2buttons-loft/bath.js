@@ -303,13 +303,13 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     line('CREDITI', 0.09, '700 40px Fustat, system-ui, sans-serif', '#d4141f');
     ctx.fillStyle = '#d4141f'; ctx.beginPath(); ctx.arc(w / 2 - 16, 0.16 * pxm, 9, 0, 7); ctx.fill();
     ctx.fillStyle = '#2347e0'; ctx.beginPath(); ctx.arc(w / 2 + 16, 0.16 * pxm, 9, 0, 7); ctx.fill();
-    line('Massimo', 0.29, '700 62px Display, Fustat, sans-serif', '#141418');
-    line('Morgante', 0.38, '700 62px Display, Fustat, sans-serif', '#141418');
-    line('&', 0.47, '400 46px Display, Fustat, sans-serif', '#2347e0');
-    line('Guglielmo', 0.57, '700 62px Display, Fustat, sans-serif', '#141418');
-    line('Bottone', 0.66, '700 62px Display, Fustat, sans-serif', '#141418');
+    line('Massimo', 0.29, '700 62px Helvena, Fustat, sans-serif', '#141418');
+    line('Morgante', 0.38, '700 62px Helvena, Fustat, sans-serif', '#141418');
+    line('&', 0.47, '400 46px Helvena, Fustat, sans-serif', '#2347e0');
+    line('Guglielmo', 0.57, '700 62px Helvena, Fustat, sans-serif', '#141418');
+    line('Bottone', 0.66, '700 62px Helvena, Fustat, sans-serif', '#141418');
     line('Two Buttons', 0.79, '600 36px Fustat, system-ui, sans-serif', '#d4141f');
-    line('fine', 0.9, '400 30px Display, Fustat, sans-serif', 'rgba(20,20,24,0.55)');
+    line('fine', 0.9, '400 30px Helvena, Fustat, sans-serif', 'rgba(20,20,24,0.55)');
   }, { aniso: 8 });
   const strip = mk(stripGeo, new THREE.MeshStandardMaterial({ map: creditsTex, roughness: 0.9, side: THREE.DoubleSide }), { parent: g, pos: [RX, 0, 0], cast: false, dynamic: true });
   strip.userData.noAO = true;
@@ -417,7 +417,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       ctx.fillStyle = '#16245e'; ctx.fillRect(0, 0, w, h);
       // in alto il logo Two Buttons (finché non arriva, il nome scritto), sotto la prima schermata intera
       if (ok(logoIm)) ctx.drawImage(logoIm, 36, 40, 150 * LOGO_AR, 150);
-      else { ctx.fillStyle = '#f3f2ee'; ctx.font = '700 92px Display, Fustat, sans-serif'; ctx.fillText('Two Buttons', 36, 150, w - 72); }
+      else { ctx.fillStyle = '#f3f2ee'; ctx.font = '700 92px Helvena, Fustat, sans-serif'; ctx.fillText('Two Buttons', 36, 150, w - 72); }
       wideFit(ctx, magSt.imgs[0], 36, 240, w - 72, '#24378a');
       ctx.fillStyle = '#e7b85c'; ctx.font = '600 38px Fustat, system-ui, sans-serif'; ctx.fillText(tx('PORTFOLIO'), 38, h - 140);
       ctx.fillStyle = 'rgba(243,242,238,0.85)'; ctx.font = '400 27px Fustat, system-ui, sans-serif';
@@ -427,15 +427,15 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       const it = magSt.items[i];
       ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
       // un nome su due righe prende un corpo più piccolo, così il dominio non finisce sopra "tocca: pagina dopo"
-      ctx.font = '700 56px Display, Fustat, sans-serif';
+      ctx.font = '700 56px Helvena, Fustat, sans-serif';
       const two = wrap(ctx, it.name, w - 68).length > 1;
       const ih = wideFit(ctx, magSt.imgs[i], 30, 30, w - 60, '#dcdbe4');
       let y = ih + 30 + 100;
-      ctx.fillStyle = '#141418'; ctx.font = '700 84px Display, Fustat, sans-serif'; ctx.fillText(String(i + 1).padStart(2, '0'), 34, y);
+      ctx.fillStyle = '#141418'; ctx.font = '700 84px Helvena, Fustat, sans-serif'; ctx.fillText(String(i + 1).padStart(2, '0'), 34, y);
       ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 24px Fustat, system-ui, sans-serif'; ctx.fillText(`/ ${String(n).padStart(2, '0')}`, 150, y - 6);
       ctx.fillStyle = '#d4141f'; ctx.font = '600 21px Fustat, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(tx('TWO BUTTONS · PORTFOLIO'), w - 34, y - 8); ctx.textAlign = 'left';
       y += 72;
-      ctx.fillStyle = '#141418'; ctx.font = `700 ${two ? 46 : 56}px Display, Fustat, sans-serif`;
+      ctx.fillStyle = '#141418'; ctx.font = `700 ${two ? 46 : 56}px Helvena, Fustat, sans-serif`;
       const lines = wrap(ctx, it.name, w - 68).slice(0, 2);
       const lh = two ? 48 : 60;
       lines.forEach((l, k) => ctx.fillText(l, 34, y + k * lh));

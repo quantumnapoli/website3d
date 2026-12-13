@@ -67,9 +67,9 @@ function labelTexture(ing) {
     ctx.strokeStyle = ing.ink; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeRect(10, 10, w - 20, h - 20); ctx.globalAlpha = 1;
     ctx.fillStyle = ing.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const word = ing.label[0];
-    ctx.font = `700 ${word.length > 7 ? 26 : 34}px Gatega, system-ui, sans-serif`;
+    ctx.font = `700 ${word.length > 7 ? 26 : 34}px Helvena, "Helvetica Neue", Arial, sans-serif`;
     ctx.fillText(word, w / 2, h * 0.44);
-    ctx.font = '400 15px Gatega, system-ui, sans-serif'; ctx.globalAlpha = 0.8;
+    ctx.font = '400 15px Helvena, "Helvetica Neue", Arial, sans-serif'; ctx.globalAlpha = 0.8;
     ctx.fillText(ing.label[1], w / 2, h * 0.74);
   });
 }

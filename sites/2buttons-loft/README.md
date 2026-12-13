@@ -29,7 +29,7 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
 - **Sito ufficiale**: non ancora
 - **Materiali usati** (tutti già presenti in `sites/2buttons/`, copiati qui):
   - `fonts/Gatega-*.woff2` (copyright agnyhasyastudio): usato fino al giro 27, poi tolto.
-  - `fonts/Heros-*.woff2`: TeX Gyre Heros (GUST Font License, licenza e README in `fonts/`), clone libero di Helvetica per i titoli dove Helvetica Neue non è installata (giro 28).
+  - `fonts/NeueHelvena-Variable.woff2`: Neue Helvena (Zippie Letras), fornito dal committente: un solo file variabile con spessori 200-900 e larghezze 75-125, per titoli e numeri (giro 29).
   - `fonts/Fustat-*.woff2` (Google Fonts, SIL Open Font License), richiesto dal committente per il testo.
   - `media/work/*.webp` e `*.mp4`: copertine e registrazioni dello scroll dei siti nel Portfolio e negli Experiment.
 - **Informazioni verificate**: nome dello studio, i due soci (Massimo, Guglielmo), le quattro categorie
@@ -83,7 +83,7 @@ Da qui la versione 2 (clay):
   la camera oscilla appena attorno al suo asse, le foglie delle piante ondeggiano (come `MeshWobbleMaterial`).
 - Pannelli: si aprono quando arrivi in un'area e si chiudono quando te ne allontani; allontanandoti del tutto torna la
   vista d'insieme. Lo scroll della pagina non c'è più (solo nel fallback senza WebGL).
-- **Font**: Fustat (Google Fonts, OFL, self-hosted in `fonts/`) per il testo; dal giro 28 Helvetica Neue per i titoli (TeX Gyre Heros dove non è installata).
+- **Font**: Fustat (Google Fonts, OFL, self-hosted in `fonts/`) per il testo; dal giro 29 Neue Helvena (fornita dal committente, in `fonts/`) per titoli e numeri.
 
 ## Quarta richiesta (testuale)
 
@@ -1157,7 +1157,7 @@ Cosa è cambiato:
   anche al bagno e alla console). Al passaggio del mouse prendono il colore dell'atmosfera e si accende anche l'anello a
   terra dell'area. Dentro le aree restano appena accennati, come una segnaletica dipinta. Sul telefono sono gli stessi
   e si toccano.
-- **Titoli in Helvetica Neue.** Helvetica Neue è un font commerciale e non si può distribuire con il sito. Per questo i
+- **Titoli in Helvetica Neue.** (Superato al giro 29: il font era Neue Helvena, vedi sotto.) Helvetica Neue è un font commerciale e non si può distribuire con il sito. Per questo i
   titoli usano Helvetica Neue dove è già installata (Mac, iPhone, iPad). Altrove usano TeX Gyre Heros, clone libero di
   Helvetica (licenza GUST, file e licenza in `fonts/`). Il cambio vale anche per i titoli disegnati nella scena (rotolo
   dei crediti, rivista, schermi, foto di Massimo e Guglielmo). Gatega è stata tolta. I titoli grandi sono in regular
@@ -1169,15 +1169,36 @@ Cosa è cambiato:
     tabellari di Fustat, che allargano anche gli spazi: tolte da quelle righe.
   - Tolti gli spazi aggiunti apposta per Gatega, che con Helvetica non servono più.
 
+## Ventinovesima richiesta (testuale)
+
+> @"/root/.claude/uploads/85fb57ce-6657-58bf-83c7-a848eef487c7/cabd0547-sans-serif-fonts-grotesk-neue-helvena-2026-11-04-19-13-03-utc_1.zip" questo
+
+(Il committente ha allegato l'archivio del font. «heue elvena» della richiesta precedente era quindi **Neue Helvena**.)
+
+Cosa è cambiato:
+- **Neue Helvena al posto di Helvetica Neue / TeX Gyre Heros.** Dall'archivio è stato preso il file variabile
+  (`Neue Helvena Variable.woff2`, 74 kB, spessori 200-900 e larghezze 75-125, con accenti italiani, apostrofo tipografico,
+  punto mediano e trattino lungo). Sta in `fonts/NeueHelvena-Variable.woff2` ed è precaricato in `index.html`.
+  Un solo file copre regular e grassetto, quindi i file Heros e la licenza GUST sono stati tolti.
+- **Dove si vede.** Titoli grandi (intro, pannelli, chiusura, mondo, biglietto), menu, numeri dipinti sul pavimento (700),
+  numeri del menu e percentuale del caricamento, e tutti i testi disegnati nella scena: rotolo dei crediti, rivista,
+  schermi, foto di Massimo e Guglielmo, etichette delle bottiglie del bar. Il testo corrente resta in Fustat.
+- **Licenza.** Nell'archivio non c'è nessun file di licenza: il font è «Zippie Letras, copyright 2025, tutti i diritti
+  riservati» (il file di embedding consente l'installazione). È usato come materiale fornito dal committente: se la
+  licenza che ha acquistato non copre l'uso sul web (@font-face), va verificata o estesa.
+
 ## Verifiche
+
+- **Ventinovesima richiesta:** `test-sites` passa. Provati con il font nuovo, su computer (1440×900) e telefono (390×844): vista d'insieme
+  con i nove numeri a pavimento (un clic su ciascuno porta alla sua area, nessun errore in console) e l'area di Guglielmo
+  da dentro con titoli, etichetta in alto e numeri appena accennati.
 
 - **Ventottesima richiesta:** `test-sites` passa; `check-immersive`: 83 verdi e 1 rosso (il noto "demo play avanza"),
   con due prove nuove: i nove numeri sono sul pavimento (e i segnaposto sospesi non ci sono più); un clic sul 4 dipinto
   porta da Guglielmo. Per ogni numero, nella vista d'insieme del computer (1440×900) e del telefono (390×844), si è
   controllato che un clic nel suo centro colpisca il numero stesso e non un mobile davanti. Schermate guardate: vista
   d'insieme su computer e telefono, bar e strategia da dentro (numeri appena accennati), rotolo dei crediti e foto di
-  Massimo con il font nuovo. Helvetica Neue vera non c'è nell'ambiente di prova: lì si è visto TeX Gyre Heros, cioè
-  quello che vedrà chi apre il sito da Windows o Android.
+  Massimo con il font nuovo. (Font poi sostituito al giro 29.)
 - **Ventisettesima richiesta:** `test-sites` passa; `check-immersive`: 82 verdi e 1 rosso (il noto "demo play avanza"),
   con le prove nuove: tasto 7 al biliardo con etichetta "07 / 09", freccia giù da Portfolio a Esperimenti, tasto 8 apre
   la console, 9 ne esce al bar, 2 entra nel bagno, 3 ne esce a Cosa facciamo, menu con 0-9 e le voci bagno e console.

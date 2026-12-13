@@ -1,12 +1,9 @@
 /* Two Buttons — The Loft (tema chiaro, come il diorama clay del riferimento) */
-/* Fustat per i testi (variabile 200–800), Helvetica Neue per i titoli */
+/* Fustat per i testi (variabile 200–800), Neue Helvena per i titoli */
 @font-face { font-family: 'Fustat'; src: url('fonts/Fustat-latin.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Fustat'; src: url('fonts/Fustat-latin-ext.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* titoli: Helvetica Neue dove è installata (Mac, iPhone, iPad); altrove TeX Gyre Heros, clone libero di Helvetica
-   (licenza GUST, in fonts/). Helvetica Neue non si può distribuire: per questo non è nel sito */
-@font-face { font-family: 'Display'; src: local('Helvetica Neue'), local('HelveticaNeue'), url('fonts/Heros-regular.woff2') format('woff2'); font-weight: 300 400; font-display: swap; }
-@font-face { font-family: 'Display'; src: local('Helvetica Neue Medium'), local('HelveticaNeue-Medium'), url('fonts/Heros-regular.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
-@font-face { font-family: 'Display'; src: local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), url('fonts/Heros-bold.woff2') format('woff2'); font-weight: 700 800; font-display: swap; }
+/* titoli e numeri: Neue Helvena (Zippie Letras), fornito dal committente. Un solo file variabile: spessori 200-900 */
+@font-face { font-family: 'Helvena'; src: url('fonts/NeueHelvena-Variable.woff2') format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
 
 :root {
   --fg: #131317;
@@ -21,7 +18,7 @@
   --accent-ink: #cf1d2a;
   --on-accent: var(--fg);
   --font: 'Fustat', system-ui, sans-serif;
-  --display: 'Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --display: 'Helvena', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --pad: clamp(16px, 2.6vw, 36px);
   --ease: cubic-bezier(.22, 1, .36, 1);

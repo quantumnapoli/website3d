@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { COLORS } from './loft.js';
 
-const FONT = '"Display", "Helvetica Neue", Arial, sans-serif';
+const FONT = '"Helvena", "Helvetica Neue", Arial, sans-serif';
 
 // Risoluzione dei canvas degli schermi. Ogni aggiornamento ricarica l'intero canvas sulla GPU (dal thread principale):
 // su telefono, dove lo schermo 3D occupa al massimo ~500 pixel reali, basta la risoluzione semplice (un quarto dei

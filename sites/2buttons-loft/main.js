@@ -188,14 +188,14 @@ async function start() {
     smoothScroll();
     noWebGLFallback();
     ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom' });
-    await fontsReady(['400 16px Display', '700 16px Display', '400 16px Fustat']);
+    await fontsReady(['400 16px Helvena', '700 16px Helvena', '400 16px Fustat']);
     progress(1); reveal();
     readyResolve();
     return;
   }
 
   root.classList.add('is-free'); // la pagina non scorre: rotella e dita muovono la camera
-  await fontsReady(['400 120px Display', '400 40px Display', '700 220px Display', '400 16px Fustat', '600 16px Fustat']);
+  await fontsReady(['400 120px Helvena', '400 40px Helvena', '700 220px Helvena', '400 16px Fustat', '600 16px Fustat']);
   progress(0.1);
   const stage = createStage({ fov: 30, near: 0.1, far: 120, clearColor: 0xdcdbe4, clearAlpha: 1, exposure: 1.0, toneMapping: THREE.NeutralToneMapping, dprMax: 1.5 });
   stage.setActive(false); // il render lo fa la catena di post-processing
@@ -594,7 +594,7 @@ async function start() {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
 
-  // i numeri delle aree, dipinti sul pavimento in grassetto (Helvetica Neue / Heros): si cliccano nella vista d'insieme
+  // i numeri delle aree, dipinti sul pavimento in grassetto (Neue Helvena): si cliccano nella vista d'insieme
   const floorNums = [];
   {
     const at = (x, z) => [x, z];
@@ -615,7 +615,7 @@ async function start() {
       const c = cv.getContext('2d'), w = cv.width;
       c.clearRect(0, 0, w, w);
       c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = `700 ${w * 0.82}px Display, "Helvetica Neue", Helvetica, Arial, sans-serif`;
+      c.font = `700 ${w * 0.82}px Helvena, "Helvetica Neue", Helvetica, Arial, sans-serif`;
       c.fillText(String(n), w / 2, w * 0.54);
     };
     AREAS.forEach((id, k) => {
@@ -631,7 +631,7 @@ async function start() {
       floorNums.push(m);
     });
     // il font del titolo arriva dopo: i numeri si ridisegnano appena è pronto
-    document.fonts?.load('700 200px Display').then(() => floorNums.forEach((m) => { draw(m.userData.cv, m.userData.n); m.material.map.needsUpdate = true; })).catch(() => {});
+    document.fonts?.load('700 200px Helvena').then(() => floorNums.forEach((m) => { draw(m.userData.cv, m.userData.n); m.material.map.needsUpdate = true; })).catch(() => {});
   }
   const areaName = (id) => AREA_LABEL[id] || STOPS[IDX[id]].label;
 
