@@ -39,14 +39,19 @@ Il rientro nell'occhio destro si fa nel codice (la foto della hero è in alta ri
 ## Implementazione (fatta)
 
 - `index.html`: `<video class="hero-dive">` dentro `.hero-media`.
-- `style.css`: `.hero-dive` (clip-path a cerchio = iride), `transform-origin` del ritratto.
-- `main.js`, funzione `eyeDive()`: la hero è pinned per 4,2 schermi; scritte via (0–10%), zoom ×9 del ritratto
-  con origine sulla pupilla sinistra (6–22%, power3.in), l'iride si apre (14–22%), video da 1,0 a 5,85 s sullo
-  scroll (22–80%), iride che si richiude sulla pupilla destra e ritratto che torna a ×1 (80–96%).
-  Pupille nel ritratto 1920×1080: sinistra (827, 432), destra (1082, 432), convertite in pixel a schermo
-  tenendo conto di `object-fit: cover` e `object-position: 50% 40%`. Il ritratto animato in loop si ferma appena si scrolla.
+- `style.css`: `.hero-dive` (clip-path a cerchio = iride).
+- `main.js`, funzione `eyeDive()`: la hero è pinned per 4,2 schermi.
+  - Appena si scrolla, il **video del ritratto in loop si ferma sul fotogramma che si sta guardando** (mai dentro
+    un battito di ciglia: 4,42–4,8 s e 11,17–11,55 s) ed è quel fotogramma a ingrandirsi, non la foto statica.
+  - Le pupille del video sono tracciate fotogramma per fotogramma (ORB + trasformazione di similarità RANSAC su tutto
+    il volto, i disegni sulla pelle fanno da appigli): tabella `EYES` in `main.js`, un campione ogni 2 fotogrammi,
+    in frazioni del fotogramma 1920×1080 (vale anche per la versione 720).
+  - Scritte via (0–10%), zoom ×9 con origine sulla pupilla sinistra e scivolamento della pupilla verso il centro
+    dello schermo (6–22%, power3.in), iride che si apre (14–22%), volo da 1,0 a 5,85 s sullo scroll (22–80%),
+    iride che si richiude sulla pupilla destra dello stesso fotogramma e ritorno a ×1 (80–96%).
+  - Tornando in cima il ritratto riparte da dove si era fermato.
 - Sostituisce il vecchio parallax della hero (scale 1.12 del media e spostamento del titolo).
-- Verificato con Playwright a 1440×900 e 390×844: nessun errore JS, iride e scrub corretti.
+- Verificato con Playwright a 1440×900 e 390×844 (fermo a 9,2 s e a 2,7 s): nessun errore JS.
 
 ## Stato
 

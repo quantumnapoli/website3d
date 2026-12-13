@@ -222,41 +222,75 @@
   // Il video gira solo quando si vede (e riparte se il browser l'ha messo in pausa)
   if (video) {
     let heroOn = true;
-    const resume = () => { if (heroOn && video.isConnected && video.paused && video.classList.contains('is-playing')) video.play().catch(() => {}); };
+    const resume = () => { if (heroOn && scrollY < 2 && video.isConnected && video.paused && video.classList.contains('is-playing')) video.play().catch(() => {}); };
     ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: (s) => { heroOn = s.isActive; if (heroOn) resume(); else video.pause(); } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
     video.addEventListener('pause', () => setTimeout(resume, 400));
   }
 
-  /* ════════ Dentro l'occhio: la hero si ferma, le scritte spariscono, si entra nell'occhio sinistro,
-     si vola su Napoli (video guidato dallo scroll) e si esce dall'occhio destro ════════ */
+  /* ════════ Dentro l'occhio: la hero si ferma, le scritte spariscono e si entra nell'occhio sinistro
+     del ritratto che si sta muovendo (il fotogramma di quell'istante), si vola su Napoli (video guidato
+     dallo scroll) e si esce dall'occhio destro ════════ */
   (function eyeDive() {
     const hero = $('.hero'), poster = $('.hero-poster'), dive = $('.hero-dive');
     if (!hero || !poster || !dive) return;
-    // pupille nel ritratto originale (1920×1080)
-    const IMG = { w: 1920, h: 1080 }, EYE_L = { x: 827, y: 432 }, EYE_R = { x: 1082, y: 432 };
-    const T_IN = 1.0, T_OUT = 5.85;          // tratto del video usato: dal tuffo nella pupilla all'ultimo vicolo
-    const ZOOM = 9;                          // ingrandimento del ritratto quando l'iride è aperta
+    // pupille [sx x, sx y, dx x, dx y] in frazioni del fotogramma, un campione ogni 2 fotogrammi (24 fps)
+    // del video del ritratto: ricavate seguendo il volto fotogramma per fotogramma
+    const EYES = [[0.4307,0.4,0.5635,0.4],[0.4307,0.3995,0.5639,0.3994],[0.4307,0.3977,0.5649,0.3977],[0.4307,0.3968,0.5653,0.3969],[0.4307,0.3953,0.5659,0.3953],[0.4306,0.3923,0.567,0.3923],[0.4305,0.3906,0.5673,0.3906],[0.4304,0.3864,0.5684,0.3864],[0.4304,0.385,0.5686,0.3849],[0.4301,0.38,0.5697,0.3799],[0.4301,0.3794,0.5699,0.3795],[0.4298,0.3756,0.5706,0.3756],[0.4294,0.3697,0.5715,0.3697],[0.4292,0.3682,0.5716,0.3683],[0.4285,0.364,0.5721,0.3639],[0.4281,0.3623,0.5725,0.3623],[0.4277,0.3603,0.5722,0.3604],[0.4266,0.3577,0.5727,0.3573],[0.4259,0.3549,0.5728,0.3545],[0.4252,0.3525,0.573,0.3522],[0.4246,0.3512,0.5735,0.3506],[0.4241,0.3477,0.5736,0.347],[0.4239,0.3486,0.5735,0.3482],[0.4236,0.3475,0.5741,0.3471],[0.4232,0.3439,0.5755,0.3434],[0.4233,0.3428,0.5759,0.3424],[0.4234,0.3399,0.5775,0.3398],[0.4232,0.3394,0.5778,0.3389],[0.4235,0.3385,0.5785,0.3385],[0.4235,0.3381,0.5795,0.338],[0.4236,0.3382,0.5801,0.3383],[0.4236,0.3375,0.5809,0.3378],[0.4233,0.3375,0.581,0.3374],[0.4232,0.3358,0.5824,0.3359],[0.4232,0.3366,0.5825,0.3369],[0.4229,0.3356,0.5831,0.3359],[0.4234,0.3363,0.5834,0.3369],[0.423,0.3348,0.5847,0.3355],[0.4225,0.3339,0.5851,0.3344],[0.4224,0.3342,0.5855,0.3344],[0.4229,0.3348,0.5858,0.3355],[0.4229,0.3344,0.5872,0.3352],[0.4231,0.3332,0.5872,0.3341],[0.422,0.3331,0.5879,0.3335],[0.4224,0.3335,0.5883,0.3342],[0.4216,0.3329,0.5887,0.3334],[0.4212,0.3327,0.5889,0.3332],[0.4211,0.3326,0.5894,0.333],[0.4216,0.3319,0.5899,0.3327],[0.4209,0.3319,0.5907,0.3324],[0.4212,0.3336,0.5914,0.3343],[0.4211,0.3324,0.5921,0.333],[0.4209,0.3321,0.5931,0.3322],[0.4213,0.3331,0.594,0.3339],[0.422,0.3377,0.5934,0.3385],[0.422,0.339,0.5945,0.3396],[0.4213,0.334,0.5956,0.3347],[0.4208,0.3329,0.597,0.3334],[0.4211,0.3341,0.5964,0.3351],[0.4211,0.3388,0.596,0.3397],[0.42,0.3342,0.598,0.3348],[0.4202,0.337,0.5971,0.3379],[0.4195,0.3358,0.5977,0.3368],[0.4192,0.3358,0.5982,0.3367],[0.4192,0.3366,0.5989,0.337],[0.4185,0.3352,0.5994,0.3362],[0.4181,0.3352,0.5997,0.3358],[0.4178,0.3367,0.6001,0.3369],[0.4178,0.3369,0.6002,0.3375],[0.4177,0.3376,0.601,0.3385],[0.417,0.3364,0.601,0.337],[0.4176,0.3373,0.6013,0.3389],[0.4172,0.3377,0.603,0.3382],[0.4167,0.3386,0.6027,0.3393],[0.4168,0.3405,0.6037,0.3416],[0.4165,0.3408,0.6038,0.3419],[0.4168,0.3431,0.6043,0.3441],[0.4177,0.3448,0.6053,0.3458],[0.4179,0.3451,0.6058,0.3463],[0.4182,0.3472,0.6064,0.3482],[0.4188,0.348,0.6055,0.3489],[0.4171,0.3507,0.6055,0.352],[0.4174,0.3517,0.6053,0.3526],[0.4168,0.3537,0.6046,0.3544],[0.4164,0.3566,0.6045,0.3578],[0.4172,0.3575,0.604,0.3582],[0.4178,0.3594,0.6041,0.3596],[0.4171,0.361,0.6046,0.3619],[0.418,0.3622,0.6045,0.3629],[0.4176,0.3646,0.604,0.3654],[0.4171,0.366,0.6037,0.367],[0.4163,0.3678,0.6028,0.3687],[0.4161,0.3685,0.6027,0.3691],[0.4148,0.3717,0.6023,0.3718],[0.4154,0.3708,0.6023,0.3714],[0.4145,0.3728,0.602,0.3729],[0.4148,0.3723,0.6015,0.3727],[0.4144,0.3724,0.6022,0.3728],[0.4148,0.3712,0.6022,0.3716],[0.4158,0.3694,0.6028,0.3703],[0.4156,0.3689,0.6031,0.3705],[0.4164,0.3675,0.6039,0.3683],[0.4171,0.3652,0.6045,0.3666],[0.4174,0.3641,0.6042,0.3654],[0.418,0.3615,0.6046,0.3622],[0.4177,0.3601,0.6041,0.3616],[0.4174,0.3581,0.6041,0.3588],[0.4168,0.3562,0.6046,0.357],[0.4158,0.3556,0.6041,0.3564],[0.4177,0.3524,0.6048,0.3529],[0.4175,0.3516,0.6057,0.3532],[0.4181,0.3486,0.606,0.3503],[0.4188,0.3497,0.6057,0.3512],[0.4182,0.3456,0.6059,0.347],[0.4173,0.3436,0.6055,0.3449],[0.4174,0.3429,0.6056,0.3441],[0.4165,0.3415,0.6041,0.3424],[0.4169,0.3419,0.6039,0.3425],[0.4167,0.3394,0.6029,0.3402],[0.4168,0.3373,0.6026,0.3386],[0.417,0.3379,0.602,0.339],[0.417,0.3372,0.6012,0.3379],[0.4173,0.3371,0.6008,0.3379],[0.4175,0.3375,0.5999,0.3379],[0.418,0.3365,0.5999,0.3371],[0.4181,0.3357,0.6002,0.3361],[0.4183,0.3357,0.5993,0.3363],[0.4186,0.3355,0.5996,0.3355],[0.4191,0.3354,0.5989,0.3362],[0.4196,0.3371,0.5979,0.3381],[0.4195,0.3353,0.5976,0.3361],[0.4202,0.3355,0.5972,0.3369],[0.4204,0.3362,0.5969,0.3375],[0.4207,0.3338,0.5967,0.3348],[0.4207,0.334,0.5964,0.335],[0.4215,0.335,0.5954,0.3358],[0.4215,0.3346,0.5953,0.3352],[0.4212,0.3324,0.595,0.3331],[0.4215,0.3334,0.5939,0.3341],[0.4212,0.3335,0.5934,0.3342],[0.421,0.3327,0.5925,0.333],[0.421,0.3324,0.5922,0.3329],[0.4209,0.3309,0.5917,0.3312],[0.4214,0.3331,0.5905,0.3341],[0.4211,0.3329,0.59,0.3333],[0.4213,0.3326,0.5891,0.3331],[0.4212,0.3332,0.5888,0.3334],[0.4223,0.3359,0.5879,0.3366],[0.4219,0.3333,0.5881,0.3335],[0.4223,0.3332,0.5877,0.3336],[0.4227,0.3347,0.5868,0.3353],[0.4225,0.3322,0.5871,0.3328],[0.4222,0.3338,0.5857,0.3341],[0.423,0.3356,0.5854,0.3365],[0.423,0.3356,0.5846,0.3361],[0.4231,0.3345,0.584,0.3352],[0.4231,0.3352,0.5836,0.3356],[0.4232,0.3368,0.5825,0.3371],[0.4231,0.3358,0.5823,0.3358],[0.4233,0.3375,0.5815,0.3379],[0.4236,0.3373,0.5813,0.3376],[0.4234,0.3362,0.5806,0.336],[0.4236,0.3382,0.5797,0.3381],[0.4241,0.339,0.5789,0.3391],[0.4236,0.3406,0.5779,0.3404],[0.4233,0.3412,0.5772,0.3406],[0.4233,0.3424,0.5761,0.342],[0.4233,0.3426,0.5761,0.3419],[0.4231,0.344,0.5751,0.3433],[0.4235,0.3469,0.5743,0.346],[0.4237,0.3481,0.5738,0.3475],[0.4242,0.3494,0.5735,0.3489],[0.4252,0.3534,0.5729,0.3531],[0.4257,0.3537,0.5729,0.3533],[0.4266,0.3574,0.5725,0.3575],[0.4271,0.3599,0.5725,0.36],[0.428,0.3641,0.5719,0.3639],[0.4282,0.3629,0.5721,0.3627],[0.4292,0.3681,0.5716,0.368],[0.4296,0.3708,0.5716,0.3709],[0.4294,0.3706,0.5714,0.3706],[0.4298,0.3766,0.5703,0.3765],[0.43,0.3783,0.5701,0.3784],[0.4303,0.3835,0.5691,0.3837],[0.4302,0.3864,0.5683,0.3862],[0.4305,0.3893,0.5678,0.3894],[0.4306,0.3924,0.567,0.3924],[0.4306,0.3933,0.5666,0.3933],[0.4307,0.3961,0.5656,0.396],[0.4307,0.3969,0.5653,0.3969],[0.4307,0.3989,0.5643,0.3989],[0.4307,0.4,0.5635,0.4]];
+    const EYES_DT = 2 / 24, BLINKS = [[4.42, 4.8], [11.17, 11.55]];
+    const POSTER_EYES = EYES[0];             // la foto ferma è il primo fotogramma del video
+    const T_IN = 1.0, T_OUT = 5.85;          // tratto del volo usato: dal tuffo nella pupilla all'ultimo vicolo
+    const ZOOM = 9;
     const copy = $$('.hero-title, .hero-sub, .hero-claim, .hero-scroll');
-    // posizione a schermo di un punto del ritratto (object-fit: cover, object-position 50% 40%)
-    const toScreen = (pt) => {
-      const W = hero.clientWidth, H = hero.clientHeight, k = Math.max(W / IMG.w, H / IMG.h);
-      return { x: (W - IMG.w * k) * .5 + pt.x * k, y: (H - IMG.h * k) * .4 + pt.y * k, W, H };
+    const eyesAt = (t) => {
+      const f = Math.min(Math.max(t / EYES_DT, 0), EYES.length - 1), i = Math.floor(f), j = Math.min(i + 1, EYES.length - 1), k = f - i;
+      return EYES[i].map((v, n) => v + (EYES[j][n] - v) * k);
     };
-    const st = { iris: 0, eye: 'L' };       // iris: 0 chiusa, 1 a tutto schermo
-    const paintIris = () => {
-      const e = toScreen(st.eye === 'L' ? EYE_L : EYE_R);
-      const far = Math.hypot(Math.max(e.x, e.W - e.x), Math.max(e.y, e.H - e.y));
-      dive.style.clipPath = `circle(${(st.iris * far).toFixed(1)}px at ${e.x.toFixed(1)}px ${e.y.toFixed(1)}px)`;
+    // da frazioni del fotogramma a pixel a schermo (object-fit: cover, object-position 50% 40%, 16:9)
+    const toScreen = (fx, fy) => {
+      const W = hero.clientWidth, H = hero.clientHeight, k = Math.max(W / 1920, H / 1080);
+      return { x: (W - 1920 * k) * .5 + fx * 1920 * k, y: (H - 1080 * k) * .4 + fy * 1080 * k, W, H };
+    };
+    let eyes = POSTER_EYES, frozen = false;
+    const playing = () => video && video.isConnected && video.classList.contains('is-playing');
+    const st = { zoom: 1, iris: 0, eye: 'L' };
+    const point = () => (st.eye === 'L' ? toScreen(eyes[0], eyes[1]) : toScreen(eyes[2], eyes[3]));
+    const paint = () => {
+      const e = point();
+      // mentre ingrandisce, la pupilla scivola verso il centro dello schermo (su mobile l'occhio è vicino al bordo)
+      const m = (st.zoom - 1) / (ZOOM - 1), dx = (e.W / 2 - e.x) * m, dy = (e.H * .45 - e.y) * m;
+      const cx = e.x + dx, cy = e.y + dy;
+      // si ingrandisce l'immagine che si sta vedendo (il video del ritratto, o la foto se il video non parte)
+      for (const el of [poster, video]) {
+        if (!el || !el.isConnected) continue;
+        el.style.transformOrigin = `${e.x.toFixed(1)}px ${e.y.toFixed(1)}px`;
+        el.style.transform = st.zoom > 1.0001 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${st.zoom})` : '';
+      }
+      const far = Math.hypot(Math.max(cx, e.W - cx), Math.max(cy, e.H - cy));
+      dive.style.clipPath = `circle(${(st.iris * far).toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
       dive.style.visibility = st.iris > 0.001 ? 'visible' : 'hidden';
     };
-    const setOrigin = (pt) => { const e = toScreen(pt); poster.style.transformOrigin = `${e.x}px ${e.y}px`; };
-    setOrigin(EYE_L);
+    // all'inizio dello scroll il ritratto si ferma sul fotogramma che si sta guardando
+    const freeze = () => {
+      if (frozen) return;
+      frozen = true;
+      if (!playing()) { eyes = POSTER_EYES; return; }
+      video.pause();
+      let t = video.currentTime;
+      const blink = BLINKS.find(([a, b]) => t > a && t < b);
+      if (blink) { t = blink[1]; video.currentTime = t; }   // mai dentro un battito di ciglia
+      eyes = eyesAt(t);
+    };
+    const unfreeze = () => {
+      if (!frozen) return;
+      frozen = false;
+      if (playing() && heroOn()) video.play().catch(() => {});
+    };
+    const heroOn = () => hero.getBoundingClientRect().bottom > 0;
 
-    // il video segue lo scroll: un solo seek per fotogramma
-    let wantT = T_IN, seeking = false;
-    const seek = (t) => { wantT = t; if (!seeking) requestAnimationFrame(applySeek); seeking = true; };
-    const applySeek = () => { seeking = false; if (dive.readyState >= 1 && Math.abs(dive.currentTime - wantT) > 0.02) dive.currentTime = wantT; };
+    // il volo segue lo scroll: un solo seek per fotogramma
+    let wantT = T_IN, queued = false;
+    const seek = (t) => { wantT = t; if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; if (dive.readyState >= 1 && Math.abs(dive.currentTime - wantT) > 0.02) dive.currentTime = wantT; }); } };
     dive.addEventListener('loadedmetadata', () => { dive.currentTime = T_IN; }, { once: true });
     const vt = { t: T_IN };
 
@@ -265,31 +299,24 @@
       scrollTrigger: {
         trigger: hero, start: 'top top', end: () => '+=' + innerHeight * 4.2, pin: true, scrub: true,
         invalidateOnRefresh: true,
-        onRefresh: () => { setOrigin(st.eye === 'L' ? EYE_L : EYE_R); paintIris(); },
-        onUpdate: (s) => {
-          // il ritratto animato si ferma appena si inizia a scendere: resta la foto, identica al primo fotogramma del volo
-          if (video) {
-            const off = s.progress > 0.01;
-            video.style.opacity = off ? '0' : '';
-            if (off && !video.paused) video.pause(); else if (!off && video.paused && video.classList.contains('is-playing')) video.play().catch(() => {});
-          }
-        },
+        onRefresh: paint,
+        onUpdate: (s) => { if (s.progress > 0.002) freeze(); else unfreeze(); },
       },
     });
     // 1. le scritte se ne vanno
     tl.to(copy, { opacity: 0, y: -40, filter: 'blur(10px)', duration: .10, stagger: .015, ease: 'power2.in' }, 0)
-    // 2. accelerazione dentro l'occhio sinistro
-      .to(poster, { scale: ZOOM, duration: .16, ease: 'power3.in' }, .06)
-      .to(st, { iris: 1, duration: .08, ease: 'power2.in', onUpdate: paintIris }, .14)
+    // 2. accelerazione dentro l'occhio sinistro del fotogramma fermo
+      .to(st, { zoom: ZOOM, duration: .16, ease: 'power3.in', onUpdate: paint }, .06)
+      .to(st, { iris: 1, duration: .08, ease: 'power2.in', onUpdate: paint }, .14)
       .fromTo(vt, { t: T_IN }, { t: T_IN + .5, duration: .08, onUpdate: () => seek(vt.t) }, .14)
     // 3. il volo su Napoli, guidato dallo scroll
       .to(vt, { t: T_OUT, duration: .58, onUpdate: () => seek(vt.t) }, .22)
-    // 4. fuori dall'occhio destro: il ritratto (a schermo coperto) passa sul destro, l'iride si richiude sulla pupilla
-      .call(() => { st.eye = tl.scrollTrigger.direction > 0 ? 'R' : 'L'; setOrigin(st.eye === 'L' ? EYE_L : EYE_R); paintIris(); }, null, .80)
-      .to(st, { iris: 0, duration: .09, ease: 'power2.out', onUpdate: paintIris }, .80)
-      .to(poster, { scale: 1, duration: .14, ease: 'power3.out' }, .82)
+    // 4. fuori dall'occhio destro: a schermo coperto il ritratto passa sul destro, l'iride si richiude sulla pupilla
+      .call(() => { st.eye = tl.scrollTrigger.direction > 0 ? 'R' : 'L'; paint(); }, null, .80)
+      .to(st, { iris: 0, duration: .09, ease: 'power2.out', onUpdate: paint }, .80)
+      .to(st, { zoom: 1, duration: .14, ease: 'power3.out', onUpdate: paint }, .82)
       .to({}, { duration: .04 }, .96);
-    addEventListener('resize', () => { setOrigin(st.eye === 'L' ? EYE_L : EYE_R); paintIris(); });
+    addEventListener('resize', paint);
   })();
 
   /* ════════ La sirena sott'acqua (WebGL) ════════ */
