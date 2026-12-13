@@ -22,13 +22,15 @@ della hero perché l'animazione deve partire dall'occhio; si entra nell'occhio s
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
-| 1 | Intro dall'occhio | push-in nell'occhio sinistro → vicolo di Napoli notturno con poster a inchiostro e lui che li attacca → le linee dei poster formano un occhio → uscita sul ritratto intero | 15 s, 854×480, 24 fps, senza audio | 15 | piano sequenza OK (nessun taglio, nessuna dissolvenza) | `media/intro-occhio.mp4` (all-intra per lo scrub) |
+| 1 | ~~Intro dall'occhio, v1~~ | vicolo con poster e lui che li attacca | 15 s | 15 | OK | scartata dal committente ("le opere non sono le sue", troppo lenta) |
+| 2 | Intro drone | accelerazione nell'occhio sinistro → drone FPV velocissimo in una Napoli notturna futuristica, murales con le sole opere del volto, piazza del Gesù Nuovo con la Guglia, facciata a punte di diamante | 7 s generati, **usati 0–5,9 s**, 854×480, senza audio | 7 | piano sequenza OK dopo il taglio (a 5,95 s il modello metteva un taglio netto vicolo → occhio) | `media/intro-drone.mp4` (all-intra) |
 
-Job Higgsfield: `ce87c40e-26ad-4da7-ae4f-e1d06bb34222`.
+Job Higgsfield: v1 `ce87c40e-26ad-4da7-ae4f-e1d06bb34222`, v2 `309cc4f4-cd22-4fd9-bd05-f53bab7e99ca`. Crediti totali: 22.
+Il rientro nell'occhio destro si fa nel codice (la foto della hero è in alta risoluzione), non nel video.
 
 ## Integrazione prevista nella hero
 
 1. Scroll 0 → 10%: le scritte della hero svaniscono (opacity + blur, stagger), la foto resta.
 2. 10 → 20%: zoom sulla foto centrato sull'occhio sinistro (≈ x 45%, y 41% dell'immagine), poi il video prende il posto della foto (stesso primo fotogramma, nessuno stacco).
-3. 20 → 85%: scrub del video sullo scroll (sezione pinned).
-4. 85 → 100%: ultimo fotogramma = foto intera; lo zoom indietro parte dall'occhio destro (≈ x 57%, y 41%) e il sito continua.
+3. 20 → 80%: scrub del video sullo scroll (sezione pinned).
+4. 80 → 100%: l'ultimo fotogramma del vicolo si stringe in una maschera circolare che diventa la pupilla dell'occhio destro della foto (≈ x 57%, y 41%); zoom indietro fino alla foto intera e il sito continua.
