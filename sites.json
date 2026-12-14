@@ -338,7 +338,7 @@
       "slug": "barberia-demo",
       "name": "Barberia — hero 3D demo",
       "sector": "barber",
-      "status": "demo",
+      "status": "live",
       "lab": false,
       "category": "Barberia · demo generica",
       "concept": "Il Taglio — la testa emerge, le forbici fanno la sfumatura allo scroll",
@@ -346,7 +346,10 @@
         "bg": "#0c0a09",
         "fg": "#efe7dc",
         "accent": "#c9a36a"
-      }
+      },
+      "netlify": "barberia-3d-demo",
+      "siteId": "553fb559-1e63-4d13-8b8d-e95e6cd059a4",
+      "url": "https://barberia-3d-demo.netlify.app"
     }
   ]
 }

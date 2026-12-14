@@ -66,5 +66,6 @@ Un video Higgsfield si può aggiungere in seguito come sfondo della fase finale.
 
 ## Stato e note
 
-- Stato: demo locale, non pubblicata.
+- Stato: pubblicata.
+- URL: https://barberia-3d-demo.netlify.app
 - Le misure di fluidità fatte qui girano su GPU software: va provata su un laptop e un telefono reali.
