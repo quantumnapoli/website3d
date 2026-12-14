@@ -74,6 +74,15 @@
         ],
         "createdAt": "2026-12-14T09:50:04.960Z",
         "reason": "agent: il bagliore è la pozza di luce della scena 3D, cambia temperatura con lo scroll (freddo, caldo, oro) ed è parte della regia luci"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "sites/barberia-demo/index.html"
+        ],
+        "createdAt": "2026-12-14T10:13:38.508Z",
+        "reason": "agent: è il bagliore della linea di taglio (.slice__line) che riproduce il riflesso della lama del rasoio nel video, visibile meno di un secondo; illuminazione motivata, non decorazione"
       }
     ]
   }
