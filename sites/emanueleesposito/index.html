@@ -28,21 +28,84 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Emanuele Esposito — Lato A / Lato B</title>
+  <title>Emanuele Esposito — DJ e producer House, Afro, Electronic · Napoli</title>
   <meta name="description" content="Emanuele Esposito, DJ, producer e sound engineer da Napoli. Oltre 200 milioni di stream, 3 dischi di Platino e 2 d'Oro. House, Afro ed Electronic: lo studio, le tracce da ascoltare, i club nel mondo, il tour. Booking e info.">
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <!-- SEO (rev. 34): un solo indirizzo, due lingue. La pagina sceglie la lingua dal browser; ?lang=it|en la fissa,
+       così Google può indicizzare entrambe le versioni -->
+  <link rel="canonical" href="https://emanueleesposito.com/">
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'it' || q === 'en') document.querySelector('link[rel="canonical"]').href = 'https://emanueleesposito.com/?lang=' + q;
+    })();
+  </script>
+  <link rel="alternate" hreflang="it" href="https://emanueleesposito.com/?lang=it">
+  <link rel="alternate" hreflang="en" href="https://emanueleesposito.com/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://emanueleesposito.com/">
   <meta name="theme-color" content="#050203">
   <!-- condivisione: immagine orizzontale 1200×630 ricavata dall'hero (rev. 32); media/thumb.jpg resta la copertina del portfolio -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Emanuele Esposito">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://emanueleesposito.com/">
-  <meta property="og:title" content="Emanuele Esposito — Lato A / Lato B">
-  <meta property="og:description" content="DJ, producer e sound engineer da Napoli. House, Afro ed Electronic.">
+  <meta property="og:title" content="Emanuele Esposito — DJ e producer House, Afro, Electronic · Napoli">
+  <meta property="og:description" content="DJ, producer e sound engineer da Napoli: oltre 200 milioni di stream, 3 dischi di Platino e 2 d'Oro. House, Afro ed Electronic.">
   <meta property="og:image" content="https://emanueleesposito.com/media/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Emanuele Esposito a braccia conserte tra le due righe del suo nome, su fondo nero">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://emanueleesposito.com/media/share.jpg">
+  <!-- dati strutturati: chi è l'artista e i suoi profili ufficiali (gli stessi linkati nella pagina) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://emanueleesposito.com/#website",
+        "url": "https://emanueleesposito.com/",
+        "name": "Emanuele Esposito",
+        "inLanguage": ["it", "en"],
+        "about": { "@id": "https://emanueleesposito.com/#artist" },
+        "publisher": { "@id": "https://emanueleesposito.com/#audiolab" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://emanueleesposito.com/#artist",
+        "name": "Emanuele Esposito",
+        "url": "https://emanueleesposito.com/",
+        "image": "https://emanueleesposito.com/media/share.jpg",
+        "jobTitle": ["DJ", "Producer", "Sound engineer"],
+        "description": "DJ, producer e sound engineer da Napoli. House, Afro ed Electronic. Oltre 200 milioni di stream, 3 dischi di Platino e 2 d'Oro.",
+        "homeLocation": { "@type": "Place", "name": "Napoli, Italia" },
+        "sameAs": [
+          "https://instagram.com/emanueleespositodj/",
+          "https://youtube.com/@emanueleesposito",
+          "https://www.tiktok.com/@emanueleespositodj",
+          "https://soundcloud.com/emanueleesposito",
+          "https://www.beatport.com/it/artist/emanuele-esposito/59796",
+          "https://www.bandsintown.com/a/860911-emanuele-esposito"
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://emanueleesposito.com/#audiolab",
+        "name": "AUDIO-LAB S.r.l.",
+        "vatID": "IT10592271216",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Via del Parco Margherita 24",
+          "postalCode": "80121",
+          "addressLocality": "Napoli",
+          "addressCountry": "IT"
+        }
+      }
+    ]
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230d0d0d'/><circle cx='32' cy='32' r='12' fill='%23e62b20'/><circle cx='32' cy='32' r='2.5' fill='%23e7e4e0'/></svg>">
   <!-- font serviti dal sito (cartella fonts/), nessuna richiesta a Google -->
   <link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -191,6 +254,7 @@
     <!-- 2. BIO: paragrafi che si accendono parola per parola, un look diverso per ogni paragrafo -->
     <section class="bio" id="bio" data-theme="light">
       <div class="bio__pin">
+        <h2 class="sr-only bio__h">Biografia di Emanuele Esposito</h2>
         <div class="bio__head">
           <span class="lbl">Biografia</span>
           <span class="lbl bio__counter"><b>1</b> / 3</span>
@@ -235,6 +299,7 @@
     <!-- 3. NUMERI: contatori a rullo -->
     <section class="numbers" id="numbers" data-theme="light">
       <div class="numbers__pin">
+        <h2 class="sr-only numbers__h">Emanuele Esposito in cifre</h2>
         <span class="lbl numbers__lbl">In cifre</span>
         <div class="num" data-num="200">
           <div class="num__rule"><i></i></div>

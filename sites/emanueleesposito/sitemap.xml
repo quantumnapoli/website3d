@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- una pagina in due lingue: ?lang=it e ?lang=en fissano la lingua, / la sceglie dal browser -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://emanueleesposito.com/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://emanueleesposito.com/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://emanueleesposito.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://emanueleesposito.com/"/>
+  </url>
+  <url>
+    <loc>https://emanueleesposito.com/?lang=it</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://emanueleesposito.com/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://emanueleesposito.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://emanueleesposito.com/"/>
+  </url>
+  <url>
+    <loc>https://emanueleesposito.com/?lang=en</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://emanueleesposito.com/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://emanueleesposito.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://emanueleesposito.com/"/>
+  </url>
+</urlset>

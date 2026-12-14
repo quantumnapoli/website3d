@@ -235,6 +235,12 @@ Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazio
 >   gtag('js', new Date());
 > </script>
 
+### Revisione 34 del committente (testuale)
+
+> ok, aggiungo io i cookie _ga su GetTerms
+>
+> Sistema un po' di seo e togli il noindex
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -445,6 +451,12 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 34 (SEO): tolto il noindex dalla home (`index, follow, max-image-preview:large`); la privacy resta
+  `noindex, follow`. Titolo con le parole chiave ("DJ e producer House, Afro, Electronic · Napoli", in inglese
+  "DJ & producer … · Naples"), og:description e og:locale tradotti. Canonical su emanueleesposito.com e hreflang
+  it (`?lang=it`), en (`?lang=en`), x-default (`/`); con `?lang` il canonical punta a sé stesso. JSON-LD: WebSite,
+  Person (profili ufficiali già linkati nella pagina) e Organization AUDIO-LAB S.r.l. Titoli h2 nascosti per bio e
+  numeri. Nuovi `robots.txt` e `sitemap.xml` (con le alternative di lingua). I cookie `_ga` su GetTerms li aggiunge il committente.
 - Revisione 33: Google Analytics tramite GTM-546CLR9S in `analytics.js` (home e privacy), **solo dopo il consenso**
   "Analytics" del banner GetTerms (evento `getterms:consent` o consenso già salvato), per la regola della rev. 29.
   Consent Mode v2: tutto negato di base, poi aggiornato con le scelte del banner (Marketing → ad_*). Lo snippet del

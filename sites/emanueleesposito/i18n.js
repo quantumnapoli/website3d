@@ -64,6 +64,8 @@ const HTML = [
   ]],
   // numeri
   ['.numbers__lbl', 'In numbers'],
+  ['.numbers__h', 'Emanuele Esposito in numbers'],
+  ['.bio__h', 'Biography of Emanuele Esposito'],
   ['.num__cap', ['Global streams', 'On Shazam with <em>It\'s Not Right</em>', 'Platinum records', 'Gold records']],
   // studio
   ['.studio__role .sr-only', 'Songwriter, composer, producer, sound engineer'],
@@ -118,6 +120,9 @@ const HTML = [
 // [selettore, attributo, valore]
 const ATTR = [
   ['meta[name="description"]', 'content', 'Emanuele Esposito, DJ, producer and sound engineer from Naples. Over 200 million streams, three Platinum and two Gold records. House, Afro and Electronic: the studio, tracks to listen to, clubs around the world, the tour. Booking and info.'],
+  ['meta[property="og:description"]', 'content', "DJ, producer and sound engineer from Naples: over 200 million streams, three Platinum and two Gold records. House, Afro and Electronic."],
+  ['meta[property="og:locale"]', 'content', 'en_US'],
+  ['meta[property="og:locale:alternate"]', 'content', 'it_IT'],
   ['.nav__logo', 'aria-label', 'Emanuele Esposito, back to top'],
   ['.snd__menu', 'aria-label', 'Audio mode'],
   ['.fader', 'aria-label', 'Sections'],
@@ -145,7 +150,7 @@ const WORDS = [
 const swapWords = (s) => WORDS.reduce((a, [it, en]) => a.split(it).join(en), s).replace(/(^|, |· )con /g, '$1with ');
 
 function applyEn() {
-  document.title = 'Emanuele Esposito — Side A / Side B';
+  document.title = 'Emanuele Esposito — DJ & producer, House, Afro, Electronic · Naples';
   const og = document.querySelector('meta[property="og:title"]');
   if (og) og.content = document.title;
   HTML.forEach(([sel, val]) => {
