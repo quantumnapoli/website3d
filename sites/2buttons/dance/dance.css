@@ -44,7 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gate__load { margin: 28px 0 0; font: 400 14px/1 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
 .gate__go { margin-top: 30px; min-height: 54px; padding: 0 34px; border: 0; background: var(--paper); color: var(--ink);
   font-size: 13px; text-transform: uppercase; letter-spacing: .14em; transition: background .25s, color .25s; }
-.gate__go:hover { background: var(--red); color: var(--paper); }
+.gate__go:hover { background: var(--red); color: var(--ink); }
 .gate__note { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
 
 /* ---------- pannello in basso ---------- */
