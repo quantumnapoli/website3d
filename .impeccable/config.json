@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "sites/barberia-demo/index.html"
+        ],
+        "createdAt": "2026-12-14T09:50:04.947Z",
+        "reason": "agent: L34 è la parola decorativa di fondo 'Taglio' (aria-hidden, contorno al 9% voluto come piano di parallax), non testo da leggere"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "sites/barberia-demo/index.html"
+        ],
+        "createdAt": "2026-12-14T09:50:04.960Z",
+        "reason": "agent: il bagliore è la pozza di luce della scena 3D, cambia temperatura con lo scroll (freddo, caldo, oro) ed è parte della regia luci"
       }
     ]
   }
