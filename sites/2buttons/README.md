@@ -712,13 +712,14 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   maschera di nitidezza, vignetta ellittica nella luce (centro 0,5/0,36, raggi 0,52/0,62) e sfumatura del 32% in basso.
 - Da confermare: il canale di contatto, la palette definitiva, i lavori veri da mettere in portfolio, "2Buttons" o
   "Two Buttons" come nome, i testi delle schede "About" di Massimo e Guglielmo.
-- Pagina di prova `/dance` (non collegata dalla homepage): Massimo e Guglielmo in 3D ballano in uno scantinato
-  post-punk disegnato in codice (cemento, manifesti strappati senza scritte, rete, neon sul rullante, muro di televisori
-  con la diretta dei due, fasci blu e rosso nella foschia, grana e vignetta). Musica: tre brani strumentali generati con
-  ElevenLabs Music v2.5 su Higgsfield (`dance/audio/`: Basement post-punk 144, Cold Room darkwave 124, Floor Burn
-  dance-punk 132), griglia misurata sul file decodificato dal browser (`audio/tracks.json`: BPM e primo battito).
-  Sincronia battito per battito: ogni clip ha l'elenco dei suoi colpi (`clips.json` → `beats`) e il tempo della clip
-  si calcola fra un colpo e il successivo dall'orologio audio; il passo cambia ogni quattro battute, sul battere.
-  Modelli Meshy 7.1 multi-immagine (150k triangoli, scheletro Mixamo); per Guglielmo le clip sono ritargettate in
-  `dance/clips/guglielmo/`. Difetti noti: graffi chiari sulle texture scure, punte delle dita di Guglielmo scure,
-  Guglielmo senza ossa di indice e anulare. Verifica: `dance/?auto&track=basement&beat=17.5`.
+- Pagina di prova `/dance` (non collegata dalla homepage): Massimo e Guglielmo in 3D come DJ dietro una console
+  disegnata in codice (acciaio spazzolato, due giradischi con vinile che gira, mixer con manopole, fader e VU sul
+  livello reale, striscia LED blu/rossa sul kick) nello scantinato post-punk con il muro di televisori in diretta.
+  Musica: tre brani strumentali ElevenLabs Music v2.5 su Higgsfield (`dance/audio/`: Basement 144, Cold Room 124,
+  Floor Burn 132), griglia misurata sul file decodificato dal browser (`audio/tracks.json`: BPM e primo battito).
+  Movimento procedurale agganciato all'orologio audio, niente mocap di ballo: base `idle` + molleggio sul battito,
+  busto e testa che seguono il disco, IK a due ossa per braccia e gambe (mani sempre su oggetti della console, gomiti
+  verso l'esterno, quindi nessun braccio dentro il corpo). Ogni 16 battiti cambia gesto: mix, scratch, manopole,
+  pugno alzato. Materiali fisici: MeshPhysicalMaterial con sheen sul tessuto, mappa `models/*-mat.png`
+  (R sheen, G rugosità, B pelle), RoomEnvironment, MSAA, bloom e grading. Texture ripulite dai graffi chiari.
+  Modelli Meshy 7.1 (scheletro Mixamo). Verifica: `dance/?auto&track=basement&beat=17.5`, primo piano `&focus=0|1`.

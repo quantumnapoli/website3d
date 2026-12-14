@@ -1,5 +1,5 @@
 {"tracks":[
- {"id":"basement","name":"Basement","genre":"Post-punk","file":"audio/basement.mp3","bpm":144.001,"first":0.0087,"clips":["boom","lightning","hiphop","swing","bass"]},
- {"id":"coldroom","name":"Cold Room","genre":"Darkwave","file":"audio/coldroom.mp3","bpm":124.0,"first":0.0087,"clips":["bass","groove","hiphop","allnight","lightning"]},
- {"id":"floorburn","name":"Floor Burn","genre":"Dance-punk","file":"audio/floorburn.mp3","bpm":131.998,"first":0.0058,"clips":["boom","swing","allnight","lightning","bass"]}
+ {"id":"basement","name":"Basement","genre":"Post-punk","file":"audio/basement.mp3","bpm":144.001,"first":0.0087},
+ {"id":"coldroom","name":"Cold Room","genre":"Darkwave","file":"audio/coldroom.mp3","bpm":124.0,"first":0.0087},
+ {"id":"floorburn","name":"Floor Burn","genre":"Dance-punk","file":"audio/floorburn.mp3","bpm":131.998,"first":0.0058}
 ]}
