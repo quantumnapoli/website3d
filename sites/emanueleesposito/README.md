@@ -241,6 +241,10 @@ Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazio
 >
 > Sistema un po' di seo e togli il noindex
 
+### Revisione 35 del committente (testuale)
+
+> google-site-verification=2DOm64qmsl0PK_KBfnsjloNTFVq9vzErwGzftON3TRM
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -451,6 +455,8 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 35: meta `google-site-verification` nella home (metodo "Tag HTML"). Per la proprietà "Dominio" di Search
+  Console serve il record TXT `google-site-verification=…` nel DNS di emanueleesposito.com: lo aggiunge il committente.
 - Revisione 34 (SEO): tolto il noindex dalla home (`index, follow, max-image-preview:large`); la privacy resta
   `noindex, follow`. Titolo con le parole chiave ("DJ e producer House, Afro, Electronic · Napoli", in inglese
   "DJ & producer … · Naples"), og:description e og:locale tradotti. Canonical su emanueleesposito.com e hreflang
