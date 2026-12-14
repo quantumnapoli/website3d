@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "barberia-demo",
+      "name": "Barberia — hero 3D demo",
+      "sector": "barber",
+      "status": "demo",
+      "lab": false,
+      "category": "Barberia · demo generica",
+      "concept": "Il Taglio — la testa emerge, le forbici fanno la sfumatura allo scroll",
+      "colors": {
+        "bg": "#0c0a09",
+        "fg": "#efe7dc",
+        "accent": "#c9a36a"
+      }
     }
   ]
 }

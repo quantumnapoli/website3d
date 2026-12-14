@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barberia — Il Taglio · hero 3D demo</title>
+  <meta name="description" content="Demo di hero cinematica 3D per barberie: una testa emerge dal buio, le forbici eseguono una sfumatura allo scroll.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c0a09">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c9a36a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span>Barberia</span><div class="loader__bar"><i></i></div></div></div>
+
+  <!-- piano di fondo (parallax lento): bagliore e parola gigante dietro alla scena 3D -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__glow"></div>
+    <div class="backdrop__word">Taglio</div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Barberia, torna all'inizio">Barberia</a>
+    <a class="btn btn--ghost nav__cta" href="#prenota">Prenota</a>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="hero" aria-label="Il taglio, raccontato dallo scroll">
+      <div class="hero__stage">
+
+        <!-- 0 · apertura -->
+        <div class="beat beat--intro" data-beat="intro">
+          <p class="kicker">Barberia · dal 1º taglio all'ultimo dettaglio</p>
+          <h1 class="hero__title"><span class="line">L'arte</span><span class="line line--i">del taglio</span></h1>
+        </div>
+
+        <!-- 1..3 · battute di racconto -->
+        <p class="beat beat--line beat--left" data-beat="arrive"><em>Si arriva</em> così.</p>
+        <p class="beat beat--line beat--left" data-beat="blade">Una lama.<br>Un gesto preciso.</p>
+        <p class="beat beat--line beat--left" data-beat="fade">Sfumatura a mano,<br><em>millimetro</em> per millimetro.</p>
+
+        <!-- 4 · finale -->
+        <div class="beat beat--final" data-beat="final" id="prenota">
+          <p class="final__pre"><em>Si esce</em> così.</p>
+          <h2 class="final__title">Barberia</h2>
+          <p class="final__sub">Taglio <span>·</span> Barba <span>·</span> Rituale</p>
+          <a class="btn btn--solid" href="#prenota" data-magnetic>Prenota il tuo posto</a>
+        </div>
+
+        <!-- indicatore di avanzamento del taglio -->
+        <ol class="steps" aria-hidden="true">
+          <li data-step="0">Arrivo</li>
+          <li data-step="1">Lama</li>
+          <li data-step="2">Sfumatura</li>
+          <li data-step="3">Uscita</li>
+          <i class="steps__bar"><b></b></i>
+        </ol>
+
+        <div class="hint" aria-hidden="true"><span>Scorri per tagliare</span><i></i></div>
+      </div>
+    </section>
+
+    <section class="after" id="after">
+      <p>Fine della hero demo.</p>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Demo dimostrativa di una hero 3D per barberie. Nome, testi e pulsanti sono segnaposto generici, non riferiti a un'attività reale.
+  </footer>
+</body>
+</html>
