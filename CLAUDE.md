@@ -30,7 +30,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `docs/gsap/`: **51 effetti GSAP pronti** forniti dal committente, con catalogo e guida al porting in `docs/gsap/README.md`.
   Sono riferimenti: si scelgono in base al concept e si riscrivono nel `main.js` del sito, mai linkati.
 - `sites/<slug>/_shared/`: copia generata di `shared/`, non modificarla a mano.
-- `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
+- `.claude/agents/regista-video.md`: subagente che genera e verifica i video (Happy Wan 480p, piano sequenza).
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
@@ -60,7 +60,8 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 
 ## Regole fisse
 
-- Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.
+- Video: Higgsfield, modello di default **Happy Wan** (`happy_wan`) a **480p**, senza audio; immagini e keyframe con
+  **Nano Banana 3** (`nano_banana_3`) a 1k. MAGI-2 (`magi_2`) resta l'alternativa. Nessun testo, scritta o logo dentro i video generati.
 - Video sempre in **piano sequenza**: un'unica ripresa continua, niente tagli né dissolvenze tra una scena e l'altra.
   Li genera il subagente `regista-video` (`.claude/agents/regista-video.md`); ogni clip passa `scripts/check-video.sh`.
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Controllo "piano sequenza" di un video generato (Higgsfield / MAGI-2).
+# Controllo "piano sequenza" di un video generato (Higgsfield: Happy Wan, MAGI-2).
 # Uso: scripts/check-video.sh <video.mp4> [cartella-output] [soglia-taglio]
 #
 # Verifica che il video sia un'unica ripresa continua, senza tagli né dissolvenze:

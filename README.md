@@ -38,7 +38,7 @@ Concept: [`docs/CONCEPTS.md`](docs/CONCEPTS.md).
 - **GSAP 3 + ScrollTrigger**: timeline sincronizzate allo scroll.
 - **Lenis**: smooth scroll agganciato al ticker GSAP.
 - **Higgsfield**: immagini e video generati con AI, ottimizzati in `sites/<slug>/media/`.
-- **Higgsfield**, modello video di default **MAGI-2** (`magi_2`): video in **piano sequenza** (nessun taglio o dissolvenza)
+- **Higgsfield**, modello video di default **Happy Wan** (`happy_wan`, 480p), immagini con **Nano Banana 3** (`nano_banana_3`, 1k): video in **piano sequenza** (nessun taglio o dissolvenza)
   e senza testo nei frame. Li genera il subagente `regista-video` (`.claude/agents/`).
 - HTML/CSS/JS statici, senza build: Netlify pubblica la cartella così com'è.
 
