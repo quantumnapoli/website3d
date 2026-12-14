@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('is-loading');</script>
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -20,7 +21,13 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>Barberia</span><div class="loader__bar"><i></i></div></div></div>
+  <!-- caricamento: il video si scarica tutto prima dello scroll (su mobile lo scrub senza video in memoria scatta) -->
+  <div class="preload" role="status" aria-live="polite">
+    <span class="preload__brand">Barberia</span>
+    <span class="preload__pct"><span class="preload__num">0</span><small>%</small></span>
+    <i class="preload__line"><b></b></i>
+    <span class="preload__note">Affiliamo la lama</span>
+  </div>
 
   <header class="nav">
     <a class="nav__logo" href="#top" aria-label="Barberia, torna all'inizio">Barberia</a>
@@ -32,7 +39,7 @@
       <div class="hero__stage">
         <!-- video in scrub: il tempo del video segue lo scroll -->
         <div class="film">
-          <video class="film__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <video class="film__video" data-src="media/hero.mp4" data-src-mobile="media/hero-m.mp4" poster="media/hero-poster.jpg" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="film__vignette"></div>
           <div class="film__grain"></div>
         </div>

@@ -15,7 +15,6 @@
 html { background: var(--bg); color: var(--fg); }
 body { font-family: var(--sans); background: var(--bg); }
 ::selection { background: var(--brass); color: var(--bg); }
-.loader__inner { font-family: var(--serif); font-size: 15px; letter-spacing: .4em; }
 
 /* ---------- nav ---------- */
 .nav {
@@ -151,3 +150,23 @@ body { font-family: var(--sans); background: var(--bg); }
 }
 
 @media (prefers-reduced-motion: reduce) { .film__grain { animation: none; } }
+
+/* ---------- caricamento ---------- */
+html.is-loading, html.is-loading body { overflow: hidden; height: 100%; }
+.is-loading .nav, .is-loading .tc, .is-loading .hint, .is-loading .kicker, .is-loading .slice__half span { visibility: hidden; }
+.preload {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none;
+}
+.preload > * { position: absolute; }
+.preload__brand { top: var(--pad); left: 50%; transform: translateX(-50%); font: 600 15px/1 var(--serif); letter-spacing: .4em; text-transform: uppercase; }
+.preload__pct {
+  top: 50%; left: 50%; transform: translate(-50%, calc(-100% - 22px));
+  font: 400 clamp(72px, 12vw, 180px)/.9 var(--serif); letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.preload__pct small { font-size: .28em; margin-left: .12em; color: var(--brass); vertical-align: top; }
+.preload__line { top: 50%; left: 50%; width: min(64vw, 720px); height: 1px; margin-top: -.5px; transform: translateX(-50%); background: rgba(241,235,226,.16); }
+.preload__line b {
+  position: absolute; inset: 0; transform-origin: left; transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(201,163,106,.4), #fff3dd);
+}
+.preload__note { top: calc(50% + 26px); left: 50%; transform: translateX(-50%); font: 600 11px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }

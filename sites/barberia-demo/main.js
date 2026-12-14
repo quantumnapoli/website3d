@@ -2,9 +2,14 @@
 // Il video (Higgsfield, Happy Wan 480p) segue lo scroll; la tipografia è agganciata ai secondi del video:
 // il rasoio taglia il titolo in due, le lettere arrivano sparse e si ricompongono come i capelli,
 // il finale atterra nello spazio vuoto accanto alla lama.
-import { gsap, ScrollTrigger, smoothScroll, boot, mediaReady, customCursor, isMobile, reducedMotion } from './_shared/engine/core.js';
+import { gsap, ScrollTrigger, smoothScroll, customCursor, isMobile, reducedMotion } from './_shared/engine/core.js';
 
-smoothScroll();
+// durante il caricamento la pagina resta ferma in cima
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+document.documentElement.classList.add('is-loading');
+const lenis = smoothScroll();
+if (lenis) lenis.stop();
 customCursor();
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -139,17 +144,77 @@ if (window.matchMedia('(pointer: fine)').matches) {
   });
 }
 
-// apertura: lo schermo si apre come un taglio (due barre nere che si separano da una fessura di luce)
+// ---------------------------------------------------------------------------------------------
+// Caricamento. Su mobile (soprattutto iPhone) il browser non scarica il video in anticipo e ogni seek
+// va in rete: lo scrub scatta o resta fermo. Quindi il video si scarica tutto in memoria (percentuale
+// reale), diventa un blob locale e viene "sbloccato" con un play/pausa muto prima di liberare lo scroll.
+// ---------------------------------------------------------------------------------------------
+const pctEl = $('.preload__num'), lineEl = $('.preload__line b');
+const shown = { v: 0 };
+const setProgress = (k) => gsap.to(shown, {
+  v: k, duration: 0.4, ease: 'power2.out', overwrite: true,
+  onUpdate: () => { pctEl.textContent = Math.round(shown.v * 100); lineEl.style.transform = `scaleX(${shown.v})`; },
+});
+
+async function fetchVideo(url, onProgress) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    const total = +res.headers.get('content-length') || 0;
+    if (!res.body || !total) { const b = await res.blob(); onProgress(1); return URL.createObjectURL(b); }
+    const reader = res.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      onProgress(Math.min(got / total, 1));
+    }
+    return URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+  } catch (e) {
+    onProgress(1);
+    return url; // ripiego: streaming normale
+  }
+}
+
+const waitEvent = (el, ev, ms) => new Promise((r) => { el.addEventListener(ev, r, { once: true }); setTimeout(r, ms); });
+
+async function loadAll() {
+  setProgress(0.02);
+  const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+  // su telefono una versione più leggera (640 px, 644 KB invece di 2 MB): il caricamento dura un terzo
+  const src = await fetchVideo(isMobile ? video.dataset.srcMobile : video.dataset.src, (k) => setProgress(0.02 + k * 0.93));
+  video.preload = 'auto';
+  video.src = src;
+  video.load();
+  await waitEvent(video, 'loadeddata', 8000);
+  // sblocco per iOS: un play muto rende disponibili i fotogrammi ai seek successivi
+  try { await video.play(); } catch (e) { /* autoplay negato: i seek funzionano comunque col blob */ }
+  video.pause();
+  video.currentTime = 0;
+  await fonts;
+  setProgress(1);
+  await new Promise((r) => setTimeout(r, 450));
+}
+
+// apertura: la linea del caricamento diventa la fessura da cui lo schermo si apre come un taglio
 gsap.set('.slice__half span, .nav, .tc', { autoAlpha: 0 });
-boot([mediaReady(video)], {
-  onReady: () => {
-    const d = reducedMotion ? 0.01 : 1;
-    gsap.timeline({ delay: 0.15 })
-      .to('.bars__top', { scaleY: 0, duration: 1.5 * d, ease: 'expo.inOut' }, 0)
-      .to('.bars__bot', { scaleY: 0, duration: 1.5 * d, ease: 'expo.inOut' }, 0)
-      .fromTo('.slice__half span', { autoAlpha: 0, scale: 1.08, letterSpacing: '0.04em' }, { autoAlpha: 1, scale: 1, letterSpacing: '-0.045em', duration: 1.6 * d, ease: 'expo.out' }, 0.5)
-      .to(intro, { k: 1, duration: 0.8 * d }, 1.1)
-      .to('.nav, .tc', { autoAlpha: 1, duration: 0.8 * d }, 1.2);
-    ScrollTrigger.refresh();
-  },
+loadAll().then(() => {
+  const d = reducedMotion ? 0.01 : 1;
+  document.documentElement.classList.remove('is-loading');
+  window.scrollTo(0, 0);
+  if (lenis) lenis.start();
+  gsap.timeline()
+    .to('.preload__pct, .preload__note, .preload__brand', { autoAlpha: 0, y: -12, duration: 0.45 * d, ease: 'power2.in' }, 0)
+    .to('.preload__line', { width: '100vw', duration: 0.55 * d, ease: 'expo.inOut' }, 0.15)
+    .to('.preload__line b', { background: '#fff3dd', duration: 0.2 }, 0.5)
+    .to('.preload__line', { autoAlpha: 0, duration: 0.5 * d }, 0.85)
+    .to('.bars__top', { scaleY: 0, duration: 1.5 * d, ease: 'expo.inOut' }, 0.6)
+    .to('.bars__bot', { scaleY: 0, duration: 1.5 * d, ease: 'expo.inOut' }, 0.6)
+    .fromTo('.slice__half span', { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: 1.6 * d, ease: 'expo.out' }, 1.0)
+    .to(intro, { k: 1, duration: 0.8 * d }, 1.6)
+    .to('.nav, .tc', { autoAlpha: 1, duration: 0.8 * d }, 1.7)
+    .add(() => document.querySelector('.preload').remove());
+  ScrollTrigger.refresh();
 });

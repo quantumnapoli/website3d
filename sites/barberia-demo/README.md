@@ -39,6 +39,15 @@ Precisazioni del committente, durante il lavoro:
 | hero | rasoio con occhio riflesso → capelli in volo → taglio sul cliente → salone → scena riflessa sul rasoio sul marmo | `happy_wan` (generato dal committente su Higgsfield, job `69b737a1`) | 480p | 10 s | nessun taglio, un salto a 5,0 s (capelli → salone), accettato dal committente come riferimento | `media/hero.mp4` (all-intra per lo scrub, 2 MB) |
 
 - Grana pellicola e vignettatura in CSS nascondono la bassa risoluzione.
+- `media/hero-m.mp4`: versione per telefono (640 px, all-intra, 644 KB) per caricare in un terzo del tempo.
+
+## Caricamento (fix mobile)
+
+Su mobile, soprattutto iPhone, il browser non scarica il video in anticipo: ogni seek dello scrub andava in rete e il video
+scattava o restava fermo. Ora il video si scarica tutto in memoria con `fetch` (percentuale reale a schermo), diventa un
+blob locale, viene sbloccato con un play/pausa muto e solo dopo si libera lo scroll (bloccato durante il caricamento).
+La linea del caricamento diventa la fessura da cui si apre lo schermo. Verificato con rete simulata a 1,5 Mbit/s su
+profilo iPhone 13: caricamento in ~12 s e scrub funzionante.
 - Un render a 1080p (job `6bcd1164`, 48 crediti) era partito prima della regola "sempre 480p" e non si poteva annullare: non è usato.
 
 ## Deroghe rispetto a `docs/PROMPT-BASE.md`
