@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- /wear senza barra finale: i percorsi relativi (../) funzionano solo con la barra -->
+  <script>if (!location.pathname.endsWith('/')) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wardrobe 01 — 2Buttons</title>
+  <meta name="description" content="A black shell jacket built in code, in 3D, that moves to the music.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#dcdcd9">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23dcdcd9'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
+  <link rel="preload" href="../fonts/Gatega-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="wear.css">
+  <script type="importmap">{ "imports": { "three": "../_shared/vendor/three.module.min.js" } }</script>
+  <script type="module" src="wear.js"></script>
+</head>
+<body>
+  <canvas id="stage" aria-label="A black shell jacket in 3D"></canvas>
+
+  <header class="top">
+    <a class="top__brand" href="../">2Buttons</a>
+    <p class="top__page">Wardrobe <span class="js-count">01 / 04</span></p>
+    <button type="button" class="top__play js-play" aria-pressed="false">Play music</button>
+  </header>
+
+  <!-- binario orizzontale: lo scroll verticale lo fa scorrere di lato -->
+  <main class="rail js-rail">
+    <section class="panel">
+      <p class="panel__eyebrow">Wardrobe 01</p>
+      <h1 class="panel__title">Shell<br>jacket</h1>
+      <p class="panel__text">Black technical shell, high funnel collar, hood. Built in code, no scan, no photo.</p>
+      <p class="panel__hint">Scroll <span aria-hidden="true">→</span></p>
+    </section>
+    <section class="panel">
+      <p class="panel__eyebrow">02 — Back</p>
+      <h2 class="panel__title">All the<br>way round</h2>
+      <p class="panel__text">Raglan sleeves, curved panels, elastic cuffs. The hem has a drawcord and a pull that swings.</p>
+    </section>
+    <section class="panel">
+      <p class="panel__eyebrow">03 — Hood</p>
+      <h2 class="panel__title">Inside<br>the hood</h2>
+      <p class="panel__text">Grey lining, blue tape on every seam. The bit nobody sees, until now.</p>
+    </section>
+    <section class="panel">
+      <p class="panel__eyebrow">04 — Move</p>
+      <h2 class="panel__title">Let it<br>move</h2>
+      <p class="panel__text">No body inside. The jacket keeps the beat on its own: sleeves, hem and hood follow the music.</p>
+      <button type="button" class="panel__go js-play">Play music</button>
+    </section>
+  </main>
+
+  <div class="progress" aria-hidden="true"><span class="js-bar"></span></div>
+  <p class="loading js-load" aria-live="polite">Loading</p>
+</body>
+</html>

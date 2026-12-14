@@ -723,3 +723,10 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   pugno alzato. Materiali fisici: MeshPhysicalMaterial con sheen sul tessuto, mappa `models/*-mat.png`
   (R sheen, G rugosità, B pelle), RoomEnvironment, MSAA, bloom e grading. Texture ripulite dai graffi chiari.
   Modelli Meshy 7.1 (scheletro Mixamo). Verifica: `dance/?auto&track=basement&beat=17.5`, primo piano `&focus=0|1`.
+  Stato: in sospeso (il committente non è convinto della versione DJ).
+- Pagina di prova `/wear` (non collegata dalla homepage): un capo d'abbigliamento in 3D alla volta, su fondo grigio
+  neutro da foto prodotto, con scorrimento orizzontale a quattro pannelli (fronte, retro, interno del cappuccio,
+  in movimento). Primo capo: giacca tecnica nera con cappuccio, costruita tutta in codice (nessun modello generato,
+  zero crediti): superfici a cartamodello, cuciture in rilievo disegnate su canvas, fodera grigia con nastro azzurro,
+  scheletro invisibile di 8 ossa che balla sul battito delle tracce di `/dance`, molle su orlo, cappuccio e tiretto.
+  Nessun logo né marchio. Verifica: `wear/?auto&p=0..3`, `&dance&beat=N`.
