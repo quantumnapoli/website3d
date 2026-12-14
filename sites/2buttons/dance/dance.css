@@ -63,7 +63,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 999px; background: rgb(6 6 7 / .55); font-size: 14px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   transition: border-color .3s, background .3s; }
 .who small { font-size: 12px; color: var(--muted); }
-.who__dot { width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); }
+.who__dot { width: 18px; height: 18px; border-radius: 50%; background: var(--c); }
 .who--blue { --c: var(--blue); }
 .who--red { --c: var(--red); }
 .who[aria-pressed='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, rgb(6 6 7 / .6)); }
