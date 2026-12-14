@@ -151,6 +151,7 @@ function withSprings(mat) {
 const garment = new THREE.Group();
 garment.position.y = -Y0;
 scene.add(garment);
+const pieces = [];
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 async function loadGarment() {
   const gltf = await loader.loadAsync('models/hoodie.glb');
@@ -172,7 +173,7 @@ async function loadGarment() {
     const m = new THREE.SkinnedMesh(geo, withSprings(MAT[key].clone()));
     m.castShadow = true; m.frustumCulled = false;
     if (first) { m.add(bRoot); first = false; }
-    m.bind(skeleton); garment.add(m);
+    m.bind(skeleton); garment.add(m); pieces.push(m);
   }
 }
 
@@ -289,6 +290,7 @@ function animate(t, dt) {
     setRot(up, ax * d, 0, s * (az * d + br * 0.008));
     setRot(fo, fx * d, 0, 0);
   }
+  applyGrab(dt);
 
   // --- molle: il movimento del bacino guida orlo e cappuccio, con ritardo e rimbalzo ---
   const rp = bRoot.position.clone();
@@ -327,6 +329,101 @@ function stageFor(p) {
   return o;
 }
 
+/* ================= presa: tocchi la felpa e il pezzo segue il dito ================= */
+// Afferri una manica: il braccio punta verso il dito (la spalla ruota, l'avambraccio si piega un po').
+// Afferri il cappuccio: il collo si gira verso il dito. Afferri il corpo: la felpa si sposta e si inclina come
+// appesa a una gruccia. Quando lasci, ogni pezzo torna a posto con una molla smorzata, quindi oscilla un po'.
+// Trascinando fuori dalla felpa la fai girare, con inerzia.
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const grab = {
+  on: false, part: null, plane: new THREE.Plane(), start: V(), target: V(),
+  // stato delle molle: vettori di rotazione (asse × angolo) per braccia e collo, spostamento per il corpo
+  armL: { x: V(), v: V(), t: V() }, armR: { x: V(), v: V(), t: V() }, neck: { x: V(), v: V(), t: V() }, body: { x: V(), v: V(), t: V() },
+  yaw: 0, yawV: 0, lastX: 0, dragYaw: false,
+};
+function pointerRay(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+const toLocal = (w) => garment.worldToLocal(w.clone()); // coordinate del modello (quelle dei pesi)
+function hitGarment(e) {
+  pointerRay(e);
+  const h = ray.intersectObjects(pieces, false)[0];
+  return h || null;
+}
+function begin(e) {
+  const h = hitGarment(e);
+  grab.lastX = e.clientX;
+  if (!h) { grab.dragYaw = true; return false; }
+  const p = toLocal(h.point);
+  grab.part = p.y > 1.55 && Math.abs(p.x) < 0.2 ? 'neck' : Math.abs(p.x) > 0.24 ? (p.x > 0 ? 'armL' : 'armR') : 'body';
+  grab.on = true; grab.start.copy(p); grab.target.copy(p);
+  grab.plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(V()).negate(), h.point);
+  canvas.classList.add('is-grab');
+  return true;
+}
+function move(e) {
+  if (grab.dragYaw) { const dx = e.clientX - grab.lastX; grab.lastX = e.clientX; grab.yawV = dx * 0.012; grab.yaw += grab.yawV; return; }
+  if (!grab.on) return;
+  pointerRay(e);
+  const w = ray.ray.intersectPlane(grab.plane, V());
+  if (w) grab.target.copy(toLocal(w));
+}
+function end() { grab.on = false; grab.dragYaw = false; canvas.classList.remove('is-grab'); }
+canvas.addEventListener('pointerdown', (e) => { if (begin(e)) canvas.setPointerCapture(e.pointerId); });
+addEventListener('pointermove', move);
+addEventListener('pointerup', end); addEventListener('pointercancel', end);
+// sul telefono: se il dito parte sulla felpa la pagina non scorre, altrimenti lo scroll resta libero
+canvas.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t && hitGarment(t)) e.preventDefault(); }, { passive: false });
+
+const _q = new THREE.Quaternion(), _a = V(), _b = V();
+// rotazione (vettore asse×angolo) che porta la direzione a su b, limitata
+function rotvec(a, b, max) {
+  _q.setFromUnitVectors(a.clone().normalize(), b.clone().normalize());
+  const ang = 2 * Math.acos(clamp(_q.w, -1, 1)); if (ang < 1e-5) return V();
+  const ax = V(_q.x, _q.y, _q.z).normalize();
+  return ax.multiplyScalar(Math.min(ang, max));
+}
+function springStep(s, k, c, dt) {
+  s.v.addScaledVector(s.t.clone().sub(s.x).multiplyScalar(k).sub(s.v.clone().multiplyScalar(c)), dt);
+  s.x.addScaledVector(s.v, dt);
+}
+function premul(b, rv, f = 1) {
+  const ang = rv.length() * f; if (ang < 1e-5) return;
+  b.quaternion.premultiply(_q.setFromAxisAngle(rv.clone().normalize(), ang));
+}
+function applyGrab(dt) {
+  dt = Math.min(dt, 1 / 30);
+  for (const k of ['armL', 'armR', 'neck', 'body']) grab[k].t.set(0, 0, 0);
+  if (grab.on) {
+    const T = grab.target;
+    if (grab.part === 'armL' || grab.part === 'armR') {
+      const sh = grab.part === 'armL' ? P.sh : mir(P.sh);
+      grab[grab.part].t.copy(rotvec(grab.start.clone().sub(sh), T.clone().sub(sh), 1.6));
+    } else if (grab.part === 'neck') {
+      grab.neck.t.copy(rotvec(grab.start.clone().sub(P.neck), T.clone().sub(P.neck), 0.9));
+    } else {
+      grab.body.t.copy(T.clone().sub(grab.start)).clampLength(0, 0.3);
+    }
+  }
+  // molle: morbide mentre tieni, con rimbalzo quando lasci
+  springStep(grab.armL, 55, 6.5, dt); springStep(grab.armR, 55, 6.5, dt);
+  springStep(grab.neck, 45, 5.5, dt); springStep(grab.body, 40, 4.5, dt);
+  premul(bUL, grab.armL.x); premul(bFL, grab.armL.x, 0.35);
+  premul(bUR, grab.armR.x); premul(bFR, grab.armR.x, 0.35);
+  premul(bNeck, grab.neck.x);
+  premul(bChest, grab.neck.x, 0.25);
+  // corpo: si sposta verso il dito e si inclina come appeso per il cappuccio; le maniche restano indietro
+  const o = grab.body.x;
+  bRoot.position.add(o);
+  premul(bRoot, V(o.z * 1.6, 0, -o.x * 1.6));
+  premul(bUL, V(0, 0, -o.x * 2.5 + o.y * 3)); premul(bUR, V(0, 0, -o.x * 2.5 - o.y * 3));
+  // giro libero con inerzia
+  if (!grab.dragYaw) { grab.yawV *= Math.exp(-dt * 3); grab.yaw += grab.yawV; }
+}
+
 /* ================= ciclo ================= */
 const loadEl = $('.js-load');
 let pointerX = 0;
@@ -349,7 +446,7 @@ function frame(now) {
 
   const st = stageFor(pSmooth);
   garment.position.x = st.x;
-  garment.rotation.y = st.yaw + pointerX * 0.15 * (fixedP === null ? 1 : 0);
+  garment.rotation.y = st.yaw + grab.yaw + (grab.on ? 0 : pointerX * 0.12 * (fixedP === null ? 1 : 0));
   // la camera resta quasi al centro: la felpa si sposta di lato e lascia spazio al testo
   const cx = st.x * 0.12;
   camT.set(cx, st.ty, 0);
@@ -361,7 +458,7 @@ function frame(now) {
 
 loadGarment().then(() => {
   loadEl.classList.add('is-off');
-  window.__wear = { ready: true, bones: { bRoot, bNeck }, U };
+  window.__wear = { ready: true, bones: { bRoot, bNeck }, U, grab, screen: (x, y, z) => { const v = garment.localToWorld(V(x, y, z)).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
   requestAnimationFrame(frame);
 }).catch((e) => { loadEl.textContent = 'Could not load the model'; console.error(e); });
 if (!q.has('auto')) buffer(TRACKS[0]).catch(() => {});
