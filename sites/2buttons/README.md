@@ -712,3 +712,11 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   maschera di nitidezza, vignetta ellittica nella luce (centro 0,5/0,36, raggi 0,52/0,62) e sfumatura del 32% in basso.
 - Da confermare: il canale di contatto, la palette definitiva, i lavori veri da mettere in portfolio, "2Buttons" o
   "Two Buttons" come nome, i testi delle schede "About" di Massimo e Guglielmo.
+- Pagina di prova `/dance` (non collegata dalla homepage): Massimo e Guglielmo in 3D ballano sulle sette basi del
+  mixer e cambiano ballo quando cambia la base (sul primo battito della battuta). Modelli Meshy 7.1 multi-immagine
+  da tre viste per persona (150k triangoli, texture PBR, scheletro Mixamo); otto clip di ballo della libreria Meshy
+  estratte in JSON in `dance/clips/` con periodo del battito e primo colpo misurati sul bacino; per Guglielmo, che ha
+  pose di riposo diverse, le clip sono ritargettate osso per osso in `dance/clips/guglielmo/`. La velocità della clip
+  segue il BPM e una correzione di fase a ogni battito tiene il colpo del corpo sulla cassa. Difetti noti: graffi
+  chiari sulle texture scure, punte delle dita di Guglielmo scure, Guglielmo senza ossa di indice e anulare.
+  Verifica: `dance/?auto&mood=hard&t=1.3` (mood idle/soft/hard/rock, `t` secondi di clip).

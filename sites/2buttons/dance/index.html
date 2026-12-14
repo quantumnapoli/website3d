@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- /dance senza barra finale: i percorsi relativi (../) puntano alla radice giusta solo con la barra -->
+  <script>if (!location.pathname.endsWith('/')) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dance — 2Buttons</title>
+  <meta name="description" content="Massimo and Guglielmo, in 3D, dancing to the 2Buttons mixer.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060607">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23060607'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
+  <link rel="preload" href="../fonts/Gatega-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="dance.css">
+  <script type="importmap">{ "imports": { "three": "../_shared/vendor/three.module.min.js" } }</script>
+  <script type="module" src="dance.js"></script>
+</head>
+<body>
+  <canvas id="stage" aria-label="Massimo and Guglielmo dancing in 3D"></canvas>
+
+  <header class="top">
+    <a class="top__brand" href="../">2Buttons</a>
+    <p class="top__page">Dance floor</p>
+    <button type="button" class="top__sound js-power" aria-pressed="true">Sound on</button>
+  </header>
+
+  <!-- caricamento, poi il primo gesto che accende l'audio -->
+  <section class="gate js-gate" aria-live="polite">
+    <div class="gate__in">
+      <p class="gate__eyebrow">Massimo &amp; Guglielmo</p>
+      <h1 class="gate__title">Two buttons.<br>One dance floor.</h1>
+      <p class="gate__load js-load">Loading the dancers <span class="js-pct">0</span>%</p>
+      <button type="button" class="gate__go js-go" hidden>Play the music</button>
+    </div>
+  </section>
+
+  <section class="dock" aria-label="Music">
+    <div class="dock__now">
+      <p class="dock__name"><b class="js-name">—</b> <span class="js-meta"></span></p>
+      <ol class="dock__beat js-beat" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+    </div>
+    <div class="dock__who">
+      <button type="button" class="who who--blue js-who" data-i="0"><span class="who__dot" aria-hidden="true"></span><span>01 Massimo</span><small class="js-who-t">Rock</small></button>
+      <button type="button" class="who who--red js-who" data-i="1"><span class="who__dot" aria-hidden="true"></span><span>02 Guglielmo</span><small class="js-who-t">House</small></button>
+    </div>
+    <ol class="dock__list js-list" aria-label="Bases"></ol>
+  </section>
+
+  <p class="hint">Drag to turn around them</p>
+</body>
+</html>
