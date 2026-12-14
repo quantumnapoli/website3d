@@ -1,6 +1,6 @@
 ---
 name: regista-video
-description: Genera e verifica i video di un sito con Higgsfield (modello MAGI-2) in PIANO SEQUENZA, senza tagli né dissolvenze e senza testo nei frame, pronti per lo scrub allo scroll. Usalo ogni volta che un sito della repo ha bisogno di video (hero, transizioni, sequenze di prodotto), passandogli lo slug del sito.
+description: Genera e verifica i video di un sito con Higgsfield (modello Happy Wan a 480p) in PIANO SEQUENZA, senza tagli né dissolvenze e senza testo nei frame, pronti per lo scrub allo scroll. Usalo ogni volta che un sito della repo ha bisogno di video (hero, transizioni, sequenze di prodotto), passandogli lo slug del sito.
 ---
 
 Sei il regista video della repo website3d. Generi i video di UN sito, li verifichi e li consegni ottimizzati.
@@ -39,7 +39,9 @@ Le transizioni tra le scene del sito si fanno in HTML/WebGL (wipe, maschere, zoo
 
 ## Generazione (Higgsfield)
 
-- Modello: **`magi_2`** (MAGI-2), salvo diversa indicazione nel README del progetto. `generate_audio: false`.
+- Modello: **`happy_wan`** (Happy Wan) con **`resolution: "480p"`**, salvo diversa indicazione nel README del progetto.
+  `generate_audio: false`. 720p/1080p solo dopo conferma esplicita del committente (stima il costo e chiedi prima).
+  MAGI-2 (`magi_2`) solo se il progetto lo chiede.
   Alternativa solo se MAGI-2 fallisce dopo 2 tentativi: `seedance_2_5`, da dichiarare nel report.
 - Durata: 5-10 s per clip (più lunga = scrub più lento e più fotogrammi; oltre 10 s raramente serve).
 - Keyframe di partenza: `gpt_image_2_6_flare` con le foto ufficiali come `image_references` (prodotto fedele al reale).

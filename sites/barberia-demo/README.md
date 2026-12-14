@@ -8,64 +8,51 @@
 >
 > Possiamo utilizzare eventualmente anche Higgsfield con EP1, 12 secondi. E fare uno scroll, oppure utilizzare solo ed esclusivamente effetti 3D wow. Fammi solo la parte di scroll iniziale della Hero.
 
-Precisazione del committente, durante il lavoro: "la demo deve essere generica".
+Precisazioni del committente, durante il lavoro:
+- "la demo deve essere generica".
+- Prima versione (testa procedurale Three.js) bocciata: "il 3D così non va bene", "più semplice ma effetto wow", "vedi l'ultimo video fatto da happywan".
+- "sempre a 480p": video Higgsfield di base con Happy Wan a 480p; per risoluzioni maggiori serve la conferma del committente.
 
 ## Dati del progetto
 
-- **Brand**: nessuno. È una demo generica per barberie: "Barberia" è un wordmark segnaposto.
+- **Brand**: nessuno. Demo generica per barberie: "Barberia" è un wordmark segnaposto.
 - **Settore** (`sector`): `barber`
-- **Sito di riferimento**: giovanniaiellobarberia.com. Il container non lo raggiunge (host non consentito dalla rete),
-  quindi la demo non usa dati, logo o foto del sito. Coerente con la richiesta di una demo generica.
-- **Ambito**: solo la hero (scroll iniziale), non un sito completo.
-- **Informazioni verificate**: nessuna. Testi evocativi senza fatti (niente indirizzi, prezzi, servizi reali).
+- **Ambito**: solo la hero (scroll iniziale).
+- **Informazioni verificate**: nessuna. Testi evocativi senza fatti.
 
-## Concept
+## Concept (v2)
 
-- **Idea portante**: "Si arriva così. Si esce così." Lo scroll è la seduta dal barbiere.
-- **Prodotto eroe**: le forbici (3D procedurale: lame estruse in acciaio, gambi, anelli brunito, vite in ottone)
-  e una testa da manichino in porcellana con capelli veri in shader.
-- **Processo raccontato dallo scroll**: la testa emerge dal buio → i capelli crescono → le forbici girano intorno alla testa
-  (tempia → nuca → tempia) tagliando una sfumatura bassa, poi passano sulla cima → la testa si gira di 3/4, wordmark e CTA.
-- **Particelle**: le ciocche tagliate (fino a 24.000 ciocche) cadono legate allo scroll: se ti fermi restano sospese
-  a mezz'aria (bullet time), se torni su risalgono e si riattaccano. Polvere nel fascio di luce.
-- **Morphing**: crescita dei capelli (rasato → lunghi) e cambio di forma del taglio (lunghi → sfumatura con ciuffo).
-- **Palette e font**: nero caldo `#0c0a09`, osso `#efe7dc`, ottone `#c9a36a`. Bodoni Moda (display) + Archivo (etichette).
-- **Call to action**: sì, segnaposto: "Prenota" nella nav e "Prenota il tuo posto" nel finale (link interni `#prenota`).
+- **Idea portante**: il video è la storia, la tipografia reagisce ai suoi momenti. Lo scroll muove il tempo del film (timecode in basso).
+- **Apertura**: lo schermo si apre come un taglio (due barre nere che si separano da una fessura) e compare "Barberia" sopra il rasoio.
+- **Il taglio**: quando la lama attraversa il quadro (~1,6 s del video) una linea di luce taglia il titolo lungo la diagonale
+  e le due metà scivolano via in direzioni opposte, mentre esplodono i capelli.
+- **I capelli**: "Ogni capello al suo posto." arriva a lettere sparse che si ricompongono insieme ai capelli che diventano un taglio.
+- **Il gesto**: "Un gesto. Una firma." con reveal a maschera mentre il barbiere rifinisce.
+- **Finale**: il nome atterra nello spazio vuoto del marmo accanto al rasoio, con "Taglio · Barba · Rituale" e CTA.
+- **Palette e font**: nero `#070707`, osso `#f1ebe2`, ottone `#c9a36a`. Bodoni Moda + Archivo.
+- **Call to action**: sì, segnaposto ("Prenota" nella nav, "Prenota il tuo posto" nel finale, link interni).
 
 ## Video
 
-**Deroga dichiarata**: nessun video. Il committente ha lasciato la scelta tra video Higgsfield e "solo effetti 3D wow";
-si è scelto il 3D procedurale puro (controllo totale del taglio, scrub reversibile, nessun credito speso).
-Un video Higgsfield si può aggiungere in seguito come sfondo della fase finale.
+| clip | scena | modello | risoluzione | durata | check-video | file |
+|---|---|---|---|---|---|---|
+| hero | rasoio con occhio riflesso → capelli in volo → taglio sul cliente → salone → scena riflessa sul rasoio sul marmo | `happy_wan` (generato dal committente su Higgsfield, job `69b737a1`) | 480p | 10 s | nessun taglio, un salto a 5,0 s (capelli → salone), accettato dal committente come riferimento | `media/hero.mp4` (all-intra per lo scrub, 2 MB) |
 
-## Storyboard (hero pinnata con `position: sticky`, 640vh, timeline GSAP scrubbata)
+- Grana pellicola e vignettatura in CSS nascondono la bassa risoluzione.
+- Un render a 1080p (job `6bcd1164`, 48 crediti) era partito prima della regola "sempre 480p" e non si poteva annullare: non è usato.
 
-| p (0..1) | Scena | 3D | Tipografia |
-|---|---|---|---|
-| 0 – 0.06 | Apertura | le forbici arrivano dal fondo ruotando e fanno il primo colpo (clic/tap = colpo) | "L'arte del taglio" sale riga per riga |
-| 0.06 – 0.34 | Arrivo | la testa emerge dal basso, i capelli crescono, la luce passa da fredda a calda | "Si arriva così." |
-| 0.38 – 0.70 | Lama | orbita della camera dietro la testa insieme alle forbici, sfumatura e pioggia di ciocche | "Una lama. Un gesto preciso." |
-| 0.70 – 0.80 | Sfumatura | passaggio sulla cima da dietro in avanti | "Sfumatura a mano, millimetro per millimetro." |
-| 0.80 – 1 | Uscita | testa di 3/4, luce oro, forbici chiuse a riposo | "Si esce così." + wipe del wordmark + CTA |
+## Deroghe rispetto a `docs/PROMPT-BASE.md`
 
-## Checklist
+- Niente scena Three.js: bocciata dal committente in favore di "più semplice ma effetto wow". Il motore condiviso resta per GSAP/Lenis.
+- Il video ha un salto a 5,0 s invece del piano sequenza puro: è il video scelto dal committente.
 
-- [ ] Video Higgsfield (deroga, vedi sopra)
-- [x] Scena Three.js narrativa con camera movement (crane, dolly, orbita di ~220°)
-- [x] Parallax multilivello (parola gigante di fondo, bagliore, scena 3D, polvere, testi)
-- [x] Morphing (crescita e taglio dei capelli)
-- [x] Transizioni non banali (wipe del wordmark con clip-path, cambio di temperatura della luce)
-- [x] Reveal tipografici
-- [x] Sezione pinnata con timeline in scrub
-- [x] Illuminazione dinamica (rig agganciato alla camera, fascio volumetrico, temperatura che cambia)
-- [x] Effetti particellari (ciocche tagliate, polvere)
-- [x] Microinterazioni (cursore, puntatore che muove camera e forbici, clic = colpo di forbice, pulsanti magnetici)
-- [x] Fallback senza WebGL (testi leggibili), mobile con 9.000 ciocche invece di 24.000
-- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=barberia-demo`: PASS)
-- [x] Screenshot desktop e mobile controllati
+## Verifiche
+
+- `scripts/test-sites.mjs --only=barberia-demo`: FAIL atteso solo per assenza di canvas WebGL (deroga); zero errori JS, zero 404, video pronto, ScrollTrigger attivo su desktop e mobile.
+- Screenshot desktop e mobile controllati a ogni fase (titolo, taglio, capelli, gesto, finale).
+- Server locale di prova: serve il supporto alle richieste Range per lo scrub (Netlify lo ha; `python -m http.server` no).
 
 ## Stato e note
 
 - Stato: pubblicata.
 - URL: https://barberia-3d-demo.netlify.app
-- Le misure di fluidità fatte qui girano su GPU software: va provata su un laptop e un telefono reali.

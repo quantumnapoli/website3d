@@ -51,8 +51,8 @@ Esempi di direzione (solo per capire il metodo, il concept vero sta nel README d
 
 ## Regole sui video (valgono per ogni sito)
 
-- **Generatore**: Higgsfield. **Modello di default: MAGI-2** (`magi_2`). Altri modelli solo se il progetto lo chiede
-  o se MAGI-2 non rende (vedi `docs/BRIEF.md` §5).
+- **Generatore**: Higgsfield. **Modello di default: Happy Wan** (`happy_wan`) **a 480p**. Per salire a 720p/1080p serve la
+  conferma esplicita del committente prima di generare. Altri modelli (es. MAGI-2) solo se il progetto lo chiede (vedi `docs/BRIEF.md` §5).
 - **Piano sequenza**: ogni video è un'unica ripresa continua, senza tagli, dissolvenze, fade o cambi di scena.
   Le trasformazioni avvengono fisicamente dentro la ripresa (il prodotto si scompone, cambia colore, si deforma),
   mai sfumando un'immagine in un'altra: con lo scrub una sfumatura resta a metà come immagine fantasma.

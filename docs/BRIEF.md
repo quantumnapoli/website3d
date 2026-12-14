@@ -81,10 +81,13 @@ Qualità tecnica:
 Modelli verificati il 28/11/2026 (via `models_explore`):
 - **Immagini**: `gpt_image_2_6_flare` (richiesto dal cliente). `quality: "high"`, `resolution: "2k"`.
   Costo ~2,25 crediti/immagine. Accetta `image_references` (fino a 16).
-- **Video**: `magi_2` (MAGI-2). 1080p fisso, 4-30 s, ruoli `start_image` / `end_image` oppure
+- **Video, default (dal 14/12/2026)**: `happy_wan` (Happy Wan) a **`resolution: "480p"`**, 2-45 s, `generate_audio: false`.
+  Ruoli: `start_image` / `end_image` oppure `image_references`. **Risoluzioni superiori (720p, 1080p) solo dopo conferma
+  esplicita del committente**: stima il costo con `estimate_video_cost` e chiedi prima di lanciare.
+- **Video, alternativa**: `magi_2` (MAGI-2). 1080p fisso, 4-30 s, ruoli `start_image` / `end_image` oppure
   `image_references` (non combinabili con start_image). Costo 2,5 crediti/secondo.
   Usare `generate_audio: false` (i video sono muti e scrubbati). Render lenti: lanciarli presto.
-  **Modello di default per i video: MAGI-2** (`magi_2`), salvo diversa indicazione nel README del progetto.
+  MAGI-2 si usa solo se il progetto lo chiede (il default è Happy Wan 480p, vedi sopra).
 - Alternativa video se MAGI-2 fallisce o non rende: `seedance_2_5` (`mode: "omni_reference"` per i frame).
 
 Flusso consigliato:

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Barberia — Il Taglio · hero 3D demo</title>
-  <meta name="description" content="Demo di hero cinematica 3D per barberie: una testa emerge dal buio, le forbici eseguono una sfumatura allo scroll.">
+  <title>Barberia — Il Taglio · hero demo</title>
+  <meta name="description" content="Demo di hero cinematica per barberie: il rasoio taglia il titolo, i capelli diventano un taglio, la scena finisce riflessa sulla lama.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0c0a09">
+  <meta name="theme-color" content="#070707">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c9a36a'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,61 +22,57 @@
 <body>
   <div class="loader"><div class="loader__inner"><span>Barberia</span><div class="loader__bar"><i></i></div></div></div>
 
-  <!-- piano di fondo (parallax lento): bagliore e parola gigante dietro alla scena 3D -->
-  <div class="backdrop" aria-hidden="true">
-    <div class="backdrop__glow"></div>
-    <div class="backdrop__word">Taglio</div>
-  </div>
-  <canvas id="gl" aria-hidden="true"></canvas>
-
   <header class="nav">
     <a class="nav__logo" href="#top" aria-label="Barberia, torna all'inizio">Barberia</a>
-    <a class="btn btn--ghost nav__cta" href="#prenota">Prenota</a>
+    <a class="btn btn--ghost" href="#prenota" data-magnetic>Prenota</a>
   </header>
 
   <main id="top">
     <section class="hero" id="hero" aria-label="Il taglio, raccontato dallo scroll">
       <div class="hero__stage">
-
-        <!-- 0 · apertura -->
-        <div class="beat beat--intro" data-beat="intro">
-          <p class="kicker">Barberia · dal 1º taglio all'ultimo dettaglio</p>
-          <h1 class="hero__title"><span class="line">L'arte</span><span class="line line--i">del taglio</span></h1>
+        <!-- video in scrub: il tempo del video segue lo scroll -->
+        <div class="film">
+          <video class="film__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <div class="film__vignette"></div>
+          <div class="film__grain"></div>
         </div>
 
-        <!-- 1..3 · battute di racconto -->
-        <p class="beat beat--line beat--left" data-beat="arrive"><em>Si arriva</em> così.</p>
-        <p class="beat beat--line beat--left" data-beat="blade">Una lama.<br>Un gesto preciso.</p>
-        <p class="beat beat--line beat--left" data-beat="fade">Sfumatura a mano,<br><em>millimetro</em> per millimetro.</p>
+        <!-- 1 · il titolo che il rasoio taglia in due -->
+        <div class="slice" aria-hidden="true">
+          <div class="slice__half slice__half--a"><span>Barberia</span></div>
+          <div class="slice__half slice__half--b"><span>Barberia</span></div>
+          <i class="slice__line"></i>
+        </div>
+        <h1 class="sr-only">Barberia — l'arte del taglio</h1>
+        <p class="kicker beat-intro">L'arte del taglio</p>
 
-        <!-- 4 · finale -->
-        <div class="beat beat--final" data-beat="final" id="prenota">
-          <p class="final__pre"><em>Si esce</em> così.</p>
-          <h2 class="final__title">Barberia</h2>
-          <p class="final__sub">Taglio <span>·</span> Barba <span>·</span> Rituale</p>
+        <!-- 2 · i capelli che si ricompongono: le lettere arrivano sparse e si mettono in ordine -->
+        <p class="scatter" data-scatter>Ogni capello<br><em>al suo posto.</em></p>
+
+        <!-- 3 · il gesto -->
+        <p class="gesture"><span class="m"><span>Un gesto.</span></span><span class="m"><span><em>Una firma.</em></span></span></p>
+
+        <!-- 4 · finale sulla lama -->
+        <div class="final" id="prenota">
+          <h2 class="final__title"><span class="m"><span>Barberia</span></span></h2>
+          <p class="final__sub">Taglio <b>·</b> Barba <b>·</b> Rituale</p>
           <a class="btn btn--solid" href="#prenota" data-magnetic>Prenota il tuo posto</a>
         </div>
 
-        <!-- indicatore di avanzamento del taglio -->
-        <ol class="steps" aria-hidden="true">
-          <li data-step="0">Arrivo</li>
-          <li data-step="1">Lama</li>
-          <li data-step="2">Sfumatura</li>
-          <li data-step="3">Uscita</li>
-          <i class="steps__bar"><b></b></i>
-        </ol>
+        <!-- barre cinema che si aprono come un taglio all'apertura -->
+        <div class="bars" aria-hidden="true"><i class="bars__top"></i><i class="bars__bot"></i></div>
 
-        <div class="hint" aria-hidden="true"><span>Scorri per tagliare</span><i></i></div>
+        <!-- timecode e avanzamento -->
+        <div class="tc" aria-hidden="true"><span class="tc__now">00:00</span><i class="tc__bar"><b></b></i><span class="tc__end">00:10</span></div>
+        <div class="hint" aria-hidden="true"><span>Scorri</span><i></i></div>
       </div>
     </section>
 
-    <section class="after" id="after">
-      <p>Fine della hero demo.</p>
-    </section>
+    <section class="after"><p>Fine della hero demo.</p></section>
   </main>
 
   <footer class="concept-note">
-    Demo dimostrativa di una hero 3D per barberie. Nome, testi e pulsanti sono segnaposto generici, non riferiti a un'attività reale.
+    Demo dimostrativa di una hero per barberie. Nome, testi e pulsanti sono segnaposto generici, non riferiti a un'attività reale.
   </footer>
 </body>
 </html>
