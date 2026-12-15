@@ -45,6 +45,24 @@ body::after {
 .sound__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 10px 0 0 var(--blue-light); margin-right: 10px; }
 .sound[aria-pressed='false'] .sound__dot { background: var(--muted); box-shadow: 10px 0 0 var(--muted); }
 
+/* scelta del colore della vernice */
+.paints { display: flex; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(243, 242, 238, .1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.paints__dot {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--c); position: relative;
+  box-shadow: inset 0 0 0 1px rgba(243, 242, 238, .35); transition: transform .15s ease;
+}
+.paints__dot::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 2px transparent; transition: box-shadow .15s ease; }
+.paints__dot:hover { transform: scale(1.1); }
+.paints__dot.is-on::before { box-shadow: 0 0 0 2px var(--paper); }
+.paints__dot:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 5px; }
+@media (max-width: 760px) {
+  .nav { flex-wrap: wrap; gap: 10px; }
+  .nav__logo { order: 1; }
+  .sound { order: 2; }
+  .paints { order: 3; width: 100%; justify-content: center; }
+  .paints__dot { width: 32px; height: 32px; }
+}
+
 /* inquadrature */
 .shot {
   position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end;
@@ -131,7 +149,6 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .nogl { display: none; position: fixed; inset: 0; z-index: 5; place-items: center; padding: 24px; text-align: center; }
 .no-webgl .nogl { display: grid; }
 
-.concept-note { color: var(--muted); opacity: 1; padding-bottom: 150px; }
 
 @media (max-width: 760px) {
   .shot--2, .shot--4 { text-align: left; align-items: flex-start; margin-left: 0; }

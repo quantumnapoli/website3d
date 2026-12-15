@@ -27,6 +27,14 @@
 
   <header class="nav">
     <a class="nav__logo" href="#top" aria-label="Two Buttons, back to top"><img src="media/logo-two-buttons.svg" alt="Two Buttons" width="92" height="41"></a>
+    <div class="paints" role="radiogroup" aria-label="Car colour">
+      <button class="paints__dot is-on" type="button" role="radio" aria-checked="true" aria-label="Black" data-color="#0d0f16" data-metal="0.55" style="--c:#0d0f16"></button>
+      <button class="paints__dot" type="button" role="radio" aria-checked="false" aria-label="Red" data-color="#c4122e" data-metal="0.5" style="--c:#c4122e"></button>
+      <button class="paints__dot" type="button" role="radio" aria-checked="false" aria-label="Blue" data-color="#1f35c9" data-metal="0.55" style="--c:#1f35c9"></button>
+      <button class="paints__dot" type="button" role="radio" aria-checked="false" aria-label="Silver" data-color="#aeb2ba" data-metal="0.85" style="--c:#aeb2ba"></button>
+      <button class="paints__dot" type="button" role="radio" aria-checked="false" aria-label="White" data-color="#ecebe6" data-metal="0.3" style="--c:#ecebe6"></button>
+      <button class="paints__dot" type="button" role="radio" aria-checked="false" aria-label="Green" data-color="#0f5a3c" data-metal="0.5" style="--c:#0f5a3c"></button>
+    </div>
     <button class="sound" type="button" aria-pressed="true" data-hover><span class="sound__dot"></span><span class="sound__label">Sound on</span></button>
   </header>
 
@@ -75,8 +83,5 @@
 
   <div class="nogl">WebGL is not available in this browser: the test drive needs it.</div>
 
-  <footer class="concept-note">
-    Technical test by Two Buttons. The car model is a third-party 3D model used for testing; manufacturer badges are hidden. Speed and engine sound are simulated.
-  </footer>
 </body>
 </html>

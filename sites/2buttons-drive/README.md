@@ -23,6 +23,10 @@ Richieste del committente in conversazione, testuali:
 
 > inoltre non mi paice che quando tocca il bordo si rimette a posto in quel modo, deve essere più fluido/naturale
 
+> togli la scritta techniocal test...
+>
+> aggiungi in alto la possibilità di cambiaer colore alla macchina
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -69,6 +73,8 @@ Richieste del committente in conversazione, testuali:
 - **Loghi**: logo intero su entrambe le portiere (1,12 unità di larghezza, centrato in altezza sulla portiera)
   e "Two" sul cofano davanti alla presa d'aria, leggibile guardando l'auto da dietro. Sono decalcomanie
   proiettate sulla vernice; le due "o" si separano con la spinta su tutti e tre.
+- **Colore**: sei vernici (nero, rosso, blu, argento, bianco, verde) scelte dagli swatch nella barra in alto; il
+  passaggio è graduale. Tolta la nota "Technical test" in fondo alla pagina.
 - **Stemmi del costruttore**: nascosti nel codice (`BADGES` in `main.js`).
 
 ## Deroghe alle regole generali (test tecnico)

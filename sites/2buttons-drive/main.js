@@ -206,6 +206,12 @@ const releaseAll = () => { press(false); setBoost(false); steerKeys.left = steer
 window.addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { releaseAll(); sound.suspend(document.hidden); });
 
+// colore della vernice: cambia il materiale condiviso da tutti i pezzi di carrozzeria
+const paintDots = document.querySelectorAll('.paints__dot');
+paintDots.forEach((d) => d.addEventListener('click', () => {
+  paintDots.forEach((o) => { const on = o === d; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', String(on)); });
+  window.dispatchEvent(new CustomEvent('paint', { detail: { color: d.dataset.color, metal: +d.dataset.metal } }));
+}));
 soundBtn.addEventListener('click', () => {
   const on = soundBtn.getAttribute('aria-pressed') !== 'true';
   soundBtn.setAttribute('aria-pressed', String(on));
@@ -448,6 +454,17 @@ function setupMaterials(root, car) {
     // la vernice è divisa in più pezzi (anche fra i due lati): servono tutti per proiettare i loghi
     if (name === 'M_Paintjob1' || name === 'M_PaintJob2') (car.paintMeshes ||= []).push(o);
   });
+  // il cambio colore è graduale: si va dal colore attuale al nuovo in mezzo secondo
+  const target = new THREE.Color(paint.color);
+  let metalT = paint.metalness;
+  window.addEventListener('paint', (e) => { target.set(e.detail.color); metalT = e.detail.metal; car.paintDirty = true; });
+  car.paintStep = (dt) => {
+    if (!car.paintDirty) return;
+    const k = Math.min(1, dt * 7);
+    paint.color.lerp(target, k);
+    paint.metalness += (metalT - paint.metalness) * k;
+    if (Math.abs(paint.color.r - target.r) + Math.abs(paint.color.g - target.g) + Math.abs(paint.color.b - target.b) < 0.004) { paint.color.copy(target); paint.metalness = metalT; car.paintDirty = false; }
+  };
   Object.assign(car, { headBulb, tail, tailGlass, paint });
 }
 
@@ -520,6 +537,7 @@ function buildDoorLogos(root, car) {
 }
 
 function updateCar(car, t, dt, v, speedN) {
+  car.paintStep(dt);
   // ruote: angolo = distanza / raggio (rotazione attorno a Z, negativa per avanzare verso +X)
   // in partenza bruciando le gomme le posteriori girano più veloci della strada
   sim.spinF -= (v / WHEEL_R) * dt;
