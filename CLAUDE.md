@@ -31,6 +31,8 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   Sono riferimenti: si scelgono in base al concept e si riscrivono nel `main.js` del sito, mai linkati.
 - `sites/<slug>/_shared/`: copia generata di `shared/`, non modificarla a mano.
 - `.claude/agents/regista-video.md`: subagente che genera e verifica i video (Happy Wan 480p, piano sequenza).
+- `docs/TIPOLOGIE.md`: le due tipologie di sito a video agganciati (1: scena a tutto schermo; 2: prodotto su fondo
+  pieno, con 2A video già sul colore della sezione e 2B scontornato). Il README del progetto dichiara quale usa.
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.

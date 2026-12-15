@@ -28,6 +28,7 @@
 
 ## Video
 
+- **Tipologia** (`docs/TIPOLOGIE.md`): 1 scena a tutto schermo / 2A prodotto su fondo pieno / 2B scontornato:
 - **Generatore**: Higgsfield, modello **Happy Wan** (`happy_wan`, 480p) salvo diversa indicazione:
 - **Scene video previste** (una riga per ciascuna):
 - **Piano sequenza**: ogni clip è un'unica ripresa continua, niente tagli né dissolvenze; le clip si concatenano.

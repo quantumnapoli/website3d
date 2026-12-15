@@ -57,6 +57,13 @@ cinematic macro photography, shallow depth of field, smooth constant motion.
 No text, no letters, no numbers, no captions, no logos, no watermark, no signage.
 ```
 
+Tipologia 2 (`docs/TIPOLOGIE.md`), da aggiungere al prompt:
+- 2A: `on a perfectly flat, uniform solid background of exact color #RRGGBB, no gradient, no vignette, no floor,
+  no horizon, no cast shadow on the background`. Anche l'immagine chiave va generata su quel colore. Dopo il render
+  campiona il colore reale del fondo dall'ultimo fotogramma e riportalo nel report: diventa il fondo della sezione.
+- 2B: `on a perfectly flat chroma green background` (blu o magenta se il prodotto contiene verde). Controlla nel
+  contact sheet che il fondo resti uniforme e che il prodotto non abbia parti del colore chroma.
+
 ## Verifica di ogni render (obbligatoria)
 
 1. `scripts/check-video.sh <file> <cartella-output>` sul file scaricato: rileva tagli, salti e dissolvenze rapide.
