@@ -74,7 +74,8 @@ export function buildTrack(scene, T, { mobile = false, logoImg = null } = {}) {
   const gantry = buildGantry(T, logoImg);
   group.add(gantry.group);
   group.add(buildGrandstand(T, mobile));
-  group.add(buildAds(T, logoImg));
+  const ads = buildAds(T, logoImg);
+  group.add(ads);
   const towers = buildTowers(lamps);
   group.add(towers);
   group.add(buildTrees(T, lamps, mobile));
@@ -87,6 +88,7 @@ export function buildTrack(scene, T, { mobile = false, logoImg = null } = {}) {
     setStartLights: gantry.set,
     /** cars: [{x, z, h, brake}] */
     update(camera, cars) {
+      ads.userData.update(performance.now() / 1000);
       uniforms.uCam.value.copy(camera.position);
       sky.position.copy(camera.position);
       cars.forEach((c, i) => {

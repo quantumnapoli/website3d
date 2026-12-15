@@ -1,5 +1,6 @@
-// Cartelloni degli sponsor lungo il percorso e box dei box (pit lane) sul rettilineo del traguardo.
-// Tutto Two Buttons: i cartelloni portano frasi brevi e leggibili, i box sono in realtà una lista di sponsor
+// Pubblicità del circuito: portali sopra la carreggiata con frasi grandi in italiano, maxischermi a bordo pista
+// con i lavori e i concept del portfolio che scorrono, box della pit lane sul rettilineo del traguardo.
+// Tutto Two Buttons: le frasi sono brevi e leggibili da lontano, i box sono in realtà una lista di sponsor
 // (servizi e lavori del portfolio, dal sito principale `sites/2buttons/`). Pannelli retroilluminati
 // (MeshBasicMaterial): si leggono anche di notte e non pesano sulle luci della scena.
 import * as THREE from 'three';
@@ -8,31 +9,45 @@ import { WALL_LAT, pointAt } from './track-data.js';
 const INK = '#07080c', PAPER = '#f3f2ee', RED = '#ff304f', BLUE = '#2438d9';
 const FONT = 'Gatega, "Helvetica Neue", Arial, sans-serif';
 
-// s (m dal traguardo), lato (1 = sinistra nel senso di marcia), frase, stile
-export const BOARDS = [
-  { s: 230, side: 1, text: 'Book a consultation', style: 'cta' },
-  { s: 420, side: -1, text: 'Create something they’ll talk about.', style: 'ink' },
-  { s: 560, side: 1, text: 'Brake late. Launch early.', style: 'paper' },
-  { s: 690, side: -1, text: 'Ready to press the first button?', style: 'ink' },
-  { s: 880, side: 1, text: 'Your website, at full throttle.', style: 'paper' },
-  { s: 1090, side: -1, text: 'Don’t watch. Step in.', style: 'ink' },
-  { s: 1300, side: 1, text: 'Every story deserves its own world.', style: 'paper' },
-  { s: 1480, side: -1, text: 'Two buttons. Endless ideas.', style: 'ink' },
-  { s: 1600, side: 1, text: 'Book a consultation', style: 'cta' },
+// Portali sopra la carreggiata (come quello del traguardo): frase grande verso chi arriva, logo sul retro.
+// s = metri dal traguardo. Frasi in italiano, scritte per Two Buttons.
+export const GANTRIES = [
+  { s: 230, text: 'Prenota una consulenza', style: 'cta' },
+  { s: 430, text: 'Crea qualcosa di cui parleranno', style: 'ink' },
+  { s: 640, text: 'Frena tardi. Riparti prima.', style: 'paper' },
+  { s: 860, text: 'Pronto a premere il primo bottone?', style: 'ink' },
+  { s: 1060, text: 'Il tuo sito, a tutto gas', style: 'paper' },
+  { s: 1260, text: 'Non guardare. Entra.', style: 'ink' },
+  { s: 1440, text: 'Ogni storia merita il suo mondo', style: 'paper' },
+  { s: 1620, text: 'Prenota una consulenza', style: 'cta' },
+];
+
+// Maxischermi a bordo pista: scorrono i lavori e i concept del portfolio (copertine dal sito principale)
+export const SCREENS = [
+  { s: 330, side: 1 }, { s: 760, side: -1 }, { s: 1160, side: 1 }, { s: 1530, side: -1 },
+];
+const WORKS = [
+  ['ecohome', 'Ecohome Specialist', 'Sito'], ['gravity', 'Gravity Zero-G Showroom', 'Concept'],
+  ['speaqi', 'Speaqi Guides', 'Sito'], ['wildhop', 'Wild Hop', 'Concept'],
+  ['futuradischi', 'Futura Dischi', 'Sito'], ['maradona', 'Stadio Maradona', 'Concept'],
+  ['studiocrom', 'Studio Crom Animation', 'Sito'], ['anyma', 'Anyma', 'Concept'],
+  ['ileven', 'Ileven', 'Sito'], ['esposito', 'Emanuele Esposito', 'Concept'],
+  ['testudo', 'Testudo Guscio', 'Sito'], ['immersive', 'Immersive: 10 concept', 'Concept'],
 ];
 
 // box della pit lane, in ordine di marcia: servizi e lavori del portfolio di Two Buttons
 const PITS = [
-  'Two Buttons', 'Product experiences', 'Ecohome Specialist', 'Brand experiences', 'Speaqi Guides',
-  'Cultural experiences', 'Futura Dischi', 'Digital activations', 'Studio Crom Animation', 'Ileven',
-  'Book a consultation', 'Two Buttons',
+  'Two Buttons', 'Esperienze di prodotto', 'Ecohome Specialist', 'Esperienze di brand', 'Speaqi Guides',
+  'Esperienze culturali', 'Futura Dischi', 'Attivazioni digitali', 'Studio Crom Animation', 'Ileven',
+  'Prenota una consulenza', 'Two Buttons',
 ];
 const PIT_W = 12, PIT_FRONT = WALL_LAT + 3, PIT_DEPTH = 11, PIT_H = 6;
 
 /** Punti in cui non mettere alberi (cartelloni e box) */
 export function adKeepOut(T) {
   const p = {}, out = [];
-  for (const b of BOARDS) { pointAt(T, b.s, b.side * (WALL_LAT + 5), p); out.push({ x: p.x, z: p.z, r: 11 }); }
+  for (const b of SCREENS) { pointAt(T, b.s, b.side * (WALL_LAT + 5), p); out.push({ x: p.x, z: p.z, r: 11 }); }
+  for (const b of GANTRIES) for (const sd of [1, -1]) { pointAt(T, b.s, sd * (WALL_LAT + 1), p); out.push({ x: p.x, z: p.z, r: 5 }); }
   const L = T.length, from = -PITS.length * PIT_W / 2;
   for (let k = 0; k <= PITS.length; k++) {
     pointAt(T, (from + k * PIT_W + L) % L, -(PIT_FRONT + PIT_DEPTH / 2), p);
@@ -46,31 +61,59 @@ export function buildAds(T, logoImg) {
   const redraws = [];
   const steel = new THREE.MeshStandardMaterial({ color: '#1b1d24', roughness: 0.55, metalness: 0.5 });
 
-  // ---- cartelloni: pannello su due pali, girato di ~35° verso chi arriva -----------------------
-  const W = 15, H = 4.2, BOTTOM = 2.4;
-  const postGeo = new THREE.BoxGeometry(0.35, BOTTOM + H, 0.35);
-  const backGeo = new THREE.BoxGeometry(W + 0.5, H + 0.5, 0.3);
-  const faceGeo = new THREE.PlaneGeometry(W, H);
+  // ---- portali: due gambe oltre i muri, trave e pannello grande verso chi arriva ----------------
   const p = {};
-  for (const b of BOARDS) {
-    pointAt(T, b.s, b.side * (WALL_LAT + 5), p);
+  const span = WALL_LAT + 0.8, GH = 7.2, PW = span * 2 - 1.2, PH = PW * GAN_H / GAN_W;
+  const legGeo = new THREE.BoxGeometry(0.7, GH + PH / 2 + 0.6, 0.7);
+  const beamGeo = new THREE.BoxGeometry(1.0, PH + 0.6, span * 2 + 0.7);
+  const panelGeo = new THREE.PlaneGeometry(PW, PH);
+  const logoTex = gantryBackTexture(logoImg);
+  redraws.push(logoTex.draw);
+  const backMat = new THREE.MeshBasicMaterial({ map: logoTex.tex });
+  for (const b of GANTRIES) {
+    pointAt(T, b.s, 0, p);
     const root = new THREE.Group();
     root.position.set(p.x, 0, p.z);
     root.rotation.y = Math.atan2(-p.tz, p.tx);        // x locale = senso di marcia, -z = sinistra
+    for (const sd of [1, -1]) {
+      const leg = new THREE.Mesh(legGeo, steel); leg.position.set(0, (GH + PH / 2 + 0.6) / 2, sd * span); root.add(leg);
+    }
+    const beam = new THREE.Mesh(beamGeo, steel); beam.position.set(0, GH, 0); root.add(beam);
+    const { tex, draw } = gantryTexture(b, logoImg);
+    redraws.push(draw);
+    const front = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ map: tex }));
+    front.position.set(-0.52, GH, 0); front.rotation.y = -Math.PI / 2;   // guarda verso -x: verso chi arriva
+    root.add(front);
+    const back = new THREE.Mesh(panelGeo, backMat);
+    back.position.set(0.52, GH, 0); back.rotation.y = Math.PI / 2;
+    root.add(back);
+    g.add(root);
+  }
+
+  // ---- maxischermi: pannello su due pali, girato verso chi arriva, con i lavori che scorrono ----
+  const W = 14, H = W * 10 / 16, BOTTOM = 2.2;
+  const postGeo = new THREE.BoxGeometry(0.4, BOTTOM + H, 0.4);
+  const backGeo = new THREE.BoxGeometry(W + 0.8, H + 0.8, 0.4);
+  const faceGeo = new THREE.PlaneGeometry(W, H);
+  const reels = [0, 1].map((k) => portfolioReel(k * 6));
+  SCREENS.forEach((b, n) => {
+    pointAt(T, b.s, b.side * (WALL_LAT + 5), p);
+    const root = new THREE.Group();
+    root.position.set(p.x, 0, p.z);
+    root.rotation.y = Math.atan2(-p.tz, p.tx);
     const board = new THREE.Group();
     board.rotation.y = b.side > 0 ? -0.6 : Math.PI + 0.6;  // faccia verso la pista e verso chi arriva
     root.add(board);
-    for (const x of [-W * 0.32, W * 0.32]) {
-      const post = new THREE.Mesh(postGeo, steel); post.position.set(x, (BOTTOM + H) / 2, -0.35); board.add(post);
+    for (const x of [-W * 0.3, W * 0.3]) {
+      const post = new THREE.Mesh(postGeo, steel); post.position.set(x, (BOTTOM + H) / 2, -0.45); board.add(post);
     }
-    const back = new THREE.Mesh(backGeo, steel); back.position.set(0, BOTTOM + H / 2, -0.2); board.add(back);
-    const { tex, draw } = boardTexture(b, logoImg);
-    redraws.push(draw);
-    const face = new THREE.Mesh(faceGeo, new THREE.MeshBasicMaterial({ map: tex }));
+    const back = new THREE.Mesh(backGeo, steel); back.position.set(0, BOTTOM + H / 2, -0.25); board.add(back);
+    const face = new THREE.Mesh(faceGeo, new THREE.MeshBasicMaterial({ map: reels[n % 2].tex, toneMapped: false }));
     face.position.set(0, BOTTOM + H / 2, -0.02);
     board.add(face);
     g.add(root);
-  }
+  });
+  g.userData.update = (t) => reels.forEach((r) => r.update(t));
 
   // ---- box: edificio lungo il lato interno del rettilineo, un'insegna per box ----------------
   const from = -PITS.length * PIT_W / 2, len = PITS.length * PIT_W;
@@ -149,43 +192,94 @@ function drawLogo(x, img, cx, cy, h) {
   x.drawImage(img, cx - w / 2, cy - h / 2, w, h);
 }
 
-function boardTexture(b, logoImg) {
-  const W = 2048, H = 574;
-  const { x, tex } = canvasTex(W, H);
+const GAN_W = 2048, GAN_H = 360;
+function gantryTexture(b, logoImg) {
+  const { x, tex } = canvasTex(GAN_W, GAN_H);
+  const W = GAN_W, H = GAN_H;
   const draw = () => {
     const bg = b.style === 'paper' ? PAPER : b.style === 'cta' ? RED : INK;
     const fg = b.style === 'paper' ? INK : '#ffffff';
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    // colonna del logo a sinistra
-    const col = 520;
-    x.fillStyle = b.style === 'paper' ? INK : 'rgba(0,0,0,0.28)';
-    x.fillRect(0, 0, col, H);
-    drawLogo(x, logoImg, col / 2, H / 2, 190);
-    // le due "o" del logo come accento: un punto rosso e uno blu
-    const dot = (cx, c) => { x.fillStyle = c; x.beginPath(); x.arc(cx, H - 70, 22, 0, Math.PI * 2); x.fill(); };
-    if (b.style !== 'cta') { dot(W - 140, RED); dot(W - 84, BLUE); } else { dot(W - 140, '#ffffff'); dot(W - 84, BLUE); }
-    const { size, lines } = fitText(x, b.text, W - col - 200, 170);
-    x.fillStyle = fg; x.textBaseline = 'middle'; x.textAlign = 'left';
+    // logo piccolo a sinistra, frase grandissima al centro: si legge da lontano
+    x.fillStyle = b.style === 'paper' ? INK : 'rgba(0,0,0,0.3)';
+    x.fillRect(0, 0, 300, H);
+    drawLogo(x, logoImg, 150, H / 2, 140);
+    let size = 250;
+    const text = b.style === 'cta' ? `${b.text} ↗` : b.text;
     x.font = `700 ${size}px ${FONT}`;
-    const lh = size * 1.02, y0 = H / 2 - (lines.length - 1) * lh / 2 - 10;
-    lines.forEach((l, i) => x.fillText(l, col + 90, y0 + i * lh));
-    if (b.style === 'cta') {
-      // freccia del bottone, come la CTA del sito
-      x.font = `700 ${size}px ${FONT}`;
-      const w = x.measureText(lines[lines.length - 1]).width;
-      x.fillText('↗', col + 90 + w + 30, y0 + (lines.length - 1) * lh);
-    }
+    while (x.measureText(text).width > W - 300 - 110 && size > 60) { size -= 4; x.font = `700 ${size}px ${FONT}`; }
+    x.fillStyle = fg; x.textBaseline = 'middle'; x.textAlign = 'center';
+    x.fillText(text, 300 + (W - 300) / 2, H / 2 + 6);
+    // le due "o" del logo come accento
+    x.fillStyle = RED; x.fillRect(300, H - 14, (W - 300) / 2, 14);
+    x.fillStyle = BLUE; x.fillRect(300 + (W - 300) / 2, H - 14, (W - 300) / 2, 14);
     tex.needsUpdate = true;
   };
   draw();
   return { tex, draw };
 }
 
+function gantryBackTexture(logoImg) {
+  const { x, tex } = canvasTex(GAN_W, GAN_H);
+  const draw = () => {
+    x.fillStyle = INK; x.fillRect(0, 0, GAN_W, GAN_H);
+    for (let k = 0; k < 3; k++) drawLogo(x, logoImg, GAN_W * (k + 0.5) / 3, GAN_H / 2, 170);
+    tex.needsUpdate = true;
+  };
+  draw();
+  return { tex, draw };
+}
+
+// Bobina del maxischermo: le copertine scorrono da destra a sinistra, con nome e tipo del lavoro
+function portfolioReel(offset) {
+  const W = 1024, H = 640;
+  const { x, tex } = canvasTex(W, H);
+  const imgs = WORKS.map(([f]) => { const im = new Image(); im.src = `media/portfolio/${f}.webp`; return im; });
+  const HOLD = 3.2, SLIDE = 0.7, PER = HOLD + SLIDE;
+  let last = -1;
+  const cover = (k, dx, pan) => {
+    const im = imgs[k];
+    if (!im.complete || !im.naturalWidth) { x.fillStyle = INK; x.fillRect(dx, 0, W, H - 96); return; }
+    // copertina 16:10, leggero zoom che si sposta come uno scroll della pagina
+    const z = 1.08, iw = W * z, ih = (H - 96) * z;
+    x.save(); x.beginPath(); x.rect(dx, 0, W, H - 96); x.clip();
+    x.drawImage(im, dx - (iw - W) / 2, -(ih - (H - 96)) * pan, iw, ih);
+    x.restore();
+  };
+  return {
+    tex,
+    update(t) {
+      const f = Math.floor(t * 20);            // 20 aggiornamenti al secondo bastano
+      if (f === last) return;
+      last = f;
+      const u = t / PER + offset;
+      const k = Math.floor(u) % WORKS.length;
+      const ph = (u - Math.floor(u)) * PER;
+      const sl = ph > HOLD ? (ph - HOLD) / SLIDE : 0;
+      const e = sl * sl * (3 - 2 * sl);
+      const pan = Math.min(1, ph / PER);
+      x.fillStyle = INK; x.fillRect(0, 0, W, H);
+      cover(k, -e * W, pan);
+      if (e > 0) cover((k + 1) % WORKS.length, W - e * W, 0);
+      // didascalia
+      const [, name, kind] = WORKS[e > 0.5 ? (k + 1) % WORKS.length : k];
+      x.fillStyle = INK; x.fillRect(0, H - 96, W, 96);
+      x.fillStyle = kind === 'Concept' ? BLUE : RED; x.fillRect(0, H - 96, 14, 96);
+      x.textBaseline = 'middle'; x.textAlign = 'left';
+      x.font = `400 30px ${FONT}`; x.fillStyle = '#9a988f';
+      x.fillText(kind === 'Concept' ? 'Concept Two Buttons' : 'Dal nostro portfolio', 44, H - 48);
+      x.font = `700 44px ${FONT}`; x.fillStyle = '#ffffff'; x.textAlign = 'right';
+      x.fillText(name, W - 40, H - 46);
+      tex.needsUpdate = true;
+    },
+  };
+}
+
 function pitTexture(name, k, logoImg) {
   const W = 1280, H = 150;
   const { x, tex } = canvasTex(W, H);
   const draw = () => {
-    const cta = name === 'Book a consultation';
+    const cta = name === 'Prenota una consulenza';
     x.fillStyle = cta ? RED : INK; x.fillRect(0, 0, W, H);
     x.fillStyle = k % 2 ? BLUE : RED; if (!cta) x.fillRect(0, 0, 16, H);
     // numero del box a sinistra
