@@ -42,3 +42,10 @@ Nessun asset generato per questa pagina.
 Desktop 1440×900 e mobile 390×844 con Playwright: nessun errore in console né risorse mancanti, nessuno scroll
 orizzontale, filtri funzionanti (Tipografia → 01, 04, 10), video avviati solo in vista, con movimento ridotto
 restano i poster.
+
+## Pubblicazione
+
+- URL: https://website3d-tipologie.netlify.app (Netlify `website3d-tipologie`, siteId `dc41bd04-2327-46cc-aa2d-5235f162e13f`).
+- Primo deploy 15/12/2026, `6b20e1e9442c2310cf1cb07b`: stato `ready`, 27 file caricati (verificato con l'API di Netlify;
+  il dominio `*.netlify.app` non è raggiungibile dalla rete di questo ambiente, quindi niente test `--remote`).
+- Per ripubblicare: `deploy-site` con il siteId qui sopra, poi il comando `npx @netlify/mcp` da `sites/tipologie/` (`docs/BRIEF.md` §7).
