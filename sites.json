@@ -363,7 +363,10 @@
         "bg": "#060607",
         "fg": "#f3f2ee",
         "accent": "#ff304f"
-      }
+      },
+      "netlify": "twobuttons-race",
+      "siteId": "3c031638-9379-498c-8878-85755fef9008",
+      "url": "https://twobuttons-race.netlify.app"
     }
   ]
 }

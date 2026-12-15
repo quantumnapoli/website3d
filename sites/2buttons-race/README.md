@@ -96,4 +96,5 @@ Richieste del committente in conversazione, testuali:
 
 ## Stato e note
 
-- Stato: in sviluppo.
+- Stato: pubblicato su Netlify (progetto `twobuttons-race`, `noindex`), deploy `ready`.
+- URL: https://twobuttons-race.netlify.app
