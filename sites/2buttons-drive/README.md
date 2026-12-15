@@ -53,7 +53,7 @@ Richieste del committente in conversazione, testuali:
 
 - **Niente video Higgsfield**: il test riguarda 3D, simulazione e audio. Se diventa un sito, il video va aggiunto.
 - **Nessuna sezione pinnata**: le quattro inquadrature sono a scorrimento libero.
-- **Non in Lab**: `"lab": false` in `sites.json`, non compare nel portfolio. Nessun deploy fatto.
+- **Non in Lab**: `"lab": false` in `sites.json`, non compare nel portfolio.
 
 ## Struttura
 
@@ -84,7 +84,10 @@ Richieste del committente in conversazione, testuali:
 
 ## Stato e note
 
-- Stato: test funzionante in locale, non pubblicato.
+- Stato: pubblicato su Netlify (progetto `twobuttons-test-drive`, `noindex`).
+- URL: https://twobuttons-test-drive.netlify.app
+- Deploy verificato via API Netlify (stato `ready`, 44 file). Il test `--remote` non è stato eseguito: l'host
+  non è raggiungibile dall'ambiente cloud.
 - Verifiche: `scripts/test-sites.mjs` PASS; prova di guida automatica (avvio, gas tenuto premuto, quattro
   inquadrature) su desktop 1280×800 e mobile 390×844.
 - Da verificare su un dispositivo vero: il suono (in headless non si ascolta) e la fluidità a 60 FPS.
