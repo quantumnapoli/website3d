@@ -35,6 +35,8 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   pieno, con 2A video già sul colore della sezione e 2B scontornato). Il README del progetto dichiara quale usa.
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
+- `sites/tipologie/`: catalogo delle tipologie da mandare ai clienti (11 tipologie, ognuna con un esempio vero).
+  Quando nasce un sito di una nuova tipologia, si aggiunge lì come esempio.
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 - `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.

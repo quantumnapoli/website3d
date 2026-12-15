@@ -1,5 +1,8 @@
 # Tipologie di sito con video agganciati
 
+> Il catalogo per i clienti con tutte le tipologie (anche 3D e tipografiche) è `sites/tipologie/`:
+> qui sono descritte nel dettaglio quelle a video agganciati (03 e 04 del catalogo).
+
 Due modi di raccontare un prodotto con video che seguono lo scroll. Il README del progetto dichiara quale
 si usa (campo **Tipologia** nella sezione Video). Le regole generali restano: piano sequenza, nessun testo
 nei frame, Happy Wan 480p e Nano Banana 3 1k di default (`docs/BRIEF.md` §5), verifica con `scripts/check-video.sh`.
