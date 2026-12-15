@@ -245,5 +245,5 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
 
 ## Stato e note
 
-- Stato: pubblicato su Netlify (progetto `twobuttons-race`, `noindex`), deploy `ready`.
+- Stato: pubblicato su Netlify (progetto `twobuttons-race`, `noindex`), deploy `6b21be92` ready (showroom, otto auto, classifica mondiale).
 - URL: https://twobuttons-race.netlify.app
