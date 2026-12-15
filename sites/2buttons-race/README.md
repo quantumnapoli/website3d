@@ -142,9 +142,10 @@ Con le texture della 2CV (18 immagini) e il file `bc3a6784-2cv.FBX`:
 - **Cadillac Eldorado** (`cadillac_el_dorado.skp`): è un file SketchUp 2018, che qui (Linux) non si può aprire.
   Serve esportato da SketchUp in FBX, OBJ, DAE o glTF.
 
-- **Gioco online in produzione**: il codice è pronto e provato in locale (due schede con `?net=local`: collegamento
-  diretto WebRTC, gara sincronizzata). Per attivarlo servono l'URL e la chiave pubblica di un progetto Supabase in
-  `net-config.js`; finché sono vuoti il pulsante "Online" resta nascosto.
+- **Gioco online in produzione**: provato in locale (due schede con `?net=local`: collegamento diretto WebRTC, gara
+  sincronizzata). Il canale Supabase usa il progetto `twobuttons-race` (Francoforte, piano gratuito, nessuna tabella),
+  configurato in `net-config.js`. Da questo ambiente l'host Supabase è bloccato: la connessione reale va provata dal vivo
+  con due dispositivi.
 
 ## Struttura
 
