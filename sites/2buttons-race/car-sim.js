@@ -3,7 +3,7 @@
 // Sterzo: velocità di imbardata dalla geometria (passo e angolo delle ruote), limitata dall'aderenza:
 // oltre il limite l'auto sottosterza, perde velocità e le gomme stridono. Muri e urti fra le auto
 // si risolvono a 120 Hz. Unità: metri, secondi; v in m/s (negativa in retromarcia).
-import { ROAD_W, WALL_LAT, locate, pointAt } from './track-data.js';
+import { ROAD_W, WALL_LAT, locate, pointAt, surfaceAt } from './track-data.js';
 
 export const GEAR_TOP = [0, 58, 98, 142, 192, 290]; // km/h a fondo scala di ogni marcia
 const GEAR_PUSH = [0, 30, 21, 14, 9.5, 6];          // km/h al secondo a gas pieno
@@ -12,6 +12,8 @@ const WHEELBASE = 2.72;
 const GRIP = 17;                 // m/s² di accelerazione laterale massima sull'asfalto
 const HALF_W = 0.95, HALF_L = 2.3;
 const OFF = ROAD_W / 2 + 1.4;    // oltre i cordoli si è sull'erba
+const G = 13;                    // gravità "arcade": salti un po' più brevi e secchi del vero
+const surf = {};
 
 export function createSim(T, s, lat, seed = 0) {
   const p = pointAt(T, s, lat);
@@ -21,6 +23,9 @@ export function createSim(T, s, lat, seed = 0) {
     slide: 0, drift: 0, burn: 0, spool: 0, boost: false, charge: 1, brakeLight: 0,
     pushX: 0, pushZ: 0, idx: -1, s: 0, lat: 0, off: false, hitWall: 0, hitCar: 0,
     events: [], want: false, seed, held: true,
+    // verticale e incidenti: altezza, velocità verticale, rotazioni del ribaltamento, testacoda, ruota persa
+    y: 0, vy: 0, air: false, ground: 0, grip: 1, rollA: 0, rollV: 0, spinV: 0, wheelOff: '', wheelT: 0, fall: 0,
+    damage: 0, impact: null, landed: 0,
   };
   locate(T, c.x, c.z, -1, c);
   c.idx = c.i;
@@ -30,7 +35,7 @@ export function createSim(T, s, lat, seed = 0) {
 /** Riposiziona l'auto al centro della pista, ferma e dritta (tasto R). */
 export function resetSim(T, c, s, lat = 0) {
   const p = pointAt(T, s, lat);
-  Object.assign(c, { x: p.x, z: p.z, h: Math.atan2(-p.tz, p.tx), v: 0, pushX: 0, pushZ: 0, drift: 0, slide: 0, gear: 1 });
+  Object.assign(c, { x: p.x, z: p.z, h: Math.atan2(-p.tz, p.tx), v: 0, pushX: 0, pushZ: 0, drift: 0, slide: 0, gear: 1, y: 0, vy: 0, air: false, rollA: 0, rollV: 0, spinV: 0, fall: 0 });
   locate(T, c.x, c.z, -1, c); c.idx = c.i;
 }
 
@@ -71,8 +76,12 @@ export function stepCar(T, c, inp, dt, opts = {}) {
     } else a = -(1.5 + kmh * 0.028);
     if (brk > 0) a -= brk * 46;                         // circa 1,3 g
   }
+  // in aria il motore gira a vuoto: niente spinta, niente freni
+  if (c.air) a = -kmh * 0.01;
+  // ruota persa: si va piano finché non torna (o fino ai box)
+  if (c.wheelOff && kmh > 95) a = Math.min(a, -(kmh - 95) * 0.8);
   // erba: attrito forte e velocità che cala verso 90 km/h
-  const off = Math.abs(c.lat) > OFF;
+  const off = Math.abs(c.lat) > OFF && !c.air;
   c.off = off;
   if (off && kmh > 70) a -= (kmh - 70) * 0.9 + 6;
   else if (off) a -= kmh * 0.1;
@@ -83,7 +92,7 @@ export function stepCar(T, c, inp, dt, opts = {}) {
   const av = Math.abs(v);
   const maxD = 0.62 / (1 + av / 13);
   const wGeom = (v * Math.tan(c.steer * maxD)) / WHEELBASE;
-  const grip = GRIP * (off ? 0.6 : 1) * (opts.grip || 1);
+  const grip = GRIP * (off ? 0.6 : 1) * (opts.grip || 1) * c.grip * (c.air ? 0.12 : 1);
   const wMax = av > 1 ? grip / av : Infinity;
   const w = Math.max(-wMax, Math.min(wMax, wGeom));
   const excess = av > 6 ? Math.max(0, Math.abs(wGeom) / wMax - 1) : 0;
@@ -91,6 +100,15 @@ export function stepCar(T, c, inp, dt, opts = {}) {
   // sottosterzo: chi chiede più di quanto le gomme danno perde velocità
   if (excess > 0) a -= Math.min(excess, 1.5) * 9;
   c.h += w * dt;
+  // testacoda: rotazione in più che si smorza (più in fretta con le ruote a terra)
+  if (Math.abs(c.spinV) > 0.01) {
+    c.h += c.spinV * dt;
+    c.spinV *= Math.exp(-dt * (c.air ? 0.3 : 1.7));
+    if (!c.air) c.v *= Math.exp(-dt * Math.min(2.5, Math.abs(c.spinV) * 0.45));
+  }
+  // ghiaccio o olio: il muso scivola da solo
+  if (c.grip < 0.6 && av > 8 && !c.air) c.spinV += (Math.random() - 0.5) * dt * 6 * (1 - c.grip);
+  if (c.wheelOff) c.h += (c.wheelOff[1] === 'L' ? 1 : -1) * 0.05 * dt * Math.min(1, av / 15);
   c.latAcc = w * v;
   // angolo di deriva visivo: il retrotreno "scivola" un poco verso l'esterno
   const driftT = Math.sign(w) * Math.min(0.2, c.slide * 0.22) * Math.min(1, av / 20);
@@ -110,6 +128,44 @@ export function stepCar(T, c, inp, dt, opts = {}) {
   c.z += (fz * c.v + c.pushZ) * dt;
   const damp = Math.exp(-dt * 3.5);
   c.pushX *= damp; c.pushZ *= damp;
+
+  // fondo: rampe, buchi; in aria la gravità, all'atterraggio urto e rimbalzo
+  surfaceAt(T, c.s, c.lat, surf);
+  c.grip = surf.grip;
+  const gnd = surf.gap ? -40 : surf.h;
+  c.ground = gnd;
+  if (!c.air) {
+    if (c.y > gnd + 0.08) { c.air = true; }
+    else {
+      c.y = gnd;
+      // sulla rampa la velocità verticale segue la pendenza: alla fine della rampa si decolla
+      c.vy = surf.ramp ? c.v * surf.ramp * 1.05 : 0;
+    }
+  }
+  if (c.air) {
+    c.vy -= G * dt;
+    c.y += c.vy * dt;
+    c.rollA += c.rollV * dt;
+    if (c.y <= gnd) {
+      c.y = gnd;
+      const imp = -c.vy;
+      // ribaltamento: atterra dritto solo quando il giro è (quasi) completo, altrimenti rimbalza e continua
+      const tilt = Math.atan2(Math.sin(c.rollA), Math.cos(c.rollA));
+      if (Math.abs(tilt) > 0.5 && Math.abs(c.rollV) > 0.5) {
+        c.vy = Math.max(3.2, imp * 0.45); c.rollV = Math.sign(c.rollV || 1) * Math.max(5, Math.abs(c.rollV));
+        c.v *= 0.7; c.hitWall = Math.max(c.hitWall, 0.7);
+        c.impact = { x: 0, y: 1, z: 0, str: 0.8 };
+      } else if (imp > 7.5) {
+        c.vy = imp * 0.28; c.rollA = 0; c.rollV = 0;   // rimbalzo
+        c.hitWall = Math.max(c.hitWall, Math.min(1, imp / 16));
+        c.landed = Math.min(1, imp / 14);
+        if (imp > 10) c.impact = { x: 1.6, y: -0.3, z: 0, str: Math.min(1, (imp - 9) / 10) };
+      } else { c.air = false; c.vy = 0; c.rollA = 0; c.rollV = 0; c.landed = Math.min(1, imp / 10); }
+    }
+    // caduto nel vuoto (ponte aperto): si ricomincia oltre il buco
+    if (c.y < -6) c.fall = 1;
+  }
+  if (c.wheelOff) { c.wheelT -= dt; if (c.wheelT <= 0) { c.wheelOff = ''; c.events.push('wheelback'); } }
 
   // muri: oltre il limite si torna dentro, si perde la componente contro il muro e il muso si raddrizza
   locate(T, c.x, c.z, c.idx, c);
@@ -138,6 +194,9 @@ export function stepCar(T, c, inp, dt, opts = {}) {
       let dh = th - c.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
       if (Math.abs(dh) < 1.4) c.h += dh * Math.min(0.5, vn * 0.04);
       if (vn > 2.5) c.hitWall = Math.max(c.hitWall, Math.min(1, vn / 14));
+      // botta forte: ammaccatura sul fianco, e oltre i 60 km/h di impatto un testacoda
+      if (vn > 6) c.impact = { x: (Math.random() - 0.3) * 2, y: 0.55, z: -sg * 1, str: Math.min(1, (vn - 5) / 14) };
+      if (vn > 16) crashKick(c, Math.min(1, (vn - 16) / 12), -sg);
     }
   }
 
@@ -191,8 +250,38 @@ export function collideCars(a, b) {
     }
   }
   if (hit > 1.5) { a.hitCar = b.hitCar = Math.min(1, hit / 10); }
+  if (hit > 6) {
+    // punto d'urto nelle coordinate di ciascuna auto (x avanti, z = destra), per le ammaccature
+    const nx = b.x - a.x, nz = b.z - a.z, d = Math.hypot(nx, nz) || 1;
+    const local = (c, sx, sz) => {
+      const fx = Math.cos(c.h), fz = -Math.sin(c.h);
+      const f = (sx * fx + sz * fz) / d, r = (sx * -fz + sz * fx) / d;   // destra = (-fz, fx)
+      return { x: f * 2.1, y: 0.6, z: r * 1.0, str: Math.min(1, (hit - 5) / 14) };
+    };
+    a.impact = local(a, nx, nz); b.impact = local(b, -nx, -nz);
+  }
+  // urto esagerato: le auto saltano, girano su sé stesse, a volte si ribaltano o perdono una ruota
+  if (hit > 11) {
+    const k = Math.min(1, (hit - 11) / 14);
+    crashKick(a, k, Math.random() < 0.5 ? 1 : -1);
+    crashKick(b, k, Math.random() < 0.5 ? 1 : -1);
+  }
   return hit;
 }
+/** Incidente spettacolare: salto, testacoda, ribaltamento (k > 0.55), ruota che vola via (k > 0.4). */
+export function crashKick(c, k, dir = 1) {
+  if (c.held) return;
+  c.vy = Math.max(c.vy, 3 + 5 * k);
+  c.y += 0.05; c.air = true;
+  c.spinV += dir * (3.5 + 6 * k);
+  if (k > 0.55 && Math.random() < 0.7) c.rollV = dir * (7 + 4 * k);
+  if (k > 0.4 && !c.wheelOff && Math.random() < 0.45) {
+    c.wheelOff = ['FL', 'FR', 'BL', 'BR'][Math.floor(Math.random() * 4)];
+    c.wheelT = 6 + Math.random() * 3;
+    c.events.push('wheeloff');
+  }
+}
+
 function vel(c) { const fx = Math.cos(c.h), fz = -Math.sin(c.h); return [fx * c.v + c.pushX, fz * c.v + c.pushZ]; }
 function setVel(c, vx, vz) {
   const fx = Math.cos(c.h), fz = -Math.sin(c.h);

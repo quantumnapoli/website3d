@@ -4,7 +4,7 @@
 // torri dei fari, alberi e cielo notturno.
 // Le pozze di luce delle torri e i fasci dei fari delle auto sono calcolati negli shader di asfalto e prato.
 import * as THREE from 'three';
-import { ROAD_W, WALL_LAT, pointAt } from './track-data.js';
+import { ROAD_W, WALL_LAT, pointAt, RAMPS } from './track-data.js';
 import { buildAds, adKeepOut } from './track-ads.js';
 
 const KERB = 1.3;          // larghezza dei cordoli, fuori dall'asfalto
@@ -71,6 +71,7 @@ export function buildTrack(scene, T, { mobile = false, logoImg = null } = {}) {
   group.add(buildRoad(T, shared));
   const walls = buildWalls(T, logoImg);
   group.add(walls);
+  RAMPS.forEach((r) => group.add(buildRamp(T, r, logoImg)));
   const gantry = buildGantry(T, logoImg);
   group.add(gantry.group);
   group.add(buildGrandstand(T, mobile));
@@ -342,6 +343,63 @@ function buildWalls(T, logoImg) {
     tg.setAttribute('position', new THREE.Float32BufferAttribute(top, 3));
     tg.setIndex(tIdx); tg.computeVertexNormals();
     g.add(new THREE.Mesh(fg, adMat), new THREE.Mesh(tg, concrete));
+  }
+  return g;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rampa di salto: cuneo largo quanto la carreggiata, frecce rosse e blu e il logo; dietro, il vuoto
+// ---------------------------------------------------------------------------------------------
+function buildRamp(T, r, logoImg) {
+  const g = new THREE.Group();
+  const p = pointAt(T, r.s, 0, {});
+  g.position.set(p.x, 0, p.z);
+  g.rotation.y = Math.atan2(-p.tz, p.tx);   // x locale = senso di marcia
+  const W = ROAD_W + 0.6, L = r.len, H = r.h;
+  // cuneo: rampa inclinata (con UV per la grafica), fianchi e muro posteriore
+  const geo = new THREE.BufferGeometry();
+  const v = [
+    0, 0, -W / 2, L, H, -W / 2, L, H, W / 2, 0, 0, W / 2,   // piano inclinato
+  ];
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+  geo.setIndex([0, 2, 1, 0, 3, 2]);
+  geo.computeVertexNormals();
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const draw = () => {
+    const x = c.getContext('2d');
+    x.fillStyle = '#16181f'; x.fillRect(0, 0, 1024, 512);
+    // frecce (chevron) che puntano avanti: u = lungo la rampa, v = traverso
+    for (let k = 0; k < 6; k++) {
+      x.fillStyle = k % 2 ? '#2438d9' : '#ff304f';
+      const u = 60 + k * 150;
+      x.beginPath(); x.moveTo(u, 30); x.lineTo(u + 90, 256); x.lineTo(u, 482); x.lineTo(u + 50, 482); x.lineTo(u + 140, 256); x.lineTo(u + 50, 30); x.closePath(); x.fill();
+    }
+    x.fillStyle = '#f3f2ee'; x.fillRect(1000, 0, 24, 512);
+    tex.needsUpdate = true;
+  };
+  draw();
+  const top = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.25 }));
+  g.add(top);
+  const dark = new THREE.MeshStandardMaterial({ color: '#1b1d24', roughness: 0.6, metalness: 0.4 });
+  const side = new THREE.Shape(); side.moveTo(0, 0); side.lineTo(L, 0); side.lineTo(L, H); side.closePath();
+  const sideGeo = new THREE.ShapeGeometry(side);
+  for (const z of [-W / 2, W / 2]) {
+    const m = new THREE.Mesh(sideGeo, dark); m.position.z = z; if (z < 0) m.rotation.y = Math.PI; m.material.side = THREE.DoubleSide;
+    if (z < 0) m.position.x = L;
+    g.add(m);
+  }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.3, H, W), dark);
+  back.position.set(L - 0.15, H / 2, 0); g.add(back);
+  // logo sul muro posteriore (si vede nello specchietto… e da chi atterra)
+  if (logoImg) {
+    const lc = document.createElement('canvas'); lc.width = 512; lc.height = 128;
+    const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace;
+    const ld = () => { const x = lc.getContext('2d'); x.fillStyle = '#07080c'; x.fillRect(0, 0, 512, 128); if (logoImg.naturalWidth) { const h = 90, w = h * logoImg.naturalWidth / logoImg.naturalHeight; x.drawImage(logoImg, 256 - w / 2, 19, w, h); } lt.needsUpdate = true; };
+    ld(); if (!logoImg.naturalWidth) logoImg.addEventListener('load', ld, { once: true });
+    const lm = new THREE.Mesh(new THREE.PlaneGeometry(H * 4 * 0.9, H * 0.9), new THREE.MeshBasicMaterial({ map: lt }));
+    lm.position.set(L + 0.01, H / 2, 0); lm.rotation.y = Math.PI / 2; g.add(lm);
   }
   return g;
 }

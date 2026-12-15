@@ -200,7 +200,11 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
 
   const wheelR = def.wheelR * S;
   const tmp = new THREE.Vector3();
-  let spinF = 0, spinR = 0, roll = 0, pitch = 0, steerVis = 0;
+  let spinF = 0, spinR = 0, roll = 0, pitch = 0, steerVis = 0, airPitch = 0;
+  const dents = createDents(root, body, def, S);
+  // ruota che vola via: si stacca dall'auto e rimbalza per conto suo finché non torna
+  const loose = { c: null, obj: null, vel: new THREE.Vector3(), rot: new THREE.Vector3(), home: null };
+  let tiltX = 0, tiltZ = 0;
   const car = {
     group, body, flames, glows, paint: mats.paint, length: def.length,
     /** punti a terra delle ruote posteriori, nel mondo (per il fumo) */
@@ -212,9 +216,36 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
     },
     exhaustWorld() { return tips.map((p) => body.localToWorld(tmp.copy(p)).clone()); },
     setPaint(color, m = metal) { mats.paint.color.set(color); mats.paint.metalness = m; },
+    /** ammaccatura nel punto d'urto (coordinate dell'auto in metri: x avanti, y su, z destra) */
+    dent(imp) { dents.hit(imp); },
+    /** riparazione ai box: t da 0 (com'era) a 1 (nuova) */
+    repair(t) { dents.repair(t); },
+    detachWheel(c, v) {
+      if (loose.obj) return;
+      const w = corners[c];
+      if (!w) return;
+      const obj = w.spin;
+      loose.c = c; loose.obj = obj;
+      loose.home = { parent: w.steer, pos: obj.position.clone(), quat: obj.quaternion.clone() };
+      scene.attach(obj);
+      const side = c[1] === 'L' ? -1 : 1;
+      const r = new THREE.Vector3(0, 0, side).applyQuaternion(group.quaternion);
+      const f = new THREE.Vector3(1, 0, 0).applyQuaternion(group.quaternion);
+      loose.vel.copy(f.multiplyScalar(v * 0.9)).addScaledVector(r, 4 + Math.random() * 3).setY(5 + Math.random() * 3);
+      loose.rot.set(Math.random() * 8, Math.random() * 4, 10 + Math.random() * 10);
+    },
+    attachWheel() {
+      if (!loose.obj) return;
+      const { parent, pos, quat } = loose.home;
+      parent.add(loose.obj);
+      loose.obj.position.copy(pos); loose.obj.quaternion.copy(quat);
+      // torna con un piccolo "pop"
+      gsapPop(loose.obj);
+      loose.obj = null; loose.c = null;
+    },
     /** sim: stato fisico (car-sim.js) */
     update(sim, dt, t) {
-      group.position.set(sim.x, 0, sim.z);
+      group.position.set(sim.x, sim.y || 0, sim.z);
       group.rotation.y = sim.h + sim.drift;
       // ruote: angolo = distanza / raggio; in partenza bruciando le gomme le posteriori girano più veloci
       spinF -= (sim.v / wheelR) * dt;
@@ -230,6 +261,31 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
       const r = THREE.MathUtils.clamp(-sim.latAcc * 0.0028, -0.045, 0.045);
       roll += (r - roll) * Math.min(1, dt * 6);
       body.rotation.z = pitch;
+      // in aria il muso segue la traiettoria; ribaltamento intorno all'asse lungo; ruota persa: l'auto si appoggia
+      const apT = sim.air ? THREE.MathUtils.clamp(Math.atan2(sim.vy, Math.max(6, Math.abs(sim.v))) * 0.85, -0.45, 0.4) : 0;
+      airPitch += (apT - airPitch) * Math.min(1, dt * (sim.air ? 5 : 12));
+      const wo = sim.wheelOff || '';
+      tiltZ += ((wo ? (wo[0] === 'F' ? -0.07 : 0.06) : 0) - tiltZ) * Math.min(1, dt * 8);
+      tiltX += ((wo ? (wo[1] === 'L' ? 0.09 : -0.09) : 0) - tiltX) * Math.min(1, dt * 8);
+      scaled.rotation.set((sim.rollA || 0) + tiltX, 0, airPitch + tiltZ);
+      scaled.position.y = Math.abs(Math.sin(sim.rollA || 0)) * 0.95 + (wo ? 0.04 : 0);
+      // l'ombra resta a terra e si allarga con l'altezza
+      const hgt = (sim.y || 0) - Math.max(-2, sim.ground || 0);
+      shadow.position.y = 0.03 - hgt;
+      shadow.material.opacity = 0.85 * Math.max(0.15, 1 - hgt / 6);
+      if (wo && !loose.obj) car.detachWheel(wo, sim.v);
+      if (!wo && loose.obj) car.attachWheel();
+      if (loose.obj) {
+        const o = loose.obj;
+        loose.vel.y -= 13 * dt;
+        o.position.addScaledVector(loose.vel, dt);
+        o.rotation.x += loose.rot.x * dt; o.rotation.y += loose.rot.y * dt; o.rotation.z += loose.rot.z * dt;
+        if (o.position.y < wheelR) {
+          o.position.y = wheelR;
+          loose.vel.y = Math.abs(loose.vel.y) * 0.45;
+          loose.vel.x *= 0.8; loose.vel.z *= 0.8; loose.rot.multiplyScalar(0.85);
+        }
+      }
       body.rotation.x = roll + Math.sin(t * 1.7 + sim.seed) * 0.0015;
       body.position.y = def.wheelY + (sim.v < 1 ? Math.sin(t * (sim.rpm / 60) * Math.PI) * 0.003 : 0);
       // fanali posteriori più forti in frenata
@@ -329,3 +385,90 @@ function shadowTexture() {
 }
 
 export { radialTexture };
+
+// piccolo rimbalzo di scala quando la ruota torna al suo posto
+function gsapPop(o) {
+  const t0 = performance.now();
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / 380);
+    o.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.25);
+    if (k < 1) requestAnimationFrame(step); else o.scale.setScalar(1);
+  };
+  step();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ammaccature: i vertici della carrozzeria vicini al punto d'urto rientrano verso l'interno.
+// La geometria è condivisa fra i cloni: si duplica solo la prima volta che quella parte viene colpita.
+// ---------------------------------------------------------------------------------------------
+function createDents(root, body, def, S) {
+  const meshes = [];
+  body.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !o.isSprite) meshes.push(o); });
+  const own = new Map();   // mesh → { orig: Float32Array }
+  const inv = new THREE.Matrix4(), m2r = new THREE.Matrix4();
+  const P = new THREE.Vector3(), D = new THREE.Vector3(), v = new THREE.Vector3(), o = new THREE.Vector3();
+  const [cx, cz] = def.center;
+  const groundY = def.wheelY - def.wheelR;
+  let lastHit = 0;
+  return {
+    hit(imp) {
+      const now = performance.now();
+      if (!imp || now - lastHit < 180) return;
+      lastHit = now;
+      const str = Math.max(0.15, Math.min(1, imp.str || 0.5));
+      // punto e direzione nello spazio della radice (unità del modello)
+      const pr = new THREE.Vector3(cx + imp.x / S, groundY + imp.y / S, cz + imp.z / S);
+      const dir = new THREE.Vector3(-imp.x * 0.35, imp.y >= 1 ? -1 : -0.15, -imp.z).normalize();
+      const radius = (0.5 + 0.6 * str) / S, depth = (0.1 + 0.24 * str) / S, cap = 0.36 / S;
+      root.updateMatrixWorld(true);
+      inv.copy(root.matrixWorld).invert();
+      for (const mesh of meshes) {
+        m2r.multiplyMatrices(inv, mesh.matrixWorld);          // mesh → radice
+        const sc = m2r.getMaxScaleOnAxis();
+        const g = mesh.geometry;
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        o.copy(g.boundingSphere.center).applyMatrix4(m2r);
+        if (o.distanceTo(pr) > g.boundingSphere.radius * sc + radius) continue;
+        // punto e direzione nello spazio della mesh
+        const r2m = m2r.clone().invert();
+        P.copy(pr).applyMatrix4(r2m);
+        D.copy(dir).transformDirection(r2m);
+        const rad = radius / sc, dep = depth / sc, cp = cap / sc;
+        let st = own.get(mesh);
+        if (!st) {
+          mesh.geometry = new THREE.BufferGeometry().copy(g);   // copy: DecalGeometry.clone() non funziona
+          st = { orig: Float32Array.from(g.attributes.position.array) };
+          own.set(mesh, st);
+        }
+        const pos0 = mesh.geometry.attributes.position;
+        let touched = false;
+        const arr = pos0.array;
+        for (let i = 0; i < arr.length; i += 3) {
+          const dx = arr[i] - P.x, dy = arr[i + 1] - P.y, dz = arr[i + 2] - P.z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > rad * rad) continue;
+          const f = 1 - Math.sqrt(d2) / rad;
+          const k = dep * f * f * (0.75 + Math.random() * 0.5);
+          let nx = arr[i] + D.x * k, ny = arr[i + 1] + D.y * k, nz = arr[i + 2] + D.z * k;
+          // non oltre il limite: niente carrozzerie accartocciate dentro l'abitacolo
+          const ox = nx - st.orig[i], oy = ny - st.orig[i + 1], oz = nz - st.orig[i + 2];
+          const ol = Math.hypot(ox, oy, oz);
+          if (ol > cp) { const q = cp / ol; nx = st.orig[i] + ox * q; ny = st.orig[i + 1] + oy * q; nz = st.orig[i + 2] + oz * q; }
+          arr[i] = nx; arr[i + 1] = ny; arr[i + 2] = nz;
+          touched = true;
+        }
+        if (touched) { pos0.needsUpdate = true; mesh.geometry.computeVertexNormals(); }
+      }
+    },
+    repair(t) {
+      for (const [mesh, st] of own) {
+        const pos = mesh.geometry.attributes.position;
+        const a = pos.array;
+        if (t >= 1) a.set(st.orig);
+        else for (let i = 0; i < a.length; i++) a[i] += (st.orig[i] - a[i]) * t;
+        pos.needsUpdate = true;
+        mesh.geometry.computeVertexNormals();
+      }
+    },
+  };
+}

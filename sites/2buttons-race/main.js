@@ -167,6 +167,7 @@ async function startRace() {
   menu.hidden = true;
   $('.minimap').hidden = false;
   $('.pause-btn').hidden = false;
+  $('.js-cam').hidden = false;
   $('.touch').hidden = !(touch && !duo);
   $('.lights').hidden = false;
   setLights(0);
@@ -177,7 +178,7 @@ function toMenu() {
   game.state = 'menu';
   menu.hidden = false;
   players.forEach((p) => { p.hud.hidden = true; p.sound.set({ rpm: 850, load: 0, speed: 0 }); p.sound.squeal(0); });
-  $('.minimap').hidden = true; $('.pause-btn').hidden = true; $('.touch').hidden = true; $('.lights').hidden = true;
+  $('.minimap').hidden = true; $('.pause-btn').hidden = true; $('.js-cam').hidden = true; $('.touch').hidden = true; $('.lights').hidden = true;
   document.documentElement.classList.remove('is-split', 'is-split-v');
   hideBanner();
   // le auto tornano in griglia
@@ -208,7 +209,7 @@ window.addEventListener('keydown', (e) => {
   const duo = cfg.mode === 'duo';
   if (e.code === 'KeyR') respawn(players[me()]);
   if (e.code === 'Enter' && duo) respawn(players[1]);
-  if (e.code === 'KeyC') players.forEach((p) => { p.cam.mode = (p.cam.mode + 1) % CAMS.length; });
+  if (e.code === 'KeyC') cycleCam();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
@@ -256,6 +257,15 @@ function humanInput(p, out) {
   }
   return out;
 }
+
+// telecamera: tasto C o pulsante in alto (anche da telefono)
+const CAM_NAMES = ['Chase', 'Far', 'Hood'];
+function cycleCam() {
+  const list = cfg.mode === 'duo' ? players : [players[me()]];
+  list.forEach((p) => { p.cam.mode = (p.cam.mode + 1) % CAMS.length; });
+  $('.js-cam-label').textContent = CAM_NAMES[list[0].cam.mode];
+}
+$('.js-cam').addEventListener('click', (e) => { cycleCam(); e.currentTarget.blur(); });
 
 function respawn(p) {
   if (p.finished) return;
@@ -526,6 +536,7 @@ function handleEvents(p, t) {
     if (e === 'shift') p.sound.shift();
     if (e === 'pop') { const d = p.sound.pop(); if (p.vis) d.forEach((x) => p.vis.flames.burst(x, 'pop', 1)); }
     if (e === 'blowoff') p.sound.blowOff(Math.min(1, c.spool * 1.2));
+    if (e === 'wheeloff') { p.sound.crash(); if (p.kind === 'human') showBanner('Lost a wheel!', 1500); }
   }
   c.events.length = 0;
   if (c.boost && !p.boostWas) p.sound.boostKick();
@@ -538,6 +549,21 @@ function handleEvents(p, t) {
     if (p.kind === 'human' && navigator.vibrate && touch) navigator.vibrate(Math.round(30 + hit * 60));
   }
   c.hitWall = 0; c.hitCar = 0;
+  // ammaccature e incidenti esagerati
+  if (c.impact) {
+    if (p.vis) p.vis.dent(c.impact);
+    c.damage = Math.min(1, c.damage + c.impact.str * 0.18);
+    if (cfg.mode === 'online' && p.kind === 'human') net.imps.push(c.impact);
+    c.impact = null;
+  }
+  if (c.landed > 0.25) { p.sound.crash(); p.cam.shake = Math.max(p.cam.shake, c.landed * 0.8); }
+  c.landed = 0;
+  // auto rovinata: fumo dal cofano
+  if (p.vis && c.damage > 0.45 && Math.random() < c.damage * 0.35) {
+    smoke.emit(p.vis.group.localToWorld(v3.set(1.2, 1.1, 0)), { size: 0.5, grow: 2.6, life: 1.4, alpha: 0.12 + c.damage * 0.15, color: '#55565c', vel: [0, 1.4, 0] });
+  }
+  // caduto nel vuoto: si riparte oltre il buco
+  if (c.fall) { c.fall = 0; resetSim(T, c, c.s + 45, 0); p.cam.hs = c.h; if (p.kind === 'human') showBanner('Into the void!', 1300); }
   // fumo: gomme che slittano o partenza bruciando le gomme
   if (p.vis && ((c.slide > 0.35 && Math.abs(c.v) > 10) || c.burn > 0.2 || (c.off && Math.abs(c.v) > 12))) {
     if (Math.random() < 0.6) p.vis.rearContactWorld().forEach((w) => smoke.emit(w, {
@@ -658,7 +684,7 @@ soundBtn.addEventListener('click', () => {
 // ---------------------------------------------------------------------------------------------
 // Online: stanza, scelta dell'auto, partenza comandata dall'host, stato delle auto 30 volte al secondo
 // ---------------------------------------------------------------------------------------------
-const net = { conn: null, host: false, me: 0, code: '', peer: false, goRand: 0, sendT: 0, sentEvents: [], peerCar: null };
+const net = { conn: null, host: false, me: 0, code: '', peer: false, goRand: 0, sendT: 0, sentEvents: [], peerCar: null, imps: [] };
 function me() { return cfg.mode === 'online' ? net.me : 0; }
 
 const STATUS = {
@@ -734,6 +760,7 @@ function onNetMessage(m) {
     if (other.snaps.length > 30) other.snaps.shift();
     if (m.ev && m.ev.length) other.sim.events.push(...m.ev);
     if (m.hit) other.sim.hitWall = Math.max(other.sim.hitWall, m.hit);
+    if (m.imp && other.vis) m.imp.forEach((im) => other.vis.dent(im));
   }
 }
 
@@ -746,7 +773,8 @@ function onlineStart() {
 }
 
 // invio: posizione e stato dell'auto locale, con gli eventi (cambi marcia, scoppi) accumulati dall'ultimo invio
-const SNAP_KEYS = ['x', 'z', 'h', 'drift', 'v', 'rpm', 'steer', 's', 'i', 'gear', 'charge', 'boost', 'brakeLight', 'burn', 'slide', 'off', 'want', 'throttle', 'spool', 'accel', 'latAcc'];
+const SNAP_KEYS = ['x', 'z', 'h', 'drift', 'v', 'rpm', 'steer', 's', 'i', 'gear', 'charge', 'boost', 'brakeLight', 'burn', 'slide', 'off', 'want', 'throttle', 'spool', 'accel', 'latAcc',
+  'y', 'vy', 'air', 'ground', 'rollA', 'wheelOff', 'damage'];
 const ANGLE = new Set(['h', 'drift', 'steer']);
 function netFrame() {
   const mine = players[net.me];
@@ -756,7 +784,7 @@ function netFrame() {
     net.sendT = now;
     const d = { t: 's' };
     for (const k of SNAP_KEYS) { const v = mine.sim[k]; d[k] = typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; }
-    Object.assign(d, { lap: mine.lap, prog: mine.progress, fin: mine.finished, finT: mine.finishT, best: mine.best === Infinity ? null : mine.best, ev: net.sentEvents.splice(0), hit: Math.round(Math.max(mine.sim.hitWall, mine.sim.hitCar) * 100) / 100 });
+    Object.assign(d, { lap: mine.lap, prog: mine.progress, fin: mine.finished, finT: mine.finishT, best: mine.best === Infinity ? null : mine.best, ev: net.sentEvents.splice(0), imp: net.imps.splice(0, 3), hit: Math.round(Math.max(mine.sim.hitWall, mine.sim.hitCar) * 100) / 100 });
     net.conn.sendFast(d);
   }
   // l'auto dell'altro: interpolata fra due stati ricevuti, 110 ms indietro (150 se passa dal relay)

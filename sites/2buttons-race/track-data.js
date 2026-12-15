@@ -123,3 +123,31 @@ export function pointAt(T, s, lat = 0, out = {}) {
   out.i = i;
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Superficie: rampe fisse e zone dinamiche (ghiaccio, olio, ponte aperto…) decise durante la gara
+// ---------------------------------------------------------------------------------------------
+/** Rampa di salto sul secondo rettilineo: sale per `len` metri fino a `h`, poi il vuoto. */
+export const RAMPS = [{ s: 540, len: 16, h: 1.7 }];
+/** Zone attive: { s0, s1, lat0, lat1, grip, gap, push } — le aggiunge e le toglie main.js */
+export const ZONES = [];
+
+/** Altezza del fondo e aderenza nel punto (s, lat). gap = buco (ponte aperto, tratto sparito). */
+export function surfaceAt(T, s, lat, out = {}) {
+  const L = T.length;
+  out.h = 0; out.grip = 1; out.gap = false; out.ramp = 0;
+  if (Math.abs(lat) <= ROAD_W / 2 + 0.3) {
+    for (const r of RAMPS) {
+      const d = ((s - r.s) % L + L) % L;
+      if (d >= 0 && d <= r.len) { out.h = r.h * d / r.len; out.ramp = r.h / r.len; }
+    }
+  }
+  for (const z of ZONES) {
+    const d0 = ((s - z.s0) % L + L) % L, len = ((z.s1 - z.s0) % L + L) % L;
+    if (d0 > len) continue;
+    if (z.lat0 !== undefined && (lat < z.lat0 || lat > z.lat1)) continue;
+    if (z.grip !== undefined) out.grip = Math.min(out.grip, z.grip);
+    if (z.gap) out.gap = true;
+  }
+  return out;
+}
