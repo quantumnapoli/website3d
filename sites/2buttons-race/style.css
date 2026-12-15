@@ -148,6 +148,14 @@ kbd {
   background: var(--red); font-size: 20px; font-weight: 700; letter-spacing: .02em;
 }
 .hud__wrong[hidden] { display: none; }
+.hud__repair {
+  position: absolute; left: 50%; top: 30%; transform: translateX(-50%); display: grid; gap: 10px; justify-items: center;
+  padding: 14px 22px; border-radius: 16px; background: rgba(7, 8, 12, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 15px; font-weight: 700;
+}
+.hud__repair[hidden] { display: none; }
+.hud__repair i { display: block; width: 220px; height: 8px; border-radius: 4px; background: rgba(243, 242, 238, .16); overflow: hidden; }
+.hud__repair b { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: #ffcf5a; }
 .hud__speed {
   position: absolute; right: var(--pad); bottom: var(--pad); display: flex; align-items: baseline; gap: 6px;
   padding: 12px 18px; border-radius: 14px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);

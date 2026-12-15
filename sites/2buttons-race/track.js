@@ -4,7 +4,8 @@
 // torri dei fari, alberi e cielo notturno.
 // Le pozze di luce delle torri e i fasci dei fari delle auto sono calcolati negli shader di asfalto e prato.
 import * as THREE from 'three';
-import { ROAD_W, WALL_LAT, pointAt, RAMPS } from './track-data.js';
+import { ROAD_W, WALL_LAT, pointAt, RAMPS, PIT } from './track-data.js';
+import { PIT_GARAGES, buildPitLane } from './track-ads.js';
 import { buildAds, adKeepOut } from './track-ads.js';
 
 const KERB = 1.3;          // larghezza dei cordoli, fuori dall'asfalto
@@ -72,6 +73,7 @@ export function buildTrack(scene, T, { mobile = false, logoImg = null } = {}) {
   const walls = buildWalls(T, logoImg);
   group.add(walls);
   RAMPS.forEach((r) => group.add(buildRamp(T, r, logoImg)));
+  group.add(buildPitLane(T));
   const gantry = buildGantry(T, logoImg);
   group.add(gantry.group);
   group.add(buildGrandstand(T, mobile));
@@ -308,43 +310,54 @@ function buildWalls(T, logoImg) {
   const tex = adTexture(logoImg);
   const adMat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.85, roughness: 0.5, side: THREE.DoubleSide });
   const concrete = new THREE.MeshStandardMaterial({ color: '#3a3d44', roughness: 0.9, side: THREE.DoubleSide });
-  const PANEL = 9.6; // un pannello ogni 9,6 m
-  for (const side of [1, -1]) {
-    const { N } = T;
-    const lat = side * WALL_LAT, lat2 = side * (WALL_LAT + 0.45);
-    const face = [], faceUv = [], top = [];
-    for (let r = 0; r <= N; r++) {
-      const i = r % N;
-      const lx = T.tz[i], lz = -T.tx[i];
-      const ax = T.x[i] + lx * lat, az = T.z[i] + lz * lat;
-      const bx = T.x[i] + lx * lat2, bz = T.z[i] + lz * lat2;
-      // lunghezza reale lungo il muro (nelle curve è diversa dal centro pista)
-      face.push(ax, 0, az, ax, WALL_H, az);
-      top.push(ax, WALL_H, az, bx, WALL_H, bz, bx, 0, bz);
-      faceUv.push(0, 0, 0, 1);
-    }
-    // u: distanza lungo il muro, in pannelli
-    let acc = 0;
-    for (let r = 0; r <= N; r++) {
-      if (r > 0) acc += Math.hypot(face[r * 6] - face[(r - 1) * 6], face[r * 6 + 2] - face[(r - 1) * 6 + 2]);
-      // sul muro di destra la faccia si vede dall'altro verso: u al contrario, così il logo non è specchiato
-      faceUv[r * 4] = faceUv[r * 4 + 2] = (side > 0 ? 1 : -1) * acc / PANEL;
-    }
-    const fIdx = [], tIdx = [];
-    for (let r = 0; r < N; r++) {
-      const a = r * 2; fIdx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
-      const b = r * 3; tIdx.push(b, b + 3, b + 1, b + 1, b + 3, b + 4, b + 1, b + 4, b + 2, b + 2, b + 4, b + 5);
-    }
-    const fg = new THREE.BufferGeometry();
-    fg.setAttribute('position', new THREE.Float32BufferAttribute(face, 3));
-    fg.setAttribute('uv', new THREE.Float32BufferAttribute(faceUv, 2));
-    fg.setIndex(fIdx); fg.computeVertexNormals();
-    const tg = new THREE.BufferGeometry();
-    tg.setAttribute('position', new THREE.Float32BufferAttribute(top, 3));
-    tg.setIndex(tIdx); tg.computeVertexNormals();
-    g.add(new THREE.Mesh(fg, adMat), new THREE.Mesh(tg, concrete));
-  }
+  const L = T.length;
+  const sw = (r) => { const sv = r * T.ds; return sv > L / 2 ? sv - L : sv; };   // s con segno attorno al traguardo
+  const pitGap = (r) => sw(r) > PIT.s0 && sw(r) < PIT.s1;
+  // muri esterni: quello di destra si apre sulla corsia dei box
+  wallStrip(T, g, 1, WALL_LAT, WALL_H, () => true, adMat, concrete);
+  wallStrip(T, g, -1, WALL_LAT, WALL_H, (r) => !pitGap(r), adMat, concrete);
+  // muretto fra pista e corsia, più basso; bordo esterno della corsia dove non ci sono i garage
+  wallStrip(T, g, -1, WALL_LAT, 1.1, (r) => sw(r) > PIT.b0 && sw(r) < PIT.b1, adMat, concrete);
+  wallStrip(T, g, -1, PIT.out + 0.2, WALL_H, (r) => pitGap(r) && Math.abs(sw(r)) > PIT_GARAGES / 2, adMat, concrete);
   return g;
+}
+
+/** Striscia di muro a distanza lat dal centro, solo dove include(riga) vale per entrambe le righe del tratto. */
+function wallStrip(T, g, side, latAbs, H, include, adMat, concrete) {
+  const PANEL = 9.6; // un pannello ogni 9,6 m
+  const { N } = T;
+  const lat = side * latAbs, lat2 = side * (latAbs + 0.45);
+  const face = [], faceUv = [], top = [];
+  for (let r = 0; r <= N; r++) {
+    const i = r % N;
+    const lx = T.tz[i], lz = -T.tx[i];
+    const ax = T.x[i] + lx * lat, az = T.z[i] + lz * lat;
+    const bx = T.x[i] + lx * lat2, bz = T.z[i] + lz * lat2;
+    face.push(ax, 0, az, ax, H, az);
+    top.push(ax, H, az, bx, H, bz, bx, 0, bz);
+    faceUv.push(0, 0, 0, 1);
+  }
+  // u: distanza lungo il muro, in pannelli (lunghezza reale: nelle curve è diversa dal centro pista)
+  let acc = 0;
+  for (let r = 0; r <= N; r++) {
+    if (r > 0) acc += Math.hypot(face[r * 6] - face[(r - 1) * 6], face[r * 6 + 2] - face[(r - 1) * 6 + 2]);
+    // sul muro di destra la faccia si vede dall'altro verso: u al contrario, così il logo non è specchiato
+    faceUv[r * 4] = faceUv[r * 4 + 2] = (side > 0 ? 1 : -1) * acc / PANEL;
+  }
+  const fIdx = [], tIdx = [];
+  for (let r = 0; r < N; r++) {
+    if (!include(r) || !include(r + 1)) continue;
+    const a = r * 2; fIdx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    const b = r * 3; tIdx.push(b, b + 3, b + 1, b + 1, b + 3, b + 4, b + 1, b + 4, b + 2, b + 2, b + 4, b + 5);
+  }
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.Float32BufferAttribute(face, 3));
+  fg.setAttribute('uv', new THREE.Float32BufferAttribute(faceUv, 2));
+  fg.setIndex(fIdx); fg.computeVertexNormals();
+  const tg = new THREE.BufferGeometry();
+  tg.setAttribute('position', new THREE.Float32BufferAttribute(top, 3));
+  tg.setIndex(tIdx); tg.computeVertexNormals();
+  g.add(new THREE.Mesh(fg, adMat), new THREE.Mesh(tg, concrete));
 }
 
 // ---------------------------------------------------------------------------------------------

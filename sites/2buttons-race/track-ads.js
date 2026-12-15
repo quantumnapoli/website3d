@@ -4,7 +4,7 @@
 // (servizi e lavori del portfolio, dal sito principale `sites/2buttons/`). Pannelli retroilluminati
 // (MeshBasicMaterial): si leggono anche di notte e non pesano sulle luci della scena.
 import * as THREE from 'three';
-import { WALL_LAT, pointAt } from './track-data.js';
+import { WALL_LAT, ROAD_W, PIT, pointAt } from './track-data.js';
 
 const INK = '#07080c', PAPER = '#f3f2ee', RED = '#ff304f', BLUE = '#2438d9';
 const FONT = 'Gatega, "Helvetica Neue", Arial, sans-serif';
@@ -41,7 +41,9 @@ const PITS = [
   'Esperienze culturali', 'Futura Dischi', 'Attivazioni digitali', 'Studio Crom Animation', 'Ileven',
   'Prenota una consulenza', 'Two Buttons',
 ];
-const PIT_W = 12, PIT_FRONT = WALL_LAT + 3, PIT_DEPTH = 11, PIT_H = 6;
+const PIT_W = 12, PIT_FRONT = PIT.out + 0.4, PIT_DEPTH = 11, PIT_H = 6;
+/** lunghezza della fila di garage (centrata sul traguardo) */
+export const PIT_GARAGES = PITS.length * PIT_W;
 
 /** Punti in cui non mettere alberi (cartelloni e box) */
 export function adKeepOut(T) {
@@ -297,4 +299,66 @@ function pitTexture(name, k, logoImg) {
   };
   draw();
   return { tex, draw };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Corsia dei box: asfalto dal muro aperto fino ai garage, linee bianche e la piazzola gialla "BOX"
+// ---------------------------------------------------------------------------------------------
+export function buildPitLane(T) {
+  const g = new THREE.Group();
+  const L = T.length;
+  const p = {}, q = {};
+  // nastro di asfalto: da poco oltre il bordo pista fino al fronte dei garage
+  const pos = [], uv = [], idx = [];
+  const a = -ROAD_W / 2 - 0.6, b = -PIT.out - 0.3;
+  const n = Math.ceil((PIT.s1 - PIT.s0) / 2);
+  for (let k = 0; k <= n; k++) {
+    const sv = PIT.s0 + (PIT.s1 - PIT.s0) * k / n;
+    pointAt(T, (sv + L) % L, a, p); pointAt(T, (sv + L) % L, b, q);
+    pos.push(p.x, 0.012, p.z, q.x, 0.012, q.z);
+    uv.push(sv, 0, sv, 1);
+    if (k < n) { const j = k * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const asphalt = new THREE.MeshStandardMaterial({ color: '#2b2d33', roughness: 0.92, side: THREE.DoubleSide });
+  g.add(new THREE.Mesh(geo, asphalt));
+  // piazzola: rettangolo giallo con la scritta, illuminato
+  const bay = PIT.bay;
+  // la tela è in verticale: in basso il lato da cui si arriva, così "BOX" si legge dalla corsia
+  const { x, tex } = canvasTex(512, 1280);
+  const draw = () => {
+    x.clearRect(0, 0, 512, 1280);
+    x.fillStyle = 'rgba(255, 207, 90, 0.16)'; x.fillRect(0, 0, 512, 1280);
+    x.strokeStyle = '#ffcf5a'; x.lineWidth = 22; x.strokeRect(11, 11, 490, 1258);
+    x.fillStyle = '#ffcf5a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `700 170px ${FONT}`; x.fillText('BOX', 256, 560);
+    x.font = `700 58px ${FONT}`; x.fillText('FERMATI QUI', 256, 760);
+    tex.needsUpdate = true;
+  };
+  draw();
+  if (document.fonts) document.fonts.load(`700 80px ${FONT}`).then(draw, () => {});
+  const midS = (bay.s0 + bay.s1) / 2, midLat = (bay.lat0 + bay.lat1) / 2;
+  pointAt(T, (midS + L) % L, midLat, p);
+  const padGeo = new THREE.PlaneGeometry(bay.lat1 - bay.lat0, bay.s1 - bay.s0);
+  padGeo.rotateX(-Math.PI / 2); padGeo.rotateY(-Math.PI / 2);   // alto della tela = avanti, destra = destra
+  const pad = new THREE.Mesh(padGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const holder = new THREE.Group();
+  holder.position.set(p.x, 0.03, p.z);
+  holder.rotation.y = Math.atan2(-p.tz, p.tx);
+  holder.add(pad);
+  g.add(holder);
+  // linea bianca tratteggiata di separazione all'ingresso e all'uscita
+  const lineMat = new THREE.MeshBasicMaterial({ color: '#d9d6cc' });
+  for (let sv = PIT.s0 + 4; sv < PIT.s1 - 4; sv += 6) {
+    if (sv > PIT.b0 && sv < PIT.b1) continue;
+    pointAt(T, (sv + L) % L, -ROAD_W / 2 - 0.4, p);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.3), lineMat);
+    m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(-p.tz, p.tx);
+    m.position.set(p.x, 0.02, p.z);
+    g.add(m);
+  }
+  return g;
 }

@@ -151,3 +151,39 @@ export function surfaceAt(T, s, lat, out = {}) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Corsia dei box: sul lato destro del rettilineo del traguardo il muro si apre; la corsia è separata
+// dalla pista da un muretto (con entrata e uscita libere) e ha una piazzola dove fermarsi a riparare.
+// s negativi = prima del traguardo.
+// ---------------------------------------------------------------------------------------------
+export const PIT = {
+  s0: -110, s1: 110,          // muro di destra aperto
+  b0: -80, b1: 80,            // muretto fra pista e corsia
+  out: WALL_LAT + 8,          // bordo esterno della corsia (davanti ai garage)
+  bay: { s0: -8, s1: 8, lat0: -(WALL_LAT + 7.4), lat1: -(WALL_LAT + 1.2) },  // piazzola di riparazione
+};
+const pitS = (T, s) => { const L = T.length; s = ((s % L) + L) % L; return s > L / 2 ? s - L : s; };
+
+/** Limiti laterali (lat minimo e massimo del centro auto, al netto di `m`) nel punto s, per un'auto a `lat`. */
+export function wallLimits(T, s, lat, m, out = {}) {
+  const sp = pitS(T, s);
+  out.lo = -WALL_LAT + m; out.hi = WALL_LAT - m; out.pit = false;
+  if (sp > PIT.s0 && sp < PIT.s1) {
+    const inLane = lat < -WALL_LAT + 0.2;
+    if (sp > PIT.b0 && sp < PIT.b1) {
+      // muretto: chi è in pista resta in pista, chi è in corsia resta in corsia
+      if (inLane) { out.lo = -PIT.out + m; out.hi = -WALL_LAT - 0.3 - m; out.pit = true; }
+    } else {
+      out.lo = -PIT.out + m;
+      out.pit = lat < -ROAD_W / 2 - 1;
+    }
+  }
+  return out;
+}
+
+/** true se l'auto è ferma nella piazzola dei box */
+export function inPitBay(T, s, lat) {
+  const sp = pitS(T, s);
+  return sp > PIT.bay.s0 && sp < PIT.bay.s1 && lat > PIT.bay.lat0 && lat < PIT.bay.lat1;
+}

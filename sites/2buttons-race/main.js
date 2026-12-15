@@ -4,7 +4,7 @@
 // muri e urti fra le auto, suono del motore sintetizzato per ogni auto.
 // File: track-data.js (tracciato), track.js (pista 3D), car.js (auto 3D), car-sim.js (fisica e IA).
 import { THREE, gsap, boot, webglAvailable, noWebGLFallback, createStage, customCursor } from './_shared/engine/core.js';
-import { sampleTrack, pointAt } from './track-data.js';
+import { sampleTrack, pointAt, inPitBay } from './track-data.js';
 import { buildTrack, buildEnvironment } from './track.js';
 import { MODELS, loadModel, createCar } from './car.js';
 import { createSim, resetSim, stepCar, collideCars, aiInput } from './car-sim.js';
@@ -329,6 +329,7 @@ function stepRace(dt) {
       p.wrong = dot < -0.3 && Math.abs(p.sim.v) > 2;
     }
   }
+  for (const p of players) pitStop(p, dt);
   // classifica: chi ha finito prima, poi chi è più avanti
   const order = [...players].sort((a, b) => (a.finished && b.finished ? a.finishT - b.finishT : a.finished ? -1 : b.finished ? 1 : b.progress - a.progress));
   order.forEach((p, k) => { p.pos = k + 1; });
@@ -339,6 +340,34 @@ function stepRace(dt) {
   if (all || humanDone || (game.firstFinish && game.raceT - game.firstFinish > 15)) {
     if (game.state === 'race') { game.state = 'done'; setTimeout(showResults, humanDone && !all ? 1600 : 1200); }
   }
+}
+
+// box: fermi nella piazzola, la macchina si ripara in 6 secondi (8 se manca una ruota); col gas si riparte prima
+const REPAIR = 6;
+function pitStop(p, dt) {
+  const c = p.sim;
+  if (p.kind === 'remote') return;
+  const need = c.damage > 0.01 || !!c.wheelOff;
+  const still = inPitBay(T, c.s, c.lat) && Math.abs(c.v) < 3 && !c.air;
+  if (still && need && !(p.input.throttle > 0.2 && p.repairT > 0.4)) {
+    const total = REPAIR + (c.wheelOff ? 2 : 0);
+    if (!p.repairT) { p.repairT = 0; if (p.kind === 'human') showBanner('Pit stop', 900); }
+    const left = Math.max(dt, total - p.repairT);
+    p.repairT += dt;
+    const k = Math.min(1, dt / left);
+    if (p.vis) p.vis.repair(k);
+    c.damage *= 1 - k;
+    c.v = 0;
+    if (p.repairT >= total) {
+      if (p.vis) p.vis.repair(1);
+      c.damage = 0;
+      if (c.wheelOff) { c.wheelOff = ''; c.wheelT = 0; }
+      c.events.push('repaired');
+      p.repairT = 0;
+      if (p.kind === 'human') showBanner('Repaired!', 1200);
+    }
+    p.repairP = Math.min(1, p.repairT / total);
+  } else { p.repairT = 0; p.repairP = 0; }
 }
 
 function finish(p) {
@@ -424,6 +453,9 @@ function updateHud(dt) {
     const t = game.state === 'race' || game.state === 'done' ? (p.finished ? p.finishT : game.raceT) : 0;
     $('.js-time', p.hud).textContent = fmt(t);
     $('.hud__wrong', p.hud).hidden = !p.wrong;
+    const rep = $('.hud__repair', p.hud);
+    rep.hidden = !p.repairP;
+    if (p.repairP) $('.js-repair', p.hud).style.transform = `scaleX(${p.repairP.toFixed(3)})`;
   }
 }
 
@@ -536,6 +568,7 @@ function handleEvents(p, t) {
     if (e === 'shift') p.sound.shift();
     if (e === 'pop') { const d = p.sound.pop(); if (p.vis) d.forEach((x) => p.vis.flames.burst(x, 'pop', 1)); }
     if (e === 'blowoff') p.sound.blowOff(Math.min(1, c.spool * 1.2));
+    if (e === 'repaired' && p.vis && p.kind === 'remote') p.vis.repair(1);
     if (e === 'wheeloff') { p.sound.crash(); if (p.kind === 'human') showBanner('Lost a wheel!', 1500); }
   }
   c.events.length = 0;

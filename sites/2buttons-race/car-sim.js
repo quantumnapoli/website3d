@@ -3,7 +3,7 @@
 // Sterzo: velocità di imbardata dalla geometria (passo e angolo delle ruote), limitata dall'aderenza:
 // oltre il limite l'auto sottosterza, perde velocità e le gomme stridono. Muri e urti fra le auto
 // si risolvono a 120 Hz. Unità: metri, secondi; v in m/s (negativa in retromarcia).
-import { ROAD_W, WALL_LAT, locate, pointAt, surfaceAt } from './track-data.js';
+import { ROAD_W, WALL_LAT, locate, pointAt, surfaceAt, wallLimits } from './track-data.js';
 
 export const GEAR_TOP = [0, 58, 98, 142, 192, 290]; // km/h a fondo scala di ogni marcia
 const GEAR_PUSH = [0, 30, 21, 14, 9.5, 6];          // km/h al secondo a gas pieno
@@ -13,7 +13,7 @@ const GRIP = 17;                 // m/s² di accelerazione laterale massima sull
 const HALF_W = 0.95, HALF_L = 2.3;
 const OFF = ROAD_W / 2 + 1.4;    // oltre i cordoli si è sull'erba
 const G = 13;                    // gravità "arcade": salti un po' più brevi e secchi del vero
-const surf = {};
+const surf = {}, wl = {};
 
 export function createSim(T, s, lat, seed = 0) {
   const p = pointAt(T, s, lat);
@@ -81,7 +81,8 @@ export function stepCar(T, c, inp, dt, opts = {}) {
   // ruota persa: si va piano finché non torna (o fino ai box)
   if (c.wheelOff && kmh > 95) a = Math.min(a, -(kmh - 95) * 0.8);
   // erba: attrito forte e velocità che cala verso 90 km/h
-  const off = Math.abs(c.lat) > OFF && !c.air;
+  wallLimits(T, c.s, c.lat, 0, wl);
+  const off = Math.abs(c.lat) > OFF && !c.air && !wl.pit;   // la corsia dei box è asfalto
   c.off = off;
   if (off && kmh > 70) a -= (kmh - 70) * 0.9 + 6;
   else if (off) a -= kmh * 0.1;
@@ -170,13 +171,13 @@ export function stepCar(T, c, inp, dt, opts = {}) {
   // muri: oltre il limite si torna dentro, si perde la componente contro il muro e il muso si raddrizza
   locate(T, c.x, c.z, c.idx, c);
   c.idx = c.i;
-  const lim = WALL_LAT - HALF_W - 0.25;
-  if (Math.abs(c.lat) > lim) {
-    const sg = Math.sign(c.lat);
+  wallLimits(T, c.s, c.lat, HALF_W + 0.25, wl);
+  if (c.lat > wl.hi || c.lat < wl.lo) {
+    const sg = c.lat > wl.hi ? 1 : -1;
     const lx = T.tz[c.i], lz = -T.tx[c.i];       // sinistra della pista
-    const pen = Math.abs(c.lat) - lim;
+    const pen = sg > 0 ? c.lat - wl.hi : wl.lo - c.lat;
     c.x -= lx * sg * pen; c.z -= lz * sg * pen;
-    c.lat = sg * lim;
+    c.lat = sg > 0 ? wl.hi : wl.lo;
     // velocità nel mondo, componente verso il muro
     let vx = fx * c.v + c.pushX, vz = fz * c.v + c.pushZ;
     const nx = lx * sg, nz = lz * sg;             // normale verso il muro
