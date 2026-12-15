@@ -11,6 +11,7 @@ import { createSim, resetSim, stepCar, collideCars, aiInput } from './car-sim.js
 import { createSmoke } from './effects.js';
 import { EngineSound } from './engine-sound.js';
 import { joinRoom, roomCode, netAvailable } from './net.js';
+import { createPowerups, ITEMS } from './powerups.js';
 
 customCursor();
 const $ = (s, r = document) => r.querySelector(s);
@@ -52,6 +53,18 @@ const logoImg = new Image();
 logoImg.src = 'media/logo-two-buttons.svg';
 const track = buildTrack(scene, T, { mobile: touch, logoImg });
 const smoke = createSmoke(scene, touch ? 50 : 90);
+// power-up: i messaggi a video e i suoni li decide questo file
+const power = createPowerups(scene, T, {
+  smoke,
+  onEvent(e) {
+    const p = e.p, mine = p.kind === 'human';
+    if (e.type === 'pickup' && mine) { p.sound.beep(1320, 0.08); }
+    if (e.type === 'missile') { p.sound.boostKick(); if (e.target && e.target.kind === 'human') showBanner('Missile incoming!', 1300); }
+    if (e.type === 'hit') { p.sound.crash(); if (mine) showBanner(e.kind === 'missile' ? 'Hit by a missile!' : 'Oil! Hold on', 1300); }
+    if (e.type === 'blocked' && mine) showBanner('Shield blocked it', 1100);
+    if (e.type === 'turbo') p.sound.boostKick();
+  },
+});
 
 const camA = stage.camera;
 const camB = new THREE.PerspectiveCamera(60, 1, 0.3, 3200);
@@ -154,13 +167,15 @@ async function startRace() {
   players.forEach((p) => p.sound.suspend(false));
   players.forEach((p, i) => {
     p.sim = createSim(T, GRID[i].s, GRID[i].lat, i * 3.1);
-    Object.assign(p, { lap: -1, last: p.sim.s, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, wrong: false });
+    Object.assign(p, { lap: -1, last: p.sim.s, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, wrong: false, item: null, repairT: 0, repairP: 0 });
+    if (p.vis) p.vis.repair(1);
     p.cam.hs = p.sim.h; p.cam.shake = 0;
     p.hud.hidden = duo ? false : i !== me();
     $('.js-name', p.hud).textContent = p.name;
     $('.js-laps', p.hud).textContent = cfg.laps;
     p.hud.classList.remove('is-boost');
   });
+  power.reset();
   Object.assign(game, { state: 'grid', t: 0, lights: 0, cdT: 0, raceT: 0, firstFinish: 0, camBlend: 0, finalShown: false, paused: false, goRand: online ? net.goRand : null });
   menuCam.from.copy(camA.position); menuCam.fromLook.copy(menuCam.look);
   document.documentElement.classList.toggle('is-split', duo);
@@ -210,6 +225,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') respawn(players[me()]);
   if (e.code === 'Enter' && duo) respawn(players[1]);
   if (e.code === 'KeyC') cycleCam();
+  if (e.code === 'KeyE') useItem(players[me()]);
+  if ((e.code === 'Slash' || e.code === 'NumpadDecimal' || e.code === 'Numpad1') && duo) useItem(players[1]);
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
@@ -218,10 +235,10 @@ document.addEventListener('visibilitychange', () => {
   players.forEach((p) => p.sound.suspend(document.hidden || game.paused));
 });
 
-const touchState = { left: false, right: false, gas: false, brake: false, boost: false };
+const touchState = { left: false, right: false, gas: false, brake: false, boost: false, item: false };
 $$('.tbtn').forEach((b) => {
   const k = b.dataset.k;
-  const set = (v) => { touchState[k] = v; b.classList.toggle('is-down', v); };
+  const set = (v) => { touchState[k] = v; b.classList.toggle('is-down', v); if (v && k === 'item') useItem(players[me()]); };
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => b.addEventListener(ev, () => set(false)));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -453,6 +470,13 @@ function updateHud(dt) {
     const t = game.state === 'race' || game.state === 'done' ? (p.finished ? p.finishT : game.raceT) : 0;
     $('.js-time', p.hud).textContent = fmt(t);
     $('.hud__wrong', p.hud).hidden = !p.wrong;
+    const itEl = $('.hud__item', p.hud);
+    itEl.hidden = !p.item;
+    if (p.item) {
+      $('.js-item', p.hud).textContent = ITEMS[p.item].name;
+      $('.js-item-icon', p.hud).style.setProperty('--item', ITEMS[p.item].color);
+      $('.js-item-key', p.hud).textContent = touch ? 'Tap Item to use' : cfg.mode === 'duo' && p.i === 1 ? '/ to use' : 'E to use';
+    }
     const rep = $('.hud__repair', p.hud);
     rep.hidden = !p.repairP;
     if (p.repairP) $('.js-repair', p.hud).style.transform = `scaleX(${p.repairP.toFixed(3)})`;
@@ -608,6 +632,21 @@ function handleEvents(p, t) {
 // ---------------------------------------------------------------------------------------------
 // Ciclo
 // ---------------------------------------------------------------------------------------------
+// oggetto in mano: tasto E (P2: /), pulsante Item sul telefono, tasto X/B del gamepad; il computer lo usa da solo
+function useItem(p) {
+  if (!p || !p.item || game.state !== 'race' || game.paused || p.kind === 'remote') return;
+  const info = power.use(p, players);
+  if (info && cfg.mode === 'online' && net.conn) net.conn.send({ t: 'item', ...info });
+}
+function cpuItems(p, dt) {
+  if (p.kind !== 'cpu' || !p.item) { p.itemT = 0; return; }
+  p.itemT = (p.itemT || 0) + dt;
+  const other = players[0];
+  const ahead = other.progress > p.progress && other.progress - p.progress < 250;
+  if ((p.item === 'missile' && ahead && p.itemT > 1) || (p.item !== 'missile' && p.itemT > 1.5 + Math.random() * 3) || p.itemT > 9) useItem(p);
+}
+const padWas = [false, false];
+
 const aiOut = {};
 stage.onFrame((t, dtReal) => {
   // timeScale serve solo alle verifiche automatiche (gara accelerata); in uso normale vale 1
@@ -635,6 +674,16 @@ stage.onFrame((t, dtReal) => {
     }
     if (cfg.mode === 'online' && game.state !== 'menu') netFrame();
     stepRace(dt);
+    power.update(dt, t, players, { racing: game.state === 'race' || game.state === 'done' });
+    for (const p of players) {
+      cpuItems(p, dt);
+      // gamepad: X o B usa l'oggetto
+      const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+      const pad = pads[cfg.mode === 'online' ? 0 : p.i];
+      const pr = !!(pad && ((pad.buttons[2] && pad.buttons[2].pressed) || (pad.buttons[1] && pad.buttons[1].pressed)));
+      if (pr && !padWas[p.i] && p.kind === 'human') useItem(p);
+      padWas[p.i] = pr;
+    }
     for (const p of players) handleEvents(p, t);
     smoke.update(dt, 0);
   }
@@ -786,6 +835,7 @@ function onNetMessage(m) {
     if (MODELS[m.car] && other.carKey !== m.car) setCar(other, m.car).then(() => { closeOverlays(); startRace(); });
     else { closeOverlays(); startRace(); }
   }
+  if (m.t === 'item') power.remote(other, players, m);
   if (m.t === 'again' && net.host && (game.state === 'done' || game.state === 'menu')) showBanner('Your rival wants a rematch', 2200);
   if (m.t === 's') {
     other.snaps = other.snaps || [];
@@ -807,7 +857,7 @@ function onlineStart() {
 
 // invio: posizione e stato dell'auto locale, con gli eventi (cambi marcia, scoppi) accumulati dall'ultimo invio
 const SNAP_KEYS = ['x', 'z', 'h', 'drift', 'v', 'rpm', 'steer', 's', 'i', 'gear', 'charge', 'boost', 'brakeLight', 'burn', 'slide', 'off', 'want', 'throttle', 'spool', 'accel', 'latAcc',
-  'y', 'vy', 'air', 'ground', 'rollA', 'wheelOff', 'damage'];
+  'y', 'vy', 'air', 'ground', 'rollA', 'wheelOff', 'damage', 'shield', 'magnet'];
 const ANGLE = new Set(['h', 'drift', 'steer']);
 function netFrame() {
   const mine = players[net.me];
@@ -872,4 +922,4 @@ window.addEventListener('pagehide', () => net.conn && net.conn.close());
   }
 }
 
-window.__race = { game, players, cfg, T, startRace, setPause, net };
+window.__race = { game, players, cfg, T, startRace, setPause, net, power };

@@ -105,11 +105,11 @@
     </div>
 
     <div class="keys js-keys-cpu">
-      <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <kbd>Shift</kbd> boost · <kbd>R</kbd> reset car · <kbd>C</kbd> camera · <kbd>Esc</kbd> pause</p>
+      <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> use item · <kbd>R</kbd> reset car · <kbd>C</kbd> camera · <kbd>Esc</kbd> pause</p>
     </div>
     <div class="keys js-keys-duo" hidden>
-      <p><span class="tag tag--p1">P1</span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Left Shift</kbd> boost · <kbd>R</kbd> reset</p>
-      <p><span class="tag tag--p2">P2</span>arrows · <kbd>Right Shift</kbd> boost · <kbd>Enter</kbd> reset</p>
+      <p><span class="tag tag--p1">P1</span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Left Shift</kbd> boost · <kbd>E</kbd> item · <kbd>R</kbd> reset</p>
+      <p><span class="tag tag--p2">P2</span>arrows · <kbd>Right Shift</kbd> boost · <kbd>/</kbd> item · <kbd>Enter</kbd> reset</p>
       <p class="keys__note">Gamepads work too: one per player.</p>
     </div>
     <p class="keys js-keys-online" hidden>Send the invite link to a friend. The room creator starts the race. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost</p>
@@ -128,6 +128,7 @@
     </div>
     <div class="hud__name js-name">You</div>
     <div class="hud__wrong" hidden>Wrong way</div>
+    <div class="hud__item" hidden><span class="hud__item-icon js-item-icon"></span><span><b class="js-item">Turbo</b><small class="js-item-key">E to use</small></span></div>
     <div class="hud__repair" hidden><span class="js-repair-label">Pit stop · repairing</span><i><b class="js-repair"></b></i></div>
     <div class="hud__speed"><b class="js-kmh">0</b><small>km/h</small><span class="hud__gear">Gear <b class="js-gear">N</b></span></div>
     <div class="hud__boost" aria-hidden="true"><i class="js-charge"></i></div>
@@ -140,6 +141,7 @@
     </div>
     <div class="hud__name js-name">P2</div>
     <div class="hud__wrong" hidden>Wrong way</div>
+    <div class="hud__item" hidden><span class="hud__item-icon js-item-icon"></span><span><b class="js-item">Turbo</b><small class="js-item-key">E to use</small></span></div>
     <div class="hud__repair" hidden><span class="js-repair-label">Pit stop · repairing</span><i><b class="js-repair"></b></i></div>
     <div class="hud__speed"><b class="js-kmh">0</b><small>km/h</small><span class="hud__gear">Gear <b class="js-gear">N</b></span></div>
     <div class="hud__boost" aria-hidden="true"><i class="js-charge"></i></div>
@@ -156,6 +158,7 @@
       <button class="tbtn" type="button" data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="touch__pedals">
+      <button class="tbtn tbtn--item" type="button" data-k="item">Item</button>
       <button class="tbtn tbtn--boost" type="button" data-k="boost">Boost</button>
       <button class="tbtn tbtn--brake" type="button" data-k="brake">Brake</button>
       <button class="tbtn tbtn--gas" type="button" data-k="gas">Gas</button>

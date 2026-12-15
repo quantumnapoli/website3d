@@ -25,7 +25,7 @@ export function createSim(T, s, lat, seed = 0) {
     events: [], want: false, seed, held: true,
     // verticale e incidenti: altezza, velocità verticale, rotazioni del ribaltamento, testacoda, ruota persa
     y: 0, vy: 0, air: false, ground: 0, grip: 1, rollA: 0, rollV: 0, spinV: 0, wheelOff: '', wheelT: 0, fall: 0,
-    damage: 0, impact: null, landed: 0,
+    damage: 0, impact: null, landed: 0, turboT: 0, shield: 0, magnet: 0,
   };
   locate(T, c.x, c.z, -1, c);
   c.idx = c.i;
@@ -76,6 +76,8 @@ export function stepCar(T, c, inp, dt, opts = {}) {
     } else a = -(1.5 + kmh * 0.028);
     if (brk > 0) a -= brk * 46;                         // circa 1,3 g
   }
+  // turbo del power-up: spinta fortissima per un attimo
+  if (c.turboT > 0) { c.turboT -= dt; if (!c.held) a = Math.max(a, 0) + 55 * (1 - kmh / 340); }
   // in aria il motore gira a vuoto: niente spinta, niente freni
   if (c.air) a = -kmh * 0.01;
   // ruota persa: si va piano finché non torna (o fino ai box)
@@ -119,7 +121,7 @@ export function stepCar(T, c, inp, dt, opts = {}) {
   const before = c.v;
   // in retromarcia a > 0 significa "verso avanti", cioè freno
   if (c.gear === -1) c.v = Math.min(0, Math.max(-7, before + (a / 3.6) * dt));
-  else c.v = Math.max(0, Math.min((c.boost ? 290 : 255) / 3.6, before + (a / 3.6) * dt));
+  else c.v = Math.max(0, Math.min((c.turboT > 0 ? 330 : c.boost ? 290 : 255) / 3.6, before + (a / 3.6) * dt));
   c.accel += (a - c.accel) * Math.min(1, dt * 6);
   c.brakeLight = brk > 0.1 && !reverse ? 1 : (c.gear === -1 ? 0.6 : 0);
 
@@ -271,7 +273,7 @@ export function collideCars(a, b) {
 }
 /** Incidente spettacolare: salto, testacoda, ribaltamento (k > 0.55), ruota che vola via (k > 0.4). */
 export function crashKick(c, k, dir = 1) {
-  if (c.held) return;
+  if (c.held || c.shield > 0) return;   // lo scudo protegge anche dagli urti
   c.vy = Math.max(c.vy, 3 + 5 * k);
   c.y += 0.05; c.air = true;
   c.spinV += dir * (3.5 + 6 * k);
