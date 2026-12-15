@@ -55,7 +55,7 @@ export const MODELS = {
       ...[[3.3, 0.72, 0.75], [3.3, 0.72, -0.75]].map((p) => ({ kind: 'head', p, size: 0.45, color: '#fff1d6' })),
       ...[[-1.12, 0.46, 0.6], [-1.12, 0.46, -0.6]].map((p) => ({ kind: 'tail', p, size: 0.7, color: '#ff1634' })),
     ],
-    doorLogo: { x: 1.2, y: 0.72, w: 0.86 },
+    doorLogo: { x: 0.86, y: 0.71, w: 0.8 },
     hoodLogo: { x: 2.55, w: 0.62 },
     wheel: (root, c) => {
       const n = root.getObjectByName(`Wheel_${c}`);
@@ -69,6 +69,7 @@ export const MODELS = {
       'light.001': m.tail,
       'Tyre.001': m.rubber, 'Tyre.002': m.rubber,
       'metal black': m.dark, black: m.dark, cooler: m.dark,
+      'Interior car': m.leather, 'Interior seat': m.leather,
     }),
     paintNames: ['Mercedes Benz 300 SL 1954'],
   },
@@ -221,7 +222,8 @@ function setupMaterials(root, def, color, metal) {
   const tailGlass = new THREE.MeshPhysicalMaterial({ color: '#ff3048', roughness: 0.1, transparent: true, opacity: 0.45, emissive: '#ff1030', emissiveIntensity: 1 });
   const dark = new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.9 });
   const rubber = new THREE.MeshStandardMaterial({ color: '#111113', roughness: 0.92 });
-  const map = def.materials({ paint, chrome, glass, headBulb, headGlass, tail, tailGlass, dark, rubber });
+  const leather = new THREE.MeshStandardMaterial({ color: '#2b1915', roughness: 0.75 });
+  const map = def.materials({ paint, chrome, glass, headBulb, headGlass, tail, tailGlass, dark, rubber, leather });
   const paintMeshes = [];
   // i materiali originali condivisi fra i cloni vengono sostituiti solo dove serve: gli altri restano condivisi
   root.traverse((o) => {
