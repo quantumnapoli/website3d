@@ -13,6 +13,7 @@ import { EngineSound } from './engine-sound.js';
 import { joinRoom, roomCode, netAvailable } from './net.js';
 import { createPowerups, ITEMS } from './powerups.js';
 import { createHazards } from './hazards.js';
+import { createGarage } from './garage.js';
 
 customCursor();
 const $ = (s, r = document) => r.querySelector(s);
@@ -24,9 +25,18 @@ const T = sampleTrack(2);
 const L = T.length;
 const GRID = [{ s: L - 11.4, lat: 3.2 }, { s: L - 20.4, lat: -3.2 }];
 const PAINT = [
-  { model: 'mustang', color: '#1f35c9', metal: 0.55, css: '#2438d9' },
-  { model: 'mercedes', color: '#c4122e', metal: 0.5, css: '#ff304f' },
+  { model: 'mustang', color: '#1f35c9', metal: 0.55, css: '#2438d9', key: 'blue' },
+  { model: 'mercedes', color: '#c4122e', metal: 0.5, css: '#ff304f', key: 'red' },
 ];
+// colori del garage: vernice dell'auto e colore del pallino sulla minimappa
+const COLORS = {
+  blue: { color: '#1f35c9', css: '#2438d9', metal: 0.55 },
+  red: { color: '#c4122e', css: '#ff304f', metal: 0.5 },
+  black: { color: '#0d0e12', css: '#6b6d78', metal: 0.6 },
+  pearl: { color: '#e6e3da', css: '#f3f2ee', metal: 0.35 },
+  yellow: { color: '#e9a800', css: '#ffc21a', metal: 0.4 },
+  green: { color: '#0e4a2c', css: '#2fa36b', metal: 0.5 },
+};
 const BEST_KEY = 'twobuttons-race-bestlap';
 
 const cfg = { mode: 'cpu', laps: 3, level: 'normal' };
@@ -54,6 +64,7 @@ const logoImg = new Image();
 logoImg.src = 'media/logo-two-buttons.svg';
 const track = buildTrack(scene, T, { mobile: touch, logoImg });
 const smoke = createSmoke(scene, touch ? 50 : 90);
+const garage = createGarage(scene, { logoImg, smoke });
 // power-up: i messaggi a video e i suoni li decide questo file
 const power = createPowerups(scene, T, {
   smoke,
@@ -102,6 +113,8 @@ function setCar(p, key) {
     if (p.vis) scene.remove(p.vis.group);
     p.vis = createCar(scene, tpl, key, { paint: PAINT[p.i].color, metal: PAINT[p.i].metal });
     p.vis.update(p.sim, 0, 0);
+    if (game.state === 'menu') garage.place(p.i, p.vis.group, 0);
+    syncSwatches(p);
   });
 }
 const modelReady = Promise.all(players.map((p, i) => setCar(p, PAINT[i].model)))
@@ -130,6 +143,38 @@ $$('.mode').forEach((b) => b.addEventListener('click', () => {
   $('.js-keys-touch').hidden = !(touch && cfg.mode === 'cpu');
 }));
 if (!netAvailable()) $('[data-mode="online"]').hidden = true;
+// colore: solo le auto con la carrozzeria verniciabile (la 2CV tiene la sua livrea originale)
+function syncSwatches(p) {
+  const g = $(`.swatches[data-p="${p.i}"]`);
+  if (!g) return;
+  const fixed = !MODELS[p.carKey].paintNames.length;
+  g.hidden = fixed;
+  const note = $(`.js-livery[data-p="${p.i}"]`);
+  if (note) note.hidden = !fixed;
+  garage.setColor(p.i, PAINT[p.i].css);
+}
+function setPaint(p, key, send = true) {
+  const c = COLORS[key];
+  if (!c) return;
+  Object.assign(PAINT[p.i], c, { key });
+  if (p.vis) p.vis.setPaint(c.color, c.metal);
+  garage.setColor(p.i, c.css);
+  garage.flash(p.i, c.css);
+  $$(`.swatches[data-p="${p.i}"] .swatch`).forEach((b) => { const on = b.dataset.c === key; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+  if (send && cfg.mode === 'online' && net.conn && p.i === net.me) net.conn.send({ t: 'paint', c: key });
+}
+// sgasata in garage: il clic è un gesto dell'utente, quindi l'audio può partire
+function rev(p) {
+  p.sound.start().then(() => { p.revT = 1; });
+}
+$$('.swatches').forEach((g) => g.addEventListener('click', (e) => {
+  const b = e.target.closest('.swatch');
+  if (!b) return;
+  // online la riga "La tua auto" è quella del proprio posto in griglia
+  const p = cfg.mode === 'online' && g.dataset.p === '0' ? players[net.me] : players[+g.dataset.p];
+  setPaint(p, b.dataset.c);
+  rev(p);
+}));
 $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
   if (!b) return;
@@ -139,7 +184,8 @@ $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   if (g.dataset.group === 'car0' || g.dataset.group === 'car1') {
     // online "La tua auto" è quella del proprio posto in griglia (host 0, ospite 1)
     const p = cfg.mode === 'online' && g.dataset.group === 'car0' ? players[net.me] : players[+g.dataset.group.slice(3)];
-    setCar(p, b.dataset.v).catch((err) => console.warn('Modello non caricato', err));
+    setCar(p, b.dataset.v).then(() => garage.flash(p.i)).catch((err) => console.warn('Modello non caricato', err));
+    rev(p);
     if (cfg.mode === 'online' && net.conn) net.conn.send({ t: 'car', key: b.dataset.v });
   }
 }));
@@ -316,7 +362,7 @@ const beep = (f, d) => players[0].sound.beep(f, d);
 
 function stepRace(dt) {
   if (game.state === 'grid') {
-    game.camBlend = Math.min(1, game.camBlend + dt / 1.6);
+    game.camBlend = Math.min(1, game.camBlend + dt / 2.6);   // dal garage alla griglia
     if (game.camBlend >= 1) { game.state = 'countdown'; game.cdT = 0; }
   }
   if (game.state === 'countdown') {
@@ -548,12 +594,8 @@ const tmpP = {}, tmpQ = {};
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 
 function updateMenuCam(dt) {
-  // ripresa aerea che percorre la pista, un po' fuori e in alto
-  menuCam.s += dt * 26;
-  pointAt(T, menuCam.s, 26, tmpP);
-  pointAt(T, menuCam.s + 75, 0, tmpQ);
-  v3.set(tmpP.x, 17, tmpP.z);
-  v3b.set(tmpQ.x, 1.5, tmpQ.z);
+  // in garage: la camera oscilla davanti alle pedane
+  garage.camera(performance.now() / 1000, window.innerWidth / window.innerHeight, cfg.mode === 'online' ? net.me : 0, v3, v3b);
   const k = menuCam.init ? 1 - Math.exp(-dt * 1.5) : 1;
   menuCam.pos.lerp(v3, k); menuCam.look.lerp(v3b, k);
   menuCam.init = true;
@@ -592,7 +634,9 @@ function chaseCam(p, cam, dt) {
 function updateSound(p, listener, right) {
   const c = p.sim, s = p.sound;
   const kmh = Math.abs(c.v) * 3.6;
-  s.set({ rpm: c.rpm, load: c.want ? c.throttle : 0, speed: kmh });
+  // in garage, dopo un cambio d'auto o di colore: una sgasata
+  const rv = p.revT > 0 ? Math.sin(Math.PI * (1 - p.revT)) : 0;
+  s.set({ rpm: c.rpm + rv * 5200, load: rv > 0 ? rv : (c.want ? c.throttle : 0), speed: kmh });
   s.setTurbo(c.spool, c.boost);
   s.squeal(game.state === 'menu' ? 0 : Math.max(c.burn, c.slide * Math.min(1, kmh / 40), c.off ? 0 : 0));
   if (cfg.mode === 'duo' && game.state !== 'menu') s.setMix(0.8, p.i === 0 ? -0.55 : 0.55);
@@ -724,6 +768,8 @@ stage.onFrame((t, dtReal) => {
   const right = new THREE.Vector3().setFromMatrixColumn(camA.matrixWorld, 0);
   for (const p of players) {
     p.vis.update(p.sim, running ? dt : 0, t);
+    if (game.state === 'menu') garage.place(p.i, p.vis.group, dt);
+    if (p.revT > 0) p.revT = Math.max(0, p.revT - dt / 1.3);
     updateSound(p, camA.position, right);
   }
   updateHud(dt);
@@ -831,7 +877,7 @@ async function openRoom(code, host) {
     onPeer: (on) => {
       net.peer = on;
       netStatus(on ? 'peer' : 'left');
-      if (on) net.conn.send({ t: 'car', key: players[net.me].carKey });
+      if (on) { net.conn.send({ t: 'car', key: players[net.me].carKey }); if (PAINT[net.me].key) net.conn.send({ t: 'paint', c: PAINT[net.me].key }); }
       else if (game.state !== 'menu' && game.state !== 'done') showBanner('Your rival left the race', 2400);
       updateStartBtn();
     },
@@ -857,6 +903,7 @@ function onNetMessage(m) {
     else { closeOverlays(); startRace(); }
   }
   if (m.t === 'item') power.remote(other, players, m);
+  if (m.t === 'paint') setPaint(other, m.c, false);
   if (m.t === 'haz' && !net.host) hazards.announce(m.kind);
   if (m.t === 'again' && net.host && (game.state === 'done' || game.state === 'menu')) showBanner('Your rival wants a rematch', 2200);
   if (m.t === 's') {
