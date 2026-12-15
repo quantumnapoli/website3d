@@ -81,10 +81,6 @@ function bone(at, parent) {
   if (parent) parent.add(b); bones.push(b); return b;
 }
 const bRoot = bone(P.hips);
-const bSpine = bone(P.spine, bRoot);
-const bChest = bone(P.chest, bSpine);
-const bNeck = bone(P.neck, bChest);
-
 // catena: un osso per ogni tratto fra due punti; la punta di ogni osso è la testa del successivo
 const chains = [];
 function chain(pts, parent, opt) {
@@ -96,18 +92,23 @@ function chain(pts, parent, opt) {
   }
   const c = { bones: list, pts, ...opt }; chains.push(c); return c;
 }
+// corpo: anche schiena, petto e collo sono una catena elastica (rigida, ma cede quando tiri una manica)
+const core = chain([P.spine, P.chest, P.neck, V(0, 1.68, -0.06)], bRoot, { k: 14, drag: 0.45, grav: 0, max: 0.3 });
+const [bSpine, bChest, bNeck] = core.bones;
 // maniche: 4 ossa dalla spalla al polsino (la spalla e il gomito li muove anche il ballo)
 const ARM_PTS = [P.sh, mid(P.sh, P.el), P.el, mid(P.el, P.wr), P.wr.clone().add(P.wr.clone().sub(P.el).setLength(0.06))];
 const armL = chain(ARM_PTS, bChest, { k: 9, drag: 0.4, grav: 0, max: 0.45 });
 const armR = chain(ARM_PTS.map(mir), bChest, { k: 9, drag: 0.4, grav: 0, max: 0.45 });
-// cappuccio: 2 ossa dal collo alla cima
-const HOOD_PTS = [V(0, 1.6, -0.07), V(0, 1.74, -0.09), V(0, 1.88, -0.1)];
-const hood = chain(HOOD_PTS, bNeck, { k: 5, drag: 0.35, grav: 0.2, max: 0.35 });
-// orlo: 6 catene di 2 ossa tutto intorno al busto, come le stecche di un ombrello
+// cappuccio: 3 catene da 2 ossa (fianco sinistro, nuca, fianco destro)
+const HOOD_X = [-0.09, 0, 0.09];
+const hoods = HOOD_X.map((x) => chain([V(x * 0.8, 1.6, -0.07), V(x * 1.1, 1.74, -0.09 - (x ? 0 : 0.03)), V(x * 0.9, 1.88, -0.1)], bNeck, { k: 5, drag: 0.35, grav: 0.2, max: 0.35 }));
+// orlo: 8 catene da 3 ossa tutto intorno al busto, come le stecche di un ombrello
+const HEM_N = 8, HEM_Y = [1.3, 1.19, 1.08, 0.97];
 const hems = [];
-for (let k = 0; k < 6; k++) {
-  const th = (k / 6) * TAU, s = Math.sin(th), c = Math.cos(th);
-  const h = chain([V(0.1 * s, 1.3, 0.07 * c - 0.03), V(0.2 * s, 1.14, 0.125 * c - 0.03), V(0.21 * s, 0.97, 0.13 * c - 0.03)], bRoot, { k: 3.5, drag: 0.3, grav: 0.6, max: 0.4 });
+for (let k = 0; k < HEM_N; k++) {
+  const th = (k / HEM_N) * TAU, s = Math.sin(th), c = Math.cos(th);
+  const r = [[0.1, 0.07], [0.17, 0.11], [0.2, 0.125], [0.21, 0.13]];
+  const h = chain(HEM_Y.map((y, j) => V(r[j][0] * s, y, r[j][1] * c - 0.03)), bRoot, { k: 3.5, drag: 0.3, grav: 0.6, max: 0.32 });
   h.th = Math.atan2(s, c); h.out = V(s, 0, c); hems.push(h);
 }
 const skeleton = new THREE.Skeleton(bones);
@@ -146,8 +147,12 @@ function rig(geo) {
     const hz0 = ss(1.5, 1.62, y) * (1 - ss(0.13, 0.2, ax)), hm0 = 1 - ss(1.16, 1.32, y);
     const hz = (1 - sleeve) * hz0, hm = (1 - sleeve) * (1 - hz0) * hm0, core = (1 - sleeve) * (1 - hz0) * (1 - hm0);
     if (sleeve > 0) tent(p.x >= 0 ? armL : armR, polyParam(ARM_PTS, pm.set(ax, y, p.z)), sleeve);
-    if (hz > 0) { const u = ss(1.56, 1.64, y); add(bNeck, hz * (1 - u)); tent(hood, (y - 1.6) / 0.14, hz * u); }
-    if (hm > 0) for (const [h, w] of hemNear(Math.atan2(p.x, p.z + 0.03))) tent(h, (1.3 - y) / 0.165, hm * w);
+    if (hz > 0) {
+      const u = ss(1.56, 1.64, y); add(bNeck, hz * (1 - u));
+      const g = HOOD_X.map((x) => Math.exp(-((p.x - x) ** 2) / (2 * 0.06 * 0.06))), gt = g[0] + g[1] + g[2];
+      hoods.forEach((h, j) => tent(h, (y - 1.6) / 0.14, hz * u * g[j] / gt));
+    }
+    if (hm > 0) for (const [h, w] of hemNear(Math.atan2(p.x, p.z + 0.03))) tent(h, (1.3 - y) / 0.11, hm * w);
     if (core > 0) {
       const a = ss(1.08, 1.3, y), b = ss(1.3, 1.46, y);
       add(bRoot, core * (1 - a)); add(bSpine, core * a * (1 - b)); add(bChest, core * b);
@@ -338,7 +343,6 @@ function physics(dt) {
 }
 function solve(h, reset = false) {
   for (const c of chains) {
-    const link = grab.on ? grab.links.find((l) => l.c === c) : null;
     c.bones.forEach((b, i) => {
       const u = b.userData;
       b.parent.getWorldQuaternion(_pw);
@@ -349,18 +353,20 @@ function solve(h, reset = false) {
       else if (h > 0) {
         _nx.subVectors(u.cur, u.prev).multiplyScalar(1 - c.drag).add(u.cur).addScaledVector(_dir, c.k * h);
         _nx.y -= c.grav * h;
-        if (link) {
-          _t.copy(_hd).addScaledVector(_dir, u.len).addScaledVector(grab.D, link.f[i]);
+        const f = u.gf * grab.amt;
+        if (f > 0.01) {
+          _t.copy(_hd).addScaledVector(_dir, u.len).addScaledVector(grab.D, f);
           // il fondo sollevato si apre verso l'esterno invece di rientrare nel busto
-          if (c.out) _t.addScaledVector(_o.copy(c.out).applyQuaternion(grab.q), grab.D.length() * 0.8 * link.f[i]);
-          _nx.lerp(_t, 0.22 * link.w);
+          if (c.out) _t.addScaledVector(_o.copy(c.out).applyQuaternion(grab.q), grab.D.length() * 0.6 * f);
+          _nx.lerp(_t, 0.3 * f);
         }
         _nx.sub(_hd); if (_nx.lengthSq() < 1e-12) _nx.copy(_dir);
         // limite d'angolo: la stoffa può staccarsi dalla posa solo fino a un certo punto, così nel giro
         // l'orlo si apre invece di attorcigliarsi e le maniche non si avvolgono sul busto
         _nx.normalize(); _qb.setFromUnitVectors(_dir, _nx);
         const ang = 2 * Math.acos(Math.min(1, Math.abs(_qb.w)));
-        if (ang > c.max) _nx.copy(_dir).applyQuaternion(_qc.identity().slerp(_qb, c.max / ang));
+        const mx = c.max + (c.out ? 0.25 : 0.6) * u.gf * grab.amt; // dove tiri la stoffa può piegarsi di più
+        if (ang > mx) _nx.copy(_dir).applyQuaternion(_qc.identity().slerp(_qb, mx / ang));
         _nx.multiplyScalar(u.len).add(_hd);
         u.prev.copy(u.cur); u.cur.copy(_nx);
       }
@@ -390,18 +396,20 @@ function stageFor(p) {
   return o;
 }
 
-/* ================= presa: tocchi la felpa e la stoffa segue il dito ================= */
-// Afferri una manica, il cappuccio o il fondo: la catena di ossa di quel pezzo viene tirata verso il dito
-// (di più vicino al punto preso, meno verso la spalla o il collo); quando lasci, la molla la riporta in posa
-// e la stoffa oscilla. Afferri il petto: tutta la felpa si sposta e si inclina come appesa a una gruccia,
-// e maniche e orlo arrivano dopo. Trascinando fuori dalla felpa la fai girare, con inerzia.
+/* ================= presa: la fisica parte dal punto che tocchi ================= */
+// Il punto toccato è l'origine della forza: ogni osso viene tirato verso il dito tanto più quanto è vicino
+// a quel punto (e ciò che sta più in fondo sulla stessa catena lo segue), così tirando una manica si muove la
+// manica, poi la spalla, il petto, l'orlo e un po' anche l'altra manica. Intanto tutta la felpa pende dal dito
+// come un pendolo: ruota attorno al punto preso e oscilla quando lasci. Trascinando fuori dalla felpa la fai girare.
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const grab = {
-  on: false, part: null, plane: new THREE.Plane(), start: V(), target: V(), links: [], D: V(), q: new THREE.Quaternion(),
-  body: { x: V(), v: V(), t: V() }, // spostamento del corpo intero (molla smorzata)
+  on: false, part: null, plane: new THREE.Plane(), start: V(), target: V(), D: V(), q: new THREE.Quaternion(), amt: 0,
+  pend: { x: V(), v: V(), t: V() }, move: { x: V(), v: V(), t: V() }, pivot: V(P.chest.x, P.chest.y, P.chest.z),
   yaw: 0, yawV: 0, lastX: 0, dragYaw: false,
 };
+for (const c of chains) for (const b of c.bones) b.userData.gf = 0;
+const COM = V(0, 1.22, -0.03); // baricentro della felpa
 function pointerRay(e) {
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -412,26 +420,28 @@ function hitGarment(e) {
   pointerRay(e);
   return ray.intersectObjects(pieces, false)[0] || null;
 }
-// quali catene tira la presa, e quanto ogni osso (f: 0 = resta, 1 = segue tutto lo spostamento)
-function linksFor(p) {
-  const ax = Math.abs(p.x);
-  if (p.y > 1.55 && ax < 0.2) return ['hood', [{ c: hood, w: 1, f: [0.55, 1] }]];
-  if (ax > 0.24) {
-    const s = Math.max(1, polyParam(ARM_PTS, V(ax, p.y, p.z)));
-    return [p.x > 0 ? 'armL' : 'armR', [{ c: p.x > 0 ? armL : armR, w: 1, f: [0, 1, 2, 3].map((i) => Math.min(1, ((i + 1) / s) ** 1.5)) }]];
+// quanto ogni osso sente la presa: gaussiana sulla distanza dal punto toccato al tratto dell'osso,
+// poi lungo ogni catena chi sta più in fondo segue almeno quanto chi sta sopra
+const _sa = V(), _sb = V();
+function setFalloff(p) {
+  for (const c of chains) {
+    let up = 0;
+    c.bones.forEach((b, i) => {
+      _sa.subVectors(c.pts[i + 1], c.pts[i]);
+      const t = clamp(_sb.subVectors(p, c.pts[i]).dot(_sa) / _sa.lengthSq(), 0, 1);
+      const d2 = _sb.copy(c.pts[i]).addScaledVector(_sa, t).distanceToSquared(p);
+      up = Math.max(Math.exp(-d2 / (2 * 0.2 * 0.2)), up * 0.97);
+      b.userData.gf = c === core ? up * 0.6 : up;
+    });
   }
-  if (p.y < 1.2) { // il fondo: tira lo spicchio preso e, sempre meno, quelli accanto, così la stoffa non si strappa
-    const th = Math.atan2(p.x, p.z + 0.03);
-    return ['hem', hems.map((c) => ({ c, w: Math.exp(-(angDiff(th, c.th) ** 2) / (2 * 1.1 * 1.1)), f: [0.45, 1] })).filter((l) => l.w > 0.05)];
-  }
-  return ['body', []];
 }
 function begin(e) {
   const h = hitGarment(e);
   grab.lastX = e.clientX;
   if (!h) { grab.dragYaw = true; return false; }
   const p = toLocal(h.point);
-  [grab.part, grab.links] = linksFor(p);
+  grab.part = p.y > 1.55 && Math.abs(p.x) < 0.2 ? 'hood' : Math.abs(p.x) > 0.24 ? (p.x > 0 ? 'armL' : 'armR') : p.y < 1.2 ? 'hem' : 'body';
+  setFalloff(p); grab.pivot.copy(p);
   grab.on = true; grab.start.copy(p); grab.target.copy(p);
   grab.plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(V()).negate(), h.point);
   canvas.classList.add('is-grab');
@@ -444,7 +454,7 @@ function move(e) {
   const w = ray.ray.intersectPlane(grab.plane, V());
   if (w) grab.target.copy(toLocal(w));
 }
-function end() { grab.on = false; grab.dragYaw = false; grab.links = []; canvas.classList.remove('is-grab'); }
+function end() { grab.on = false; grab.dragYaw = false; canvas.classList.remove('is-grab'); }
 canvas.addEventListener('pointerdown', (e) => { if (begin(e)) canvas.setPointerCapture(e.pointerId); });
 addEventListener('pointermove', move);
 addEventListener('pointerup', end); addEventListener('pointercancel', end);
@@ -455,23 +465,41 @@ canvas.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t && 
 function grabDelta() {
   if (!grab.on) return grab.D.set(0, 0, 0);
   garment.getWorldQuaternion(grab.q);
-  grab.D.subVectors(grab.target, grab.start).clampLength(0, grab.part === 'hem' ? 0.22 : 0.55).applyQuaternion(grab.q);
+  grab.D.subVectors(grab.target, grab.start).clampLength(0, 0.5).multiplyScalar(0.65).applyQuaternion(grab.q);
 }
 const _q = new THREE.Quaternion();
 function springStep(s, k, c, dt) {
   s.v.addScaledVector(s.t.clone().sub(s.x).multiplyScalar(k).sub(s.v.clone().multiplyScalar(c)), dt);
   s.x.addScaledVector(s.v, dt);
 }
+function rotvec(a, b, max) {
+  if (a.lengthSq() < 1e-4 || b.lengthSq() < 1e-4) return V();
+  _q.setFromUnitVectors(a.clone().normalize(), b.clone().normalize());
+  const ang = 2 * Math.acos(clamp(_q.w, -1, 1)); if (ang < 1e-5) return V();
+  return V(_q.x, _q.y, _q.z).normalize().multiplyScalar(Math.min(ang, max));
+}
 function applyGrab(dt) {
   dt = Math.min(dt, 1 / 30);
-  grab.body.t.set(0, 0, 0);
-  if (grab.on && grab.part === 'body') grab.body.t.copy(grab.target).sub(grab.start).clampLength(0, 0.3);
-  springStep(grab.body, 40, 4.5, dt);
-  // corpo: si sposta verso il dito e si inclina come appeso per il cappuccio (maniche e orlo li lascia la fisica)
-  const o = grab.body.x;
-  bRoot.position.add(o);
-  const tilt = V(o.z * 1.6, 0, -o.x * 1.6), ang = tilt.length();
-  if (ang > 1e-5) bRoot.quaternion.premultiply(_q.setFromAxisAngle(tilt.normalize(), ang));
+  grab.amt = lerp(grab.amt, grab.on ? 1 : 0, 1 - Math.exp(-dt * (grab.on ? 10 : 4)));
+  grab.pend.t.set(0, 0, 0); grab.move.t.set(0, 0, 0);
+  if (grab.on) {
+    const Dl = grab.target.clone().sub(grab.start).clampLength(0, 0.5);
+    // il capo segue il dito solo in parte, e pende: il baricentro resta indietro rispetto al punto preso
+    grab.move.t.copy(Dl).multiplyScalar(0.35);
+    const a = COM.clone().sub(grab.start), b = a.clone().sub(Dl.clone().multiplyScalar(0.6));
+    grab.pend.t.copy(rotvec(a, b, 0.6));
+  }
+  springStep(grab.move, 45, 6, dt);
+  springStep(grab.pend, 32, 3.2, dt); // poco smorzato: quando lasci la felpa oscilla
+  // ruota tutta la felpa attorno al punto preso, poi la sposta verso il dito
+  const r = grab.pend.x, ang = r.length();
+  if (ang > 1e-5) {
+    _q.setFromAxisAngle(r.clone().normalize(), ang);
+    bRoot.position.sub(grab.pivot).applyQuaternion(_q).add(grab.pivot);
+    bRoot.quaternion.premultiply(_q);
+  }
+  bRoot.position.add(grab.move.x);
+  if (!grab.on && grab.amt < 0.01) for (const c of chains) for (const b of c.bones) b.userData.gf = 0;
   // giro libero con inerzia
   if (!grab.dragYaw) { grab.yawV *= Math.exp(-dt * 3); grab.yaw += grab.yawV; }
 }
