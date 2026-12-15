@@ -58,7 +58,6 @@ button { touch-action: manipulation; }
   border: 1px solid rgba(243, 242, 238, .12);
 }
 .menu[hidden] { display: none; }
-.kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .menu__title { margin: -6px 0 0; font-weight: 700; font-size: clamp(38px, 5vw, 58px); line-height: .95; letter-spacing: 0; }
 .menu__text { margin: -4px 0 0; color: var(--muted); max-width: 38ch; }
 .menu__group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -96,10 +95,10 @@ kbd {
 .tag--p2 { background: var(--red); }
 .start {
   justify-self: start; padding: 16px 28px; border-radius: 999px; font-size: 17px; font-weight: 700;
-  background: var(--red); color: var(--paper); box-shadow: 0 10px 30px rgba(255, 48, 79, .35);
+  background: #d61c3b; color: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
   transition: transform .15s ease, background-color .15s ease;
 }
-.start:hover { transform: translateY(-2px); background: #ff4863; }
+.start:hover { transform: translateY(-2px); background: #c01532; }
 .start:active { transform: translateY(0) scale(.98); }
 
 /* ---- HUD in gara ---- */
@@ -142,7 +141,7 @@ kbd {
   background: rgba(243, 242, 238, .16); overflow: hidden;
 }
 .hud__boost i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, var(--blue), var(--red)); }
-.hud.is-boost .hud__boost { box-shadow: 0 0 14px rgba(255, 48, 79, .8); }
+.hud.is-boost .hud__boost { height: 8px; }
 
 /* semafori di partenza e messaggi */
 .lights {
@@ -200,8 +199,8 @@ kbd {
 .card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn { padding: 12px 20px; border-radius: 999px; font-size: 15px; font-weight: 700; background: rgba(243, 242, 238, .12); }
 .btn:hover { background: rgba(243, 242, 238, .22); }
-.btn--solid { background: var(--red); }
-.btn--solid:hover { background: #ff4863; }
+.btn--solid { background: #d61c3b; color: #fff; }
+.btn--solid:hover { background: #c01532; }
 .res-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .res-table th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 8px 8px 0; }
 .res-table td { padding: 10px 8px 10px 0; border-top: 1px solid rgba(243, 242, 238, .12); font-size: 16px; }

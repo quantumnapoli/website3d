@@ -56,6 +56,14 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "dark-glow=*",
+        "value": "*",
+        "files": [
+          "sites/2buttons-race/index.html"
+        ],
+        "createdAt": "2026-12-15T18:08:45.274Z"
       }
     ]
   }
