@@ -18,7 +18,7 @@ thr="${3:-0.30}"
 mkdir -p "$out"
 
 dur="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$video")"
-frames="$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$video")"
+frames="$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$video" | tr -dc "0-9")"
 echo "video: $video  durata: ${dur}s  fotogrammi: $frames"
 
 # 1. tagli netti
