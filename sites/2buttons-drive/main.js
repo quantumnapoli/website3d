@@ -536,7 +536,7 @@ function buildDoorLogos(root, car) {
   // portiere: un po' più piccolo di prima e centrato in altezza sulla portiera
   const doorW = 1.12, doorSize = new THREE.Vector3(doorW, doorW * LH / LW, 0.7);
   for (const side of [1, -1]) {
-    const hit = hitFrom(new THREE.Vector3(-0.22, 0.56, CAR_Z + side * 6), new THREE.Vector3(0, 0, -side));
+    const hit = hitFrom(new THREE.Vector3(-0.6, 0.56, CAR_Z + side * 6), new THREE.Vector3(0, 0, -side));
     add(hit, new THREE.Euler(0, side > 0 ? 0 : Math.PI, 0), doorSize, doorMat);
   }
   // cofano: "Two" proiettato dall'alto, si legge guardando l'auto da davanti (alto del testo verso l'abitacolo)
@@ -620,7 +620,7 @@ function buildRoad() {
         col += vec3(1.0, 0.93, 0.8) * cone * 0.34 * uHead;
         // riflesso rosso dei fanali sulla strada dietro l'auto
         float behind = -(vW.x + 4.0);
-        float tcone = step(0.0, behind) * exp(-behind / 2.8) * smoothstep(2.2, 0.2, abs(za));
+        float tcone = smoothstep(-1.2, 0.5, behind) * exp(-max(behind, 0.0) / 2.8) * smoothstep(2.2, 0.2, abs(za));
         col += vec3(0.95, 0.05, 0.12) * tcone * 0.32 * uHead;
         // ombra di contatto sotto l'auto
         float sh = smoothstep(4.4, 2.6, abs(vW.x + 0.4)) * smoothstep(1.9, 1.1, abs(za));

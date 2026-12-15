@@ -27,6 +27,8 @@ Richieste del committente in conversazione, testuali:
 >
 > il two va al contrario
 
+> il logo al centro?
+
 > togli la scritta techniocal test...
 >
 > aggiungi in alto la possibilità di cambiaer colore alla macchina
