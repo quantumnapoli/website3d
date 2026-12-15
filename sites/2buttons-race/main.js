@@ -12,6 +12,7 @@ import { createSmoke } from './effects.js';
 import { EngineSound } from './engine-sound.js';
 import { joinRoom, roomCode, netAvailable } from './net.js';
 import { createPowerups, ITEMS } from './powerups.js';
+import { createHazards } from './hazards.js';
 
 customCursor();
 const $ = (s, r = document) => r.querySelector(s);
@@ -63,6 +64,16 @@ const power = createPowerups(scene, T, {
     if (e.type === 'hit') { p.sound.crash(); if (mine) showBanner(e.kind === 'missile' ? 'Hit by a missile!' : 'Oil! Hold on', 1300); }
     if (e.type === 'blocked' && mine) showBanner('Shield blocked it', 1100);
     if (e.type === 'turbo') p.sound.boostKick();
+  },
+});
+
+// imprevisti della pista: online li sceglie l'host e li manda all'altro
+const hazards = createHazards(scene, T, {
+  smoke,
+  onEvent(e) {
+    if (e.type === 'warn') { showBanner(e.label, 2200); players.forEach((p) => p.kind === 'human' && p.sound.beep(660, 0.12)); }
+    if (e.type === 'schedule' && cfg.mode === 'online' && net.conn) net.conn.send({ t: 'haz', kind: e.kind });
+    if (e.type === 'rock') players.forEach((p) => { if (p.kind !== 'remote') p.cam.shake = Math.max(p.cam.shake, 0.25); });
   },
 });
 
@@ -176,6 +187,7 @@ async function startRace() {
     p.hud.classList.remove('is-boost');
   });
   power.reset();
+  hazards.reset();
   Object.assign(game, { state: 'grid', t: 0, lights: 0, cdT: 0, raceT: 0, firstFinish: 0, camBlend: 0, finalShown: false, paused: false, goRand: online ? net.goRand : null });
   menuCam.from.copy(camA.position); menuCam.fromLook.copy(menuCam.look);
   document.documentElement.classList.toggle('is-split', duo);
@@ -190,6 +202,7 @@ async function startRace() {
 }
 
 function toMenu() {
+  hazards.reset();
   game.state = 'menu';
   menu.hidden = false;
   players.forEach((p) => { p.hud.hidden = true; p.sound.set({ rpm: 850, load: 0, speed: 0 }); p.sound.squeal(0); });
@@ -503,6 +516,13 @@ function drawMinimap() {
   mctx.closePath();
   mctx.strokeStyle = 'rgba(243,242,238,.28)'; mctx.lineWidth = 5 * dpr; mctx.stroke();
   mctx.strokeStyle = 'rgba(243,242,238,.75)'; mctx.lineWidth = 1.5 * dpr; mctx.stroke();
+  // imprevisto annunciato o in corso: tratto ambra che lampeggia
+  const hz = hazards.span;
+  if (hz && (!hz.warn || Math.sin(performance.now() / 90) > 0)) {
+    mctx.beginPath();
+    for (let s = hz.s0; s <= hz.s1; s += 4) { pointAt(T, s, 0, tmpP); s === hz.s0 ? mctx.moveTo(X(tmpP.x), Z(tmpP.z)) : mctx.lineTo(X(tmpP.x), Z(tmpP.z)); }
+    mctx.strokeStyle = '#ffb000'; mctx.lineWidth = 5 * dpr; mctx.lineCap = 'round'; mctx.stroke();
+  }
   // traguardo
   mctx.fillStyle = '#f3f2ee';
   mctx.fillRect(X(T.x[0]) - 1 * dpr, Z(T.z[0]) - 5 * dpr, 2 * dpr, 10 * dpr);
@@ -675,6 +695,7 @@ stage.onFrame((t, dtReal) => {
     if (cfg.mode === 'online' && game.state !== 'menu') netFrame();
     stepRace(dt);
     power.update(dt, t, players, { racing: game.state === 'race' || game.state === 'done' });
+    hazards.update(dt, t, players, { racing: game.state === 'race', auto: cfg.mode !== 'online' || net.host });
     for (const p of players) {
       cpuItems(p, dt);
       // gamepad: X o B usa l'oggetto
@@ -836,6 +857,7 @@ function onNetMessage(m) {
     else { closeOverlays(); startRace(); }
   }
   if (m.t === 'item') power.remote(other, players, m);
+  if (m.t === 'haz' && !net.host) hazards.announce(m.kind);
   if (m.t === 'again' && net.host && (game.state === 'done' || game.state === 'menu')) showBanner('Your rival wants a rematch', 2200);
   if (m.t === 's') {
     other.snaps = other.snaps || [];
@@ -922,4 +944,4 @@ window.addEventListener('pagehide', () => net.conn && net.conn.close());
   }
 }
 
-window.__race = { game, players, cfg, T, startRace, setPause, net, power };
+window.__race = { game, players, cfg, T, startRace, setPause, net, power, hazards };
