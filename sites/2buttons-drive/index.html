@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two Buttons — Test drive</title>
+  <meta name="description" content="Two Buttons test drive: a car on a night road, wheels, speed and engine sound driven by one button.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Two Buttons — Test drive">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='26' cy='32' r='18' fill='%23ff304f'/><circle cx='38' cy='32' r='18' fill='%232438d9'/></svg>">
+  <link rel="preload" href="fonts/Gatega-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": {
+    "three": "./_shared/vendor/three.module.min.js",
+    "three/addons/": "./vendor/three-addons/"
+  } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><img src="media/logo-two-buttons.svg" alt="Two Buttons" width="140" height="62"><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Two Buttons, back to top"><img src="media/logo-two-buttons.svg" alt="Two Buttons" width="92" height="41"></a>
+    <button class="sound" type="button" aria-pressed="true" data-hover><span class="sound__dot"></span><span class="sound__label">Sound on</span></button>
+  </header>
+
+  <!-- quattro inquadrature: lo scroll sposta la camera, il pulsante guida l'auto -->
+  <main id="top">
+    <section class="shot shot--1" data-shot="0">
+      <p class="kicker" data-reveal>Test drive · 01</p>
+      <h1 class="shot__title" data-split>Two Buttons</h1>
+      <p class="shot__text" data-reveal>Design strategy agency. One button starts the engine, the other one drives.</p>
+    </section>
+    <section class="shot shot--2" data-shot="1">
+      <p class="kicker" data-reveal>02 · Front</p>
+      <h2 class="shot__title" data-split="words">Hold to accelerate</h2>
+      <p class="shot__text" data-reveal>Release and the car coasts. Every gear change is heard, not shown.</p>
+    </section>
+    <section class="shot shot--3" data-shot="2">
+      <p class="kicker" data-reveal>03 · Wheel</p>
+      <h2 class="shot__title" data-split="words">The road turns the wheels</h2>
+      <p class="shot__text" data-reveal>Rotation follows speed exactly: distance travelled divided by the radius.</p>
+    </section>
+    <section class="shot shot--4" data-shot="3">
+      <p class="kicker" data-reveal>04 · Chase</p>
+      <h2 class="shot__title" data-split="words">Keep holding</h2>
+      <p class="shot__text" data-reveal>Two colours on the door, two buttons on the screen.</p>
+    </section>
+  </main>
+
+  <!-- comandi: avvio motore, acceleratore, strumenti -->
+  <div class="drive" aria-live="polite">
+    <button class="ignition" type="button" data-hover><span>Start engine</span></button>
+    <div class="hud" hidden>
+      <div class="hud__speed"><b class="js-kmh">0</b><small>km/h</small></div>
+      <div class="hud__rpm" aria-hidden="true"><i class="js-rpm"></i></div>
+      <div class="hud__gear">Gear <b class="js-gear">N</b></div>
+    </div>
+    <button class="throttle" type="button" hidden data-hover aria-label="Hold to accelerate">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="throttle__track" cx="60" cy="60" r="54"/><circle class="throttle__ring" cx="60" cy="60" r="54"/></svg>
+      <span>Hold</span>
+    </button>
+    <p class="hint" hidden>Hold the button, the space bar or the up arrow</p>
+  </div>
+
+  <div class="nogl">WebGL is not available in this browser: the test drive needs it.</div>
+
+  <footer class="concept-note">
+    Technical test by Two Buttons. The car model is a third-party 3D model used for testing; manufacturer badges are hidden. Speed and engine sound are simulated.
+  </footer>
+</body>
+</html>

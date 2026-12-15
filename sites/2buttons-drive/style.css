@@ -1,0 +1,107 @@
+/* Two Buttons — Test drive. Token dal sito 2buttons (Gatega, inchiostro e carta, blu e rosso del logo). */
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+/* in Gatega punto, virgola e apostrofo sono quasi invisibili: solo questi caratteri li disegna un font di sistema */
+@font-face { font-family: 'Gatega'; src: local('Helvetica Neue'), local('Helvetica'), local('Arial'), local('Roboto'), local('Liberation Sans');
+  unicode-range: U+0027, U+002C, U+002E, U+2018-2019; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: local('Helvetica Neue Bold'), local('Helvetica Bold'), local('Arial Bold'), local('Arial'), local('Roboto'), local('Liberation Sans');
+  unicode-range: U+0027, U+002C, U+002E, U+2018-2019; font-weight: 700; font-display: swap; }
+
+:root {
+  --ink: #060607;
+  --paper: #f3f2ee;
+  --muted: #b9b8b3;
+  --blue: #2438d9;
+  --blue-light: #7d8cff;
+  --red: #ff304f;
+  --loader-bg: var(--ink);
+  --loader-fg: var(--paper);
+  --cursor: var(--paper);
+  --pad: clamp(18px, 3.2vw, 44px);
+}
+
+html { background: var(--ink); color: var(--paper); }
+body { font: 400 16px/1.5 'Gatega', system-ui, sans-serif; background: var(--ink); }
+
+/* il canvas è sotto a tutto, il testo sopra con una velatura in basso per la leggibilità */
+body::after {
+  content: ''; position: fixed; inset: auto 0 0 0; height: 46vh; z-index: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(6, 6, 7, .82), rgba(6, 6, 7, 0));
+}
+
+.loader__inner img { width: 140px; height: auto; }
+
+/* barra in alto */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+  padding: 18px var(--pad);
+}
+.nav__logo img { width: 92px; height: auto; }
+.sound {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
+  background: rgba(243, 242, 238, .1); color: var(--paper); font-size: 14px; letter-spacing: 0;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.sound__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 10px 0 0 var(--blue-light); margin-right: 10px; }
+.sound[aria-pressed='false'] .sound__dot { background: var(--muted); box-shadow: 10px 0 0 var(--muted); }
+
+/* inquadrature */
+.shot {
+  position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 var(--pad) clamp(150px, 22vh, 220px); max-width: 720px;
+}
+.shot--2, .shot--4 { margin-left: auto; text-align: right; align-items: flex-end; }
+.shot { text-shadow: 0 2px 18px rgba(6, 6, 7, .7); }
+.kicker { margin: 0 0 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.shot__title { margin: 0; font-weight: 700; font-size: clamp(40px, 7vw, 96px); line-height: .95; letter-spacing: 0; }
+.shot__text { margin: 18px 0 0; max-width: 34ch; font-size: clamp(16px, 1.4vw, 19px); color: var(--paper); }
+
+/* comandi di guida */
+.drive {
+  position: fixed; z-index: 20; left: 50%; bottom: clamp(18px, 4vh, 36px); transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 12px; pointer-events: none;
+}
+.drive > * { pointer-events: auto; }
+.ignition {
+  padding: 16px 28px; border-radius: 999px; background: var(--paper); color: var(--ink);
+  font-weight: 700; font-size: 16px; letter-spacing: 0; box-shadow: 0 0 0 0 rgba(255, 48, 79, .5);
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse { to { box-shadow: 0 0 0 22px rgba(255, 48, 79, 0); } }
+
+.hud { display: flex; align-items: center; gap: 18px; padding: 10px 18px; border-radius: 14px; background: rgba(6, 6, 7, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.hud[hidden] { display: none; }
+.hud__speed b { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; display: inline-block; min-width: 3ch; text-align: right; }
+.hud__speed small { margin-left: 6px; font-size: 13px; color: var(--muted); }
+.hud__rpm { width: clamp(90px, 16vw, 160px); height: 4px; border-radius: 4px; background: rgba(243, 242, 238, .16); overflow: hidden; }
+.hud__rpm i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--blue-light), var(--paper) 70%, var(--red)); }
+.hud__gear { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.hud__speed { white-space: nowrap; }
+.hud__gear b { color: var(--paper); font-size: 20px; margin-left: 4px; }
+
+.throttle {
+  position: relative; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(6, 6, 7, .45); color: var(--paper); font-weight: 700; font-size: 15px;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform .2s ease;
+}
+.throttle[hidden] { display: none; }
+.throttle svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.throttle__track { fill: none; stroke: rgba(243, 242, 238, .22); stroke-width: 4; }
+.throttle__ring { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 339.3; stroke-dashoffset: 339.3; }
+.throttle.is-down { transform: scale(.94); }
+.hint { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+.hint[hidden] { display: none; }
+
+.nogl { display: none; position: fixed; inset: 0; z-index: 5; place-items: center; padding: 24px; text-align: center; }
+.no-webgl .nogl { display: grid; }
+
+.concept-note { color: var(--muted); opacity: 1; padding-bottom: 150px; }
+
+@media (max-width: 760px) {
+  .shot { padding-bottom: 268px; }
+  .shot--2, .shot--4 { text-align: left; align-items: flex-start; margin-left: 0; }
+  .hud { gap: 12px; padding: 8px 14px; }
+  .hud__speed b { font-size: 26px; }
+  .throttle { width: 92px; height: 92px; }
+}

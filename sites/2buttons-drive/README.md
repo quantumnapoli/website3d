@@ -1,0 +1,90 @@
+# Two Buttons — Test drive
+
+> Test tecnico, non un sito completo: valgono `docs/PROMPT-BASE.md` e `docs/BRIEF.md` salvo le deroghe scritte qui sotto.
+
+## Prompt del progetto
+
+Richieste del committente in conversazione, testuali:
+
+> no vabbè ma non è importante le portiere
+> magari possiamo far girare le gomme? l'idea è di fare un test con audio montato su una macchina e la macchina corre
+
+> Il suono dell'auto
+
+> ma tu puoi lavorare in blender? abbiamo un mcp? volevo mettere il nostro logo two buttons sulla portiera
+
+> Crea il test
+
+## Dati del progetto
+
+- **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
+- **Settore** (`sector` in `sites.json`): `agency`
+- **Sito ufficiale**: https://duebuttons.netlify.app
+- **Pubblico / obiettivo**: test interno: un'auto che corre, ruote che girano, suono del motore, logo sulla portiera
+- **Materiali forniti**:
+  - modello 3D `Mustang.glb` esportato da Blender dal committente (con "Apply Modifiers"), ottimizzato in
+    `media/mustang.glb`: studio rimosso, semplificazione 35 %, compressione Draco; 17 MB → 1,35 MB,
+    materiali tenuti separati (la deduplicazione dei materiali unirebbe vernice e vetro dei fanali);
+  - logo `Two_Buttons_logo_definitivo.pdf`: vettoriale, estratto in tre livelli SVG (`media/layer-text.svg`,
+    `layer-red.svg`, `layer-blue.svg`) e nel logo intero chiaro `media/logo-two-buttons.svg`;
+  - font Gatega copiato da `sites/2buttons/fonts/`.
+- **Informazioni verificate**: colori del logo dal PDF (blu `#2438d9`, rosso `#ff304f`); "Design strategy agency"
+  dal concept di `sites/2buttons`. Nessun altro dato del brand.
+
+## Concept
+
+- **Idea portante**: due bottoni. Il primo accende il motore, il secondo (tenuto premuto) è l'acceleratore.
+- **Prodotto eroe**: la Mustang con il logo Two Buttons sulle portiere.
+- **Processo raccontato dallo scroll**: lo scroll sposta la camera fra quattro inquadrature (fianco, tre quarti
+  anteriore, ruota, inseguimento); la guida è indipendente dallo scroll.
+- **Simulazione**: cambio automatico a cinque marce (cambio a 6.500 giri), giri dal rapporto velocità/marcia,
+  frizione che slitta da fermo, freno motore al rilascio, limitatore. Ruote: angolo = distanza ÷ raggio (0,515 unità).
+  Velocità in km/h simulata (1 unità = 0,67 m, auto lunga 4,7 m): non è un dato dell'auto vera.
+- **Suono**: V8 sintetizzato con la Web Audio API (`engine-sound.js`), nessun file audio: frequenza di scoppio
+  giri ÷ 60 × 4, borbottio, distorsione col carico, filtro che si apre coi giri, rumore di gomme e vento, vuoto
+  al cambio marcia, scoppiettio allo scarico quando si molla il gas ad alti giri, avviamento col motorino.
+- **Particelle**: scie di velocità accanto all'auto, luci lontane della città nei colori del logo.
+- **Morphing / trasformazione**: le due "o" del logo sulla portiera si separano con la spinta.
+- **Palette e font**: dal sito 2buttons: inchiostro `#060607`, carta `#f3f2ee`, blu e rosso del logo; Gatega.
+- **Call to action**: no (test tecnico).
+- **Stemmi del costruttore**: nascosti nel codice (`BADGES` in `main.js`).
+
+## Deroghe alle regole generali (test tecnico)
+
+- **Niente video Higgsfield**: il test riguarda 3D, simulazione e audio. Se diventa un sito, il video va aggiunto.
+- **Nessuna sezione pinnata**: le quattro inquadrature sono a scorrimento libero.
+- **Non in Lab**: `"lab": false` in `sites.json`, non compare nel portfolio. Nessun deploy fatto.
+
+## Struttura
+
+| file | contenuto |
+|---|---|
+| `main.js` | scena, simulazione, comandi, camera, strada (shader), lampioni, scie, logo come decalcomania |
+| `engine-sound.js` | motore sintetizzato |
+| `vendor/three-addons/` | GLTFLoader, DRACOLoader, DecalGeometry, RoomEnvironment di three r170 (stessa versione di `_shared`) |
+| `vendor/draco/` | decoder Draco (WASM) |
+| `media/` | modello, livelli del logo, miniatura |
+
+## Checklist (da `docs/PROMPT-BASE.md`, con le deroghe sopra)
+
+- [ ] Video di background (deroga: test tecnico)
+- [x] Scena Three.js narrativa con camera movement (quattro inquadrature, FOV e tremolio con la velocità)
+- [x] Parallax multilivello (auto e strada, lampioni e scie, luci lontane; camera che segue il puntatore)
+- [x] Morphing (le due "o" del logo si separano in accelerazione)
+- [ ] Transizioni non banali tra le scene (solo movimenti di camera)
+- [x] Reveal tipografici
+- [ ] Almeno una sezione pinned (deroga)
+- [x] Illuminazione dinamica e profondità (luci dei lampioni che passano sulla carrozzeria, fari, posteriori, nebbia)
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, pulsante a pressione con anello dei giri, tastiera)
+- [x] Fluidità mobile verificata solo in screenshot; 60 FPS da verificare su un dispositivo vero
+- [x] Caricamento ottimizzato (modello 1,35 MB)
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=2buttons-drive`)
+- [x] Screenshot desktop e mobile controllati, anche in guida
+
+## Stato e note
+
+- Stato: test funzionante in locale, non pubblicato.
+- Verifiche: `scripts/test-sites.mjs` PASS; prova di guida automatica (avvio, gas tenuto premuto, quattro
+  inquadrature) su desktop 1280×800 e mobile 390×844.
+- Da verificare su un dispositivo vero: il suono (in headless non si ascolta) e la fluidità a 60 FPS.

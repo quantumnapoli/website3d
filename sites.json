@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "2buttons-drive",
+      "name": "Two Buttons — Test drive",
+      "sector": "agency",
+      "status": "wip",
+      "lab": false,
+      "category": "Agenzia · test tecnico",
+      "concept": "Test tecnico: una Mustang su una strada di notte. Un pulsante accende il motore, tenendo premuto l’altro si accelera: ruote che girano di distanza ÷ raggio, cambio a cinque marce, strada, lampioni e scie che scorrono, suono del motore V8 sintetizzato con la Web Audio API, logo Two Buttons sulle portiere con le due “o” che si separano in accelerazione. Lo scroll sposta la camera fra quattro inquadrature.",
+      "colors": {
+        "bg": "#060607",
+        "fg": "#f3f2ee",
+        "accent": "#ff304f"
+      }
     }
   ]
 }
