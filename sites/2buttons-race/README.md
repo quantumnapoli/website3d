@@ -31,6 +31,16 @@ Con i file `cadillac_el_dorado.skp` e `cgtrader_optimized_2cv.FBX`:
 >
 > Gli effetti audio non sono partiti nella GR2, controlla anche questo. E poi aggiungi un po' di segnali in strada, come se fossero degli sponsor, sempre due bottoni che non si leggono bene. Aggiungi magari "prenota una consulenza", o inventati qualcosa di carino durante il percorso. Magari aggiungi dei box, che in realtà sono solo una lista di sponsor.
 
+Con le texture della 2CV (18 immagini) e il file `bc3a6784-2cv.FBX`:
+
+> E aggiungi anche il replay online, praticamente.
+
+> Prima di partire devi fare un po' di effetti. Una volta scelta la macchina, puoi scegliere anche il colore. Devi fare una sorta di garage. Tutti i segnali e i cartelli non si vedono: non puoi mettere frasi. Devono essere dentro la pista, come il traguardo praticamente, con i loghi e con le frasi molto più grandi, che si devono vedere. Puoi aprire una rampa davanti che la fa saltare? Devi permettere delle ammaccature. Dimmi: oltre a questo, cinque cose che puoi fare per rendere questo gioco veramente figo.
+
+> Inoltre tutti i segnali e le pubblicità, almeno quelle con il testo, devono essere in italiano. Secondo me da qualche parte puoi mettere i segnali in cui fai vedere i siti che scorrono, quelli del nostro portfolio, o anche gli stessi concept che abbiamo messo sul sito. Metti anche la possibilità di cambiare la telecamera durante il percorso e i box li devi fare proprio con rientranza, dove tu ti puoi fermare.E appena entri in un box la macchina si deve aggiustare, però in 5 o 10 secondi, non immediatamente.
+
+> 1. 🚀 POWER-UP PAZZESCHI … Turbo … Missile … Scudo … Olio … Magnete … 2. 🌋 PISTA DINAMICA E IMPREVISTI … Un ponte si apre e bisogna saltare. Una sezione diventa ghiacciata. Una frana invade la carreggiata. Un tratto della pista scompare temporaneamente. Un tornado sposta le macchine. L'obiettivo è rendere ogni gara imprevedibile. 3. 💥 INCIDENTI E FISICA ESAGERATA … Rimbalzano in maniera spettacolare. Possono fare testacoda. Si ribaltano. Volano fuori pista. Possono perdere temporaneamente una ruota.
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -51,6 +61,10 @@ Con i file `cadillac_el_dorado.skp` e `cgtrader_optimized_2cv.FBX`:
   Motivi: i materiali di quel modello sono nodi di Blender (non si esportano in glTF), il peso sul web,
   la licenza (il file GLB sul sito sarebbe scaricabile da chiunque) e i dati di gioco (traiettoria, muri,
   traguardo) che comunque andavano costruiti.
+- **Terza auto**: Citroën 2CV da `bc3a6784-2cv.FBX` con le texture caricate dal committente (esterno 2048 px, interni e
+  gomme 1024 px, in WebP). Convertita con Blender (gruppi Body, Cabin e quattro ruote col perno al centro, muso verso +X),
+  compressa con gltf-transform (prima WebP, poi Draco): `media/citroen-2cv.glb`, 732 KB. Tiene la sua livrea originale.
+- **Portfolio sugli schermi**: 12 copertine da `sites/2buttons/media/work/`, ridotte a 800×500 in `media/portfolio/`.
 - **Informazioni verificate**: colori del logo (blu `#2438d9`, rosso `#ff304f`). Nessun altro dato del brand.
 
 ## Concept
@@ -64,19 +78,41 @@ Con i file `cadillac_el_dorado.skp` e `cgtrader_optimized_2cv.FBX`:
   scacchi del traguardo e caselle della griglia disegnati in uno shader; pozze di luce di 14 torri e fasci dei
   fari delle auto calcolati negli shader di asfalto e prato. Muri con pannelli LED del logo, tribuna con il
   pubblico, alberi, cielo con stelle.
-- **Scelta dell'auto** nel menu, per ciascun pilota (P1 blu, P2/computer rosso): Mustang o 300 SL. Il suono del
-  motore segue l'auto: frequenza di scoppio da V8 per la Mustang, da sei cilindri per la 300 SL.
+- **Garage** (`garage.js`): prima della gara la camera è in una sala buia fuori dal circuito, con due pedane girevoli,
+  fari dall'alto con il cono di luce, pavimento lucido e il logo sulla parete ("Scegli. Accendi. Parti."). Ogni pilota
+  sceglie l'auto (Mustang, 300 SL, 2CV) e il colore (sei vernici; la 2CV tiene la sua livrea). Al cambio la pedana fa
+  un lampo, esce un po' di fumo e il motore sgasa. Alla partenza la camera vola dal garage alla griglia.
+  Il suono del motore segue l'auto: V8 per la Mustang, sei cilindri per la 300 SL, bicilindrico per la 2CV.
 - **Audio**: dopo una pausa seguita da "Restart" o "Menu" il contesto audio restava sospeso e la gara successiva
   partiva muta; ora riparte a ogni gara. Nel browser di prova entrambi i motori sono attivi; resta da ascoltare
   su un dispositivo vero.
 - **Logo dietro**: su ogni auto il logo intero si vede da dietro (300 SL sul cofano posteriore; Mustang sul pannello
   posteriore, perché lo spoiler copre il cofano).
-- **Sponsor** (`track-ads.js`): nove cartelloni retroilluminati lungo il percorso, girati verso chi arriva, con
-  frasi in inglese: "Book a consultation" (chiesta dal committente), le frasi del sito principale ("Create something
-  they'll talk about.", "Ready to press the first button?", "Don't watch. Step in.", "Every story deserves its own
-  world.") e tre inventate su richiesta ("Brake late. Launch early.", "Your website, at full throttle.", "Two
-  buttons. Endless ideas."). Dodici box sul lato interno del rettilineo: le insegne sono la lista degli sponsor,
-  presa dal sito principale (i quattro servizi e i cinque lavori del portfolio), più "Book a consultation".
+- **Portali sopra la pista** (`track-ads.js`): otto portali come quello del traguardo, con il logo e frasi grandi in
+  italiano: "Prenota una consulenza" (due volte), le frasi del sito principale tradotte ("Crea qualcosa di cui
+  parleranno", "Pronto a premere il primo bottone?", "Non guardare. Entra.", "Ogni storia merita il suo mondo") e due
+  inventate su richiesta ("Frena tardi. Riparti prima.", "Il tuo sito, a tutto gas"). Dietro, il pannello del logo.
+- **Schermi del portfolio**: quattro maxischermi 16:10 a bordo pista che fanno scorrere le copertine di 12 lavori e
+  concept del sito principale, con la didascalia "Dal nostro portfolio" o "Concept Two Buttons".
+- **Box veri**: sul rettilineo del traguardo il muro destro si apre in una corsia box separata da un muretto. Le insegne
+  dei box sono la lista degli sponsor (servizi del sito principale e "Prenota una consulenza"). Nella piazzola gialla
+  "BOX / FERMATI QUI" l'auto si ferma e si ripara in 6 s (8 se manca una ruota), con la barra nell'HUD; dare gas
+  dopo mezzo secondo interrompe la riparazione.
+- **Rampa** sul secondo rettilineo: l'auto salta circa 30 m.
+- **Incidenti esagerati**: negli urti forti l'auto rimbalza, va in testacoda, si ribalta e può perdere una ruota per
+  6-9 s (che rotola via e poi torna). La carrozzeria si ammacca dove colpisce (deformazione dei vertici) e oltre
+  metà danno il cofano fuma. Cadere nel vuoto rimette l'auto in pista 45 m più avanti.
+- **Power-up** (`powerups.js`): file di casse lungo la pista; dentro turbo, missile (insegue l'auto davanti),
+  scudo (bolla per 8 s), olio (macchia per 22 s) e magnete (attira le casse). Chi è primo trova meno missili e più
+  olio. Tasto E (P2: `/`), pulsante sul telefono, X o B sul gamepad. Il computer li usa da solo.
+- **Imprevisti** (`hazards.js`): uno alla volta, ogni 20-30 s, annunciato con un banner e segnato in ambra sulla
+  minimappa: il ponte dopo la rampa si apre (si passa solo saltando), un tratto ghiacciato, una frana con massi
+  che cadono su metà carreggiata, un tratto curvo che sparisce a intermittenza, un tornado che attraversa la pista e
+  spinge, fa girare e solleva le auto. Online li decide chi ha creato la stanza.
+- **Gioco online** (`net.js`): stanze con un codice di 4 lettere e link d'invito; collegamento diretto WebRTC fra i due
+  browser (canale veloce per le posizioni, canale sicuro per gli eventi), con un canale Supabase Realtime per
+  presentarsi e come ripiego. Ogni browser comanda la propria auto; l'altra è interpolata 110 ms indietro.
+  Il pulsante "Online" compare solo quando `net-config.js` ha URL e chiave (vedi "Non fatto").
 - **Auto** (`car.js`): P1 parte con la Mustang (blu), P2 o il computer con la Mercedes 300 SL (rossa). Ogni GLB è caricato
   una volta e clonato; logo su portiere e cofano, ruote che girano e sterzano, fari e fanali (più forti in
   frenata), fiamme agli scarichi, ombra morbida. Ogni voce di `MODELS` dichiara misure, nodi delle ruote,
@@ -87,11 +123,11 @@ Con i file `cadillac_el_dorado.skp` e `cgtrader_optimized_2cv.FBX`:
 - **Computer**: segue una traiettoria verso l'interno delle curve, frena in base alla curvatura che vede
   arrivare, schiva l'auto davanti, usa il boost sui rettilinei. Tre livelli. In Node, da solo: circa 56 s al
   giro (facile), 53 s (normale), 52 s (difficile), senza toccare i muri.
-- **Comandi**: un giocatore WASD o frecce, Shift boost, R reset, C camera, Esc pausa. Due giocatori: P1 WASD
+- **Comandi**: un giocatore WASD o frecce, Shift boost, E oggetto, R reset, C camera, Esc pausa. Due giocatori: P1 WASD
   + Shift sinistro + R; P2 frecce + Shift destro + Invio. Gamepad: uno per pilota. Telefono: pulsanti a
   sfioramento (solo contro il computer).
-- **Camere**: ripresa aerea che percorre la pista nel menu, poi transizione morbida all'inseguimento;
-  inseguimento, lontana e cofano (tasto C).
+- **Camere**: garage nel menu, poi volo fino alla griglia; in gara inseguimento, lontana e cofano (tasto C o
+  pulsante in alto).
 - **Call to action**: no.
 
 ## Deroghe alle regole generali (gioco tecnico)
@@ -103,14 +139,12 @@ Con i file `cadillac_el_dorado.skp` e `cgtrader_optimized_2cv.FBX`:
 
 ## Non fatto
 
-- **Citroën 2CV** (`cgtrader_optimized_2cv.FBX`): nel file manca la texture `Textures/2CV_Base_Color.PNG`, da cui
-  vengono tutti i colori della carrozzeria (vernice, cromature, fari sono un unico materiale). Senza, l'auto
-  verrebbe di un solo colore: serve la cartella `Textures` del download.
 - **Cadillac Eldorado** (`cadillac_el_dorado.skp`): è un file SketchUp 2018, che qui (Linux) non si può aprire.
   Serve esportato da SketchUp in FBX, OBJ, DAE o glTF.
 
-- **Gioco online fra due persone**: serve un canale in tempo reale (proposto Supabase Realtime). I comandi sono
-  già separati per pilota, quindi un pilota "remoto" si aggiunge accanto a tastiera, gamepad e IA.
+- **Gioco online in produzione**: il codice è pronto e provato in locale (due schede con `?net=local`: collegamento
+  diretto WebRTC, gara sincronizzata). Per attivarlo servono l'URL e la chiave pubblica di un progetto Supabase in
+  `net-config.js`; finché sono vuoti il pulsante "Online" resta nascosto.
 
 ## Struttura
 
@@ -118,9 +152,13 @@ Con i file `cadillac_el_dorado.skp` e `cgtrader_optimized_2cv.FBX`:
 |---|---|
 | `track-data.js` | tracciato (punti di controllo, spline, campioni a 2 m, curvatura), ricerca della posizione sulla pista |
 | `track.js` | pista 3D: asfalto, prato, muri, portale con i semafori, tribuna, torri, alberi, cielo, ambiente per i riflessi |
-| `track-ads.js` | cartelloni degli sponsor e box della pit lane |
-| `car.js` | auto 3D da GLB (cloni con materiali propri), logo, ruote, luci, fiamme |
-| `car-sim.js` | fisica, urti, pilota automatico |
+| `track-ads.js` | portali con le frasi, schermi del portfolio, box e piazzola della corsia box |
+| `garage.js` | garage del menu: pedane girevoli, fari, camera |
+| `powerups.js` | casse, oggetti, missili, olio, scudo, magnete |
+| `hazards.js` | imprevisti della pista |
+| `net.js`, `net-config.js` | gioco online: stanze, segnalazione, WebRTC |
+| `car.js` | auto 3D da GLB (cloni con materiali propri), logo, ruote, luci, fiamme, ammaccature, ruota persa |
+| `car-sim.js` | fisica (anche verticale: rampa, salti, ribaltamenti), urti, pilota automatico |
 | `main.js` | menu, partenza, giri e classifica, comandi, camere, schermo diviso, HUD, minimappa, suono |
 | `engine-sound.js`, `effects.js` | da `2buttons-drive`, con mix per auto |
 
