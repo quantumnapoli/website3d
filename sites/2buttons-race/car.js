@@ -77,6 +77,33 @@ export const MODELS = {
     }),
     paintNames: ['Mercedes Benz 300 SL 1954'],
   },
+  // Citroën 2CV "Charleston": FBX con texture base color fornite a parte (carrozzeria, abitacolo, ruote).
+  // Convertito in metri, ruote separate con il perno al centro, texture webp e geometria Draco.
+  // La carrozzeria resta con la sua livrea rossa e nera: niente tinta del giocatore.
+  citroen2cv: {
+    url: 'media/citroen-2cv.glb',
+    cylinders: 2,
+    length: 3.86,
+    units: 4.05,
+    center: [-0.8125, 0],
+    wheelY: -0.0835, wheelR: 0.3265,
+    badges: [],
+    exhaust: { x: -2.62, y: -0.05, z: [-0.35] },
+    lamps: [
+      ...[[1.0, 0.47, 0.49], [1.0, 0.47, -0.49]].map((p) => ({ kind: 'head', p, size: 0.4, color: '#fff1d6' })),
+      ...[[-2.74, 0.21, 0.37], [-2.74, 0.21, -0.37]].map((p) => ({ kind: 'tail', p, size: 0.45, color: '#ff1634' })),
+    ],
+    doorLogo: { x: -0.6, y: 0.47, w: 0.62 },
+    hoodLogo: { x: 0.45, w: 0.46 },
+    rearLogo: { panel: true, y: 0.6, w: 0.42, depth: 0.5 },
+    wheel: (root, c) => {
+      const n = root.getObjectByName(`Wheel_${c}`);
+      return { center: n.getWorldPosition(new THREE.Vector3()), parts: [n] };
+    },
+    materials: (m) => ({ Windshield: m.glass, glass: m.glass }),
+    paintNames: [],
+    logoNames: ['Car'],
+  },
 };
 
 const cache = {};
@@ -132,7 +159,7 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
   root.updateMatrixWorld(true);
   const mats = setupMaterials(root, def, paint, metal);
-  const decals = buildLogos(root, def, mats.paintMeshes, cz);
+  const decals = buildLogos(root, def, mats.logoMeshes, cz);
 
   const body = new THREE.Group();
   body.position.set(cx, def.wheelY, cz);
@@ -228,7 +255,8 @@ function setupMaterials(root, def, color, metal) {
   const rubber = new THREE.MeshStandardMaterial({ color: '#111113', roughness: 0.92 });
   const leather = new THREE.MeshStandardMaterial({ color: '#2b1915', roughness: 0.75 });
   const map = def.materials({ paint, chrome, glass, headBulb, headGlass, tail, tailGlass, dark, rubber, leather });
-  const paintMeshes = [];
+  const paintMeshes = [], logoMeshes = [];
+  const logoNames = def.logoNames || def.paintNames;   // superfici su cui proiettare i loghi
   // i materiali originali condivisi fra i cloni vengono sostituiti solo dove serve: gli altri restano condivisi
   root.traverse((o) => {
     if (def.badges.includes(o.name)) o.visible = false;
@@ -236,8 +264,9 @@ function setupMaterials(root, def, color, metal) {
     const name = o.material && o.material.name;
     if (map[name]) o.material = map[name];
     if (def.paintNames.includes(name)) paintMeshes.push(o);
+    if (logoNames.includes(name)) logoMeshes.push(o);
   });
-  return { paint, tail, tailGlass, paintMeshes };
+  return { paint, tail, tailGlass, paintMeshes, logoMeshes };
 }
 
 function buildLogos(root, def, targets, cz) {
@@ -275,7 +304,7 @@ function buildLogos(root, def, targets, cz) {
     if (r.panel) {
       // pannello verticale posteriore: proiezione da dietro, testo dritto per chi segue
       const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, 0, 0));
-      size.z = 0.12; // profondità minima: niente copie sul ripiano sopra la piega
+      size.z = r.depth || 0.12; // profondità minima: niente copie sul ripiano sopra la piega
       add(hitFrom(new THREE.Vector3(-12, r.y, cz), new THREE.Vector3(1, 0, 0)), new THREE.Euler().setFromRotationMatrix(m), size, L.door);
     } else {
       const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
