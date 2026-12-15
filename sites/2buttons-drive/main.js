@@ -13,7 +13,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EngineSound } from './engine-sound.js';
-import { createFlames, createSmoke } from './effects.js';
+import { createFlames, createSmoke, createLampGlows } from './effects.js';
 
 smoothScroll();
 customCursor();
@@ -420,7 +420,17 @@ function loadCar(scene, car) {
         w.y = GROUND_Y + 0.15; w.x -= 0.35; return w;
       });
 
-      Object.assign(car, { root, rig, body, corners, flames, ready: true });
+      // fari davanti (quattro per lato) e fanali dietro: centri misurati sul modello, un filo fuori dalla superficie
+      const lp = (x, y, z) => body.worldToLocal(new THREE.Vector3(x, y, z));
+      const glows = createLampGlows(body, [
+        ...[[2.69, 0.58, 0.85], [2.69, 0.58, -0.61]].map((p) => ({ kind: 'head', pos: lp(...p), size: 0.7, color: '#fff1d6' })),
+        ...[[2.45, 0.59, 1.18], [2.45, 0.59, -0.94]].map((p) => ({ kind: 'head', pos: lp(...p), size: 0.6, color: '#fff1d6' })),
+        ...[[2.7, 0.29, 0.79], [2.7, 0.29, -0.56]].map((p) => ({ kind: 'head', pos: lp(...p), size: 0.3, color: '#ffe2b0' })),
+        ...[[-3.9, 0.69, 0.97], [-3.9, 0.69, -0.74]].map((p) => ({ kind: 'tail', pos: lp(...p), size: 1.0, color: '#ff1634' })),
+        ...[[-3.55, 0.44, 1.4], [-3.55, 0.44, -1.17]].map((p) => ({ kind: 'tail', pos: lp(...p), size: 0.35, color: '#ff2a40' })),
+      ]);
+
+      Object.assign(car, { root, rig, body, corners, flames, glows, ready: true });
       resolve();
     }, undefined, (err) => { console.warn('Modello non caricato', err); resolve(); });
   });
@@ -529,9 +539,9 @@ function buildDoorLogos(root, car) {
     const hit = hitFrom(new THREE.Vector3(-0.22, 0.56, CAR_Z + side * 6), new THREE.Vector3(0, 0, -side));
     add(hit, new THREE.Euler(0, side > 0 ? 0 : Math.PI, 0), doorSize, doorMat);
   }
-  // cofano: "Two" proiettato dall'alto, si legge guardando l'auto da dietro (alto del testo verso il muso)
+  // cofano: "Two" proiettato dall'alto, si legge guardando l'auto da davanti (alto del testo verso l'abitacolo)
   const hoodW = 0.78, hoodSize = new THREE.Vector3(hoodW, hoodW * hood.H / hood.W, 0.6);
-  const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
+  const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0));
   add(hitFrom(new THREE.Vector3(2.3, 5, CAR_Z), new THREE.Vector3(0, -1, 0)), new THREE.Euler().setFromRotationMatrix(basis), hoodSize, hoodMat);
   return out;
 }
@@ -558,9 +568,12 @@ function updateCar(car, t, dt, v, speedN) {
   car.body.rotation.x = (sim.on ? Math.sin(t * 1.7) * 0.0015 * (1 + speedN * 2) : 0) + roll;
 
   // luci: fari accesi col motore, posteriori più forti quando si molla il gas
-  car.headBulb.emissiveIntensity = sim.on ? 6 : 0.4;
+  // la sera i fari sono già accesi da fermi (livello medio), col motore al massimo
+  const lamp = sim.on ? 1 : 0.55;
+  car.headBulb.emissiveIntensity = sim.on ? 9 : 4;
   const lift = sim.on && sim.target === 0 && sim.kmh > 4;
-  car.tail.emissiveIntensity += ((sim.on ? (lift ? 5 : 1.6) : 0.6) - car.tail.emissiveIntensity) * Math.min(1, dt * 10);
+  car.tail.emissiveIntensity += ((sim.on ? (lift ? 7 : 3.2) : 1.6) - car.tail.emissiveIntensity) * Math.min(1, dt * 10);
+  car.glows.update(lamp, Math.min(1, car.tail.emissiveIntensity / 6 + (sim.on ? 0.15 : 0)));
   car.tailGlass.emissiveIntensity = car.tail.emissiveIntensity * 0.4;
 
   // logo: le due "o" si separano con la spinta
@@ -605,6 +618,10 @@ function buildRoad() {
         float za = vW.z - uAutoZ;
         float cone = step(0.0, ahead) * exp(-ahead / 22.0) * smoothstep(1.6 + ahead * 0.28, 0.4 + ahead * 0.12, abs(za));
         col += vec3(1.0, 0.93, 0.8) * cone * 0.34 * uHead;
+        // riflesso rosso dei fanali sulla strada dietro l'auto
+        float behind = -(vW.x + 4.0);
+        float tcone = step(0.0, behind) * exp(-behind / 2.8) * smoothstep(2.2, 0.2, abs(za));
+        col += vec3(0.95, 0.05, 0.12) * tcone * 0.32 * uHead;
         // ombra di contatto sotto l'auto
         float sh = smoothstep(4.4, 2.6, abs(vW.x + 0.4)) * smoothstep(1.9, 1.1, abs(za));
         col *= 1.0 - sh * 0.75;
@@ -623,7 +640,7 @@ function buildRoad() {
       mat.uniforms.uDist.value = dist;
       mat.uniforms.uAutoZ.value = autoZ;
       mat.uniforms.uCam.value.copy(camera.position);
-      head += ((on ? 1 : 0) - head) * 0.08;
+      head += ((on ? 1 : 0.5) - head) * 0.08;
       mat.uniforms.uHead.value = head;
     },
   };

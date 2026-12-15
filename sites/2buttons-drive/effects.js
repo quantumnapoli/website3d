@@ -161,3 +161,26 @@ export function createSmoke(scene, count = 70) {
     },
   };
 }
+
+/** Aloni dei fari e dei fanali: sprite additivi sulle lampade, visibili solo se non coperti dalla carrozzeria. */
+export function createLampGlows(parent, lamps) {
+  const tex = glowTexture();
+  const items = lamps.map((l) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: l.color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    }));
+    s.position.copy(l.pos); s.scale.setScalar(l.size); s.renderOrder = 4;
+    parent.add(s);
+    return { s, base: l.size, kind: l.kind };
+  });
+  return {
+    /** head, tail: 0..1 */
+    update(head, tail) {
+      for (const it of items) {
+        const v = it.kind === 'head' ? head : tail;
+        it.s.material.opacity = Math.min(1, v);
+        it.s.scale.setScalar(it.base * (0.85 + 0.3 * v));
+      }
+    },
+  };
+}

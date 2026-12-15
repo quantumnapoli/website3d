@@ -23,6 +23,10 @@ Richieste del committente in conversazione, testuali:
 
 > inoltre non mi paice che quando tocca il bordo si rimette a posto in quel modo, deve essere più fluido/naturale
 
+> C'è un altro errore: ci sono i fari, ma non sono accesi. Ne avanti e mi indietro.
+>
+> il two va al contrario
+
 > togli la scritta techniocal test...
 >
 > aggiungi in alto la possibilità di cambiaer colore alla macchina
@@ -71,10 +75,13 @@ Richieste del committente in conversazione, testuali:
 - **Palette e font**: dal sito 2buttons: inchiostro `#060607`, carta `#f3f2ee`, blu e rosso del logo; Gatega.
 - **Call to action**: no (test tecnico).
 - **Loghi**: logo intero su entrambe le portiere (1,12 unità di larghezza, centrato in altezza sulla portiera)
-  e "Two" sul cofano davanti alla presa d'aria, leggibile guardando l'auto da dietro. Sono decalcomanie
+  e "Two" sul cofano davanti alla presa d'aria, leggibile guardando l'auto da davanti. Sono decalcomanie
   proiettate sulla vernice; le due "o" si separano con la spinta su tutti e tre.
 - **Colore**: sei vernici (nero, rosso, blu, argento, bianco, verde) scelte dagli swatch nella barra in alto; il
   passaggio è graduale. Tolta la nota "Technical test" in fondo alla pagina.
+- **Luci**: fari anteriori (quattro per lato) e fanali posteriori accesi anche a macchina ferma, più forti col
+  motore e i fanali si intensificano al rilascio del gas; aloni additivi sulle lampade, fascio sulla strada davanti
+  e riflesso rosso dietro.
 - **Stemmi del costruttore**: nascosti nel codice (`BADGES` in `main.js`).
 
 ## Deroghe alle regole generali (test tecnico)
