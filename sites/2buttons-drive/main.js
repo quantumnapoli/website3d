@@ -11,9 +11,10 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EngineSound } from './engine-sound.js';
 import { createFlames, createSmoke, createLampGlows } from './effects.js';
+import { createWorld } from './world.js';
+import { createTraffic } from './traffic.js';
 
 smoothScroll();
 customCursor();
@@ -46,6 +47,8 @@ const sim = {
   events: [],
 };
 const LAT_MIN = -4.75, LAT_MAX = 0.6; // bordi della strada meno mezza auto
+// stato dello Studio: camera scelta, modalità, foto, sterzo con inclinazione; scatto (assegnato dalla scena)
+const app = { cam: 'scroll', mode: 'free', photo: false, tilt: false, shake: 0, snap: null };
 
 function stepSim(dt) {
   if (!sim.on) return;
@@ -182,7 +185,8 @@ function setBoost(v) {
 }
 // sterzo: -1 destra, +1 sinistra (guardando nella direzione di marcia)
 const steerKeys = { left: false, right: false };
-const updateSteer = () => { sim.steerT = (steerKeys.left ? 1 : 0) - (steerKeys.right ? 1 : 0); };
+let tilt = 0; // -1..1 dall'inclinazione del telefono (già con il segno dello sterzo)
+const updateSteer = () => { sim.steerT = Math.max(-1, Math.min(1, (steerKeys.left ? 1 : 0) - (steerKeys.right ? 1 : 0) + (app.tilt ? tilt : 0))); };
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 window.addEventListener('keydown', (e) => {
   if (!sim.on || e.repeat) return;
@@ -212,6 +216,138 @@ paintDots.forEach((d) => d.addEventListener('click', () => {
   paintDots.forEach((o) => { const on = o === d; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', String(on)); });
   window.dispatchEvent(new CustomEvent('paint', { detail: { color: d.dataset.color, metal: +d.dataset.metal } }));
 }));
+// ---------------------------------------------------------------------------------------------
+// Studio: finitura, cerchi, ora, meteo, camera, modalità corsa nel traffico, foto, sterzo inclinando
+// ---------------------------------------------------------------------------------------------
+const studio = $('#studio'), studioBtn = $('.studio-btn');
+const emit = (key, value) => window.dispatchEvent(new CustomEvent('studio', { detail: { key, value } }));
+const openStudio = (open) => { studio.hidden = !open; studioBtn.setAttribute('aria-expanded', String(open)); };
+studioBtn.addEventListener('click', () => openStudio(studio.hidden));
+studio.querySelectorAll('.chips').forEach((grp) => grp.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b || !grp.contains(b)) return;
+  grp.querySelectorAll('.chip').forEach((o) => o.classList.toggle('is-on', o === b));
+  const key = grp.dataset.group, v = b.dataset.v;
+  if (key === 'cam') { app.cam = v; document.documentElement.classList.toggle('cam-fixed', v !== 'scroll'); }
+  else if (key === 'mode') setMode(v);
+  else if (key === 'rain') { emit('rain', v === 'rain'); sound.setRain(v === 'rain' ? 1 : 0); }
+  else emit(key, v);
+}));
+studio.querySelector('.range').addEventListener('input', (e) => {
+  emit('tod', e.target.value / 100);
+  document.documentElement.classList.toggle('is-day', e.target.value > 55); // di giorno i pulsanti e i testi si scuriscono per restare leggibili
+});
+
+const runEl = $('.run'), cdEl = $('.countdown'), toastEl = $('.toast'), resEl = $('.result');
+const runT = $('.js-run-time'), runD = $('.js-run-dist'), runH = $('.js-run-hits'), runB = $('.js-run-best');
+const RUN_LEN = 2000, PENALTY = 3, BEST_KEY = 'twobuttons-drive-best';
+const run = { state: 'off', t: 0, dist: 0, hits: 0, hudT: 0, last: 0 };
+const getBest = () => { try { return parseFloat(localStorage.getItem(BEST_KEY)) || null; } catch { return null; } };
+let toastTimer, cdTimer;
+function showToast(msg) {
+  toastEl.textContent = msg; toastEl.hidden = false;
+  gsap.killTweensOf(toastEl);
+  gsap.fromTo(toastEl, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.15 });
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1500);
+}
+function updateRunHud(force) {
+  if (!force && run.hudT < 0.1) return;
+  run.hudT = 0;
+  runT.textContent = run.t.toFixed(1);
+  runD.textContent = Math.min(RUN_LEN, Math.round(run.dist));
+  runH.textContent = run.hits;
+  const b = getBest(); runB.textContent = b ? b.toFixed(1) + ' s' : '–';
+}
+function setMode(v) {
+  app.mode = v;
+  studio.querySelector('.js-run-note').hidden = studio.querySelector('.js-run-start').hidden = v !== 'run';
+  if (v === 'free') endRun();
+}
+function endRun() { run.state = 'off'; clearTimeout(cdTimer); runEl.hidden = true; cdEl.hidden = true; resEl.hidden = true; }
+function startRun() {
+  if (!sim.on) { showToast('Start the engine first'); return; }
+  openStudio(false);
+  clearTimeout(cdTimer);
+  Object.assign(run, { state: 'count', t: 0, dist: 0, hits: 0, hudT: 1 });
+  Object.assign(sim, { kmh: 0, gear: 0, lat: 0, latV: 0, charge: 1 });
+  runEl.hidden = false; resEl.hidden = true; updateRunHud(true);
+  let n = 3;
+  const tick = () => {
+    if (run.state !== 'count') return;
+    cdEl.hidden = false;
+    if (n > 0) {
+      cdEl.textContent = n; sound.beep(660); n--;
+      gsap.fromTo(cdEl, { scale: 1.35, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3 });
+      cdTimer = setTimeout(tick, 900);
+    } else {
+      cdEl.textContent = 'GO'; sound.beep(1320, 0.35); run.state = 'go';
+      gsap.fromTo(cdEl, { scale: 1.35, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3 });
+      cdTimer = setTimeout(() => { cdEl.hidden = true; }, 800);
+    }
+  };
+  tick();
+}
+function finishRun() {
+  run.state = 'done'; run.dist = RUN_LEN;
+  const total = run.t + run.hits * PENALTY, prev = getBest();
+  const isBest = !prev || total < prev;
+  if (isBest) { try { localStorage.setItem(BEST_KEY, String(total)); } catch { /* storage non disponibile */ } }
+  resEl.querySelector('.js-res-time').textContent = total.toFixed(1);
+  resEl.querySelector('.js-res-sub').textContent = `${run.t.toFixed(1)} s + ${run.hits} hit${run.hits === 1 ? '' : 's'} × ${PENALTY} s` + (isBest ? ' · New best!' : ` · Best ${prev.toFixed(1)} s`);
+  resEl.dataset.text = `Two Buttons traffic run: ${total.toFixed(1)} s with ${run.hits} hit${run.hits === 1 ? '' : 's'}. Can you beat it? ${location.href.split('#')[0]}`;
+  resEl.hidden = false; sound.beep(1320, 0.4); updateRunHud(true);
+}
+function onCrash() {
+  sim.kmh *= 0.4; sim.accel = -18; app.shake = 0.6; sound.crash();
+  if (run.state === 'go') { run.hits++; showToast(`Hit! +${PENALTY} s`); } else showToast('Hit!');
+}
+function stepRun(dt, v) {
+  if (run.state === 'go') { run.t += dt; run.dist += v * UNIT_M * dt; run.hudT += dt; updateRunHud(); if (run.dist >= RUN_LEN) finishRun(); }
+}
+studio.querySelector('.js-run-start').addEventListener('click', startRun);
+resEl.querySelector('.js-res-again').addEventListener('click', startRun);
+resEl.querySelector('.js-res-close').addEventListener('click', () => { resEl.hidden = true; });
+resEl.querySelector('.js-res-copy').addEventListener('click', async (e) => {
+  try { await navigator.clipboard.writeText(resEl.dataset.text); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed'; }
+  setTimeout(() => { e.target.textContent = 'Copy result'; }, 1600);
+});
+
+// sterzo inclinando il telefono: gamma in verticale, beta in orizzontale (da provare su un dispositivo vero)
+const tiltBtn = $('.js-tilt');
+if (isMobile || 'ontouchstart' in window) tiltBtn.hidden = false;
+function onOrient(e) {
+  const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  const deg = (a === 0 ? e.gamma : a === 90 ? e.beta : (a === 270 || a === -90) ? -e.beta : -e.gamma) || 0;
+  const d = Math.sign(deg) * Math.max(0, Math.abs(deg) - 3);
+  tilt = -Math.max(-1, Math.min(1, d / 22)); // inclinare a destra = sterzare a destra
+  updateSteer();
+}
+tiltBtn.addEventListener('click', async () => {
+  if (!app.tilt) {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
+        if (await DeviceOrientationEvent.requestPermission() !== 'granted') { showToast('Tilt not allowed'); return; }
+      }
+    } catch { showToast('Tilt not available'); return; }
+    window.addEventListener('deviceorientation', onOrient); app.tilt = true; showToast('Tilt to steer on');
+  } else { window.removeEventListener('deviceorientation', onOrient); app.tilt = false; tilt = 0; updateSteer(); }
+  tiltBtn.setAttribute('aria-pressed', String(app.tilt));
+});
+
+// modalità foto
+const photoBar = $('.photo-bar');
+function setPhoto(on) {
+  app.photo = on; document.documentElement.classList.toggle('is-photo', on); photoBar.hidden = !on;
+  if (on) openStudio(false);
+}
+$('.js-photo').addEventListener('click', () => setPhoto(true));
+$('.js-photo-exit').addEventListener('click', () => setPhoto(false));
+$('.js-photo-snap').addEventListener('click', () => app.snap && app.snap());
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') { if (app.photo) setPhoto(false); else openStudio(false); }
+  if (e.code === 'KeyP' && !e.repeat) setPhoto(!app.photo);
+});
+
 soundBtn.addEventListener('click', () => {
   const on = soundBtn.getAttribute('aria-pressed') !== 'true';
   soundBtn.setAttribute('aria-pressed', String(on));
@@ -240,19 +376,14 @@ function buildScene() {
   const stage = createStage({ fov: 30, near: 0.1, far: 400, cameraPosition: [-1.6, 1.5, 12.5], exposure: 1.05 });
   const { scene, camera, renderer } = stage;
   const FOG = new THREE.Color('#07080c');
-  scene.background = FOG;
   scene.fog = new THREE.Fog(FOG, 40, 170);
-
-  // riflessi: una stanza neutra a bassa intensità, così cromature e vernice hanno qualcosa da riflettere
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.32;
 
   const moon = new THREE.DirectionalLight('#9fb0ff', 0.9);
   moon.position.set(-6, 10, 8); scene.add(moon);
   const rim = new THREE.DirectionalLight('#ff6a7e', 0.6);
   rim.position.set(-10, 3, -6); scene.add(rim);
-  scene.add(new THREE.HemisphereLight('#2b3150', '#050506', 0.5));
+  const hemi = new THREE.HemisphereLight('#2b3150', '#050506', 0.5);
+  scene.add(hemi);
 
   // due luci che seguono i lampioni più vicini: la luce passa sulla carrozzeria a ogni lampione
   const lampLights = [0, 1].map(() => {
@@ -260,6 +391,13 @@ function buildScene() {
     scene.add(l); return l;
   });
 
+  // cielo, ora del giorno, pioggia e ambiente riflesso (world.js)
+  const world = createWorld({ scene, renderer, lights: { sun: moon, rim, hemi, lampLights }, mobile: isMobile });
+  window.addEventListener('studio', (e) => {
+    const { key, value } = e.detail;
+    if (key === 'tod') world.setTime(value);
+    if (key === 'rain') world.setRain(value);
+  });
   const road = buildRoad(); scene.add(road.mesh);
   const lamps = buildLamps(); scene.add(lamps.group);
   const streaks = buildStreaks(isMobile ? 90 : 180); scene.add(streaks.mesh);
@@ -268,11 +406,35 @@ function buildScene() {
   const car = { ready: false };
   const loaded = loadCar(scene, car);
   const smoke = createSmoke(scene, isMobile ? 50 : 80);
+  const traffic = createTraffic(scene, { laneZ: [CAR_Z, CAR_Z - 4.2], groundY: GROUND_Y, carX: -0.4, unitM: UNIT_M });
+
+  // scatto: rende un fotogramma, ci mette sopra il logo e lo scarica (o lo condivide su telefono)
+  const logoImg = new Image(); logoImg.src = 'media/logo-two-buttons.svg';
+  app.snap = async () => {
+    renderer.render(scene, camera);
+    const src = renderer.domElement;
+    const out = document.createElement('canvas'); out.width = src.width; out.height = src.height;
+    const g = out.getContext('2d'); g.drawImage(src, 0, 0);
+    if (logoImg.complete && logoImg.naturalWidth) {
+      const lw = out.width * 0.16, lh = lw * 243 / 551, m = out.width * 0.03;
+      g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = out.width * 0.01;
+      g.drawImage(logoImg, m, out.height - lh - m, lw, lh);
+    }
+    const blob = await new Promise((res) => out.toBlob(res, 'image/png'));
+    const flash = document.createElement('div'); flash.className = 'flash'; document.body.appendChild(flash);
+    gsap.fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.5, onComplete: () => flash.remove() });
+    const file = new File([blob], 'two-buttons-mustang.png', { type: 'image/png' });
+    if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Two Buttons' }); return; } catch { /* annullato: scarica */ }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
 
   // camera libera: trascinando col mouse si gira attorno all'auto, dopo un attimo torna all'inquadratura
   const orbit = { yaw: 0, pitch: 0, drag: false, idle: 9, x: 0, y: 0 };
   window.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, a, .drive, .nav')) return;
+    if ((e.pointerType !== 'mouse' && !app.photo) || e.button !== 0 || e.target.closest('button, a, input, .drive, .nav, .studio, .photo-bar, .result')) return;
     e.preventDefault(); // niente selezione del testo mentre si trascina
     orbit.drag = true; orbit.x = e.clientX; orbit.y = e.clientY;
     document.documentElement.classList.add('is-dragging');
@@ -283,7 +445,7 @@ function buildScene() {
     orbit.pitch = Math.max(-0.45, Math.min(0.7, orbit.pitch + (e.clientY - orbit.y) * 0.004));
     orbit.x = e.clientX; orbit.y = e.clientY; orbit.idle = 0;
   });
-  window.addEventListener('pointerup', () => { orbit.drag = false; document.documentElement.classList.remove('is-dragging'); });
+  ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, () => { orbit.drag = false; document.documentElement.classList.remove('is-dragging'); }));
   const sph = new THREE.Spherical(), off = new THREE.Vector3();
   let boostFx = 0, puffT = 0;
 
@@ -299,6 +461,15 @@ function buildScene() {
     { pos: [2.95, 0.36, 3.7], look: [1.585, 0.15, 1.2], fov: 28 },
     { pos: [-11.5, 2.6, 3.3], look: [0, 0.6, 0.1], fov: 30 },
   ];
+  // camere dello Studio, relative all'auto (x davanti, z laterale): [posizione], [punto guardato], fov desktop/mobile
+  const CAMS = {
+    chase: { pos: [-13, 2.6, 0], look: [3, 0.6, 0], fov: [30, 36] },
+    hood: { pos: [0.95, 1.4, 0], look: [14, 1.0, 0], fov: [58, 66] },
+    low: { pos: [5.6, 0.32, 2.0], look: [-0.4, 0.4, 0], fov: [38, 44] },
+    top: { pos: [1.6, 13, 0], look: [-0.4, 0, 0], fov: [34, 42] },
+  };
+  const modePos = new THREE.Vector3(), modeLook = new THREE.Vector3();
+  let camBlend = 0, modeFov = 30, lastCam = 'scroll';
   const scroll = scrollProgress(document.querySelector('main'), { start: 'top top', end: 'bottom bottom', scrub: 1.2 });
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   const smooth = (x) => x * x * (3 - 2 * x);
@@ -318,6 +489,19 @@ function buildScene() {
     camLook.lerpVectors(tmpA.fromArray(A.look), tmpB.fromArray(B.look), f);
     // la camera segue l'auto quando cambia corsia
     camLook.z += sim.lat; camPos.z += sim.lat * 0.92;
+    // camera scelta nello Studio: sostituisce l'inquadratura dello scroll con una transizione morbida
+    const CM = CAMS[app.cam];
+    if (CM) {
+      const zc = CAR_Z + sim.lat, k = Math.min(1, dt * 4);
+      tmpA.set(-0.4 + CM.pos[0], CM.pos[1], zc + CM.pos[2]);
+      tmpB.set(-0.4 + CM.look[0], CM.look[1], zc + CM.look[2]);
+      if (lastCam !== app.cam && camBlend < 0.02) { modePos.copy(tmpA); modeLook.copy(tmpB); }
+      modePos.lerp(tmpA, k); modeLook.lerp(tmpB, k);
+      modeFov += (CM.fov[isMobile ? 1 : 0] - modeFov) * k;
+    }
+    lastCam = app.cam;
+    camBlend += ((CM ? 1 : 0) - camBlend) * Math.min(1, dt * 3);
+    if (camBlend > 0.001) { camPos.lerp(modePos, camBlend); camLook.lerp(modeLook, camBlend); }
     // orbita col mouse attorno al punto guardato
     if (!orbit.drag) { orbit.idle += dt; if (orbit.idle > 2.2) { const k = Math.min(1, dt * 1.6); orbit.yaw -= orbit.yaw * k; orbit.pitch -= orbit.pitch * k; } }
     if (Math.abs(orbit.yaw) + Math.abs(orbit.pitch) > 1e-4) {
@@ -329,18 +513,25 @@ function buildScene() {
     }
     boostFx += ((sim.boost ? 1 : 0) - boostFx) * Math.min(1, dt * (sim.boost ? 5 : 2));
     if (!reducedMotion) {
-      const k = speedN * speedN * 0.035 + (sim.on ? 0.0015 : 0) + boostFx * 0.03;
+      app.shake = Math.max(0, app.shake - dt);
+      const k = speedN * speedN * 0.035 + (sim.on ? 0.0015 : 0) + boostFx * 0.03 + app.shake * 0.15;
       camPos.x += Math.sin(t * 37.1) * k; camPos.y += Math.sin(t * 43.7 + 1.3) * k;
       // la camera resta un poco indietro quando l'auto accelera
       camPos.x -= sim.accel * 0.012;
     }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    const fov = A.fov + (B.fov - A.fov) * f + speedN * 9 + boostFx * 9;
+    const baseFov = (A.fov + (B.fov - A.fov) * f) * (1 - camBlend) + modeFov * camBlend;
+    const fov = baseFov + speedN * 9 + boostFx * 9;
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
-    road.update(sim.dist, camera, sim.on, CAR_Z + sim.lat);
+    world.update(dt, camera, v, t);
+    road.update(sim.dist, camera, sim.on, CAR_Z + sim.lat, world.cur);
     lamps.update(sim.dist, lampLights);
+    lampLights.forEach((l) => { l.intensity *= world.cur.lamp; });
+    bokeh.points.material.opacity = 0.7 * world.cur.city;
+    stepRun(dt, v);
+    if (traffic.update(dt, sim.kmh, sim.lat, run.state === 'count' || run.state === 'go')) onCrash();
     streaks.update(dt, v, Math.min(1, speedN + boostFx * 0.4), boostFx);
     bokeh.update(sim.dist);
     if (car.ready) {
@@ -441,6 +632,7 @@ function setupMaterials(root, car) {
     color: '#0d0f16', metalness: 0.55, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06,
   });
   const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8ea', metalness: 1, roughness: 0.14 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: '#e8e8ea', metalness: 1, roughness: 0.14 });
   const glass = new THREE.MeshPhysicalMaterial({
     color: '#0b0d14', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.62, envMapIntensity: 2,
   });
@@ -450,7 +642,7 @@ function setupMaterials(root, car) {
   const tailGlass = new THREE.MeshPhysicalMaterial({ color: '#ff3048', roughness: 0.1, transparent: true, opacity: 0.45, emissive: '#ff1030', emissiveIntensity: 0.25 });
   const map = {
     M_Paintjob1: paint, M_PaintJob2: paint,
-    M_ChromeTrim: chrome, M_ChromeTrim2: chrome, M_Rim2: chrome, M_Mirror1: chrome,
+    M_ChromeTrim: chrome, M_ChromeTrim2: chrome, M_Rim2: rimMat, M_Mirror1: chrome,
     M_Glass1: glass, M_WindShield: glass,
     M_HeadLight1: headBulb, M_HeadLight2: headGlass,
     M_Tailight1: tail, M_Tailight2: tailGlass,
@@ -467,7 +659,19 @@ function setupMaterials(root, car) {
   // il cambio colore è graduale: si va dal colore attuale al nuovo in mezzo secondo
   const target = new THREE.Color(paint.color);
   let metalT = paint.metalness;
-  window.addEventListener('paint', (e) => { target.set(e.detail.color); metalT = e.detail.metal; car.paintDirty = true; });
+  let dotMetal = paint.metalness, finishK = 1;
+  window.addEventListener('paint', (e) => { target.set(e.detail.color); dotMetal = e.detail.metal; metalT = Math.min(1, dotMetal * finishK); car.paintDirty = true; });
+  // finitura (lucida, opaca, metallizzata) e colore dei cerchi dallo Studio
+  const FINISH = { gloss: { cc: 1, rough: 0.32, k: 1 }, matte: { cc: 0, rough: 0.78, k: 0.3 }, metal: { cc: 1, rough: 0.2, k: 1.7 } };
+  const RIMS = { chrome: ['#e8e8ea', 0.14, 1], black: ['#101113', 0.35, 0.9], gold: ['#d8a93a', 0.2, 1], red: ['#c4122e', 0.25, 0.9] };
+  window.addEventListener('studio', (e) => {
+    const { key, value } = e.detail;
+    if (key === 'finish' && FINISH[value]) {
+      const F = FINISH[value]; paint.clearcoat = F.cc; paint.roughness = F.rough; finishK = F.k;
+      metalT = Math.min(1, dotMetal * finishK); car.paintDirty = true;
+    }
+    if (key === 'rim' && RIMS[value]) { const R = RIMS[value]; rimMat.color.set(R[0]); rimMat.roughness = R[1]; rimMat.metalness = R[2]; }
+  });
   car.paintStep = (dt) => {
     if (!car.paintDirty) return;
     const k = Math.min(1, dt * 7);
@@ -590,21 +794,22 @@ function buildRoad() {
     uniforms: {
       uDist: { value: 0 }, uHead: { value: 0 }, uGap: { value: LAMP_GAP }, uCam: { value: new THREE.Vector3() },
       uFog: { value: new THREE.Color('#07080c') }, uCarZ: { value: CAR_Z }, uAutoZ: { value: CAR_Z },
+      uAsphalt: { value: 1 }, uLampMul: { value: 1 }, uBeam: { value: 1 }, uWet: { value: 0 }, uSheen: { value: 0.4 }, uSky: { value: new THREE.Color('#0a0c14') },
     },
     vertexShader: /* glsl */`
       varying vec3 vW;
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */`
-      uniform float uDist, uHead, uGap, uCarZ, uAutoZ; uniform vec3 uCam, uFog; varying vec3 vW;
+      uniform float uDist, uHead, uGap, uCarZ, uAutoZ, uAsphalt, uLampMul, uBeam, uWet, uSheen; uniform vec3 uCam, uFog, uSky; varying vec3 vW;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float band(float x, float c, float w) { return 1.0 - smoothstep(w * 0.5, w * 0.5 + 0.02, abs(x - c)); }
       void main() {
         float x = vW.x + uDist, z = vW.z - uCarZ;
         // asfalto: grana fine e chiazze larghe
-        float g = hash(floor(vec2(x, z) * 38.0)) * 0.035 + hash(floor(vec2(x, z) * 2.0)) * 0.02;
-        vec3 col = vec3(0.022, 0.023, 0.028) + g * 0.7;
+        float g = (hash(floor(vec2(x, z) * 38.0)) * 0.035 + hash(floor(vec2(x, z) * 2.0)) * 0.02) * (1.0 - 0.55 * uWet);
+        vec3 col = (vec3(0.022, 0.023, 0.028) + g * 0.7) * uAsphalt;
         float onRoad = step(-6.3, z) * step(z, 2.4);
-        col = mix(vec3(0.02, 0.021, 0.024) + g * 0.5, col, onRoad);
+        col = mix((vec3(0.02, 0.021, 0.024) + g * 0.5) * uAsphalt, col, onRoad);
         // segnaletica: linea tratteggiata fra le corsie, linee continue ai bordi
         float dash = band(z, -2.05, 0.14) * step(fract(x / 7.0), 0.5);
         float edge = band(z, 2.2, 0.16) + band(z, -6.1, 0.16);
@@ -612,16 +817,20 @@ function buildRoad() {
         // pozze di luce dei lampioni (sul lato sinistro, ogni uGap unità)
         float lx = mod(x, uGap) - uGap * 0.5;
         float pool = exp(-(lx * lx) / 48.0 - pow(z + 4.6, 2.0) / 30.0);
-        col += vec3(1.0, 0.82, 0.6) * pool * 0.42;
+        col += vec3(1.0, 0.82, 0.6) * pool * 0.42 * uLampMul * (1.0 + 1.3 * uWet);
         // fascio dei fari davanti all'auto
         float ahead = vW.x - 2.9;
         float za = vW.z - uAutoZ;
         float cone = step(0.0, ahead) * exp(-ahead / 22.0) * smoothstep(1.6 + ahead * 0.28, 0.4 + ahead * 0.12, abs(za));
-        col += vec3(1.0, 0.93, 0.8) * cone * 0.34 * uHead;
+        col += vec3(1.0, 0.93, 0.8) * cone * 0.34 * uHead * uBeam * (1.0 + 0.9 * uWet);
         // riflesso rosso dei fanali sulla strada dietro l'auto
         float behind = -(vW.x + 4.0);
         float tcone = smoothstep(-1.2, 0.5, behind) * exp(-max(behind, 0.0) / 2.8) * smoothstep(2.2, 0.2, abs(za));
-        col += vec3(0.95, 0.05, 0.12) * tcone * 0.32 * uHead;
+        col += vec3(0.95, 0.05, 0.12) * tcone * 0.32 * uHead * (1.0 + 0.8 * uWet);
+        // strada bagnata: il cielo si riflette a angolo radente
+        vec3 vd = normalize(uCam - vW);
+        float fres = pow(1.0 - clamp(vd.y, 0.0, 1.0), 3.0);
+        col += uSky * fres * uWet * (0.35 + uSheen) * 0.6;
         // ombra di contatto sotto l'auto
         float sh = smoothstep(4.4, 2.6, abs(vW.x + 0.4)) * smoothstep(1.9, 1.1, abs(za));
         col *= 1.0 - sh * 0.75;
@@ -636,8 +845,13 @@ function buildRoad() {
   let head = 0;
   return {
     mesh,
-    update(dist, camera, on, autoZ) {
+    update(dist, camera, on, autoZ, w) {
       mat.uniforms.uDist.value = dist;
+      if (w) {
+        const u = mat.uniforms;
+        u.uFog.value.copy(w.fog); u.uSky.value.copy(w.hor);
+        u.uAsphalt.value = w.asphalt; u.uLampMul.value = w.lamp; u.uBeam.value = w.beam; u.uWet.value = w.wet; u.uSheen.value = w.sheen;
+      }
       mat.uniforms.uAutoZ.value = autoZ;
       mat.uniforms.uCam.value.copy(camera.position);
       head += ((on ? 1 : 0.5) - head) * 0.08;

@@ -35,7 +35,10 @@
       <button class="paints__dot" type="button" role="radio" aria-checked="false" aria-label="White" data-color="#ecebe6" data-metal="0.3" style="--c:#ecebe6"></button>
       <button class="paints__dot" type="button" role="radio" aria-checked="false" aria-label="Green" data-color="#0f5a3c" data-metal="0.5" style="--c:#0f5a3c"></button>
     </div>
-    <button class="sound" type="button" aria-pressed="true" data-hover><span class="sound__dot"></span><span class="sound__label">Sound on</span></button>
+    <div class="nav__right">
+      <button class="studio-btn" type="button" aria-expanded="false" aria-controls="studio" data-hover>Studio</button>
+      <button class="sound" type="button" aria-pressed="true" data-hover><span class="sound__dot"></span><span class="sound__label">Sound on</span></button>
+    </div>
   </header>
 
   <!-- quattro inquadrature: lo scroll sposta la camera, il pulsante guida l'auto -->
@@ -79,6 +82,61 @@
       <button class="boost" type="button" hidden data-hover aria-label="Hold for boost"><span>Boost</span><i aria-hidden="true"></i></button>
     </div>
     <p class="hint" hidden>Hold to drive · ← → steer · Shift boost · drag to look around</p>
+  </div>
+
+  <!-- Studio: finitura, cerchi, ora del giorno, meteo, camera, modalità corsa, foto -->
+  <aside id="studio" class="studio" hidden aria-label="Studio">
+    <div class="studio__group"><h2>Finish</h2><div class="chips" data-group="finish">
+      <button type="button" class="chip is-on" data-v="gloss">Gloss</button><button type="button" class="chip" data-v="matte">Matte</button><button type="button" class="chip" data-v="metal">Metallic</button>
+    </div></div>
+    <div class="studio__group"><h2>Wheels</h2><div class="chips" data-group="rim">
+      <button type="button" class="chip is-on" data-v="chrome">Chrome</button><button type="button" class="chip" data-v="black">Black</button><button type="button" class="chip" data-v="gold">Gold</button><button type="button" class="chip" data-v="red">Red</button>
+    </div></div>
+    <div class="studio__group"><h2>Time of day</h2>
+      <input class="range" type="range" min="0" max="100" value="0" aria-label="Time of day">
+      <div class="range__labels"><span>Night</span><span>Dusk</span><span>Day</span></div>
+    </div>
+    <div class="studio__group"><h2>Weather</h2><div class="chips" data-group="rain">
+      <button type="button" class="chip is-on" data-v="clear">Clear</button><button type="button" class="chip" data-v="rain">Rain</button>
+    </div></div>
+    <div class="studio__group"><h2>Camera</h2><div class="chips" data-group="cam">
+      <button type="button" class="chip is-on" data-v="scroll">Scroll</button><button type="button" class="chip" data-v="chase">Chase</button><button type="button" class="chip" data-v="hood">Hood</button><button type="button" class="chip" data-v="low">Low</button><button type="button" class="chip" data-v="top">Top</button>
+    </div></div>
+    <div class="studio__group"><h2>Drive</h2><div class="chips" data-group="mode">
+      <button type="button" class="chip is-on" data-v="free">Free</button><button type="button" class="chip" data-v="run">Traffic run</button>
+    </div>
+      <p class="studio__note js-run-note" hidden>Reach 2 km as fast as you can. Every hit costs 3 s.</p>
+      <button type="button" class="chip chip--solid js-run-start" hidden>Start run</button>
+    </div>
+    <div class="studio__group studio__tools">
+      <button type="button" class="chip js-tilt" hidden aria-pressed="false">Tilt to steer</button>
+      <button type="button" class="chip chip--solid js-photo">Photo mode</button>
+    </div>
+  </aside>
+
+  <!-- corsa nel traffico: tempo, distanza, urti -->
+  <div class="run" hidden aria-live="off">
+    <div><b class="js-run-time">0.0</b><small>s</small></div>
+    <div><b class="js-run-dist">0</b><small>/ 2000 m</small></div>
+    <div><b class="js-run-hits">0</b><small>hits</small></div>
+    <div class="run__best"><small>Best</small><b class="js-run-best">–</b></div>
+  </div>
+  <div class="countdown" hidden aria-live="assertive"></div>
+  <div class="toast" hidden aria-live="polite"></div>
+  <div class="result" hidden role="dialog" aria-modal="true" aria-label="Run result">
+    <div class="result__card">
+      <p class="kicker">Run complete</p>
+      <p class="result__time"><b class="js-res-time">0.0</b><small>s</small></p>
+      <p class="result__sub js-res-sub"></p>
+      <div class="result__actions"><button type="button" class="chip chip--solid js-res-again">Run again</button><button type="button" class="chip js-res-copy">Copy result</button><button type="button" class="chip js-res-close">Close</button></div>
+    </div>
+  </div>
+
+  <!-- modalità foto: interfaccia nascosta, camera libera, scatto con il logo -->
+  <div class="photo-bar" hidden>
+    <button type="button" class="chip js-photo-exit">Exit</button>
+    <button type="button" class="photo-shutter js-photo-snap" aria-label="Take photo"></button>
+    <span class="photo-bar__hint">Drag to move the camera</span>
   </div>
 
   <div class="nogl">WebGL is not available in this browser: the test drive needs it.</div>

@@ -33,6 +33,12 @@ Richieste del committente in conversazione, testuali:
 >
 > aggiungi in alto la possibilità di cambiaer colore alla macchina
 
+> https://www.youtube.com/watch?v=x_L4wQveKBo il suono dovresti prenderlo daqui
+
+> Dimmi dieci cose che possiamo fare per migliorare questo progetto e farlo veramente figo, così da avere una dimostrazione concreta di quello che facciamo: il 3D con interazione e così via.
+
+> Vai con tutte.
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -86,6 +92,26 @@ Richieste del committente in conversazione, testuali:
   e riflesso rosso dietro.
 - **Stemmi del costruttore**: nascosti nel codice (`BADGES` in `main.js`).
 
+## Studio, corsa a tempo e fotografia (dieci idee)
+
+Pannello **Studio** in alto a destra:
+- finitura (lucida, opaca, metallizzata) e colore dei cerchioni (cromo, nero, oro, rosso);
+- ora del giorno (notte, tramonto, giorno) con cielo, nebbia, luci e riflessi coerenti (`world.js`);
+- pioggia con asfalto bagnato e rumore di pioggia sintetizzato;
+- camere: scroll, inseguimento, cofano, bassa, dall'alto;
+- **Corsa a tempo** (2000 m, traffico procedurale in `traffic.js`, penalità di 3 s a ogni urto, miglior tempo in
+  `localStorage`, "Copy result");
+- **Photo mode** (tasto P): interfaccia nascosta, orbita libera, scatto PNG con logo in filigrana;
+- sterzo a inclinazione del telefono (`DeviceOrientation`), pulsante visibile solo sui dispositivi che lo offrono.
+
+Non fatto, e perché:
+- **Campione audio V8 reale**: serve un file fornito dal committente o con licenza CC0; l'audio di YouTube non si
+  copia nel sito. Resta il motore sintetizzato.
+- **Portiere apribili e abitacolo**: la carrozzeria del modello è un'unica mesh saldata, senza interni. Serve lavoro in Blender.
+- **Curve**: la strada resta rettilinea.
+- **Classifica online**: solo il miglior tempo locale, non c'è un servizio.
+- Sterzo a inclinazione, suoni di pioggia e urto e 60 FPS non sono verificati su un dispositivo vero.
+
 ## Deroghe alle regole generali (test tecnico)
 
 - **Niente video Higgsfield**: il test riguarda 3D, simulazione e audio. Se diventa un sito, il video va aggiunto.
@@ -98,6 +124,8 @@ Richieste del committente in conversazione, testuali:
 |---|---|
 | `main.js` | scena, simulazione, comandi, camera, strada (shader), lampioni, scie, logo come decalcomania |
 | `engine-sound.js` | motore sintetizzato, turbo, blow-off, stridio gomme |
+| `world.js` | ora del giorno, cielo, nebbia, riflessi (env map procedurale), pioggia |
+| `traffic.js` | auto del traffico procedurali e collisioni |
 | `effects.js` | fiamme dagli scarichi e fumo |
 | `vendor/three-addons/` | GLTFLoader, DRACOLoader, DecalGeometry, RoomEnvironment di three r170 (stessa versione di `_shared`) |
 | `vendor/draco/` | decoder Draco (WASM) |

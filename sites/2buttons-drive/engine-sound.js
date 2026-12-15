@@ -95,6 +95,12 @@ export class EngineSound {
     this.hissGain = ctx.createGain(); this.hissGain.gain.value = 0;
     noise().connect(this.hiss).connect(this.hissGain).connect(this.master);
 
+    // pioggia: rumore filtrato in alto, sempre in sottofondo, il volume lo decide setRain
+    this.rainF = ctx.createBiquadFilter(); this.rainF.type = 'highpass'; this.rainF.frequency.value = 1400;
+    this.rainLp = ctx.createBiquadFilter(); this.rainLp.type = 'lowpass'; this.rainLp.frequency.value = 7000;
+    this.rainGain = ctx.createGain(); this.rainGain.gain.value = 0;
+    noise().connect(this.rainF).connect(this.rainLp).connect(this.rainGain).connect(this.master);
+
     this.started = true;
     this.state = { rpm: 0, load: 0, speed: 0 };
     this.set({ rpm: 0, load: 0, speed: 0 }, 0);
@@ -214,6 +220,35 @@ export class EngineSound {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
     s.connect(lp).connect(g).connect(this.master);
     s.start(t, Math.random()); s.stop(t + 0.95);
+  }
+
+  /** Pioggia: level 0..1. */
+  setRain(level) {
+    if (!this.started) return;
+    this.rainGain.gain.setTargetAtTime(level * 0.09, this.ctx.currentTime, 0.4);
+  }
+
+  /** Urto con un'altra auto: colpo sordo più rumore di lamiera. */
+  crash() {
+    if (!this.started || this.muted) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.9, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    o.connect(og).connect(this.master); o.start(t); o.stop(t + 0.5);
+    const s = ctx.createBufferSource(); s.buffer = this.noiseBuf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.7;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    s.connect(bp).connect(g).connect(this.master); s.start(t, Math.random()); s.stop(t + 0.6);
+  }
+
+  /** Segnale breve (partenza, arrivo): freq in Hz. */
+  beep(freq = 880, dur = 0.18) {
+    if (!this.started || this.muted) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = freq;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.02);
   }
 
   /** Gomme che stridono: level 0..1. */
