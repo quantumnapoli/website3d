@@ -7,7 +7,7 @@
   --line: rgba(237, 234, 226, .14);
   --acc: #ee5236;
   --disp: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
-  --body: 'Instrument Sans', system-ui, sans-serif;
+  --body: 'Familjen Grotesk', system-ui, sans-serif;
   --pad: clamp(20px, 5vw, 72px);
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
@@ -117,7 +117,7 @@ img, video { display: block; width: 100%; }
 .mini { display: flex; align-items: center; gap: 0; }
 .mini__k {
   width: clamp(52px, 6vw, 84px); aspect-ratio: 1; border-radius: 10px;
-  display: grid; place-items: center; font: 900 clamp(24px, 2.6vw, 36px)/1 var(--disp);
+  display: grid; place-items: center; padding: 12px; font: 900 clamp(24px, 2.6vw, 36px)/1 var(--disp);
   background: var(--fg); color: var(--bg);
 }
 .mini__f { position: relative; width: clamp(40px, 6vw, 96px); height: 2px; background: var(--line); overflow: hidden; }
