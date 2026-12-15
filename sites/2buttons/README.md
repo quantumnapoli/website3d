@@ -729,7 +729,10 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   Capo attuale: felpa con cappuccio in cotone pesante, modello CLO fornito dal committente (FBX, 360k triangoli),
   convertito in GLB e compresso con gltf-transform (weld, simplify 0,45, meshopt: 34 MB → 1,6 MB, `wear/models/hoodie.glb`)
   più la normal map del tessuto estratta dall'FBX (`fleece-normal.jpg`, ripetuta ogni 34 mm sulle UV del cartamodello).
-  Il modello non ha ossa: scheletro invisibile e pesi si calcolano in `wear.js` dalla forma (busto per altezza, maniche
-  oltre |x| 0,2, cappuccio sul collo); balla sul battito delle tracce di `/dance`, con molle su orlo e cappuccio.
+  Il modello non ha ossa: scheletro invisibile e pesi si calcolano in `wear.js` dalla forma. Metodo "spring bones"
+  (lo stesso dei capi 3D di beat.noomoagency.com, studiato solo nella struttura): 4 ossa rigide per il corpo più
+  catene elastiche (4 ossa per manica, 2 per il cappuccio, 6 catene da 2 sull'orlo) la cui punta ha inerzia, molla
+  verso la posa, attrito, gravità e un limite d'angolo; passo fisso a 60 Hz. Balla sul battito delle tracce di `/dance`
+  e la stoffa segue con ritardo; manica, cappuccio e fondo si afferrano e seguono il dito, il petto sposta tutto il capo.
   La prima versione con una giacca costruita in codice è stata scartata (troppo squadrata).
   Verifica: `wear/?auto&p=0..3`, `&dance&beat=N`.

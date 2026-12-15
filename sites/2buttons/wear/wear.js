@@ -60,55 +60,104 @@ const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.ShadowMate
 wall.position.set(0, 0.5, -0.75); wall.receiveShadow = true; scene.add(wall);
 
 
-/* ================= felpa: modello CLO + scheletro invisibile calcolato dalla forma ================= */
-// coordinate del modello (metri): orlo a y 0.98, spalle 1.46, cima del cappuccio 1.88, braccia aperte a ~45°;
-// davanti è +z. I punti sotto sono stati misurati sulla nuvola di vertici del modello.
+/* ================= felpa: modello CLO + scheletro a catene elastiche ("spring bones") ================= */
+// Come nei capi 3D di noomo: niente simulazione di stoffa in tempo reale. Il corpo ha poche ossa rigide
+// (bacino, schiena, petto, collo); maniche, orlo e cappuccio sono catene di ossa la cui punta è una piccola
+// massa con inerzia: una molla la tira verso la posa del ballo, l'attrito la frena, la gravità la fa pendere.
+// Così la stoffa arriva in ritardo, oscilla, si apre quando la felpa gira e segue il dito quando la afferri.
+// Coordinate del modello (metri): orlo a y 0.98, spalle 1.46, cima del cappuccio 1.88, braccia aperte a ~45°;
+// davanti è +z. I punti sono stati misurati sulla nuvola di vertici del modello.
 const Y0 = 0.98;
 const P = {
   hips: V(0, 1.05, -0.03), spine: V(0, 1.24, -0.03), chest: V(0, 1.42, -0.035), neck: V(0, 1.56, -0.05),
   sh: V(0.17, 1.46, -0.045), el: V(0.37, 1.19, -0.045), wr: V(0.55, 1.08, -0.04),
 };
 const mir = (v) => V(-v.x, v.y, v.z);
-const B = { root: 0, spine: 1, chest: 2, neck: 3, uL: 4, fL: 5, uR: 6, fR: 7 };
+const mid = (a, b, f = 0.5) => a.clone().lerp(b, f);
 const bones = [];
 function bone(at, parent) {
   const b = new THREE.Bone(); const pw = parent ? parent.userData.at : V();
-  b.position.copy(at).sub(pw); b.userData.at = at.clone(); if (parent) parent.add(b); bones.push(b); return b;
+  b.position.copy(at).sub(pw); b.userData.at = at.clone(); b.userData.i = bones.length;
+  if (parent) parent.add(b); bones.push(b); return b;
 }
 const bRoot = bone(P.hips);
 const bSpine = bone(P.spine, bRoot);
 const bChest = bone(P.chest, bSpine);
 const bNeck = bone(P.neck, bChest);
-const bUL = bone(P.sh, bChest), bFL = bone(P.el, bUL);
-const bUR = bone(mir(P.sh), bChest), bFR = bone(mir(P.el), bUR);
-const skeleton = new THREE.Skeleton(bones);
-const ARM = P.wr.clone().sub(P.sh); const ARM_LEN = ARM.length(); ARM.normalize();
 
-// pesi: corpo per altezza, maniche oltre la cucitura della spalla (spalla scesa: |x| ≈ 0.2), cappuccio sul collo
+// catena: un osso per ogni tratto fra due punti; la punta di ogni osso è la testa del successivo
+const chains = [];
+function chain(pts, parent, opt) {
+  const list = []; let par = parent;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const b = bone(pts[i], par), off = pts[i + 1].clone().sub(pts[i]);
+    Object.assign(b.userData, { axis: off.clone().normalize(), len: off.length(), cur: V(), prev: V(), anim: new THREE.Quaternion() });
+    list.push(b); par = b;
+  }
+  const c = { bones: list, pts, ...opt }; chains.push(c); return c;
+}
+// maniche: 4 ossa dalla spalla al polsino (la spalla e il gomito li muove anche il ballo)
+const ARM_PTS = [P.sh, mid(P.sh, P.el), P.el, mid(P.el, P.wr), P.wr.clone().add(P.wr.clone().sub(P.el).setLength(0.06))];
+const armL = chain(ARM_PTS, bChest, { k: 9, drag: 0.4, grav: 0, max: 0.45 });
+const armR = chain(ARM_PTS.map(mir), bChest, { k: 9, drag: 0.4, grav: 0, max: 0.45 });
+// cappuccio: 2 ossa dal collo alla cima
+const HOOD_PTS = [V(0, 1.6, -0.07), V(0, 1.74, -0.09), V(0, 1.88, -0.1)];
+const hood = chain(HOOD_PTS, bNeck, { k: 5, drag: 0.35, grav: 0.2, max: 0.35 });
+// orlo: 6 catene di 2 ossa tutto intorno al busto, come le stecche di un ombrello
+const hems = [];
+for (let k = 0; k < 6; k++) {
+  const th = (k / 6) * TAU, s = Math.sin(th), c = Math.cos(th);
+  const h = chain([V(0.1 * s, 1.3, 0.07 * c - 0.03), V(0.2 * s, 1.14, 0.125 * c - 0.03), V(0.21 * s, 0.97, 0.13 * c - 0.03)], bRoot, { k: 3.5, drag: 0.3, grav: 0.6, max: 0.4 });
+  h.th = Math.atan2(s, c); h.out = V(s, 0, c); hems.push(h);
+}
+const skeleton = new THREE.Skeleton(bones);
+
+// parametro del punto più vicino lungo una spezzata (0 = primo punto, n = ultimo)
+function polyParam(pts, p) {
+  let best = Infinity, bs = 0; const ab = V(), q = V();
+  for (let i = 0; i < pts.length - 1; i++) {
+    ab.subVectors(pts[i + 1], pts[i]);
+    const t = clamp(q.subVectors(p, pts[i]).dot(ab) / ab.lengthSq(), 0, 1);
+    const d = q.copy(pts[i]).addScaledVector(ab, t).distanceToSquared(p);
+    if (d < best) { best = d; bs = i + t; }
+  }
+  return bs;
+}
+const angDiff = (a, b) => { const d = (a - b + Math.PI) % TAU; return (d < 0 ? d + TAU : d) - Math.PI; };
+// i due spicchi d'orlo più vicini a un angolo intorno al busto, con il loro peso
+function hemNear(th) {
+  return hems.map((h) => [h, Math.exp(-(angDiff(th, h.th) ** 2) / (2 * 0.6 * 0.6))])
+    .sort((a, b) => b[1] - a[1]).slice(0, 2).map(([h, w], _, l) => [h, w / (l[0][1] + l[1][1])]);
+}
+
+// pesi: maniche oltre la cucitura della spalla (spalla scesa, |x| ≈ 0.2), cappuccio sopra il collo,
+// orlo nella parte bassa del busto, il resto sulle ossa del corpo per altezza. Fra un osso e l'altro della
+// stessa catena il peso sfuma a triangolo, così la stoffa si piega morbida e non a scatti.
 function rig(geo) {
   const pos = geo.attributes.position, n = pos.count;
-  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), fx = new Float32Array(n * 2);
-  const p = V(), d = V();
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  const p = V(), pm = V(), acc = new Map();
+  const add = (b, w) => { if (w > 1e-4) acc.set(b.userData.i, (acc.get(b.userData.i) || 0) + w); };
+  const tent = (c, s, w) => { const m = c.bones.length; s = clamp(s, 0.5, m - 0.5); c.bones.forEach((b, j) => add(b, w * Math.max(0, 1 - Math.abs(s - (j + 0.5))))); };
   for (let i = 0; i < n; i++) {
-    p.fromBufferAttribute(pos, i);
-    const ax = Math.abs(p.x), y = p.y, L = p.x >= 0;
-    const sleeve = ss(0.2, 0.27, ax); // l'orlo arriva a |x| 0.2: oltre è manica, anche il polsino che pende in basso
-    const neck = ss(1.5, 1.62, y) * (1 - ss(0.13, 0.2, ax));
-    const root = 1 - ss(1.08, 1.3, y), spine = ss(1.08, 1.3, y) * (1 - ss(1.3, 1.46, y)), chest = ss(1.3, 1.46, y) * (1 - neck);
-    d.set(ax, y, p.z).sub(P.sh);
-    const ta = clamp(d.dot(ARM) / ARM_LEN, 0, 1), fore = ss(0.4, 0.6, ta);
-    const list = [
-      [B.root, root * (1 - sleeve)], [B.spine, spine * (1 - sleeve)], [B.chest, chest * (1 - sleeve)], [B.neck, neck * (1 - sleeve)],
-      [L ? B.uL : B.uR, sleeve * (1 - fore)], [L ? B.fL : B.fR, sleeve * fore],
-    ].filter((w) => w[1] > 1e-4).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    p.fromBufferAttribute(pos, i); acc.clear();
+    const ax = Math.abs(p.x), y = p.y;
+    const sleeve = ss(0.2, 0.27, ax);
+    const hz0 = ss(1.5, 1.62, y) * (1 - ss(0.13, 0.2, ax)), hm0 = 1 - ss(1.16, 1.32, y);
+    const hz = (1 - sleeve) * hz0, hm = (1 - sleeve) * (1 - hz0) * hm0, core = (1 - sleeve) * (1 - hz0) * (1 - hm0);
+    if (sleeve > 0) tent(p.x >= 0 ? armL : armR, polyParam(ARM_PTS, pm.set(ax, y, p.z)), sleeve);
+    if (hz > 0) { const u = ss(1.56, 1.64, y); add(bNeck, hz * (1 - u)); tent(hood, (y - 1.6) / 0.14, hz * u); }
+    if (hm > 0) for (const [h, w] of hemNear(Math.atan2(p.x, p.z + 0.03))) tent(h, (1.3 - y) / 0.165, hm * w);
+    if (core > 0) {
+      const a = ss(1.08, 1.3, y), b = ss(1.3, 1.46, y);
+      add(bRoot, core * (1 - a)); add(bSpine, core * a * (1 - b)); add(bChest, core * b);
+    }
+    const list = [...acc].sort((x, z) => z[1] - x[1]).slice(0, 4);
     let tot = 0; for (const w of list) tot += w[1];
     list.forEach(([b, w], m) => { si[i * 4 + m] = b; sw[i * 4 + m] = w / tot; });
-    fx[i * 2] = (1 - sleeve) * (1 - ss(1.0, 1.32, y)) ** 1.3; // orlo
-    fx[i * 2 + 1] = neck * ss(1.6, 1.86, y); // cappuccio
   }
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-  geo.setAttribute('flex', new THREE.BufferAttribute(fx, 2));
 }
 
 // materiali: felpa in cotone pesante (lucentezza vellutata), costine un filo più scure, puntali in metallo
@@ -126,27 +175,6 @@ const MAT = {
   rib: fleece(0xd6d2c2, 1.2),
   metal: new THREE.MeshStandardMaterial({ color: 0xd9d9d9, roughness: 0.28, metalness: 1, side: THREE.DoubleSide }),
 };
-
-// molle: uniform condivisi da tutti i pezzi (orlo xz + apertura quando gira, cappuccio xyz)
-const U = { hem: { value: V() }, hood: { value: V() }, flare: { value: 0 }, time: { value: 0 } };
-function withSprings(mat) {
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uHem: U.hem, uHood: U.hood, uFlare: U.flare, uTime: U.time });
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 flex;\nuniform vec3 uHem; uniform vec3 uHood; uniform float uFlare; uniform float uTime;')
-      .replace('#include <skinning_vertex>', `#include <skinning_vertex>
-        {
-          float fh = flex.x, fd = flex.y;
-          // l'orlo si sposta come una gonna e si apre quando la felpa gira; un'onda leggera lungo il giro
-          vec2 rad = normalize(position.xz - vec2(0.0, -0.03) + vec2(1e-4));
-          float wave = sin(atan(position.x, position.z + 0.03) * 5.0 - uTime * 6.0) * 0.004 * uFlare;
-          transformed.xz += (uHem.xz + rad * (uFlare * 0.03 + wave)) * fh;
-          transformed.y += uHem.y * fh + uFlare * 0.01 * fh;
-          transformed += uHood * fd;
-        }`);
-  };
-  return mat;
-}
 
 const garment = new THREE.Group();
 garment.position.y = -Y0;
@@ -170,7 +198,7 @@ async function loadGarment() {
     geo.applyMatrix4(o.matrixWorld);
     rig(geo);
     const key = o.material.name in MAT ? o.material.name : 'body';
-    const m = new THREE.SkinnedMesh(geo, withSprings(MAT[key].clone()));
+    const m = new THREE.SkinnedMesh(geo, MAT[key]);
     m.castShadow = true; m.frustumCulled = false;
     if (first) { m.add(bRoot); first = false; }
     m.bind(skeleton); garment.add(m); pieces.push(m);
@@ -251,9 +279,6 @@ function setRot(b, x, y, z) { E.set(x, y, z, 'YXZ'); b.quaternion.setFromEuler(E
 const pulse = (ph, k = 6) => Math.exp(-((ph % 1 + 1) % 1) * k); // colpo sul battere, poi coda
 let dance = 0; // 0 = ferma e respira, 1 = balla
 let beat = 0;
-const prev = { root: V(), vel: V() };
-const spring = { hem: V(), hemV: V(), hood: V(), hoodV: V(), flare: 0, flareV: 0 };
-let spin = 0;
 let lastT = performance.now();
 
 function animate(t, dt) {
@@ -262,6 +287,7 @@ function animate(t, dt) {
   const move = Math.floor(b / 8) % 4; // ogni due battute cambia figura
   const d = dance;
   const br = Math.sin(t * 1.3); // respiro
+  for (const c of chains) for (const bn of c.bones) bn.quaternion.identity(); // la fisica riparte dalla posa
 
   // --- bacino: molleggio sul battere, oscillazione sui due tempi ---
   const bounce = -(0.026 * hit + 0.006) * d;
@@ -269,7 +295,6 @@ function animate(t, dt) {
   bRoot.position.set(P.hips.x + sway, P.hips.y + bounce + br * 0.002, P.hips.z);
   let ry = Math.sin(b * Math.PI * 0.5) * 0.2 * d;
   if (move === 2) { const k = clamp((b % 8) / 4, 0, 1); ry += ss(0, 1, k) * TAU * d; } // un giro intero in 4 battiti
-  spin = ry;
   setRot(bRoot, 0, ry, -sway * 1.4);
   setRot(bSpine, 0.03 * d * hit, -ry * 0.2, Math.sin(b * Math.PI) * 0.04 * d);
   const shrug = move === 1 ? 0.035 * hit * d : 0;
@@ -280,7 +305,7 @@ function animate(t, dt) {
   setRot(bNeck, nod + br * 0.01, Math.sin(b * Math.PI * 0.5 + 1) * 0.16 * d, Math.sin(b * Math.PI) * 0.05 * d);
   // --- maniche: partono aperte a 45° (posa del modello); oscillano senza entrare nel corpo ---
   for (const s of [1, -1]) {
-    const up = s > 0 ? bUL : bUR, fo = s > 0 ? bFL : bFR;
+    const arm = s > 0 ? armL : armR, up = arm.bones[0], fo = arm.bones[2];
     const alt = 0.5 + 0.5 * Math.sin(b * Math.PI + (s > 0 ? 0 : Math.PI));
     let ax = 0, az = 0, fx = 0;
     if (move === 0) { ax = -0.38 * alt; az = 0.06 * hit; fx = -0.35 - 0.35 * alt; } // pompa avanti e indietro, gomiti piegati
@@ -291,23 +316,59 @@ function animate(t, dt) {
     setRot(fo, fx * d, 0, 0);
   }
   applyGrab(dt);
+}
 
-  // --- molle: il movimento del bacino guida orlo e cappuccio, con ritardo e rimbalzo ---
-  const rp = bRoot.position.clone();
-  const vel = rp.clone().sub(prev.root).divideScalar(Math.max(dt, 1e-3));
-  const acc = vel.clone().sub(prev.vel).divideScalar(Math.max(dt, 1e-3));
-  prev.root.copy(rp); prev.vel.copy(vel);
-  const tgt = acc.clone().multiplyScalar(-0.0016).clampLength(0, 0.05);
-  tgt.y = clamp(-acc.y * 0.0012, -0.02, 0.02);
-  spring.hemV.addScaledVector(tgt.sub(spring.hem).multiplyScalar(90).sub(spring.hemV.clone().multiplyScalar(9)), dt);
-  spring.hem.addScaledVector(spring.hemV, dt);
-  const htgt = V(Math.sin(b * Math.PI) * 0.01 * d, -0.01 * hit * d, -0.012 * hit * d).addScaledVector(acc, -0.0008).clampLength(0, 0.04);
-  spring.hoodV.addScaledVector(htgt.sub(spring.hood).multiplyScalar(60).sub(spring.hoodV.clone().multiplyScalar(7)), dt);
-  spring.hood.addScaledVector(spring.hoodV, dt);
-  const spinV = Math.abs(spin - (prev.spin ?? spin)) / Math.max(dt, 1e-3); prev.spin = spin;
-  const ftgt = clamp(spinV * 0.12, 0, 1) + 0.15 * hit * d;
-  spring.flareV += ((ftgt - spring.flare) * 70 - spring.flareV * 8) * dt; spring.flare += spring.flareV * dt;
-  U.hem.value.copy(spring.hem); U.hood.value.copy(spring.hood); U.flare.value = Math.max(0, spring.flare); U.time.value = t;
+/* ================= fisica delle catene ================= */
+// Per ogni osso, dal padre verso la punta: la punta (in coordinate del mondo) conserva parte della sua velocità,
+// viene tirata verso la direzione che le dà il ballo, cade un po' per gravità e, se la stai trascinando,
+// segue il dito; poi si rimette alla giusta distanza dalla testa e l'osso ruota per puntarla.
+// Passo fisso a 60 Hz, così su ogni schermo la stoffa si muove allo stesso modo.
+const STEP = 1 / 60;
+const _hd = V(), _nx = V(), _dir = V(), _t = V(), _pw = new THREE.Quaternion(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _o = V();
+let physReady = false, physAcc = 0;
+function physics(dt) {
+  for (const c of chains) for (const b of c.bones) b.userData.anim.copy(b.quaternion);
+  garment.updateMatrixWorld(true);
+  grabDelta();
+  if (!physReady || dt > 0.25) { solve(0, true); physReady = true; physAcc = 0; return; }
+  physAcc = Math.min(physAcc + dt, STEP * 4);
+  let n = 0;
+  while (physAcc >= STEP) { physAcc -= STEP; solve(STEP); n++; }
+  if (!n) solve(0);
+}
+function solve(h, reset = false) {
+  for (const c of chains) {
+    const link = grab.on ? grab.links.find((l) => l.c === c) : null;
+    c.bones.forEach((b, i) => {
+      const u = b.userData;
+      b.parent.getWorldQuaternion(_pw);
+      _hd.copy(b.position).applyMatrix4(b.parent.matrixWorld);
+      _qa.multiplyQuaternions(_pw, u.anim);
+      _dir.copy(u.axis).applyQuaternion(_qa); // dove punterebbe l'osso senza stoffa
+      if (reset) { u.cur.copy(_hd).addScaledVector(_dir, u.len); u.prev.copy(u.cur); }
+      else if (h > 0) {
+        _nx.subVectors(u.cur, u.prev).multiplyScalar(1 - c.drag).add(u.cur).addScaledVector(_dir, c.k * h);
+        _nx.y -= c.grav * h;
+        if (link) {
+          _t.copy(_hd).addScaledVector(_dir, u.len).addScaledVector(grab.D, link.f[i]);
+          // il fondo sollevato si apre verso l'esterno invece di rientrare nel busto
+          if (c.out) _t.addScaledVector(_o.copy(c.out).applyQuaternion(grab.q), grab.D.length() * 0.8 * link.f[i]);
+          _nx.lerp(_t, 0.22 * link.w);
+        }
+        _nx.sub(_hd); if (_nx.lengthSq() < 1e-12) _nx.copy(_dir);
+        // limite d'angolo: la stoffa può staccarsi dalla posa solo fino a un certo punto, così nel giro
+        // l'orlo si apre invece di attorcigliarsi e le maniche non si avvolgono sul busto
+        _nx.normalize(); _qb.setFromUnitVectors(_dir, _nx);
+        const ang = 2 * Math.acos(Math.min(1, Math.abs(_qb.w)));
+        if (ang > c.max) _nx.copy(_dir).applyQuaternion(_qc.identity().slerp(_qb, c.max / ang));
+        _nx.multiplyScalar(u.len).add(_hd);
+        u.prev.copy(u.cur); u.cur.copy(_nx);
+      }
+      _t.subVectors(u.cur, _hd).normalize().applyQuaternion(_qb.copy(_qa).invert());
+      b.quaternion.copy(u.anim).multiply(_qb.setFromUnitVectors(u.axis, _t));
+      b.updateMatrixWorld(true);
+    });
+  }
 }
 
 /* ================= camera e coreografia dello scroll ================= */
@@ -329,17 +390,16 @@ function stageFor(p) {
   return o;
 }
 
-/* ================= presa: tocchi la felpa e il pezzo segue il dito ================= */
-// Afferri una manica: il braccio punta verso il dito (la spalla ruota, l'avambraccio si piega un po').
-// Afferri il cappuccio: il collo si gira verso il dito. Afferri il corpo: la felpa si sposta e si inclina come
-// appesa a una gruccia. Quando lasci, ogni pezzo torna a posto con una molla smorzata, quindi oscilla un po'.
-// Trascinando fuori dalla felpa la fai girare, con inerzia.
+/* ================= presa: tocchi la felpa e la stoffa segue il dito ================= */
+// Afferri una manica, il cappuccio o il fondo: la catena di ossa di quel pezzo viene tirata verso il dito
+// (di più vicino al punto preso, meno verso la spalla o il collo); quando lasci, la molla la riporta in posa
+// e la stoffa oscilla. Afferri il petto: tutta la felpa si sposta e si inclina come appesa a una gruccia,
+// e maniche e orlo arrivano dopo. Trascinando fuori dalla felpa la fai girare, con inerzia.
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const grab = {
-  on: false, part: null, plane: new THREE.Plane(), start: V(), target: V(),
-  // stato delle molle: vettori di rotazione (asse × angolo) per braccia e collo, spostamento per il corpo
-  armL: { x: V(), v: V(), t: V() }, armR: { x: V(), v: V(), t: V() }, neck: { x: V(), v: V(), t: V() }, body: { x: V(), v: V(), t: V() },
+  on: false, part: null, plane: new THREE.Plane(), start: V(), target: V(), links: [], D: V(), q: new THREE.Quaternion(),
+  body: { x: V(), v: V(), t: V() }, // spostamento del corpo intero (molla smorzata)
   yaw: 0, yawV: 0, lastX: 0, dragYaw: false,
 };
 function pointerRay(e) {
@@ -350,15 +410,28 @@ function pointerRay(e) {
 const toLocal = (w) => garment.worldToLocal(w.clone()); // coordinate del modello (quelle dei pesi)
 function hitGarment(e) {
   pointerRay(e);
-  const h = ray.intersectObjects(pieces, false)[0];
-  return h || null;
+  return ray.intersectObjects(pieces, false)[0] || null;
+}
+// quali catene tira la presa, e quanto ogni osso (f: 0 = resta, 1 = segue tutto lo spostamento)
+function linksFor(p) {
+  const ax = Math.abs(p.x);
+  if (p.y > 1.55 && ax < 0.2) return ['hood', [{ c: hood, w: 1, f: [0.55, 1] }]];
+  if (ax > 0.24) {
+    const s = Math.max(1, polyParam(ARM_PTS, V(ax, p.y, p.z)));
+    return [p.x > 0 ? 'armL' : 'armR', [{ c: p.x > 0 ? armL : armR, w: 1, f: [0, 1, 2, 3].map((i) => Math.min(1, ((i + 1) / s) ** 1.5)) }]];
+  }
+  if (p.y < 1.2) { // il fondo: tira lo spicchio preso e, sempre meno, quelli accanto, così la stoffa non si strappa
+    const th = Math.atan2(p.x, p.z + 0.03);
+    return ['hem', hems.map((c) => ({ c, w: Math.exp(-(angDiff(th, c.th) ** 2) / (2 * 1.1 * 1.1)), f: [0.45, 1] })).filter((l) => l.w > 0.05)];
+  }
+  return ['body', []];
 }
 function begin(e) {
   const h = hitGarment(e);
   grab.lastX = e.clientX;
   if (!h) { grab.dragYaw = true; return false; }
   const p = toLocal(h.point);
-  grab.part = p.y > 1.55 && Math.abs(p.x) < 0.2 ? 'neck' : Math.abs(p.x) > 0.24 ? (p.x > 0 ? 'armL' : 'armR') : 'body';
+  [grab.part, grab.links] = linksFor(p);
   grab.on = true; grab.start.copy(p); grab.target.copy(p);
   grab.plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(V()).negate(), h.point);
   canvas.classList.add('is-grab');
@@ -371,55 +444,34 @@ function move(e) {
   const w = ray.ray.intersectPlane(grab.plane, V());
   if (w) grab.target.copy(toLocal(w));
 }
-function end() { grab.on = false; grab.dragYaw = false; canvas.classList.remove('is-grab'); }
+function end() { grab.on = false; grab.dragYaw = false; grab.links = []; canvas.classList.remove('is-grab'); }
 canvas.addEventListener('pointerdown', (e) => { if (begin(e)) canvas.setPointerCapture(e.pointerId); });
 addEventListener('pointermove', move);
 addEventListener('pointerup', end); addEventListener('pointercancel', end);
 // sul telefono: se il dito parte sulla felpa la pagina non scorre, altrimenti lo scroll resta libero
 canvas.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t && hitGarment(t)) e.preventDefault(); }, { passive: false });
 
-const _q = new THREE.Quaternion(), _a = V(), _b = V();
-// rotazione (vettore asse×angolo) che porta la direzione a su b, limitata
-function rotvec(a, b, max) {
-  _q.setFromUnitVectors(a.clone().normalize(), b.clone().normalize());
-  const ang = 2 * Math.acos(clamp(_q.w, -1, 1)); if (ang < 1e-5) return V();
-  const ax = V(_q.x, _q.y, _q.z).normalize();
-  return ax.multiplyScalar(Math.min(ang, max));
+// spostamento del dito in coordinate del mondo, limitato (serve alla fisica delle catene)
+function grabDelta() {
+  if (!grab.on) return grab.D.set(0, 0, 0);
+  garment.getWorldQuaternion(grab.q);
+  grab.D.subVectors(grab.target, grab.start).clampLength(0, grab.part === 'hem' ? 0.22 : 0.55).applyQuaternion(grab.q);
 }
+const _q = new THREE.Quaternion();
 function springStep(s, k, c, dt) {
   s.v.addScaledVector(s.t.clone().sub(s.x).multiplyScalar(k).sub(s.v.clone().multiplyScalar(c)), dt);
   s.x.addScaledVector(s.v, dt);
 }
-function premul(b, rv, f = 1) {
-  const ang = rv.length() * f; if (ang < 1e-5) return;
-  b.quaternion.premultiply(_q.setFromAxisAngle(rv.clone().normalize(), ang));
-}
 function applyGrab(dt) {
   dt = Math.min(dt, 1 / 30);
-  for (const k of ['armL', 'armR', 'neck', 'body']) grab[k].t.set(0, 0, 0);
-  if (grab.on) {
-    const T = grab.target;
-    if (grab.part === 'armL' || grab.part === 'armR') {
-      const sh = grab.part === 'armL' ? P.sh : mir(P.sh);
-      grab[grab.part].t.copy(rotvec(grab.start.clone().sub(sh), T.clone().sub(sh), 1.6));
-    } else if (grab.part === 'neck') {
-      grab.neck.t.copy(rotvec(grab.start.clone().sub(P.neck), T.clone().sub(P.neck), 0.9));
-    } else {
-      grab.body.t.copy(T.clone().sub(grab.start)).clampLength(0, 0.3);
-    }
-  }
-  // molle: morbide mentre tieni, con rimbalzo quando lasci
-  springStep(grab.armL, 55, 6.5, dt); springStep(grab.armR, 55, 6.5, dt);
-  springStep(grab.neck, 45, 5.5, dt); springStep(grab.body, 40, 4.5, dt);
-  premul(bUL, grab.armL.x); premul(bFL, grab.armL.x, 0.35);
-  premul(bUR, grab.armR.x); premul(bFR, grab.armR.x, 0.35);
-  premul(bNeck, grab.neck.x);
-  premul(bChest, grab.neck.x, 0.25);
-  // corpo: si sposta verso il dito e si inclina come appeso per il cappuccio; le maniche restano indietro
+  grab.body.t.set(0, 0, 0);
+  if (grab.on && grab.part === 'body') grab.body.t.copy(grab.target).sub(grab.start).clampLength(0, 0.3);
+  springStep(grab.body, 40, 4.5, dt);
+  // corpo: si sposta verso il dito e si inclina come appeso per il cappuccio (maniche e orlo li lascia la fisica)
   const o = grab.body.x;
   bRoot.position.add(o);
-  premul(bRoot, V(o.z * 1.6, 0, -o.x * 1.6));
-  premul(bUL, V(0, 0, -o.x * 2.5 + o.y * 3)); premul(bUR, V(0, 0, -o.x * 2.5 - o.y * 3));
+  const tilt = V(o.z * 1.6, 0, -o.x * 1.6), ang = tilt.length();
+  if (ang > 1e-5) bRoot.quaternion.premultiply(_q.setFromAxisAngle(tilt.normalize(), ang));
   // giro libero con inerzia
   if (!grab.dragYaw) { grab.yawV *= Math.exp(-dt * 3); grab.yaw += grab.yawV; }
 }
@@ -452,13 +504,14 @@ function frame(now) {
   camT.set(cx, st.ty, 0);
   camP.set(cx + Math.sin(st.h) * st.dist, st.ty + 0.1 + st.h * 0.6, Math.cos(st.h) * st.dist);
   camera.position.copy(camP); camera.lookAt(camT);
+  physics(fixedBeat !== null ? STEP : dt);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
 loadGarment().then(() => {
   loadEl.classList.add('is-off');
-  window.__wear = { ready: true, bones: { bRoot, bNeck }, U, grab, screen: (x, y, z) => { const v = garment.localToWorld(V(x, y, z)).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
+  window.__wear = { ready: true, bones: { bRoot, bNeck }, chains, grab, screen: (x, y, z) => { const v = garment.localToWorld(V(x, y, z)).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
   requestAnimationFrame(frame);
 }).catch((e) => { loadEl.textContent = 'Could not load the model'; console.error(e); });
 if (!q.has('auto')) buffer(TRACKS[0]).catch(() => {});
