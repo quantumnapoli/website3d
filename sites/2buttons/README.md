@@ -730,7 +730,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   convertito in GLB e compresso con gltf-transform (weld, simplify 0,45, meshopt: 34 MB → 1,6 MB, `wear/models/hoodie.glb`)
   più la normal map del tessuto estratta dall'FBX (`fleece-normal.jpg`, ripetuta ogni 34 mm sulle UV del cartamodello).
   Il modello non ha ossa: scheletro invisibile e pesi si calcolano in `wear.js` dalla forma. Metodo "spring bones"
-  (lo stesso dei capi 3D di beat.noomoagency.com, studiato solo nella struttura): 41 ossa, tutte elastiche tranne il
+  (lo stesso dei capi 3D di beat.noomoagency.com, studiato solo nella struttura): 42 ossa, tutte elastiche tranne il
   bacino (catena del corpo da 3, 4 per manica, 3 catene da 2 sul cappuccio, 8 catene da 3 sull'orlo); la punta di ogni
   osso ha inerzia, molla verso la posa, attrito, gravità e un limite d'angolo; passo fisso a 60 Hz. Balla sul battito
   delle tracce di `/dance` e la stoffa segue con ritardo. Presa: la forza parte dal punto toccato e arriva a tutte le
