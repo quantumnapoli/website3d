@@ -44,6 +44,25 @@
       <button class="mode" type="button" role="radio" aria-checked="false" data-mode="duo">
         <b>Two players</b><span>Same keyboard, split screen</span>
       </button>
+      <button class="mode" type="button" role="radio" aria-checked="false" data-mode="online">
+        <b>Online</b><span>Two devices, one room</span>
+      </button>
+    </div>
+
+    <!-- gioco online: crea una stanza o entra con il codice dell'amico -->
+    <div class="online js-online" hidden>
+      <div class="online__actions js-online-actions">
+        <button class="btn btn--solid js-create" type="button">Create room</button>
+        <form class="online__join js-join">
+          <label class="sr-only" for="room-code">Room code</label>
+          <input id="room-code" class="online__code" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" pattern="[A-Za-z0-9]{4}">
+          <button class="btn" type="submit">Join</button>
+        </form>
+      </div>
+      <div class="online__room js-room" hidden>
+        <p class="online__status"><span class="online__dot js-net-dot"></span><span class="js-net-status">Connecting…</span></p>
+        <p class="online__share">Room <b class="js-room-code">----</b> · <button class="linkbtn js-copy" type="button">Copy invite link</button> · <button class="linkbtn js-leave" type="button">Leave</button></p>
+      </div>
     </div>
 
     <div class="menu__row">
@@ -92,6 +111,7 @@
       <p><span class="tag tag--p2">P2</span>arrows · <kbd>Right Shift</kbd> boost · <kbd>Enter</kbd> reset</p>
       <p class="keys__note">Gamepads work too: one per player.</p>
     </div>
+    <p class="keys js-keys-online" hidden>Send the invite link to a friend. The room creator starts the race. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost</p>
     <p class="keys js-keys-touch" hidden>Steer with the arrows on the left, gas and brake on the right.</p>
 
     <button class="start" type="button" data-hover>Start race</button>

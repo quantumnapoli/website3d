@@ -10,6 +10,7 @@ import { MODELS, loadModel, createCar } from './car.js';
 import { createSim, resetSim, stepCar, collideCars, aiInput } from './car-sim.js';
 import { createSmoke } from './effects.js';
 import { EngineSound } from './engine-sound.js';
+import { joinRoom, roomCode, netAvailable } from './net.js';
 
 customCursor();
 const $ = (s, r = document) => r.querySelector(s);
@@ -94,12 +95,17 @@ $$('.mode').forEach((b) => b.addEventListener('click', () => {
   cfg.mode = b.dataset.mode;
   $$('.mode').forEach((m) => { m.classList.toggle('is-on', m === b); m.setAttribute('aria-checked', String(m === b)); });
   $('.js-level').hidden = cfg.mode !== 'cpu';
+  $('.js-online').hidden = cfg.mode !== 'online';
+  $('.js-car1-label').parentElement.hidden = cfg.mode === 'online';
+  $('.js-keys-online').hidden = cfg.mode !== 'online';
+  updateStartBtn();
   $('.js-car1-label').textContent = cfg.mode === 'duo' ? 'P2 car' : 'Computer car';
   $('.js-car0-label').textContent = cfg.mode === 'duo' ? 'P1 car' : 'Your car';
   $('.js-keys-cpu').hidden = cfg.mode !== 'cpu' || touch;
   $('.js-keys-duo').hidden = cfg.mode !== 'duo';
   $('.js-keys-touch').hidden = !(touch && cfg.mode === 'cpu');
 }));
+if (!netAvailable()) $('[data-mode="online"]').hidden = true;
 $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
   if (!b) return;
@@ -107,14 +113,21 @@ $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   if (g.dataset.group === 'laps') cfg.laps = +b.dataset.v;
   if (g.dataset.group === 'level') cfg.level = b.dataset.v;
   if (g.dataset.group === 'car0' || g.dataset.group === 'car1') {
-    const p = players[+g.dataset.group.slice(3)];
+    // online "La tua auto" è quella del proprio posto in griglia (host 0, ospite 1)
+    const p = cfg.mode === 'online' && g.dataset.group === 'car0' ? players[net.me] : players[+g.dataset.group.slice(3)];
     setCar(p, b.dataset.v).catch((err) => console.warn('Modello non caricato', err));
+    if (cfg.mode === 'online' && net.conn) net.conn.send({ t: 'car', key: b.dataset.v });
   }
 }));
 if (touch) { $('.js-keys-cpu').hidden = true; $('.js-keys-touch').hidden = false; }
 
-$('.start').addEventListener('click', startRace);
-$$('.js-again, .js-restart').forEach((b) => b.addEventListener('click', () => { closeOverlays(); startRace(); }));
+$('.start').addEventListener('click', () => (cfg.mode === 'online' ? onlineStart() : startRace()));
+$$('.js-again, .js-restart').forEach((b) => b.addEventListener('click', () => {
+  closeOverlays();
+  if (cfg.mode !== 'online') startRace();
+  else if (net.host) onlineStart();
+  else { net.conn && net.conn.send({ t: 'again' }); toMenu(); showBanner('Waiting for the host to start', 2200); }
+}));
 $$('.js-menu').forEach((b) => b.addEventListener('click', () => { closeOverlays(); toMenu(); }));
 $('.js-resume').addEventListener('click', () => setPause(false));
 $('.pause-btn').addEventListener('click', () => setPause(!game.paused));
@@ -127,9 +140,14 @@ function closeOverlays() {
 async function startRace() {
   if (!players[0].vis || !players[1].vis) return;
   const duo = cfg.mode === 'duo';
+  const online = cfg.mode === 'online';
   players[1].kind = duo ? 'human' : 'cpu';
+  players[0].kind = 'human';
   players[0].name = duo ? 'P1' : 'You';
   players[1].name = duo ? 'P2' : 'CPU';
+  if (online) {
+    players.forEach((p) => { p.kind = p.i === net.me ? 'human' : 'remote'; p.name = p.i === net.me ? 'You' : 'Rival'; p.snaps = []; });
+  }
   // l'audio parte solo dentro un gesto dell'utente
   await Promise.all(players.map((p) => p.sound.start()));
   // dopo una pausa (Riparti o Menu) il contesto audio era rimasto sospeso: la gara successiva partiva muta
@@ -138,12 +156,12 @@ async function startRace() {
     p.sim = createSim(T, GRID[i].s, GRID[i].lat, i * 3.1);
     Object.assign(p, { lap: -1, last: p.sim.s, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, wrong: false });
     p.cam.hs = p.sim.h; p.cam.shake = 0;
-    p.hud.hidden = i === 1 && !duo;
+    p.hud.hidden = duo ? false : i !== me();
     $('.js-name', p.hud).textContent = p.name;
     $('.js-laps', p.hud).textContent = cfg.laps;
     p.hud.classList.remove('is-boost');
   });
-  Object.assign(game, { state: 'grid', t: 0, lights: 0, cdT: 0, raceT: 0, firstFinish: 0, camBlend: 0, finalShown: false, paused: false });
+  Object.assign(game, { state: 'grid', t: 0, lights: 0, cdT: 0, raceT: 0, firstFinish: 0, camBlend: 0, finalShown: false, paused: false, goRand: online ? net.goRand : null });
   menuCam.from.copy(camA.position); menuCam.fromLook.copy(menuCam.look);
   document.documentElement.classList.toggle('is-split', duo);
   menu.hidden = true;
@@ -188,7 +206,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' || e.code === 'KeyP') { if (game.state !== 'menu') setPause(!game.paused); }
   if (game.paused || game.state !== 'race') return;
   const duo = cfg.mode === 'duo';
-  if (e.code === 'KeyR') respawn(players[0]);
+  if (e.code === 'KeyR') respawn(players[me()]);
   if (e.code === 'Enter' && duo) respawn(players[1]);
   if (e.code === 'KeyC') players.forEach((p) => { p.cam.mode = (p.cam.mode + 1) % CAMS.length; });
 });
@@ -211,6 +229,7 @@ $$('.tbtn').forEach((b) => {
 const K = (...codes) => codes.some((c) => keys.has(c));
 function humanInput(p, out) {
   const duo = cfg.mode === 'duo';
+  const pi = cfg.mode === 'online' ? 0 : p.i;   // online il gamepad è il primo collegato
   let up, down, left, right, boost;
   if (!duo) {
     up = K('KeyW', 'ArrowUp'); down = K('KeyS', 'ArrowDown'); left = K('KeyA', 'ArrowLeft'); right = K('KeyD', 'ArrowRight');
@@ -226,7 +245,7 @@ function humanInput(p, out) {
   out.boost = !!boost;
   // gamepad: uno per pilota (grilletti destro e sinistro, levetta sinistra, A per il boost)
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-  const pad = pads[p.i];
+  const pad = pads[pi];
   if (pad) {
     const ax = pad.axes[0] || 0;
     if (Math.abs(ax) > 0.12) out.steer = -ax;
@@ -264,7 +283,7 @@ function stepRace(dt) {
     game.cdT += dt;
     // un semaforo al secondo; poi una pausa casuale e si spengono tutti insieme
     const n = Math.min(5, Math.floor(game.cdT / 0.9));
-    if (n !== game.lights && n > 0) { game.lights = n; setLights(n); beep(440, 0.16); if (n === 5) game.goAt = game.cdT + 0.6 + Math.random() * 1.1; }
+    if (n !== game.lights && n > 0) { game.lights = n; setLights(n); beep(440, 0.16); if (n === 5) game.goAt = game.cdT + 0.6 + (game.goRand ?? Math.random()) * 1.1; }
     if (game.lights === 5 && game.cdT >= game.goAt) {
       game.state = 'race'; game.raceT = 0; setLights(0); beep(880, 0.4);
       players.forEach((p) => { p.sim.held = false; });
@@ -276,6 +295,7 @@ function stepRace(dt) {
   if (game.state !== 'race' && game.state !== 'done') return;
   game.raceT += dt;
   for (const p of players) {
+    if (p.kind === 'remote') { applyRemoteRace(p); continue; }
     if (p.finished) continue;
     const s = p.sim.s;
     // passaggio sul traguardo in avanti (o all'indietro: il giro si toglie)
@@ -305,6 +325,7 @@ function stepRace(dt) {
   // fine gara: arrivati entrambi, o 15 secondi dopo il primo (in singolo, appena arriva il giocatore umano)
   const all = players.every((p) => p.finished);
   const humanDone = cfg.mode === 'cpu' && players[0].finished;
+  if (cfg.mode === 'online' && net.conn && !net.conn.peer() && players[me()].finished && game.state === 'race') { game.state = 'done'; setTimeout(showResults, 1200); }
   if (all || humanDone || (game.firstFinish && game.raceT - game.firstFinish > 15)) {
     if (game.state === 'race') { game.state = 'done'; setTimeout(showResults, humanDone && !all ? 1600 : 1200); }
   }
@@ -315,6 +336,7 @@ function finish(p) {
   if (!game.firstFinish) game.firstFinish = game.raceT;
   const first = players.filter((q) => q.finished).length === 1;
   if (cfg.mode === 'duo') showBanner(`${p.name} ${first ? 'wins' : 'finishes'}`, 2200);
+  else if (cfg.mode === 'online') showBanner(p.kind === 'human' ? (first ? 'You win' : 'Finish') : (first ? 'Rival finishes first' : 'Rival finishes'), 2200);
   else if (p.kind === 'human') showBanner(first ? 'You win' : 'Finish', 2200);
   else if (first) showBanner('CPU finishes first', 2000);
   beep(first ? 1046 : 660, 0.35);
@@ -346,7 +368,7 @@ function showResults() {
     rows.append(tr);
   });
   const winner = order[0];
-  $('.js-res-title').textContent = cfg.mode === 'duo' ? `${winner.name} wins` : winner.i === 0 ? 'You win' : 'CPU wins';
+  $('.js-res-title').textContent = cfg.mode === 'duo' ? `${winner.name} wins` : cfg.mode === 'online' ? (winner.kind === 'human' ? 'You win' : 'Rival wins') : winner.i === 0 ? 'You win' : 'CPU wins';
   // miglior giro di sempre su questo dispositivo
   const best = Math.min(...players.filter((p) => p.kind === 'human').map((p) => p.best));
   let note = '';
@@ -536,6 +558,7 @@ stage.onFrame((t, dtReal) => {
   if (running) {
     // comandi
     for (const p of players) {
+      if (p.kind === 'remote') continue;
       if (p.kind === 'human' && game.state !== 'menu') humanInput(p, p.input);
       else if (p.kind === 'cpu' && (game.state === 'race' || game.state === 'done')) Object.assign(p.input, aiInput(T, p.sim, players[0].sim, cfg.level, aiOut));
       else Object.assign(p.input, { throttle: 0, brake: 0, steer: 0, boost: false });
@@ -548,9 +571,10 @@ stage.onFrame((t, dtReal) => {
     const steps = Math.min(12 * game.timeScale, Math.ceil(dt / (1 / 120)));
     const h = dt / steps;
     for (let k = 0; k < steps; k++) {
-      for (const p of players) stepCar(T, p.sim, p.input, h, { tune: p.kind === 'cpu' ? (p.input.tune || 1) : 1 });
+      for (const p of players) if (p.kind !== 'remote') stepCar(T, p.sim, p.input, h, { tune: p.kind === 'cpu' ? (p.input.tune || 1) : 1 });
       collideCars(players[0].sim, players[1].sim);
     }
+    if (cfg.mode === 'online' && game.state !== 'menu') netFrame();
     stepRace(dt);
     for (const p of players) handleEvents(p, t);
     smoke.update(dt, 0);
@@ -563,7 +587,7 @@ stage.onFrame((t, dtReal) => {
     camA.position.copy(menuCam.pos); camA.lookAt(menuCam.look); camA.fov = 50;
   } else {
     updateMenuCam(dt * 0.2);
-    chaseCam(players[0], camA, dt);
+    chaseCam(players[me()], camA, dt);
     if (duo) chaseCam(players[1], camB, dt);
   }
 
@@ -631,4 +655,160 @@ soundBtn.addEventListener('click', () => {
 });
 
 // per le verifiche automatiche
-window.__race = { game, players, cfg, T, startRace, setPause };
+// ---------------------------------------------------------------------------------------------
+// Online: stanza, scelta dell'auto, partenza comandata dall'host, stato delle auto 30 volte al secondo
+// ---------------------------------------------------------------------------------------------
+const net = { conn: null, host: false, me: 0, code: '', peer: false, goRand: 0, sendT: 0, sentEvents: [], peerCar: null };
+function me() { return cfg.mode === 'online' ? net.me : 0; }
+
+const STATUS = {
+  waiting: ['Waiting for a friend to join…', ''],
+  peer: ['Friend connected', 'is-on'],
+  direct: ['Friend connected · direct link', 'is-on'],
+  relay: ['Friend connected · relay link', 'is-on'],
+  reconnecting: ['Connection lost, retrying…', ''],
+  error: ['Online play is not reachable right now', 'is-off'],
+  taken: ['This room already has a host: pick another code', 'is-off'],
+  nohost: ['Waiting for the room creator…', ''],
+  left: ['Your friend left the room', 'is-off'],
+};
+function netStatus(k) {
+  const [txt, cls] = STATUS[k] || STATUS.waiting;
+  $('.js-net-status').textContent = txt;
+  $('.js-net-dot').className = `online__dot js-net-dot ${cls}`;
+}
+function updateStartBtn() {
+  const b = $('.start');
+  if (cfg.mode !== 'online') { b.disabled = false; b.textContent = 'Start race'; return; }
+  b.disabled = !(net.conn && net.peer && net.host);
+  b.textContent = !net.conn ? 'Create or join a room' : !net.peer ? 'Waiting for a friend' : net.host ? 'Start race' : 'The host starts the race';
+}
+
+async function openRoom(code, host) {
+  leaveRoom();
+  // il gesto (clic su Crea o Entra) serve anche a sbloccare l'audio: la partenza arriverà da un messaggio
+  await Promise.all(players.map((p) => p.sound.start()));
+  Object.assign(net, { code, host, me: host ? 0 : 1, peer: false, peerCar: null });
+  $('.js-online-actions').hidden = true;
+  $('.js-room').hidden = false;
+  $('.js-room-code').textContent = code;
+  netStatus('waiting');
+  // la mia auto passa al mio posto in griglia
+  const mine = $('[data-group="car0"] .is-on').dataset.v;
+  setCar(players[net.me], mine);
+  net.conn = joinRoom(code, {
+    host,
+    onStatus: (k) => { if (k === 'direct' || k === 'relay') { if (net.peer) netStatus(k); } else if (!net.peer || k === 'reconnecting') netStatus(k); },
+    onPeer: (on) => {
+      net.peer = on;
+      netStatus(on ? 'peer' : 'left');
+      if (on) net.conn.send({ t: 'car', key: players[net.me].carKey });
+      else if (game.state !== 'menu' && game.state !== 'done') showBanner('Your rival left the race', 2400);
+      updateStartBtn();
+    },
+    onMessage: onNetMessage,
+  });
+  history.replaceState(null, '', `?room=${code}${location.search.includes('net=local') ? '&net=local' : ''}`);
+  updateStartBtn();
+}
+function leaveRoom() {
+  if (net.conn) net.conn.close();
+  Object.assign(net, { conn: null, peer: false });
+  $('.js-online-actions').hidden = false;
+  $('.js-room').hidden = true;
+  updateStartBtn();
+}
+
+function onNetMessage(m) {
+  const other = players[1 - net.me];
+  if (m.t === 'car' && MODELS[m.key] && other.carKey !== m.key) setCar(other, m.key);
+  if (m.t === 'start' && !net.host) {
+    cfg.laps = m.laps; net.goRand = m.go;
+    if (MODELS[m.car] && other.carKey !== m.car) setCar(other, m.car).then(() => { closeOverlays(); startRace(); });
+    else { closeOverlays(); startRace(); }
+  }
+  if (m.t === 'again' && net.host && (game.state === 'done' || game.state === 'menu')) showBanner('Your rival wants a rematch', 2200);
+  if (m.t === 's') {
+    other.snaps = other.snaps || [];
+    other.snaps.push({ at: performance.now(), d: m });
+    if (other.snaps.length > 30) other.snaps.shift();
+    if (m.ev && m.ev.length) other.sim.events.push(...m.ev);
+    if (m.hit) other.sim.hitWall = Math.max(other.sim.hitWall, m.hit);
+  }
+}
+
+function onlineStart() {
+  if (!net.host || !net.peer) return;
+  net.goRand = Math.random();
+  net.conn.send({ t: 'start', laps: cfg.laps, go: net.goRand, car: players[net.me].carKey });
+  closeOverlays();
+  startRace();
+}
+
+// invio: posizione e stato dell'auto locale, con gli eventi (cambi marcia, scoppi) accumulati dall'ultimo invio
+const SNAP_KEYS = ['x', 'z', 'h', 'drift', 'v', 'rpm', 'steer', 's', 'i', 'gear', 'charge', 'boost', 'brakeLight', 'burn', 'slide', 'off', 'want', 'throttle', 'spool', 'accel', 'latAcc'];
+const ANGLE = new Set(['h', 'drift', 'steer']);
+function netFrame() {
+  const mine = players[net.me];
+  if (mine.sim.events.length) net.sentEvents.push(...mine.sim.events.filter((e) => e !== 'shift' || net.sentEvents.length < 4));
+  const now = performance.now();
+  if (now - net.sendT >= 33 && net.conn && net.peer) {
+    net.sendT = now;
+    const d = { t: 's' };
+    for (const k of SNAP_KEYS) { const v = mine.sim[k]; d[k] = typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; }
+    Object.assign(d, { lap: mine.lap, prog: mine.progress, fin: mine.finished, finT: mine.finishT, best: mine.best === Infinity ? null : mine.best, ev: net.sentEvents.splice(0), hit: Math.round(Math.max(mine.sim.hitWall, mine.sim.hitCar) * 100) / 100 });
+    net.conn.sendFast(d);
+  }
+  // l'auto dell'altro: interpolata fra due stati ricevuti, 110 ms indietro (150 se passa dal relay)
+  const other = players[1 - net.me];
+  const sn = other.snaps;
+  if (!sn || !sn.length) return;
+  const tR = now - (net.conn.link === 'direct' ? 110 : 160);
+  let a = sn[0], b = sn[sn.length - 1];
+  for (let k = 0; k < sn.length - 1; k++) if (sn[k].at <= tR && sn[k + 1].at >= tR) { a = sn[k]; b = sn[k + 1]; break; }
+  const f = b.at > a.at ? THREE.MathUtils.clamp((tR - a.at) / (b.at - a.at), 0, 1) : 1;
+  const c = other.sim;
+  for (const k of SNAP_KEYS) {
+    const va = a.d[k], vb = b.d[k];
+    if (typeof vb !== 'number' || typeof va !== 'number') { c[k] = vb; continue; }
+    if (ANGLE.has(k)) { let dd = vb - va; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); c[k] = va + dd * f; }
+    else if (k === 's' && Math.abs(vb - va) > L / 2) c[k] = f < 0.5 ? va : vb;   // passaggio sul traguardo
+    else if (k === 'i' || k === 'gear') c[k] = f < 0.5 ? va : vb;
+    else c[k] = va + (vb - va) * f;
+  }
+  c.held = false;
+}
+// giri, arrivo e progresso dell'altro li decide il suo browser
+function applyRemoteRace(p) {
+  const sn = p.snaps && p.snaps[p.snaps.length - 1];
+  if (!sn) return;
+  const d = sn.d;
+  if (d.lap > p.lap && d.lap === cfg.laps - 1 && !game.finalShown && cfg.laps > 1) { game.finalShown = true; showBanner('Final lap', 1600); }
+  p.lap = d.lap; p.progress = d.prog; p.best = d.best ?? Infinity;
+  if (d.fin && !p.finished) { p.finishT = d.finT; finish(p); p.finishT = d.finT; }
+}
+
+$('.js-create').addEventListener('click', () => openRoom(roomCode(), true));
+$('.js-join').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = $('#room-code').value.trim().toUpperCase();
+  if (/^[A-Z0-9]{4}$/.test(code)) openRoom(code, false);
+  else $('#room-code').focus();
+});
+$('.js-leave').addEventListener('click', () => { leaveRoom(); history.replaceState(null, '', location.pathname); });
+$('.js-copy').addEventListener('click', async (e) => {
+  const url = `${location.origin}${location.pathname}?room=${net.code}`;
+  try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copied'; } catch (err) { e.target.textContent = url; }
+  setTimeout(() => { e.target.textContent = 'Copy invite link'; }, 2200);
+});
+window.addEventListener('pagehide', () => net.conn && net.conn.close());
+// link d'invito: ?room=CODE apre la modalità online con il codice già scritto (serve un clic per l'audio)
+{
+  const q = new URLSearchParams(location.search).get('room');
+  if (q && netAvailable()) {
+    $('[data-mode="online"]').click();
+    $('#room-code').value = q.toUpperCase().slice(0, 4);
+  }
+}
+
+window.__race = { game, players, cfg, T, startRace, setPause, net };
