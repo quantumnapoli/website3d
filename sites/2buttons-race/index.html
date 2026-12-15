@@ -21,13 +21,14 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><img src="media/logo-two-buttons.svg" alt="Two Buttons" width="140" height="62"><div class="loader__bar"><i></i></div></div></div>
+  <div class="loader"><div class="loader__inner"><img src="media/logo-two-buttons.svg" alt="Two Buttons" width="140" height="62"><div class="loader__bar"><i></i></div><p class="loader__note">A Two Buttons web experience</p></div></div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
     <a class="nav__logo" href="./" aria-label="Two Buttons Race, reload"><img src="media/logo-two-buttons.svg" alt="Two Buttons" width="92" height="41"></a>
     <div class="nav__right">
       <button class="cam-btn js-cam" type="button" hidden data-hover aria-label="Change camera"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="js-cam-label">Chase</span></button>
+      <button class="cam-btn js-photo" type="button" hidden data-hover aria-label="Photo mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3" fill="currentColor"/></svg><span>Photo</span></button>
       <button class="pause-btn" type="button" aria-label="Pause" hidden data-hover><span></span><span></span></button>
       <button class="sound" type="button" aria-pressed="true" data-hover><span class="sound__dot"></span><span class="sound__label">Sound on</span></button>
     </div>
@@ -36,7 +37,7 @@
   <!-- menu iniziale: modalità, giri, livello del computer -->
   <section class="menu" aria-labelledby="menu-title">
     <h1 id="menu-title" class="menu__title">Two cars.<br>One track.</h1>
-    <p class="menu__text">Pick your car and its colour in the garage, then race the computer or a friend. Lights out and away we go.</p>
+    <p class="menu__text">Walk the showroom, pick a car and its colour, then race the computer, a friend or the world. Lights out and away we go.</p>
 
     <div class="menu__group" role="radiogroup" aria-label="Mode">
       <button class="mode is-on" type="button" role="radio" aria-checked="true" data-mode="cpu">
@@ -66,27 +67,14 @@
       </div>
     </div>
 
-    <div class="menu__row">
-      <div>
-        <h2 class="menu__label js-car0-label" id="car0-label">Your car</h2>
-        <div class="chips" role="radiogroup" aria-labelledby="car0-label" data-group="car0">
-          <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="mustang">Mustang</button>
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="mercedes">300 SL</button>
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="citroen2cv">2CV</button>
-        </div>
-        <div class="swatches" role="radiogroup" aria-label="Paint" data-p="0"><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button></div>
-        <p class="livery js-livery" data-p="0" hidden>Original livery</p>
+    <!-- le auto si scelgono nello showroom: qui si sceglie per chi (tu, il computer, P2) e il colore -->
+    <div class="menu__cars">
+      <div class="slots" role="group" aria-label="Choose the car for">
+        <button class="slot is-on" type="button" aria-pressed="true" data-slot="0"><span class="slot__dot"></span><small class="js-slot0-label">Your car</small><b class="js-slot-name">Mustang</b></button>
+        <button class="slot" type="button" aria-pressed="false" data-slot="1"><span class="slot__dot"></span><small class="js-slot1-label">Computer car</small><b class="js-slot-name">300 SL</b></button>
       </div>
-      <div>
-        <h2 class="menu__label js-car1-label" id="car1-label">Computer car</h2>
-        <div class="chips" role="radiogroup" aria-labelledby="car1-label" data-group="car1">
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="mustang">Mustang</button>
-          <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="mercedes">300 SL</button>
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="citroen2cv">2CV</button>
-        </div>
-        <div class="swatches" role="radiogroup" aria-label="Paint" data-p="1"><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button></div>
-        <p class="livery js-livery" data-p="1" hidden>Original livery</p>
-      </div>
+      <div class="swatches" role="radiogroup" aria-label="Paint" data-p="0"><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button><button class="swatch swatch--orig" type="button" role="radio" aria-checked="false" aria-label="Original livery" data-c="original" hidden><span>Original</span></button></div>
+      <div class="swatches" role="radiogroup" aria-label="Paint" data-p="1" hidden><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button><button class="swatch swatch--orig" type="button" role="radio" aria-checked="false" aria-label="Original livery" data-c="original" hidden><span>Original</span></button></div>
     </div>
 
     <div class="menu__row">
@@ -119,9 +107,31 @@
     <p class="keys js-keys-online" hidden>Send the invite link to a friend. The room creator starts the race. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost</p>
     <p class="keys js-keys-touch" hidden>Steer with the arrows on the left, gas and brake on the right.</p>
 
-    <button class="start" type="button" data-hover>Start race</button>
-    <p class="credits">Mercedes-Benz 300 SL (1954) 3D model by Tobias-Pisarovic</p>
+    <details class="items">
+      <summary>What's inside the item boxes?</summary>
+      <ul class="items__list js-items-list"></ul>
+    </details>
+
+    <div class="menu__go">
+      <button class="start" type="button" data-hover>Start race</button>
+      <button class="btn js-board" type="button">World leaderboard</button>
+    </div>
+    <p class="credits">A Two Buttons web experience · Mercedes-Benz 300 SL (1954) 3D model by Tobias-Pisarovic</p>
   </section>
+
+
+  <!-- showroom: scheda dell'auto in primo piano e frecce per girare nella sala -->
+  <aside class="showroom js-showroom" aria-label="Showroom">
+    <button class="sr-nav js-sr-prev" type="button" aria-label="Previous car" data-hover><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="sr-card">
+      <p class="sr-card__count js-sr-count">01 / 08</p>
+      <h2 class="sr-card__name js-sr-name">Mustang</h2>
+      <p class="sr-card__meta js-sr-meta">8 cylinders</p>
+      <button class="btn btn--solid sr-card__pick js-sr-pick" type="button">Drive this one</button>
+    </div>
+    <button class="sr-nav js-sr-next" type="button" aria-label="Next car" data-hover><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="sr-hint">Drag to look around · tap a car to bring it forward</p>
+  </aside>
 
   <!-- in gara: un pannello per pilota (in due giocatori ognuno sulla sua metà dello schermo) -->
   <div class="hud" data-p="0" hidden>
@@ -132,7 +142,8 @@
     </div>
     <div class="hud__name js-name">You</div>
     <div class="hud__wrong" hidden>Wrong way</div>
-    <div class="hud__item" hidden><span class="hud__item-icon js-item-icon"></span><span><b class="js-item">Turbo</b><small class="js-item-key">E to use</small></span></div>
+    <div class="hud__item" hidden><span class="hud__item-icon js-item-icon"></span><span><b class="js-item">Turbo</b><small class="js-item-desc"></small></span><kbd class="hud__item-key js-item-key">E</kbd></div>
+    <div class="hud__dmg"><span class="js-dmg-label">Damage</span><i><b class="js-dmg"></b></i></div>
     <div class="hud__repair" hidden><span class="js-repair-label">Pit stop · repairing</span><i><b class="js-repair"></b></i></div>
     <div class="hud__speed"><b class="js-kmh">0</b><small>km/h</small><span class="hud__gear">Gear <b class="js-gear">N</b></span></div>
     <div class="hud__boost" aria-hidden="true"><i class="js-charge"></i></div>
@@ -145,13 +156,25 @@
     </div>
     <div class="hud__name js-name">P2</div>
     <div class="hud__wrong" hidden>Wrong way</div>
-    <div class="hud__item" hidden><span class="hud__item-icon js-item-icon"></span><span><b class="js-item">Turbo</b><small class="js-item-key">E to use</small></span></div>
+    <div class="hud__item" hidden><span class="hud__item-icon js-item-icon"></span><span><b class="js-item">Turbo</b><small class="js-item-desc"></small></span><kbd class="hud__item-key js-item-key">E</kbd></div>
+    <div class="hud__dmg"><span class="js-dmg-label">Damage</span><i><b class="js-dmg"></b></i></div>
     <div class="hud__repair" hidden><span class="js-repair-label">Pit stop · repairing</span><i><b class="js-repair"></b></i></div>
     <div class="hud__speed"><b class="js-kmh">0</b><small>km/h</small><span class="hud__gear">Gear <b class="js-gear">N</b></span></div>
     <div class="hud__boost" aria-hidden="true"><i class="js-charge"></i></div>
   </div>
 
   <div class="lights" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="speedfx" aria-hidden="true"></div>
+  <div class="ach" role="status" aria-live="polite" hidden><span class="ach__badge" aria-hidden="true">★</span><span><small>Achievement unlocked</small><b class="js-ach-name"></b><span class="js-ach-desc"></span></span></div>
+  <!-- modalità foto: gioco fermo, camera che gira intorno all'auto, foto con il logo -->
+  <div class="photobar" hidden>
+    <p class="photobar__hint">Drag to orbit · scroll or pinch to zoom</p>
+    <div class="photobar__actions">
+      <button class="btn btn--solid js-photo-save" type="button">Save photo</button>
+      <button class="btn js-photo-exit" type="button">Back to the race</button>
+    </div>
+  </div>
+  <div class="toast" role="status" aria-live="polite" hidden><span class="toast__icon js-toast-icon"></span><span class="toast__txt"><small>New item</small><b class="js-toast-name">Turbo</b><span class="js-toast-desc"></span><em class="js-toast-key">Press E to use it</em></span></div>
   <p class="banner" role="status" aria-live="polite" hidden></p>
   <canvas class="minimap" width="240" height="110" aria-hidden="true" hidden></canvas>
 
@@ -162,6 +185,7 @@
       <button class="tbtn" type="button" data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="touch__pedals">
+      <button class="tbtn tbtn--tilt js-tilt" type="button" aria-pressed="false">Tilt</button>
       <button class="tbtn tbtn--item" type="button" data-k="item">Item</button>
       <button class="tbtn tbtn--boost" type="button" data-k="boost">Boost</button>
       <button class="tbtn tbtn--brake" type="button" data-k="brake">Brake</button>
@@ -188,10 +212,39 @@
         <tbody class="js-res-rows"></tbody>
       </table>
       <p class="res-note js-res-note"></p>
+      <!-- classifica globale: il miglior giro di chi ha guidato -->
+      <form class="lb-post js-lb-post" hidden>
+        <h3 class="lb-post__title">Post your lap to the world</h3>
+        <p class="lb-post__lap">Best lap <b class="js-lb-lap">—</b> · <span class="js-lb-car"></span></p>
+        <div class="lb-post__row">
+          <label class="sr-only" for="lb-name">Your name</label>
+          <input id="lb-name" class="lb-post__name" name="name" maxlength="16" minlength="2" autocomplete="nickname" spellcheck="false" placeholder="Your name" required>
+          <button class="btn btn--solid js-lb-send" type="submit">Post lap</button>
+        </div>
+        <p class="lb-post__status js-lb-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="lb js-lb-res" hidden><ol class="lb__list js-lb-list"></ol></div>
+      <p class="res-delta js-res-delta" hidden></p>
+      <!-- chi l'ha fatto: l'agenzia -->
+      <aside class="agency">
+        <img src="media/logo-two-buttons.svg" alt="Two Buttons" width="72" height="32">
+        <p><b>This race is a Two Buttons web experience.</b> Real-time 3D, online multiplayer and a world leaderboard, straight in the browser, no app to install. Imagine one for your brand.</p>
+      </aside>
       <div class="card__actions">
         <button class="btn btn--solid js-again" type="button">Race again</button>
+        <button class="btn js-share" type="button">Share</button>
         <button class="btn js-menu" type="button">Menu</button>
       </div>
+    </div>
+  </div>
+
+  <div class="overlay board" role="dialog" aria-modal="true" aria-labelledby="board-title" hidden>
+    <div class="card">
+      <h2 id="board-title">World leaderboard</h2>
+      <p class="board__sub">Best lap per driver, any car. Race the computer or a friend, then post your lap.</p>
+      <div class="lb"><ol class="lb__list js-board-list"></ol></div>
+      <p class="lb-post__status js-board-status" role="status" aria-live="polite"></p>
+      <div class="card__actions"><button class="btn btn--solid js-board-close" type="button">Back to the garage</button></div>
     </div>
   </div>
 

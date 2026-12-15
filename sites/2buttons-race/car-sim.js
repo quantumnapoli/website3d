@@ -14,6 +14,7 @@ const HALF_W = 0.95, HALF_L = 2.3;
 const OFF = ROAD_W / 2 + 1.4;    // oltre i cordoli si è sull'erba
 const G = 13;                    // gravità "arcade": salti un po' più brevi e secchi del vero
 const surf = {}, wl = {};
+const WRECK_IN = { throttle: 0, brake: 0.4, steer: 0, boost: false };
 
 export function createSim(T, s, lat, seed = 0) {
   const p = pointAt(T, s, lat);
@@ -26,6 +27,8 @@ export function createSim(T, s, lat, seed = 0) {
     // verticale e incidenti: altezza, velocità verticale, rotazioni del ribaltamento, testacoda, ruota persa
     y: 0, vy: 0, air: false, ground: 0, grip: 1, rollA: 0, rollV: 0, spinV: 0, wheelOff: '', wheelT: 0, fall: 0,
     damage: 0, impact: null, landed: 0, turboT: 0, shield: 0, magnet: 0,
+    // auto distrutta (atterraggio storto o danni al 100%), fantasma, rallentamento del "lag spike", nitro
+    wreckT: 0, ghost: 0, slowT: 0, nitro: 0, takeoff: false,
   };
   locate(T, c.x, c.z, -1, c);
   c.idx = c.i;
@@ -35,13 +38,21 @@ export function createSim(T, s, lat, seed = 0) {
 /** Riposiziona l'auto al centro della pista, ferma e dritta (tasto R). */
 export function resetSim(T, c, s, lat = 0) {
   const p = pointAt(T, s, lat);
-  Object.assign(c, { x: p.x, z: p.z, h: Math.atan2(-p.tz, p.tx), v: 0, pushX: 0, pushZ: 0, drift: 0, slide: 0, gear: 1, y: 0, vy: 0, air: false, rollA: 0, rollV: 0, spinV: 0, fall: 0 });
+  Object.assign(c, { x: p.x, z: p.z, h: Math.atan2(-p.tz, p.tx), v: 0, pushX: 0, pushZ: 0, drift: 0, slide: 0, gear: 1, y: 0, vy: 0, air: false, rollA: 0, rollV: 0, spinV: 0, fall: 0, wreckT: 0, takeoff: false });
   locate(T, c.x, c.z, -1, c); c.idx = c.i;
 }
 
 /** Un passo di simulazione. inp: { throttle 0..1, brake 0..1, steer -1..1 (+ sinistra), boost bool }. */
 export function stepCar(T, c, inp, dt, opts = {}) {
   const tune = opts.tune || 1; // l'IA facile spinge un po' meno
+  // distrutta: niente comandi finché non riparte; danni al 100% = distrutta
+  if (c.wreckT > 0) {
+    c.wreckT -= dt;
+    inp = WRECK_IN;
+    if (c.wreckT <= 0) { c.wreckT = 0; c.events.push('respawn'); }
+  } else if (c.damage >= 1 && !c.held) wreck(c, 'damage');
+  // lag spike: per qualche secondo il motore risponde a metà
+  if (c.slowT > 0) { c.slowT -= dt; inp = { ...inp, throttle: inp.throttle * 0.45, boost: false }; }
   // boost: si consuma mentre è attivo, si ricarica da solo
   if (inp.boost && !c.boost && c.charge > 0.25 && !c.held) c.boost = true;
   if (!inp.boost) c.boost = false;
@@ -146,6 +157,8 @@ export function stepCar(T, c, inp, dt, opts = {}) {
     }
   }
   if (c.air) {
+    // in volo lo sterzo fa ruotare l'auto sul lato: atterrare storti la distrugge
+    if (c.wreckT <= 0 && !c.held && Math.abs(c.vy) + Math.abs(c.y - gnd) > 0.6) c.rollV += inp.steer * dt * 3.2;
     c.vy -= G * dt;
     c.y += c.vy * dt;
     c.rollA += c.rollV * dt;
@@ -154,7 +167,15 @@ export function stepCar(T, c, inp, dt, opts = {}) {
       const imp = -c.vy;
       // ribaltamento: atterra dritto solo quando il giro è (quasi) completo, altrimenti rimbalza e continua
       const tilt = Math.atan2(Math.sin(c.rollA), Math.cos(c.rollA));
-      if (Math.abs(tilt) > 0.5 && Math.abs(c.rollV) > 0.5) {
+      if (c.wreckT > 0) {
+        // relitto: si ferma sul tetto (o sul fianco), con un ultimo saltello
+        if (imp > 4) { c.vy = imp * 0.3; c.v *= 0.6; c.rollV *= 0.5; }
+        else { c.air = false; c.vy = 0; c.rollV = 0; c.rollA = Math.PI; }
+        c.landed = Math.min(1, imp / 10);
+      } else if ((Math.abs(tilt) > 0.95 && imp > 3) || imp > 17) {
+        // atterraggio sbagliato (sul fianco, sul tetto o da troppo in alto): auto distrutta
+        wreck(c, 'landing');
+      } else if (Math.abs(tilt) > 0.5 && Math.abs(c.rollV) > 0.5) {
         c.vy = Math.max(3.2, imp * 0.45); c.rollV = Math.sign(c.rollV || 1) * Math.max(5, Math.abs(c.rollV));
         c.v *= 0.7; c.hitWall = Math.max(c.hitWall, 0.7);
         c.impact = { x: 0, y: 1, z: 0, str: 0.8 };
@@ -232,6 +253,7 @@ export function stepCar(T, c, inp, dt, opts = {}) {
 /** Urto fra due auto: ognuna è due cerchi (muso e coda); spinta e scambio di velocità alla pari. */
 export function collideCars(a, b) {
   let hit = 0;
+  if (a.ghost > 0 || b.ghost > 0 || a.wreckT > 0 || b.wreckT > 0) return 0;   // fantasma o relitto: si passa attraverso
   const R = HALF_W + 0.1, off = HALF_L - R + 0.15;
   for (const ka of [-1, 1]) for (const kb of [-1, 1]) {
     const ax = a.x + Math.cos(a.h) * off * ka, az = a.z - Math.sin(a.h) * off * ka;
@@ -271,9 +293,23 @@ export function collideCars(a, b) {
   }
   return hit;
 }
+/** Auto distrutta: esplode, vola, ricade sul tetto e brucia per qualche secondo; poi si riparte. */
+export function wreck(c, why = 'crash') {
+  if (c.wreckT > 0 || c.held) return;
+  c.wreckT = 3.2;
+  c.why = why;
+  c.air = true; c.y += 0.1;
+  c.vy = Math.max(c.vy, 8.5);
+  c.rollV = (Math.random() < 0.5 ? 1 : -1) * (6 + Math.random() * 3);
+  c.spinV += (Math.random() - 0.5) * 6;
+  c.v *= 0.55;
+  c.damage = 1; c.boost = false; c.turboT = 0;
+  c.events.push('wreck');
+}
+
 /** Incidente spettacolare: salto, testacoda, ribaltamento (k > 0.55), ruota che vola via (k > 0.4). */
 export function crashKick(c, k, dir = 1) {
-  if (c.held || c.shield > 0) return;   // lo scudo protegge anche dagli urti
+  if (c.held || c.shield > 0 || c.ghost > 0 || c.wreckT > 0) return;   // lo scudo protegge anche dagli urti
   c.vy = Math.max(c.vy, 3 + 5 * k);
   c.y += 0.05; c.air = true;
   c.spinV += dir * (3.5 + 6 * k);

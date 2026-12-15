@@ -1,150 +1,300 @@
-// Garage prima della gara: una sala buia fuori dal circuito con due pedane girevoli, fari dall'alto,
-// pavimento lucido e il logo sulla parete di fondo. Le auto scelte nel menu girano sulle pedane;
-// al cambio d'auto (o di colore) la pedana fa un lampo e l'auto sgasa con un po' di fumo.
+// Showroom Two Buttons: una sala circolare fuori dal circuito, con tutte le auto sulle pedane girevoli in cerchio,
+// il nome di ogni auto sulla parete dietro, maxischermi con i lavori del portfolio fra una pedana e l'altra,
+// pavimento lucido con il logo al centro e un grande portone aperto verso la pista.
+// Si gira dentro trascinando (mouse o dito), con le frecce o con i pulsanti; un clic su un'auto la porta in primo
+// piano. La camera sta vicino al centro e guarda verso la pedana scelta.
 import * as THREE from 'three';
 import { gsap } from './_shared/engine/core.js';
+import { portfolioReel } from './track-ads.js';
 
-// fuori dalla zona degli alberi e dal circuito, lato opposto alla tribuna
+// fuori dalla zona degli alberi e dal circuito
 export const GARAGE_POS = new THREE.Vector3(0, 0, 372);
-const PODS = [new THREE.Vector3(1.6, 0, 1.2), new THREE.Vector3(8.4, 0, 6.2)];
-const POD_COLORS = ['#2438d9', '#ff304f'];
-const POD_H = 0.32;
+const R_WALL = 19, H_WALL = 9, R_BAY = 11.5, POD_H = 0.3;
+const SLOTS = 9;                         // 8 pedane + il portone verso la pista (in direzione -z)
+const DOOR = -Math.PI / 2;
+const FONT = 'Gatega, "Helvetica Neue", Arial, sans-serif';
+const bayAngle = (k) => DOOR + (k + 1) * (Math.PI * 2 / SLOTS);
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-function wallTexture(logoImg) {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 512;
-  const g = c.getContext('2d');
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+function canvasTex(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { x: c.getContext('2d'), t, w, h };
+}
+
+function floorTexture(logoImg) {
+  const T = canvasTex(1024, 1024);
   const draw = () => {
-    g.fillStyle = '#08090d'; g.fillRect(0, 0, 2048, 512);
-    // pannelli verticali
-    for (let x = 0; x < 2048; x += 128) { g.fillStyle = x % 256 ? '#0b0c11' : '#0d0e14'; g.fillRect(x, 0, 126, 512); }
-    // neon rosso e blu
-    g.fillStyle = '#ff304f'; g.fillRect(0, 60, 2048, 10);
-    g.fillStyle = '#2438d9'; g.fillRect(0, 442, 2048, 10);
-    if (logoImg && logoImg.naturalWidth) {
-      const h = 170, w = h * logoImg.naturalWidth / logoImg.naturalHeight;
-      g.drawImage(logoImg, 1024 - w / 2, 150, w, h);
+    const { x } = T;
+    x.fillStyle = '#0b0c10'; x.fillRect(0, 0, 1024, 1024);
+    // cerchi concentrici e raggi: la pista delle pedane
+    x.strokeStyle = 'rgba(243,242,238,0.08)'; x.lineWidth = 3;
+    for (let r = 60; r < 512; r += 54) { x.beginPath(); x.arc(512, 512, r, 0, Math.PI * 2); x.stroke(); }
+    for (let k = 0; k < 36; k++) {
+      const a = k / 36 * Math.PI * 2;
+      x.beginPath(); x.moveTo(512 + Math.cos(a) * 140, 512 + Math.sin(a) * 140); x.lineTo(512 + Math.cos(a) * 512, 512 + Math.sin(a) * 512); x.stroke();
     }
-    g.fillStyle = '#f3f2ee'; g.font = '700 54px "Space Grotesk", system-ui, sans-serif'; g.textAlign = 'center';
-    g.fillText('Scegli. Accendi. Parti.', 1024, 392);
-    tex.needsUpdate = true;
+    x.strokeStyle = 'rgba(255,48,79,0.55)'; x.lineWidth = 5; x.beginPath(); x.arc(512, 512, 128, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = 'rgba(36,56,217,0.7)'; x.lineWidth = 5; x.beginPath(); x.arc(512, 512, 118, 0, Math.PI * 2); x.stroke();
+    if (logoImg && logoImg.naturalWidth) {
+      const w = 190, h = w * logoImg.naturalHeight / logoImg.naturalWidth;
+      x.save(); x.translate(512, 512); x.rotate(Math.PI); x.globalAlpha = 0.9; x.drawImage(logoImg, -w / 2, -h / 2, w, h); x.restore();
+    }
+    T.t.needsUpdate = true;
   };
   draw();
   if (logoImg && !logoImg.complete) logoImg.addEventListener('load', draw, { once: true });
-  return tex;
+  return T.t;
 }
 
-function floorTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 512;
-  const g = c.getContext('2d');
-  g.fillStyle = '#0c0d11'; g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = 'rgba(243,242,238,0.07)'; g.lineWidth = 3;
-  for (let k = 0; k <= 512; k += 128) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.moveTo(0, k); g.lineTo(512, k); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 6);
-  return t;
+/** pannello sulla parete dietro la pedana: numero, nome dell'auto, anno */
+function namePanel(k, name, year) {
+  const T = canvasTex(1024, 384);
+  const draw = () => {
+    const { x } = T;
+    x.fillStyle = '#0a0b10'; x.fillRect(0, 0, 1024, 384);
+    x.fillStyle = k % 2 ? '#2438d9' : '#ff304f'; x.fillRect(0, 0, 1024, 8);
+    x.fillStyle = '#8d8c88'; x.font = `400 44px ${FONT}`; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    x.fillText(String(k + 1).padStart(2, '0') + (year ? ` · ${year}` : ''), 48, 110);
+    let size = 128;
+    x.font = `700 ${size}px ${FONT}`;
+    while (x.measureText(name).width > 930 && size > 40) { size -= 4; x.font = `700 ${size}px ${FONT}`; }
+    x.fillStyle = '#f3f2ee'; x.fillText(name, 46, 270);
+    x.fillStyle = '#6f6e6a'; x.font = `400 34px ${FONT}`; x.fillText('Two Buttons Showroom', 48, 340);
+    T.t.needsUpdate = true;
+  };
+  draw();
+  if (document.fonts) document.fonts.ready.then(draw);
+  return T.t;
 }
 
-export function createGarage(scene, { logoImg, smoke }) {
+/** cartellino sopra l'auto scelta: YOU, CPU, P1, P2 */
+function tagSprite() {
+  const T = canvasTex(256, 128);
+  const mat = new THREE.SpriteMaterial({ map: T.t, transparent: true, depthWrite: false, depthTest: false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(1.6, 0.8, 1); s.renderOrder = 5; s.visible = false;
+  s.userData.set = (labels) => {
+    const { x } = T;
+    x.clearRect(0, 0, 256, 128);
+    if (!labels.length) { s.visible = false; return; }
+    s.visible = true;
+    const w = 236 / labels.length;
+    labels.forEach(([txt, col], i) => {
+      x.fillStyle = col; x.beginPath(); x.roundRect(10 + i * w, 14, w - 8, 92, 30); x.fill();
+      x.fillStyle = '#ffffff'; x.font = `700 ${labels.length > 1 ? 40 : 52}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(txt, 10 + i * w + (w - 8) / 2, 62);
+    });
+    T.t.needsUpdate = true;
+  };
+  return s;
+}
+
+export function createGarage(scene, { logoImg, smoke, cars }) {
+  const C = GARAGE_POS;
   const group = new THREE.Group();
-  group.position.copy(GARAGE_POS);
+  group.position.copy(C);
   scene.add(group);
 
-  // pavimento lucido, pareti e una trave di luci in alto (aperto verso la pista, dove sta la camera)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 26), new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: 0.38, metalness: 0.3, color: '#9a9caa' }));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(2, 0.02, 3);
-  const wallMat = new THREE.MeshStandardMaterial({ color: '#15161c', roughness: 0.85 });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), new THREE.MeshBasicMaterial({ map: wallTexture(logoImg), color: '#c8c8cc' }));
-  back.position.set(2, 5, 15.5); back.rotation.y = Math.PI;
-  const left = new THREE.Mesh(new THREE.BoxGeometry(0.4, 10, 26), wallMat); left.position.set(22, 5, 3);
-  const right = new THREE.Mesh(new THREE.BoxGeometry(0.4, 10, 26), wallMat); right.position.set(-18, 5, 3);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(40.4, 0.4, 26), wallMat); roof.position.set(2, 10.2, 3);
-  group.add(floor, back, left, right, roof);
-  // strisce di luce sul soffitto
-  const stripMat = new THREE.MeshBasicMaterial({ color: '#f3f2ee' });
-  for (let k = 0; k < 5; k++) {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 20), stripMat);
-    st.position.set(-10 + k * 6, 9.95, 4);
+  // ---- sala ----------------------------------------------------------------------------------
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R_WALL, 96), new THREE.MeshStandardMaterial({ map: floorTexture(logoImg), roughness: 0.32, metalness: 0.35, color: '#a4a6b4' }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02;
+  group.add(floor);
+  // parete circolare aperta dove c'è il portone (CylinderGeometry: x = sin θ, z = cos θ)
+  const door = (Math.PI * 2) / SLOTS * 0.82;
+  const th0 = Math.PI / 2 - DOOR;
+  const wallMat = new THREE.MeshStandardMaterial({ color: '#16171e', roughness: 0.8, side: THREE.BackSide });
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R_WALL, R_WALL, H_WALL, 96, 1, true, th0 + door / 2, Math.PI * 2 - door), wallMat);
+  wall.position.y = H_WALL / 2;
+  const roof = new THREE.Mesh(new THREE.CircleGeometry(R_WALL + 0.2, 96), new THREE.MeshStandardMaterial({ color: '#0d0e13', roughness: 0.9, side: THREE.DoubleSide }));
+  roof.rotation.x = Math.PI / 2; roof.position.y = H_WALL;
+  group.add(wall, roof);
+  // anello di luce sul soffitto e due neon lungo la parete (rosso e blu, i colori del logo)
+  const ring = (r, y, col, tube) => {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 8, 160), new THREE.MeshBasicMaterial({ color: col }));
+    m.rotation.x = Math.PI / 2; m.position.y = y; group.add(m); return m;
+  };
+  ring(R_BAY, H_WALL - 0.4, '#f3f2ee', 0.07);
+  ring(R_BAY - 0.5, H_WALL - 0.4, '#f3f2ee', 0.04);
+  ring(R_WALL - 0.15, 0.35, '#ff304f', 0.05);
+  ring(R_WALL - 0.15, H_WALL - 0.6, '#2438d9', 0.05);
+  // listelli verticali sulla parete
+  const stripMat = new THREE.MeshBasicMaterial({ color: '#3a3d52' });
+  for (let k = 0; k < 54; k++) {
+    const a = k / 54 * Math.PI * 2;
+    if (Math.abs(wrap(a - DOOR)) < door / 2 + 0.04) continue;
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, H_WALL - 1.4, 0.06), stripMat);
+    st.position.set(Math.cos(a) * (R_WALL - 0.1), H_WALL / 2, Math.sin(a) * (R_WALL - 0.1));
     group.add(st);
   }
-  const amb = new THREE.HemisphereLight('#9aa0b8', '#101014', 0.6);
-  amb.position.set(0, 8, 0);
-  group.add(amb);
+  group.add(new THREE.HemisphereLight('#a8aed0', '#101014', 0.75));
+  const center = new THREE.PointLight('#fff2e2', 60, 26, 1.6);
+  center.position.set(0, H_WALL - 1, 0);
+  group.add(center);
+  // un faro dall'alto segue l'auto in primo piano
+  const spot = new THREE.SpotLight('#fff4e6', 420, 26, 0.36, 0.5, 1.5);
+  spot.position.set(0, H_WALL - 0.5, 0);
+  group.add(spot, spot.target);
 
-  // pedane girevoli: base, anello luminoso del colore del pilota, faro dall'alto e cono di luce
-  const pods = PODS.map((p, i) => {
+  // emblema al centro: i due cerchi del logo, sospesi e girevoli
+  const emblem = new THREE.Group();
+  const disc = (col, x) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.12, 16, 64), new THREE.MeshBasicMaterial({ color: col })); m.position.x = x; emblem.add(m); };
+  disc('#ff304f', -0.55); disc('#2438d9', 0.55);
+  emblem.position.set(0, 6.2, 0);
+  group.add(emblem);
+
+  // maxischermi fra una pedana e l'altra: i lavori del portfolio (due bobine condivise)
+  const reels = [0, 1].map((k) => portfolioReel(k * 5));
+  const scrW = 5.4, scrH = scrW * 10 / 16;
+  for (let k = 0; k < SLOTS - 2; k++) {
+    const a = bayAngle(k) + Math.PI / SLOTS;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(scrW, scrH), new THREE.MeshBasicMaterial({ map: reels[k % 2].tex, toneMapped: false }));
+    scr.position.set(Math.cos(a) * (R_WALL - 0.5), 4.6, Math.sin(a) * (R_WALL - 0.5));
+    scr.lookAt(0, 4.6, 0);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(scrW + 0.3, scrH + 0.3, 0.15), new THREE.MeshStandardMaterial({ color: '#0a0a0e', roughness: 0.5 }));
+    frame.position.set(Math.cos(a) * (R_WALL - 0.42), 4.6, Math.sin(a) * (R_WALL - 0.42)); frame.quaternion.copy(scr.quaternion);
+    group.add(frame, scr);
+  }
+
+  // ---- pedane ----------------------------------------------------------------------------------
+  const podMat = new THREE.MeshStandardMaterial({ color: '#1b1c22', roughness: 0.3, metalness: 0.75 });
+  const markMat = new THREE.MeshBasicMaterial({ color: '#3a3b44' });
+  const bays = cars.map((def, k) => {
+    const a = bayAngle(k);
+    const pos = new THREE.Vector3(Math.cos(a) * R_BAY, 0, Math.sin(a) * R_BAY);
     const pod = new THREE.Group();
-    pod.position.copy(p);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, POD_H, 64), new THREE.MeshStandardMaterial({ color: '#1b1c22', roughness: 0.35, metalness: 0.7 }));
+    pod.position.copy(pos);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.3, POD_H, 64), podMat);
     base.position.y = POD_H / 2;
-    const ringMat = new THREE.MeshBasicMaterial({ color: POD_COLORS[i] });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.52, 0.06, 8, 96), ringMat);
-    ring.rotation.x = Math.PI / 2; ring.position.y = POD_H * 0.6;
-    // segni sulla pedana: si vede che gira
+    const ringMat = new THREE.MeshBasicMaterial({ color: '#3a3b44' });
+    const rg = new THREE.Mesh(new THREE.TorusGeometry(3.22, 0.06, 8, 96), ringMat);
+    rg.rotation.x = Math.PI / 2; rg.position.y = POD_H * 0.6;
     const marks = new THREE.Group();
-    for (let k = 0; k < 24; k++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.06), new THREE.MeshBasicMaterial({ color: '#3a3b44' }));
-      const a = k / 24 * Math.PI * 2;
-      m.position.set(Math.cos(a) * 3.05, POD_H + 0.005, Math.sin(a) * 3.05); m.rotation.y = -a;
+    for (let j = 0; j < 20; j++) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.02, 0.06), markMat);
+      const b = j / 20 * Math.PI * 2;
+      m.position.set(Math.cos(b) * 2.75, POD_H + 0.005, Math.sin(b) * 2.75); m.rotation.y = -b;
       marks.add(m);
     }
-    const spot = new THREE.SpotLight('#fff4e6', 260, 22, 0.42, 0.55, 1.6);
-    spot.position.set(0, 9.6, -1.5);
-    spot.target.position.set(0, 0, 0);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(3.3, 9.4, 40, 1, true), new THREE.MeshBasicMaterial({ color: '#fff1dc', transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    cone.position.set(0, 4.9, -0.8);
-    cone.rotation.x = -0.16;
-    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 0.5, 20), new THREE.MeshBasicMaterial({ color: '#fffaf0' }));
-    lamp.position.set(0, 9.7, -1.5);
-    pod.add(base, ring, marks, spot, spot.target, cone, lamp);
+    const tag = tagSprite();
+    tag.position.y = 2.7;
+    pod.add(base, rg, marks, tag);
     group.add(pod);
-    return { pod, ring, ringMat, marks, spot, angle: i ? 2.4 : 0.6, color: new THREE.Color(POD_COLORS[i]) };
+    // nome sulla parete dietro la pedana
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.7), new THREE.MeshBasicMaterial({ map: namePanel(k, def.name, def.year), toneMapped: false, color: '#d9d9de' }));
+    panel.position.set(Math.cos(a) * (R_WALL - 0.4), 3.4, Math.sin(a) * (R_WALL - 0.4));
+    panel.lookAt(0, 3.4, 0);
+    group.add(panel);
+    return { key: def.key, def, a, pos, pod, ringMat, marks, tag, car: null, spin: k * 0.7, color: new THREE.Color('#3a3b44') };
   });
+  const byKey = (key) => bays.find((b) => b.key === key);
 
+  // ---- navigazione ---------------------------------------------------------------------------
+  const nav = { yaw: bays[0].a, target: bays[0].a, idx: 0, drag: false, vel: 0, idle: 0 };
   const world = new THREE.Vector3();
-  const cam = { yaw: 0 };
+
+  function nearest(yaw) {
+    let best = 0, d = Infinity;
+    bays.forEach((b, k) => { const dd = Math.abs(wrap(b.a - yaw)); if (dd < d) { d = dd; best = k; } });
+    return best;
+  }
+  function focus(k, onChange) {
+    k = ((k % bays.length) + bays.length) % bays.length;
+    nav.idx = k; nav.idle = 0;
+    // la strada più corta intorno alla sala
+    nav.target = nav.yaw + wrap(bays[k].a - nav.yaw);
+    if (onChange) onChange(bays[k].key);
+  }
+
   return {
     group,
-    /** posizione e rotazione dell'auto del pilota i sulla sua pedana */
-    place(i, carGroup, dt) {
-      const P = pods[i];
-      P.angle += dt * 0.32;
-      P.marks.rotation.y = -P.angle;
-      carGroup.position.copy(GARAGE_POS).add(PODS[i]); carGroup.position.y = POD_H;
-      carGroup.rotation.set(0, P.angle, 0);
+    bays,
+    get focused() { return bays[nav.idx].key; },
+    get index() { return nav.idx; },
+    /** auto in esposizione sulla pedana del modello key */
+    setDisplay(key, carVis) {
+      const b = byKey(key);
+      if (!b) return;
+      if (b.car && b.car !== carVis) scene.remove(b.car.group);
+      b.car = carVis;
+      // subito sulla pedana: un'auto caricata a gara iniziata non deve restare sulla griglia
+      if (carVis) {
+        carVis.group.position.copy(C).add(b.pos); carVis.group.position.y = POD_H;
+        carVis.group.rotation.set(0, b.spin, 0);
+      }
     },
-    /** lampo sulla pedana e fumo dagli scarichi: auto o colore cambiati */
-    flash(i, color) {
-      const P = pods[i];
-      if (color) P.color.set(color);
-      const base = P.color.clone();
+    displayOf(key) { const b = byKey(key); return b && b.car; },
+    /** chi ha scelto quale auto: [{ key, label, color }] */
+    setOwners(list) {
+      bays.forEach((b) => {
+        const mine = list.filter((o) => o.key === b.key);
+        b.tag.userData.set(mine.map((o) => [o.label, o.color]));
+        b.color.set(mine.length ? mine[0].color : '#3a3b44');
+        b.ringMat.color.copy(b.color);
+      });
+    },
+    focusKey(key, onChange) { const k = bays.findIndex((b) => b.key === key); if (k >= 0) focus(k, onChange); },
+    step(d, onChange) { focus(nav.idx + d, onChange); },
+    /** trascinamento: dx in pixel (positivo = verso destra) */
+    drag(dx, w) { nav.drag = true; nav.idle = 0; const d = -dx / Math.max(320, w) * 2.4; nav.yaw += d; nav.target = nav.yaw; nav.vel = d; },
+    release(onChange) {
+      nav.drag = false;
+      // un po' d'inerzia, poi si ferma sulla pedana più vicina
+      focus(nearest(nav.yaw + nav.vel * 8), onChange);
+    },
+    /** l'auto sotto il puntatore (raggio dalla camera) */
+    pick(ray) {
+      const hits = [];
+      bays.forEach((b) => { if (b.car) { const h = ray.intersectObject(b.car.group, true)[0]; if (h) hits.push([h.distance, b.key]); } });
+      hits.sort((a, b) => a[0] - b[0]);
+      return hits.length ? hits[0][1] : null;
+    },
+    /** lampo sulla pedana e fumo: auto o colore cambiati */
+    flash(key, color) {
+      const b = byKey(key);
+      if (!b) return;
+      const base = color ? new THREE.Color(color) : b.color.clone();
       const o = { k: 1 };
       gsap.fromTo(o, { k: 1 }, {
         k: 0, duration: 0.9, ease: 'power2.out',
-        onUpdate: () => { P.ringMat.color.copy(base).lerp(new THREE.Color('#ffffff'), o.k); P.spot.intensity = 260 + o.k * 500; },
+        onUpdate: () => { b.ringMat.color.copy(base).lerp(new THREE.Color('#ffffff'), o.k); spot.intensity = 420 + o.k * 600; },
       });
-      world.copy(GARAGE_POS).add(PODS[i]);
-      for (let k = 0; k < 8; k++) {
+      world.copy(C).add(b.pos);
+      for (let j = 0; j < 8; j++) {
         const a = Math.random() * Math.PI * 2;
-        smoke.emit(world.clone().add(new THREE.Vector3(Math.cos(a) * 2.6, 0.4, Math.sin(a) * 2.6)), { size: 0.9, grow: 2.4, life: 1.6, alpha: 0.18, color: '#9a9ca8', vel: [Math.cos(a) * 1.5, 0.6, Math.sin(a) * 1.5] });
+        smoke.emit(world.clone().add(new THREE.Vector3(Math.cos(a) * 2.4, 0.4, Math.sin(a) * 2.4)), { size: 0.9, grow: 2.4, life: 1.6, alpha: 0.18, color: '#9a9ca8', vel: [Math.cos(a) * 1.5, 0.6, Math.sin(a) * 1.5] });
       }
     },
-    /** colore dell'anello della pedana (segue la vernice dell'auto) */
-    setColor(i, color) { pods[i].color.set(color); pods[i].ringMat.color.set(color); },
-    /** camera: oscilla lentamente davanti alle pedane, l'auto del giocatore a destra del menu */
-    camera(t, aspect, focus, pos, look) {
-      const F = world.copy(GARAGE_POS).add(PODS[focus]);
-      const other = GARAGE_POS.clone().add(PODS[1 - focus]);
-      F.lerp(other, 0.22);
-      cam.yaw = -0.42 + Math.sin(t * 0.12) * 0.3;
+    update(dt, t) {
+      // la camera arriva morbida sulla pedana scelta
+      if (!nav.drag) nav.yaw += (nav.target - nav.yaw) * Math.min(1, dt * 4);
+      nav.idle += dt;
+      bays.forEach((b, k) => {
+        b.spin += dt * (k === nav.idx ? 0.35 : 0.12);
+        b.marks.rotation.y = -b.spin;
+        if (b.car) {
+          b.car.group.position.copy(C).add(b.pos); b.car.group.position.y = POD_H;
+          b.car.group.rotation.set(0, b.spin, 0);
+        }
+      });
+      const fb = bays[nav.idx];
+      spot.target.position.copy(fb.pos);
+      spot.position.set(fb.pos.x * 0.55, H_WALL - 0.5, fb.pos.z * 0.55);
+      emblem.rotation.y = t * 0.4;
+      reels.forEach((r) => r.update(t));
+    },
+    /** camera vicino al centro, rivolta verso la pedana in primo piano */
+    camera(t, aspect, pos, look) {
       const wide = aspect > 1.1;
-      const d = wide ? 13 : 17;
-      pos.set(F.x + Math.sin(cam.yaw) * d, wide ? 3.1 : 4.2, F.z - Math.cos(cam.yaw) * d);
-      // il bersaglio va a sinistra dell'auto: sullo schermo largo l'auto resta a destra, libera dal menu;
-      // sul telefono il menu è in basso, quindi il bersaglio scende e l'auto sale
-      const dx = F.x - pos.x, dz = F.z - pos.z, l = Math.hypot(dx, dz);
-      const rx = -dz / l, rz = dx / l;
-      const off = wide ? 3.4 : 0;
-      look.set(F.x - rx * off, wide ? 1.1 : -1.6, F.z - rz * off);
+      const sway = nav.idle > 3 ? Math.sin((nav.idle - 3) * 0.3) * 0.08 : 0;
+      const yaw = nav.yaw + sway;
+      const back = wide ? 3.6 : -1.2;
+      const dx = Math.cos(yaw), dz = Math.sin(yaw);
+      pos.set(C.x + dx * back, wide ? 2.5 : 3.6, C.z + dz * back);
+      const tx = C.x + dx * R_BAY, tz = C.z + dz * R_BAY;
+      // su schermo largo l'auto va a destra del menu: il bersaglio si sposta a sinistra della pedana
+      const off = wide ? 2.4 : 0;
+      look.set(tx + dz * off, wide ? 0.9 : -1.2, tz - dx * off);
     },
   };
 }

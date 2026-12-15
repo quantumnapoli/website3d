@@ -41,6 +41,16 @@ Con le texture della 2CV (18 immagini) e il file `bc3a6784-2cv.FBX`:
 
 > 1. 🚀 POWER-UP PAZZESCHI … Turbo … Missile … Scudo … Olio … Magnete … 2. 🌋 PISTA DINAMICA E IMPREVISTI … Un ponte si apre e bisogna saltare. Una sezione diventa ghiacciata. Una frana invade la carreggiata. Un tratto della pista scompare temporaneamente. Un tornado sposta le macchine. L'obiettivo è rendere ogni gara imprevedibile. 3. 💥 INCIDENTI E FISICA ESAGERATA … Rimbalzano in maniera spettacolare. Possono fare testacoda. Si ribaltano. Volano fuori pista. Possono perdere temporaneamente una ruota.
 
+Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Figaro:
+
+> Non voglio aggiungere solo queste auto nel garage. Il garage deve diventare un posto figo, dove puoi navigare dentro. Dovresti cambiare i colori anche alle due cavalli. Dovresti fare in modo di avere una classifica globale. Quindi facciamo che si gioca online, in qualche modo anche da soli, anche non dal computer, così i tuoi punteggi possono andare alla classifica.
+>
+> Sull'audio non ho ben capito; le cose che prendi in mezzo alla strada non so a cosa servono. Dice: "Oil solo". Abbiamo detto: "Mettiamo un sacco di varie cose". Tutto quello che hai fatto va bene, ma devi migliorarlo drasticamente. Non ho visto la macchina rompersi; il salto va bene, ma deve succedere qualcosa, magari se prendi male si distrugge tutta la macchina.
+>
+> Oltre a fare tutti questi aggiustamenti, fai 10 cose direttamente per migliorare questa cosa. Considera sempre che noi siamo un'agenzia di siti web ed esperienze web, quindi fai in modo di far avere questa percezione a chi gioca, anche perché giocheranno potenzialmente solo clienti o lead.
+>
+> Inoltre i siti entrano nel pannello e non si vedono. Facciamo solo una schermata veloce. Ora ci sono un UI e gli screenshot dell'hero o i video, se vuoi, se si può girare.
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -78,7 +88,7 @@ Con le texture della 2CV (18 immagini) e il file `bc3a6784-2cv.FBX`:
   scacchi del traguardo e caselle della griglia disegnati in uno shader; pozze di luce di 14 torri e fasci dei
   fari delle auto calcolati negli shader di asfalto e prato. Muri con pannelli LED del logo, tribuna con il
   pubblico, alberi, cielo con stelle.
-- **Garage** (`garage.js`): prima della gara la camera è in una sala buia fuori dal circuito, con due pedane girevoli,
+- **Garage** (prima versione, poi sostituita dallo showroom descritto più sotto): prima della gara la camera è in una sala buia fuori dal circuito, con due pedane girevoli,
   fari dall'alto con il cono di luce, pavimento lucido e il logo sulla parete ("Scegli. Accendi. Parti."). Ogni pilota
   sceglie l'auto (Mustang, 300 SL, 2CV) e il colore (sei vernici; la 2CV tiene la sua livrea). Al cambio la pedana fa
   un lampo, esce un po' di fumo e il motore sgasa. Alla partenza la camera vola dal garage alla griglia.
@@ -130,6 +140,58 @@ Con le texture della 2CV (18 immagini) e il file `bc3a6784-2cv.FBX`:
   pulsante in alto).
 - **Call to action**: no.
 
+### Showroom, classifica mondiale, oggetti, distruzione (dicembre 2026)
+
+- **Showroom** (`garage.js`): sala circolare in cui si cammina. Otto pedane in cerchio (Mustang, 300 SL, 2CV,
+  Maggiolino, Fiat 500, Fiat 131 Abarth, Figaro, Jaguar Mk 2), anelli di luce, un faro che segue la pedana scelta,
+  pavimento con il logo, emblema sospeso e sette schermi del portfolio fra le pedane. Si gira con le frecce, con i
+  pulsanti della scheda, trascinando o toccando un'auto; "Pick" la assegna al pilota attivo (slot P1/P2).
+- **Nuove auto** (`car.js`): convertite da FBX con Blender (ruote separate, materiali unificati, Draco).
+  Ogni auto ha logo su portiere, cofano e retro, fari, fanali e suono del motore in base ai cilindri.
+- **2CV colorabile**: la livrea originale resta disponibile ("Original"); con un'altra vernice uno shader sostituisce
+  solo le zone rosse della texture e tiene parafanghi neri, cromature e dettagli.
+- **Oggetti** (`powerups.js`): undici, con icona, nome e una riga che spiega cosa fanno, mostrati in grande quando li
+  prendi e nell'HUD con il tasto da premere; legenda completa nel menu.
+
+  | oggetto | effetto |
+  |---|---|
+  | Turbo | grande spinta di velocità |
+  | Nitro x3 | tre spinte brevi |
+  | Missile | insegue l'auto davanti |
+  | Firewall | scudo, blocca ogni colpo per 8 s |
+  | Oil slick | macchia d'olio dietro di te |
+  | Bug bomb | mina che lampeggia ed esplode |
+  | Magnet | ti tira verso l'auto davanti |
+  | Jump | salto sul posto |
+  | Hotfix | riparazione istantanea |
+  | Ghost mode | 6 s senza urti |
+  | Lag spike | rallenta l'avversario per 3 s |
+
+- **Distruzione**: atterraggio storto e violento, impatto verticale molto forte o danni al 100 % fanno esplodere
+  l'auto: quattro ruote volano via, pezzi di carrozzeria, scocca bruciata che resta sul tetto. Dopo 3 s l'auto
+  riparte poco più avanti, riparata. In volo si può inclinare l'auto con lo sterzo: chi esagera si distrugge.
+  Barra dei danni nell'HUD, fuoco e fumo oltre il 78 %.
+- **Classifica mondiale** (`leaderboard.js`): a fine gara il miglior giro si invia con un nome (contro il computer,
+  anche da telefono). Supabase, progetto `twobuttons-race`: tabella `scores` (vincoli su nome, tempi, auto),
+  RLS con sola lettura e inserimento per `anon`, trigger che limita a 5 invii al minuto per nome, vista
+  `leaderboard` (miglior giro per nome). Pulsante "World leaderboard" nel menu.
+- **Schermi del portfolio** (`track-ads.js`): ogni schermo è una finestra del browser (pallini, barra dell'indirizzo)
+  con lo screenshot dell'hero del sito, cambio secco ogni 3,6 s e didascalia ("Dal nostro portfolio" o "Concept
+  Two Buttons"). Gli screenshot dei concept (`media/portfolio/hero-*.webp`) sono presi dai siti di questa repo.
+
+**Dieci migliorie in più** (`extras.js` e `main.js`):
+
+1. Showroom navigabile con schermi del portfolio (sopra).
+2. Screenshot degli hero dei siti in cornice da browser, leggibili.
+3. Classifica mondiale e pulsante "Share" (condivisione nativa o copia del link).
+4. Auto fantasma del giro migliore (salvata nel browser), con distacco al traguardo di ogni giro.
+5. Photo mode (tasto F o pulsante): HUD nascosto, camera libera, salvataggio JPEG con il logo.
+6. Dodici traguardi (primo posto, salto, auto distrutta, giro pulito, giro in classifica…) con notifica.
+7. Linee di velocità ai bordi dello schermo oltre i 150 km/h e durante il turbo.
+8. Sterzo con l'inclinazione del telefono (pulsante "Tilt").
+9. Qualità adattiva: la risoluzione segue il tempo di frame.
+10. Banner di sorpasso e distacco sul giro; scheda "A Two Buttons web experience" nel loader, nel menu e nei risultati.
+
 ## Deroghe alle regole generali (gioco tecnico)
 
 - **Niente video Higgsfield, nessuno scroll**: è un gioco a schermo intero.
@@ -143,9 +205,14 @@ Con le texture della 2CV (18 immagini) e il file `bc3a6784-2cv.FBX`:
   Serve esportato da SketchUp in FBX, OBJ, DAE o glTF.
 
 - **Gioco online in produzione**: provato in locale (due schede con `?net=local`: collegamento diretto WebRTC, gara
-  sincronizzata). Il canale Supabase usa il progetto `twobuttons-race` (Francoforte, piano gratuito, nessuna tabella),
+  sincronizzata). Il canale Supabase usa il progetto `twobuttons-race` (Francoforte, piano gratuito; tabella `scores` e vista `leaderboard` per la classifica),
   configurato in `net-config.js`. Da questo ambiente l'host Supabase è bloccato: la connessione reale va provata dal vivo
   con due dispositivi.
+
+- **Classifica dal vivo**: provata con il server Supabase simulato nel browser di prova e con inserimenti SQL
+  (annullati) sul progetto; da qui l'host non è raggiungibile, l'invio reale va provato dal sito pubblicato.
+- **Call to action con contatto**: la scheda dell'agenzia non ha un link, perché nella repo non c'è un indirizzo di
+  contatto di Two Buttons: va fornito dal committente.
 
 ## Struttura
 
@@ -154,8 +221,10 @@ Con le texture della 2CV (18 immagini) e il file `bc3a6784-2cv.FBX`:
 | `track-data.js` | tracciato (punti di controllo, spline, campioni a 2 m, curvatura), ricerca della posizione sulla pista |
 | `track.js` | pista 3D: asfalto, prato, muri, portale con i semafori, tribuna, torri, alberi, cielo, ambiente per i riflessi |
 | `track-ads.js` | portali con le frasi, schermi del portfolio, box e piazzola della corsia box |
-| `garage.js` | garage del menu: pedane girevoli, fari, camera |
-| `powerups.js` | casse, oggetti, missili, olio, scudo, magnete |
+| `garage.js` | showroom del menu: otto pedane, faro, schermi del portfolio, camera e navigazione |
+| `powerups.js` | casse e undici oggetti (missili, mine, scudo, fantasma, …) |
+| `leaderboard.js` | classifica mondiale su Supabase (lettura e invio) |
+| `extras.js` | auto fantasma, traguardi, inclinazione, qualità adattiva, foto |
 | `hazards.js` | imprevisti della pista |
 | `net.js`, `net-config.js` | gioco online: stanze, segnalazione, WebRTC |
 | `car.js` | auto 3D da GLB (cloni con materiali propri), logo, ruote, luci, fiamme, ammaccature, ruota persa |

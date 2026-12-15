@@ -14,6 +14,8 @@ import { joinRoom, roomCode, netAvailable } from './net.js';
 import { createPowerups, ITEMS } from './powerups.js';
 import { createHazards } from './hazards.js';
 import { createGarage } from './garage.js';
+import { lbAvailable, fetchTop, submitScore, validName, cleanName } from './leaderboard.js';
+import { createGhost, createAchievements, createTilt, createAdaptive, snapshot } from './extras.js';
 
 customCursor();
 const $ = (s, r = document) => r.querySelector(s);
@@ -36,8 +38,23 @@ const COLORS = {
   pearl: { color: '#e6e3da', css: '#f3f2ee', metal: 0.35 },
   yellow: { color: '#e9a800', css: '#ffc21a', metal: 0.4 },
   green: { color: '#0e4a2c', css: '#2fa36b', metal: 0.5 },
+  // solo per le auto con la livrea disegnata in texture (2CV): la livrea com'è
+  original: { color: null, css: '#c4122e', metal: 0.5 },
 };
+// lo showroom: ordine delle pedane, nome sul pannello e colore con cui l'auto è esposta
+const SHOWROOM = [
+  { key: 'mustang', name: 'Mustang', paint: 'blue' },
+  { key: 'mercedes', name: 'Mercedes 300 SL', year: '1954', paint: 'pearl' },
+  { key: 'citroen2cv', name: 'Citroën 2CV', paint: 'original' },
+  { key: 'beetle', name: 'Beetle', paint: 'yellow' },
+  { key: 'fiat500', name: 'Fiat 500', paint: 'red' },
+  { key: 'fiat131', name: 'Fiat 131 Abarth', year: '1977', paint: 'blue' },
+  { key: 'figaro', name: 'Nissan Figaro', year: '1991', paint: 'green' },
+  { key: 'jaguar', name: 'Jaguar Mk 2', year: '1962', paint: 'black' },
+].filter((c) => MODELS[c.key]);
+const carName = (key) => (SHOWROOM.find((c) => c.key === key) || { name: key }).name;
 const BEST_KEY = 'twobuttons-race-bestlap';
+const NAME_KEY = 'twobuttons-race-name';
 
 const cfg = { mode: 'cpu', laps: 3, level: 'normal' };
 const game = {
@@ -64,17 +81,25 @@ const logoImg = new Image();
 logoImg.src = 'media/logo-two-buttons.svg';
 const track = buildTrack(scene, T, { mobile: touch, logoImg });
 const smoke = createSmoke(scene, touch ? 50 : 90);
-const garage = createGarage(scene, { logoImg, smoke });
+const garage = createGarage(scene, { logoImg, smoke, cars: SHOWROOM });
 // power-up: i messaggi a video e i suoni li decide questo file
 const power = createPowerups(scene, T, {
   smoke,
   onEvent(e) {
     const p = e.p, mine = p.kind === 'human';
-    if (e.type === 'pickup' && mine) { p.sound.beep(1320, 0.08); }
+    // raccolto: nome, cosa fa e come si usa, grande in mezzo allo schermo
+    if (e.type === 'pickup' && mine) { p.sound.beep(1320, 0.08); itemToast(p, e.item); }
     if (e.type === 'missile') { p.sound.boostKick(); if (e.target && e.target.kind === 'human') showBanner('Missile incoming!', 1300); }
-    if (e.type === 'hit') { p.sound.crash(); if (mine) showBanner(e.kind === 'missile' ? 'Hit by a missile!' : 'Oil! Hold on', 1300); }
-    if (e.type === 'blocked' && mine) showBanner('Shield blocked it', 1100);
+    if (e.type === 'hit') { p.sound.crash(); if (mine) showBanner({ missile: 'Hit by a missile!', mine: 'Bug bomb! Land it straight', oil: 'Oil! Hold on' }[e.kind] || 'Hit!', 1400); }
+    if (e.type === 'blocked' && mine) showBanner('Firewall blocked it', 1100);
     if (e.type === 'turbo') p.sound.boostKick();
+    if (e.type === 'jump') { p.sound.boostKick(); if (mine) showBanner('Keep it straight in the air', 1300); }
+    if (e.type === 'hotfix' && mine) { showBanner('Hotfix deployed: car repaired', 1400); ach.unlock('hotfixer'); }
+    if (e.type === 'hit' && e.kind === 'missile' && !mine && players.some((q) => q !== p && q.kind === 'human')) ach.unlock('sniper');
+    if (e.type === 'ghost' && mine) showBanner('Ghost mode: drive through cars', 1400);
+    if (e.type === 'lag' && mine) showBanner('Lag spike! Your engine stutters', 1400);
+    if (e.type === 'lag' && e.from && e.from.kind === 'human') showBanner('Lag spike sent', 1100);
+    if ((e.type === 'oil' || e.type === 'mine') && mine) showBanner(e.type === 'oil' ? 'Oil dropped behind you' : 'Bug bomb dropped', 1000);
   },
 });
 
@@ -88,6 +113,10 @@ const hazards = createHazards(scene, T, {
   },
 });
 
+const ghost = createGhost(scene, { loadModel, createCar });
+const ach = createAchievements($('.ach'));
+const tilt = createTilt();
+const adaptive = createAdaptive(renderer, { min: touch ? 0.6 : 0.75, max: touch ? 1.25 : 1.5 });
 const camA = stage.camera;
 const camB = new THREE.PerspectiveCamera(60, 1, 0.3, 3200);
 
@@ -111,17 +140,132 @@ function setCar(p, key) {
   return loadModel(key).then((tpl) => {
     if (p.carKey !== key) return;          // nel frattempo è stata scelta un'altra auto
     if (p.vis) scene.remove(p.vis.group);
-    p.vis = createCar(scene, tpl, key, { paint: PAINT[p.i].color, metal: PAINT[p.i].metal });
+    p.vis = createCar(scene, tpl, key, { paint: PAINT[p.i].color || DEFAULT_PAINT[p.i], metal: PAINT[p.i].metal });
+    // la livrea originale esiste solo per la 2CV: sulle altre auto torna il colore del pilota
+    if (PAINT[p.i].key === 'original' && !MODELS[key].tintNames) setPaint(p, p.i ? 'red' : 'blue', false);
+    else p.vis.setPaint(PAINT[p.i].color, PAINT[p.i].metal);
     p.vis.update(p.sim, 0, 0);
-    if (game.state === 'menu') garage.place(p.i, p.vis.group, 0);
     syncSwatches(p);
+    syncShowroom();
   });
 }
+const DEFAULT_PAINT = ['#1f35c9', '#c4122e'];
 const modelReady = Promise.all(players.map((p, i) => setCar(p, PAINT[i].model)))
   .catch((e) => console.warn('Modello non caricato', e));
 
+// ---------------------------------------------------------------------------------------------
+// Showroom: un'auto in esposizione per ogni modello (caricate una alla volta dopo l'avvio)
+// ---------------------------------------------------------------------------------------------
+const show = { slot: 0, loaded: new Set() };
+function ownersList() {
+  const duo = cfg.mode === 'duo', online = cfg.mode === 'online';
+  return players.map((p) => {
+    const mine = !online || p.i === net.me;
+    const label = online ? (mine ? 'YOU' : 'RIVAL') : duo ? `P${p.i + 1}` : p.i ? 'CPU' : 'YOU';
+    return { key: p.carKey, label, color: PAINT[p.i].css, i: p.i };
+  });
+}
+function syncShowroom() {
+  const owners = ownersList();
+  garage.setOwners(owners);
+  for (const c of SHOWROOM) {
+    const vis = garage.displayOf(c.key);
+    if (!vis) continue;
+    const o = owners.find((w) => w.key === c.key);
+    const pk = o ? PAINT[o.i] : COLORS[c.paint];
+    vis.setPaint(pk.color, pk.metal);
+  }
+  updateCard();
+}
+async function loadShowroom() {
+  for (const c of SHOWROOM) {
+    try {
+      const tpl = await loadModel(c.key);
+      const pk = COLORS[c.paint];
+      const vis = createCar(scene, tpl, c.key, { paint: pk.color || '#c4122e', metal: pk.metal });
+      vis.setPaint(pk.color, pk.metal);
+      vis.update(createSim(T, 0, 0), 0, 0);
+      garage.setDisplay(c.key, vis);
+      show.loaded.add(c.key);
+      if (garage.focused === c.key) updateCard();
+    } catch (e) { console.warn('Auto dello showroom non caricata', c.key, e); }
+  }
+  syncShowroom();
+}
+modelReady.then(() => loadShowroom());
+
+// scheda dell'auto in primo piano, frecce, trascinamento, clic sull'auto
+function slotPlayer(slot = show.slot) { return cfg.mode === 'online' ? players[net.me] : players[slot]; }
+function updateCard() {
+  const key = garage.focused, c = SHOWROOM.find((x) => x.key === key);
+  if (!c) return;
+  const def = MODELS[key];
+  $('.js-sr-count').textContent = `${String(garage.index + 1).padStart(2, '0')} / ${String(SHOWROOM.length).padStart(2, '0')}`;
+  $('.js-sr-name').textContent = c.name;
+  $('.js-sr-meta').textContent = [c.year, `${def.cylinders} cylinders`, `${def.length.toFixed(2)} m`].filter(Boolean).join(' · ');
+  const p = slotPlayer();
+  const mine = p.carKey === key;
+  const who = cfg.mode === 'duo' ? `P${p.i + 1}` : cfg.mode === 'online' || p.i === 0 ? 'you' : 'the CPU';
+  const pick = $('.js-sr-pick');
+  const ready = show.loaded.has(key);
+  pick.textContent = mine ? `Selected for ${who}` : !ready ? 'Loading the car…' : `Drive this one${who === 'you' ? '' : ` · ${who}`}`;
+  pick.disabled = mine || !ready;
+  pick.classList.toggle('is-on', mine);
+  $$('.slot').forEach((b) => {
+    const pl = slotPlayer(+b.dataset.slot);
+    $('.js-slot-name', b).textContent = carName(pl.carKey);
+    b.querySelector('.slot__dot').style.background = PAINT[pl.i].css;
+  });
+}
+function focusChanged() { updateCard(); }
+function pickFocused() {
+  const p = slotPlayer(), key = garage.focused;
+  if (p.carKey === key) return;
+  setCar(p, key).then(() => garage.flash(key, PAINT[p.i].css)).catch((err) => console.warn('Modello non caricato', err));
+  rev(p);
+  if (cfg.mode === 'online' && net.conn) net.conn.send({ t: 'car', key });
+}
+$('.js-sr-prev').addEventListener('click', () => garage.step(-1, focusChanged));
+$('.js-sr-next').addEventListener('click', () => garage.step(1, focusChanged));
+$('.js-sr-pick').addEventListener('click', pickFocused);
+$$('.slot').forEach((b) => b.addEventListener('click', () => {
+  show.slot = +b.dataset.slot;
+  $$('.slot').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+  $$('.swatches').forEach((g) => { g.hidden = +g.dataset.p !== show.slot || g.dataset.fixed === '1'; });
+  garage.focusKey(slotPlayer().carKey, focusChanged);
+}));
+window.addEventListener('keydown', (e) => {
+  if (game.state !== 'menu' || e.target.closest('input')) return;
+  if (e.code === 'ArrowLeft') { garage.step(-1, focusChanged); e.preventDefault(); }
+  if (e.code === 'ArrowRight') { garage.step(1, focusChanged); e.preventDefault(); }
+});
+{
+  // trascina per girarsi nella sala; un tocco breve su un'auto la porta in primo piano (sulla già in primo piano: la sceglie)
+  const cv = renderer.domElement;
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let down = null;
+  cv.addEventListener('pointerdown', (e) => { if (game.state !== 'menu') return; down = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0, id: e.pointerId }; });
+  window.addEventListener('pointermove', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const dx = e.clientX - down.last; down.last = e.clientX;
+    down.moved += Math.abs(dx);
+    if (down.moved > 6) { garage.drag(dx, window.innerWidth); document.documentElement.classList.add('is-dragging'); }
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const d = down; down = null;
+    document.documentElement.classList.remove('is-dragging');
+    if (d.moved > 6) { garage.release(focusChanged); return; }
+    ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camA);
+    const key = garage.pick(ray);
+    if (!key) return;
+    if (key === garage.focused) pickFocused(); else garage.focusKey(key, focusChanged);
+  });
+}
+
 boot([modelReady, new Promise((r) => { if (logoImg.complete) r(); else logoImg.onload = logoImg.onerror = r; })], {
-  onReady: () => gsap.from('.menu', { autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out', delay: 0.3 }),
+  onReady: () => gsap.from('.menu, .showroom', { autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out', delay: 0.3 }),
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -133,11 +277,13 @@ $$('.mode').forEach((b) => b.addEventListener('click', () => {
   $$('.mode').forEach((m) => { m.classList.toggle('is-on', m === b); m.setAttribute('aria-checked', String(m === b)); });
   $('.js-level').hidden = cfg.mode !== 'cpu';
   $('.js-online').hidden = cfg.mode !== 'online';
-  $('.js-car1-label').parentElement.hidden = cfg.mode === 'online';
+  $('.slot[data-slot="1"]').hidden = cfg.mode === 'online';
+  if (cfg.mode === 'online' && show.slot === 1) $('.slot[data-slot="0"]').click();
   $('.js-keys-online').hidden = cfg.mode !== 'online';
   updateStartBtn();
-  $('.js-car1-label').textContent = cfg.mode === 'duo' ? 'P2 car' : 'Computer car';
-  $('.js-car0-label').textContent = cfg.mode === 'duo' ? 'P1 car' : 'Your car';
+  $('.js-slot1-label').textContent = cfg.mode === 'duo' ? 'P2 car' : 'Computer car';
+  $('.js-slot0-label').textContent = cfg.mode === 'duo' ? 'P1 car' : 'Your car';
+  syncShowroom();
   $('.js-keys-cpu').hidden = cfg.mode !== 'cpu' || touch;
   $('.js-keys-duo').hidden = cfg.mode !== 'duo';
   $('.js-keys-touch').hidden = !(touch && cfg.mode === 'cpu');
@@ -147,19 +293,22 @@ if (!netAvailable()) $('[data-mode="online"]').hidden = true;
 function syncSwatches(p) {
   const g = $(`.swatches[data-p="${p.i}"]`);
   if (!g) return;
-  const fixed = !MODELS[p.carKey].paintNames.length;
-  g.hidden = fixed;
-  const note = $(`.js-livery[data-p="${p.i}"]`);
-  if (note) note.hidden = !fixed;
-  garage.setColor(p.i, PAINT[p.i].css);
+  // la 2CV ha anche "Originale"; le auto senza colore né livrea in texture non hanno scelta
+  const def = MODELS[p.carKey];
+  const fixed = !def.paintNames.length && !def.tintNames;
+  g.dataset.fixed = fixed ? '1' : '';
+  const slot = cfg.mode === 'online' ? (p.i === net.me ? 0 : -1) : p.i;
+  g.hidden = fixed || slot !== show.slot;
+  const orig = $('[data-c="original"]', g);
+  if (orig) orig.hidden = !def.tintNames;
 }
 function setPaint(p, key, send = true) {
   const c = COLORS[key];
   if (!c) return;
   Object.assign(PAINT[p.i], c, { key });
   if (p.vis) p.vis.setPaint(c.color, c.metal);
-  garage.setColor(p.i, c.css);
-  garage.flash(p.i, c.css);
+  syncShowroom();
+  garage.flash(p.carKey, c.css);
   $$(`.swatches[data-p="${p.i}"] .swatch`).forEach((b) => { const on = b.dataset.c === key; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
   if (send && cfg.mode === 'online' && net.conn && p.i === net.me) net.conn.send({ t: 'paint', c: key });
 }
@@ -171,7 +320,7 @@ $$('.swatches').forEach((g) => g.addEventListener('click', (e) => {
   const b = e.target.closest('.swatch');
   if (!b) return;
   // online la riga "La tua auto" è quella del proprio posto in griglia
-  const p = cfg.mode === 'online' && g.dataset.p === '0' ? players[net.me] : players[+g.dataset.p];
+  const p = slotPlayer(+g.dataset.p);
   setPaint(p, b.dataset.c);
   rev(p);
 }));
@@ -181,13 +330,6 @@ $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   $$('.chip', g).forEach((c) => { c.classList.toggle('is-on', c === b); c.setAttribute('aria-checked', String(c === b)); });
   if (g.dataset.group === 'laps') cfg.laps = +b.dataset.v;
   if (g.dataset.group === 'level') cfg.level = b.dataset.v;
-  if (g.dataset.group === 'car0' || g.dataset.group === 'car1') {
-    // online "La tua auto" è quella del proprio posto in griglia (host 0, ospite 1)
-    const p = cfg.mode === 'online' && g.dataset.group === 'car0' ? players[net.me] : players[+g.dataset.group.slice(3)];
-    setCar(p, b.dataset.v).then(() => garage.flash(p.i)).catch((err) => console.warn('Modello non caricato', err));
-    rev(p);
-    if (cfg.mode === 'online' && net.conn) net.conn.send({ t: 'car', key: b.dataset.v });
-  }
 }));
 if (touch) { $('.js-keys-cpu').hidden = true; $('.js-keys-touch').hidden = false; }
 
@@ -224,7 +366,7 @@ async function startRace() {
   players.forEach((p) => p.sound.suspend(false));
   players.forEach((p, i) => {
     p.sim = createSim(T, GRID[i].s, GRID[i].lat, i * 3.1);
-    Object.assign(p, { lap: -1, last: p.sim.s, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, wrong: false, item: null, repairT: 0, repairP: 0 });
+    Object.assign(p, { lap: -1, last: p.sim.s, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, wrong: false, item: null, nitroLeft: 0, lastItem: '', wrecks: 0, repairT: 0, repairP: 0 });
     if (p.vis) p.vis.repair(1);
     p.cam.hs = p.sim.h; p.cam.shake = 0;
     p.hud.hidden = duo ? false : i !== me();
@@ -234,10 +376,15 @@ async function startRace() {
   });
   power.reset();
   hazards.reset();
+  ghost.stop();
+  players.forEach((p) => { p.prevPos = 0; p.lapHit = false; });
+  if (ach.bump('cars', players[me()].carKey) >= 4) ach.unlock('explorer');
+  $('.js-photo').hidden = false;
   Object.assign(game, { state: 'grid', t: 0, lights: 0, cdT: 0, raceT: 0, firstFinish: 0, camBlend: 0, finalShown: false, paused: false, goRand: online ? net.goRand : null });
   menuCam.from.copy(camA.position); menuCam.fromLook.copy(menuCam.look);
   document.documentElement.classList.toggle('is-split', duo);
   menu.hidden = true;
+  $('.js-showroom').hidden = true;
   $('.minimap').hidden = false;
   $('.pause-btn').hidden = false;
   $('.js-cam').hidden = false;
@@ -248,10 +395,14 @@ async function startRace() {
 }
 
 function toMenu() {
+  setPhoto(false);
   hazards.reset();
   game.state = 'menu';
   menu.hidden = false;
+  $('.js-showroom').hidden = false;
   players.forEach((p) => { p.hud.hidden = true; p.sound.set({ rpm: 850, load: 0, speed: 0 }); p.sound.squeal(0); });
+  ghost.stop();
+  $('.js-photo').hidden = true;
   $('.minimap').hidden = true; $('.pause-btn').hidden = true; $('.js-cam').hidden = true; $('.touch').hidden = true; $('.lights').hidden = true;
   document.documentElement.classList.remove('is-split', 'is-split-v');
   hideBanner();
@@ -263,6 +414,7 @@ function toMenu() {
 
 function setPause(v) {
   if (game.state === 'menu' || game.state === 'done') return;
+  if (photo.on) setPhoto(false);
   game.paused = v;
   $('.pause').hidden = !v;
   players.forEach((p) => p.sound.suspend(v));
@@ -275,9 +427,13 @@ function setPause(v) {
 const keys = new Set();
 const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
 window.addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input')) return;
   if (GAME_KEYS.includes(e.code) && game.state !== 'menu') e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
+  if (e.code === 'Escape' && !$('.board').hidden) { $('.board').hidden = true; return; }
+  if (e.code === 'Escape' && photo.on) { setPhoto(false); return; }
+  if (e.code === 'KeyF' && (game.state === 'race' || game.state === 'done') && !game.paused) { setPhoto(!photo.on); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (game.state !== 'menu') setPause(!game.paused); }
   if (game.paused || game.state !== 'race') return;
   const duo = cfg.mode === 'duo';
@@ -304,6 +460,13 @@ $$('.tbtn').forEach((b) => {
 });
 
 const K = (...codes) => codes.some((c) => keys.has(c));
+$('.js-tilt').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  const on = await tilt.toggle();
+  b.setAttribute('aria-pressed', String(on));
+  showBanner(on ? 'Tilt to steer: hold the phone level' : 'Tilt off', 1300);
+});
+if (!touch) $('.js-tilt').hidden = true;
 function humanInput(p, out) {
   const duo = cfg.mode === 'duo';
   const pi = cfg.mode === 'online' ? 0 : p.i;   // online il gamepad è il primo collegato
@@ -312,6 +475,7 @@ function humanInput(p, out) {
     up = K('KeyW', 'ArrowUp'); down = K('KeyS', 'ArrowDown'); left = K('KeyA', 'ArrowLeft'); right = K('KeyD', 'ArrowRight');
     boost = K('ShiftLeft', 'ShiftRight', 'Space');
     up ||= touchState.gas; down ||= touchState.brake; left ||= touchState.left; right ||= touchState.right; boost ||= touchState.boost;
+    if (tilt.on && !left && !right) { out.steer = tilt.steer; out.throttle = up ? 1 : 0; out.brake = down ? 1 : 0; out.boost = !!boost; return out; }
   } else if (p.i === 0) {
     up = K('KeyW'); down = K('KeyS'); left = K('KeyA'); right = K('KeyD'); boost = K('ShiftLeft');
   } else {
@@ -344,7 +508,7 @@ function cycleCam() {
 $('.js-cam').addEventListener('click', (e) => { cycleCam(); e.currentTarget.blur(); });
 
 function respawn(p) {
-  if (p.finished) return;
+  if (p.finished || p.sim.wreckT > 0) return;
   resetSim(T, p.sim, p.sim.s + 2, 0);
   p.cam.hs = p.sim.h;
   showBanner('Car reset', 900);
@@ -391,13 +555,29 @@ function stepRace(dt) {
         const lt = game.raceT - p.lapStart;
         p.times.push(lt);
         if (lt < p.best) p.best = lt;
+        // giro del pilota principale: distacco dal suo record e nuovo fantasma
+        if (p === players[me()] && p.kind === 'human') {
+          const d = ghost.lapDone(lt, p.carKey);
+          if (p.lap < cfg.laps) showBanner(d === null ? `Lap ${fmt(lt)}` : `Lap ${fmt(lt)}  ${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(2)}`, 1600);
+          if (!p.lapHit) ach.unlock('cleanLap');
+        }
       }
       p.lapStart = game.raceT;
+      p.lapHit = false;
+      if (p === players[me()] && p.kind === 'human') ghost.lapStart(game.raceT);
       if (p.lap >= cfg.laps) finish(p);
       else if (p.lap === cfg.laps - 1 && !game.finalShown && cfg.laps > 1) { game.finalShown = true; showBanner('Final lap', 1600); }
     } else if (p.last < 150 && s > L - 150) p.lap--;
     p.last = s;
     p.progress = p.lap * L + s;
+    // sorpassi del pilota principale
+    if (p === players[me()] && p.kind === 'human' && cfg.mode !== 'duo') {
+      if (p.prevPos && p.pos !== p.prevPos && game.raceT > 4 && !p.finished) showBanner(p.pos < p.prevPos ? 'Overtake! P1' : 'Overtaken', 900);
+      p.prevPos = p.pos;
+      if (Math.abs(p.sim.v) * 3.6 >= 250) ach.unlock('ton');
+      if (p.sim.air) { p.airT = (p.airT || 0) + dt; if (p.airT > 1.5) ach.unlock('airtime'); } else p.airT = 0;
+      ghost.sample(game.raceT, p.sim);
+    }
     // contromano: la direzione dell'auto è opposta a quella della pista
     if (p.kind === 'human') {
       const i = p.sim.i;
@@ -440,7 +620,7 @@ function pitStop(p, dt) {
       if (c.wheelOff) { c.wheelOff = ''; c.wheelT = 0; }
       c.events.push('repaired');
       p.repairT = 0;
-      if (p.kind === 'human') showBanner('Repaired!', 1200);
+      if (p.kind === 'human') { showBanner('Repaired!', 1200); ach.unlock('pitcrew'); }
     }
     p.repairP = Math.min(1, p.repairT / total);
   } else { p.repairT = 0; p.repairP = 0; }
@@ -448,11 +628,13 @@ function pitStop(p, dt) {
 
 function finish(p) {
   p.finished = true; p.finishT = game.raceT;
+  if (p === players[me()]) ghost.stop();
+  if (p.kind === 'human' && p.sim.damage > 0.8 && p.sim.wreckT <= 0) ach.unlock('survivor');
   if (!game.firstFinish) game.firstFinish = game.raceT;
   const first = players.filter((q) => q.finished).length === 1;
   if (cfg.mode === 'duo') showBanner(`${p.name} ${first ? 'wins' : 'finishes'}`, 2200);
   else if (cfg.mode === 'online') showBanner(p.kind === 'human' ? (first ? 'You win' : 'Finish') : (first ? 'Rival finishes first' : 'Rival finishes'), 2200);
-  else if (p.kind === 'human') showBanner(first ? 'You win' : 'Finish', 2200);
+  else if (p.kind === 'human') { showBanner(first ? 'You win' : 'Finish', 2200); if (first) ach.unlock('firstWin'); }
   else if (first) showBanner('CPU finishes first', 2000);
   beep(first ? 1046 : 660, 0.35);
 }
@@ -493,8 +675,112 @@ function showResults() {
     else if (isFinite(prev)) note = `Best lap on this device: ${fmt(prev)}`;
   } catch (e) { /* localStorage non disponibile */ }
   $('.js-res-note').textContent = note;
+  const mineP = players[me()];
+  const dEl = $('.js-res-delta');
+  dEl.hidden = !(mineP.kind === 'human' && mineP.times.length);
+  if (!dEl.hidden) dEl.textContent = `Laps: ${mineP.times.map(fmt).join(' · ')}${mineP.wrecks ? ` · wrecked ${mineP.wrecks}×` : ''}`;
+  setupPost();
   $('.results').hidden = false;
   $('.js-again').focus();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Classifica globale: dopo la gara chi ha guidato può pubblicare il suo miglior giro (anche dal telefono)
+// ---------------------------------------------------------------------------------------------
+const lb = { rec: null, sent: false };
+function lbRow(r, k, mineName) {
+  const li = document.createElement('li');
+  if (mineName && r.name.toLowerCase() === mineName.toLowerCase()) li.className = 'is-me';
+  const pos = document.createElement('span'); pos.className = 'lb__pos'; pos.textContent = String(k + 1);
+  const nm = document.createElement('span'); nm.className = 'lb__name'; nm.textContent = r.name;
+  const car = document.createElement('span'); car.className = 'lb__car'; car.textContent = carName(r.car) + (r.device === 'mobile' ? ' · phone' : '');
+  const tm = document.createElement('span'); tm.className = 'lb__time'; tm.textContent = fmt(r.best_lap_ms / 1000);
+  li.append(pos, nm, car, tm);
+  return li;
+}
+async function fillBoard(list, status, mineName, limit = 10) {
+  status.textContent = 'Loading the leaderboard…';
+  try {
+    const rows = await fetchTop(50);
+    list.innerHTML = '';
+    rows.slice(0, limit).forEach((r, k) => list.append(lbRow(r, k, mineName)));
+    const me = mineName ? rows.findIndex((r) => r.name.toLowerCase() === mineName.toLowerCase()) : -1;
+    if (me >= limit) { const gap = document.createElement('li'); gap.className = 'lb__gap'; gap.textContent = '…'; list.append(gap, lbRow(rows[me], me, mineName)); }
+    status.textContent = rows.length ? '' : 'No laps yet: be the first.';
+    return { rows, me };
+  } catch (e) {
+    console.warn(e);
+    status.textContent = 'The leaderboard is not reachable right now.';
+    return { rows: [], me: -1 };
+  }
+}
+function setupPost() {
+  const form = $('.js-lb-post');
+  const human = players.find((p) => p.kind === 'human' && isFinite(p.best) && cfg.mode !== 'duo') || (cfg.mode === 'duo' ? [...players].sort((a, b) => a.best - b.best).find((p) => isFinite(p.best)) : null);
+  $('.js-lb-res').hidden = true;
+  if (!lbAvailable() || !human || human.best < 20) { form.hidden = true; lb.rec = null; return; }
+  lb.sent = false;
+  lb.rec = {
+    car: human.carKey, mode: cfg.mode, laps: cfg.laps, best_lap_ms: Math.round(human.best * 1000),
+    race_ms: human.finished ? Math.round(human.finishT * 1000) : null, device: touch ? 'mobile' : 'desktop',
+  };
+  $('.js-lb-lap').textContent = fmt(human.best);
+  $('.js-lb-car').textContent = carName(human.carKey) + (cfg.mode === 'duo' ? ` · ${human.name}` : '');
+  try { $('#lb-name').value = localStorage.getItem(NAME_KEY) || ''; } catch (e) { /* niente */ }
+  $('.js-lb-status').textContent = 'Only the name you type is stored, with your lap and car.';
+  $('.js-lb-send').disabled = false;
+  form.hidden = false;
+}
+$('.js-lb-post').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!lb.rec || lb.sent) return;
+  const name = cleanName($('#lb-name').value);
+  const st = $('.js-lb-status');
+  if (!validName(name)) { st.textContent = 'Use 2 to 16 letters, numbers, spaces, dots or dashes.'; $('#lb-name').focus(); return; }
+  try { localStorage.setItem(NAME_KEY, name); } catch (err) { /* niente */ }
+  $('.js-lb-send').disabled = true;
+  st.textContent = 'Posting…';
+  try {
+    await submitScore({ ...lb.rec, name });
+    lb.sent = true;
+    ach.unlock('world');
+    const { me } = await fillBoard($('.js-lb-list'), st, name, 5);
+    $('.js-lb-res').hidden = false;
+    st.textContent = me >= 0 ? `You are #${me + 1} in the world${me === 0 ? '. Fastest lap on the planet!' : '.'}` : 'Lap posted.';
+  } catch (err) {
+    console.warn(err);
+    $('.js-lb-send').disabled = false;
+    st.textContent = 'Could not post the lap. Try again in a moment.';
+  }
+});
+// condividi: il tempo e il link al gioco (menu di condivisione del telefono, altrimenti negli appunti)
+$('.js-share').addEventListener('click', async (e) => {
+  const p = players[me()];
+  const text = isFinite(p.best) ? `I did a ${fmt(p.best)} lap at Two Buttons Race. Beat that:` : 'Race me at Two Buttons Race:';
+  const url = `${location.origin}${location.pathname}`;
+  const b = e.currentTarget;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Two Buttons Race', text, url });
+    else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Share'; }, 2000); }
+  } catch (err) { /* annullato */ }
+});
+$('.js-board').addEventListener('click', () => {
+  $('.board').hidden = false;
+  let mine = '';
+  try { mine = localStorage.getItem(NAME_KEY) || ''; } catch (e) { /* niente */ }
+  fillBoard($('.js-board-list'), $('.js-board-status'), mine, 15);
+  $('.js-board-close').focus();
+});
+$('.js-board-close').addEventListener('click', () => { $('.board').hidden = true; $('.js-board').focus(); });
+if (!lbAvailable()) $('.js-board').hidden = true;
+// legenda degli oggetti nel menu
+$('.js-items-list').innerHTML = '';
+for (const [k, I] of Object.entries(ITEMS)) {
+  const li = document.createElement('li');
+  const ic = document.createElement('span'); ic.className = 'items__icon'; ic.textContent = I.icon; ic.style.setProperty('--item', I.color);
+  const tx = document.createElement('span'); tx.innerHTML = '<b></b> '; tx.querySelector('b').textContent = I.name; tx.append(document.createTextNode(I.desc));
+  li.append(ic, tx); li.dataset.item = k;
+  $('.js-items-list').append(li);
 }
 
 let bannerT = null;
@@ -532,10 +818,17 @@ function updateHud(dt) {
     const itEl = $('.hud__item', p.hud);
     itEl.hidden = !p.item;
     if (p.item) {
-      $('.js-item', p.hud).textContent = ITEMS[p.item].name;
-      $('.js-item-icon', p.hud).style.setProperty('--item', ITEMS[p.item].color);
-      $('.js-item-key', p.hud).textContent = touch ? 'Tap Item to use' : cfg.mode === 'duo' && p.i === 1 ? '/ to use' : 'E to use';
+      const I = ITEMS[p.item];
+      $('.js-item', p.hud).textContent = p.item === 'nitro' ? `Nitro x${p.nitroLeft || 3}` : I.name;
+      $('.js-item-icon', p.hud).style.setProperty('--item', I.color);
+      $('.js-item-icon', p.hud).textContent = I.icon;
+      $('.js-item-desc', p.hud).textContent = I.desc;
+      $('.js-item-key', p.hud).textContent = touch ? 'Tap ITEM' : cfg.mode === 'duo' && p.i === 1 ? 'Press /' : cfg.mode === 'duo' ? 'Press E' : 'Press E';
     }
+    const dmg = Math.min(1, c.damage);
+    $('.js-dmg', p.hud).style.transform = `scaleX(${dmg.toFixed(3)})`;
+    $('.hud__dmg', p.hud).classList.toggle('is-high', dmg > 0.7);
+    $('.js-dmg-label', p.hud).textContent = c.wreckT > 0 ? 'Wrecked' : dmg > 0.7 ? 'Critical: pit lane!' : 'Damage';
     const rep = $('.hud__repair', p.hud);
     rep.hidden = !p.repairP;
     if (p.repairP) $('.js-repair', p.hud).style.transform = `scaleX(${p.repairP.toFixed(3)})`;
@@ -595,7 +888,7 @@ const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 
 function updateMenuCam(dt) {
   // in garage: la camera oscilla davanti alle pedane
-  garage.camera(performance.now() / 1000, window.innerWidth / window.innerHeight, cfg.mode === 'online' ? net.me : 0, v3, v3b);
+  garage.camera(performance.now() / 1000, window.innerWidth / window.innerHeight, v3, v3b);
   const k = menuCam.init ? 1 - Math.exp(-dt * 1.5) : 1;
   menuCam.pos.lerp(v3, k); menuCam.look.lerp(v3b, k);
   menuCam.init = true;
@@ -650,6 +943,36 @@ function updateSound(p, listener, right) {
   }
 }
 
+// auto distrutta: esplosione, pezzi che volano, telecamera che trema, messaggio grande
+function wreckFx(p) {
+  const c = p.sim;
+  p.sound.crash(); setTimeout(() => p.sound.crash(), 180);
+  if (p.vis) { p.vis.explode(Math.abs(c.v)); power.boom(p.vis.group.position.clone().setY(1), 2.2); }
+  if (p.kind !== 'remote') p.cam.shake = 1.2;
+  if (p.kind === 'human') {
+    showBanner(c.why === 'landing' ? 'Wrecked! Land it straight next time' : 'Wrecked! Too much damage', 2200);
+    if (navigator.vibrate && touch) navigator.vibrate([80, 40, 160]);
+    p.wrecks = (p.wrecks || 0) + 1;
+    ach.unlock('totaled');
+  }
+}
+
+/** raccolta di un oggetto: scheda grande con icona, nome, effetto e tasto */
+function itemToast(p, item) {
+  const I = ITEMS[item];
+  const el = $('.toast');
+  if (cfg.mode === 'duo') { showBanner(`${p.name}: ${I.name}`, 1200); return; }
+  $('.js-toast-icon', el).textContent = I.icon;
+  $('.js-toast-icon', el).style.setProperty('--item', I.color);
+  $('.js-toast-name', el).textContent = I.name;
+  $('.js-toast-desc', el).textContent = I.desc;
+  $('.js-toast-key', el).textContent = touch ? 'Tap ITEM to use it' : 'Press E to use it';
+  el.hidden = false;
+  gsap.killTweensOf(el);
+  gsap.fromTo(el, { autoAlpha: 0, y: 16, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(2)' });
+  gsap.to(el, { autoAlpha: 0, y: -10, duration: 0.3, delay: 2.4, onComplete: () => { el.hidden = true; } });
+}
+
 function handleEvents(p, t) {
   const c = p.sim;
   for (const e of c.events) {
@@ -658,6 +981,9 @@ function handleEvents(p, t) {
     if (e === 'blowoff') p.sound.blowOff(Math.min(1, c.spool * 1.2));
     if (e === 'repaired' && p.vis && p.kind === 'remote') p.vis.repair(1);
     if (e === 'wheeloff') { p.sound.crash(); if (p.kind === 'human') showBanner('Lost a wheel!', 1500); }
+    if (e === 'wreck') wreckFx(p);
+    if (e === 'respawn' && p.kind !== 'remote') { resetSim(T, c, c.s + 6, 0); c.damage = 0; c.wheelOff = ''; p.cam.hs = c.h; if (p.vis) p.vis.restore(); if (p.kind === 'human') showBanner('Back in the race', 1000); }
+    if (e === 'respawn' && p.kind === 'remote' && p.vis) p.vis.restore();
   }
   c.events.length = 0;
   if (c.boost && !p.boostWas) p.sound.boostKick();
@@ -673,16 +999,24 @@ function handleEvents(p, t) {
   // ammaccature e incidenti esagerati
   if (c.impact) {
     if (p.vis) p.vis.dent(c.impact);
-    c.damage = Math.min(1, c.damage + c.impact.str * 0.18);
+    p.lapHit = true;
+    c.damage = Math.min(1, c.damage + c.impact.str * 0.22);
     if (cfg.mode === 'online' && p.kind === 'human') net.imps.push(c.impact);
     c.impact = null;
   }
   if (c.landed > 0.25) { p.sound.crash(); p.cam.shake = Math.max(p.cam.shake, c.landed * 0.8); }
   c.landed = 0;
-  // auto rovinata: fumo dal cofano
-  if (p.vis && c.damage > 0.45 && Math.random() < c.damage * 0.35) {
-    smoke.emit(p.vis.group.localToWorld(v3.set(1.2, 1.1, 0)), { size: 0.5, grow: 2.6, life: 1.4, alpha: 0.12 + c.damage * 0.15, color: '#55565c', vel: [0, 1.4, 0] });
+  // auto rovinata: fumo dal cofano, sopra l'80% anche fiamme; il relitto brucia
+  if (p.vis && c.damage > 0.4 && Math.random() < c.damage * 0.45) {
+    smoke.emit(p.vis.group.localToWorld(v3.set(1.2, 1.1, 0)), { size: 0.5, grow: 2.6, life: 1.4, alpha: 0.12 + c.damage * 0.18, color: c.damage > 0.75 ? '#2a2a2e' : '#55565c', vel: [0, 1.4, 0] });
   }
+  if (p.vis && (c.damage > 0.78 || c.wreckT > 0) && Math.random() < (c.wreckT > 0 ? 0.9 : 0.4)) {
+    const w = p.vis.group.localToWorld(v3.set(0.9 + Math.random() * 0.8, c.wreckT > 0 ? 0.6 : 1.0, (Math.random() - 0.5) * 1.2));
+    smoke.emit(w, { size: 0.45, grow: 1.4, life: 0.5, alpha: 0.75, color: Math.random() < 0.5 ? '#ff7a1a' : '#ffc23a', vel: [0, 2.4, 0] });
+    if (c.wreckT > 0 && Math.random() < 0.5) smoke.emit(w, { size: 1.2, grow: 3, life: 2.2, alpha: 0.35, color: '#1d1d21', vel: [0, 2.2, 0] });
+  }
+  // fantasma: l'auto lampeggia
+  if (p.vis) p.vis.group.visible = !(c.ghost > 0 && Math.sin(t * 28) > 0.2);
   // caduto nel vuoto: si riparte oltre il buco
   if (c.fall) { c.fall = 0; resetSim(T, c, c.s + 45, 0); p.cam.hs = c.h; if (p.kind === 'human') showBanner('Into the void!', 1300); }
   // fumo: gomme che slittano o partenza bruciando le gomme
@@ -707,16 +1041,66 @@ function cpuItems(p, dt) {
   p.itemT = (p.itemT || 0) + dt;
   const other = players[0];
   const ahead = other.progress > p.progress && other.progress - p.progress < 250;
-  if ((p.item === 'missile' && ahead && p.itemT > 1) || (p.item !== 'missile' && p.itemT > 1.5 + Math.random() * 3) || p.itemT > 9) useItem(p);
+  const hurt = p.item === 'hotfix' && p.sim.damage > 0.3;
+  if ((p.item === 'missile' && ahead && p.itemT > 1) || hurt || (p.item !== 'missile' && p.item !== 'hotfix' && p.itemT > 1.5 + Math.random() * 3) || p.itemT > 9) useItem(p);
 }
 const padWas = [false, false];
 
+// ---------------------------------------------------------------------------------------------
+// Modalità foto: tasto F o pulsante Photo. Gioco fermo, camera libera intorno all'auto, foto con il logo
+// ---------------------------------------------------------------------------------------------
+const photo = { on: false, yaw: 0, pitch: 0.25, dist: 7, drag: null };
+function setPhoto(on) {
+  if (on === photo.on || (on && game.state !== 'race' && game.state !== 'done')) return;
+  photo.on = on;
+  document.documentElement.classList.toggle('is-photo', on);
+  $('.photobar').hidden = !on;
+  players.forEach((p) => p.sound.suspend(on || game.paused));
+  if (on) {
+    const c = players[me()].sim;
+    photo.yaw = -(c.h + c.drift) + Math.PI * 0.8; photo.pitch = 0.22; photo.dist = 7;
+    $('.js-photo-save').focus();
+  }
+}
+function photoCam(dt) {
+  const g = players[me()].vis.group.position;
+  if (!photo.drag) photo.yaw += dt * 0.12;
+  const cp = Math.cos(photo.pitch);
+  camA.position.set(g.x + Math.cos(photo.yaw) * cp * photo.dist, g.y + 0.6 + Math.sin(photo.pitch) * photo.dist, g.z + Math.sin(photo.yaw) * cp * photo.dist);
+  camA.lookAt(g.x, g.y + 0.7, g.z);
+  camA.fov += (45 - camA.fov) * 0.2;
+}
+$('.js-photo').addEventListener('click', (e) => { setPhoto(true); e.currentTarget.blur(); });
+$('.js-photo-exit').addEventListener('click', () => setPhoto(false));
+$('.js-photo-save').addEventListener('click', () => {
+  render(false);   // il disegno va letto subito dopo il render, nello stesso compito
+  const url = snapshot(renderer.domElement, logoImg);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'two-buttons-race.jpg';
+  document.body.append(a); a.click(); a.remove();
+  ach.unlock('photo');
+  showBanner('Photo saved', 1000);
+});
+{
+  const cv = renderer.domElement;
+  cv.addEventListener('pointerdown', (e) => { if (photo.on) photo.drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  window.addEventListener('pointermove', (e) => {
+    if (!photo.drag || e.pointerId !== photo.drag.id) return;
+    photo.yaw += (e.clientX - photo.drag.x) * 0.008;
+    photo.pitch = Math.max(0.03, Math.min(1.2, photo.pitch + (e.clientY - photo.drag.y) * 0.005));
+    photo.drag.x = e.clientX; photo.drag.y = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { photo.drag = null; });
+  cv.addEventListener('wheel', (e) => { if (photo.on) { photo.dist = Math.max(3.5, Math.min(18, photo.dist * (1 + Math.sign(e.deltaY) * 0.1))); e.preventDefault(); } }, { passive: false });
+}
+
 const aiOut = {};
+const speedFx = $('.speedfx');
 stage.onFrame((t, dtReal) => {
   // timeScale serve solo alle verifiche automatiche (gara accelerata); in uso normale vale 1
   const dt = dtReal * game.timeScale;
   if (!players[0].vis) { updateMenuCam(dt); camA.position.copy(menuCam.pos); camA.lookAt(menuCam.look); render(); return; }
-  const running = !game.paused;
+  const running = !game.paused && !photo.on;
   if (running) {
     // comandi
     for (const p of players) {
@@ -754,10 +1138,13 @@ stage.onFrame((t, dtReal) => {
   }
 
   // telecamere
-  const duo = cfg.mode === 'duo' && game.state !== 'menu';
+  const duo = cfg.mode === 'duo' && game.state !== 'menu' && !photo.on;
+  if (game.state === 'menu' || game.camBlend < 1) garage.update(dt, t);
   if (game.state === 'menu') {
     updateMenuCam(dt);
     camA.position.copy(menuCam.pos); camA.lookAt(menuCam.look); camA.fov = 50;
+  } else if (photo.on) {
+    photoCam(dtReal);
   } else {
     updateMenuCam(dt * 0.2);
     chaseCam(players[me()], camA, dt);
@@ -768,13 +1155,22 @@ stage.onFrame((t, dtReal) => {
   const right = new THREE.Vector3().setFromMatrixColumn(camA.matrixWorld, 0);
   for (const p of players) {
     p.vis.update(p.sim, running ? dt : 0, t);
-    if (game.state === 'menu') garage.place(p.i, p.vis.group, dt);
     if (p.revT > 0) p.revT = Math.max(0, p.revT - dt / 1.3);
     updateSound(p, camA.position, right);
   }
   updateHud(dt);
   drawMinimap();
-  document.documentElement.classList.toggle('is-racing', game.state !== 'menu' && !game.paused && $('.results').hidden);
+  // linee di velocità: oltre i 150 km/h e con il boost
+  {
+    const c = players[me()].sim;
+    const racing = game.state === 'race' && cfg.mode !== 'duo' && !game.paused;
+    const k = racing ? Math.max(0, Math.min(1, (Math.abs(c.v) * 3.6 - 150) / 120)) * 0.55 + (c.boost || c.turboT > 0 ? 0.35 : 0) : 0;
+    speedFx.style.opacity = k.toFixed(2);
+  }
+  const gp = players[me()];
+  ghost.update(game.raceT - gp.lapStart, cfg.mode !== 'duo' && game.state === 'race' && gp.kind === 'human' && gp.lap >= 0 && !gp.finished);
+  adaptive.frame(dtReal);
+  document.documentElement.classList.toggle('is-racing', game.state !== 'menu' && !game.paused && !photo.on && $('.results').hidden);
   render(duo);
 });
 
@@ -869,8 +1265,8 @@ async function openRoom(code, host) {
   $('.js-room-code').textContent = code;
   netStatus('waiting');
   // la mia auto passa al mio posto in griglia
-  const mine = $('[data-group="car0"] .is-on').dataset.v;
-  setCar(players[net.me], mine);
+  const mine = players[0].carKey;
+  if (net.me === 1) { setCar(players[1], mine); if (PAINT[0].key) setPaint(players[1], PAINT[0].key, false); }
   net.conn = joinRoom(code, {
     host,
     onStatus: (k) => { if (k === 'direct' || k === 'relay') { if (net.peer) netStatus(k); } else if (!net.peer || k === 'reconnecting') netStatus(k); },
@@ -926,7 +1322,7 @@ function onlineStart() {
 
 // invio: posizione e stato dell'auto locale, con gli eventi (cambi marcia, scoppi) accumulati dall'ultimo invio
 const SNAP_KEYS = ['x', 'z', 'h', 'drift', 'v', 'rpm', 'steer', 's', 'i', 'gear', 'charge', 'boost', 'brakeLight', 'burn', 'slide', 'off', 'want', 'throttle', 'spool', 'accel', 'latAcc',
-  'y', 'vy', 'air', 'ground', 'rollA', 'wheelOff', 'damage', 'shield', 'magnet'];
+  'y', 'vy', 'air', 'ground', 'rollA', 'wheelOff', 'damage', 'shield', 'magnet', 'wreckT', 'ghost'];
 const ANGLE = new Set(['h', 'drift', 'steer']);
 function netFrame() {
   const mine = players[net.me];
@@ -991,4 +1387,4 @@ window.addEventListener('pagehide', () => net.conn && net.conn.close());
   }
 }
 
-window.__race = { game, players, cfg, T, startRace, setPause, net, power, hazards };
+window.__race = { game, players, cfg, T, startRace, setPause, net, power, hazards, garage, showResults, itemToast };

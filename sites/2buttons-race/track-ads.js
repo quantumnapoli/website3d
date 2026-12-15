@@ -26,13 +26,23 @@ export const GANTRIES = [
 export const SCREENS = [
   { s: 330, side: 1 }, { s: 760, side: -1 }, { s: 1160, side: 1 }, { s: 1530, side: -1 },
 ];
+// [file, nome, tipo, indirizzo mostrato nella barra del browser]. "hero-*" sono schermate dell'apertura dei siti
+// di questa repo (catturate con Playwright a 1280×800), le altre le copertine dei lavori dal sito principale.
 const WORKS = [
-  ['ecohome', 'Ecohome Specialist', 'Sito'], ['gravity', 'Gravity Zero-G Showroom', 'Concept'],
-  ['speaqi', 'Speaqi Guides', 'Sito'], ['wildhop', 'Wild Hop', 'Concept'],
-  ['futuradischi', 'Futura Dischi', 'Sito'], ['maradona', 'Stadio Maradona', 'Concept'],
-  ['studiocrom', 'Studio Crom Animation', 'Sito'], ['anyma', 'Anyma', 'Concept'],
-  ['ileven', 'Ileven', 'Sito'], ['esposito', 'Emanuele Esposito', 'Concept'],
-  ['testudo', 'Testudo Guscio', 'Sito'], ['immersive', 'Immersive: 10 concept', 'Concept'],
+  ['hero-2buttons', 'Two Buttons', 'Sito', 'Two Buttons'],
+  ['ecohome', 'Ecohome Specialist', 'Sito', 'ecohomespecialist.it'],
+  ['hero-kinetic', 'KINETIC', 'Concept', 'kinetic · Immersive Vol. 02'],
+  ['gravity', 'Gravity Zero-G Showroom', 'Concept', 'gravity-zero-g-showroom.netlify.app'],
+  ['hero-fold', 'FOLD', 'Concept', 'fold · Immersive Vol. 02'],
+  ['speaqi', 'Speaqi Guides', 'Sito', 'guides.speaqi.com'],
+  ['hero-playform', 'PLAYFORM', 'Concept', 'playform · Immersive Vol. 02'],
+  ['futuradischi', 'Futura Dischi', 'Sito', 'futuradischi.it'],
+  ['hero-chroma', 'CHROMA', 'Concept', 'chroma · Immersive Vol. 02'],
+  ['studiocrom', 'Studio Crom Animation', 'Sito', 'studiocromanimation.com'],
+  ['hero-modular', 'MODULAR', 'Concept', 'modular · Immersive Vol. 02'],
+  ['ileven', 'Ileven', 'Sito', 'ileven.it'],
+  ['hero-2buttons-drive', 'Two Buttons Test drive', 'Concept', 'twobuttons · test drive'],
+  ['testudo', 'Testudo Guscio', 'Concept', 'testudo-guscio.netlify.app'],
 ];
 
 // box della pit lane, in ordine di marcia: servizi e lavori del portfolio di Two Buttons
@@ -97,7 +107,7 @@ export function buildAds(T, logoImg) {
   const postGeo = new THREE.BoxGeometry(0.4, BOTTOM + H, 0.4);
   const backGeo = new THREE.BoxGeometry(W + 0.8, H + 0.8, 0.4);
   const faceGeo = new THREE.PlaneGeometry(W, H);
-  const reels = [0, 1].map((k) => portfolioReel(k * 6));
+  const reels = [0, 1].map((k) => portfolioReel(k * 7));
   SCREENS.forEach((b, n) => {
     pointAt(T, b.s, b.side * (WALL_LAT + 5), p);
     const root = new THREE.Group();
@@ -233,46 +243,52 @@ function gantryBackTexture(logoImg) {
 }
 
 // Bobina del maxischermo: le copertine scorrono da destra a sinistra, con nome e tipo del lavoro
-function portfolioReel(offset) {
-  const W = 1024, H = 640;
+export function portfolioReel(offset) {
+  // finestra del browser con la schermata del sito: cambio secco (un lampo bianco), niente scorrimento,
+  // così a 200 all'ora la pagina si legge tutta. In basso nome e tipo di lavoro.
+  const W = 1024, H = 640, BAR = 44, CAP = 92, VH = H - BAR - CAP;
   const { x, tex } = canvasTex(W, H);
   const imgs = WORKS.map(([f]) => { const im = new Image(); im.src = `media/portfolio/${f}.webp`; return im; });
-  const HOLD = 3.2, SLIDE = 0.7, PER = HOLD + SLIDE;
+  const PER = 3.6;
   let last = -1;
-  const cover = (k, dx, pan) => {
+  const draw = (k, flash) => {
+    const [, name, kind, url] = WORKS[k];
+    x.fillStyle = '#1c1d24'; x.fillRect(0, 0, W, H);
+    // barra del browser: pallini, indirizzo
+    x.fillStyle = '#2a2c35'; x.fillRect(0, 0, W, BAR);
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(26 + i * 22, BAR / 2, 7, 0, Math.PI * 2); x.fill(); });
+    x.fillStyle = '#15161c'; x.beginPath(); x.roundRect(110, 9, W - 220, BAR - 18, 13); x.fill();
+    x.fillStyle = '#c9c8c2'; x.font = `400 19px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(url, W / 2, BAR / 2 + 1);
     const im = imgs[k];
-    if (!im.complete || !im.naturalWidth) { x.fillStyle = INK; x.fillRect(dx, 0, W, H - 96); return; }
-    // copertina 16:10, leggero zoom che si sposta come uno scroll della pagina
-    const z = 1.08, iw = W * z, ih = (H - 96) * z;
-    x.save(); x.beginPath(); x.rect(dx, 0, W, H - 96); x.clip();
-    x.drawImage(im, dx - (iw - W) / 2, -(ih - (H - 96)) * pan, iw, ih);
-    x.restore();
+    if (im.complete && im.naturalWidth) {
+      // la schermata riempie la finestra (taglio al centro se il rapporto è diverso)
+      const r = Math.max(W / im.naturalWidth, VH / im.naturalHeight);
+      const iw = im.naturalWidth * r, ih = im.naturalHeight * r;
+      x.save(); x.beginPath(); x.rect(0, BAR, W, VH); x.clip();
+      x.drawImage(im, (W - iw) / 2, BAR + (VH - ih) / 2, iw, ih);
+      x.restore();
+    }
+    if (flash > 0) { x.fillStyle = `rgba(255,255,255,${flash})`; x.fillRect(0, BAR, W, VH); }
+    x.fillStyle = INK; x.fillRect(0, H - CAP, W, CAP);
+    x.fillStyle = kind === 'Concept' ? BLUE : RED; x.fillRect(0, H - CAP, 14, CAP);
+    x.textAlign = 'left'; x.font = `400 28px ${FONT}`; x.fillStyle = '#b8b6ae';
+    x.fillText(kind === 'Concept' ? 'Concept Two Buttons' : 'Dal nostro portfolio', 40, H - CAP / 2);
+    x.font = `700 42px ${FONT}`; x.fillStyle = '#ffffff'; x.textAlign = 'right';
+    x.fillText(name, W - 36, H - CAP / 2);
+    tex.needsUpdate = true;
   };
   return {
     tex,
     update(t) {
-      const f = Math.floor(t * 20);            // 20 aggiornamenti al secondo bastano
-      if (f === last) return;
-      last = f;
       const u = t / PER + offset;
       const k = Math.floor(u) % WORKS.length;
       const ph = (u - Math.floor(u)) * PER;
-      const sl = ph > HOLD ? (ph - HOLD) / SLIDE : 0;
-      const e = sl * sl * (3 - 2 * sl);
-      const pan = Math.min(1, ph / PER);
-      x.fillStyle = INK; x.fillRect(0, 0, W, H);
-      cover(k, -e * W, pan);
-      if (e > 0) cover((k + 1) % WORKS.length, W - e * W, 0);
-      // didascalia
-      const [, name, kind] = WORKS[e > 0.5 ? (k + 1) % WORKS.length : k];
-      x.fillStyle = INK; x.fillRect(0, H - 96, W, 96);
-      x.fillStyle = kind === 'Concept' ? BLUE : RED; x.fillRect(0, H - 96, 14, 96);
-      x.textBaseline = 'middle'; x.textAlign = 'left';
-      x.font = `400 30px ${FONT}`; x.fillStyle = '#9a988f';
-      x.fillText(kind === 'Concept' ? 'Concept Two Buttons' : 'Dal nostro portfolio', 44, H - 48);
-      x.font = `700 44px ${FONT}`; x.fillStyle = '#ffffff'; x.textAlign = 'right';
-      x.fillText(name, W - 40, H - 46);
-      tex.needsUpdate = true;
+      const flash = ph < 0.18 ? 0.55 * (1 - ph / 0.18) : 0;
+      const f = flash > 0 ? Math.floor(t * 30) : k * 1000;   // ridisegna solo durante il lampo e al cambio
+      if (f === last) return;
+      last = f;
+      draw(k, flash);
     },
   };
 }

@@ -103,6 +103,8 @@ export const MODELS = {
     materials: (m) => ({ Windshield: m.glass, glass: m.glass }),
     paintNames: [],
     logoNames: ['Car'],
+    // la livrea è una texture: il colore scelto sostituisce solo le zone rosse (le nere restano nere)
+    tintNames: ['Car'],
   },
 };
 
@@ -141,9 +143,9 @@ Object.assign(MODELS, {
   }),
   jaguar: classic({
     file: 'jaguar-mk2', name: 'Jaguar Mk 2', year: '1962', cyl: 6, len: 4.59, wheelY: 0.326, wheelR: 0.319,
-    head: [2.2, 0.62, 0.58], tail: [-2.25, 0.62, 0.6],
+    head: [2.06, 0.64, 0.65], tail: [-2.13, 0.54, 0.55],
     exhaust: { x: -2.3, y: 0.25, z: [-0.42] },
-    door: { x: 0.05, y: 0.72, w: 0.8 }, hood: { x: 1.65, w: 0.6 }, rear: { x: -1.95, w: 0.5 },
+    door: { x: 0.05, y: 0.72, w: 0.8 }, hood: { x: 1.65, w: 0.6 }, rear: { panel: true, y: 0.91, w: 0.36, depth: 0.3 },
   }),
   fiat500: classic({
     file: 'fiat-500', name: 'Fiat 500', year: '', cyl: 2, len: 2.97, wheelY: 0.261, wheelR: 0.249,
@@ -218,6 +220,7 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
   root.updateMatrixWorld(true);
   const mats = setupMaterials(root, def, paint, metal);
+  const tint = tintMaterials(root, def);
   const decals = buildLogos(root, def, mats.logoMeshes, cz);
 
   const body = new THREE.Group();
@@ -261,11 +264,37 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
   const tmp = new THREE.Vector3();
   let spinF = 0, spinR = 0, roll = 0, pitch = 0, steerVis = 0, airPitch = 0;
   const dents = createDents(root, body, def, S);
-  // ruota che vola via: si stacca dall'auto e rimbalza per conto suo finché non torna
-  const loose = { c: null, obj: null, vel: new THREE.Vector3(), rot: new THREE.Vector3(), home: null };
+  // ruote che volano via: una dopo un urto forte, tutte e quattro quando l'auto viene distrutta
+  const loose = [];
+  const debris = [];
+  const paintBase = new THREE.Color(paint), charCol = new THREE.Color('#141110');
+  let burnt = 0, wrecked = false;
   let tiltX = 0, tiltZ = 0;
+  const fling = (c, v, power = 1) => {
+    if (loose.some((l) => l.c === c)) return;
+    const w = corners[c];
+    if (!w) return;
+    const obj = w.spin;
+    const home = { parent: w.steer, pos: obj.position.clone(), quat: obj.quaternion.clone() };
+    scene.attach(obj);
+    const side = c[1] === 'L' ? -1 : 1;
+    const r = new THREE.Vector3(0, 0, side).applyQuaternion(group.quaternion);
+    const f = new THREE.Vector3(1, 0, 0).applyQuaternion(group.quaternion);
+    const vel = f.multiplyScalar(v * 0.9).addScaledVector(r, (4 + Math.random() * 3) * power).setY((5 + Math.random() * 3) * power);
+    loose.push({ c, obj, home, vel, rot: new THREE.Vector3(Math.random() * 8, Math.random() * 4, 10 + Math.random() * 10) });
+  };
+  const unfling = (c) => {
+    const i = loose.findIndex((l) => l.c === c);
+    if (i < 0) return;
+    const { obj, home } = loose[i];
+    home.parent.add(obj);
+    obj.position.copy(home.pos); obj.quaternion.copy(home.quat);
+    gsapPop(obj);
+    loose.splice(i, 1);
+  };
   const car = {
     group, body, flames, glows, paint: mats.paint, length: def.length,
+    get wrecked() { return wrecked; },
     /** punti a terra delle ruote posteriori, nel mondo (per il fumo) */
     rearContactWorld() {
       return ['BL', 'BR'].map((c) => {
@@ -274,33 +303,44 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
       });
     },
     exhaustWorld() { return tips.map((p) => body.localToWorld(tmp.copy(p)).clone()); },
-    setPaint(color, m = metal) { mats.paint.color.set(color); mats.paint.metalness = m; },
+    /** vernice; color null = livrea originale (solo per le auto con la livrea in texture) */
+    setPaint(color, m = metal) {
+      if (tint) { tint.on.value = color ? 1 : 0; if (color) tint.color.value.set(color); return; }
+      if (!color) return;
+      mats.paint.color.set(color); mats.paint.metalness = m; paintBase.set(color);
+    },
     /** ammaccatura nel punto d'urto (coordinate dell'auto in metri: x avanti, y su, z destra) */
     dent(imp) { dents.hit(imp); },
     /** riparazione ai box: t da 0 (com'era) a 1 (nuova) */
     repair(t) { dents.repair(t); },
-    detachWheel(c, v) {
-      if (loose.obj) return;
-      const w = corners[c];
-      if (!w) return;
-      const obj = w.spin;
-      loose.c = c; loose.obj = obj;
-      loose.home = { parent: w.steer, pos: obj.position.clone(), quat: obj.quaternion.clone() };
-      scene.attach(obj);
-      const side = c[1] === 'L' ? -1 : 1;
-      const r = new THREE.Vector3(0, 0, side).applyQuaternion(group.quaternion);
-      const f = new THREE.Vector3(1, 0, 0).applyQuaternion(group.quaternion);
-      loose.vel.copy(f.multiplyScalar(v * 0.9)).addScaledVector(r, 4 + Math.random() * 3).setY(5 + Math.random() * 3);
-      loose.rot.set(Math.random() * 8, Math.random() * 4, 10 + Math.random() * 10);
+    detachWheel(c, v) { fling(c, v); },
+    attachWheel() { [...loose].forEach((l) => unfling(l.c)); },
+    /** auto distrutta: le ruote volano via, pezzi di carrozzeria, vernice bruciata */
+    explode(v = 10) {
+      if (wrecked) return;
+      wrecked = true;
+      ['FL', 'FR', 'BL', 'BR'].forEach((c) => fling(c, v * 0.4, 1.5));
+      const n = 14;
+      for (let k = 0; k < n; k++) {
+        const big = k < 4;
+        const g = new THREE.BoxGeometry(big ? 0.9 : 0.35 + Math.random() * 0.3, 0.05, big ? 0.6 : 0.25 + Math.random() * 0.25);
+        const m = new THREE.Mesh(g, k % 3 ? mats.paint : mats.chrome);
+        m.position.copy(group.position).add(new THREE.Vector3((Math.random() - 0.5) * 3, 0.9 + Math.random() * 0.6, (Math.random() - 0.5) * 1.6));
+        scene.add(m);
+        const a = Math.random() * Math.PI * 2;
+        debris.push({ m, vel: new THREE.Vector3(Math.cos(a) * (4 + Math.random() * 7), 6 + Math.random() * 7, Math.sin(a) * (4 + Math.random() * 7)), rot: new THREE.Vector3(Math.random() * 14, Math.random() * 14, Math.random() * 14), life: 7 + Math.random() * 2 });
+      }
+      paintBase.copy(mats.paint.color);
+      dents.hit({ x: 1.6, y: 0.8, z: 0.4, str: 1 }); dents.hit({ x: -1.5, y: 0.9, z: -0.4, str: 1 }); dents.hit({ x: 0, y: 1.2, z: 0, str: 1 });
     },
-    attachWheel() {
-      if (!loose.obj) return;
-      const { parent, pos, quat } = loose.home;
-      parent.add(loose.obj);
-      loose.obj.position.copy(pos); loose.obj.quaternion.copy(quat);
-      // torna con un piccolo "pop"
-      gsapPop(loose.obj);
-      loose.obj = null; loose.c = null;
+    /** dopo il relitto: auto nuova */
+    restore() {
+      if (!wrecked) return;
+      wrecked = false; burnt = 0;
+      mats.paint.color.copy(paintBase); mats.paint.roughness = 0.3; mats.paint.clearcoat = 1;
+      [...loose].forEach((l) => unfling(l.c));
+      dents.repair(1);
+      gsapPop(group);
     },
     /** sim: stato fisico (car-sim.js) */
     update(sim, dt, t) {
@@ -327,23 +367,43 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
       tiltZ += ((wo ? (wo[0] === 'F' ? -0.07 : 0.06) : 0) - tiltZ) * Math.min(1, dt * 8);
       tiltX += ((wo ? (wo[1] === 'L' ? 0.09 : -0.09) : 0) - tiltX) * Math.min(1, dt * 8);
       scaled.rotation.set((sim.rollA || 0) + tiltX, 0, airPitch + tiltZ);
-      scaled.position.y = Math.abs(Math.sin(sim.rollA || 0)) * 0.95 + (wo ? 0.04 : 0);
+      // sul fianco si alza di mezza larghezza, sul tetto dell'altezza dell'auto
+      const ra = sim.rollA || 0, cr = Math.cos(ra);
+      scaled.position.y = Math.abs(Math.sin(ra)) * 0.95 + (cr < 0 ? -cr * 1.32 : 0) + (wo ? 0.04 : 0);
       // l'ombra resta a terra e si allarga con l'altezza
       const hgt = (sim.y || 0) - Math.max(-2, sim.ground || 0);
       shadow.position.y = 0.03 - hgt;
       shadow.material.opacity = 0.85 * Math.max(0.15, 1 - hgt / 6);
-      if (wo && !loose.obj) car.detachWheel(wo, sim.v);
-      if (!wo && loose.obj) car.attachWheel();
-      if (loose.obj) {
-        const o = loose.obj;
-        loose.vel.y -= 13 * dt;
-        o.position.addScaledVector(loose.vel, dt);
-        o.rotation.x += loose.rot.x * dt; o.rotation.y += loose.rot.y * dt; o.rotation.z += loose.rot.z * dt;
+      if (!wrecked) {
+        if (wo && !loose.some((l) => l.c === wo)) fling(wo, sim.v);
+        if (!wo && loose.length) car.attachWheel();
+      }
+      for (const l of loose) {
+        const o = l.obj;
+        l.vel.y -= 13 * dt;
+        o.position.addScaledVector(l.vel, dt);
+        o.rotation.x += l.rot.x * dt; o.rotation.y += l.rot.y * dt; o.rotation.z += l.rot.z * dt;
         if (o.position.y < wheelR) {
           o.position.y = wheelR;
-          loose.vel.y = Math.abs(loose.vel.y) * 0.45;
-          loose.vel.x *= 0.8; loose.vel.z *= 0.8; loose.rot.multiplyScalar(0.85);
+          l.vel.y = Math.abs(l.vel.y) * 0.45;
+          l.vel.x *= 0.8; l.vel.z *= 0.8; l.rot.multiplyScalar(0.85);
         }
+      }
+      for (let k = debris.length - 1; k >= 0; k--) {
+        const d = debris[k];
+        d.life -= dt;
+        d.vel.y -= 13 * dt;
+        d.m.position.addScaledVector(d.vel, dt);
+        if (d.m.position.y < 0.05) { d.m.position.y = 0.05; d.vel.multiplyScalar(0.5); d.vel.y = Math.abs(d.vel.y) * 0.3; d.rot.multiplyScalar(0.6); }
+        d.m.rotation.x += d.rot.x * dt; d.m.rotation.y += d.rot.y * dt; d.m.rotation.z += d.rot.z * dt;
+        if (d.life < 1) d.m.scale.setScalar(Math.max(0.01, d.life));
+        if (d.life <= 0) { scene.remove(d.m); d.m.geometry.dispose(); debris.splice(k, 1); }
+      }
+      // vernice che brucia: diventa scura e opaca
+      if (wrecked && burnt < 1) {
+        burnt = Math.min(1, burnt + dt * 0.9);
+        mats.paint.color.copy(paintBase).lerp(charCol, burnt * 0.92);
+        mats.paint.roughness = 0.3 + burnt * 0.6; mats.paint.clearcoat = 1 - burnt;
       }
       body.rotation.x = roll + Math.sin(t * 1.7 + sim.seed) * 0.0015;
       body.position.y = def.wheelY + (sim.v < 1 ? Math.sin(t * (sim.rpm / 60) * Math.PI) * 0.003 : 0);
@@ -356,6 +416,33 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
     },
   };
   return car;
+}
+
+// Tinta su una livrea disegnata in texture: dove il colore è rosso (rosso molto più forte di verde e blu)
+// lo sostituisce con il colore scelto, mantenendo luci e ombre della texture.
+function tintMaterials(root, def) {
+  if (!def.tintNames) return null;
+  const u = { color: { value: new THREE.Color('#c4122e') }, on: { value: 0 } };
+  const done = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material || !def.tintNames.includes(o.material.name)) return;
+    let m = done.get(o.material);
+    if (!m) {
+      m = o.material.clone();
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uTint = u.color; sh.uniforms.uTintOn = u.on;
+        sh.fragmentShader = 'uniform vec3 uTint;\nuniform float uTintOn;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          vec3 cc = diffuseColor.rgb;
+          float red = smoothstep(0.04, 0.16, cc.r - max(cc.g, cc.b) * 1.4);
+          float shade = clamp(cc.r / 0.42, 0.25, 1.5);
+          diffuseColor.rgb = mix(cc, uTint * shade, red * uTintOn);`);
+      };
+      m.customProgramCacheKey = () => 'tint2cv';
+      done.set(o.material, m);
+    }
+    o.material = m;
+  });
+  return u;
 }
 
 function setupMaterials(root, def, color, metal) {
