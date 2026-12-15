@@ -17,6 +17,12 @@ Richieste del committente in conversazione, testuali:
 
 > molto bello, riusciamo aanche a muoverlo in tempo reale nello spazio 3d? possiamo aggiungere qualche effetto? tipo "turbo" con marmitat che scoppietta o altre cose?
 
+> la scritta è solo sul lato opposto ora, mettila da entrambi i lati e metti il TWO sul cofano
+>
+> falli leggermente più piccoli e centrati in altezza sulle portiere
+
+> inoltre non mi paice che quando tocca il bordo si rimette a posto in quel modo, deve essere più fluido/naturale
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -46,7 +52,8 @@ Richieste del committente in conversazione, testuali:
   giri ÷ 60 × 4, borbottio, distorsione col carico, filtro che si apre coi giri, rumore di gomme e vento, vuoto
   al cambio marcia, scoppiettio allo scarico quando si molla il gas ad alti giri, avviamento col motorino.
 - **Guida in tempo reale**: sterzo (frecce ← →, A/D o pulsanti ‹ ›) con cambio di corsia entro i bordi della
-  strada, imbardata del muso, ruote anteriori che sterzano, rollio della carrozzeria; camera che segue l'auto.
+  strada (bordo morbido: avvicinandosi al limite l'auto rallenta lo spostamento laterale e raddrizza il muso,
+  senza urti), imbardata del muso, ruote anteriori che sterzano, rollio della carrozzeria; camera che segue l'auto.
   Col mouse si trascina per girare la camera attorno all'auto; dopo due secondi torna all'inquadratura.
 - **Turbo e boost**: Shift (o pulsante Boost, tenuto premuto) dà la spinta extra finché c'è carica (barra nel
   pulsante, si ricarica da sola). Fiamma continua blu e rossa dai quattro scarichi, scie rosse, FOV che si allarga,
@@ -59,6 +66,9 @@ Richieste del committente in conversazione, testuali:
 - **Morphing / trasformazione**: le due "o" del logo sulla portiera si separano con la spinta.
 - **Palette e font**: dal sito 2buttons: inchiostro `#060607`, carta `#f3f2ee`, blu e rosso del logo; Gatega.
 - **Call to action**: no (test tecnico).
+- **Loghi**: logo intero su entrambe le portiere (1,12 unità di larghezza, centrato in altezza sulla portiera)
+  e "Two" sul cofano davanti alla presa d'aria, leggibile guardando l'auto da dietro. Sono decalcomanie
+  proiettate sulla vernice; le due "o" si separano con la spinta su tutti e tre.
 - **Stemmi del costruttore**: nascosti nel codice (`BADGES` in `main.js`).
 
 ## Deroghe alle regole generali (test tecnico)

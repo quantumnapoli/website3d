@@ -124,7 +124,7 @@ html::after {
   transition: opacity .5s ease;
 }
 html.is-boost::after { opacity: 1; transition-duration: .15s; }
-html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
+html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 .hint { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
 .hint[hidden] { display: none; }
 

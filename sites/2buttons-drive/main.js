@@ -109,11 +109,24 @@ function stepSim(dt) {
   // sterzo: la velocità laterale cresce con la velocità di marcia; ai bordi della strada l'auto si ferma
   sim.steer += (sim.steerT - sim.steer) * Math.min(1, dt * 6);
   const speedF = Math.min(1, sim.kmh / 25);
-  const latVT = -sim.steer * speedF * (2.4 + sim.kmh * 0.035);
+  const latDrive = -sim.steer * speedF * (2.4 + sim.kmh * 0.035);
   const prevV = sim.latV;
-  sim.latV += (latVT - sim.latV) * Math.min(1, dt * 3.5);
-  sim.lat += sim.latV * dt;
-  if (sim.lat < LAT_MIN || sim.lat > LAT_MAX) { sim.lat = Math.min(LAT_MAX, Math.max(LAT_MIN, sim.lat)); sim.latV = 0; }
+  // sottopassi fissi: il bordo resta morbido anche quando il frame rate cala
+  const steps = Math.min(30, Math.ceil(dt / (1 / 120)));
+  const h = dt / steps;
+  for (let i = 0; i < steps; i++) {
+    // bordo morbido: avvicinandosi al limite lo spostamento laterale si smorza da solo e il muso si
+    // raddrizza piano (l'imbardata segue la velocità laterale); se lo supera di poco, una molla lo riporta dentro
+    // la velocità verso il bordo non supera lo spazio rimasto × 1,6: si avvicina rallentando, senza urti
+    let latVT = latDrive;
+    if (latVT < 0) latVT = Math.max(latVT, -Math.max(0, sim.lat - LAT_MIN) * 1.6);
+    if (latVT > 0) latVT = Math.min(latVT, Math.max(0, LAT_MAX - sim.lat) * 1.6);
+    if (sim.lat < LAT_MIN) latVT += (LAT_MIN - sim.lat) * 1.6;
+    if (sim.lat > LAT_MAX) latVT += (LAT_MAX - sim.lat) * 1.6;
+    sim.latV += (latVT - sim.latV) * Math.min(1, h * 3.5);
+    sim.lat += sim.latV * h;
+  }
+  sim.lat = Math.min(LAT_MAX + 0.5, Math.max(LAT_MIN - 0.5, sim.lat)); // sicurezza, di norma non scatta
   sim.latA += ((sim.latV - prevV) / Math.max(dt, 1e-3) - sim.latA) * Math.min(1, dt * 8);
   const vUnits = Math.max(2, (sim.kmh / 3.6) / UNIT_M);
   sim.yaw = -Math.atan2(sim.latV, vUnits) * 1.1;
@@ -254,6 +267,7 @@ function buildScene() {
   const orbit = { yaw: 0, pitch: 0, drag: false, idle: 9, x: 0, y: 0 };
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, a, .drive, .nav')) return;
+    e.preventDefault(); // niente selezione del testo mentre si trascina
     orbit.drag = true; orbit.x = e.clientX; orbit.y = e.clientY;
     document.documentElement.classList.add('is-dragging');
   });
@@ -362,7 +376,8 @@ function loadCar(scene, car) {
       rig.add(root);
       root.position.set(0.4, 0, -CAR_Z);
       setupMaterials(root, car);
-      root.updateMatrixWorld(true);
+      // aggiornare dal rig, non dalla radice: altrimenti la radice resta spostata e i loghi finiscono fuori posto
+      rig.updateMatrixWorld(true);
 
       // il logo va proiettato prima di spostare i pezzi nei gruppi, quando tutto è ancora fermo
       const decals = buildDoorLogos(root, car);
@@ -389,7 +404,7 @@ function loadCar(scene, car) {
       decals.forEach((d) => body.attach(d));
 
       // bocche dei quattro scarichi (misurate sul modello), in coordinate della carrozzeria
-      root.updateMatrixWorld(true);
+      rig.updateMatrixWorld(true);
       const tips = [1.0, 0.866, -0.634, -0.774].map((z) => body.worldToLocal(new THREE.Vector3(-3.95, 0.248, z)));
       const flames = createFlames(body, tips);
       const tmp = new THREE.Vector3();
@@ -430,8 +445,8 @@ function setupMaterials(root, car) {
     if (!o.isMesh) return;
     const name = o.material && o.material.name;
     if (map[name]) o.material = map[name];
-    if (name === 'M_Paintjob1' && o.parent && o.parent.name === 'M_Body') car.paintMesh = o;
-    if (name === 'M_Paintjob1' && o.name === 'M_Body') car.paintMesh = o;
+    // la vernice è divisa in più pezzi (anche fra i due lati): servono tutti per proiettare i loghi
+    if (name === 'M_Paintjob1' || name === 'M_PaintJob2') (car.paintMeshes ||= []).push(o);
   });
   Object.assign(car, { headBulb, tail, tailGlass, paint });
 }
@@ -439,45 +454,68 @@ function setupMaterials(root, car) {
 // Logo Two Buttons sulle due portiere: tre livelli (testo, "o" rossa, "o" blu) disegnati su un canvas,
 // proiettati sulla carrozzeria con una decalcomania. Quando l'auto accelera le due "o" si separano.
 function buildDoorLogos(root, car) {
-  const target = car.paintMesh || root.getObjectByName('M_Body');
-  const W = 1024, H = 452;
-  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  const targets = car.paintMeshes && car.paintMeshes.length ? car.paintMeshes : [root.getObjectByName('M_Body')];
   const layers = ['text', 'red', 'blue'].map((k) => { const im = new Image(); im.src = `media/layer-${k}.svg`; return im; });
+  // due canvas: il logo intero per le portiere, solo "Two" (riga alta del logo) per il cofano
+  const LW = 1024, LH = 452;
+  const makeTex = (W, H) => {
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    return { ctx: canvas.getContext('2d'), tex, W, H };
+  };
+  const door = makeTex(LW, LH), hood = makeTex(560, 236);
   let last = -1;
+  const paint = (t, sep) => {
+    t.ctx.clearRect(0, 0, t.W, t.H);
+    t.ctx.drawImage(layers[0], 0, 0, LW, LH);
+    t.ctx.drawImage(layers[1], sep, -sep * 0.15, LW, LH);
+    t.ctx.drawImage(layers[2], -sep * 0.35, 0, LW, LH);
+    t.tex.needsUpdate = true;
+  };
   const draw = (sep) => {
     if (!layers.every((im) => im.complete && im.naturalWidth)) return;
     if (Math.abs(sep - last) < 0.5) return;
     last = sep;
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(layers[0], 0, 0, W, H);
-    ctx.drawImage(layers[1], sep, -sep * 0.15, W, H);
-    ctx.drawImage(layers[2], -sep * 0.35, 0, W, H);
-    tex.needsUpdate = true;
+    paint(door, sep); paint(hood, sep);
   };
   Promise.all(layers.map((im) => im.decode().catch(() => {}))).then(() => { last = -1; draw(0); });
   car.drawLogo = draw;
 
-  const mat = new THREE.MeshPhysicalMaterial({
+  const makeMat = (tex) => new THREE.MeshPhysicalMaterial({
     map: tex, transparent: true, depthWrite: false, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06,
-    polygonOffset: true, polygonOffsetFactor: -4,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
   });
+  const doorMat = makeMat(door.tex), hoodMat = makeMat(hood.tex);
   const ray = new THREE.Raycaster();
-  const size = new THREE.Vector3(1.32, 1.32 * H / W, 0.7);
+  const nrm = new THREE.Vector3();
+  // primo punto della vernice colpito dall'esterno (normale verso il raggio): evita le facce interne
+  const hitFrom = (origin, dir) => {
+    ray.set(origin, dir);
+    return ray.intersectObjects(targets, false).find((h) => {
+      if (!h.face) return false;
+      nrm.copy(h.face.normal).transformDirection(h.object.matrixWorld);
+      return nrm.dot(dir) < 0;
+    });
+  };
   const out = [];
-  for (const side of [1, -1]) {
-    ray.set(new THREE.Vector3(-0.25, 0.42, CAR_Z + side * 6), new THREE.Vector3(0, 0, -side));
-    const hit = ray.intersectObject(target, true)[0];
-    if (!hit) continue;
-    const orient = new THREE.Euler(0, side > 0 ? 0 : Math.PI, 0);
-    const mesh = new THREE.Mesh(new DecalGeometry(hit.object, hit.point, orient, size), mat);
+  const add = (hit, euler, size, mat) => {
+    if (!hit) return;
+    const mesh = new THREE.Mesh(new DecalGeometry(hit.object, hit.point, euler, size), mat);
     mesh.renderOrder = 2;
     root.add(mesh);
     out.push(mesh);
+  };
+  // portiere: un po' più piccolo di prima e centrato in altezza sulla portiera
+  const doorW = 1.12, doorSize = new THREE.Vector3(doorW, doorW * LH / LW, 0.7);
+  for (const side of [1, -1]) {
+    const hit = hitFrom(new THREE.Vector3(-0.22, 0.56, CAR_Z + side * 6), new THREE.Vector3(0, 0, -side));
+    add(hit, new THREE.Euler(0, side > 0 ? 0 : Math.PI, 0), doorSize, doorMat);
   }
+  // cofano: "Two" proiettato dall'alto, si legge guardando l'auto da dietro (alto del testo verso il muso)
+  const hoodW = 0.78, hoodSize = new THREE.Vector3(hoodW, hoodW * hood.H / hood.W, 0.6);
+  const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
+  add(hitFrom(new THREE.Vector3(2.3, 5, CAR_Z), new THREE.Vector3(0, -1, 0)), new THREE.Euler().setFromRotationMatrix(basis), hoodSize, hoodMat);
   return out;
 }
 
