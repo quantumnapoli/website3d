@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-15T20:58:29.711Z",
+        "reason": "Claude: pagina di test tecnico interna (sites/spline-lab, fuori portfolio), font scelto per il solo laboratorio"
+      }
+    ]
+  }
+}

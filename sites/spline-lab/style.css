@@ -2,7 +2,7 @@
   --bg: #d9d4cb;
   --bg-deep: #a9a298;
   --ink: #17150f;
-  --muted: #4a453c;
+  --muted: #3a352d;
   --accent: #9a5d1c;
   --loader-bg: #17150f;
   --loader-fg: #efe9dd;
@@ -33,7 +33,7 @@ main { position: relative; z-index: 2; }
   display: grid; align-content: end; gap: 14px;
   padding: 0 clamp(18px, 4vw, 48px) clamp(40px, 9vh, 96px);
 }
-.kicker { margin: 0; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.kicker { margin: 0; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .hero__title { margin: 0; font: 400 clamp(64px, 13vw, 200px)/.9 var(--serif); letter-spacing: -.02em; }
 .hero__lead { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.4vw, 21px); color: var(--muted); }
 .hero__hint { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
@@ -46,7 +46,7 @@ main { position: relative; z-index: 2; }
   padding: 0 clamp(18px, 4vw, 48px);
 }
 .chapter--right { margin-left: auto; }
-.chapter__n { font: 400 22px/1 var(--serif); color: var(--accent); }
+.chapter__n { font: 400 28px/1 var(--serif); color: var(--accent); }
 .chapter h2 { margin: 0; font: 400 clamp(40px, 5vw, 68px)/1 var(--serif); }
 .chapter p { margin: 0; color: var(--muted); max-width: 36ch; }
 
