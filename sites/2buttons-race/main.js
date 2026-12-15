@@ -10,7 +10,7 @@ import { MODELS, loadModel, createCar } from './car.js';
 import { createSim, resetSim, stepCar, collideCars, aiInput } from './car-sim.js';
 import { createSmoke } from './effects.js';
 import { EngineSound } from './engine-sound.js';
-import { joinRoom, roomCode, netAvailable } from './net.js';
+import { joinRoom, roomCode, netAvailable, MAX_PLAYERS } from './net.js';
 import { createPowerups, ITEMS } from './powerups.js';
 import { createHazards } from './hazards.js';
 import { createGarage } from './garage.js';
@@ -25,10 +25,13 @@ document.documentElement.classList.toggle('is-touch', touch);
 
 const T = sampleTrack(2);
 const L = T.length;
-const GRID = [{ s: L - 11.4, lat: 3.2 }, { s: L - 20.4, lat: -3.2 }];
+// griglia a due file sfalsate: fino a quattro auto
+const GRID = [{ s: L - 11.4, lat: 3.2 }, { s: L - 20.4, lat: -3.2 }, { s: L - 29.4, lat: 3.2 }, { s: L - 38.4, lat: -3.2 }];
 const PAINT = [
   { model: 'mustang', color: '#1f35c9', metal: 0.55, css: '#2438d9', key: 'blue' },
   { model: 'mercedes', color: '#c4122e', metal: 0.5, css: '#ff304f', key: 'red' },
+  { model: 'beetle', color: '#e9a800', metal: 0.4, css: '#ffc21a', key: 'yellow' },
+  { model: 'figaro', color: '#0e4a2c', metal: 0.5, css: '#2fa36b', key: 'green' },
 ];
 // colori del garage: vernice dell'auto e colore del pallino sulla minimappa
 const COLORS = {
@@ -56,7 +59,7 @@ const carName = (key) => (SHOWROOM.find((c) => c.key === key) || { name: key }).
 const BEST_KEY = 'twobuttons-race-bestlap';
 const NAME_KEY = 'twobuttons-race-name';
 
-const cfg = { mode: 'cpu', laps: 3, level: 'normal' };
+const cfg = { mode: 'cpu', laps: 3, level: 'normal', rivals: 1, n: 2 };   // n: auto in gara (2..4)
 const game = {
   state: 'menu',      // menu → grid → countdown → race → done
   paused: false, timeScale: 1, t: 0, lights: 0, cdT: 0, goAt: 0, raceT: 0, firstFinish: 0, camBlend: 1, finalShown: false,
@@ -123,14 +126,23 @@ const camB = new THREE.PerspectiveCamera(60, 1, 0.3, 3200);
 // ---------------------------------------------------------------------------------------------
 // Piloti
 // ---------------------------------------------------------------------------------------------
-const players = [0, 1].map((i) => ({
+// HUD: nel documento ce ne sono due; il terzo e il quarto (online con 3-4 persone) sono copie
+function hudFor(i) {
+  let el = $(`.hud[data-p="${i}"]`);
+  if (!el) { el = $('.hud[data-p="1"]').cloneNode(true); el.dataset.p = String(i); el.hidden = true; $('.hud[data-p="1"]').after(el); }
+  return el;
+}
+// ---------------------------------------------------------------------------------------------
+const players = [0, 1, 2, 3].map((i) => ({
   i, kind: i === 0 ? 'human' : 'cpu', name: i === 0 ? 'You' : 'CPU',
   sim: createSim(T, GRID[i].s, GRID[i].lat, i * 3.1),
   vis: null, sound: new EngineSound(), input: { throttle: 0, brake: 0, steer: 0, boost: false },
   cam: { pos: new THREE.Vector3(), look: new THREE.Vector3(), hs: 0, mode: 0, shake: 0 },
   lap: -1, last: 0, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, pos: i + 1,
-  hud: $(`.hud[data-p="${i}"]`), wrong: false, boostWas: false,
+  hud: hudFor(i), wrong: false, boostWas: false,
 }));
+/** le auto in gara: sempre le prime n, così i posti in griglia e gli indici coincidono */
+const racers = () => players.slice(0, cfg.n);
 players.forEach((p) => { p.last = p.sim.s; });
 
 // ogni pilota sceglie l'auto nel menu; la vernice resta quella del pilota (P1 blu, P2 rossa)
@@ -142,14 +154,14 @@ function setCar(p, key) {
     if (p.vis) scene.remove(p.vis.group);
     p.vis = createCar(scene, tpl, key, { paint: PAINT[p.i].color || DEFAULT_PAINT[p.i], metal: PAINT[p.i].metal });
     // la livrea originale esiste solo per la 2CV: sulle altre auto torna il colore del pilota
-    if (PAINT[p.i].key === 'original' && !MODELS[key].tintNames) setPaint(p, p.i ? 'red' : 'blue', false);
+    if (PAINT[p.i].key === 'original' && !MODELS[key].tintNames) setPaint(p, ['blue', 'red', 'yellow', 'green'][p.i], false);
     else p.vis.setPaint(PAINT[p.i].color, PAINT[p.i].metal);
     p.vis.update(p.sim, 0, 0);
     syncSwatches(p);
     syncShowroom();
   });
 }
-const DEFAULT_PAINT = ['#1f35c9', '#c4122e'];
+const DEFAULT_PAINT = ['#1f35c9', '#c4122e', '#e9a800', '#0e4a2c'];
 const modelReady = Promise.all(players.map((p, i) => setCar(p, PAINT[i].model)))
   .catch((e) => console.warn('Modello non caricato', e));
 
@@ -159,9 +171,14 @@ const modelReady = Promise.all(players.map((p, i) => setCar(p, PAINT[i].model)))
 const show = { slot: 0, loaded: new Set() };
 function ownersList() {
   const duo = cfg.mode === 'duo', online = cfg.mode === 'online';
-  return players.map((p) => {
+  if (online && game.state === 'menu') {
+    const list = [{ key: players[0].carKey, label: 'YOU', color: PAINT[0].css, i: 0 }];
+    net.members.filter((m) => !m.me && m.info).forEach((m) => list.push({ key: m.info.car, label: (m.info.name || 'Friend').toUpperCase().slice(0, 10), color: (COLORS[m.info.paint] || COLORS.red).css, i: -1, paint: m.info.paint }));
+    return list;
+  }
+  return players.slice(0, online ? cfg.n : 2).map((p) => {
     const mine = !online || p.i === net.me;
-    const label = online ? (mine ? 'YOU' : 'RIVAL') : duo ? `P${p.i + 1}` : p.i ? 'CPU' : 'YOU';
+    const label = online ? (mine ? 'YOU' : (p.name || 'RIVAL').toUpperCase().slice(0, 10)) : duo ? `P${p.i + 1}` : p.i ? 'CPU' : 'YOU';
     return { key: p.carKey, label, color: PAINT[p.i].css, i: p.i };
   });
 }
@@ -172,7 +189,7 @@ function syncShowroom() {
     const vis = garage.displayOf(c.key);
     if (!vis) continue;
     const o = owners.find((w) => w.key === c.key);
-    const pk = o ? PAINT[o.i] : COLORS[c.paint];
+    const pk = o ? (o.i >= 0 ? PAINT[o.i] : COLORS[o.paint] || COLORS[c.paint]) : COLORS[c.paint];
     vis.setPaint(pk.color, pk.metal);
   }
   updateCard();
@@ -195,7 +212,7 @@ async function loadShowroom() {
 modelReady.then(() => loadShowroom());
 
 // scheda dell'auto in primo piano, frecce, trascinamento, clic sull'auto
-function slotPlayer(slot = show.slot) { return cfg.mode === 'online' ? players[net.me] : players[slot]; }
+function slotPlayer(slot = show.slot) { return cfg.mode === 'online' ? players[0] : players[slot]; }
 function updateCard() {
   const key = garage.focused, c = SHOWROOM.find((x) => x.key === key);
   if (!c) return;
@@ -223,7 +240,7 @@ function pickFocused() {
   if (p.carKey === key) return;
   setCar(p, key).then(() => garage.flash(key, PAINT[p.i].css)).catch((err) => console.warn('Modello non caricato', err));
   rev(p);
-  if (cfg.mode === 'online' && net.conn) net.conn.send({ t: 'car', key });
+  if (cfg.mode === 'online') netInfoChanged();
 }
 $('.js-sr-prev').addEventListener('click', () => garage.step(-1, focusChanged));
 $('.js-sr-next').addEventListener('click', () => garage.step(1, focusChanged));
@@ -276,6 +293,7 @@ $$('.mode').forEach((b) => b.addEventListener('click', () => {
   cfg.mode = b.dataset.mode;
   $$('.mode').forEach((m) => { m.classList.toggle('is-on', m === b); m.setAttribute('aria-checked', String(m === b)); });
   $('.js-level').hidden = cfg.mode !== 'cpu';
+  $('.js-rivals').hidden = cfg.mode !== 'cpu';
   $('.js-online').hidden = cfg.mode !== 'online';
   $('.slot[data-slot="1"]').hidden = cfg.mode === 'online';
   if (cfg.mode === 'online' && show.slot === 1) $('.slot[data-slot="0"]').click();
@@ -297,7 +315,7 @@ function syncSwatches(p) {
   const def = MODELS[p.carKey];
   const fixed = !def.paintNames.length && !def.tintNames;
   g.dataset.fixed = fixed ? '1' : '';
-  const slot = cfg.mode === 'online' ? (p.i === net.me ? 0 : -1) : p.i;
+  const slot = cfg.mode === 'online' ? (p.i === 0 ? 0 : -1) : p.i;
   g.hidden = fixed || slot !== show.slot;
   const orig = $('[data-c="original"]', g);
   if (orig) orig.hidden = !def.tintNames;
@@ -310,7 +328,7 @@ function setPaint(p, key, send = true) {
   syncShowroom();
   garage.flash(p.carKey, c.css);
   $$(`.swatches[data-p="${p.i}"] .swatch`).forEach((b) => { const on = b.dataset.c === key; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
-  if (send && cfg.mode === 'online' && net.conn && p.i === net.me) net.conn.send({ t: 'paint', c: key });
+  if (send && cfg.mode === 'online' && p.i === 0 && game.state === 'menu') netInfoChanged();
 }
 // sgasata in garage: il clic è un gesto dell'utente, quindi l'audio può partire
 function rev(p) {
@@ -330,6 +348,7 @@ $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   $$('.chip', g).forEach((c) => { c.classList.toggle('is-on', c === b); c.setAttribute('aria-checked', String(c === b)); });
   if (g.dataset.group === 'laps') cfg.laps = +b.dataset.v;
   if (g.dataset.group === 'level') cfg.level = b.dataset.v;
+  if (g.dataset.group === 'rivals') cfg.rivals = +b.dataset.v;
 }));
 if (touch) { $('.js-keys-cpu').hidden = true; $('.js-keys-touch').hidden = false; }
 
@@ -337,8 +356,7 @@ $('.start').addEventListener('click', () => (cfg.mode === 'online' ? onlineStart
 $$('.js-again, .js-restart').forEach((b) => b.addEventListener('click', () => {
   closeOverlays();
   if (cfg.mode !== 'online') startRace();
-  else if (net.host) onlineStart();
-  else { net.conn && net.conn.send({ t: 'again' }); toMenu(); showBanner('Waiting for the host to start', 2200); }
+  else { toMenu(); onlineStart(); }
 }));
 $$('.js-menu').forEach((b) => b.addEventListener('click', () => { closeOverlays(); toMenu(); }));
 $('.js-resume').addEventListener('click', () => setPause(false));
@@ -349,22 +367,40 @@ function closeOverlays() {
   players.forEach((p) => p.sound.suspend(document.hidden));
 }
 
+// avversari in più contro il computer: auto diverse da quelle già in griglia, con i colori liberi
+async function fillCpuGrid() {
+  const used = new Set(players.slice(0, 2).map((p) => p.carKey));
+  const pool = SHOWROOM.map((c) => c.key).filter((k) => !used.has(k)).sort(() => Math.random() - 0.5);
+  const paints = ['yellow', 'green', 'pearl', 'black'].filter((k) => k !== PAINT[0].key && k !== PAINT[1].key);
+  const jobs = [];
+  for (let i = 2; i < cfg.n; i++) {
+    const p = players[i], key = pool[i - 2] || PAINT[i].model;
+    Object.assign(PAINT[i], COLORS[paints[i - 2]], { key: paints[i - 2] });
+    jobs.push(p.carKey === key && p.vis ? Promise.resolve() : setCar(p, key));
+  }
+  await Promise.all(jobs);
+}
+
 async function startRace() {
-  if (!players[0].vis || !players[1].vis) return;
   const duo = cfg.mode === 'duo';
   const online = cfg.mode === 'online';
-  players[1].kind = duo ? 'human' : 'cpu';
+  if (!online) cfg.n = cfg.mode === 'cpu' ? 1 + cfg.rivals : 2;
+  if (cfg.mode === 'cpu' && cfg.n > 2) await fillCpuGrid().catch((e) => console.warn('Avversari non caricati', e));
+  if (racers().some((p) => !p.vis)) return;
+  players.forEach((p) => { p.kind = 'cpu'; p.name = `CPU ${p.i}`; });
   players[0].kind = 'human';
   players[0].name = duo ? 'P1' : 'You';
-  players[1].name = duo ? 'P2' : 'CPU';
+  if (duo) { players[1].kind = 'human'; players[1].name = 'P2'; } else if (cfg.n === 2) players[1].name = 'CPU';
   if (online) {
-    players.forEach((p) => { p.kind = p.i === net.me ? 'human' : 'remote'; p.name = p.i === net.me ? 'You' : 'Rival'; p.snaps = []; });
+    racers().forEach((p) => { p.kind = p.i === net.me ? 'human' : 'remote'; p.name = p.i === net.me ? 'You' : (net.roster[p.i] && net.roster[p.i].name) || `Player ${p.i + 1}`; p.snaps = []; });
   }
-  // l'audio parte solo dentro un gesto dell'utente
-  await Promise.all(players.map((p) => p.sound.start()));
+  // l'audio parte solo dentro un gesto dell'utente; online il via arriva da un messaggio: non si aspetta oltre 0,8 s
+  const gesture = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  if (gesture) await Promise.race([Promise.all(players.map((p) => p.sound.start())), new Promise((r) => setTimeout(r, 800))]);
   // dopo una pausa (Riparti o Menu) il contesto audio era rimasto sospeso: la gara successiva partiva muta
   players.forEach((p) => p.sound.suspend(false));
-  players.forEach((p, i) => {
+  players.forEach((p) => { if (p.i >= cfg.n) { p.hud.hidden = true; p.sound.setMix(0, 0); } });
+  racers().forEach((p, i) => {
     p.sim = createSim(T, GRID[i].s, GRID[i].lat, i * 3.1);
     Object.assign(p, { lap: -1, last: p.sim.s, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, wrong: false, item: null, nitroLeft: 0, lastItem: '', wrecks: 0, repairT: 0, repairP: 0 });
     if (p.vis) p.vis.repair(1);
@@ -406,6 +442,7 @@ function toMenu() {
   $('.minimap').hidden = true; $('.pause-btn').hidden = true; $('.js-cam').hidden = true; $('.touch').hidden = true; $('.lights').hidden = true;
   document.documentElement.classList.remove('is-split', 'is-split-v');
   hideBanner();
+  if (cfg.mode === 'online') restoreAfterOnline();
   // le auto tornano in griglia
   players.forEach((p, i) => { p.sim = createSim(T, GRID[i].s, GRID[i].lat, i * 3.1); });
   menuCam.s = L - 140;
@@ -544,7 +581,8 @@ function stepRace(dt) {
   // anche dopo l'arrivo del primo si continua a contare: l'altro può ancora tagliare il traguardo
   if (game.state !== 'race' && game.state !== 'done') return;
   game.raceT += dt;
-  for (const p of players) {
+  const field = racers();
+  for (const p of field) {
     if (p.kind === 'remote') { applyRemoteRace(p); continue; }
     if (p.finished) continue;
     const s = p.sim.s;
@@ -572,7 +610,7 @@ function stepRace(dt) {
     p.progress = p.lap * L + s;
     // sorpassi del pilota principale
     if (p === players[me()] && p.kind === 'human' && cfg.mode !== 'duo') {
-      if (p.prevPos && p.pos !== p.prevPos && game.raceT > 4 && !p.finished) showBanner(p.pos < p.prevPos ? 'Overtake! P1' : 'Overtaken', 900);
+      if (p.prevPos && p.pos !== p.prevPos && game.raceT > 4 && !p.finished) showBanner(p.pos < p.prevPos ? `Overtake! P${p.pos}` : `Overtaken · P${p.pos}`, 900);
       p.prevPos = p.pos;
       if (Math.abs(p.sim.v) * 3.6 >= 250) ach.unlock('ton');
       if (p.sim.air) { p.airT = (p.airT || 0) + dt; if (p.airT > 1.5) ach.unlock('airtime'); } else p.airT = 0;
@@ -585,14 +623,16 @@ function stepRace(dt) {
       p.wrong = dot < -0.3 && Math.abs(p.sim.v) > 2;
     }
   }
-  for (const p of players) pitStop(p, dt);
+  for (const p of field) pitStop(p, dt);
   // classifica: chi ha finito prima, poi chi è più avanti
-  const order = [...players].sort((a, b) => (a.finished && b.finished ? a.finishT - b.finishT : a.finished ? -1 : b.finished ? 1 : b.progress - a.progress));
+  const order = [...field].sort((a, b) => (a.finished && b.finished ? a.finishT - b.finishT : a.finished ? -1 : b.finished ? 1 : b.progress - a.progress));
   order.forEach((p, k) => { p.pos = k + 1; });
   // fine gara: arrivati entrambi, o 15 secondi dopo il primo (in singolo, appena arriva il giocatore umano)
-  const all = players.every((p) => p.finished);
+  const all = field.every((p) => p.finished);
   const humanDone = cfg.mode === 'cpu' && players[0].finished;
-  if (cfg.mode === 'online' && net.conn && !net.conn.peer() && players[me()].finished && game.state === 'race') { game.state = 'done'; setTimeout(showResults, 1200); }
+  // online: chi è uscito dalla stanza non va aspettato
+  const gone = cfg.mode === 'online' && field.every((p) => p.finished || (p.kind === 'remote' && !net.present.has(p.netId)));
+  if (gone && players[me()].finished && game.state === 'race') { game.state = 'done'; setTimeout(showResults, 1200); }
   if (all || humanDone || (game.firstFinish && game.raceT - game.firstFinish > 15)) {
     if (game.state === 'race') { game.state = 'done'; setTimeout(showResults, humanDone && !all ? 1600 : 1200); }
   }
@@ -631,11 +671,10 @@ function finish(p) {
   if (p === players[me()]) ghost.stop();
   if (p.kind === 'human' && p.sim.damage > 0.8 && p.sim.wreckT <= 0) ach.unlock('survivor');
   if (!game.firstFinish) game.firstFinish = game.raceT;
-  const first = players.filter((q) => q.finished).length === 1;
+  const rank = racers().filter((q) => q.finished).length, first = rank === 1;
   if (cfg.mode === 'duo') showBanner(`${p.name} ${first ? 'wins' : 'finishes'}`, 2200);
-  else if (cfg.mode === 'online') showBanner(p.kind === 'human' ? (first ? 'You win' : 'Finish') : (first ? 'Rival finishes first' : 'Rival finishes'), 2200);
-  else if (p.kind === 'human') { showBanner(first ? 'You win' : 'Finish', 2200); if (first) ach.unlock('firstWin'); }
-  else if (first) showBanner('CPU finishes first', 2000);
+  else if (p.kind === 'human') { showBanner(first ? 'You win' : `Finish · P${rank}`, 2200); if (first && cfg.mode === 'cpu') ach.unlock('firstWin'); }
+  else if (first) showBanner(`${p.name} finishes first`, 2000);
   beep(first ? 1046 : 660, 0.35);
 }
 
@@ -644,11 +683,11 @@ const fmt = (t) => {
   const m = Math.floor(t / 60), s = t - m * 60;
   return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`;
 };
-const suffix = (n) => (n === 1 ? 'st' : n === 2 ? 'nd' : 'rd');
+const suffix = (n) => (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
 
 function showResults() {
   if (game.state === 'menu') return;
-  const order = [...players].sort((a, b) => (a.finished && b.finished ? a.finishT - b.finishT : a.finished ? -1 : b.finished ? 1 : b.progress - a.progress));
+  const order = [...racers()].sort((a, b) => (a.finished && b.finished ? a.finishT - b.finishT : a.finished ? -1 : b.finished ? 1 : b.progress - a.progress));
   const rows = $('.js-res-rows');
   rows.innerHTML = '';
   order.forEach((p, k) => {
@@ -665,9 +704,9 @@ function showResults() {
     rows.append(tr);
   });
   const winner = order[0];
-  $('.js-res-title').textContent = cfg.mode === 'duo' ? `${winner.name} wins` : cfg.mode === 'online' ? (winner.kind === 'human' ? 'You win' : 'Rival wins') : winner.i === 0 ? 'You win' : 'CPU wins';
+  $('.js-res-title').textContent = cfg.mode !== 'duo' && winner.kind === 'human' ? 'You win' : `${winner.name} wins`;
   // miglior giro di sempre su questo dispositivo
-  const best = Math.min(...players.filter((p) => p.kind === 'human').map((p) => p.best));
+  const best = Math.min(...racers().filter((p) => p.kind === 'human').map((p) => p.best));
   let note = '';
   try {
     const prev = parseFloat(localStorage.getItem(BEST_KEY));
@@ -716,7 +755,7 @@ async function fillBoard(list, status, mineName, limit = 10) {
 }
 function setupPost() {
   const form = $('.js-lb-post');
-  const human = players.find((p) => p.kind === 'human' && isFinite(p.best) && cfg.mode !== 'duo') || (cfg.mode === 'duo' ? [...players].sort((a, b) => a.best - b.best).find((p) => isFinite(p.best)) : null);
+  const human = racers().find((p) => p.kind === 'human' && isFinite(p.best) && cfg.mode !== 'duo') || (cfg.mode === 'duo' ? [...racers()].sort((a, b) => a.best - b.best).find((p) => isFinite(p.best)) : null);
   $('.js-lb-res').hidden = true;
   if (!lbAvailable() || !human || human.best < 20) { form.hidden = true; lb.rec = null; return; }
   lb.sent = false;
@@ -866,7 +905,7 @@ function drawMinimap() {
   mctx.fillStyle = '#f3f2ee';
   mctx.fillRect(X(T.x[0]) - 1 * dpr, Z(T.z[0]) - 5 * dpr, 2 * dpr, 10 * dpr);
   // auto: la seconda sotto, la prima sopra
-  [...players].reverse().forEach((p) => {
+  [...racers()].reverse().forEach((p) => {
     mctx.beginPath();
     mctx.arc(X(p.sim.x), Z(p.sim.z), 4.5 * dpr, 0, Math.PI * 2);
     mctx.fillStyle = PAINT[p.i].css; mctx.fill();
@@ -1033,18 +1072,17 @@ function handleEvents(p, t) {
 // oggetto in mano: tasto E (P2: /), pulsante Item sul telefono, tasto X/B del gamepad; il computer lo usa da solo
 function useItem(p) {
   if (!p || !p.item || game.state !== 'race' || game.paused || p.kind === 'remote') return;
-  const info = power.use(p, players);
+  const info = power.use(p, racers());
   if (info && cfg.mode === 'online' && net.conn) net.conn.send({ t: 'item', ...info });
 }
 function cpuItems(p, dt) {
   if (p.kind !== 'cpu' || !p.item) { p.itemT = 0; return; }
   p.itemT = (p.itemT || 0) + dt;
-  const other = players[0];
-  const ahead = other.progress > p.progress && other.progress - p.progress < 250;
+  const ahead = racers().some((o) => o !== p && o.progress > p.progress && o.progress - p.progress < 250);
   const hurt = p.item === 'hotfix' && p.sim.damage > 0.3;
   if ((p.item === 'missile' && ahead && p.itemT > 1) || hurt || (p.item !== 'missile' && p.item !== 'hotfix' && p.itemT > 1.5 + Math.random() * 3) || p.itemT > 9) useItem(p);
 }
-const padWas = [false, false];
+const padWas = [false, false, false, false];
 
 // ---------------------------------------------------------------------------------------------
 // Modalità foto: tasto F o pulsante Photo. Gioco fermo, camera libera intorno all'auto, foto con il logo
@@ -1095,18 +1133,30 @@ $('.js-photo-save').addEventListener('click', () => {
 }
 
 const aiOut = {};
+/** per l'IA: l'auto più vicina davanti (da schivare o da superare) */
+function aheadOf(p) {
+  let best = null, bd = Infinity;
+  for (const o of racers()) {
+    if (o === p) continue;
+    let ds = o.sim.s - p.sim.s;
+    if (ds < -L / 2) ds += L; else if (ds > L / 2) ds -= L;
+    if (ds > -4 && ds < bd) { bd = ds; best = o; }
+  }
+  return best ? best.sim : null;
+}
 const speedFx = $('.speedfx');
 stage.onFrame((t, dtReal) => {
   // timeScale serve solo alle verifiche automatiche (gara accelerata); in uso normale vale 1
   const dt = dtReal * game.timeScale;
   if (!players[0].vis) { updateMenuCam(dt); camA.position.copy(menuCam.pos); camA.lookAt(menuCam.look); render(); return; }
   const running = !game.paused && !photo.on;
+  const field = racers();
   if (running) {
     // comandi
-    for (const p of players) {
+    for (const p of field) {
       if (p.kind === 'remote') continue;
       if (p.kind === 'human' && game.state !== 'menu') humanInput(p, p.input);
-      else if (p.kind === 'cpu' && (game.state === 'race' || game.state === 'done')) Object.assign(p.input, aiInput(T, p.sim, players[0].sim, cfg.level, aiOut));
+      else if (p.kind === 'cpu' && (game.state === 'race' || game.state === 'done')) Object.assign(p.input, aiInput(T, p.sim, aheadOf(p), cfg.level, aiOut));
       else Object.assign(p.input, { throttle: 0, brake: 0, steer: 0, boost: false });
       // dopo l'arrivo l'auto rallenta da sola
       if (p.finished) Object.assign(p.input, { throttle: p.kind === 'cpu' ? 0.3 : 0, brake: Math.abs(p.sim.v) > 20 ? 0.3 : 0, boost: false });
@@ -1117,14 +1167,14 @@ stage.onFrame((t, dtReal) => {
     const steps = Math.min(12 * game.timeScale, Math.ceil(dt / (1 / 120)));
     const h = dt / steps;
     for (let k = 0; k < steps; k++) {
-      for (const p of players) if (p.kind !== 'remote') stepCar(T, p.sim, p.input, h, { tune: p.kind === 'cpu' ? (p.input.tune || 1) : 1 });
-      collideCars(players[0].sim, players[1].sim);
+      for (const p of field) if (p.kind !== 'remote') stepCar(T, p.sim, p.input, h, { tune: p.kind === 'cpu' ? (p.input.tune || 1) : 1 });
+      for (let a = 0; a < field.length; a++) for (let b = a + 1; b < field.length; b++) collideCars(field[a].sim, field[b].sim);
     }
     if (cfg.mode === 'online' && game.state !== 'menu') netFrame();
     stepRace(dt);
-    power.update(dt, t, players, { racing: game.state === 'race' || game.state === 'done' });
-    hazards.update(dt, t, players, { racing: game.state === 'race', auto: cfg.mode !== 'online' || net.host });
-    for (const p of players) {
+    power.update(dt, t, field, { racing: game.state === 'race' || game.state === 'done' });
+    hazards.update(dt, t, field, { racing: game.state === 'race', auto: cfg.mode !== 'online' || net.host });
+    for (const p of field) {
       cpuItems(p, dt);
       // gamepad: X o B usa l'oggetto
       const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
@@ -1133,7 +1183,7 @@ stage.onFrame((t, dtReal) => {
       if (pr && !padWas[p.i] && p.kind === 'human') useItem(p);
       padWas[p.i] = pr;
     }
-    for (const p of players) handleEvents(p, t);
+    for (const p of field) handleEvents(p, t);
     smoke.update(dt, 0);
   }
 
@@ -1154,6 +1204,8 @@ stage.onFrame((t, dtReal) => {
   // auto, suono
   const right = new THREE.Vector3().setFromMatrixColumn(camA.matrixWorld, 0);
   for (const p of players) {
+    if (p.i >= cfg.n) { if (p.vis) p.vis.group.visible = false; p.sound.setMix(0, 0); continue; }
+    if (!p.vis) continue;
     p.vis.update(p.sim, running ? dt : 0, t);
     if (p.revT > 0) p.revT = Math.max(0, p.revT - dt / 1.3);
     updateSound(p, camA.position, right);
@@ -1176,7 +1228,7 @@ stage.onFrame((t, dtReal) => {
 
 function render(duo = false) {
   const W = window.innerWidth, H = window.innerHeight;
-  const cars = players.map((p) => p.sim && { x: p.sim.x, z: p.sim.z, h: p.sim.h, brakeLight: p.sim.brakeLight });
+  const cars = racers().map((p) => p.sim && { x: p.sim.x, z: p.sim.z, h: p.sim.h, brakeLight: p.sim.brakeLight });
   renderer.setScissorTest(duo);
   if (!duo) {
     renderer.setViewport(0, 0, W, H);
@@ -1225,99 +1277,203 @@ soundBtn.addEventListener('click', () => {
   players.forEach((p) => p.sound.setMuted(!on));
 });
 
-// per le verifiche automatiche
 // ---------------------------------------------------------------------------------------------
-// Online: stanza, scelta dell'auto, partenza comandata dall'host, stato delle auto 30 volte al secondo
+// Online, da 2 a 4: stanza simmetrica (chiunque può dare il via), stato delle auto 30 volte al secondo
 // ---------------------------------------------------------------------------------------------
-const net = { conn: null, host: false, me: 0, code: '', peer: false, goRand: 0, sendT: 0, sentEvents: [], peerCar: null, imps: [] };
+const net = {
+  conn: null, code: '', members: [], present: new Set(), roster: [], me: 0, host: false,
+  goRand: 0, sendT: 0, sentEvents: [], imps: [], saved: null, mine: null, starting: 0, link: 'open',
+};
 function me() { return cfg.mode === 'online' ? net.me : 0; }
+const myName = () => cleanName($('#net-name').value);   // vuoto: gli altri vedono "Player N"
+// quello che gli altri vedono di me nella stanza: in gara resta l'auto scelta nel menu
+function myInfo() {
+  const inMenu = game.state === 'menu';
+  const car = inMenu || !net.mine ? players[0].carKey : net.mine.car;
+  const paint = inMenu || !net.mine ? PAINT[0].key : net.mine.paint;
+  return { name: myName(), car, paint, busy: ['grid', 'countdown', 'race'].includes(game.state) };
+}
+let infoT = null;
+function netInfoChanged() {
+  clearTimeout(infoT);
+  infoT = setTimeout(() => net.conn && net.conn.refresh(), 150);
+}
 
 const STATUS = {
-  waiting: ['Waiting for a friend to join…', ''],
-  peer: ['Friend connected', 'is-on'],
-  direct: ['Friend connected · direct link', 'is-on'],
-  relay: ['Friend connected · relay link', 'is-on'],
+  open: ['Share the invite link: waiting for friends…', ''],
+  ready: ['{n} players in the room. Anyone can press Start.', 'is-on'],
   reconnecting: ['Connection lost, retrying…', ''],
   error: ['Online play is not reachable right now', 'is-off'],
-  taken: ['This room already has a host: pick another code', 'is-off'],
-  nohost: ['Waiting for the room creator…', ''],
-  left: ['Your friend left the room', 'is-off'],
+  full: ['This room is full (4 players): try another code', 'is-off'],
+  busy: ['A race is in progress: you are in the next one', ''],
 };
-function netStatus(k) {
-  const [txt, cls] = STATUS[k] || STATUS.waiting;
-  $('.js-net-status').textContent = txt;
+function netStatus() {
+  const n = Math.min(MAX_PLAYERS, net.members.length);
+  const full = net.members.findIndex((m) => m.me) >= MAX_PLAYERS;
+  const busy = game.state === 'menu' && net.members.some((m) => !m.me && m.info && m.info.busy);
+  const k = full ? 'full' : net.link !== 'open' ? net.link : busy ? 'busy' : n >= 2 ? 'ready' : 'open';
+  const [txt, cls] = STATUS[k];
+  $('.js-net-status').textContent = txt.replace('{n}', n);
   $('.js-net-dot').className = `online__dot js-net-dot ${cls}`;
+}
+// i quattro posti della stanza: chi c'è, con che auto, e i posti ancora liberi
+function renderRoster() {
+  const ol = $('.js-roster');
+  ol.innerHTML = '';
+  for (let k = 0; k < MAX_PLAYERS; k++) {
+    const m = net.members[k];
+    const li = document.createElement('li');
+    if (!m) {
+      li.className = 'is-empty';
+      li.textContent = k === net.members.length ? 'Waiting for a player…' : 'Free seat';
+      ol.append(li);
+      continue;
+    }
+    const info = m.info || {};
+    if (m.me) li.className = 'is-me';
+    const dot = document.createElement('span'); dot.className = 'roster__dot';
+    dot.style.background = (COLORS[info.paint] || COLORS.blue).css;
+    const tx = document.createElement('span'); tx.className = 'roster__txt';
+    const b = document.createElement('b'); b.textContent = `${info.name || `Player ${k + 1}`}${m.me ? ' (you)' : ''}`;
+    const sm = document.createElement('small');
+    sm.textContent = [carName(info.car), info.busy ? 'racing' : ''].filter(Boolean).join(' · ');
+    tx.append(b, sm);
+    li.append(dot, tx);
+    ol.append(li);
+  }
 }
 function updateStartBtn() {
   const b = $('.start');
   if (cfg.mode !== 'online') { b.disabled = false; b.textContent = 'Start race'; return; }
-  b.disabled = !(net.conn && net.peer && net.host);
-  b.textContent = !net.conn ? 'Create or join a room' : !net.peer ? 'Waiting for a friend' : net.host ? 'Start race' : 'The host starts the race';
+  const n = Math.min(MAX_PLAYERS, net.members.filter((m) => !m.info || !m.info.busy || m.me).length);
+  const full = net.members.findIndex((m) => m.me) >= MAX_PLAYERS;
+  const starting = performance.now() - net.starting < 3000;
+  b.disabled = !net.conn || n < 2 || full || starting;
+  const busy = net.members.some((m) => !m.me && m.info && m.info.busy);
+  b.textContent = !net.conn ? 'Create or join a room' : starting ? 'Starting…' : n < 2 ? (busy ? 'Race in progress…' : 'Waiting for friends') : `Start race · ${n} players`;
 }
 
-async function openRoom(code, host) {
+function openRoom(code) {
   leaveRoom();
-  // il gesto (clic su Crea o Entra) serve anche a sbloccare l'audio: la partenza arriverà da un messaggio
-  await Promise.all(players.map((p) => p.sound.start()));
-  Object.assign(net, { code, host, me: host ? 0 : 1, peer: false, peerCar: null });
+  // l'audio parte al primo gesto; qui non si aspetta (il link d'invito entra nella stanza da solo)
+  if (!navigator.userActivation || navigator.userActivation.hasBeenActive) players.forEach((p) => p.sound.start().catch(() => {}));
+  Object.assign(net, { code, members: [], present: new Set(), link: 'open' });
   $('.js-online-actions').hidden = true;
   $('.js-room').hidden = false;
   $('.js-room-code').textContent = code;
-  netStatus('waiting');
-  // la mia auto passa al mio posto in griglia
-  const mine = players[0].carKey;
-  if (net.me === 1) { setCar(players[1], mine); if (PAINT[0].key) setPaint(players[1], PAINT[0].key, false); }
   net.conn = joinRoom(code, {
-    host,
-    onStatus: (k) => { if (k === 'direct' || k === 'relay') { if (net.peer) netStatus(k); } else if (!net.peer || k === 'reconnecting') netStatus(k); },
-    onPeer: (on) => {
-      net.peer = on;
-      netStatus(on ? 'peer' : 'left');
-      if (on) { net.conn.send({ t: 'car', key: players[net.me].carKey }); if (PAINT[net.me].key) net.conn.send({ t: 'paint', c: PAINT[net.me].key }); }
-      else if (game.state !== 'menu' && game.state !== 'done') showBanner('Your rival left the race', 2400);
+    getInfo: myInfo,
+    onStatus: (k) => { net.link = k === 'open' ? 'open' : k; netStatus(); },
+    onMembers: (list) => {
+      const before = net.present;
+      net.members = list;
+      net.present = new Set(list.map((m) => m.id));
+      // chi è uscito durante la gara
+      if (game.state !== 'menu') {
+        for (const p of racers()) if (p.kind === 'remote' && before.has(p.netId) && !net.present.has(p.netId)) showBanner(`${p.name} left the race`, 2200);
+      } else syncShowroom();
+      renderRoster();
+      netStatus();
       updateStartBtn();
     },
     onMessage: onNetMessage,
   });
   history.replaceState(null, '', `?room=${code}${location.search.includes('net=local') ? '&net=local' : ''}`);
+  renderRoster();
+  netStatus();
   updateStartBtn();
 }
 function leaveRoom() {
   if (net.conn) net.conn.close();
-  Object.assign(net, { conn: null, peer: false });
+  Object.assign(net, { conn: null, members: [], present: new Set() });
   $('.js-online-actions').hidden = false;
   $('.js-room').hidden = true;
   updateStartBtn();
+  if (game.state === 'menu') syncShowroom();
 }
 
-function onNetMessage(m) {
-  const other = players[1 - net.me];
-  if (m.t === 'car' && MODELS[m.key] && other.carKey !== m.key) setCar(other, m.key);
-  if (m.t === 'start' && !net.host) {
-    cfg.laps = m.laps; net.goRand = m.go;
-    if (MODELS[m.car] && other.carKey !== m.car) setCar(other, m.car).then(() => { closeOverlays(); startRace(); });
-    else { closeOverlays(); startRace(); }
-  }
-  if (m.t === 'item') power.remote(other, players, m);
-  if (m.t === 'paint') setPaint(other, m.c, false);
+const byNetId = (id) => racers().find((p) => p.netId === id);
+function onNetMessage(m, from) {
+  if (!m) return;
+  // il via: arriva a tutti i giocatori della stanza, ognuno prende il suo posto in griglia
+  if (m.t === 'start') { beginOnline(m); return; }
+  if (m.t === 'startReq') { if (isHost() && (game.state === 'menu' || game.state === 'done')) hostStart(); return; }
+  if (game.state === 'menu') return;
+  const p = byNetId(from);
+  if (!p || p.kind !== 'remote') return;
+  if (m.t === 'item') power.remote(p, racers(), m);
   if (m.t === 'haz' && !net.host) hazards.announce(m.kind);
-  if (m.t === 'again' && net.host && (game.state === 'done' || game.state === 'menu')) showBanner('Your rival wants a rematch', 2200);
   if (m.t === 's') {
-    other.snaps = other.snaps || [];
-    other.snaps.push({ at: performance.now(), d: m });
-    if (other.snaps.length > 30) other.snaps.shift();
-    if (m.ev && m.ev.length) other.sim.events.push(...m.ev);
-    if (m.hit) other.sim.hitWall = Math.max(other.sim.hitWall, m.hit);
-    if (m.imp && other.vis) m.imp.forEach((im) => other.vis.dent(im));
+    p.snaps = p.snaps || [];
+    p.snaps.push({ at: performance.now(), d: m });
+    if (p.snaps.length > 30) p.snaps.shift();
+    if (m.ev && m.ev.length) p.sim.events.push(...m.ev);
+    if (m.hit) p.sim.hitWall = Math.max(p.sim.hitWall, m.hit);
+    if (m.imp && p.vis) m.imp.forEach((im) => p.vis.dent(im));
   }
 }
 
+// il primo della stanza (ingresso più vecchio) è l'host: compone la griglia e dà il via a tutti
+const isHost = () => !!(net.members[0] && net.members[0].me);
 function onlineStart() {
-  if (!net.host || !net.peer) return;
-  net.goRand = Math.random();
-  net.conn.send({ t: 'start', laps: cfg.laps, go: net.goRand, car: players[net.me].carKey });
+  if (!net.conn || net.members.length < 2) return;
+  net.starting = performance.now();
+  updateStartBtn();
+  setTimeout(updateStartBtn, 3100);
+  if (isHost()) hostStart();
+  else net.conn.send({ t: 'startReq' }, net.members[0].id);
+}
+function hostStart() {
+  const seats = net.members.filter((m) => m.me || (m.info && !m.info.busy)).slice(0, MAX_PLAYERS);
+  if (seats.length < 2) return;
+  // colori tutti diversi: chi ha lo stesso colore di uno prima di lui prende il primo libero
+  const taken = new Set();
+  const roster = seats.map((m, i) => {
+    const info = m.me ? myInfo() : m.info;
+    let paint = info.paint;
+    if (!COLORS[paint] || taken.has(paint)) paint = ['blue', 'red', 'yellow', 'green', 'pearl', 'black'].find((c) => !taken.has(c));
+    taken.add(paint);
+    return { id: m.id, name: info.name || `Player ${i + 1}`, car: info.car, paint };
+  });
+  const msg = { t: 'start', laps: cfg.laps, go: Math.random(), roster };
+  net.conn.send(msg);
+  beginOnline(msg);
+}
+async function beginOnline(m) {
+  if (['grid', 'countdown', 'race'].includes(game.state)) return;   // già in gara
+  const seat = m.roster.findIndex((r) => r.id === net.conn.me);
+  if (seat < 0) return;                                               // stanza piena: si guarda la prossima
+  if (game.state === 'menu' || !net.saved) {
+    net.mine = { car: players[0].carKey, paint: PAINT[0].key };
+    net.saved = players.map((p) => ({ car: p.carKey, paint: { ...PAINT[p.i] } }));
+  }
   closeOverlays();
-  startRace();
+  cfg.laps = m.laps; net.goRand = m.go;
+  net.roster = m.roster; net.me = seat; net.host = seat === 0;
+  cfg.n = m.roster.length;
+  await Promise.all(m.roster.map((r, i) => {
+    const p = players[i];
+    p.netId = r.id;
+    const c = COLORS[r.paint] || COLORS[['blue', 'red', 'yellow', 'green'][i]];
+    Object.assign(PAINT[i], c, { key: r.paint });
+    const car = MODELS[r.car] ? r.car : PAINT[i].model;
+    return (p.carKey === car && p.vis ? Promise.resolve() : setCar(p, car)).then(() => p.vis && p.vis.setPaint(c.color, c.metal));
+  })).catch((e) => console.warn('Auto online non caricate', e));
+  await startRace();
+  netInfoChanged();
+}
+// tornati al menu: le auto del menu tornano quelle scelte prima della gara online
+function restoreAfterOnline() {
+  if (!net.saved) return;
+  const saved = net.saved;
+  net.saved = null;
+  saved.forEach((s, i) => {
+    Object.assign(PAINT[i], s.paint);
+    if (players[i].carKey !== s.car) setCar(players[i], s.car);
+    else if (players[i].vis) players[i].vis.setPaint(PAINT[i].color, PAINT[i].metal);
+  });
+  net.me = 0;
+  netInfoChanged();
 }
 
 // invio: posizione e stato dell'auto locale, con gli eventi (cambi marcia, scoppi) accumulati dall'ultimo invio
@@ -1328,33 +1484,36 @@ function netFrame() {
   const mine = players[net.me];
   if (mine.sim.events.length) net.sentEvents.push(...mine.sim.events.filter((e) => e !== 'shift' || net.sentEvents.length < 4));
   const now = performance.now();
-  if (now - net.sendT >= 33 && net.conn && net.peer) {
+  if (now - net.sendT >= 33 && net.conn) {
     net.sendT = now;
     const d = { t: 's' };
     for (const k of SNAP_KEYS) { const v = mine.sim[k]; d[k] = typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; }
     Object.assign(d, { lap: mine.lap, prog: mine.progress, fin: mine.finished, finT: mine.finishT, best: mine.best === Infinity ? null : mine.best, ev: net.sentEvents.splice(0), imp: net.imps.splice(0, 3), hit: Math.round(Math.max(mine.sim.hitWall, mine.sim.hitCar) * 100) / 100 });
     net.conn.sendFast(d);
   }
-  // l'auto dell'altro: interpolata fra due stati ricevuti, 110 ms indietro (150 se passa dal relay)
-  const other = players[1 - net.me];
-  const sn = other.snaps;
-  if (!sn || !sn.length) return;
-  const tR = now - (net.conn.link === 'direct' ? 110 : 160);
-  let a = sn[0], b = sn[sn.length - 1];
-  for (let k = 0; k < sn.length - 1; k++) if (sn[k].at <= tR && sn[k + 1].at >= tR) { a = sn[k]; b = sn[k + 1]; break; }
-  const f = b.at > a.at ? THREE.MathUtils.clamp((tR - a.at) / (b.at - a.at), 0, 1) : 1;
-  const c = other.sim;
-  for (const k of SNAP_KEYS) {
-    const va = a.d[k], vb = b.d[k];
-    if (typeof vb !== 'number' || typeof va !== 'number') { c[k] = vb; continue; }
-    if (ANGLE.has(k)) { let dd = vb - va; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); c[k] = va + dd * f; }
-    else if (k === 's' && Math.abs(vb - va) > L / 2) c[k] = f < 0.5 ? va : vb;   // passaggio sul traguardo
-    else if (k === 'i' || k === 'gear') c[k] = f < 0.5 ? va : vb;
-    else c[k] = va + (vb - va) * f;
+  // le auto degli altri: interpolate fra due stati ricevuti, 110 ms indietro (160 se passano dal relay)
+  for (const other of racers()) {
+    if (other.kind !== 'remote') continue;
+    const sn = other.snaps;
+    if (!sn || !sn.length) continue;
+    const mem = net.members.find((x) => x.id === other.netId);
+    const tR = now - (mem && mem.direct ? 110 : 160);
+    let a = sn[0], b = sn[sn.length - 1];
+    for (let k = 0; k < sn.length - 1; k++) if (sn[k].at <= tR && sn[k + 1].at >= tR) { a = sn[k]; b = sn[k + 1]; break; }
+    const f = b.at > a.at ? THREE.MathUtils.clamp((tR - a.at) / (b.at - a.at), 0, 1) : 1;
+    const c = other.sim;
+    for (const k of SNAP_KEYS) {
+      const va = a.d[k], vb = b.d[k];
+      if (typeof vb !== 'number' || typeof va !== 'number') { c[k] = vb; continue; }
+      if (ANGLE.has(k)) { let dd = vb - va; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); c[k] = va + dd * f; }
+      else if (k === 's' && Math.abs(vb - va) > L / 2) c[k] = f < 0.5 ? va : vb;   // passaggio sul traguardo
+      else if (k === 'i' || k === 'gear') c[k] = f < 0.5 ? va : vb;
+      else c[k] = va + (vb - va) * f;
+    }
+    c.held = false;
   }
-  c.held = false;
 }
-// giri, arrivo e progresso dell'altro li decide il suo browser
+// giri, arrivo e progresso degli altri li decide il loro browser
 function applyRemoteRace(p) {
   const sn = p.snaps && p.snaps[p.snaps.length - 1];
   if (!sn) return;
@@ -1364,26 +1523,54 @@ function applyRemoteRace(p) {
   if (d.fin && !p.finished) { p.finishT = d.finT; finish(p); p.finishT = d.finT; }
 }
 
-$('.js-create').addEventListener('click', () => openRoom(roomCode(), true));
+$('.js-create').addEventListener('click', () => openRoom(roomCode()));
 $('.js-join').addEventListener('submit', (e) => {
   e.preventDefault();
   const code = $('#room-code').value.trim().toUpperCase();
-  if (/^[A-Z0-9]{4}$/.test(code)) openRoom(code, false);
+  if (/^[A-Z0-9]{4}$/.test(code)) openRoom(code);
   else $('#room-code').focus();
 });
 $('.js-leave').addEventListener('click', () => { leaveRoom(); history.replaceState(null, '', location.pathname); });
+// invito: sul telefono il foglio di condivisione (WhatsApp, Messaggi…), sul computer il link copiato
 $('.js-copy').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
   const url = `${location.origin}${location.pathname}?room=${net.code}`;
-  try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copied'; } catch (err) { e.target.textContent = url; }
-  setTimeout(() => { e.target.textContent = 'Copy invite link'; }, 2200);
+  const text = `Race me on Two Buttons Race: room ${net.code}`;
+  try {
+    if (navigator.share && touch) { await navigator.share({ title: 'Two Buttons Race', text, url }); return; }
+    await navigator.clipboard.writeText(url);
+    b.textContent = 'Link copied';
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    b.textContent = url;
+  }
+  setTimeout(() => { b.textContent = 'Invite friends'; }, 2200);
 });
-window.addEventListener('pagehide', () => net.conn && net.conn.close());
-// link d'invito: ?room=CODE apre la modalità online con il codice già scritto (serve un clic per l'audio)
+{
+  const inp = $('#net-name');
+  try { inp.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) { /* niente */ }
+  inp.addEventListener('input', () => {
+    try { localStorage.setItem(NAME_KEY, cleanName(inp.value)); } catch (e) { /* niente */ }
+    netInfoChanged();
+    renderRoster();
+  });
+}
+// cambiare app per mandare il link non deve far uscire dalla stanza: si esce solo chiudendo davvero la pagina
+window.addEventListener('pagehide', (e) => { if (!e.persisted && net.conn) net.conn.close(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && net.conn) net.conn.refresh(); });
+// l'audio si sblocca al primo tocco o tasto (chi arriva dal link d'invito entra nella stanza senza cliccare)
+{
+  const unlock = () => { players.forEach((p) => p.sound.start().catch(() => {})); window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
+}
+// link d'invito: ?room=CODE apre la modalità online ed entra subito nella stanza
 {
   const q = new URLSearchParams(location.search).get('room');
-  if (q && netAvailable()) {
+  if (q && netAvailable() && /^[A-Za-z0-9]{4}$/.test(q)) {
     $('[data-mode="online"]').click();
-    $('#room-code').value = q.toUpperCase().slice(0, 4);
+    $('#room-code').value = q.toUpperCase();
+    openRoom(q.toUpperCase());
   }
 }
 

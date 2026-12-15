@@ -51,6 +51,10 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
 >
 > Inoltre i siti entrano nel pannello e non si vedono. Facciamo solo una schermata veloce. Ora ci sono un UI e gli screenshot dell'hero o i video, se vuoi, se si può girare.
 
+> Inoltre non è ben chiaro come si fa a giocare insieme: cioè io ho creato una stanza e dopodiché l'ho condivisa. Dall'altro lato sono entrato, però mi dice "Waiting for the creator" e quindi non riesco a partire. Rendi facile anche il gioco tra due persone.
+>
+> A quel punto dobbiamo capire se con le macchine che abbiamo messo possiamo giocare a 3 persone contemporaneamente. Magari possiamo giocare a 4.
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -192,6 +196,26 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
 9. Qualità adattiva: la risoluzione segue il tempo di frame.
 10. Banner di sorpasso e distacco sul giro; scheda "A Two Buttons web experience" nel loader, nel menu e nei risultati.
 
+### Gioco online da 2 a 4 e griglia da quattro auto (dicembre 2026)
+
+- **Perché si restava a "Waiting for the creator"**: la stanza aveva un creatore fisso. Sul telefono, cambiando app per
+  mandare il link, la pagina del creatore usciva dalla stanza (evento `pagehide`) o veniva ricaricata e rientrava come
+  ospite: due ospiti e nessun creatore, quindi nessuno poteva partire.
+- **Stanza simmetrica** (`net.js`): non c'è più un creatore da aspettare. Chi è entrato per primo fa da host (compone la
+  griglia), se esce il ruolo passa al successivo; **chiunque** può premere "Start race". L'identità nella stanza resta
+  la stessa se la pagina si ricarica; cambiare app non fa più uscire dalla stanza; al ritorno in primo piano il
+  collegamento si riapre subito.
+- **Invito in un tocco**: "Invite friends" apre la condivisione del telefono (WhatsApp, Messaggi…) o copia il link sul
+  computer. Chi apre il link entra **subito** nella stanza, senza codici da scrivere.
+- **Lobby**: codice grande, quattro posti con nome, colore e auto di ciascuno (i posti liberi restano tratteggiati),
+  campo per il proprio nome, stato del collegamento. Nello showroom le auto scelte dagli altri hanno il loro nome.
+- **Fino a 4 giocatori**: rete a maglia WebRTC (ogni coppia collegata direttamente, al massimo 6 collegamenti), con il
+  canale Supabase come ripiego. Ogni browser comanda la propria auto; le altre sono interpolate 110 ms indietro.
+- **Griglia da quattro** su due file sfalsate; fari e fanali di tutte e quattro le auto illuminano l'asfalto.
+- **Contro il computer da 1 a 3 avversari** (scelta "Rivals" nel menu): gli avversari in più prendono auto e colori
+  diversi da quelli già in griglia. L'IA schiva l'auto più vicina davanti.
+- **Due giocatori sulla stessa tastiera** resta a due (schermo diviso).
+
 ## Deroghe alle regole generali (gioco tecnico)
 
 - **Niente video Higgsfield, nessuno scroll**: è un gioco a schermo intero.
@@ -226,7 +250,7 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
 | `leaderboard.js` | classifica mondiale su Supabase (lettura e invio) |
 | `extras.js` | auto fantasma, traguardi, inclinazione, qualità adattiva, foto |
 | `hazards.js` | imprevisti della pista |
-| `net.js`, `net-config.js` | gioco online: stanze, segnalazione, WebRTC |
+| `net.js`, `net-config.js` | gioco online da 2 a 4: stanza simmetrica, segnalazione, rete WebRTC a maglia |
 | `car.js` | auto 3D da GLB (cloni con materiali propri), logo, ruote, luci, fiamme, ammaccature, ruota persa |
 | `car-sim.js` | fisica (anche verticale: rampa, salti, ribaltamenti), urti, pilota automatico |
 | `main.js` | menu, partenza, giri e classifica, comandi, camere, schermo diviso, HUD, minimappa, suono |

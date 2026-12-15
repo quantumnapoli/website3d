@@ -16,8 +16,8 @@ const FOG = new THREE.Color('#111727');
 const LIGHT_GLSL = /* glsl */`
   #define NL 14
   uniform vec3 uLamps[NL];       // x, z, intensità
-  uniform vec4 uCars[2];         // x, z, direzione x, direzione z
-  uniform vec2 uBrake;           // fanali posteriori (0..1) delle due auto
+  uniform vec4 uCars[4];         // x, z, direzione x, direzione z (fino a quattro auto)
+  uniform vec4 uBrake;           // fanali posteriori (0..1) di ogni auto
   uniform vec3 uFogC; uniform float uFogD; uniform vec3 uCam;
   vec3 lightAt(vec3 w) {
     vec3 L = vec3(0.10, 0.12, 0.17); // cielo
@@ -26,7 +26,7 @@ const LIGHT_GLSL = /* glsl */`
       float q = dot(d, d) / 4200.0;
       L += vec3(1.0, 0.93, 0.8) * uLamps[i].z / (1.0 + q * q * 0.6 + q * 0.9);
     }
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 4; i++) {
       vec2 d = w.xz - uCars[i].xy;
       vec2 f = uCars[i].zw;
       float ahead = dot(d, f);
@@ -37,7 +37,7 @@ const LIGHT_GLSL = /* glsl */`
       L += vec3(1.0, 0.92, 0.78) * beam * 1.1;
       // riflesso rosso dietro
       float back = smoothstep(-0.5, -2.5, ahead) * (1.0 - smoothstep(2.5, 9.0, -ahead)) * (1.0 - smoothstep(0.8, 2.6, side));
-      L += vec3(1.0, 0.05, 0.1) * back * (0.25 + (i == 0 ? uBrake.x : uBrake.y) * 0.7);
+      L += vec3(1.0, 0.05, 0.1) * back * (0.25 + uBrake[i] * 0.7);
     }
     return L;
   }
@@ -61,8 +61,8 @@ export function buildTrack(scene, T, { mobile = false, logoImg = null } = {}) {
   const lamps = placeTowers(T);
   const uniforms = {
     uLamps: { value: lamps.map((l) => new THREE.Vector3(l.x, l.z, l.k)) },
-    uCars: { value: [new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)] },
-    uBrake: { value: new THREE.Vector2() },
+    uCars: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(1e5, 1e5, 1, 0)) },
+    uBrake: { value: new THREE.Vector4() },
     uFogC: { value: FOG.clone() }, uFogD: { value: 0.0024 }, uCam: { value: new THREE.Vector3() },
   };
   // le uniform di luce sono condivise da tutti i materiali della pista
@@ -94,8 +94,10 @@ export function buildTrack(scene, T, { mobile = false, logoImg = null } = {}) {
       ads.userData.update(performance.now() / 1000);
       uniforms.uCam.value.copy(camera.position);
       sky.position.copy(camera.position);
+      // le auto che non corrono finiscono lontanissime: niente fasci di luce
+      for (let i = 0; i < 4; i++) if (!cars[i]) uniforms.uCars.value[i].set(1e5, 1e5, 1, 0);
       cars.forEach((c, i) => {
-        if (!c) return;
+        if (!c || i > 3) return;
         uniforms.uCars.value[i].set(c.x, c.z, Math.cos(c.h), -Math.sin(c.h));
         uniforms.uBrake.value.setComponent(i, c.brakeLight || 0);
       });

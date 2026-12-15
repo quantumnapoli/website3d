@@ -78,6 +78,26 @@ button { touch-action: manipulation; }
 .online__dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #e0a526; vertical-align: 1px; }
 .online__dot.is-on { background: #3ccf6e; }
 .online__dot.is-off { background: #ff304f; }
+.online__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.online__code-big { margin: 0; display: flex; align-items: baseline; gap: 10px; }
+.online__code-big small { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .12em; }
+.online__code-big b { font-size: clamp(30px, 4vw, 40px); letter-spacing: .16em; line-height: 1; }
+.online__name {
+  width: 13ch; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(243, 242, 238, .28);
+  background: rgba(243, 242, 238, .08); color: var(--paper); font: inherit;
+}
+.online__name:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.roster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.roster li {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(243, 242, 238, .07); font-size: 14px; line-height: 1.2;
+}
+.roster li.is-me { background: rgba(243, 242, 238, .14); }
+.roster li.is-empty { color: var(--muted); background: none; border: 1px dashed rgba(243, 242, 238, .2); }
+.roster__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.roster__txt { display: grid; min-width: 0; }
+.roster__txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roster__txt small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .linkbtn { padding: 0; border: 0; background: none; color: var(--paper); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .start:disabled { opacity: .45; cursor: not-allowed; transform: none; }

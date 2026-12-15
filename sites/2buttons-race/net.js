@@ -1,11 +1,14 @@
-// Gioco online fra due persone: stanza con un codice di 4 lettere.
+// Gioco online da 2 a 4 persone: stanza con un codice di 4 lettere.
+// La stanza è simmetrica: non c'è un "creatore" da aspettare. Chi è entrato per primo (ora di ingresso più vecchia)
+// fa da host e dà il via; se esce, il ruolo passa da solo al successivo. Chiunque può premere "Start".
 // Il segnale passa da un canale "broadcast" (Supabase Realtime, protocollo Phoenix scritto qui senza librerie);
-// appena possibile i due browser si collegano direttamente con WebRTC (data channel non ordinato, senza ritrasmissioni)
+// appena possibile ogni coppia di browser si collega direttamente con WebRTC (rete a maglia: al massimo 6 collegamenti)
 // e lo stato delle auto viaggia da lì. Se il collegamento diretto non riesce, i messaggi passano dal canale.
-// Con ?net=local il canale è un BroadcastChannel del browser: due schede sulla stessa macchina (solo per le prove).
+// Con ?net=local il canale è un BroadcastChannel del browser: più schede sulla stessa macchina (solo per le prove).
 import { NET } from './net-config.js';
 
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+export const MAX_PLAYERS = 4;
 
 /** Codice stanza leggibile: niente lettere che si confondono (I, O, 0, 1). */
 export function roomCode() {
@@ -51,8 +54,14 @@ function supabaseChannel(room, onMsg, onState) {
     if (!joined) { if (queue.length < 50) queue.push(payload); return; }
     raw({ topic, event: 'broadcast', ref: String(++ref), payload: { type: 'broadcast', event: 'm', payload } });
   };
+  // il telefono torna in primo piano: se il socket è morto mentre la pagina era nascosta, si riapre subito
+  const wake = () => { if (!document.hidden && !closed && ws && ws.readyState > 1) { retry = 0; connect(); } };
+  document.addEventListener('visibilitychange', wake);
   connect();
-  return { send, close() { closed = true; raw({ topic, event: 'phx_leave', payload: {}, ref: String(++ref) }); clearInterval(hb); ws && ws.close(); } };
+  return {
+    send,
+    close() { closed = true; document.removeEventListener('visibilitychange', wake); raw({ topic, event: 'phx_leave', payload: {}, ref: String(++ref) }); clearInterval(hb); ws && ws.close(); },
+  };
 }
 
 function localChannel(room, onMsg, onState) {
@@ -64,119 +73,182 @@ function localChannel(room, onMsg, onState) {
 
 export const netAvailable = () => new URLSearchParams(location.search).get('net') === 'local' || !!(NET.url && NET.key);
 
+// identità nella stanza: resta la stessa se la pagina si ricarica (succede sui telefoni quando si cambia app
+// per mandare il link), così chi ha creato la stanza resta il primo e nessuno resta ad aspettare
+function identity(code) {
+  const k = `twobuttons-race-room-${code}`;
+  try {
+    const old = JSON.parse(sessionStorage.getItem(k) || 'null');
+    if (old && old.id && old.t0) return old;
+  } catch (e) { /* niente */ }
+  const id = { id: Math.random().toString(36).slice(2, 10), t0: Date.now() };
+  try { sessionStorage.setItem(k, JSON.stringify(id)); } catch (e) { /* niente */ }
+  return id;
+}
+
 // --------------------------------------------------------------------------------------------
-// Stanza: chi crea è l'host (posizione 1 in griglia), chi entra è l'ospite
+// Stanza
 // --------------------------------------------------------------------------------------------
 /**
- * joinRoom(code, { host, onMessage(msg), onPeer(bool), onStatus(text) })
- * Restituisce { send(msg), sendFast(msg), close(), link: 'diretto' | 'relay' }.
- * send: messaggi importanti (sempre consegnati: canale o data channel affidabile).
- * sendFast: stato delle auto (data channel non affidabile; senza WebRTC passa dal canale, a frequenza ridotta).
+ * joinRoom(code, { getInfo(), onMessage(msg, fromId), onMembers(list), onStatus(text) })
+ * getInfo(): quello che gli altri vedono di me (nome, auto, colore).
+ * onMembers(list): [{ id, t0, info, me, direct }] in ordine di posto (il primo è l'host), al massimo 4.
+ * Restituisce { me, members(), send(msg, toId?), sendFast(msg), refresh(), close() }.
  */
-export function joinRoom(code, { host, onMessage, onPeer, onStatus }) {
-  const me = Math.random().toString(36).slice(2, 10);
+export function joinRoom(code, { getInfo, onMessage, onMembers, onStatus }) {
+  const { id: me, t0 } = identity(code);
+  const sid = Math.random().toString(36).slice(2, 8);   // cambia a ogni caricamento della pagina
   const local = new URLSearchParams(location.search).get('net') === 'local';
-  let peer = null, lastSeen = 0, pc = null, dcFast = null, dcSafe = null, makingOffer = false;
-  const api = { link: 'relay', peer: () => !!peer, close };
+  const peers = new Map();      // id → { t0, info, seen, pc, fast, safe, direct, makingOffer }
+  let lastList = '';
+  const api = { me, t0 };
 
   const ch = (local ? localChannel : supabaseChannel)(code, onSignal, (s) => {
-    if (s === 'open') { onStatus('waiting'); ch.send({ k: 'hello', from: me, host }); }
+    if (s === 'open') { onStatus('open'); hello(); }
     if (s === 'error') onStatus('error');
     if (s === 'reconnecting') onStatus('reconnecting');
   });
+  const hello = (to) => ch.send({ k: 'hello', from: me, sid, t0, info: getInfo(), to });
 
-  // presenza: un saluto ogni 2 s; se l'altro tace per 6 s è uscito
+  // presenza: un saluto ogni 2 s; chi tace per 15 s è uscito (un telefono lento può fermarsi qualche secondo mentre
+  // prepara la grafica); chi chiude la pagina manda "bye" ed esce subito
   const ping = setInterval(() => {
-    ch.send({ k: 'hello', from: me, host });
-    if (peer && performance.now() - lastSeen > 6000) dropPeer();
+    hello();
+    const now = performance.now();
+    for (const [id, p] of peers) if (now - p.seen > 15000) drop(id);
   }, 2000);
 
-  function dropPeer() {
-    peer = null; api.link = 'relay';
-    if (pc) { pc.close(); pc = null; dcFast = dcSafe = null; }
-    onPeer(false);
+  function members() {
+    const list = [{ id: me, t0, info: getInfo(), me: true, direct: true }];
+    for (const [id, p] of peers) list.push({ id, t0: p.t0, info: p.info, me: false, direct: p.direct });
+    list.sort((a, b) => a.t0 - b.t0 || (a.id < b.id ? -1 : 1));
+    return list;
+  }
+  function changed(force) {
+    const list = members();
+    const sig = JSON.stringify(list.map((m) => [m.id, m.info, m.direct]));
+    if (!force && sig === lastList) return;
+    lastList = sig;
+    onMembers(list);
+  }
+  function drop(id) {
+    const p = peers.get(id);
+    if (!p) return;
+    if (p.pc) p.pc.close();
+    peers.delete(id);
+    changed(true);
   }
 
   function onSignal(m) {
     if (!m || m.from === me) return;
     if (m.to && m.to !== me) return;
-    if (peer && m.from !== peer) return;     // la stanza è per due: un terzo viene ignorato
-    lastSeen = performance.now();
-    if (m.k === 'hello' || m.k === 'hi') {
-      if (m.host === host) { onStatus(host ? 'taken' : 'nohost'); return; }
-      if (!peer) {
-        peer = m.from; onPeer(true);
-        if (m.k === 'hello') ch.send({ k: 'hi', from: me, to: peer, host });
-        if (host) startRtc();                 // è l'host a proporre il collegamento diretto
+    let p = peers.get(m.from);
+    if (m.k === 'bye') { drop(m.from); return; }
+    if (m.k === 'hello') {
+      // stesso giocatore con la pagina ricaricata: il vecchio collegamento diretto non vale più
+      if (p && p.sid !== m.sid) { if (p.pc) p.pc.close(); peers.delete(m.from); p = null; }
+      if (!p) {
+        p = { sid: m.sid, t0: m.t0, info: m.info, seen: 0, pc: null, fast: null, safe: null, direct: false, makingOffer: false };
+        peers.set(m.from, p);
+        hello(m.from);                       // risposta subito: l'altro mi vede senza aspettare il prossimo giro
+        if (me < m.from) startRtc(m.from, p); // il collegamento diretto lo propone l'id più basso
       }
+      p.t0 = m.t0; p.info = m.info; p.seen = performance.now();
+      changed();
       return;
     }
-    if (m.k === 'bye') { dropPeer(); return; }
-    if (m.k === 'rtc') { onRtc(m); return; }
-    if (m.k === 'msg') onMessage(m.d);
+    if (!p) return;
+    p.seen = performance.now();
+    if (m.k === 'rtc') { onRtc(m.from, p, m); return; }
+    if (m.k === 'msg') {
+      // stato delle auto arrivato dal relay mentre c'è il collegamento diretto: è un doppione
+      if (m.fast && p.direct) return;
+      onMessage(m.d, m.from);
+    }
   }
 
-  // ------------------------------------------------------------------ WebRTC
-  function wire(dc) {
-    dc.onopen = () => { if (dcFast && dcFast.readyState === 'open' && dcSafe && dcSafe.readyState === 'open') { api.link = 'direct'; onStatus('direct'); } };
-    dc.onclose = () => { api.link = 'relay'; };
-    dc.onmessage = (e) => { lastSeen = performance.now(); try { onMessage(JSON.parse(e.data)); } catch (err) { /* messaggio rotto */ } };
-  }
-  function newPc() {
-    if (typeof RTCPeerConnection === 'undefined') return null;
-    pc = new RTCPeerConnection({ iceServers: ICE });
-    pc.onicecandidate = (e) => { if (e.candidate) ch.send({ k: 'rtc', from: me, to: peer, ice: e.candidate.toJSON() }); };
-    pc.ondatachannel = (e) => {
-      if (e.channel.label === 'fast') dcFast = e.channel; else dcSafe = e.channel;
-      wire(e.channel);
+  // ------------------------------------------------------------------ WebRTC, uno per ogni altro giocatore
+  function wire(id, p, dc) {
+    dc.onopen = () => {
+      if (p.fast && p.fast.readyState === 'open' && p.safe && p.safe.readyState === 'open') { p.direct = true; changed(); }
     };
-    pc.onconnectionstatechange = () => { if (pc && pc.connectionState === 'failed') { api.link = 'relay'; onStatus('relay'); } };
+    dc.onclose = () => { p.direct = false; changed(); };
+    dc.onmessage = (e) => { p.seen = performance.now(); try { onMessage(JSON.parse(e.data), id); } catch (err) { /* messaggio rotto */ } };
+  }
+  function newPc(id, p) {
+    if (typeof RTCPeerConnection === 'undefined') return null;
+    if (p.pc) p.pc.close();
+    const pc = new RTCPeerConnection({ iceServers: ICE });
+    p.pc = pc; p.direct = false;
+    pc.onicecandidate = (e) => { if (e.candidate) ch.send({ k: 'rtc', from: me, to: id, ice: e.candidate.toJSON() }); };
+    pc.ondatachannel = (e) => {
+      if (e.channel.label === 'fast') p.fast = e.channel; else p.safe = e.channel;
+      wire(id, p, e.channel);
+    };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') { p.direct = false; changed(); } };
     return pc;
   }
-  async function startRtc() {
-    if (!newPc()) return;
-    dcFast = pc.createDataChannel('fast', { ordered: false, maxRetransmits: 0 });
-    dcSafe = pc.createDataChannel('safe');
-    wire(dcFast); wire(dcSafe);
-    makingOffer = true;
+  async function startRtc(id, p) {
+    const pc = newPc(id, p);
+    if (!pc) return;
+    p.fast = pc.createDataChannel('fast', { ordered: false, maxRetransmits: 0 });
+    p.safe = pc.createDataChannel('safe');
+    wire(id, p, p.fast); wire(id, p, p.safe);
+    p.makingOffer = true;
     try {
       await pc.setLocalDescription(await pc.createOffer());
-      ch.send({ k: 'rtc', from: me, to: peer, sdp: pc.localDescription.toJSON() });
-    } finally { makingOffer = false; }
+      ch.send({ k: 'rtc', from: me, to: id, sdp: pc.localDescription.toJSON() });
+    } catch (err) { console.warn('WebRTC', err); } finally { p.makingOffer = false; }
   }
-  async function onRtc(m) {
+  async function onRtc(id, p, m) {
     try {
       if (m.sdp) {
         if (m.sdp.type === 'offer') {
-          if (pc) pc.close();
-          newPc();
+          const pc = newPc(id, p);
+          if (!pc) return;
           await pc.setRemoteDescription(m.sdp);
           await pc.setLocalDescription(await pc.createAnswer());
-          ch.send({ k: 'rtc', from: me, to: peer, sdp: pc.localDescription.toJSON() });
-        } else if (pc && !makingOffer) await pc.setRemoteDescription(m.sdp);
-      } else if (m.ice && pc) await pc.addIceCandidate(m.ice);
+          ch.send({ k: 'rtc', from: me, to: id, sdp: pc.localDescription.toJSON() });
+        } else if (p.pc && !p.makingOffer) await p.pc.setRemoteDescription(m.sdp);
+      } else if (m.ice && p.pc) await p.pc.addIceCandidate(m.ice);
     } catch (err) { console.warn('WebRTC', err); }
   }
 
   // ------------------------------------------------------------------ invio
-  let relayT = 0;
-  api.send = (d) => {
-    if (dcSafe && dcSafe.readyState === 'open') dcSafe.send(JSON.stringify(d));
-    else ch.send({ k: 'msg', from: me, to: peer, d });
+  /** messaggi importanti, a tutti o a uno solo: canale affidabile diretto, altrimenti il relay */
+  api.send = (d, to) => {
+    let relay = false;
+    for (const [id, p] of peers) {
+      if (to && id !== to) continue;
+      if (p.safe && p.safe.readyState === 'open') p.safe.send(JSON.stringify(d));
+      else relay = true;
+    }
+    if (relay) ch.send({ k: 'msg', from: me, to, d });
   };
+  /** stato delle auto: diretto senza ritrasmissioni; chi non ha il diretto lo riceve dal relay a 10 Hz */
+  let relayT = 0;
   api.sendFast = (d) => {
-    if (dcFast && dcFast.readyState === 'open') { dcFast.send(JSON.stringify(d)); return; }
-    // senza collegamento diretto: al massimo 10 messaggi al secondo sul canale
+    let relay = false;
+    const s = JSON.stringify(d);
+    for (const p of peers.values()) {
+      if (p.fast && p.fast.readyState === 'open' && p.direct) p.fast.send(s);
+      else relay = true;
+    }
+    if (!relay) return;
     const now = performance.now();
     if (now - relayT < 100) return;
     relayT = now;
-    ch.send({ k: 'msg', from: me, to: peer, d });
+    ch.send({ k: 'msg', from: me, fast: true, d });
   };
-  function close() {
+  api.members = members;
+  api.refresh = () => { hello(); changed(true); };
+  api.close = () => {
     clearInterval(ping);
     ch.send({ k: 'bye', from: me });
-    if (pc) pc.close();
+    for (const p of peers.values()) if (p.pc) p.pc.close();
     setTimeout(() => ch.close(), 100);
-  }
+  };
+  // al primo giro la lista contiene solo me
+  setTimeout(() => changed(true), 0);
   return api;
 }

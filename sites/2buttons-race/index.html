@@ -41,13 +41,13 @@
 
     <div class="menu__group" role="radiogroup" aria-label="Mode">
       <button class="mode is-on" type="button" role="radio" aria-checked="true" data-mode="cpu">
-        <b>Vs computer</b><span>You against the CPU</span>
+        <b>Vs computer</b><span>You against 1 to 3 CPUs</span>
       </button>
       <button class="mode" type="button" role="radio" aria-checked="false" data-mode="duo">
         <b>Two players</b><span>Same keyboard, split screen</span>
       </button>
       <button class="mode" type="button" role="radio" aria-checked="false" data-mode="online">
-        <b>Online</b><span>Two devices, one room</span>
+        <b>Online</b><span>2 to 4 players, any device</span>
       </button>
     </div>
 
@@ -62,8 +62,13 @@
         </form>
       </div>
       <div class="online__room js-room" hidden>
+        <div class="online__head">
+          <p class="online__code-big"><small>Room</small><b class="js-room-code">----</b></p>
+          <button class="btn btn--solid js-copy" type="button">Invite friends</button>
+        </div>
         <p class="online__status"><span class="online__dot js-net-dot"></span><span class="js-net-status">Connecting…</span></p>
-        <p class="online__share">Room <b class="js-room-code">----</b> · <button class="linkbtn js-copy" type="button">Copy invite link</button> · <button class="linkbtn js-leave" type="button">Leave</button></p>
+        <ol class="roster js-roster" aria-label="Players in the room"></ol>
+        <p class="online__share"><label for="net-name">Your name</label> <input id="net-name" class="online__name" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Driver"> · <button class="linkbtn js-leave" type="button">Leave room</button></p>
       </div>
     </div>
 
@@ -86,6 +91,14 @@
           <button class="chip" type="button" role="radio" aria-checked="false" data-v="5">5</button>
         </div>
       </div>
+      <div class="js-rivals">
+        <h2 class="menu__label" id="rivals-label">Rivals</h2>
+        <div class="chips" role="radiogroup" aria-labelledby="rivals-label" data-group="rivals">
+          <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="1">1</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-v="2">2</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-v="3">3</button>
+        </div>
+      </div>
       <div class="js-level">
         <h2 class="menu__label" id="level-label">Computer</h2>
         <div class="chips" role="radiogroup" aria-labelledby="level-label" data-group="level">
@@ -104,7 +117,7 @@
       <p><span class="tag tag--p2">P2</span>arrows · <kbd>Right Shift</kbd> boost · <kbd>/</kbd> item · <kbd>Enter</kbd> reset</p>
       <p class="keys__note">Gamepads work too: one per player.</p>
     </div>
-    <p class="keys js-keys-online" hidden>Send the invite link to a friend. The room creator starts the race. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost</p>
+    <p class="keys js-keys-online" hidden>Share the invite link: up to 4 players, phones too. When everyone is in, anyone can press Start. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost</p>
     <p class="keys js-keys-touch" hidden>Steer with the arrows on the left, gas and brake on the right.</p>
 
     <details class="items">
