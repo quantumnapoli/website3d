@@ -1,0 +1,71 @@
+:root {
+  --bg: #d9d4cb;
+  --bg-deep: #a9a298;
+  --ink: #17150f;
+  --muted: #4a453c;
+  --accent: #9a5d1c;
+  --loader-bg: #17150f;
+  --loader-fg: #efe9dd;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Familjen Grotesk', system-ui, sans-serif;
+}
+
+html { background: var(--bg-deep); }
+body {
+  color: var(--ink);
+  font: 400 clamp(16px, 1.1vw, 18px)/1.55 var(--sans);
+  background: radial-gradient(120% 80% at 50% 38%, #f1ece3 0%, var(--bg) 45%, var(--bg-deep) 100%) fixed;
+}
+
+.nav {
+  position: fixed; inset: 0 0 auto; z-index: 10;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 22px clamp(18px, 4vw, 48px);
+  font-size: 14px;
+}
+.nav__logo { font: 400 24px/1 var(--serif); letter-spacing: .01em; }
+.nav__src { color: var(--muted); text-align: right; }
+
+main { position: relative; z-index: 2; }
+
+.hero {
+  min-height: 100svh;
+  display: grid; align-content: end; gap: 14px;
+  padding: 0 clamp(18px, 4vw, 48px) clamp(40px, 9vh, 96px);
+}
+.kicker { margin: 0; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.hero__title { margin: 0; font: 400 clamp(64px, 13vw, 200px)/.9 var(--serif); letter-spacing: -.02em; }
+.hero__lead { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.4vw, 21px); color: var(--muted); }
+.hero__hint { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+
+.story { position: relative; }
+.chapter {
+  min-height: 100svh;
+  display: grid; align-content: center; gap: 10px;
+  max-width: 30rem;
+  padding: 0 clamp(18px, 4vw, 48px);
+}
+.chapter--right { margin-left: auto; }
+.chapter__n { font: 400 22px/1 var(--serif); color: var(--accent); }
+.chapter h2 { margin: 0; font: 400 clamp(40px, 5vw, 68px)/1 var(--serif); }
+.chapter p { margin: 0; color: var(--muted); max-width: 36ch; }
+
+.outro {
+  min-height: 80svh;
+  display: grid; place-content: center; text-align: center; gap: 12px;
+  padding: 0 18px;
+}
+.outro h2 { margin: 0; font: 400 clamp(48px, 8vw, 120px)/1 var(--serif); }
+.outro__src { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* testo leggibile sopra il 3D su schermi stretti */
+@media (max-width: 760px) {
+  .chapter { align-content: end; padding-bottom: 12vh; }
+  .chapter p, .hero__lead { background: color-mix(in srgb, var(--bg) 78%, transparent); padding: 10px 12px; border-radius: 6px; }
+  .nav { background: color-mix(in srgb, var(--bg) 88%, transparent); padding-block: 14px; }
+  .nav__src { max-width: 52vw; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__hint { display: none; }
+}

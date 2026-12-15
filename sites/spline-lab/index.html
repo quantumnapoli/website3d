@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spline Lab — Il carosello</title>
+  <meta name="description" content="Test tecnico: un carosello di lattine e bottiglie modellato in Spline, caricato come GLB e vestito con materiali procedurali nel motore Three.js.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c58b3a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span>Spline Lab</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <span class="nav__logo">Spline Lab</span>
+    <span class="nav__src" data-source>Caricamento del modello…</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="kicker" data-reveal>Laboratorio · da Spline a Three.js</p>
+      <h1 class="hero__title" data-split>Il carosello</h1>
+      <p class="hero__lead" data-reveal>Modellato in Spline. Luce, materiali e movimento nascono qui, nel nostro motore.</p>
+      <p class="hero__hint" data-reveal>Scorri</p>
+    </section>
+
+    <div class="story">
+      <article class="chapter">
+        <span class="chapter__n">01</span>
+        <h2>Forme da Spline</h2>
+        <p>Lattine e bottiglie sono profili di rivoluzione disegnati in Spline con le proporzioni di un formato da 33&nbsp;cl.</p>
+      </article>
+      <article class="chapter chapter--right">
+        <span class="chapter__n">02</span>
+        <h2>Materiali nostri</h2>
+        <p>Il GLB porta la forma. Alluminio spazzolato, vetro che lascia passare la luce, carta incisa e terrazzo sono disegnati in codice.</p>
+      </article>
+      <article class="chapter">
+        <span class="chapter__n">03</span>
+        <h2>Luce da studio</h2>
+        <p>Riflessi da un ambiente fotografico prefiltrato, ombre morbide sul piano, una luce calda di taglio da dietro.</p>
+      </article>
+      <article class="chapter chapter--right">
+        <span class="chapter__n">04</span>
+        <h2>Guidato dallo scroll</h2>
+        <p>Ogni tratto di pagina porta avanti due prodotti. Sul telefono il vetro passa a una versione più leggera.</p>
+      </article>
+    </div>
+
+    <section class="outro">
+      <h2 data-split="words">Fine del test</h2>
+      <p data-source class="outro__src"></p>
+    </section>
+  </main>
+</body>
+</html>

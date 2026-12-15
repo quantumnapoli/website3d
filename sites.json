@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "spline-lab",
+      "name": "Spline Lab — Il carosello",
+      "sector": "lab",
+      "status": "local",
+      "lab": false,
+      "category": "Test tecnico · Spline → GLB → Three.js",
+      "concept": "Carosello di lattine e bottiglie modellato in Spline, materiali procedurali nel motore",
+      "colors": {
+        "bg": "#d9d4cb",
+        "fg": "#17150f",
+        "accent": "#9a5d1c"
+      }
     }
   ]
 }
