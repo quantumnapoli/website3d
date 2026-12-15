@@ -85,6 +85,7 @@ button { touch-action: manipulation; }
 .keys p { margin: 0; }
 .keys[hidden] { display: none; }
 .keys__note { opacity: .8; }
+.credits { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
 kbd {
   display: inline-block; min-width: 22px; margin: 0 2px; padding: 1px 6px; border-radius: 5px; text-align: center;
   font: 700 11px/18px 'Gatega', system-ui, sans-serif; color: var(--paper); background: rgba(243, 242, 238, .14);

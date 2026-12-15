@@ -17,6 +17,12 @@ Richieste del committente in conversazione, testuali:
 >
 > Nel frattempo inizio a fare il sistema per giocare con tastiera condivisa, oppure magari contro il computer. Fai la pista.
 
+Seconda auto, caricata come file `Mercedes_Benz_300_SL_1954.blend`:
+
+> Give credit to Tobias-Pisarovic
+
+> se è dettagliato ne prendo uno  più leggero
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -25,6 +31,13 @@ Richieste del committente in conversazione, testuali:
 - **Materiali**: da `sites/2buttons-drive/`: modello `media/mustang.glb` (1,35 MB), livelli del logo
   (`media/layer-*.svg`, `media/logo-two-buttons.svg`), font Gatega, `engine-sound.js` (con mix per auto
   e contesto audio condiviso) ed `effects.js`.
+- **Seconda auto**: Mercedes-Benz 300 SL (1954), **modello 3D di Tobias-Pisarovic** (credito richiesto dal
+  committente, visibile nel menu del sito). Dal `.blend` originale (16 MB, circa 1,7 milioni di poligoni) con
+  Blender 4.0 in modalità batch: modificatori applicati, cruscotto, strumenti e rivestimenti interni tolti, ruote
+  separate in quattro nodi `Wheel_FL/FR/BL/BR` con il perno al centro, muso girato verso +X, riduzione a circa
+  186 mila triangoli (150 mila carrozzeria, 9 mila per ruota), texture tolte (i materiali li rifà `car.js` per
+  nome), compressione Draco con gltf-transform: `media/mercedes-300sl.glb`, 848 KB. Il modello ridotto è stato
+  controllato con un render prima di usarlo: la forma regge, non serve un modello più leggero.
 - **Pista**: il modello CGTrader mostrato dal committente **non è stato comprato né usato**. La pista è generata
   dal codice (tracciato a spline), con una forma ispirata a quella dell'immagine: ovale con un misto interno.
   Motivi: i materiali di quel modello sono nodi di Blender (non si esportano in glTF), il peso sul web,
@@ -43,9 +56,10 @@ Richieste del committente in conversazione, testuali:
   scacchi del traguardo e caselle della griglia disegnati in uno shader; pozze di luce di 14 torri e fasci dei
   fari delle auto calcolati negli shader di asfalto e prato. Muri con pannelli LED del logo, tribuna con il
   pubblico, alberi, cielo con stelle.
-- **Auto** (`car.js`): un GLB caricato una volta e clonato; vernice per pilota (P1 blu, P2/CPU rossa), logo su
-  portiere e cofano, ruote che girano e sterzano, fari e fanali (più forti in frenata), fiamme agli scarichi,
-  ombra morbida. Per la seconda auto del committente basta aggiungere una voce in `MODELS`.
+- **Auto** (`car.js`): P1 guida la Mustang (blu), P2 o il computer la Mercedes 300 SL (rossa). Ogni GLB è caricato
+  una volta e clonato; logo su portiere e cofano, ruote che girano e sterzano, fari e fanali (più forti in
+  frenata), fiamme agli scarichi, ombra morbida. Ogni voce di `MODELS` dichiara misure, nodi delle ruote,
+  materiali da sostituire, fari e scarichi.
 - **Fisica** (`car-sim.js`): cambio automatico a cinque marce, freno, retromarcia, boost; sterzo limitato
   dall'aderenza (sottosterzo, stridio e fumo oltre il limite); erba che rallenta; muri e urti fra le auto
   risolti a 120 Hz.
@@ -70,7 +84,6 @@ Richieste del committente in conversazione, testuali:
 
 - **Gioco online fra due persone**: serve un canale in tempo reale (proposto Supabase Realtime). I comandi sono
   già separati per pilota, quindi un pilota "remoto" si aggiunge accanto a tastiera, gamepad e IA.
-- **Seconda auto**: in attesa del modello del committente.
 
 ## Struttura
 

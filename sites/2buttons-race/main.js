@@ -20,7 +20,10 @@ document.documentElement.classList.toggle('is-touch', touch);
 const T = sampleTrack(2);
 const L = T.length;
 const GRID = [{ s: L - 11.4, lat: 3.2 }, { s: L - 20.4, lat: -3.2 }];
-const PAINT = [{ color: '#1f35c9', metal: 0.55, css: '#2438d9' }, { color: '#c4122e', metal: 0.5, css: '#ff304f' }];
+const PAINT = [
+  { model: 'mustang', color: '#1f35c9', metal: 0.55, css: '#2438d9' },
+  { model: 'mercedes', color: '#c4122e', metal: 0.5, css: '#ff304f' },
+];
 const BEST_KEY = 'twobuttons-race-bestlap';
 
 const cfg = { mode: 'cpu', laps: 3, level: 'normal' };
@@ -65,12 +68,11 @@ const players = [0, 1].map((i) => ({
 }));
 players.forEach((p) => { p.last = p.sim.s; });
 
-const modelReady = loadModel('mustang').then((tpl) => {
-  players.forEach((p, i) => {
-    p.vis = createCar(scene, tpl, 'mustang', { paint: PAINT[i].color, metal: PAINT[i].metal });
-    p.vis.update(p.sim, 0, 0);
-  });
-}).catch((e) => console.warn('Modello non caricato', e));
+// P1 guida la Mustang, P2 (o il computer) la Mercedes-Benz 300 SL
+const modelReady = Promise.all(players.map((p, i) => loadModel(PAINT[i].model).then((tpl) => {
+  p.vis = createCar(scene, tpl, PAINT[i].model, { paint: PAINT[i].color, metal: PAINT[i].metal });
+  p.vis.update(p.sim, 0, 0);
+}))).catch((e) => console.warn('Modello non caricato', e));
 
 boot([modelReady, new Promise((r) => { if (logoImg.complete) r(); else logoImg.onload = logoImg.onerror = r; })], {
   onReady: () => gsap.from('.menu', { autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out', delay: 0.3 }),

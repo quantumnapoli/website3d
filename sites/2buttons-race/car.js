@@ -1,7 +1,7 @@
 // Auto della gara: un modello GLB caricato una volta e clonato per ogni pilota, con vernice propria,
 // ruote che girano e sterzano, fari e fanali accesi, fiamme dagli scarichi, logo sulle portiere e sul cofano.
-// Il modello è in "unità del modello" (Mustang: lunga 6,97 unità, muso verso +X): qui viene scalato in metri.
-// Per aggiungere un'altra auto basta una nuova voce in MODELS con le sue misure.
+// Il modello è in "unità del modello" (muso verso +X, asse delle ruote lungo Z): qui viene scalato in metri.
+// Ogni voce di MODELS dice misure, ruote (nodi da far girare), materiali da sostituire, fari e scarichi.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -26,6 +26,51 @@ export const MODELS = {
     ],
     doorLogo: { x: -0.6, y: 0.56, w: 1.12 },
     hoodLogo: { x: 2.3, w: 0.78 },
+    // ruote: centro = pneumatico; girano tutti i nodi M_Wheel<angolo>* tranne i freni
+    wheel: (root, c) => ({
+      center: root.getObjectByName(`M_Wheel${c}Tire`).getWorldPosition(new THREE.Vector3()),
+      parts: root.children.filter((o) => o.name.startsWith(`M_Wheel${c}`) && !/brake/i.test(o.name)),
+    }),
+    materials: (m) => ({
+      M_Paintjob1: m.paint, M_PaintJob2: m.paint,
+      M_ChromeTrim: m.chrome, M_ChromeTrim2: m.chrome, M_Rim2: m.chrome, M_Mirror1: m.chrome,
+      M_Glass1: m.glass, M_WindShield: m.glass,
+      M_HeadLight1: m.headBulb, M_HeadLight2: m.headGlass,
+      M_Tailight1: m.tail, M_Tailight2: m.tailGlass,
+      M_dark: m.dark,
+    }),
+    paintNames: ['M_Paintjob1', 'M_PaintJob2'],
+  },
+  // Mercedes-Benz 300 SL (1954), modello 3D di Tobias-Pisarovic: convertito da .blend, senza abitacolo
+  // di dettaglio, ridotto a circa 186 mila triangoli e compresso Draco. Unità = metri, ruote già separate.
+  mercedes: {
+    url: 'media/mercedes-300sl.glb',
+    length: 4.52,
+    units: 4.763,
+    center: [1.022, 0],
+    wheelY: 0.372, wheelR: 0.372,
+    badges: [],
+    exhaust: { x: -1.33, y: 0.275, z: [-0.52] },
+    lamps: [
+      ...[[3.3, 0.72, 0.75], [3.3, 0.72, -0.75]].map((p) => ({ kind: 'head', p, size: 0.45, color: '#fff1d6' })),
+      ...[[-1.12, 0.46, 0.6], [-1.12, 0.46, -0.6]].map((p) => ({ kind: 'tail', p, size: 0.7, color: '#ff1634' })),
+    ],
+    doorLogo: { x: 1.2, y: 0.72, w: 0.86 },
+    hoodLogo: { x: 2.55, w: 0.62 },
+    wheel: (root, c) => {
+      const n = root.getObjectByName(`Wheel_${c}`);
+      return { center: n.getWorldPosition(new THREE.Vector3()), parts: [n] };
+    },
+    materials: (m) => ({
+      'Mercedes Benz 300 SL 1954': m.paint,
+      metal: m.chrome, 'metal rough': m.chrome, Mirror: m.chrome,
+      Glass: m.glass,
+      light: m.headBulb, 'light glass': m.headGlass,
+      'light.001': m.tail,
+      'Tyre.001': m.rubber, 'Tyre.002': m.rubber,
+      'metal black': m.dark, black: m.dark, cooler: m.dark,
+    }),
+    paintNames: ['Mercedes Benz 300 SL 1954'],
   },
 };
 
@@ -89,11 +134,10 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
   root.add(body);
   const corners = {};
   for (const c of ['FL', 'FR', 'BL', 'BR']) {
-    const tire = root.getObjectByName(`M_Wheel${c}Tire`);
-    const center = tire.getWorldPosition(new THREE.Vector3());
+    const { center, parts } = def.wheel(root, c);
     const steer = new THREE.Group(); steer.position.copy(center); root.add(steer);
     const spin = new THREE.Group(); steer.add(spin);
-    root.children.slice().forEach((o) => { if (o.name.startsWith(`M_Wheel${c}`) && !/brake/i.test(o.name)) spin.attach(o); });
+    parts.forEach((o) => spin.attach(o));
     corners[c] = { steer, spin, center };
   }
   root.children.slice().forEach((o) => {
@@ -175,14 +219,9 @@ function setupMaterials(root, def, color, metal) {
   const headGlass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transparent: true, opacity: 0.35 });
   const tail = new THREE.MeshStandardMaterial({ color: '#2a0006', emissive: '#ff1030', emissiveIntensity: 2.6 });
   const tailGlass = new THREE.MeshPhysicalMaterial({ color: '#ff3048', roughness: 0.1, transparent: true, opacity: 0.45, emissive: '#ff1030', emissiveIntensity: 1 });
-  const map = {
-    M_Paintjob1: paint, M_PaintJob2: paint,
-    M_ChromeTrim: chrome, M_ChromeTrim2: chrome, M_Rim2: chrome, M_Mirror1: chrome,
-    M_Glass1: glass, M_WindShield: glass,
-    M_HeadLight1: headBulb, M_HeadLight2: headGlass,
-    M_Tailight1: tail, M_Tailight2: tailGlass,
-    M_dark: new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.9 }),
-  };
+  const dark = new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.9 });
+  const rubber = new THREE.MeshStandardMaterial({ color: '#111113', roughness: 0.92 });
+  const map = def.materials({ paint, chrome, glass, headBulb, headGlass, tail, tailGlass, dark, rubber });
   const paintMeshes = [];
   // i materiali originali condivisi fra i cloni vengono sostituiti solo dove serve: gli altri restano condivisi
   root.traverse((o) => {
@@ -190,7 +229,7 @@ function setupMaterials(root, def, color, metal) {
     if (!o.isMesh) return;
     const name = o.material && o.material.name;
     if (map[name]) o.material = map[name];
-    if (name === 'M_Paintjob1' || name === 'M_PaintJob2') paintMeshes.push(o);
+    if (def.paintNames.includes(name)) paintMeshes.push(o);
   });
   return { paint, tail, tailGlass, paintMeshes };
 }
