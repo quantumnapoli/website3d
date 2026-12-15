@@ -61,11 +61,16 @@
       <div class="hud__rpm" aria-hidden="true"><i class="js-rpm"></i></div>
       <div class="hud__gear">Gear <b class="js-gear">N</b></div>
     </div>
-    <button class="throttle" type="button" hidden data-hover aria-label="Hold to accelerate">
-      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="throttle__track" cx="60" cy="60" r="54"/><circle class="throttle__ring" cx="60" cy="60" r="54"/></svg>
-      <span>Hold</span>
-    </button>
-    <p class="hint" hidden>Hold the button, the space bar or the up arrow</p>
+    <div class="controls">
+      <button class="steer" type="button" data-dir="left" hidden aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="throttle" type="button" hidden data-hover aria-label="Hold to accelerate">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="throttle__track" cx="60" cy="60" r="54"/><circle class="throttle__ring" cx="60" cy="60" r="54"/></svg>
+        <span>Hold</span>
+      </button>
+      <button class="steer" type="button" data-dir="right" hidden aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="boost" type="button" hidden data-hover aria-label="Hold for boost"><span>Boost</span><i aria-hidden="true"></i></button>
+    </div>
+    <p class="hint" hidden>Hold to drive · ← → steer · Shift boost · drag to look around</p>
   </div>
 
   <div class="nogl">WebGL is not available in this browser: the test drive needs it.</div>

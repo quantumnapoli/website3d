@@ -15,6 +15,8 @@ Richieste del committente in conversazione, testuali:
 
 > Crea il test
 
+> molto bello, riusciamo aanche a muoverlo in tempo reale nello spazio 3d? possiamo aggiungere qualche effetto? tipo "turbo" con marmitat che scoppietta o altre cose?
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -43,6 +45,16 @@ Richieste del committente in conversazione, testuali:
 - **Suono**: V8 sintetizzato con la Web Audio API (`engine-sound.js`), nessun file audio: frequenza di scoppio
   giri ÷ 60 × 4, borbottio, distorsione col carico, filtro che si apre coi giri, rumore di gomme e vento, vuoto
   al cambio marcia, scoppiettio allo scarico quando si molla il gas ad alti giri, avviamento col motorino.
+- **Guida in tempo reale**: sterzo (frecce ← →, A/D o pulsanti ‹ ›) con cambio di corsia entro i bordi della
+  strada, imbardata del muso, ruote anteriori che sterzano, rollio della carrozzeria; camera che segue l'auto.
+  Col mouse si trascina per girare la camera attorno all'auto; dopo due secondi torna all'inquadratura.
+- **Turbo e boost**: Shift (o pulsante Boost, tenuto premuto) dà la spinta extra finché c'è carica (barra nel
+  pulsante, si ricarica da sola). Fiamma continua blu e rossa dai quattro scarichi, scie rosse, FOV che si allarga,
+  vignettatura. Il turbo fischia con la pressione e sfiata (blow-off) quando si molla il gas.
+- **Scarico che scoppietta**: al rilascio ad alti giri, al limitatore e a ogni cambiata in pressione, con fiammate
+  sincronizzate ai colpi sonori e luce arancione sulla strada (`effects.js`).
+- **Fumo**: partenza bruciando le gomme (posteriori che girano più veloci della strada, fumo e stridio) e sbuffi
+  dallo scarico a bassa velocità; stridio anche nelle sterzate brusche.
 - **Particelle**: scie di velocità accanto all'auto, luci lontane della città nei colori del logo.
 - **Morphing / trasformazione**: le due "o" del logo sulla portiera si separano con la spinta.
 - **Palette e font**: dal sito 2buttons: inchiostro `#060607`, carta `#f3f2ee`, blu e rosso del logo; Gatega.
@@ -60,7 +72,8 @@ Richieste del committente in conversazione, testuali:
 | file | contenuto |
 |---|---|
 | `main.js` | scena, simulazione, comandi, camera, strada (shader), lampioni, scie, logo come decalcomania |
-| `engine-sound.js` | motore sintetizzato |
+| `engine-sound.js` | motore sintetizzato, turbo, blow-off, stridio gomme |
+| `effects.js` | fiamme dagli scarichi e fumo |
 | `vendor/three-addons/` | GLTFLoader, DRACOLoader, DecalGeometry, RoomEnvironment di three r170 (stessa versione di `_shared`) |
 | `vendor/draco/` | decoder Draco (WASM) |
 | `media/` | modello, livelli del logo, miniatura |
@@ -76,7 +89,7 @@ Richieste del committente in conversazione, testuali:
 - [ ] Almeno una sezione pinned (deroga)
 - [x] Illuminazione dinamica e profondità (luci dei lampioni che passano sulla carrozzeria, fari, posteriori, nebbia)
 - [x] Effetti particellari
-- [x] Microinterazioni (cursore, pulsante a pressione con anello dei giri, tastiera)
+- [x] Microinterazioni (cursore, pulsante a pressione con anello dei giri, sterzo, boost con carica, tastiera, orbita col mouse)
 - [x] Fluidità mobile verificata solo in screenshot; 60 FPS da verificare su un dispositivo vero
 - [x] Caricamento ottimizzato (modello 1,35 MB)
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=2buttons-drive`)
@@ -90,4 +103,6 @@ Richieste del committente in conversazione, testuali:
   non è raggiungibile dall'ambiente cloud.
 - Verifiche: `scripts/test-sites.mjs` PASS; prova di guida automatica (avvio, gas tenuto premuto, quattro
   inquadrature) su desktop 1280×800 e mobile 390×844.
+- Guida in tempo reale ed effetti: prova automatica (partenza, sterzo, boost, rilascio, orbita) su desktop e mobile,
+  screenshot controllati, zero errori in console.
 - Da verificare su un dispositivo vero: il suono (in headless non si ascolta) e la fluidità a 60 FPS.

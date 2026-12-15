@@ -2,6 +2,8 @@
 // Una Mustang su una strada di notte: un pulsante accende il motore, l'altro (tenuto premuto) accelera.
 // Le ruote girano di distanza ÷ raggio, la strada scorre sotto l'auto, il suono del motore è sintetizzato
 // (engine-sound.js) e segue giri, carico e velocità. Lo scroll sposta la camera fra quattro inquadrature.
+// Si sterza fra le corsie, il boost spinge con fiamme blu e rosse, il turbo fischia e sfiata, lo scarico
+// scoppietta con fiammate vere (effects.js); trascinando col mouse si gira la camera attorno all'auto.
 import {
   THREE, gsap, smoothScroll, autoReveal, boot, scrollProgress, webglAvailable, noWebGLFallback,
   customCursor, createStage, isMobile, reducedMotion,
@@ -11,6 +13,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EngineSound } from './engine-sound.js';
+import { createFlames, createSmoke } from './effects.js';
 
 smoothScroll();
 customCursor();
@@ -29,31 +32,44 @@ const BADGES = ['M_GrillLogo1', 'M_GrillLogo2', 'M_BackLogo1', 'M_GasCapLogo', '
 // ---------------------------------------------------------------------------------------------
 // Simulazione: cambio a cinque marce, giri dal rapporto velocità/marcia, spinta che cala con la velocità
 // ---------------------------------------------------------------------------------------------
-const GEAR_TOP = [0, 58, 98, 142, 192, 250]; // velocità massima di ogni marcia (km/h), indice 0 = folle
+const GEAR_TOP = [0, 58, 98, 142, 192, 290]; // velocità massima di ogni marcia (km/h), indice 0 = folle
 const GEAR_PUSH = [0, 30, 21, 14, 9.5, 6];   // accelerazione a gas pieno (km/h al secondo)
 const IDLE = 850, REDLINE = 6900;
 
 const sim = {
-  on: false, throttle: 0, target: 0, kmh: 0, rpm: 0, gear: 0, shiftT: 0, dist: 0, accel: 0, spin: 0,
+  on: false, throttle: 0, target: 0, kmh: 0, rpm: 0, gear: 0, shiftT: 0, dist: 0, accel: 0,
+  spinF: 0, spinR: 0,
+  // sterzo e posizione laterale (z rispetto al centro della corsia), imbardata e accelerazione laterale
+  steerT: 0, steer: 0, lat: 0, latV: 0, latA: 0, yaw: 0,
+  // turbo e boost
+  spool: 0, boost: false, charge: 1, burn: 0, want: false,
+  events: [],
 };
+const LAT_MIN = -4.75, LAT_MAX = 0.6; // bordi della strada meno mezza auto
 
 function stepSim(dt) {
   if (!sim.on) return;
-  const wasDown = sim.throttle > 0.6;
-  sim.throttle += (sim.target - sim.throttle) * Math.min(1, dt * 9);
+  // boost: si consuma mentre è attivo, si ricarica da solo; tenerlo premuto equivale anche al gas
+  if (sim.boost) { sim.charge -= dt * 0.34; if (sim.charge <= 0) { sim.charge = 0; setBoost(false); } }
+  else sim.charge = Math.min(1, sim.charge + dt * 0.11);
+  const want = sim.target > 0 || sim.boost;
+  const wasWant = sim.want;
+  sim.want = want;
+  sim.throttle += ((want ? 1 : 0) - sim.throttle) * Math.min(1, dt * 9);
 
-  if (sim.gear === 0 && sim.target > 0) sim.gear = 1;
+  if (sim.gear === 0 && want) sim.gear = 1;
   let a;
   if (sim.shiftT > 0) {
     sim.shiftT -= dt;
-    a = -1.5;
-  } else if (sim.target > 0 && sim.gear > 0) {
+    a = sim.boost ? 4 : -1.5;
+  } else if (want && sim.gear > 0) {
     a = GEAR_PUSH[sim.gear] * sim.throttle * (1 - sim.kmh / 262);
+    if (sim.boost) a = Math.max(a, 0) + 15 * (1 - sim.kmh / 300);
   } else {
     a = -(3.5 + sim.kmh * 0.045); // rilascio: freno motore e attriti
   }
   sim.accel += (a - sim.accel) * Math.min(1, dt * 6);
-  sim.kmh = Math.min(255, Math.max(0, sim.kmh + a * dt));
+  sim.kmh = Math.min(sim.boost ? 290 : 255, Math.max(0, sim.kmh + a * dt));
 
   // giri: dalla velocità nella marcia inserita; da fermo o quasi la frizione slitta e i giri salgono col gas
   let rpm = IDLE;
@@ -64,18 +80,51 @@ function stepSim(dt) {
 
   // cambio automatico: su a 6.500 giri col gas, giù quando i giri scendono troppo
   if (sim.shiftT <= 0) {
-    if (sim.target > 0 && rpm > 6500 && sim.gear < 5) { sim.gear++; sim.shiftT = 0.22; sound.shift(); }
-    else if (sim.gear > 1 && rpm < (sim.target > 0 ? 2600 : 1500)) { sim.gear--; }
-    else if (sim.kmh < 1 && sim.target === 0) sim.gear = 0;
+    if (want && rpm > 6500 && sim.gear < 5) {
+      sim.gear++; sim.shiftT = 0.22; sound.shift();
+      // a ogni cambiata in pressione lo scarico spara un colpo
+      if (sim.spool > 0.5) sim.events.push({ type: 'pop', delays: sound.pop(1), power: 0.7 });
+    }
+    else if (sim.gear > 1 && rpm < (want ? 2600 : 1500)) { sim.gear--; }
+    else if (sim.kmh < 1 && !want) sim.gear = 0;
   }
   sim.rpm += (Math.min(rpm, REDLINE + 150) - sim.rpm) * Math.min(1, dt * 14);
-  // limitatore: a fondo scala vibra intorno alla linea rossa
-  if (sim.rpm > REDLINE && sim.target > 0) sim.rpm -= Math.random() * 260;
+  // limitatore: a fondo scala vibra intorno alla linea rossa e ogni tanto scoppia
+  if (sim.rpm > REDLINE && want) {
+    sim.rpm -= Math.random() * 260;
+    if (Math.random() < dt * 3) sim.events.push({ type: 'pop', delays: sound.pop(1), power: 0.6 });
+  }
 
-  // scoppiettio allo scarico quando si molla il gas ad alti giri
-  if (wasDown && sim.target === 0 && sim.rpm > 4300 && Math.random() < 0.75) sound.pop();
+  // turbo: la pressione sale col carico e con i giri, scende in fretta quando si molla
+  const rpmN = Math.min(1, sim.rpm / REDLINE);
+  const spoolT = want ? Math.min(1, sim.throttle * (0.3 + 0.7 * rpmN) + (sim.boost ? 0.35 : 0)) : 0;
+  sim.spool += (spoolT - sim.spool) * Math.min(1, dt * (want ? 1.5 : 6));
 
-  sound.set({ rpm: sim.rpm, load: sim.target > 0 ? sim.throttle : 0, speed: sim.kmh });
+  // si molla il gas: sfiato del turbo e scoppi allo scarico con fiammate
+  if (wasWant && !want) {
+    if (sim.spool > 0.4) sound.blowOff(Math.min(1, sim.spool * 1.2));
+    if (sim.rpm > 4000 && Math.random() < 0.85) sim.events.push({ type: 'pop', delays: sound.pop(), power: 1 });
+  }
+
+  // sterzo: la velocità laterale cresce con la velocità di marcia; ai bordi della strada l'auto si ferma
+  sim.steer += (sim.steerT - sim.steer) * Math.min(1, dt * 6);
+  const speedF = Math.min(1, sim.kmh / 25);
+  const latVT = -sim.steer * speedF * (2.4 + sim.kmh * 0.035);
+  const prevV = sim.latV;
+  sim.latV += (latVT - sim.latV) * Math.min(1, dt * 3.5);
+  sim.lat += sim.latV * dt;
+  if (sim.lat < LAT_MIN || sim.lat > LAT_MAX) { sim.lat = Math.min(LAT_MAX, Math.max(LAT_MIN, sim.lat)); sim.latV = 0; }
+  sim.latA += ((sim.latV - prevV) / Math.max(dt, 1e-3) - sim.latA) * Math.min(1, dt * 8);
+  const vUnits = Math.max(2, (sim.kmh / 3.6) / UNIT_M);
+  sim.yaw = -Math.atan2(sim.latV, vUnits) * 1.1;
+
+  // partenza bruciando le gomme: in prima, da quasi fermi, a gas pieno
+  sim.burn = want && sim.gear === 1 && sim.kmh < 40 && sim.throttle > 0.6 ? 1 - sim.kmh / 40 : 0;
+  const squeal = Math.max(sim.burn, Math.min(1, Math.max(0, Math.abs(sim.latA) - 1.2) / 5) * Math.min(1, sim.kmh / 40));
+  sound.squeal(squeal);
+
+  sound.set({ rpm: sim.rpm, load: want ? sim.throttle : 0, speed: sim.kmh });
+  sound.setTurbo(sim.spool, sim.boost);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -86,6 +135,7 @@ const $ = (s) => document.querySelector(s);
 const ignition = $('.ignition'), throttleBtn = $('.throttle'), hud = $('.hud'), hint = $('.hint');
 const kmhEl = $('.js-kmh'), rpmEl = $('.js-rpm'), gearEl = $('.js-gear'), ring = $('.throttle__ring');
 const soundBtn = $('.sound');
+const boostBtn = $('.boost'), steerBtns = document.querySelectorAll('.steer');
 
 ignition.addEventListener('click', async () => {
   ignition.disabled = true;
@@ -93,8 +143,9 @@ ignition.addEventListener('click', async () => {
   sim.on = true; sim.rpm = IDLE;
   gsap.to(ignition, { autoAlpha: 0, scale: 0.9, duration: 0.4, onComplete: () => ignition.remove() });
   setTimeout(() => {
-    hud.hidden = false; throttleBtn.hidden = false; hint.hidden = false;
-    gsap.from([hud, throttleBtn, hint], { autoAlpha: 0, y: 16, stagger: 0.08, duration: 0.6, ease: 'power3.out' });
+    hud.hidden = false; throttleBtn.hidden = false; hint.hidden = false; boostBtn.hidden = false;
+    steerBtns.forEach((b) => { b.hidden = false; });
+    gsap.from([hud, '.controls', hint], { autoAlpha: 0, y: 16, stagger: 0.08, duration: 0.6, ease: 'power3.out' });
   }, 700);
 });
 
@@ -107,13 +158,40 @@ const press = (v) => {
 throttleBtn.addEventListener('pointerdown', (e) => { throttleBtn.setPointerCapture(e.pointerId); press(true); });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => throttleBtn.addEventListener(ev, () => press(false)));
 throttleBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+// boost: si tiene premuto (Shift o pulsante), parte solo con un po' di carica
+function setBoost(v) {
+  if (v && (!sim.on || sim.charge < 0.2 || sim.boost)) return;
+  if (!v && !sim.boost) return;
+  sim.boost = v;
+  boostBtn.classList.toggle('is-on', v);
+  document.documentElement.classList.toggle('is-boost', v);
+  if (v) { sound.boostKick(); hint.hidden = true; }
+}
+// sterzo: -1 destra, +1 sinistra (guardando nella direzione di marcia)
+const steerKeys = { left: false, right: false };
+const updateSteer = () => { sim.steerT = (steerKeys.left ? 1 : 0) - (steerKeys.right ? 1 : 0); };
+const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 window.addEventListener('keydown', (e) => {
   if (!sim.on || e.repeat) return;
-  if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); press(true); }
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); press(true); }
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyN') setBoost(true);
+  if (KEYS[e.code]) { e.preventDefault(); steerKeys[KEYS[e.code]] = true; updateSteer(); }
 });
-window.addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') press(false); });
-window.addEventListener('blur', () => press(false));
-document.addEventListener('visibilitychange', () => { press(false); sound.suspend(document.hidden); });
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') press(false);
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyN') setBoost(false);
+  if (KEYS[e.code]) { steerKeys[KEYS[e.code]] = false; updateSteer(); }
+});
+const holdButton = (el, down, up) => {
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); el.classList.add('is-down'); down(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => el.addEventListener(ev, () => { el.classList.remove('is-down'); up(); }));
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+};
+holdButton(boostBtn, () => setBoost(true), () => setBoost(false));
+steerBtns.forEach((b) => holdButton(b, () => { steerKeys[b.dataset.dir] = true; updateSteer(); }, () => { steerKeys[b.dataset.dir] = false; updateSteer(); }));
+const releaseAll = () => { press(false); setBoost(false); steerKeys.left = steerKeys.right = false; updateSteer(); };
+window.addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', () => { releaseAll(); sound.suspend(document.hidden); });
 
 soundBtn.addEventListener('click', () => {
   const on = soundBtn.getAttribute('aria-pressed') !== 'true';
@@ -132,6 +210,8 @@ function updateHud(dt) {
   const r = Math.min(1, sim.rpm / 7200);
   rpmEl.style.transform = `scaleX(${r.toFixed(3)})`;
   ring.style.strokeDashoffset = (339.3 * (1 - r)).toFixed(1);
+  boostBtn.style.setProperty('--charge', sim.charge.toFixed(3));
+  boostBtn.classList.toggle('is-low', sim.charge < 0.2 && !sim.boost);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -168,6 +248,24 @@ function buildScene() {
 
   const car = { ready: false };
   const loaded = loadCar(scene, car);
+  const smoke = createSmoke(scene, isMobile ? 50 : 80);
+
+  // camera libera: trascinando col mouse si gira attorno all'auto, dopo un attimo torna all'inquadratura
+  const orbit = { yaw: 0, pitch: 0, drag: false, idle: 9, x: 0, y: 0 };
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, a, .drive, .nav')) return;
+    orbit.drag = true; orbit.x = e.clientX; orbit.y = e.clientY;
+    document.documentElement.classList.add('is-dragging');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!orbit.drag) return;
+    orbit.yaw -= (e.clientX - orbit.x) * 0.006;
+    orbit.pitch = Math.max(-0.45, Math.min(0.7, orbit.pitch + (e.clientY - orbit.y) * 0.004));
+    orbit.x = e.clientX; orbit.y = e.clientY; orbit.idle = 0;
+  });
+  window.addEventListener('pointerup', () => { orbit.drag = false; document.documentElement.classList.remove('is-dragging'); });
+  const sph = new THREE.Spherical(), off = new THREE.Vector3();
+  let boostFx = 0, puffT = 0;
 
   // inquadrature: posizione camera, punto guardato, campo visivo
   const SHOTS = isMobile ? [
@@ -198,23 +296,51 @@ function buildScene() {
     const A = SHOTS[i], B = SHOTS[i + 1];
     camPos.lerpVectors(tmpA.fromArray(A.pos), tmpB.fromArray(B.pos), f);
     camLook.lerpVectors(tmpA.fromArray(A.look), tmpB.fromArray(B.look), f);
-    camPos.x += ptr.sx * 0.35; camPos.y += ptr.sy * 0.18;
+    // la camera segue l'auto quando cambia corsia
+    camLook.z += sim.lat; camPos.z += sim.lat * 0.92;
+    // orbita col mouse attorno al punto guardato
+    if (!orbit.drag) { orbit.idle += dt; if (orbit.idle > 2.2) { const k = Math.min(1, dt * 1.6); orbit.yaw -= orbit.yaw * k; orbit.pitch -= orbit.pitch * k; } }
+    if (Math.abs(orbit.yaw) + Math.abs(orbit.pitch) > 1e-4) {
+      off.subVectors(camPos, camLook); sph.setFromVector3(off);
+      sph.theta += orbit.yaw; sph.phi = Math.max(0.2, Math.min(1.53, sph.phi - orbit.pitch));
+      camPos.copy(camLook).add(off.setFromSpherical(sph));
+    } else {
+      camPos.x += ptr.sx * 0.35; camPos.y += ptr.sy * 0.18;
+    }
+    boostFx += ((sim.boost ? 1 : 0) - boostFx) * Math.min(1, dt * (sim.boost ? 5 : 2));
     if (!reducedMotion) {
-      const k = speedN * speedN * 0.035 + (sim.on ? 0.0015 : 0);
+      const k = speedN * speedN * 0.035 + (sim.on ? 0.0015 : 0) + boostFx * 0.03;
       camPos.x += Math.sin(t * 37.1) * k; camPos.y += Math.sin(t * 43.7 + 1.3) * k;
       // la camera resta un poco indietro quando l'auto accelera
       camPos.x -= sim.accel * 0.012;
     }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    const fov = A.fov + (B.fov - A.fov) * f + speedN * 9;
+    const fov = A.fov + (B.fov - A.fov) * f + speedN * 9 + boostFx * 9;
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
-    road.update(sim.dist, camera, sim.on);
+    road.update(sim.dist, camera, sim.on, CAR_Z + sim.lat);
     lamps.update(sim.dist, lampLights);
-    streaks.update(dt, v, speedN);
+    streaks.update(dt, v, Math.min(1, speedN + boostFx * 0.4), boostFx);
     bokeh.update(sim.dist);
-    if (car.ready) updateCar(car, t, dt, v, speedN);
+    if (car.ready) {
+      updateCar(car, t, dt, v, speedN);
+      // fiammate dai colpi allo scarico, fiamma continua nel boost
+      for (const e of sim.events) e.delays.forEach((d) => car.flames.burst(d, 'pop', e.power * (0.8 + Math.random() * 0.3)));
+      car.flames.sustain(boostFx, t);
+      car.flames.update(dt, t);
+      // fumo: sbuffi leggeri dallo scarico al minimo, nuvole bianche dalle gomme posteriori in partenza
+      puffT -= dt;
+      if (sim.on && puffT <= 0) {
+        puffT = 0.22;
+        if (sim.kmh < 30) car.exhaustWorld().forEach((p, i) => { if (i % 2 === 0) smoke.emit(p, { vel: [-0.6, 0.25, 0], size: 0.22, grow: 1.4, life: 1.3, alpha: 0.1 }); });
+      }
+      if (sim.burn > 0.05 && Math.random() < dt * 22) car.rearContactWorld().forEach((p) => {
+        smoke.emit(p, { vel: [-2.2, 0.55, (Math.random() - 0.5) * 1.6], size: 0.9, grow: 1.6, life: 2.2, alpha: 0.2 + 0.4 * sim.burn, color: '#e4e6ee' });
+      });
+    }
+    sim.events.length = 0;
+    smoke.update(dt, v);
   });
 
   return loaded;
@@ -229,7 +355,12 @@ function loadCar(scene, car) {
   return new Promise((resolve) => {
     loader.load('media/mustang.glb', (gltf) => {
       const root = gltf.scene;
-      scene.add(root);
+      // rig: si sposta di lato e ruota (imbardata) attorno al centro dell'auto
+      const rig = new THREE.Group();
+      rig.position.set(-0.4, 0, CAR_Z);
+      scene.add(rig);
+      rig.add(root);
+      root.position.set(0.4, 0, -CAR_Z);
       setupMaterials(root, car);
       root.updateMatrixWorld(true);
 
@@ -257,7 +388,18 @@ function loadCar(scene, car) {
       });
       decals.forEach((d) => body.attach(d));
 
-      Object.assign(car, { root, body, corners, ready: true });
+      // bocche dei quattro scarichi (misurate sul modello), in coordinate della carrozzeria
+      root.updateMatrixWorld(true);
+      const tips = [1.0, 0.866, -0.634, -0.774].map((z) => body.worldToLocal(new THREE.Vector3(-3.95, 0.248, z)));
+      const flames = createFlames(body, tips);
+      const tmp = new THREE.Vector3();
+      car.exhaustWorld = () => tips.map((p) => body.localToWorld(tmp.copy(p)).clone());
+      car.rearContactWorld = () => ['BL', 'BR'].map((c) => {
+        const w = corners[c].steer.getWorldPosition(tmp).clone();
+        w.y = GROUND_Y + 0.15; w.x -= 0.35; return w;
+      });
+
+      Object.assign(car, { root, rig, body, corners, flames, ready: true });
       resolve();
     }, undefined, (err) => { console.warn('Modello non caricato', err); resolve(); });
   });
@@ -341,18 +483,23 @@ function buildDoorLogos(root, car) {
 
 function updateCar(car, t, dt, v, speedN) {
   // ruote: angolo = distanza / raggio (rotazione attorno a Z, negativa per avanzare verso +X)
-  sim.spin -= (v / WHEEL_R) * dt;
-  const steer = isMobile ? 0 : -0.05 * Math.sin(t * 0.6) * (0.3 + speedN);
+  // in partenza bruciando le gomme le posteriori girano più veloci della strada
+  sim.spinF -= (v / WHEEL_R) * dt;
+  sim.spinR -= (v / WHEEL_R + sim.burn * 38) * dt;
   for (const [c, w] of Object.entries(car.corners)) {
-    w.spin.rotation.z = sim.spin;
-    if (c[0] === 'F') w.steer.rotation.y = steer;
+    w.spin.rotation.z = c[0] === 'F' ? sim.spinF : sim.spinR;
+    if (c[0] === 'F') w.steer.rotation.y = sim.steer * 0.32;
   }
+  // l'auto si sposta di corsia e punta il muso dove va; la carrozzeria si inclina verso l'esterno
+  car.rig.position.z = CAR_Z + sim.lat;
+  car.rig.rotation.y = sim.yaw;
   // carrozzeria: si siede dietro in accelerazione, vibra al minimo
   const pitch = THREE.MathUtils.clamp(sim.accel * 0.0011, -0.012, 0.026);
   car.body.rotation.z += (pitch - car.body.rotation.z) * Math.min(1, dt * 5);
   const idleShake = sim.on ? Math.sin(t * (sim.rpm / 60) * 2 * Math.PI * 0.5) * 0.0025 * (1 - speedN) : 0;
   car.body.position.y = 0.153 + idleShake;
-  car.body.rotation.x = sim.on ? Math.sin(t * 1.7) * 0.0015 * (1 + speedN * 2) : 0;
+  const roll = THREE.MathUtils.clamp(-sim.latA * 0.006, -0.035, 0.035);
+  car.body.rotation.x = (sim.on ? Math.sin(t * 1.7) * 0.0015 * (1 + speedN * 2) : 0) + roll;
 
   // luci: fari accesi col motore, posteriori più forti quando si molla il gas
   car.headBulb.emissiveIntensity = sim.on ? 6 : 0.4;
@@ -361,7 +508,7 @@ function updateCar(car, t, dt, v, speedN) {
   car.tailGlass.emissiveIntensity = car.tail.emissiveIntensity * 0.4;
 
   // logo: le due "o" si separano con la spinta
-  if (car.drawLogo) car.drawLogo(Math.max(0, Math.min(34, sim.accel * 1.2)) * (sim.target > 0 ? 1 : 0.5));
+  if (car.drawLogo) car.drawLogo(Math.max(0, Math.min(40, sim.accel * 1.2)) * (sim.want ? 1 : 0.5));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -373,13 +520,13 @@ function buildRoad() {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uDist: { value: 0 }, uHead: { value: 0 }, uGap: { value: LAMP_GAP }, uCam: { value: new THREE.Vector3() },
-      uFog: { value: new THREE.Color('#07080c') }, uCarZ: { value: CAR_Z },
+      uFog: { value: new THREE.Color('#07080c') }, uCarZ: { value: CAR_Z }, uAutoZ: { value: CAR_Z },
     },
     vertexShader: /* glsl */`
       varying vec3 vW;
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */`
-      uniform float uDist, uHead, uGap, uCarZ; uniform vec3 uCam, uFog; varying vec3 vW;
+      uniform float uDist, uHead, uGap, uCarZ, uAutoZ; uniform vec3 uCam, uFog; varying vec3 vW;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float band(float x, float c, float w) { return 1.0 - smoothstep(w * 0.5, w * 0.5 + 0.02, abs(x - c)); }
       void main() {
@@ -399,10 +546,11 @@ function buildRoad() {
         col += vec3(1.0, 0.82, 0.6) * pool * 0.42;
         // fascio dei fari davanti all'auto
         float ahead = vW.x - 2.9;
-        float cone = step(0.0, ahead) * exp(-ahead / 22.0) * smoothstep(1.6 + ahead * 0.28, 0.4 + ahead * 0.12, abs(z));
+        float za = vW.z - uAutoZ;
+        float cone = step(0.0, ahead) * exp(-ahead / 22.0) * smoothstep(1.6 + ahead * 0.28, 0.4 + ahead * 0.12, abs(za));
         col += vec3(1.0, 0.93, 0.8) * cone * 0.34 * uHead;
         // ombra di contatto sotto l'auto
-        float sh = smoothstep(4.4, 2.6, abs(vW.x + 0.4)) * smoothstep(1.9, 1.1, abs(z));
+        float sh = smoothstep(4.4, 2.6, abs(vW.x + 0.4)) * smoothstep(1.9, 1.1, abs(za));
         col *= 1.0 - sh * 0.75;
         float d = distance(vW, uCam);
         col = mix(col, uFog, smoothstep(40.0, 170.0, d));
@@ -415,8 +563,9 @@ function buildRoad() {
   let head = 0;
   return {
     mesh,
-    update(dist, camera, on) {
+    update(dist, camera, on, autoZ) {
       mat.uniforms.uDist.value = dist;
+      mat.uniforms.uAutoZ.value = autoZ;
       mat.uniforms.uCam.value.copy(camera.position);
       head += ((on ? 1 : 0) - head) * 0.08;
       mat.uniforms.uHead.value = head;
@@ -477,10 +626,12 @@ function buildStreaks(n) {
   const mat = new THREE.LineBasicMaterial({ color: '#9fb0ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const mesh = new THREE.LineSegments(geo, mat);
   mesh.frustumCulled = false;
+  const BASE = new THREE.Color('#9fb0ff'), BOOST = new THREE.Color('#ff304f');
   return {
     mesh,
-    update(dt, v, speedN) {
-      mat.opacity = reducedMotion ? 0 : Math.max(0, speedN - 0.25) * 0.7;
+    update(dt, v, speedN, boost = 0) {
+      mat.color.lerpColors(BASE, BOOST, boost);
+      mat.opacity = reducedMotion ? 0 : Math.max(0, speedN - 0.25) * 0.7 + boost * 0.25;
       if (mat.opacity <= 0) return;
       const len = 0.5 + v * 0.07;
       for (let i = 0; i < n; i++) {

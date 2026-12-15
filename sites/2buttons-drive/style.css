@@ -90,6 +90,41 @@ body::after {
 .throttle__track { fill: none; stroke: rgba(243, 242, 238, .22); stroke-width: 4; }
 .throttle__ring { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 339.3; stroke-dashoffset: 339.3; }
 .throttle.is-down { transform: scale(.94); }
+.controls { display: flex; align-items: center; gap: 14px; pointer-events: none; }
+.controls > * { pointer-events: auto; }
+.steer, .boost { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.steer {
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(6, 6, 7, .45); color: var(--paper); border: 1px solid rgba(243, 242, 238, .22);
+  transition: transform .15s ease, background-color .15s ease;
+}
+.steer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.steer.is-down { transform: scale(.92); background: rgba(36, 56, 217, .7); }
+.steer[hidden], .boost[hidden] { display: none; }
+/* boost: pillola con la carica che si riempie da sinistra */
+.boost {
+  --charge: 1;
+  position: relative; overflow: hidden; height: 48px; padding: 0 20px; border-radius: 999px;
+  background: rgba(6, 6, 7, .55); color: var(--paper); font-weight: 700; font-size: 15px;
+  border: 1px solid rgba(125, 140, 255, .55);
+  transition: transform .15s ease, border-color .2s ease;
+}
+.boost span { position: relative; z-index: 1; }
+.boost i {
+  position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--charge));
+  background: linear-gradient(90deg, var(--blue), var(--red)); opacity: .5;
+}
+.boost.is-on { transform: scale(1.06); border-color: var(--red); }
+.boost.is-on i { opacity: .9; }
+.boost.is-low { color: var(--muted); border-color: rgba(243, 242, 238, .2); }
+/* vignettatura durante il boost */
+html::after {
+  content: ""; position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(36, 56, 217, .16) 82%, rgba(255, 48, 79, .22));
+  transition: opacity .5s ease;
+}
+html.is-boost::after { opacity: 1; transition-duration: .15s; }
+html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
 .hint { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
 .hint[hidden] { display: none; }
 
@@ -99,9 +134,14 @@ body::after {
 .concept-note { color: var(--muted); opacity: 1; padding-bottom: 150px; }
 
 @media (max-width: 760px) {
-  .shot { padding-bottom: 268px; }
   .shot--2, .shot--4 { text-align: left; align-items: flex-start; margin-left: 0; }
   .hud { gap: 12px; padding: 8px 14px; }
   .hud__speed b { font-size: 26px; }
-  .throttle { width: 92px; height: 92px; }
+  .throttle { width: 88px; height: 88px; }
+  .controls { display: grid; grid-template-columns: auto auto auto; gap: 10px 16px; justify-items: center; }
+  .boost { grid-column: 1 / -1; grid-row: 1; height: 40px; }
+  .steer { width: 60px; height: 60px; }
+  .hint { display: none; }
+  .shot { padding-bottom: 330px; }
 }
+@media (hover: none) { .hint { display: none; } }

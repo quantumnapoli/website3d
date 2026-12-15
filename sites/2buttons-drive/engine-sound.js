@@ -74,6 +74,27 @@ export class EngineSound {
     this.roadGain = ctx.createGain(); this.roadGain.gain.value = 0;
     noise().connect(this.road).connect(this.roadGain).connect(this.master);
 
+    // turbo: fischio della girante (sinusoide) più un soffio d'aria filtrato, entrambi legati alla pressione
+    this.whistle = ctx.createOscillator();
+    this.whistle.type = 'sine'; this.whistle.frequency.value = 1800; this.whistle.start(now);
+    this.whistleGain = ctx.createGain(); this.whistleGain.gain.value = 0;
+    this.whistle.connect(this.whistleGain).connect(this.master);
+    this.air = ctx.createBiquadFilter(); this.air.type = 'bandpass'; this.air.frequency.value = 3200; this.air.Q.value = 3;
+    this.airGain = ctx.createGain(); this.airGain.gain.value = 0;
+    noise().connect(this.air).connect(this.airGain).connect(this.master);
+
+    // stridio delle gomme: rumore in una banda stretta che oscilla un poco
+    this.squealF = ctx.createBiquadFilter(); this.squealF.type = 'bandpass'; this.squealF.frequency.value = 1900; this.squealF.Q.value = 9;
+    this.squealGain = ctx.createGain(); this.squealGain.gain.value = 0;
+    const wob = ctx.createOscillator(); wob.frequency.value = 6.5; const wobG = ctx.createGain(); wobG.gain.value = 140;
+    wob.connect(wobG).connect(this.squealF.frequency); wob.start(now);
+    noise().connect(this.squealF).connect(this.squealGain).connect(this.master);
+
+    // boost: sibilo continuo mentre è attivo
+    this.hiss = ctx.createBiquadFilter(); this.hiss.type = 'highpass'; this.hiss.frequency.value = 3800;
+    this.hissGain = ctx.createGain(); this.hissGain.gain.value = 0;
+    noise().connect(this.hiss).connect(this.hissGain).connect(this.master);
+
     this.started = true;
     this.state = { rpm: 0, load: 0, speed: 0 };
     this.set({ rpm: 0, load: 0, speed: 0 }, 0);
@@ -139,19 +160,66 @@ export class EngineSound {
   }
 
   /** Scoppiettio allo scarico quando si stacca il gas ad alti giri. */
-  pop() {
-    if (!this.started || this.muted) return;
+  pop(count) {
+    const n = count || 1 + Math.floor(Math.random() * 3);
+    const delays = [];
+    let acc = 0;
+    for (let i = 0; i < n; i++) { delays.push(acc); acc += 0.06 + Math.random() * 0.08; }
+    if (!this.started || this.muted) return delays;
     const ctx = this.ctx, t = ctx.currentTime;
-    const n = 1 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) {
       const s = ctx.createBufferSource(); s.buffer = this.noiseBuf;
       const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500 + Math.random() * 700; f.Q.value = 0.8;
       const g = ctx.createGain();
-      const at = t + i * (0.06 + Math.random() * 0.08);
+      const at = t + delays[i];
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.9, at + 0.004); g.gain.exponentialRampToValueAtTime(0.001, at + 0.09);
       s.connect(f).connect(g).connect(this.master);
       s.start(at, Math.random()); s.stop(at + 0.12);
     }
+    return delays;
+  }
+
+  /** Turbo: spool 0..1 = pressione; boost = sovralimentazione extra attiva. */
+  setTurbo(spool, boost) {
+    if (!this.started) return;
+    const t = this.ctx.currentTime;
+    this.whistle.frequency.setTargetAtTime(1600 + spool * 4600 + (boost ? 900 : 0), t, 0.08);
+    this.whistleGain.gain.setTargetAtTime(spool * spool * (boost ? 0.075 : 0.045), t, 0.08);
+    this.air.frequency.setTargetAtTime(2200 + spool * 3000, t, 0.1);
+    this.airGain.gain.setTargetAtTime(spool * (boost ? 0.16 : 0.07), t, 0.1);
+    this.hissGain.gain.setTargetAtTime(boost ? 0.09 : 0, t, boost ? 0.05 : 0.25);
+  }
+
+  /** Valvola di sfiato: lo "pssh" quando si molla il gas con il turbo in pressione. */
+  blowOff(strength = 1) {
+    if (!this.started || this.muted) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const s = ctx.createBufferSource(); s.buffer = this.noiseBuf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(1500, t); hp.frequency.exponentialRampToValueAtTime(700, t + 0.45);
+    const bp = ctx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 3400; bp.gain.value = 9;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55 * strength, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    s.connect(hp).connect(bp).connect(g).connect(this.master);
+    s.start(t, Math.random()); s.stop(t + 0.55);
+  }
+
+  /** Attacco del boost: un risucchio d'aria che sale. */
+  boostKick() {
+    if (!this.started || this.muted) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const s = ctx.createBufferSource(); s.buffer = this.noiseBuf;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 6;
+    lp.frequency.setValueAtTime(250, t); lp.frequency.exponentialRampToValueAtTime(4200, t + 0.55);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+    s.connect(lp).connect(g).connect(this.master);
+    s.start(t, Math.random()); s.stop(t + 0.95);
+  }
+
+  /** Gomme che stridono: level 0..1. */
+  squeal(level) {
+    if (!this.started) return;
+    this.squealGain.gain.setTargetAtTime(Math.min(0.22, level * 0.22), this.ctx.currentTime, 0.06);
   }
 
   setMuted(m) {
