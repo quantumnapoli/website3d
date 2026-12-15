@@ -350,6 +350,20 @@
       "netlify": "twobuttons-test-drive",
       "siteId": "2085c294-52c0-41e0-92bf-bae3d0b67dec",
       "url": "https://twobuttons-test-drive.netlify.app"
+    },
+    {
+      "slug": "2buttons-race",
+      "name": "Two Buttons — Race",
+      "sector": "agency",
+      "status": "wip",
+      "lab": false,
+      "category": "Agenzia · gioco tecnico",
+      "concept": "Gara fra due auto su una pista notturna generata dal codice: contro il computer o in due sulla stessa tastiera a schermo diviso. Cinque semafori, giri e posizioni, boost, urti, suono dei motori sintetizzato.",
+      "colors": {
+        "bg": "#060607",
+        "fg": "#f3f2ee",
+        "accent": "#ff304f"
+      }
     }
   ]
 }

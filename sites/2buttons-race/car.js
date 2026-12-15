@@ -1,0 +1,243 @@
+// Auto della gara: un modello GLB caricato una volta e clonato per ogni pilota, con vernice propria,
+// ruote che girano e sterzano, fari e fanali accesi, fiamme dagli scarichi, logo sulle portiere e sul cofano.
+// Il modello è in "unità del modello" (Mustang: lunga 6,97 unità, muso verso +X): qui viene scalato in metri.
+// Per aggiungere un'altra auto basta una nuova voce in MODELS con le sue misure.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { createFlames, createLampGlows } from './effects.js';
+import { radialTexture } from './track.js';
+
+export const MODELS = {
+  mustang: {
+    url: 'media/mustang.glb',
+    length: 4.7,             // metri reali
+    units: 6.97,             // lunghezza in unità del modello
+    center: [-0.4, 0.116],   // centro dell'auto (x, z) nel modello
+    wheelY: 0.153, wheelR: 0.515,
+    badges: ['M_GrillLogo1', 'M_GrillLogo2', 'M_BackLogo1', 'M_GasCapLogo', 'M_IntakeText1', 'M_IntakeText2'],
+    exhaust: { x: -3.95, y: 0.248, z: [1.0, 0.866, -0.634, -0.774] },
+    lamps: [
+      ...[[2.69, 0.58, 0.85], [2.69, 0.58, -0.61]].map((p) => ({ kind: 'head', p, size: 0.7, color: '#fff1d6' })),
+      ...[[2.45, 0.59, 1.18], [2.45, 0.59, -0.94]].map((p) => ({ kind: 'head', p, size: 0.6, color: '#fff1d6' })),
+      ...[[-3.9, 0.69, 0.97], [-3.9, 0.69, -0.74]].map((p) => ({ kind: 'tail', p, size: 1.0, color: '#ff1634' })),
+      ...[[-3.55, 0.44, 1.4], [-3.55, 0.44, -1.17]].map((p) => ({ kind: 'tail', p, size: 0.35, color: '#ff2a40' })),
+    ],
+    doorLogo: { x: -0.6, y: 0.56, w: 1.12 },
+    hoodLogo: { x: 2.3, w: 0.78 },
+  },
+};
+
+const cache = {};
+export function loadModel(key) {
+  if (cache[key]) return cache[key];
+  const def = MODELS[key];
+  const draco = new DRACOLoader().setDecoderPath('./vendor/draco/');
+  const loader = new GLTFLoader().setDRACOLoader(draco);
+  cache[key] = new Promise((resolve, reject) => loader.load(def.url, (g) => resolve(g.scene), undefined, reject));
+  return cache[key];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Logo (testo, "o" rossa, "o" blu) disegnato una volta su due canvas: portiere e cofano
+// ---------------------------------------------------------------------------------------------
+let logoTex = null;
+function logoTextures() {
+  if (logoTex) return logoTex;
+  const LW = 1024, LH = 452;
+  const make = (W, H) => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return { c, t, W, H };
+  };
+  const door = make(LW, LH), hood = make(560, 236);
+  const layers = ['text', 'red', 'blue'].map((k) => { const im = new Image(); im.src = `media/layer-${k}.svg`; return im; });
+  Promise.all(layers.map((im) => im.decode().catch(() => {}))).then(() => {
+    for (const d of [door, hood]) {
+      const g = d.c.getContext('2d');
+      g.clearRect(0, 0, d.W, d.H);
+      layers.forEach((im) => g.drawImage(im, 0, 0, LW, LH));
+      d.t.needsUpdate = true;
+    }
+  });
+  const mat = (t) => new THREE.MeshPhysicalMaterial({
+    map: t, transparent: true, depthWrite: false, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+  });
+  logoTex = { door: mat(door.t), hood: mat(hood.t), ratioDoor: LH / LW, ratioHood: 236 / 560 };
+  return logoTex;
+}
+
+/**
+ * Crea un'auto. template: scena del GLB già caricata. paint: colore. Restituisce l'oggetto visivo con update().
+ */
+export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.55 } = {}) {
+  const def = MODELS[key];
+  const S = def.length / def.units;           // metri per unità
+  const [cx, cz] = def.center;
+  const groundY = def.wheelY - def.wheelR;
+  const root = template.clone(true);
+  // tutto il lavoro sul modello (materiali, decalcomanie, ruote) si fa con la radice ferma nell'origine
+  root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
+  root.updateMatrixWorld(true);
+  const mats = setupMaterials(root, def, paint, metal);
+  const decals = buildLogos(root, def, mats.paintMeshes, cz);
+
+  const body = new THREE.Group();
+  body.position.set(cx, def.wheelY, cz);
+  root.add(body);
+  const corners = {};
+  for (const c of ['FL', 'FR', 'BL', 'BR']) {
+    const tire = root.getObjectByName(`M_Wheel${c}Tire`);
+    const center = tire.getWorldPosition(new THREE.Vector3());
+    const steer = new THREE.Group(); steer.position.copy(center); root.add(steer);
+    const spin = new THREE.Group(); steer.add(spin);
+    root.children.slice().forEach((o) => { if (o.name.startsWith(`M_Wheel${c}`) && !/brake/i.test(o.name)) spin.attach(o); });
+    corners[c] = { steer, spin, center };
+  }
+  root.children.slice().forEach((o) => {
+    if (o === body || Object.values(corners).some((w) => w.steer === o)) return;
+    body.attach(o);
+  });
+  decals.forEach((d) => body.attach(d));
+  root.updateMatrixWorld(true);
+  const lp = (x, y, z) => body.worldToLocal(new THREE.Vector3(x, y, z));
+  const tips = def.exhaust.z.map((z) => lp(def.exhaust.x, def.exhaust.y, z));
+  const flames = createFlames(body, tips);
+  const glows = createLampGlows(body, def.lamps.map((l) => ({ kind: l.kind, pos: lp(...l.p), size: l.size, color: l.color })));
+
+  // gerarchia nel mondo: group (posizione e direzione in metri) → scaled → root (centro auto nell'origine)
+  const group = new THREE.Group();
+  const scaled = new THREE.Group();
+  scaled.scale.setScalar(S);
+  root.position.set(-cx, -groundY, -cz);
+  scaled.add(root);
+  group.add(scaled);
+  // ombra morbida sotto l'auto
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(def.length * 1.25, 2.6), new THREE.MeshBasicMaterial({
+    map: shadowTexture(), transparent: true, depthWrite: false, color: '#000000', opacity: 0.85,
+  }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.03; shadow.renderOrder = 1;
+  group.add(shadow);
+  scene.add(group);
+
+  const wheelR = def.wheelR * S;
+  const tmp = new THREE.Vector3();
+  let spinF = 0, spinR = 0, roll = 0, pitch = 0, steerVis = 0;
+  const car = {
+    group, body, flames, glows, paint: mats.paint, length: def.length,
+    /** punti a terra delle ruote posteriori, nel mondo (per il fumo) */
+    rearContactWorld() {
+      return ['BL', 'BR'].map((c) => {
+        const w = corners[c].steer.getWorldPosition(new THREE.Vector3());
+        w.y = 0.2; return w;
+      });
+    },
+    exhaustWorld() { return tips.map((p) => body.localToWorld(tmp.copy(p)).clone()); },
+    setPaint(color, m = metal) { mats.paint.color.set(color); mats.paint.metalness = m; },
+    /** sim: stato fisico (car-sim.js) */
+    update(sim, dt, t) {
+      group.position.set(sim.x, 0, sim.z);
+      group.rotation.y = sim.h + sim.drift;
+      // ruote: angolo = distanza / raggio; in partenza bruciando le gomme le posteriori girano più veloci
+      spinF -= (sim.v / wheelR) * dt;
+      spinR -= (sim.v / wheelR + sim.burn * 40) * dt;
+      steerVis += (sim.steer * 0.45 - steerVis) * Math.min(1, dt * 12);
+      for (const [c, w] of Object.entries(corners)) {
+        w.spin.rotation.z = c[0] === 'F' ? spinF : spinR;
+        if (c[0] === 'F') w.steer.rotation.y = steerVis;
+      }
+      // carrozzeria: si siede dietro in accelerazione, si inclina verso l'esterno in curva
+      const p = THREE.MathUtils.clamp(sim.accel * 0.0035, -0.03, 0.035);
+      pitch += (p - pitch) * Math.min(1, dt * 6);
+      const r = THREE.MathUtils.clamp(-sim.latAcc * 0.0028, -0.045, 0.045);
+      roll += (r - roll) * Math.min(1, dt * 6);
+      body.rotation.z = pitch;
+      body.rotation.x = roll + Math.sin(t * 1.7 + sim.seed) * 0.0015;
+      body.position.y = def.wheelY + (sim.v < 1 ? Math.sin(t * (sim.rpm / 60) * Math.PI) * 0.003 : 0);
+      // fanali posteriori più forti in frenata
+      const brake = sim.brakeLight;
+      mats.tail.emissiveIntensity += ((2.6 + brake * 6) - mats.tail.emissiveIntensity) * Math.min(1, dt * 12);
+      mats.tailGlass.emissiveIntensity = mats.tail.emissiveIntensity * 0.4;
+      glows.update(1, Math.min(1, 0.35 + brake * 0.8));
+      flames.update(dt, t);
+    },
+  };
+  return car;
+}
+
+function setupMaterials(root, def, color, metal) {
+  const paint = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8ea', metalness: 1, roughness: 0.14 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#0b0d14', roughness: 0.04, transparent: true, opacity: 0.62, envMapIntensity: 2 });
+  const headBulb = new THREE.MeshStandardMaterial({ color: '#fff4e0', emissive: '#fff1d6', emissiveIntensity: 9 });
+  const headGlass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transparent: true, opacity: 0.35 });
+  const tail = new THREE.MeshStandardMaterial({ color: '#2a0006', emissive: '#ff1030', emissiveIntensity: 2.6 });
+  const tailGlass = new THREE.MeshPhysicalMaterial({ color: '#ff3048', roughness: 0.1, transparent: true, opacity: 0.45, emissive: '#ff1030', emissiveIntensity: 1 });
+  const map = {
+    M_Paintjob1: paint, M_PaintJob2: paint,
+    M_ChromeTrim: chrome, M_ChromeTrim2: chrome, M_Rim2: chrome, M_Mirror1: chrome,
+    M_Glass1: glass, M_WindShield: glass,
+    M_HeadLight1: headBulb, M_HeadLight2: headGlass,
+    M_Tailight1: tail, M_Tailight2: tailGlass,
+    M_dark: new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.9 }),
+  };
+  const paintMeshes = [];
+  // i materiali originali condivisi fra i cloni vengono sostituiti solo dove serve: gli altri restano condivisi
+  root.traverse((o) => {
+    if (def.badges.includes(o.name)) o.visible = false;
+    if (!o.isMesh) return;
+    const name = o.material && o.material.name;
+    if (map[name]) o.material = map[name];
+    if (name === 'M_Paintjob1' || name === 'M_PaintJob2') paintMeshes.push(o);
+  });
+  return { paint, tail, tailGlass, paintMeshes };
+}
+
+function buildLogos(root, def, targets, cz) {
+  const L = logoTextures();
+  const ray = new THREE.Raycaster();
+  const nrm = new THREE.Vector3();
+  const hitFrom = (origin, dir) => {
+    ray.set(origin, dir);
+    return ray.intersectObjects(targets, false).find((h) => {
+      if (!h.face) return false;
+      nrm.copy(h.face.normal).transformDirection(h.object.matrixWorld);
+      return nrm.dot(dir) < 0;
+    });
+  };
+  const out = [];
+  const add = (hit, euler, size, mat) => {
+    if (!hit) return;
+    const mesh = new THREE.Mesh(new DecalGeometry(hit.object, hit.point, euler, size), mat);
+    mesh.renderOrder = 2;
+    root.add(mesh);
+    out.push(mesh);
+  };
+  const d = def.doorLogo;
+  const doorSize = new THREE.Vector3(d.w, d.w * L.ratioDoor, 0.7);
+  for (const side of [1, -1]) {
+    add(hitFrom(new THREE.Vector3(d.x, d.y, cz + side * 6), new THREE.Vector3(0, 0, -side)), new THREE.Euler(0, side > 0 ? 0 : Math.PI, 0), doorSize, L.door);
+  }
+  const h = def.hoodLogo;
+  const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0));
+  add(hitFrom(new THREE.Vector3(h.x, 5, cz), new THREE.Vector3(0, -1, 0)), new THREE.Euler().setFromRotationMatrix(basis), new THREE.Vector3(h.w, h.w * L.ratioHood, 0.6), L.hood);
+  return out;
+}
+
+let _shadow;
+function shadowTexture() {
+  if (_shadow) return _shadow;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const g = c.getContext('2d');
+  // ellisse: un gradiente radiale schiacciato in altezza
+  g.save(); g.translate(64, 32); g.scale(1, 0.5);
+  const r = g.createRadialGradient(0, 0, 4, 0, 0, 62);
+  r.addColorStop(0, 'rgba(255,255,255,0.95)'); r.addColorStop(0.55, 'rgba(255,255,255,0.5)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.beginPath(); g.arc(0, 0, 62, 0, Math.PI * 2); g.fill(); g.restore();
+  _shadow = new THREE.CanvasTexture(c);
+  return _shadow;
+}
+
+export { radialTexture };
