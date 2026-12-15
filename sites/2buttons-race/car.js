@@ -106,6 +106,65 @@ export const MODELS = {
   },
 };
 
+// Auto classiche convertite con lo stesso procedimento (scratchpad/cars/convert.py): FBX → metri, muso verso +X,
+// a terra, ruote separate nei nodi Wheel_FL/FR/BL/BR con il perno al centro, materiali con nomi standard.
+const CANON = (m) => ({
+  PAINT: m.paint, CHROME: m.chrome, Chrome: m.chrome, GLASS: m.glass, HEAD: m.headBulb, HEADGLASS: m.headGlass,
+  TAIL: m.tail, TAILGLASS: m.tailGlass, RUBBER: m.rubber, DARK: m.dark, INTERIOR: m.leather,
+});
+function classic(o) {
+  const lamp = (kind, [x, y, z], size, color) => [[x, y, z], [x, y, -z]].map((p) => ({ kind, p, size, color }));
+  return {
+    url: `media/${o.file}.glb`,
+    cylinders: o.cyl,
+    length: o.len, units: o.len, center: [0, 0],
+    wheelY: o.wheelY, wheelR: o.wheelR,
+    badges: [],
+    exhaust: o.exhaust,
+    lamps: [...lamp('head', o.head, o.headSize || 0.45, '#fff1d6'), ...lamp('tail', o.tail, o.tailSize || 0.45, '#ff1634')],
+    doorLogo: o.door, hoodLogo: o.hood, rearLogo: o.rear,
+    wheel: (root, c) => {
+      const n = root.getObjectByName(`Wheel_${c}`);
+      return { center: n.getWorldPosition(new THREE.Vector3()), parts: [n] };
+    },
+    materials: CANON,
+    paintNames: ['PAINT'],
+    name: o.name, year: o.year,
+  };
+}
+Object.assign(MODELS, {
+  beetle: classic({
+    file: 'beetle', name: 'Beetle', year: '', cyl: 4, len: 4.08, wheelY: 0.427, wheelR: 0.308,
+    head: [1.78, 0.74, 0.49], tail: [-1.49, 0.68, 0.5],
+    exhaust: { x: -1.98, y: 0.28, z: [0.42, -0.42] },
+    door: { x: -0.1, y: 0.72, w: 0.62 }, hood: { x: 1.35, w: 0.5 }, rear: { panel: true, y: 0.98, w: 0.36, depth: 0.3 },
+  }),
+  jaguar: classic({
+    file: 'jaguar-mk2', name: 'Jaguar Mk 2', year: '1962', cyl: 6, len: 4.59, wheelY: 0.326, wheelR: 0.319,
+    head: [2.2, 0.62, 0.58], tail: [-2.25, 0.62, 0.6],
+    exhaust: { x: -2.3, y: 0.25, z: [-0.42] },
+    door: { x: 0.05, y: 0.72, w: 0.8 }, hood: { x: 1.65, w: 0.6 }, rear: { x: -1.95, w: 0.5 },
+  }),
+  fiat500: classic({
+    file: 'fiat-500', name: 'Fiat 500', year: '', cyl: 2, len: 2.97, wheelY: 0.261, wheelR: 0.249,
+    head: [1.29, 0.58, 0.41], tail: [-1.34, 0.47, 0.46], headSize: 0.38, tailSize: 0.35,
+    exhaust: { x: -1.45, y: 0.2, z: [0.25] },
+    door: { x: 0.05, y: 0.55, w: 0.5 }, hood: { x: 1.05, w: 0.42 }, rear: { x: -1.15, w: 0.36 },
+  }),
+  fiat131: classic({
+    file: 'fiat-131-abarth', name: 'Fiat 131 Abarth', year: '1977', cyl: 4, len: 4.19, wheelY: 0.298, wheelR: 0.294,
+    head: [2.01, 0.52, 0.44], tail: [-2.01, 0.62, 0.49],
+    exhaust: { x: -2.1, y: 0.22, z: [-0.45] },
+    door: { x: -0.05, y: 0.62, w: 0.75 }, hood: { x: 1.55, w: 0.6 }, rear: { x: -1.8, w: 0.5 },
+  }),
+  figaro: classic({
+    file: 'nissan-figaro', name: 'Nissan Figaro', year: '1991', cyl: 4, len: 3.74, wheelY: 0.254, wheelR: 0.25,
+    head: [1.78, 0.62, 0.5], tail: [-1.82, 0.62, 0.55],
+    exhaust: { x: -1.88, y: 0.2, z: [-0.4] },
+    door: { x: -0.05, y: 0.58, w: 0.6 }, hood: { x: 1.3, w: 0.5 }, rear: { x: -1.6, w: 0.42 },
+  }),
+});
+
 const cache = {};
 export function loadModel(key) {
   if (cache[key]) return cache[key];
