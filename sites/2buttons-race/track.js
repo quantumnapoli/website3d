@@ -1,9 +1,11 @@
 // Pista in Three.js, tutta generata dal codice a partire dal tracciato (track-data.js):
 // asfalto con cordoli, traguardo e griglia (shader), prato, muri con i pannelli LED del logo, portale
-// con i cinque semafori di partenza, tribuna con il pubblico, torri dei fari, alberi e cielo notturno.
+// con i cinque semafori di partenza, tribuna con il pubblico, cartelloni e box degli sponsor (track-ads.js),
+// torri dei fari, alberi e cielo notturno.
 // Le pozze di luce delle torri e i fasci dei fari delle auto sono calcolati negli shader di asfalto e prato.
 import * as THREE from 'three';
 import { ROAD_W, WALL_LAT, pointAt } from './track-data.js';
+import { buildAds, adKeepOut } from './track-ads.js';
 
 const KERB = 1.3;          // larghezza dei cordoli, fuori dall'asfalto
 const WALL_H = 1.15;
@@ -72,6 +74,7 @@ export function buildTrack(scene, T, { mobile = false, logoImg = null } = {}) {
   const gantry = buildGantry(T, logoImg);
   group.add(gantry.group);
   group.add(buildGrandstand(T, mobile));
+  group.add(buildAds(T, logoImg));
   const towers = buildTowers(lamps);
   group.add(towers);
   group.add(buildTrees(T, lamps, mobile));
@@ -473,12 +476,14 @@ function buildTrees(T, lamps, mobile) {
   let placed = 0, tries = 0;
   // niente alberi davanti alla tribuna (rettilineo principale, lato esterno)
   const standBox = (x, z) => x > -190 && x < 210 && z < -125 && z > -175;
+  const keep = adKeepOut(T);   // né davanti ai cartelloni né sui box
   while (placed < n && tries < n * 30) {
     tries++;
     const x = (Math.random() - 0.5) * 900, z = (Math.random() - 0.5) * 560;
     if (standBox(x, z)) continue;
     if (clearance(T, x, z) < WALL_LAT + 6) continue;
     if (lamps.some((l) => Math.hypot(l.x - x, l.z - z) < 6)) continue;
+    if (keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r)) continue;
     const s = 0.7 + Math.random() * 0.8;
     pos.set(x, 0, z); sc.set(s, s * (0.8 + Math.random() * 0.5), s);
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28);

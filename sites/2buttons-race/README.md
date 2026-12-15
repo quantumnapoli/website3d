@@ -23,6 +23,14 @@ Seconda auto, caricata come file `Mercedes_Benz_300_SL_1954.blend`:
 
 > se è dettagliato ne prendo uno  più leggero
 
+> ovviamente sempre con il logo two buttons
+
+Con i file `cadillac_el_dorado.skp` e `cgtrader_optimized_2cv.FBX`:
+
+> Allora, il sistema audio aggiunge queste due macchine. Metti il logo anche sul retro, quindi da dietro devi vedere più bottoni, cioè sul cofano.
+>
+> Gli effetti audio non sono partiti nella GR2, controlla anche questo. E poi aggiungi un po' di segnali in strada, come se fossero degli sponsor, sempre due bottoni che non si leggono bene. Aggiungi magari "prenota una consulenza", o inventati qualcosa di carino durante il percorso. Magari aggiungi dei box, che in realtà sono solo una lista di sponsor.
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -56,7 +64,20 @@ Seconda auto, caricata come file `Mercedes_Benz_300_SL_1954.blend`:
   scacchi del traguardo e caselle della griglia disegnati in uno shader; pozze di luce di 14 torri e fasci dei
   fari delle auto calcolati negli shader di asfalto e prato. Muri con pannelli LED del logo, tribuna con il
   pubblico, alberi, cielo con stelle.
-- **Auto** (`car.js`): P1 guida la Mustang (blu), P2 o il computer la Mercedes 300 SL (rossa). Ogni GLB è caricato
+- **Scelta dell'auto** nel menu, per ciascun pilota (P1 blu, P2/computer rosso): Mustang o 300 SL. Il suono del
+  motore segue l'auto: frequenza di scoppio da V8 per la Mustang, da sei cilindri per la 300 SL.
+- **Audio**: dopo una pausa seguita da "Restart" o "Menu" il contesto audio restava sospeso e la gara successiva
+  partiva muta; ora riparte a ogni gara. Nel browser di prova entrambi i motori sono attivi; resta da ascoltare
+  su un dispositivo vero.
+- **Logo dietro**: su ogni auto il logo intero si vede da dietro (300 SL sul cofano posteriore; Mustang sul pannello
+  posteriore, perché lo spoiler copre il cofano).
+- **Sponsor** (`track-ads.js`): nove cartelloni retroilluminati lungo il percorso, girati verso chi arriva, con
+  frasi in inglese: "Book a consultation" (chiesta dal committente), le frasi del sito principale ("Create something
+  they'll talk about.", "Ready to press the first button?", "Don't watch. Step in.", "Every story deserves its own
+  world.") e tre inventate su richiesta ("Brake late. Launch early.", "Your website, at full throttle.", "Two
+  buttons. Endless ideas."). Dodici box sul lato interno del rettilineo: le insegne sono la lista degli sponsor,
+  presa dal sito principale (i quattro servizi e i cinque lavori del portfolio), più "Book a consultation".
+- **Auto** (`car.js`): P1 parte con la Mustang (blu), P2 o il computer con la Mercedes 300 SL (rossa). Ogni GLB è caricato
   una volta e clonato; logo su portiere e cofano, ruote che girano e sterzano, fari e fanali (più forti in
   frenata), fiamme agli scarichi, ombra morbida. Ogni voce di `MODELS` dichiara misure, nodi delle ruote,
   materiali da sostituire, fari e scarichi.
@@ -82,6 +103,12 @@ Seconda auto, caricata come file `Mercedes_Benz_300_SL_1954.blend`:
 
 ## Non fatto
 
+- **Citroën 2CV** (`cgtrader_optimized_2cv.FBX`): nel file manca la texture `Textures/2CV_Base_Color.PNG`, da cui
+  vengono tutti i colori della carrozzeria (vernice, cromature, fari sono un unico materiale). Senza, l'auto
+  verrebbe di un solo colore: serve la cartella `Textures` del download.
+- **Cadillac Eldorado** (`cadillac_el_dorado.skp`): è un file SketchUp 2018, che qui (Linux) non si può aprire.
+  Serve esportato da SketchUp in FBX, OBJ, DAE o glTF.
+
 - **Gioco online fra due persone**: serve un canale in tempo reale (proposto Supabase Realtime). I comandi sono
   già separati per pilota, quindi un pilota "remoto" si aggiunge accanto a tastiera, gamepad e IA.
 
@@ -91,6 +118,7 @@ Seconda auto, caricata come file `Mercedes_Benz_300_SL_1954.blend`:
 |---|---|
 | `track-data.js` | tracciato (punti di controllo, spline, campioni a 2 m, curvatura), ricerca della posizione sulla pista |
 | `track.js` | pista 3D: asfalto, prato, muri, portale con i semafori, tribuna, torri, alberi, cielo, ambiente per i riflessi |
+| `track-ads.js` | cartelloni degli sponsor e box della pit lane |
 | `car.js` | auto 3D da GLB (cloni con materiali propri), logo, ruote, luci, fiamme |
 | `car-sim.js` | fisica, urti, pilota automatico |
 | `main.js` | menu, partenza, giri e classifica, comandi, camere, schermo diviso, HUD, minimappa, suono |

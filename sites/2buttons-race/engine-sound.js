@@ -4,7 +4,8 @@
 // che cresce col carico e un filtro passa-basso che si apre con i giri. Rumore di gomme e vento a parte.
 
 export class EngineSound {
-  constructor() {
+  constructor({ cylinders = 8 } = {}) {
+    this.cylinders = cylinders; // 8 = V8 (Mustang), 6 = sei in linea (300 SL): cambia la frequenza di scoppio
     this.ctx = null;
     this.muted = false;
     this.started = false;
@@ -141,7 +142,7 @@ export class EngineSound {
     if (!this.started) return;
     const ctx = this.ctx, t = ctx.currentTime;
     if (t < this.crankUntil) return;
-    const fire = Math.max(rpm, 1) / 60 * 4; // frequenza di scoppio di un V8
+    const fire = Math.max(rpm, 1) / 60 * (this.cylinders / 2); // frequenza di scoppio (4 tempi: metà dei cilindri a giro)
     const tc = smooth;
     this.oFire.frequency.setTargetAtTime(fire, t, tc);
     this.oSub.frequency.setTargetAtTime(fire / 2, t, tc);

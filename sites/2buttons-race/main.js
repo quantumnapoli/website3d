@@ -6,7 +6,7 @@
 import { THREE, gsap, boot, webglAvailable, noWebGLFallback, createStage, customCursor } from './_shared/engine/core.js';
 import { sampleTrack, pointAt } from './track-data.js';
 import { buildTrack, buildEnvironment } from './track.js';
-import { loadModel, createCar } from './car.js';
+import { MODELS, loadModel, createCar } from './car.js';
 import { createSim, resetSim, stepCar, collideCars, aiInput } from './car-sim.js';
 import { createSmoke } from './effects.js';
 import { EngineSound } from './engine-sound.js';
@@ -68,11 +68,19 @@ const players = [0, 1].map((i) => ({
 }));
 players.forEach((p) => { p.last = p.sim.s; });
 
-// P1 guida la Mustang, P2 (o il computer) la Mercedes-Benz 300 SL
-const modelReady = Promise.all(players.map((p, i) => loadModel(PAINT[i].model).then((tpl) => {
-  p.vis = createCar(scene, tpl, PAINT[i].model, { paint: PAINT[i].color, metal: PAINT[i].metal });
-  p.vis.update(p.sim, 0, 0);
-}))).catch((e) => console.warn('Modello non caricato', e));
+// ogni pilota sceglie l'auto nel menu; la vernice resta quella del pilota (P1 blu, P2 rossa)
+function setCar(p, key) {
+  p.carKey = key;
+  p.sound.cylinders = MODELS[key].cylinders || 8;
+  return loadModel(key).then((tpl) => {
+    if (p.carKey !== key) return;          // nel frattempo è stata scelta un'altra auto
+    if (p.vis) scene.remove(p.vis.group);
+    p.vis = createCar(scene, tpl, key, { paint: PAINT[p.i].color, metal: PAINT[p.i].metal });
+    p.vis.update(p.sim, 0, 0);
+  });
+}
+const modelReady = Promise.all(players.map((p, i) => setCar(p, PAINT[i].model)))
+  .catch((e) => console.warn('Modello non caricato', e));
 
 boot([modelReady, new Promise((r) => { if (logoImg.complete) r(); else logoImg.onload = logoImg.onerror = r; })], {
   onReady: () => gsap.from('.menu', { autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out', delay: 0.3 }),
@@ -86,6 +94,8 @@ $$('.mode').forEach((b) => b.addEventListener('click', () => {
   cfg.mode = b.dataset.mode;
   $$('.mode').forEach((m) => { m.classList.toggle('is-on', m === b); m.setAttribute('aria-checked', String(m === b)); });
   $('.js-level').hidden = cfg.mode !== 'cpu';
+  $('.js-car1-label').textContent = cfg.mode === 'duo' ? 'P2 car' : 'Computer car';
+  $('.js-car0-label').textContent = cfg.mode === 'duo' ? 'P1 car' : 'Your car';
   $('.js-keys-cpu').hidden = cfg.mode !== 'cpu' || touch;
   $('.js-keys-duo').hidden = cfg.mode !== 'duo';
   $('.js-keys-touch').hidden = !(touch && cfg.mode === 'cpu');
@@ -96,6 +106,10 @@ $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   $$('.chip', g).forEach((c) => { c.classList.toggle('is-on', c === b); c.setAttribute('aria-checked', String(c === b)); });
   if (g.dataset.group === 'laps') cfg.laps = +b.dataset.v;
   if (g.dataset.group === 'level') cfg.level = b.dataset.v;
+  if (g.dataset.group === 'car0' || g.dataset.group === 'car1') {
+    const p = players[+g.dataset.group.slice(3)];
+    setCar(p, b.dataset.v).catch((err) => console.warn('Modello non caricato', err));
+  }
 }));
 if (touch) { $('.js-keys-cpu').hidden = true; $('.js-keys-touch').hidden = false; }
 
@@ -105,16 +119,21 @@ $$('.js-menu').forEach((b) => b.addEventListener('click', () => { closeOverlays(
 $('.js-resume').addEventListener('click', () => setPause(false));
 $('.pause-btn').addEventListener('click', () => setPause(!game.paused));
 
-function closeOverlays() { $('.pause').hidden = true; $('.results').hidden = true; game.paused = false; }
+function closeOverlays() {
+  $('.pause').hidden = true; $('.results').hidden = true; game.paused = false;
+  players.forEach((p) => p.sound.suspend(document.hidden));
+}
 
 async function startRace() {
-  if (!players[0].vis) return;
+  if (!players[0].vis || !players[1].vis) return;
   const duo = cfg.mode === 'duo';
   players[1].kind = duo ? 'human' : 'cpu';
   players[0].name = duo ? 'P1' : 'You';
   players[1].name = duo ? 'P2' : 'CPU';
   // l'audio parte solo dentro un gesto dell'utente
   await Promise.all(players.map((p) => p.sound.start()));
+  // dopo una pausa (Riparti o Menu) il contesto audio era rimasto sospeso: la gara successiva partiva muta
+  players.forEach((p) => p.sound.suspend(false));
   players.forEach((p, i) => {
     p.sim = createSim(T, GRID[i].s, GRID[i].lat, i * 3.1);
     Object.assign(p, { lap: -1, last: p.sim.s, lapStart: 0, times: [], best: Infinity, finished: false, finishT: 0, progress: 0, wrong: false });

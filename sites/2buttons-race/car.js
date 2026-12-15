@@ -12,6 +12,7 @@ import { radialTexture } from './track.js';
 export const MODELS = {
   mustang: {
     url: 'media/mustang.glb',
+    cylinders: 8,
     length: 4.7,             // metri reali
     units: 6.97,             // lunghezza in unità del modello
     center: [-0.4, 0.116],   // centro dell'auto (x, z) nel modello
@@ -26,6 +27,7 @@ export const MODELS = {
     ],
     doorLogo: { x: -0.6, y: 0.56, w: 1.12 },
     hoodLogo: { x: 2.3, w: 0.78 },
+    rearLogo: { panel: true, y: 0.985, w: 0.5 },  // sul pannello verticale: il cofano è coperto dallo spoiler
     // ruote: centro = pneumatico; girano tutti i nodi M_Wheel<angolo>* tranne i freni
     wheel: (root, c) => ({
       center: root.getObjectByName(`M_Wheel${c}Tire`).getWorldPosition(new THREE.Vector3()),
@@ -45,6 +47,7 @@ export const MODELS = {
   // di dettaglio, ridotto a circa 186 mila triangoli e compresso Draco. Unità = metri, ruote già separate.
   mercedes: {
     url: 'media/mercedes-300sl.glb',
+    cylinders: 6,
     length: 4.52,
     units: 4.763,
     center: [1.022, 0],
@@ -57,6 +60,7 @@ export const MODELS = {
     ],
     doorLogo: { x: 0.86, y: 0.71, w: 0.8 },
     hoodLogo: { x: 2.55, w: 0.62 },
+    rearLogo: { x: -0.72, w: 0.56 },
     wheel: (root, c) => {
       const n = root.getObjectByName(`Wheel_${c}`);
       return { center: n.getWorldPosition(new THREE.Vector3()), parts: [n] };
@@ -264,6 +268,20 @@ function buildLogos(root, def, targets, cz) {
   const h = def.hoodLogo;
   const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0));
   add(hitFrom(new THREE.Vector3(h.x, 5, cz), new THREE.Vector3(0, -1, 0)), new THREE.Euler().setFromRotationMatrix(basis), new THREE.Vector3(h.w, h.w * L.ratioHood, 0.6), L.hood);
+  // logo intero sul cofano posteriore, leggibile da dietro (dalla telecamera di gara)
+  const r = def.rearLogo;
+  if (r) {
+    const size = new THREE.Vector3(r.w, r.w * L.ratioDoor, 0.6);
+    if (r.panel) {
+      // pannello verticale posteriore: proiezione da dietro, testo dritto per chi segue
+      const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, 0, 0));
+      size.z = 0.12; // profondità minima: niente copie sul ripiano sopra la piega
+      add(hitFrom(new THREE.Vector3(-12, r.y, cz), new THREE.Vector3(1, 0, 0)), new THREE.Euler().setFromRotationMatrix(m), size, L.door);
+    } else {
+      const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
+      add(hitFrom(new THREE.Vector3(r.x, 5, cz), new THREE.Vector3(0, -1, 0)), new THREE.Euler().setFromRotationMatrix(m), size, L.door);
+    }
+  }
   return out;
 }
 
