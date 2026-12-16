@@ -73,7 +73,7 @@ function tagSprite() {
   const T = canvasTex(256, 128);
   const mat = new THREE.SpriteMaterial({ map: T.t, transparent: true, depthWrite: false, depthTest: false });
   const s = new THREE.Sprite(mat);
-  s.scale.set(1.6, 0.8, 1); s.renderOrder = 5; s.visible = false;
+  s.scale.set(1.3, 0.65, 1); s.renderOrder = 5; s.visible = false;
   s.userData.set = (labels) => {
     const { x } = T;
     x.clearRect(0, 0, 256, 128);
@@ -176,14 +176,15 @@ export function createGarage(scene, { logoImg, smoke, cars }) {
       m.position.set(Math.cos(b) * 2.75, POD_H + 0.005, Math.sin(b) * 2.75); m.rotation.y = -b;
       marks.add(m);
     }
+    // cartellino appena sopra il tetto: più in alto finiva davanti al nome sulla parete
     const tag = tagSprite();
-    tag.position.y = 2.7;
+    tag.position.y = 2.05;
     pod.add(base, rg, marks, tag);
     group.add(pod);
     // nome sulla parete dietro la pedana
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.7), new THREE.MeshBasicMaterial({ map: namePanel(k, def.name, def.year), toneMapped: false, color: '#d9d9de' }));
-    panel.position.set(Math.cos(a) * (R_WALL - 0.4), 3.4, Math.sin(a) * (R_WALL - 0.4));
-    panel.lookAt(0, 3.4, 0);
+    panel.position.set(Math.cos(a) * (R_WALL - 0.4), 4.3, Math.sin(a) * (R_WALL - 0.4));
+    panel.lookAt(0, 4.3, 0);
     group.add(panel);
     return { key: def.key, def, a, pos, pod, ringMat, marks, tag, car: null, spin: k * 0.7, color: new THREE.Color('#3a3b44') };
   });

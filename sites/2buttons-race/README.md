@@ -227,6 +227,27 @@ di base per il menu, non per i titoli; va bene nella piattaforma.»
 - "Full Start" è stato letto come **Press Start 2P** (font pixel da sala giochi, licenza OFL in `fonts/`): è il font di base
   di menu, pulsanti e HUD; i titoli restano in Gatega.
 
+## Dieci migliorie di UI/UX
+
+Richiesta del committente: «Vedi tu altre 10 migliorie al meglio possibile.» e poi «Do all 10».
+
+1. **Partenza da regista**: tendina con il logo tra menu e gara, poi una ripresa bassa davanti alla griglia che vola
+   ad arco fino alla camera di inseguimento (3,4 s).
+2. **Testi del menu** riscritti: titolo «Pick a car. Own the track.» e una riga che spiega i tre modi di gioco.
+3. **Pulsante Start sempre visibile**: barra fissa in fondo al pannello, anche su mobile.
+4. **Menu più corto**: tasti e oggetti dentro «How to play», chiuso di default; scelte più compatte.
+5. **Showroom più leggibile**: etichetta YOU/CPU più bassa e pannello col nome più alto, non si sovrappongono più.
+6. **HUD da gara**: posizione «1st/4», distacco dall'auto davanti o di vantaggio, giro migliore, arco dei giri motore
+   con zona rossa, scritta «Boost» sulla barra, avviso rosso dell'ultimo giro.
+7. **Suoni dell'interfaccia e vibrazione**: clic, scelta, passaggio d'auto, avvisi e arrivo sintetizzati sullo stesso
+   contesto audio; vibrazione su telefono e sul gamepad negli urti, nel turbo, negli oggetti e all'arrivo.
+8. **Gamepad anche nei menu**: croce o levetta per muoversi, A per scegliere, B per tornare, LB/RB per il colore,
+   Start per partire e per la pausa.
+9. **Fine gara**: podio dei primi tre, coriandoli se vinci, «Rematch» e «Watch replay»: gli ultimi 9 s rivisti con
+   camere TV a bordo pista.
+10. **Impostazioni**: volume di musica ed effetti, qualità grafica (bassa, automatica, alta), vibrazione; auto, colore,
+    giri, avversari e livello restano salvati tra una visita e l'altra («Forget my choices» li cancella).
+
 ## Deroghe alle regole generali (gioco tecnico)
 
 - **Niente video Higgsfield, nessuno scroll**: è un gioco a schermo intero.
@@ -266,6 +287,7 @@ di base per il menu, non per i titoli; va bene nella piattaforma.»
 | `car-sim.js` | fisica (anche verticale: rampa, salti, ribaltamenti), urti, pilota automatico |
 | `main.js` | menu, partenza, giri e classifica, comandi, camere, schermo diviso, HUD, minimappa, suono |
 | `engine-sound.js`, `effects.js` | da `2buttons-drive`, con mix per auto |
+| `ux.js` | suoni dell'interfaccia, vibrazione, registrazione del replay, coriandoli, scelte e impostazioni salvate |
 | `music.js`, `media/audio/soundtrack.mp3` | colonna sonora in loop (ElevenLabs Music, strumentale, 86 s): piena nel garage, bassa e filtrata in gara |
 
 ## Checklist

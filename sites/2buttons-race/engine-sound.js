@@ -110,7 +110,7 @@ export class EngineSound {
     this.started = true;
     this.state = { rpm: 0, load: 0, speed: 0 };
     this.set({ rpm: 0, load: 0, speed: 0 }, 0);
-    this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85, now, 0.05);
+    this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85 * EngineSound.volume, now, 0.05);
     this.crank();
   }
 
@@ -274,7 +274,13 @@ export class EngineSound {
   setMuted(m) {
     this.muted = m;
     if (!this.started) return;
-    this.master.gain.setTargetAtTime(m ? 0 : 0.85, this.ctx.currentTime, 0.08);
+    this.master.gain.setTargetAtTime(m ? 0 : 0.85 * EngineSound.volume, this.ctx.currentTime, 0.08);
+  }
+
+  /** volume di motori ed effetti dalle impostazioni (0..1), uguale per tutte le auto */
+  static setVolume(v, all) {
+    EngineSound.volume = v;
+    all.forEach((s) => s.setMuted(!!s.muted));
   }
 
   /** Pausa quando la scheda è nascosta, così il motore non continua a suonare in background. */
@@ -283,3 +289,4 @@ export class EngineSound {
     if (v) this.ctx.suspend(); else this.ctx.resume();
   }
 }
+EngineSound.volume = 1;

@@ -11,6 +11,7 @@ import { createSim, resetSim, stepCar, collideCars, aiInput } from './car-sim.js
 import { createSmoke } from './effects.js';
 import { EngineSound } from './engine-sound.js';
 import { createMusic } from './music.js';
+import { createUiSound, createHaptics, createReplay, confetti, prefs, settings } from './ux.js';
 import { joinRoom, roomCode, netAvailable, MAX_PLAYERS } from './net.js';
 import { createPowerups, ITEMS } from './powerups.js';
 import { createHazards } from './hazards.js';
@@ -45,6 +46,10 @@ const COLORS = {
   // solo per le auto con la livrea disegnata in texture (2CV): la livrea com'è
   original: { color: null, css: '#c4122e', metal: 0.5 },
 };
+// scelte dell'ultima volta su questo dispositivo: auto e colore del giocatore, giri, rivali, livello
+const saved = prefs.get();
+if (saved.car && MODELS[saved.car]) PAINT[0].model = saved.car;
+if (saved.paint && COLORS[saved.paint]) Object.assign(PAINT[0], COLORS[saved.paint], { key: saved.paint });
 // lo showroom: ordine delle pedane, nome sul pannello e colore con cui l'auto è esposta
 const SHOWROOM = [
   { key: 'mustang', name: 'Mustang', paint: 'blue' },
@@ -63,6 +68,9 @@ const NAME_KEY = 'twobuttons-race-name';
 const cfg = { mode: 'cpu', laps: 3, level: 'normal', rivals: 1, n: 2 };   // n: auto in gara (2..4)
 // colonna sonora in loop: parte al primo gesto, il volume segue lo stato del gioco
 const music = createMusic('media/audio/soundtrack.mp3');
+const ui = createUiSound();
+const haptics = createHaptics(touch);
+const replay = createReplay(9);
 const game = {
   state: 'menu',      // menu → grid → countdown → race → done
   paused: false, timeScale: 1, t: 0, lights: 0, cdT: 0, goAt: 0, raceT: 0, firstFinish: 0, camBlend: 1, finalShown: false,
@@ -94,7 +102,7 @@ const power = createPowerups(scene, T, {
   onEvent(e) {
     const p = e.p, mine = p.kind === 'human';
     // raccolto: nome, cosa fa e come si usa, grande in mezzo allo schermo
-    if (e.type === 'pickup' && mine) { p.sound.beep(1320, 0.08); itemToast(p, e.item); }
+    if (e.type === 'pickup' && mine) { p.sound.beep(1320, 0.08); itemToast(p, e.item); haptics.pulse(0.3, 40, padOf(p)); }
     if (e.type === 'missile') { p.sound.boostKick(); if (e.target && e.target.kind === 'human') showBanner('Missile incoming!', 1300); }
     if (e.type === 'hit') { p.sound.crash(); if (mine) showBanner({ missile: 'Hit by a missile!', mine: 'Bug bomb! Land it straight', oil: 'Oil! Hold on' }[e.kind] || 'Hit!', 1400); }
     if (e.type === 'blocked' && mine) showBanner('Firewall blocked it', 1100);
@@ -213,6 +221,8 @@ async function loadShowroom() {
   syncShowroom();
 }
 modelReady.then(() => loadShowroom());
+// lo showroom si apre sull'auto scelta l'ultima volta
+modelReady.then(() => { if (players[0].carKey !== garage.focused) garage.focusKey(players[0].carKey, focusChanged); });
 
 // scheda dell'auto in primo piano, frecce, trascinamento, clic sull'auto
 function slotPlayer(slot = show.slot) { return cfg.mode === 'online' ? players[0] : players[slot]; }
@@ -243,10 +253,12 @@ function pickFocused() {
   if (p.carKey === key) return;
   setCar(p, key).then(() => garage.flash(key, PAINT[p.i].css)).catch((err) => console.warn('Modello non caricato', err));
   rev(p);
+  ui.select();
+  if (p.i === 0) prefs.set({ car: key });
   if (cfg.mode === 'online') netInfoChanged();
 }
-$('.js-sr-prev').addEventListener('click', () => garage.step(-1, focusChanged));
-$('.js-sr-next').addEventListener('click', () => garage.step(1, focusChanged));
+$('.js-sr-prev').addEventListener('click', () => { garage.step(-1, focusChanged); ui.swoosh(); });
+$('.js-sr-next').addEventListener('click', () => { garage.step(1, focusChanged); ui.swoosh(); });
 $('.js-sr-pick').addEventListener('click', pickFocused);
 $$('.slot').forEach((b) => b.addEventListener('click', () => {
   show.slot = +b.dataset.slot;
@@ -256,8 +268,8 @@ $$('.slot').forEach((b) => b.addEventListener('click', () => {
 }));
 window.addEventListener('keydown', (e) => {
   if (game.state !== 'menu' || e.target.closest('input')) return;
-  if (e.code === 'ArrowLeft') { garage.step(-1, focusChanged); e.preventDefault(); }
-  if (e.code === 'ArrowRight') { garage.step(1, focusChanged); e.preventDefault(); }
+  if (!$('.overlay:not([hidden])') && e.code === 'ArrowLeft') { garage.step(-1, focusChanged); ui.swoosh(); e.preventDefault(); }
+  if (!$('.overlay:not([hidden])') && e.code === 'ArrowRight') { garage.step(1, focusChanged); ui.swoosh(); e.preventDefault(); }
 });
 {
   // trascina per girarsi nella sala; un tocco breve su un'auto la porta in primo piano (sulla già in primo piano: la sceglie)
@@ -344,6 +356,8 @@ $$('.swatches').forEach((g) => g.addEventListener('click', (e) => {
   const p = slotPlayer(+g.dataset.p);
   setPaint(p, b.dataset.c);
   rev(p);
+  ui.select();
+  if (p.i === 0) prefs.set({ paint: b.dataset.c });
 }));
 $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
@@ -352,7 +366,12 @@ $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
   if (g.dataset.group === 'laps') cfg.laps = +b.dataset.v;
   if (g.dataset.group === 'level') cfg.level = b.dataset.v;
   if (g.dataset.group === 'rivals') cfg.rivals = +b.dataset.v;
+  if (g.dataset.group === 'quality') applySettings({ quality: b.dataset.v });
+  else if (e.isTrusted) prefs.set({ [g.dataset.group]: b.dataset.v });
+  ui.select();
 }));
+// opzioni dell'ultima volta: si premono i chip giusti
+['laps', 'rivals', 'level'].forEach((k) => { if (saved[k] != null) { const b = $(`.chips[data-group="${k}"] [data-v="${saved[k]}"]`); if (b) b.click(); } });
 if (touch) { $('.js-keys-cpu').hidden = true; $('.js-keys-touch').hidden = false; }
 
 $('.start').addEventListener('click', () => (cfg.mode === 'online' ? onlineStart() : startRace()));
@@ -363,7 +382,52 @@ $$('.js-again, .js-restart').forEach((b) => b.addEventListener('click', () => {
 }));
 $$('.js-menu').forEach((b) => b.addEventListener('click', () => { closeOverlays(); toMenu(); }));
 $('.js-resume').addEventListener('click', () => setPause(false));
+$('.js-replay').addEventListener('click', startReplay);
+$('.js-replay-skip').addEventListener('click', endReplay);
+// replay degli ultimi secondi: auto mosse dai fotogrammi registrati, telecamere a bordo pista come in TV
+function startReplay() {
+  if (replay.duration < 2) return;
+  $('.results').hidden = true;
+  game.replay = { u: 0, out: [], camS: null };
+  $('.replaybar').hidden = false;
+  document.documentElement.classList.add('is-replay');
+}
+function endReplay(reshow = true) {
+  if (!game.replay) return;
+  game.replay = null;
+  $('.replaybar').hidden = true;
+  document.documentElement.classList.remove('is-replay');
+  racers().forEach((p) => p.vis && p.vis.update(p.sim, 0, 0));
+  if (reshow && game.state === 'done') { $('.results').hidden = false; $('.js-again').focus(); }
+}
+function replayFrame(dt, t) {
+  const R = game.replay;
+  R.u += dt;
+  if (R.u >= replay.duration) { endReplay(); return; }
+  const states = replay.at(R.u, R.out);
+  if (!states) { endReplay(); return; }
+  racers().forEach((p, i) => { if (p.vis && states[i]) p.vis.update(states[i], dt, t); });
+  // segue il pilota principale (o il vincitore se in due); la telecamera aspetta a bordo pista e salta avanti quando l'auto è passata
+  const focus = states[me()] || states[0];
+  let ahead = R.camS == null ? -1e9 : R.camS - focus.s;
+  if (ahead < -L / 2) ahead += L; else if (ahead > L / 2) ahead -= L;
+  if (R.camS == null || ahead < -28) { R.camS = focus.s + 55; R.side = R.side === 1 ? -1 : 1; }
+  pointAt(T, R.camS, R.side * 13, tmpP);
+  camA.position.set(tmpP.x, 2.6, tmpP.z);
+  camA.lookAt(focus.x, (focus.y || 0) + 0.8, focus.z);
+  const d = Math.hypot(focus.x - tmpP.x, focus.z - tmpP.z);
+  camA.fov += (Math.max(18, Math.min(55, 900 / Math.max(8, d))) - camA.fov) * Math.min(1, dt * 3);
+}
 $('.pause-btn').addEventListener('click', () => setPause(!game.paused));
+
+// gamepad del pilota: online è sempre il primo collegato
+function padOf(p) { return cfg.mode === 'online' ? 0 : p.i; }
+// clic leggero su tutti i pulsanti fuori dalla gara (le scelte hanno il loro suono)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('button');
+  if (!b || b.closest('.chips, .swatches, .touch') || b.classList.contains('js-sr-pick')) return;
+  ui.click();
+}, true);
 
 function closeOverlays() {
   $('.pause').hidden = true; $('.results').hidden = true; game.paused = false;
@@ -390,6 +454,8 @@ async function startRace() {
   if (!online) cfg.n = cfg.mode === 'cpu' ? 1 + cfg.rivals : 2;
   if (cfg.mode === 'cpu' && cfg.n > 2) await fillCpuGrid().catch((e) => console.warn('Avversari non caricati', e));
   if (racers().some((p) => !p.vis)) return;
+  endReplay(false);
+  await wipe(true);
   players.forEach((p) => { p.kind = 'cpu'; p.name = `CPU ${p.i}`; });
   players[0].kind = 'human';
   players[0].name = duo ? 'P1' : 'You';
@@ -431,9 +497,31 @@ async function startRace() {
   $('.lights').hidden = false;
   setLights(0);
   hideBanner();
+  replay.reset();
+  game.intro = gridShot();
+  wipe(false);
+}
+
+// tendina fra garage e griglia: copre il salto di inquadratura
+function wipe(show) {
+  const el = $('.wipe');
+  if (show) {
+    el.hidden = false;
+    return new Promise((r) => gsap.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.32, ease: 'power3.in', onComplete: r }));
+  }
+  gsap.to(el, { clipPath: 'inset(0 0 0 100%)', duration: 0.5, delay: 0.12, ease: 'power3.out', onComplete: () => { el.hidden = true; } });
+  return Promise.resolve();
+}
+// ripresa d'apertura: bassa davanti alla griglia, guarda le auto schierate e il semaforo; poi scivola dietro la propria auto
+function gridShot() {
+  const last = GRID[Math.max(1, cfg.n) - 1];
+  pointAt(T, GRID[0].s + 20, 7.5, tmpP);
+  pointAt(T, (GRID[0].s + last.s) / 2, 0, tmpQ);
+  return { pos: new THREE.Vector3(tmpP.x, 1.6, tmpP.z), look: new THREE.Vector3(tmpQ.x, 0.8, tmpQ.z) };
 }
 
 function toMenu() {
+  endReplay(false);
   setPhoto(false);
   hazards.reset();
   game.state = 'menu';
@@ -471,6 +559,7 @@ window.addEventListener('keydown', (e) => {
   if (GAME_KEYS.includes(e.code) && game.state !== 'menu') e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
+  if (e.code === 'Escape' && !$('.settings').hidden) { closeSettings(); return; }
   if (e.code === 'Escape' && !$('.board').hidden) { $('.board').hidden = true; return; }
   if (e.code === 'Escape' && photo.on) { setPhoto(false); return; }
   if (e.code === 'KeyF' && (game.state === 'race' || game.state === 'done') && !game.paused) { setPhoto(!photo.on); return; }
@@ -554,6 +643,76 @@ function respawn(p) {
   showBanner('Car reset', 900);
 }
 
+// gamepad fuori dalla guida: frecce o levetta per girare nello showroom, A sceglie, Start parte o mette in pausa,
+// LB/RB cambiano colore; negli overlay le frecce spostano il fuoco fra i pulsanti, A preme, B torna indietro
+const pad = { was: [], rep: 0 };
+function padMenu(dt) {
+  const g = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean)[0] : null;
+  if (!g) return;
+  const btn = (i) => !!(g.buttons[i] && g.buttons[i].pressed);
+  const now = g.buttons.map((b) => b.pressed);
+  const hit = (i) => btn(i) && !pad.was[i];
+  const ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+  const dx = btn(15) || ax > 0.6 ? 1 : btn(14) || ax < -0.6 ? -1 : 0;
+  const dy = btn(13) || ay > 0.6 ? 1 : btn(12) || ay < -0.6 ? -1 : 0;
+  pad.rep -= dt;
+  const move = (dx || dy) && pad.rep <= 0;
+  if (move) pad.rep = pad.dir === `${dx}${dy}` ? 0.18 : 0.35;
+  pad.dir = dx || dy ? `${dx}${dy}` : '';
+  pad.was = now;
+  const overlay = $('.overlay:not([hidden])');
+  if (overlay) {
+    const list = $$('button:not([hidden]):not(:disabled), input', overlay).filter((b) => b.offsetParent);
+    if (move && list.length) {
+      const k = list.indexOf(document.activeElement);
+      list[(k + (dx || dy) + list.length) % list.length].focus();
+    }
+    if (hit(0)) { const b = list.includes(document.activeElement) ? document.activeElement : $('.btn--solid', overlay); if (b) b.click(); }
+    if (hit(1) || hit(9)) { if (!$('.pause').hidden) setPause(false); else if (!$('.settings').hidden) closeSettings(); else if (!$('.board').hidden) $('.board').hidden = true; }
+    return;
+  }
+  if (game.replay) { if (hit(0) || hit(1) || hit(9)) endReplay(); return; }
+  if (game.state === 'menu') {
+    if (move && dx) { garage.step(dx, focusChanged); ui.swoosh(); }
+    if (hit(0)) pickFocused();
+    if (hit(4) || hit(5)) {
+      const sw = $$(`.swatches[data-p="${show.slot}"] .swatch`).filter((b) => !b.hidden);
+      const k = sw.findIndex((b) => b.classList.contains('is-on'));
+      if (sw.length) sw[(k + (hit(5) ? 1 : -1) + sw.length) % sw.length].click();
+    }
+    if (hit(9)) $('.start').click();
+    return;
+  }
+  if (hit(9) && game.state !== 'done') setPause(!game.paused);
+}
+window.addEventListener('gamepadconnected', (e) => { showBanner(`Gamepad ready · ${game.state === 'menu' ? 'Start to race' : 'drive on'}`, 1800); haptics.pulse(0.4, 120, e.gamepad.index); });
+
+// impostazioni: volumi, qualità grafica, vibrazione; restano su questo dispositivo
+function applySettings(patch = {}) {
+  if (Object.keys(patch).length) settings.set(patch);
+  const st = settings.get();
+  music.setVolume(st.music);
+  ui.setVolume(st.sfx);
+  EngineSound.setVolume(st.sfx, players.map((p) => p.sound));
+  haptics.on = st.vibe;
+  const dpr = window.devicePixelRatio || 1;
+  if (st.quality === 'low') adaptive.setRange(0.5, 0.75);
+  else if (st.quality === 'high') adaptive.setRange(Math.min(1, dpr), Math.min(2, dpr));
+  else adaptive.setRange(touch ? 0.6 : 0.75, touch ? 1.25 : 1.5);
+  $('.js-vol-music').value = Math.round(st.music * 100);
+  $('.js-vol-sfx').value = Math.round(st.sfx * 100);
+  $('.js-vibe').checked = st.vibe;
+  $$('.chips[data-group="quality"] .chip').forEach((c) => { const on = c.dataset.v === st.quality; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
+}
+function closeSettings() { $('.settings').hidden = true; $('.js-settings').focus(); }
+$('.js-settings').addEventListener('click', () => { $('.settings').hidden = false; $('.js-vol-music').focus(); });
+$('.js-settings-close').addEventListener('click', closeSettings);
+$('.js-settings-reset').addEventListener('click', () => { prefs.clear(); showBanner('Choices forgotten', 1200); });
+$('.js-vol-music').addEventListener('input', (e) => applySettings({ music: e.target.value / 100 }));
+$('.js-vol-sfx').addEventListener('input', (e) => applySettings({ sfx: e.target.value / 100 }));
+$('.js-vibe').addEventListener('change', (e) => { applySettings({ vibe: e.target.checked }); if (e.target.checked) haptics.pulse(0.5, 80); });
+applySettings();
+
 // ---------------------------------------------------------------------------------------------
 // Partenza, giri, arrivo
 // ---------------------------------------------------------------------------------------------
@@ -566,7 +725,7 @@ const beep = (f, d) => players[0].sound.beep(f, d);
 
 function stepRace(dt) {
   if (game.state === 'grid') {
-    game.camBlend = Math.min(1, game.camBlend + dt / 2.6);   // dal garage alla griglia
+    game.camBlend = Math.min(1, game.camBlend + dt / 3.4);   // dalla ripresa davanti alla griglia alla propria auto
     if (game.camBlend >= 1) { game.state = 'countdown'; game.cdT = 0; }
   }
   if (game.state === 'countdown') {
@@ -607,7 +766,7 @@ function stepRace(dt) {
       p.lapHit = false;
       if (p === players[me()] && p.kind === 'human') ghost.lapStart(game.raceT);
       if (p.lap >= cfg.laps) finish(p);
-      else if (p.lap === cfg.laps - 1 && !game.finalShown && cfg.laps > 1) { game.finalShown = true; showBanner('Final lap', 1600); }
+      else if (p.lap === cfg.laps - 1 && !game.finalShown && cfg.laps > 1 && p.kind === 'human') { game.finalShown = true; showBanner('Final lap', 2000, 'final'); ui.alert(); haptics.pulse(0.5, [60, 60, 60], padOf(p)); }
     } else if (p.last < 150 && s > L - 150) p.lap--;
     p.last = s;
     p.progress = p.lap * L + s;
@@ -679,11 +838,13 @@ function finish(p) {
   else if (p.kind === 'human') { showBanner(first ? 'You win' : `Finish · P${rank}`, 2200); if (first && cfg.mode === 'cpu') ach.unlock('firstWin'); }
   else if (first) showBanner(`${p.name} finishes first`, 2000);
   beep(first ? 1046 : 660, 0.35);
+  if (p.kind === 'human') { if (first) ui.jingle(); else ui.finish(); haptics.pulse(0.6, first ? [80, 50, 80, 50, 200] : 150, padOf(p)); }
 }
 
 const fmt = (t) => {
   if (!isFinite(t)) return '—';
-  const m = Math.floor(t / 60), s = t - m * 60;
+  // si arrotonda prima di separare minuti e secondi: 69,999 diventava 1:010.00
+  const c = Math.round(t * 100), m = Math.floor(c / 6000), s = (c - m * 6000) / 100;
   return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`;
 };
 const suffix = (n) => (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
@@ -707,6 +868,20 @@ function showResults() {
     rows.append(tr);
   });
   const winner = order[0];
+  // podio: i primi tre con il colore e l'auto
+  const pod = $('.js-podium');
+  pod.innerHTML = '';
+  if (order.length > 1) order.slice(0, 3).forEach((p, k) => {
+    const li = document.createElement('li');
+    const who = document.createElement('span'); who.className = 'podium__who';
+    who.textContent = p.name;
+    const car = document.createElement('small'); car.textContent = carName(p.carKey); who.append(car);
+    const step = document.createElement('span'); step.className = 'podium__step'; step.style.setProperty('--c', PAINT[p.i].css); step.textContent = String(k + 1);
+    li.append(who, step); pod.append(li);
+  });
+  const iWon = winner.kind === 'human' && (cfg.mode !== 'online' || winner.i === net.me);
+  if (iWon) confetti($('.confetti'), [PAINT[winner.i].css, '#f3f2ee', '#ffcf5a', '#ff304f', '#2438d9']);
+  $('.js-replay').hidden = replay.duration < 2;
   $('.js-res-title').textContent = cfg.mode !== 'duo' && winner.kind === 'human' ? 'You win' : `${winner.name} wins`;
   // miglior giro di sempre su questo dispositivo
   const best = Math.min(...racers().filter((p) => p.kind === 'human').map((p) => p.best));
@@ -826,9 +1001,10 @@ for (const [k, I] of Object.entries(ITEMS)) {
 }
 
 let bannerT = null;
-function showBanner(msg, ms = 1200) {
+function showBanner(msg, ms = 1200, kind = '') {
   const b = $('.banner');
   b.textContent = msg; b.hidden = false;
+  b.classList.toggle('is-final', kind === 'final');
   gsap.fromTo(b, { autoAlpha: 0, y: -10, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: 'back.out(2)' });
   clearTimeout(bannerT);
   bannerT = setTimeout(hideBanner, ms);
@@ -848,7 +1024,13 @@ function updateHud(dt) {
     const c = p.sim;
     $('.js-charge', p.hud).style.transform = `scaleX(${c.charge.toFixed(3)})`;
     p.hud.classList.toggle('is-boost', c.boost);
+    // contagiri: arco riempito fino al regime, rosso vicino al limitatore
+    const rpmN = Math.max(0, Math.min(1, ((c.rpm || 850) - 850) / (6900 - 850)));
+    $('.js-rev', p.hud).style.strokeDasharray = `${(rpmN * 100).toFixed(1)} 100`;
+    p.hud.classList.toggle('is-redline', rpmN > 0.9);
     if (!slow) continue;
+    $('.js-of', p.hud).textContent = `/${cfg.n}`;
+    hudGap(p);
     $('.js-kmh', p.hud).textContent = Math.round(Math.abs(c.v) * 3.6);
     $('.js-gear', p.hud).textContent = c.gear === -1 ? 'R' : c.gear === 0 ? 'N' : c.gear;
     $('.js-pos', p.hud).textContent = p.pos;
@@ -875,6 +1057,19 @@ function updateHud(dt) {
     rep.hidden = !p.repairP;
     if (p.repairP) $('.js-repair', p.hud).style.transform = `scaleX(${p.repairP.toFixed(3)})`;
   }
+}
+
+// distacco dall'auto davanti (o, se si è primi, da quella dietro), stimato con la velocità; giro migliore
+function hudGap(p) {
+  const gap = $('.js-gap', p.hud), best = $('.js-best', p.hud);
+  best.textContent = isFinite(p.best) ? `Best ${fmt(p.best)}` : '';
+  const racing = game.state === 'race' && !p.finished && cfg.n > 1;
+  const order = racing ? [...racers()].sort((a, b) => a.pos - b.pos) : [];
+  const other = p.pos > 1 ? order[p.pos - 2] : order[1];
+  if (!other || other.finished) { gap.textContent = ''; return; }
+  const sec = Math.abs(other.progress - p.progress) / Math.max(12, Math.abs(p.sim.v));
+  gap.textContent = p.pos > 1 ? `P${other.pos} +${sec.toFixed(1)}s` : `Lead +${sec.toFixed(1)}s`;
+  gap.className = `js-gap ${p.pos > 1 ? 'is-behind' : 'is-ahead'}`;
 }
 
 const mini = $('.minimap');
@@ -958,8 +1153,10 @@ function chaseCam(p, cam, dt) {
   cam.fov += (fov - cam.fov) * Math.min(1, dt * 4);
   // dal menu alla gara: transizione morbida dalla ripresa aerea
   const b = game.camBlend < 1 ? gsap.parseEase('power2.inOut')(game.camBlend) : 1;
-  cam.position.lerpVectors(menuCam.pos, p.cam.pos, b);
-  v3.lerpVectors(menuCam.look, p.cam.look, b);
+  const from = game.intro || menuCam;
+  cam.position.lerpVectors(from.pos, p.cam.pos, b);
+  cam.position.y += Math.sin(Math.PI * b) * 2.2;   // arco sopra le auto
+  v3.lerpVectors(from.look, p.cam.look, b);
   cam.lookAt(v3);
 }
 
@@ -995,7 +1192,7 @@ function wreckFx(p) {
   if (p.kind !== 'remote') p.cam.shake = 1.2;
   if (p.kind === 'human') {
     showBanner(c.why === 'landing' ? 'Wrecked! Land it straight next time' : 'Wrecked! Too much damage', 2200);
-    if (navigator.vibrate && touch) navigator.vibrate([80, 40, 160]);
+    if (p.kind === 'human') haptics.pulse(1, [80, 40, 160], padOf(p));
     p.wrecks = (p.wrecks || 0) + 1;
     ach.unlock('totaled');
   }
@@ -1030,14 +1227,14 @@ function handleEvents(p, t) {
     if (e === 'respawn' && p.kind === 'remote' && p.vis) p.vis.restore();
   }
   c.events.length = 0;
-  if (c.boost && !p.boostWas) p.sound.boostKick();
+  if (c.boost && !p.boostWas) { p.sound.boostKick(); if (p.kind === 'human') haptics.pulse(0.35, 70, padOf(p)); }
   p.boostWas = c.boost;
   if (p.vis && c.boost) p.vis.flames.sustain(1, t);
   const hit = Math.max(c.hitWall, c.hitCar);
   if (hit > 0.15) {
     p.sound.crash();
     p.cam.shake = Math.max(p.cam.shake, hit);
-    if (p.kind === 'human' && navigator.vibrate && touch) navigator.vibrate(Math.round(30 + hit * 60));
+    if (p.kind === 'human') haptics.pulse(Math.min(1, 0.3 + hit), 30 + hit * 60, padOf(p));
   }
   c.hitWall = 0; c.hitCar = 0;
   // ammaccature e incidenti esagerati
@@ -1154,7 +1351,7 @@ stage.onFrame((t, dtReal) => {
   // timeScale serve solo alle verifiche automatiche (gara accelerata); in uso normale vale 1
   const dt = dtReal * game.timeScale;
   if (!players[0].vis) { updateMenuCam(dt); camA.position.copy(menuCam.pos); camA.lookAt(menuCam.look); render(); return; }
-  const running = !game.paused && !photo.on;
+  const running = !game.paused && !photo.on && !game.replay;
   const field = racers();
   if (running) {
     // comandi
@@ -1190,7 +1387,9 @@ stage.onFrame((t, dtReal) => {
     }
     for (const p of field) handleEvents(p, t);
     smoke.update(dt, 0);
+    if (game.state === 'race' || game.state === 'done') replay.record(dt, field.map((p) => p.sim), game.raceT);
   }
+  padMenu(dtReal);
 
   // telecamere
   const duo = cfg.mode === 'duo' && game.state !== 'menu' && !photo.on;
@@ -1198,6 +1397,8 @@ stage.onFrame((t, dtReal) => {
   if (game.state === 'menu') {
     updateMenuCam(dt);
     camA.position.copy(menuCam.pos); camA.lookAt(menuCam.look); camA.fov = 50;
+  } else if (game.replay) {
+    replayFrame(dtReal, t);
   } else if (photo.on) {
     photoCam(dtReal);
   } else {
@@ -1211,6 +1412,7 @@ stage.onFrame((t, dtReal) => {
   for (const p of players) {
     if (p.i >= cfg.n) { if (p.vis) p.vis.group.visible = false; p.sound.setMix(0, 0); continue; }
     if (!p.vis) continue;
+    if (game.replay) { p.sound.setMix(0.25, 0); continue; }
     p.vis.update(p.sim, running ? dt : 0, t);
     if (p.revT > 0) p.revT = Math.max(0, p.revT - dt / 1.3);
     updateSound(p, camA.position, right);
@@ -1282,6 +1484,7 @@ soundBtn.addEventListener('click', () => {
   $('.sound__label', soundBtn).textContent = on ? 'Sound on' : 'Sound off';
   players.forEach((p) => p.sound.setMuted(!on));
   music.setMuted(!on);
+  ui.setMuted(!on);
 });
 
 // ---------------------------------------------------------------------------------------------

@@ -6,14 +6,14 @@ const LEVEL = { menu: 0.55, grid: 0.4, countdown: 0.3, race: 0.2, done: 0.5 };
 
 export function createMusic(url) {
   let ctx = null, gain = null, filter = null, buffer = null, src = null, loading = null;
-  let scene = 'menu', muted = false, started = false;
+  let scene = 'menu', muted = false, started = false, volume = 0.7;
 
   const load = () => loading || (loading = fetch(url).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).then((b) => { buffer = b; }));
 
   function apply(fast) {
     if (!gain) return;
     const t = ctx.currentTime;
-    const v = muted ? 0 : (LEVEL[scene] ?? 0.4);
+    const v = muted ? 0 : (LEVEL[scene] ?? 0.4) * volume / 0.7;
     gain.gain.setTargetAtTime(v, t, fast ? 0.05 : 0.6);
     // in gara il brano si fa più scuro e lascia spazio ai motori
     filter.frequency.setTargetAtTime(scene === 'race' || scene === 'countdown' ? 2400 : 18000, t, 0.5);
@@ -41,5 +41,7 @@ export function createMusic(url) {
     /** stato del gioco: menu, grid, countdown, race, done */
     setScene(s) { if (s === scene) return; scene = s; apply(false); },
     setMuted(m) { muted = m; apply(true); },
+    /** volume dalle impostazioni (0..1); 0,7 è il livello di partenza */
+    setVolume(v) { volume = v; apply(true); },
   };
 }

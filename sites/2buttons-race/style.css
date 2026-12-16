@@ -286,11 +286,12 @@ kbd {
 .hud__gear { margin-left: 12px; font-size: 13px; color: var(--muted); }
 .hud__gear b { font-size: 20px; min-width: 1ch; color: var(--paper); }
 .hud__boost {
-  position: absolute; right: var(--pad); bottom: calc(var(--pad) + 74px); width: 180px; height: 6px; border-radius: 3px;
-  background: rgba(243, 242, 238, .16); overflow: hidden;
+  position: absolute; right: var(--pad); bottom: calc(var(--pad) + 74px); width: 180px; display: flex; align-items: center; gap: 8px;
 }
+.hud__boost span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #d6d5cf; }
+.hud__boost em { flex: 1; display: block; height: 6px; border-radius: 3px; background: rgba(243, 242, 238, .16); overflow: hidden; }
 .hud__boost i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, var(--blue), var(--red)); }
-.hud.is-boost .hud__boost { height: 8px; }
+.hud.is-boost .hud__boost em { height: 8px; box-shadow: 0 0 14px rgba(255, 48, 79, .7); }
 
 /* semafori di partenza e messaggi */
 .lights {
@@ -395,12 +396,15 @@ kbd {
 .menu__go { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .menu__go .btn[hidden] { display: none; }
 /* legenda degli oggetti */
-.items { font-size: 14px; }
-.items summary { cursor: pointer; font-weight: 700; color: var(--paper); list-style: none; display: inline-flex; align-items: center; gap: 8px; }
-.items summary::-webkit-details-marker { display: none; }
-.items summary::before { content: '+'; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(243, 242, 238, .14); font-weight: 700; }
-.items[open] summary::before { content: '−'; }
-.items summary:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px; }
+.items, .howto { font-size: 14px; }
+.howto { display: grid; gap: 10px; }
+.howto__sub { margin: 6px 0 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.howto .items__list { margin-top: 0; }
+.items summary, .howto summary { cursor: pointer; font-weight: 700; color: var(--paper); list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+.items summary::-webkit-details-marker, .howto summary::-webkit-details-marker { display: none; }
+.items summary::before, .howto summary::before { content: '+'; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(243, 242, 238, .14); font-weight: 700; }
+.items[open] summary::before, .howto[open] summary::before { content: '−'; }
+.items summary:focus-visible, .howto summary:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px; }
 .items__list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .items__list li { display: flex; gap: 10px; align-items: center; color: var(--muted); }
 .items__list b { color: var(--paper); margin-right: .45em; }
@@ -499,3 +503,78 @@ html.is-racing body { cursor: none; }
 
 /* titoli: restano nel font del brand */
 .menu__title, .card h2, .sr-card__name, .toast__txt b, .lb-post__title { font-family: 'Gatega', system-ui, sans-serif; font-synthesis: weight; -webkit-font-smoothing: auto; }
+
+/* --- migliorie UI/UX --------------------------------------------------------------------------- */
+/* menu: il pulsante del via resta sempre visibile in fondo al pannello */
+.menu__go {
+  position: sticky; bottom: -26px; z-index: 2; margin: 0 -26px -26px; padding: 14px 26px 22px;
+  background: linear-gradient(to top, rgba(10, 10, 12, .96) 70%, rgba(10, 10, 12, 0));
+}
+@media (max-width: 760px) { .menu__go { bottom: -20px; margin: 0 -20px -20px; padding: 12px 20px 16px; } }
+.menu__row { gap: 14px 20px; }
+.menu__row .chip { min-width: 40px; min-height: 36px; padding: 6px 12px; }
+
+/* HUD: posizione su quante auto, distacco e giro migliore, contagiri ad arco */
+.hud__of { color: var(--muted); }
+.hud__sub {
+  position: absolute; top: 128px; left: var(--pad); display: flex; gap: 14px; font-size: 12px; color: #d6d5cf;
+}
+.hud__sub span:empty { display: none; }
+.hud__sub .is-ahead { color: #6fe3a5; }
+.hud__sub .is-behind { color: #ff8a9b; }
+.hud__speed { padding-left: 86px; }
+.hud__rev { position: absolute; left: 12px; bottom: 8px; width: 66px; height: 36px; overflow: visible; }
+.hud__rev path { fill: none; stroke-width: 7; stroke-linecap: round; }
+.hud__rev-bg { stroke: rgba(243, 242, 238, .14); }
+.hud__rev-fg { stroke: var(--rev, #7d8cff); stroke-dasharray: 0 100; transition: stroke .15s; }
+.hud.is-redline .hud__rev-fg { stroke: var(--red); filter: drop-shadow(0 0 6px var(--red)); }
+.is-touch .hud__speed { padding-left: 62px; }
+.is-touch .hud__rev { width: 46px; height: 26px; left: 8px; }
+.is-touch .hud__sub { top: 116px; }
+.is-split-v .hud__sub { display: none; }
+@media (max-width: 760px) { .hud__sub { top: 112px; left: 12px; } }
+.banner.is-final { background: var(--red); color: var(--paper); box-shadow: 0 0 40px rgba(255, 48, 79, .7); }
+
+/* tendina fra garage e griglia */
+.wipe {
+  position: fixed; z-index: 45; inset: 0; display: grid; place-items: center; pointer-events: none;
+  background: linear-gradient(100deg, var(--ink) 0 46%, var(--blue) 46% 52%, var(--red) 52% 58%, var(--ink) 58%);
+}
+.wipe[hidden] { display: none; }
+.wipe img { width: 140px; height: auto; }
+
+/* risultati: podio, coriandoli, barra del replay */
+.podium { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1.1fr 1fr; align-items: end; gap: 8px; }
+.podium:empty { display: none; }
+.podium li { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.podium__who { font-size: 12px; line-height: 1.4; }
+.podium__who small { display: block; color: var(--muted); font-size: 10px; }
+.podium__step {
+  width: 100%; display: grid; place-items: center; border-radius: 12px 12px 4px 4px; font-size: 22px;
+  background: rgba(243, 242, 238, .1); border-top: 4px solid var(--c, #f3f2ee);
+}
+.podium li:nth-child(1) { order: 2; } .podium li:nth-child(1) .podium__step { height: 92px; background: rgba(255, 207, 90, .16); }
+.podium li:nth-child(2) { order: 1; } .podium li:nth-child(2) .podium__step { height: 66px; }
+.podium li:nth-child(3) { order: 3; } .podium li:nth-child(3) .podium__step { height: 48px; }
+.confetti { position: fixed; z-index: 49; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.confetti[hidden] { display: none; }
+.replaybar {
+  position: fixed; z-index: 40; left: 50%; bottom: calc(var(--pad) + 8px); transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
+  padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 13px;
+}
+.replaybar[hidden] { display: none; }
+.replaybar__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: dmgBlink 1s steps(2) infinite; }
+html.is-replay .hud, html.is-replay .minimap, html.is-replay .lights { visibility: hidden; }
+
+/* impostazioni */
+.set-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; align-items: center; font-size: 13px; }
+.set-row input[type='range'] { width: 100%; accent-color: var(--red); }
+.set-row--check { grid-template-columns: auto 1fr; }
+.set-row--check input { width: 20px; height: 20px; accent-color: var(--red); }
+@media (max-width: 520px) { .set-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .set-row { grid-template-columns: 1fr; gap: 8px; } }
+html.is-racing .set-btn { display: none; }
+@media (max-width: 760px) {
+  .menu__go { flex-wrap: nowrap; gap: 8px; }
+  .menu__go .start { padding: 13px 18px; font-size: 14px; white-space: nowrap; }
+  .menu__go .btn { padding: 12px 14px; font-size: 12px; white-space: nowrap; }
+}

@@ -162,6 +162,8 @@ export function createAdaptive(renderer, { min = 0.6, max = 1.5 } = {}) {
   let acc = 0, n = 0, ratio = Math.min(max, window.devicePixelRatio || 1), cool = 0;
   return {
     get ratio() { return ratio; },
+    /** qualità dalle impostazioni: limiti della risoluzione di rendering */
+    setRange(lo, hi) { min = lo; max = hi; ratio = Math.min(max, Math.max(min, ratio)); renderer.setPixelRatio(ratio); },
     frame(dtReal) {
       if (dtReal > 0.25) return;   // scheda in secondo piano o caricamento
       acc += dtReal; n++; cool -= dtReal;
