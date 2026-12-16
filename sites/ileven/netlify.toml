@@ -11,3 +11,16 @@
   for = "/*.mp4"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# l'informativa privacy è quella ospitata da GetTerms (pacchetto nqIUP): i vecchi indirizzi del sito portano lì
+[[redirects]]
+  from = "/privacy"
+  to = "https://gettermscdn.com/view/nqIUP/privacy/en-us"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/privacy.html"
+  to = "https://gettermscdn.com/view/nqIUP/privacy/en-us"
+  status = 301
+  force = true

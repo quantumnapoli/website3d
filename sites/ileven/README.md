@@ -811,6 +811,16 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   "Accetta" partono googletagmanager.com e google-analytics.com e compaiono i cookie `_ga`.
 - Informativa aggiornata (12 dicembre 2026): Google solo dopo il consenso, niente Google Fonts, X e "Preferenze cookie".
 
+### Privacy policy su GetTerms (richiesta del committente)
+
+- Tolta `privacy.html`: il link "Privacy policy" del footer e quello della casella del modulo contatti puntano a
+  `https://gettermscdn.com/view/nqIUP/privacy/en-us` (pacchetto GetTerms `nqIUP`); `/privacy` e `/privacy.html` fanno redirect 301 a quell'indirizzo
+  (`netlify.toml`).
+- **Attenzione** (verificato il 16 dicembre 2026): il pacchetto GetTerms contiene solo la cookie policy e la pagina
+  privacy è vuota. Il committente ha scelto di collegarla comunque; va generata la privacy policy nel pannello GetTerms
+  (app.getterms.io/policy/nqIUP) perché la pagina mostri il testo.
+- Il pulsante "Preferenze cookie" e la X del banner restano nella home (vedi la sezione sul consenso).
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale
