@@ -35,8 +35,6 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 
 /* fondale fisso sotto il canvas: lino nella hero, blu notte nel metodo, seta nelle cravatte */
 .backdrop { position: fixed; inset: 0; z-index: -1; background: var(--linen); pointer-events: none; }
-.backdrop__silk { position: absolute; inset: 0; visibility: hidden; clip-path: circle(0% at 70% 50%);
-  background: radial-gradient(120% 90% at 70% 40%, #8e2434 0%, var(--seta) 45%, var(--seta-d) 100%); }
 #gl { z-index: 0; }
 
 /* metro da sarto */
@@ -76,7 +74,7 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .link-arrow:hover span { transform: translate(3px, -3px); }
 
 /* 1. hero */
-.hero { position: relative; height: 230vh; }
+.hero { position: relative; height: 100svh; }
 .hero__stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .hero__copy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 13vh; z-index: 2; pointer-events: none; }
 .hero__copy a { pointer-events: auto; }
@@ -92,11 +90,6 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .hero__scroll { position: absolute; left: var(--gutter); top: 50%; display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); opacity: 0; }
 .hero__scroll i { width: 1px; height: 64px; background: currentColor; transform-origin: top; animation: thread 2.4s var(--ease) infinite; }
 @keyframes thread { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
-/* trama del cotone per lo zoom-through: un cerchio che si allarga */
-.hero__weave { position: absolute; inset: 0; z-index: 3; background:
-  repeating-linear-gradient(90deg, rgba(91,143,199,.55) 0 2px, transparent 2px 9px),
-  repeating-linear-gradient(0deg, rgba(18,28,42,.06) 0 1px, transparent 1px 4px), var(--linen);
-  clip-path: circle(0% at 50% 50%); pointer-events: none; }
 .letter { display: inline-block; will-change: transform; }
 
 /* 2. bottega */
@@ -116,12 +109,6 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .marquee__row span:nth-child(odd) { font-style: italic; color: var(--azzurro-d); }
 .marquee__row span::after { content: '·'; padding-left: 1em; color: var(--seta); font-style: normal; }
 
-/* tendina a righe di camicia */
-.blinds { position: relative; z-index: 2; height: 0; }
-.blinds i { position: absolute; top: -50vh; height: 100vh; width: 12.5%; background: var(--ink); transform: scaleY(0); transform-origin: bottom; }
-.blinds i:nth-child(1) { left: 0; } .blinds i:nth-child(2) { left: 12.5%; } .blinds i:nth-child(3) { left: 25%; } .blinds i:nth-child(4) { left: 37.5%; }
-.blinds i:nth-child(5) { left: 50%; } .blinds i:nth-child(6) { left: 62.5%; } .blinds i:nth-child(7) { left: 75%; } .blinds i:nth-child(8) { left: 87.5%; }
-
 /* 3. metodo */
 .metodo { position: relative; height: 380vh; color: var(--linen); }
 .metodo__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -138,11 +125,13 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .metodo__progress i { position: absolute; inset: 0; background: var(--linen); transform: scaleX(0); transform-origin: left; }
 
 /* 4. cravatte */
-.cravatte { position: relative; height: 200vh; }
-.cravatte__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.cravatte__copy { position: absolute; left: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 2; color: var(--linen); max-width: 520px; }
+.cravatte { position: relative; z-index: 2; padding: 20vh var(--gutter);
+  background: radial-gradient(120% 120% at 80% 30%, #8e2434 0%, var(--seta) 50%, var(--seta-d) 100%); }
+.cravatte__pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; max-width: 1280px; margin: 0 auto; }
+.cravatte__copy { color: var(--linen); padding-bottom: 1.2vw; }
+.cravatte__copy .cravatte__text { max-width: 38ch; }
 .cravatte .kicker { color: #f0c9cf; }
-.cravatte__title { margin: 0 0 26px; font-family: var(--display); font-weight: 400; font-style: italic; font-size: clamp(60px, 9vw, 150px); line-height: .9; letter-spacing: -.02em; }
+.cravatte__title { color: var(--linen); margin: 0; font-family: var(--display); font-weight: 400; font-style: italic; font-size: clamp(60px, 9vw, 150px); line-height: .9; letter-spacing: -.02em; }
 .cravatte__text { margin: 0 0 30px; max-width: 34ch; color: color-mix(in srgb, var(--linen) 88%, transparent); }
 
 /* 5. speaqi: blocco centrale fornito dal committente */
@@ -186,7 +175,6 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 
 /* senza WebGL: niente canvas, la pagina resta leggibile */
 .no-webgl .hero__stick { background: repeating-linear-gradient(90deg, rgba(91,143,199,.25) 0 2px, transparent 2px 12px), var(--linen); }
-.no-webgl .backdrop__silk { clip-path: none; }
 
 @media (max-width: 900px) {
   .tiktok__grid { grid-template-columns: 1fr; }
@@ -213,7 +201,8 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
   .metodo { height: 340vh; }
   .metodo__head { top: 86px; }
   .metodo__steps { bottom: 9vh; }
-  .cravatte__copy { top: auto; bottom: 9vh; transform: none; right: var(--gutter); }
+  .cravatte { padding: 14vh var(--gutter); }
+  .cravatte__pin { grid-template-columns: 1fr; gap: 28px; }
   .tiktok__profile { min-height: 460px; }
   .visita__social { gap: 20px; }
 }

@@ -95,10 +95,10 @@ Indicazioni successive del committente (testuali):
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 1 | Hero `#hero` | 0–8 cm | Andrea scontornato davanti al telo di cotone che ondeggia | wordmark Bodoni a lettere | zoom-through nella trama del tessuto |
+| 1 | Hero `#hero` | 0–8 cm | Andrea scontornato davanti al telo di cotone che ondeggia | wordmark Bodoni a lettere | parallax leggero (zoom nella trama tolto: copriva Andrea) |
 | 2 | Bottega `#bottega` | 8–20 cm | — (parallax a 3 piani: parola gigante, testo, metro) | parole in salita, marquee | tendina a righe di camicia |
-| 3 | Metodo `#metodo` (pinned) | 20–62 cm | il telo si posa sul banco, il gesso segna il cartamodello; luce da mattino a lampada | capitoli 01–04 | cerchio di seta bordeaux |
-| 4 | Cravatte `#cravatte` | 62–78 cm | solo CSS: cerchio di seta che si apre | titolo a lettere | tendina avorio |
+| 3 | Metodo `#metodo` (pinned) | 20–62 cm | il telo si posa sul banco, il gesso segna il cartamodello; luce da mattino a lampada | capitoli 01–04 | taglio netto (tendina a righe tolta) |
+| 4 | Cravatte `#cravatte` | 62–78 cm | sezione compatta su fondo di seta, titolo e testo su due colonne | titolo a lettere | — |
 | 5 | Speaqi `#speaqi` | 78–84 cm | iframe fornito dal committente, centrato (max 960 px) | — | — |
 | 6 | TikTok `#tiktok` | 84–92 cm | — | | |
 | 7 | Bottega aperta `#visita` | 92–100 cm | — | indirizzo, CTA magnetiche | — |

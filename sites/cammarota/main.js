@@ -48,9 +48,7 @@ autoReveal();
 const backdrop = document.createElement('div');
 backdrop.className = 'backdrop';
 backdrop.setAttribute('aria-hidden', 'true');
-backdrop.innerHTML = '<div class="backdrop__silk"></div>';
 document.body.prepend(backdrop);
-const silk = backdrop.querySelector('.backdrop__silk');
 
 // ---------------------------------------------------------------- avanzamento delle scene
 // valori grezzi dallo scroll (raw) e valori smorzati usati dalla regia (P)
@@ -65,12 +63,11 @@ progress('#visita', 'v', 'top bottom', 'bottom bottom');
 progress(document.body, 'page');
 
 // sezioni trasparenti (mostrano il 3D): quali sono a schermo
-const vis = { hero: true, metodo: false, cravatte: false };
+const vis = { hero: true, metodo: false };
 let stage = null;
 function onVisibility() {
-  const dark = vis.metodo || vis.cravatte;
+  const dark = vis.metodo;
   gsap.to(backdrop, { backgroundColor: vis.hero && !dark ? '#f2ece1' : '#121c2a', duration: 0.4, overwrite: true });
-  silk.style.visibility = vis.cravatte ? 'visible' : 'hidden';
   if (stage) {
     const any = vis.hero || vis.metodo;
     stage.setActive(any);
@@ -100,13 +97,11 @@ gsap.ticker.add(() => {
   if (cm !== lastCm) { tapeNum.textContent = cm; lastCm = cm; }
 });
 
-// ---------------------------------------------------------------- hero: uscita e zoom nella trama
-const weave = document.querySelector('.hero__weave');
-gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: true } })
-  .to('.hero__copy', { yPercent: -18, autoAlpha: 0, ease: 'power1.in', duration: 0.3 }, 0.32)
-  .to('.hero__scroll', { autoAlpha: 0, duration: 0.1 }, 0.2)
-  .fromTo(weave, { clipPath: 'circle(0% at 60% 46%)' }, { clipPath: 'circle(75% at 60% 46%)', ease: 'power2.in', duration: 0.26 }, 0.6)
-  .to(weave, { autoAlpha: 0, duration: 0.12, ease: 'none' }, 0.88);
+// ---------------------------------------------------------------- hero: uscita con parallax leggero
+gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } })
+  .to('.hero__copy', { y: -80, autoAlpha: 0, ease: 'none' }, 0)
+  .to('.hero__sarto', { yPercent: 10, ease: 'none' }, 0)
+  .to('.hero__scroll', { autoAlpha: 0, duration: 0.2 }, 0);
 
 // ---------------------------------------------------------------- bottega: parallax a tre piani
 document.querySelectorAll('[data-depth]').forEach((el) => {
@@ -119,12 +114,6 @@ if (!touch) {
   const bx = gsap.quickTo(back, 'x', { duration: 1.2, ease: 'power3' });
   window.addEventListener('pointermove', (e) => bx((e.clientX / window.innerWidth - 0.5) * -60), { passive: true });
 }
-
-// tendina a righe di camicia tra bottega e metodo
-gsap.to('.blinds i', {
-  scaleY: 1, ease: 'power2.inOut', stagger: { each: 0.06, from: 'center' },
-  scrollTrigger: { trigger: '.blinds', start: 'top 95%', end: 'top 35%', scrub: true },
-});
 
 // ---------------------------------------------------------------- metodo: capitoli
 const steps = gsap.utils.toArray('.step');
@@ -143,11 +132,6 @@ gsap.ticker.add(() => {
   if (s !== lastStep) { nowEl.textContent = String(s + 1).padStart(2, '0'); lastStep = s; }
   barEl.style.transform = `scaleX(${P.m.toFixed(4)})`;
 });
-
-// ---------------------------------------------------------------- cravatte: testo
-gsap.timeline({ scrollTrigger: { trigger: '#cravatte', start: 'top top', end: 'bottom bottom', scrub: true } })
-  .fromTo('.cravatte__copy > :not(.cravatte__title)', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.04, duration: 0.15 }, 0.12)
-  .to({}, { duration: 0.73 });
 
 // ---------------------------------------------------------------- tiktok: feed caricato vicino alla sezione
 const ttSection = document.querySelector('#tiktok');
@@ -328,8 +312,7 @@ function buildScene() {
       C.edge = lerp(-W / 2 - 0.01, W / 2 + 0.05, easeInOut(intro.k));
       C.amp = 1;
       rig.position.set(...HERO.p); rig.rotation.set(...HERO.r); rig.scale.setScalar(HERO.s);
-      const z = easeInOut(seg(h, 0.45, 0.95));
-      camZ = lerp(8, 1.6, z); camX = lerp(0, HERO.p[0], z); camY = lerp(0, HERO.p[1] * 0.9, z);
+      camY = -h * 0.6; // la camera sale appena, senza tuffarsi nel tessuto
     } else {
       C.edge = W / 2 + 0.05;
       const k1 = ease(seg(m, 0, 0.25));
@@ -347,7 +330,7 @@ function buildScene() {
     key.color.copy(KEY_MORNING).lerp(KEY_LAMP, warm);
     lamp.intensity = warm * 3;
 
-    loose.visible = !inMetodo && h < 0.8;
+    loose.visible = !inMetodo;
     loose.children.forEach((l) => { l.rotation.z += l.userData.spin * dt; });
     loose.position.y = -h * 2;
     dust.material.color.copy(inMetodo ? COL.linen : COL.ink);
@@ -360,16 +343,6 @@ function buildScene() {
   });
 }
 
-// seta: il cerchio si apre dietro il testo delle cravatte (solo CSS)
-let lastR = -1;
-gsap.ticker.add(() => {
-  if (!vis.cravatte) return;
-  const r = Math.round(easeInOut(seg(P.c, 0, 0.32)) * 1500) / 10;
-  if (r !== lastR) {
-    silk.style.clipPath = isMobile ? `circle(${r}% at 50% 36%)` : `circle(${r}% at 70% 50%)`;
-    lastR = r;
-  }
-});
 // senza 3D i progressi si smorzano qui
 gsap.ticker.add(() => { if (!stage) for (const k of Object.keys(P)) P[k] = raw[k]; });
 // ---------------------------------------------------------------- avvio
