@@ -58,7 +58,7 @@ export const MODELS = {
       ...[[3.3, 0.72, 0.75], [3.3, 0.72, -0.75]].map((p) => ({ kind: 'head', p, size: 0.45, color: '#fff1d6' })),
       ...[[-1.12, 0.46, 0.6], [-1.12, 0.46, -0.6]].map((p) => ({ kind: 'tail', p, size: 0.7, color: '#ff1634' })),
     ],
-    doorLogo: { x: 0.86, y: 0.71, w: 0.8 },
+    doorLogo: { x: 0.84, y: 0.8, w: 0.6 },   // sulla portiera ad ali di gabbiano, sopra la piega inferiore
     hoodLogo: { x: 2.55, w: 0.62 },
     rearLogo: { x: -0.72, w: 0.56 },
     wheel: (root, c) => {
@@ -192,13 +192,19 @@ function logoTextures() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return { c, t, W, H };
   };
-  const door = make(LW, LH), hood = make(560, 236);
+  // due versioni: scritta bianca per le vernici scure, scritta scura per quelle chiare (bianco perla, giallo)
+  const door = make(LW, LH), hood = make(560, 236), doorDark = make(LW, LH), hoodDark = make(560, 236);
   const layers = ['text', 'red', 'blue'].map((k) => { const im = new Image(); im.src = `media/layer-${k}.svg`; return im; });
   Promise.all(layers.map((im) => im.decode().catch(() => {}))).then(() => {
-    for (const d of [door, hood]) {
+    // la scritta ricolorata: si disegna il livello bianco e lo si riempie di scuro dove è pieno
+    const ink = make(LW, LH), gi = ink.c.getContext('2d');
+    gi.drawImage(layers[0], 0, 0, LW, LH);
+    gi.globalCompositeOperation = 'source-in'; gi.fillStyle = '#121419'; gi.fillRect(0, 0, LW, LH);
+    for (const [d, dark] of [[door, false], [hood, false], [doorDark, true], [hoodDark, true]]) {
       const g = d.c.getContext('2d');
       g.clearRect(0, 0, d.W, d.H);
-      layers.forEach((im) => g.drawImage(im, 0, 0, LW, LH));
+      g.drawImage(dark ? ink.c : layers[0], 0, 0, LW, LH);
+      layers.slice(1).forEach((im) => g.drawImage(im, 0, 0, LW, LH));
       d.t.needsUpdate = true;
     }
   });
@@ -207,7 +213,8 @@ function logoTextures() {
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
     side: THREE.DoubleSide,   // decalcomanie copiate da facce con le normali girate restano visibili
   });
-  logoTex = { door: mat(door.t), hood: mat(hood.t), ratioDoor: LH / LW, ratioHood: 236 / 560 };
+  logoTex = {
+    door: mat(door.t), hood: mat(hood.t), doorDark: mat(doorDark.t), hoodDark: mat(hoodDark.t), ratioDoor: LH / LW, ratioHood: 236 / 560 };
   return logoTex;
 }
 
@@ -226,6 +233,7 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
   const mats = setupMaterials(root, def, paint, metal);
   const tint = tintMaterials(root, def);
   const decals = buildLogos(root, def, mats.logoMeshes, cz);
+  logoInk(decals, paint);
 
   const body = new THREE.Group();
   body.position.set(cx, def.wheelY, cz);
@@ -309,6 +317,7 @@ export function createCar(scene, template, key, { paint = '#1f35c9', metal = 0.5
     exhaustWorld() { return tips.map((p) => body.localToWorld(tmp.copy(p)).clone()); },
     /** vernice; color null = livrea originale (solo per le auto con la livrea in texture) */
     setPaint(color, m = metal) {
+      logoInk(decals, color);
       if (tint) { tint.on.value = color ? 1 : 0; if (color) tint.color.value.set(color); return; }
       if (!color) return;
       mats.paint.color.set(color); mats.paint.metalness = m; paintBase.set(color);
@@ -511,6 +520,7 @@ function buildLogos(root, def, targets, cz) {
   const add = (hit, euler, size, mat) => {
     if (!hit) return;
     const mesh = new THREE.Mesh(new DecalGeometry(hit.object, hit.point, euler, size), mat);
+    mesh.userData.logo = mat === L.hood ? 'hood' : 'door';
     mesh.renderOrder = 2;
     root.add(mesh);
     out.push(mesh);
@@ -538,6 +548,14 @@ function buildLogos(root, def, targets, cz) {
     }
   }
   return out;
+}
+
+// logo scuro sulle vernici chiare: luminanza relativa della vernice sopra 0,4 (bianco perla, giallo)
+function logoInk(decals, color) {
+  const c = new THREE.Color(color || '#000');   // livrea originale: resta il logo bianco
+  const light = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.4;
+  const L = logoTextures();
+  decals.forEach((d) => { d.material = L[d.userData.logo + (light ? 'Dark' : '')]; });
 }
 
 let _shadow;
