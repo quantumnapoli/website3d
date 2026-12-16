@@ -60,9 +60,10 @@ const skin = new THREE.MeshStandardMaterial({ color: 0xb9b5ae, roughness: 0.7, m
 /* ================= stoffa cotta ================= */
 const ui = { load: $('.js-load'), bar: $('.js-bar'), time: $('.js-time'), play: $('.js-play') };
 async function loadCloth(url) {
-  const res = await fetch(url);
-  const ds = res.body.pipeThrough(new DecompressionStream('gzip'));
-  const buf = await new Response(ds).arrayBuffer();
+  let buf = await (await fetch(url)).arrayBuffer();
+  // gzip (1f 8b): si decomprime qui; se il server l'avesse già decompresso si usa così com'è
+  const m = new Uint8Array(buf, 0, 2);
+  if (m[0] === 0x1f && m[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const h = new DataView(buf);
   const [nv, nt, nf, fps, mm, nrv] = [4, 8, 12, 16, 20, 24].map((o, i) => (i === 4 ? h.getFloat32(o, true) : h.getUint32(o, true)));
   // triangoli sui vertici di rendering; la mappa dice quale vertice simulato copia ognuno
