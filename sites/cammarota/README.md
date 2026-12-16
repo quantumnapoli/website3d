@@ -32,7 +32,7 @@ Indicazioni successive del committente (testuali):
   morphing di particelle in cravatta.
 - Protagonista della hero: **foto vera di Andrea, scontornata**, a figura intera o mezzo busto, "come un vero sarto"
   (metro al collo, forbici, in bottega). Va in `media/andrea.webp` (trasparente). Una foto generata di Andrea non si
-  usa: è una persona reale. Finché manca, al suo posto c'è una sagoma segnaposto dichiarata.
+  usa: è una persona reale. Ricevuta il 16/12/2026 (già scontornata), ritagliata sulla figura in `media/andrea.webp`.
 
 ## Dati del progetto
 
@@ -41,7 +41,7 @@ Indicazioni successive del committente (testuali):
 - **Sito ufficiale**: nessuno trovato. Canali ufficiali: Facebook, TikTok, LinkedIn, Etsy.
 - **Pubblico / obiettivo**: clienti privati che cercano camicie e cravatte su misura a Napoli; portare in bottega
   (telefono, indicazioni) e far seguire il lavoro su TikTok.
-- **Materiali forniti**: nessuno ancora (logo, foto della bottega e dei capi, testi di Facebook/TikTok richiesti).
+- **Materiali forniti**: foto scontornata di Andrea (`media/andrea.webp`). Ancora richiesti: logo, foto della bottega e dei capi, testi di Facebook/TikTok.
 - **Informazioni verificate** (ricerca web del 16/12/2026; TikTok, Facebook e Google non sono raggiungibili dal container):
   - Nome: "Andrea Cammarota Sartoria Da Napoli – Camicie e Cravatte su Misura"
     ([Reteimprese](https://www.reteimprese.it/camicie/napoli/azienda/3115117)).
@@ -114,5 +114,5 @@ Indicazioni successive del committente (testuali):
 - [x] Illuminazione dinamica e profondità
 - [x] Effetti particellari
 - [x] Microinterazioni (cursore, hover, puntatore)
-- [ ] Foto scontornata di Andrea nella hero (in attesa)
+- [x] Foto scontornata di Andrea nella hero (fornita dal committente, 522×724 px: una versione più grande renderebbe meglio sui retina)
 - [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL

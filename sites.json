@@ -338,7 +338,7 @@
       "slug": "cammarota",
       "name": "Andrea Cammarota Sartoria da Napoli",
       "sector": "fashion",
-      "status": "wip",
+      "status": "live",
       "lab": false,
       "category": "Camicie e cravatte su misura · Napoli",
       "concept": "Il filo della misura: lo scroll è il metro da sarto (0–100 cm). Andrea scontornato nella hero, telo di cotone leggero in 3D, gesso del cartamodello nel metodo, cerchio di seta per le cravatte, feed TikTok fisso.",
@@ -346,7 +346,10 @@
         "bg": "#f2ece1",
         "fg": "#121c2a",
         "accent": "#7b1e2c"
-      }
+      },
+      "netlify": "cammarota-sartoria-3d",
+      "siteId": "904e833e-a3e9-41ac-a7fe-cf65559f080f",
+      "url": "https://cammarota-sartoria-3d.netlify.app"
     }
   ]
 }

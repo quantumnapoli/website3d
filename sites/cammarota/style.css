@@ -81,13 +81,13 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .hero__copy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 13vh; z-index: 2; pointer-events: none; }
 .hero__copy a { pointer-events: auto; }
 /* Andrea, scontornato, in piedi sul bordo inferiore */
-.hero__sarto { position: absolute; z-index: 1; right: 7vw; bottom: 0; height: 88svh; aspect-ratio: 400 / 560; margin: 0; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.hero__sarto { position: absolute; z-index: 1; right: 3vw; bottom: 0; height: 86svh; aspect-ratio: 400 / 560; margin: 0; color: color-mix(in srgb, var(--ink) 55%, transparent); }
 .hero__sarto img, .hero__placeholder { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .hero__sarto img { filter: drop-shadow(0 30px 40px rgba(18,28,42,.18)); }
 .hero__kicker { opacity: 0; }
-.hero__title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(64px, 13.5vw, 228px); line-height: .86; letter-spacing: -.02em; }
+.hero__title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(64px, 10vw, 176px); line-height: .86; letter-spacing: -.02em; }
 .hero__line { display: block; }
-.hero__line--it { font-style: italic; padding-left: .9em; }
+.hero__line--it { font-style: italic; padding-left: .5em; }
 .hero__lead { margin: 30px 0 0; max-width: 30ch; font-size: clamp(18px, 1.6vw, 22px); color: var(--ink-2); opacity: 0; }
 .hero__scroll { position: absolute; left: var(--gutter); top: 50%; display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); opacity: 0; }
 .hero__scroll i { width: 1px; height: 64px; background: currentColor; transform-origin: top; animation: thread 2.4s var(--ease) infinite; }
@@ -195,7 +195,11 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
   .tape__track { height: 26vh; }
   .tape__label { writing-mode: vertical-rl; }
   .hero__copy { bottom: 8vh; }
-  .hero__sarto { right: -6vw; height: 62svh; }
+  .hero__sarto { right: 50%; transform: translateX(50%); bottom: 31svh; height: 54svh;
+    -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+  .hero__sarto img { filter: none; }
+  .hero__copy { bottom: 5svh; }
+  .hero__lead { margin-top: 16px; }
   .hero__title { font-size: clamp(50px, 15vw, 92px); }
   .hero__line--it { padding-left: 0; }
   .hero__line--it { padding-left: .4em; }
