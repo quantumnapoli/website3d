@@ -216,6 +216,17 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
   diversi da quelli già in griglia. L'IA schiva l'auto più vicina davanti.
 - **Due giocatori sulla stessa tastiera** resta a due (schermo diviso).
 
+## Colonna sonora e font dell'interfaccia
+
+Richiesta del committente: «In primis, devi cambiare questa musica di sfondo che è bruttissima. Poi metti Full Start come font
+di base per il menu, non per i titoli; va bene nella piattaforma.»
+
+- La "musica" del garage era il minimo dei motori delle auto in esposizione: ora nel garage i motori tacciono (si sentono
+  solo nella sgasata dopo un cambio d'auto o di colore) e suona un brano strumentale synthwave generato con ElevenLabs Music,
+  chiuso ad anello con una dissolvenza incrociata di 2 s. In gara scende sotto i motori con un filtro passa-basso.
+- "Full Start" è stato letto come **Press Start 2P** (font pixel da sala giochi, licenza OFL in `fonts/`): è il font di base
+  di menu, pulsanti e HUD; i titoli restano in Gatega.
+
 ## Deroghe alle regole generali (gioco tecnico)
 
 - **Niente video Higgsfield, nessuno scroll**: è un gioco a schermo intero.
@@ -255,6 +266,7 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
 | `car-sim.js` | fisica (anche verticale: rampa, salti, ribaltamenti), urti, pilota automatico |
 | `main.js` | menu, partenza, giri e classifica, comandi, camere, schermo diviso, HUD, minimappa, suono |
 | `engine-sound.js`, `effects.js` | da `2buttons-drive`, con mix per auto |
+| `music.js`, `media/audio/soundtrack.mp3` | colonna sonora in loop (ElevenLabs Music, strumentale, 86 s): piena nel garage, bassa e filtrata in gara |
 
 ## Checklist
 

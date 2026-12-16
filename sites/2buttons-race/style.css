@@ -6,6 +6,10 @@
   unicode-range: U+0027, U+002C, U+002E, U+003A, U+2018-2019; font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Gatega'; src: local('Helvetica Neue Bold'), local('Helvetica Bold'), local('Arial Bold'), local('Arial'), local('Roboto'), local('Liberation Sans');
   unicode-range: U+0027, U+002C, U+002E, U+003A, U+2018-2019; font-weight: 700; font-display: swap; }
+/* font di base dell'interfaccia (menu, pulsanti, HUD): Press Start 2P, pixel da sala giochi (OFL, fonts/PressStart2P-OFL.txt).
+   Disegna caratteri molto larghi: size-adjust lo riporta alla misura di Gatega, così le dimensioni del CSS restano valide.
+   I titoli restano in Gatega. */
+@font-face { font-family: 'Press Start 2P'; src: url('fonts/PressStart2P.woff2') format('woff2'); font-weight: 400; font-display: swap; size-adjust: 58%; }
 
 :root {
   --ink: #060607;
@@ -23,7 +27,7 @@
 
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html { background: var(--ink); color: var(--paper); }
-body { font: 400 16px/1.5 'Gatega', system-ui, sans-serif; background: var(--ink); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+body { font: 400 16px/1.6 'Press Start 2P', 'Gatega', system-ui, sans-serif; font-synthesis: none; -webkit-font-smoothing: none; background: var(--ink); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 button { touch-action: manipulation; }
 .loader__inner img { width: 140px; height: auto; }
 
@@ -167,7 +171,7 @@ button { touch-action: manipulation; }
 }
 .sr-card__count { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sr-card__name { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 700; }
-.sr-card__meta { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.sr-card__meta { margin: 0 0 8px; font-size: 14px; color: var(--muted); white-space: nowrap; }
 .sr-card__pick { justify-self: start; }
 .sr-card__pick.is-on, .sr-card__pick:disabled { background: rgba(243, 242, 238, .14); color: var(--paper); cursor: default; }
 .sr-nav {
@@ -186,7 +190,7 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
 .credits { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
 kbd {
   display: inline-block; min-width: 22px; margin: 0 2px; padding: 1px 6px; border-radius: 5px; text-align: center;
-  font: 700 11px/18px 'Gatega', system-ui, sans-serif; color: var(--paper); background: rgba(243, 242, 238, .14);
+  font: 700 11px/18px 'Press Start 2P', system-ui, sans-serif; color: var(--paper); background: rgba(243, 242, 238, .14);
   border-bottom: 2px solid rgba(243, 242, 238, .25);
 }
 .tag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--paper); }
@@ -492,3 +496,6 @@ html.is-racing body { cursor: none; }
 @media (max-width: 520px) {
   html.is-racing .sound__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
+
+/* titoli: restano nel font del brand */
+.menu__title, .card h2, .sr-card__name, .toast__txt b, .lb-post__title { font-family: 'Gatega', system-ui, sans-serif; font-synthesis: weight; -webkit-font-smoothing: auto; }

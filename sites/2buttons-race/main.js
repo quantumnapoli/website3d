@@ -10,6 +10,7 @@ import { MODELS, loadModel, createCar } from './car.js';
 import { createSim, resetSim, stepCar, collideCars, aiInput } from './car-sim.js';
 import { createSmoke } from './effects.js';
 import { EngineSound } from './engine-sound.js';
+import { createMusic } from './music.js';
 import { joinRoom, roomCode, netAvailable, MAX_PLAYERS } from './net.js';
 import { createPowerups, ITEMS } from './powerups.js';
 import { createHazards } from './hazards.js';
@@ -60,6 +61,8 @@ const BEST_KEY = 'twobuttons-race-bestlap';
 const NAME_KEY = 'twobuttons-race-name';
 
 const cfg = { mode: 'cpu', laps: 3, level: 'normal', rivals: 1, n: 2 };   // n: auto in gara (2..4)
+// colonna sonora in loop: parte al primo gesto, il volume segue lo stato del gioco
+const music = createMusic('media/audio/soundtrack.mp3');
 const game = {
   state: 'menu',      // menu → grid → countdown → race → done
   paused: false, timeScale: 1, t: 0, lights: 0, cdT: 0, goAt: 0, raceT: 0, firstFinish: 0, camBlend: 1, finalShown: false,
@@ -972,7 +975,9 @@ function updateSound(p, listener, right) {
   s.setTurbo(c.spool, c.boost);
   s.squeal(game.state === 'menu' ? 0 : Math.max(c.burn, c.slide * Math.min(1, kmh / 40), c.off ? 0 : 0));
   if (cfg.mode === 'duo' && game.state !== 'menu') s.setMix(0.8, p.i === 0 ? -0.55 : 0.55);
-  else if (p.kind === 'human' || game.state === 'menu') s.setMix(game.state === 'menu' ? 0.35 : 1, 0);
+  // nel garage i motori tacciono (suona la colonna sonora): si sentono solo nella sgasata dopo un cambio
+  else if (game.state === 'menu') s.setMix(rv > 0 ? 0.6 : 0, 0);
+  else if (p.kind === 'human') s.setMix(1, 0);
   else {
     // auto del computer: volume e posizione stereo rispetto al giocatore
     const dx = c.x - listener.x, dz = c.z - listener.z, d = Math.hypot(dx, dz);
@@ -1210,6 +1215,7 @@ stage.onFrame((t, dtReal) => {
     if (p.revT > 0) p.revT = Math.max(0, p.revT - dt / 1.3);
     updateSound(p, camA.position, right);
   }
+  music.setScene(game.state);
   updateHud(dt);
   drawMinimap();
   // linee di velocità: oltre i 150 km/h e con il boost
@@ -1275,6 +1281,7 @@ soundBtn.addEventListener('click', () => {
   soundBtn.setAttribute('aria-pressed', String(on));
   $('.sound__label', soundBtn).textContent = on ? 'Sound on' : 'Sound off';
   players.forEach((p) => p.sound.setMuted(!on));
+  music.setMuted(!on);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1560,7 +1567,7 @@ window.addEventListener('pagehide', (e) => { if (!e.persisted && net.conn) net.c
 document.addEventListener('visibilitychange', () => { if (!document.hidden && net.conn) net.conn.refresh(); });
 // l'audio si sblocca al primo tocco o tasto (chi arriva dal link d'invito entra nella stanza senza cliccare)
 {
-  const unlock = () => { players.forEach((p) => p.sound.start().catch(() => {})); window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
+  const unlock = () => { music.start().catch(() => {}); players.forEach((p) => p.sound.start().catch(() => {})); window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);
 }
