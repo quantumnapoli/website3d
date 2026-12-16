@@ -145,8 +145,14 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .cravatte__title { margin: 0 0 26px; font-family: var(--display); font-weight: 400; font-style: italic; font-size: clamp(60px, 9vw, 150px); line-height: .9; letter-spacing: -.02em; }
 .cravatte__text { margin: 0 0 30px; max-width: 34ch; color: color-mix(in srgb, var(--linen) 88%, transparent); }
 
-/* 5. tiktok */
-.tiktok { position: relative; z-index: 2; padding: 20vh var(--gutter) 16vh; background: var(--linen); }
+/* 5. speaqi: blocco centrale fornito dal committente */
+.speaqi { position: relative; z-index: 2; padding: 16vh var(--gutter); background: var(--linen); }
+.speaqi__frame { max-width: 960px; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #fff;
+  box-shadow: 0 1px 0 rgba(18,28,42,.08), 0 30px 60px -30px rgba(18,28,42,.35); }
+.speaqi__frame iframe { display: block; }
+
+/* 6. tiktok */
+.tiktok { position: relative; z-index: 2; padding: 4vh var(--gutter) 16vh; background: var(--linen); }
 .tiktok__head { display: grid; gap: 0; margin-bottom: 64px; max-width: 900px; }
 .tiktok__title { margin: 0 0 28px; font-family: var(--display); font-weight: 400; font-size: clamp(42px, 6vw, 96px); line-height: .96; letter-spacing: -.015em; }
 .tiktok__head .link-arrow { justify-self: start; font-family: var(--mono); font-size: 15px; font-weight: 500; }

@@ -99,8 +99,9 @@ Indicazioni successive del committente (testuali):
 | 2 | Bottega `#bottega` | 8–20 cm | — (parallax a 3 piani: parola gigante, testo, metro) | parole in salita, marquee | tendina a righe di camicia |
 | 3 | Metodo `#metodo` (pinned) | 20–62 cm | il telo si posa sul banco, il gesso segna il cartamodello; luce da mattino a lampada | capitoli 01–04 | cerchio di seta bordeaux |
 | 4 | Cravatte `#cravatte` | 62–78 cm | solo CSS: cerchio di seta che si apre | titolo a lettere | tendina avorio |
-| 5 | TikTok `#tiktok` | 78–92 cm | — | | |
-| 6 | Bottega aperta `#visita` | 92–100 cm | — | indirizzo, CTA magnetiche | — |
+| 5 | Speaqi `#speaqi` | 78–84 cm | iframe fornito dal committente, centrato (max 960 px) | — | — |
+| 6 | TikTok `#tiktok` | 84–92 cm | — | | |
+| 7 | Bottega aperta `#visita` | 92–100 cm | — | indirizzo, CTA magnetiche | — |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
