@@ -56,6 +56,33 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "sites/cammarota/index.html"
+        ],
+        "createdAt": "2026-12-16T17:34:00.196Z",
+        "reason": "Claude triage: lino #f2ece1 è il colore del tessuto nel concept di sartoria, palette documentata nel README"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "sites/cammarota/style.css"
+        ],
+        "createdAt": "2026-12-16T17:34:00.204Z",
+        "reason": "Claude triage: bordi del triangolo play (CSS triangle) in .tiktok__play::after, non un bordo d'accento su card"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "sites/cammarota/index.html"
+        ],
+        "createdAt": "2026-12-16T17:34:05.156Z",
+        "reason": "Claude triage: Bodoni corsivo scelto nel concept di sartoria (registro editoriale moda), documentato in sites/cammarota/README.md"
       }
     ]
   }

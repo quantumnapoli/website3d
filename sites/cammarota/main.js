@@ -376,7 +376,6 @@ gsap.ticker.add(() => { if (!stage) for (const k of Object.keys(P)) P[k] = raw[k
 function intro() {
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.to(heroLetters, { yPercent: 0, rotate: 0, duration: 1.4, stagger: 0.04 }, 0.15)
-    .to('.hero__kicker', { autoAlpha: 1, duration: 1 }, 0.5)
     .to('.hero__lead', { autoAlpha: 1, y: 0, duration: 1.2 }, 0.9)
     .to('.hero__scroll', { autoAlpha: 1, duration: 1 }, 1.3);
   if (window.__introCloth) window.__introCloth();
