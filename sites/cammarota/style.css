@@ -211,12 +211,21 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 /* senza WebGL: niente canvas, la pagina resta leggibile */
 .no-webgl .hero__stick { background: repeating-linear-gradient(90deg, rgba(91,143,199,.25) 0 2px, transparent 2px 12px), var(--linen); }
 
+/* tasto WhatsApp fisso */
+.wa { position: fixed; z-index: 40; right: clamp(16px, 2.4vw, 32px); bottom: clamp(16px, 2.4vw, 32px); display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px 0 14px; border-radius: 999px; background: #1f7a4d; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; box-shadow: 0 10px 30px -10px rgba(18, 28, 42, .55); transition: transform .3s cubic-bezier(.2, .8, .2, 1), background .3s; animation: wa-in .8s 2.6s cubic-bezier(.2, .8, .2, 1) both; }
+.wa:hover { background: #17633d; transform: translateY(-3px); }
+.wa:focus-visible { outline: 2px solid var(--azzurro); outline-offset: 4px; }
+@keyframes wa-in { from { opacity: 0; transform: translateY(24px) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .wa { animation: none; } }
 @media (max-width: 900px) {
   .tiktok__feed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .visita { grid-template-columns: 1fr; }
   .visita__img { order: 0; height: 46svh; }
 }
 @media (max-width: 760px) {
+  .wa { width: 56px; padding: 0; justify-content: center; }
+  .wa__label { display: none; }
+  .concept-note { padding-bottom: 96px !important; }
   body { font-size: 17px; }
   .nav { gap: 12px; padding: 14px var(--gutter); }
   .nav__links { display: none; }
