@@ -28,7 +28,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.VSMShadowMap; // ombre sfumate: sulla stoffa niente bordi seghettati
 
 const BG = new THREE.Color(0xdcdcd9);
 const scene = new THREE.Scene();
@@ -41,7 +41,7 @@ key.position.set(1.6, 3.2, 2.4);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2.2, bottom: -0.4, near: 0.5, far: 9 });
-key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+key.shadow.bias = -0.002; key.shadow.normalBias = 0.035; key.shadow.radius = 9; key.shadow.blurSamples = 16;
 scene.add(key, key.target);
 const fill = new THREE.DirectionalLight(0xdfe7f2, 0.8); fill.position.set(-2.4, 1.2, 1.6); scene.add(fill);
 const rim = new THREE.DirectionalLight(0xffffff, 1.5); rim.position.set(-0.6, 2.2, -2.6); scene.add(rim);
@@ -98,12 +98,12 @@ Promise.all([
   const p = new THREE.BufferAttribute(new Float32Array(c.nrv * 3), 3); p.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position', p);
   mesh = new THREE.Mesh(geo, fleece);
-  mesh.castShadow = true; mesh.frustumCulled = false; // niente ombre ricevute: sulla stoffa sarebbero seghettate
+  mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   scene.add(mesh);
 
   dancer = gltf.scene;
   dancer.traverse((o) => {
-    if (o.isMesh) { o.material = skin; o.castShadow = true; o.frustumCulled = false; }
+    if (o.isMesh) { o.material = skin; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
     if (o.isBone && /Hips$/.test(o.name)) hips = o;
   });
   scene.add(dancer);

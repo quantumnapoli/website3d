@@ -752,5 +752,6 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   coordinate e byte in piani separati, gzip decompresso nel browser con DecompressionStream
   (`drape/models/hoodie-drape.bin.gz`, ~2,3 MB); la mesh di rendering separa i vertici lungo gli spigoli dove gli strati
   saldati hanno verso opposto, così le normali non si annullano. Il manichino (`dancer.glb`, meshopt) ha busto e braccia
-  tolti: sotto la felpa non si vede e le compenetrazioni spariscono.
+  assottigliati di 2,5 cm verso l'interno: non bucano la felpa ma il corpo resta chiuso. Cappuccio, polsini e orlo
+  hanno rigidità a flessione più alta (gruppo di vertici). Ombre VSM sfumate, anche sulla stoffa.
   Verifica: `drape/?shot&p=0..1`, primo piano `&close`.
