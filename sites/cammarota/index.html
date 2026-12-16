@@ -76,8 +76,8 @@
       <div class="bottega__body">
         <h2 class="bottega__title" data-split="words">Una bottega in collina, all'Arenella.</h2>
         <div class="bottega__cols">
-          <p data-reveal>Andrea Cammarota lavora con le sue collaboratrici e segue ogni capo dal taglio alla confezione.</p>
-          <p data-reveal>Camicie e cravatte artigianali, soprattutto per clienti privati. Su richiesta, piccole produzioni per conto terzi.</p>
+          <p data-highlight>Andrea Cammarota lavora con le sue collaboratrici e segue ogni capo dal taglio alla confezione.</p>
+          <p data-highlight>Camicie e cravatte artigianali, soprattutto per clienti privati. Su richiesta, piccole produzioni per conto terzi.</p>
         </div>
       </div>
       <div class="bottega__ruler" aria-hidden="true" data-depth="40"></div>
@@ -85,6 +85,24 @@
         <div class="marquee__row">
           <span>fatto a mano</span><span>su misura</span><span>in bottega a Napoli</span><span>camicie</span><span>cravatte</span>
           <span>fatto a mano</span><span>su misura</span><span>in bottega a Napoli</span><span>camicie</span><span>cravatte</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2b. DETTAGLI: galleria orizzontale pinnata (GSAP 011), foto generate con Higgsfield -->
+    <section class="dettagli" id="dettagli" aria-label="Dettagli di bottega">
+      <div class="dettagli__pin">
+        <div class="dettagli__track">
+          <div class="dettagli__intro">
+            <h2 class="dettagli__title">Il lavoro, <em>da vicino.</em></h2>
+            <p>Tessuti, gesso, forbici, ago e filo. Quello che serve per una camicia fatta sulla persona.</p>
+          </div>
+          <figure class="shot"><div class="shot__mask"><img src="media/foto/tessuti.webp" alt="Rotoli di cotone per camicie su un banco di legno" loading="lazy" decoding="async"></div><figcaption><b>01</b> Il tessuto</figcaption></figure>
+          <figure class="shot shot--low"><div class="shot__mask"><img src="media/foto/gesso.webp" alt="Mani che segnano il cartamodello col gesso sul cotone a righe" loading="lazy" decoding="async"></div><figcaption><b>02</b> Il gesso</figcaption></figure>
+          <figure class="shot"><div class="shot__mask"><img src="media/foto/attrezzi.webp" alt="Forbici da sarto, metro, gessetti e bottoni sul tessuto" loading="lazy" decoding="async"></div><figcaption><b>03</b> Gli attrezzi</figcaption></figure>
+          <figure class="shot shot--low"><div class="shot__mask"><img src="media/foto/punto.webp" alt="Ago e filo che cuciono a mano il polsino di una camicia" loading="lazy" decoding="async"></div><figcaption><b>04</b> Il punto a mano</figcaption></figure>
+          <figure class="shot"><div class="shot__mask"><img src="media/foto/colletto.webp" alt="Colletto e abbottonatura di una camicia bianca con bottoni di madreperla" loading="lazy" decoding="async"></div><figcaption><b>05</b> Il colletto</figcaption></figure>
+          <figure class="shot shot--wide"><div class="shot__mask"><img src="media/foto/bottega.webp" alt="Interno di un laboratorio di camiceria con banco, macchina da cucire e camicie appese" loading="lazy" decoding="async"></div><figcaption><b>06</b> La bottega</figcaption></figure>
         </div>
       </div>
     </section>
@@ -130,6 +148,7 @@
           <p class="cravatte__text">Cravatte artigianali in seta, tagliate e cucite nella stessa bottega delle camicie.</p>
           <a class="link-arrow" href="https://www.etsy.com/shop/CravatteDaNapoli" target="_blank" rel="noopener">Le cravatte su Etsy <span aria-hidden="true">↗</span></a>
         </div>
+        <figure class="cravatte__img reveal-img"><div class="shot__mask"><img src="media/foto/cravatte.webp" alt="Cravatte di seta arrotolate su un tavolo di noce" loading="lazy" decoding="async" data-inner></div></figure>
       </div>
     </section>
 
@@ -149,38 +168,66 @@
       </div>
     </section>
 
-    <!-- 6. TIKTOK: feed fisso del profilo -->
+    <!-- 6. TIKTOK: gli ultimi video del profilo (ID verificati il 16/12/2026; player ufficiale TikTok, caricato vicino alla sezione) -->
     <section class="tiktok" id="tiktok">
       <div class="tiktok__head">
         <h2 class="tiktok__title" data-split="words">Guarda come nasce una camicia.</h2>
         <a class="link-arrow" href="https://www.tiktok.com/@andreacammarotadanapoli" target="_blank" rel="noopener">@andreacammarotadanapoli <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="tiktok__grid">
-        <div class="tiktok__profile tilt" data-reveal>
-          <!-- embed ufficiale del profilo: mostra sempre gli ultimi video. Lo script si carica vicino alla sezione -->
-          <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@andreacammarotadanapoli" data-unique-id="andreacammarotadanapoli" data-embed-type="creator" style="max-width: 780px; min-width: 288px;">
-            <section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@andreacammarotadanapoli">@andreacammarotadanapoli</a></section>
-          </blockquote>
-        </div>
-        <div class="tiktok__videos">
-          <figure class="tiktok__video tilt" data-reveal data-tt="7606023545885396246">
-            <a class="tiktok__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7606023545885396246" target="_blank" rel="noopener">
+      <div class="tiktok__feed">
+          <figure class="tt" data-tt="7633407400699120918">
+            <a class="tt__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7633407400699120918" target="_blank" rel="noopener">
+              <span class="tiktok__play" aria-hidden="true"></span>
+              <span class="tiktok__cap">Camicie su misura realizzate in sartoria a Napoli</span>
+            </a>
+          </figure>
+          <figure class="tt" data-tt="7628555561235172630">
+            <a class="tt__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7628555561235172630" target="_blank" rel="noopener">
+              <span class="tiktok__play" aria-hidden="true"></span>
+              <span class="tiktok__cap">Camicie su misura, personalizzate e fatte a mano a Napoli</span>
+            </a>
+          </figure>
+          <figure class="tt" data-tt="7622234898245487894">
+            <a class="tt__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7622234898245487894" target="_blank" rel="noopener">
+              <span class="tiktok__play" aria-hidden="true"></span>
+              <span class="tiktok__cap">Iniziali ricamate a mano sulla camicia</span>
+            </a>
+          </figure>
+          <figure class="tt" data-tt="7613399109663231254">
+            <a class="tt__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7613399109663231254" target="_blank" rel="noopener">
+              <span class="tiktok__play" aria-hidden="true"></span>
+              <span class="tiktok__cap">Ma quanto costa una camicia su misura</span>
+            </a>
+          </figure>
+          <figure class="tt" data-tt="7606023545885396246">
+            <a class="tt__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7606023545885396246" target="_blank" rel="noopener">
               <span class="tiktok__play" aria-hidden="true"></span>
               <span class="tiktok__cap">Camicia su misura e fatta a mano in sartoria a Napoli</span>
             </a>
           </figure>
-          <figure class="tiktok__video tilt" data-reveal data-tt="7595973343111564566">
-            <a class="tiktok__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7595973343111564566" target="_blank" rel="noopener">
+          <figure class="tt" data-tt="7602304139615309078">
+            <a class="tt__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7602304139615309078" target="_blank" rel="noopener">
+              <span class="tiktok__play" aria-hidden="true"></span>
+              <span class="tiktok__cap">Camicia uomo su misura realizzata in sartoria a Napoli</span>
+            </a>
+          </figure>
+          <figure class="tt" data-tt="7595973343111564566">
+            <a class="tt__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7595973343111564566" target="_blank" rel="noopener">
               <span class="tiktok__play" aria-hidden="true"></span>
               <span class="tiktok__cap">Camicie su misura realizzate in bottega a Napoli</span>
             </a>
           </figure>
-        </div>
+          <a class="tt tt--more" href="https://www.tiktok.com/@andreacammarotadanapoli" target="_blank" rel="noopener">
+            <span class="tt__more-k">Tutti i video</span>
+            <span class="tt__more-h">Segui la bottega su TikTok</span>
+            <span class="tt__more-a" aria-hidden="true">↗</span>
+          </a>
       </div>
     </section>
 
     <!-- 7. FINALE: la bottega aperta -->
     <section class="visita" id="visita">
+      <figure class="visita__img reveal-img"><div class="shot__mask"><img src="media/foto/scatola.webp" alt="Camicia azzurra piegata in una scatola con una cravatta di seta bordeaux" loading="lazy" decoding="async" data-inner></div></figure>
       <div class="visita__inner">
         <h2 class="visita__title" data-split="words">Le misure si prendono in bottega.</h2>
         <address class="visita__addr" data-reveal>

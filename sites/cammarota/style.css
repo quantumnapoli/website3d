@@ -125,9 +125,9 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .metodo__progress i { position: absolute; inset: 0; background: var(--linen); transform: scaleX(0); transform-origin: left; }
 
 /* 4. cravatte */
-.cravatte { position: relative; z-index: 2; padding: 20vh var(--gutter);
+.cravatte { position: relative; z-index: 2; padding: 16vh var(--gutter);
   background: radial-gradient(120% 120% at 80% 30%, #8e2434 0%, var(--seta) 50%, var(--seta-d) 100%); }
-.cravatte__pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; max-width: 1280px; margin: 0 auto; }
+.cravatte__pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 64px; align-items: end; max-width: 1280px; margin: 0 auto; }
 .cravatte__copy { color: var(--linen); padding-bottom: 1.2vw; }
 .cravatte__copy .cravatte__text { max-width: 38ch; }
 .cravatte .kicker { color: #f0c9cf; }
@@ -145,19 +145,50 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .tiktok__head { display: grid; gap: 0; margin-bottom: 64px; max-width: 900px; }
 .tiktok__title { margin: 0 0 28px; font-family: var(--display); font-weight: 400; font-size: clamp(42px, 6vw, 96px); line-height: .96; letter-spacing: -.015em; }
 .tiktok__head .link-arrow { justify-self: start; font-family: var(--mono); font-size: 15px; font-weight: 500; }
-.tiktok__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-.tiktok__profile { min-height: 520px; border-radius: 10px; background: #fff; box-shadow: 0 1px 0 rgba(18,28,42,.08), 0 30px 60px -30px rgba(18,28,42,.35); overflow: hidden; padding: 8px; }
-.tiktok__profile .tiktok-embed { margin: 0 !important; }
-.tiktok__videos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.tiktok__video { margin: 0; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--ink); position: relative; }
-.tiktok__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.tiktok__facade { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 18px; text-decoration: none; color: var(--linen);
-  background: repeating-linear-gradient(90deg, rgba(91,143,199,.18) 0 2px, transparent 2px 10px), linear-gradient(180deg, var(--ink-2), var(--ink)); }
 .tiktok__play { width: 54px; height: 54px; border-radius: 50%; border: 1px solid currentColor; position: relative; transition: transform .4s var(--ease), background-color .4s var(--ease); }
 .tiktok__play::after { content: ''; position: absolute; left: 21px; top: 17px; border-left: 16px solid currentColor; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
-.tiktok__facade:hover .tiktok__play { transform: scale(1.08); background: var(--seta); }
+.tt__facade:hover .tiktok__play { transform: scale(1.08); background: var(--seta); }
 .tiktok__cap { font-size: 15px; line-height: 1.35; }
 .tilt { transform-style: preserve-3d; will-change: transform; }
+
+/* feed TikTok: 7 video + scheda profilo */
+.tiktok__feed { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; perspective: 1200px; }
+.tt { position: relative; margin: 0; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: var(--ink); transform-origin: 50% 100%; }
+.tt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .6s var(--ease); }
+.tt.is-live iframe { opacity: 1; }
+.tt__facade { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 18px; text-decoration: none; color: var(--linen);
+  background: linear-gradient(180deg, transparent 40%, rgba(18,28,42,.85)), repeating-linear-gradient(90deg, rgba(91,143,199,.16) 0 2px, transparent 2px 10px), var(--ink-2); }
+.tt.is-live .tt__facade { pointer-events: none; opacity: 0; transition: opacity .6s var(--ease); }
+.tt--more { display: flex; flex-direction: column; justify-content: space-between; padding: 24px; text-decoration: none; color: var(--linen); background: var(--seta); }
+.tt__more-k { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.tt__more-h { font-family: var(--display); font-size: clamp(28px, 2.6vw, 42px); line-height: 1; }
+.tt__more-a { font-size: 34px; transition: transform .4s var(--ease); }
+.tt--more:hover .tt__more-a { transform: translate(6px, -6px); }
+
+/* foto: maschera che si apre (clip-path inset) + parallax interno */
+.shot__mask { overflow: hidden; border-radius: 6px; background: var(--linen-2); height: 100%; }
+.shot__mask img { width: 100%; height: 112%; object-fit: cover; will-change: transform; }
+
+/* 2b. dettagli: galleria orizzontale */
+.dettagli { position: relative; z-index: 2; background: var(--linen); }
+.dettagli__pin { height: 100svh; overflow: hidden; display: flex; align-items: center; }
+.dettagli__track { display: flex; align-items: center; gap: clamp(24px, 4vw, 64px); padding: 0 var(--gutter); will-change: transform; }
+.dettagli__intro { flex: 0 0 min(440px, 78vw); }
+.dettagli__title { margin: 0 0 24px; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 5.6vw, 92px); line-height: .95; letter-spacing: -.015em; }
+.dettagli__title em { color: var(--azzurro-d); }
+.dettagli__intro p { margin: 0; max-width: 30ch; color: var(--ink-2); }
+.shot { flex: 0 0 auto; margin: 0; height: 62svh; aspect-ratio: 4 / 5; display: grid; grid-template-rows: 1fr auto; gap: 14px; }
+.shot--low { transform: translateY(8svh); }
+.shot--wide { aspect-ratio: 16 / 10; }
+.shot figcaption, .reveal-img figcaption { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; color: var(--ink-2); }
+.shot figcaption b { color: var(--seta); font-weight: 500; margin-right: 10px; }
+
+/* cravatte e finale: foto a fianco del testo */
+.cravatte__title { grid-column: 1; align-self: end; }
+.cravatte__copy { grid-column: 1; align-self: start; }
+.cravatte__img { margin: 0; grid-column: 2; grid-row: 1 / span 2; height: min(70svh, 660px); align-self: center; }
+.visita { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
+.visita__img { margin: 0; order: 2; height: min(70svh, 680px); }
 
 /* 6. finale */
 .visita { position: relative; z-index: 1; min-height: 100svh; display: grid; align-items: center; padding: 18vh var(--gutter) 14vh; background: transparent; color: var(--linen); }
@@ -177,7 +208,9 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .no-webgl .hero__stick { background: repeating-linear-gradient(90deg, rgba(91,143,199,.25) 0 2px, transparent 2px 12px), var(--linen); }
 
 @media (max-width: 900px) {
-  .tiktok__grid { grid-template-columns: 1fr; }
+  .tiktok__feed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .visita { grid-template-columns: 1fr; }
+  .visita__img { order: 0; height: 46svh; }
 }
 @media (max-width: 760px) {
   body { font-size: 17px; }
@@ -203,7 +236,13 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
   .metodo__steps { bottom: 9vh; }
   .cravatte { padding: 14vh var(--gutter); }
   .cravatte__pin { grid-template-columns: 1fr; gap: 28px; }
-  .tiktok__profile { min-height: 460px; }
+  .cravatte__title, .cravatte__copy, .cravatte__img { grid-column: 1; grid-row: auto; }
+  .cravatte__img { height: 52svh; }
+  .shot { height: 52svh; }
+  .shot--low { transform: translateY(4svh); }
+  .shot--wide { aspect-ratio: 4 / 5; }
+  .tt__facade { padding: 12px; }
+  .tiktok__cap { font-size: 13px; }
   .visita__social { gap: 20px; }
 }
 

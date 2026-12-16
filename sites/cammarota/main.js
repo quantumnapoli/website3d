@@ -3,7 +3,7 @@
 // Il 3D resta un accompagnamento leggero: un telo di cotone che si srotola e, nel metodo, il gesso sul tessuto.
 import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
-  webglAvailable, noWebGLFallback, customCursor, particles, isMobile, reducedMotion,
+  webglAvailable, noWebGLFallback, customCursor, particles, isMobile, reducedMotion, splitText,
 } from './_shared/engine/core.js';
 
 const lenis = smoothScroll();
@@ -55,7 +55,7 @@ document.body.prepend(backdrop);
 const raw = { h: 0, m: 0, c: 0, v: 0, page: 0 };
 const P = { ...raw };
 const progress = (sel, key, start = 'top top', end = 'bottom bottom') =>
-  ScrollTrigger.create({ trigger: sel, start, end, onUpdate: (s) => { raw[key] = s.progress; }, refreshPriority: 1 });
+  ScrollTrigger.create({ trigger: sel, start, end, onUpdate: (s) => { raw[key] = s.progress; } });
 progress('#hero', 'h');
 progress('#metodo', 'm');
 progress('#cravatte', 'c');
@@ -133,51 +133,94 @@ gsap.ticker.add(() => {
   barEl.style.transform = `scaleX(${P.m.toFixed(4)})`;
 });
 
-// ---------------------------------------------------------------- tiktok: feed caricato vicino alla sezione
+// ---------------------------------------------------------------- dettagli: galleria orizzontale pinnata (catalogo GSAP 011)
+const track = document.querySelector('.dettagli__track');
+const shots = gsap.utils.toArray('.dettagli .shot');
+const galleryTween = gsap.to(track, {
+  x: () => -(track.scrollWidth - window.innerWidth),
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.dettagli', start: 'top top', end: () => `+=${track.scrollWidth - window.innerWidth}`,
+    pin: '.dettagli__pin', scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 1,
+  },
+});
+// ogni foto si apre dal basso quando entra nella galleria e la sua immagine scorre dentro la maschera
+shots.forEach((fig) => {
+  const mask = fig.querySelector('.shot__mask');
+  const img = fig.querySelector('img');
+  gsap.fromTo(mask, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+    clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out',
+    scrollTrigger: { trigger: fig, containerAnimation: galleryTween, start: 'left 95%', end: 'left 55%', scrub: true },
+  });
+  gsap.fromTo(img, { xPercent: -6, scale: 1.12 }, {
+    xPercent: 6, scale: 1, ease: 'none',
+    scrollTrigger: { trigger: fig, containerAnimation: galleryTween, start: 'left right', end: 'right left', scrub: true },
+  });
+  gsap.from(fig.querySelector('figcaption'), {
+    y: 20, autoAlpha: 0, duration: 0.6, ease: 'power2.out',
+    scrollTrigger: { trigger: fig, containerAnimation: galleryTween, start: 'left 70%' },
+  });
+});
+
+// ---------------------------------------------------------------- foto singole: maschera + parallax
+gsap.utils.toArray('.reveal-img').forEach((fig) => {
+  const mask = fig.querySelector('.shot__mask');
+  gsap.fromTo(mask, { clipPath: 'inset(12% 12% 12% 12% round 6px)' }, {
+    clipPath: 'inset(0% 0% 0% 0% round 6px)', ease: 'power2.out',
+    scrollTrigger: { trigger: fig, start: 'top 90%', end: 'top 35%', scrub: true },
+  });
+  gsap.fromTo(fig.querySelector('img'), { yPercent: -8 }, {
+    yPercent: 0, ease: 'none',
+    scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true },
+  });
+});
+
+// ---------------------------------------------------------------- bottega: il testo si accende parola per parola (catalogo GSAP 006)
+gsap.utils.toArray('[data-highlight]').forEach((p) => {
+  const words = splitText(p, 'words');
+  gsap.fromTo(words, { opacity: 0.16 }, {
+    opacity: 1, ease: 'none', stagger: 0.1,
+    scrollTrigger: { trigger: p, start: 'top 85%', end: 'bottom 45%', scrub: true },
+  });
+});
+
+// ---------------------------------------------------------------- tiktok: le card si aprono a ventaglio (catalogo GSAP 043)
+const ttCards = gsap.utils.toArray('.tiktok__feed .tt');
+gsap.from(ttCards, {
+  y: 90, rotation: (i) => (i % 2 ? 4 : -4), autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07,
+  scrollTrigger: { trigger: '.tiktok__feed', start: 'top 80%' },
+});
+
+// player ufficiale TikTok: si carica solo vicino alla sezione, il riquadro resta cliccabile se TikTok non risponde
 const ttSection = document.querySelector('#tiktok');
-let ttLoaded = false;
 function loadTikTok() {
-  if (ttLoaded) return;
-  ttLoaded = true;
-  const s = document.createElement('script');
-  s.src = 'https://www.tiktok.com/embed.js';
-  s.async = true;
-  s.onerror = () => ttSection.classList.add('tt-offline');
-  document.body.appendChild(s);
   ttSection.querySelectorAll('[data-tt]').forEach((fig) => {
-    const id = fig.dataset.tt;
     const f = document.createElement('iframe');
-    f.src = `https://www.tiktok.com/embed/v2/${id}?lang=it-IT`;
+    f.src = `https://www.tiktok.com/player/v1/${fig.dataset.tt}?music_info=0&description=0&rel=0&closed_caption=0`;
     f.title = fig.querySelector('.tiktok__cap')?.textContent || 'Video TikTok';
     f.loading = 'lazy';
     f.allow = 'encrypted-media; fullscreen; picture-in-picture';
-    f.style.opacity = '0';
-    f.addEventListener('load', () => gsap.to(f, { opacity: 1, duration: 0.6 }), { once: true });
-    fig.appendChild(f);
+    f.addEventListener('load', () => fig.classList.add('is-live'), { once: true });
+    fig.prepend(f);
   });
 }
 new IntersectionObserver((entries, io) => {
   if (entries.some((e) => e.isIntersecting)) { loadTikTok(); io.disconnect(); }
 }, { rootMargin: '900px 0px' }).observe(ttSection);
 
-// tilt delle card (puntatore) e variante touch (inclinazione con la velocità dello scroll)
-const tilts = gsap.utils.toArray('.tilt');
+// tilt delle card col puntatore (solo desktop: su touch restano ferme)
 if (!touch) {
-  tilts.forEach((el) => {
+  ttCards.forEach((el) => {
     const rx = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3' });
     const ry = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3' });
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
-      ry(((e.clientX - r.left) / r.width - 0.5) * 8);
-      rx(-((e.clientY - r.top) / r.height - 0.5) * 8);
+      ry(((e.clientX - r.left) / r.width - 0.5) * 10);
+      rx(-((e.clientY - r.top) / r.height - 0.5) * 10);
     });
     el.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
-} else if (!reducedMotion) {
-  const skew = gsap.quickTo(tilts, 'rotationX', { duration: 0.5, ease: 'power3' });
-  ScrollTrigger.create({ trigger: ttSection, start: 'top bottom', end: 'bottom top', onUpdate: (s) => skew(gsap.utils.clamp(-6, 6, s.getVelocity() / -300)) });
 }
-
 // bottoni magnetici
 document.querySelectorAll('.magnetic').forEach((el) => {
   if (touch) return;
@@ -355,6 +398,7 @@ function intro() {
 }
 
 if (webglAvailable()) buildScene(); else noWebGLFallback();
+ScrollTrigger.sort(); // la galleria pinnata sta in alto: i trigger sotto di lei si calcolano dopo il suo spazio
 if (lenis) lenis.stop();
 boot([], {
   onReady: () => {
