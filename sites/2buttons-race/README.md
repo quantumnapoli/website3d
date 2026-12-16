@@ -305,3 +305,6 @@ Richiesta del committente: «Vedi tu altre 10 migliorie al meglio possibile.» e
 
 - Stato: pubblicato su Netlify (progetto `twobuttons-race`, `noindex`), deploy `6b21be92` ready (showroom, otto auto, classifica mondiale).
 - URL: https://twobuttons-race.netlify.app
+- Partenza fluida: le fiammate dagli scarichi non hanno più una luce puntiforme per auto. Al via le auto della griglia
+  cambiavano il numero di luci e three.js ricompilava gli shader di tutta la scena (39 programmi nello stesso momento).
+  In più shader e texture si preparano in anticipo nel garage e, dietro la tendina, al via.

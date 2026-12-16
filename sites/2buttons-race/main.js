@@ -220,7 +220,22 @@ async function loadShowroom() {
   }
   syncShowroom();
 }
-modelReady.then(() => loadShowroom());
+modelReady.then(() => loadShowroom()).then(() => idle(() => prewarm(camA)));
+
+// shader e texture preparati prima del via: senza, alla prima inquadratura della pista il browser compila decine di
+// programmi e carica le texture tutti nello stesso fotogramma, e la partenza va a scatti
+const warmTex = new Set();
+function idle(fn) { (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(fn, { timeout: 2000 }); }
+async function prewarm(cam) {
+  scene.traverse((o) => {
+    const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of mats) for (const k in m) {
+      const v = m[k];
+      if (v && v.isTexture && !warmTex.has(v)) { warmTex.add(v); renderer.initTexture(v); }
+    }
+  });
+  try { await (renderer.compileAsync ? renderer.compileAsync(scene, cam) : renderer.compile(scene, cam)); } catch (e) { console.warn('Precompilazione shader non riuscita', e); }
+}
 // lo showroom si apre sull'auto scelta l'ultima volta
 modelReady.then(() => { if (players[0].carKey !== garage.focused) garage.focusKey(players[0].carKey, focusChanged); });
 
@@ -499,6 +514,10 @@ async function startRace() {
   hideBanner();
   replay.reset();
   game.intro = gridShot();
+  // con la tendina ancora chiusa: auto nuove della griglia e materiali mai visti si preparano qui, non nel primo fotogramma
+  camA.position.copy(game.intro.pos); camA.lookAt(game.intro.look);
+  await Promise.race([prewarm(camA), new Promise((r) => setTimeout(r, 1500))]);
+  game.camBlend = 0;   // la ripresa d'apertura parte quando la tendina si apre
   wipe(false);
 }
 
@@ -1784,4 +1803,4 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ne
   }
 }
 
-window.__race = { game, players, cfg, T, startRace, setPause, net, power, hazards, garage, showResults, itemToast };
+window.__race = { renderer, scene, game, players, cfg, T, startRace, setPause, net, power, hazards, garage, showResults, itemToast };

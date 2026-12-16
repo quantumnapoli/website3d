@@ -71,10 +71,8 @@ export function createFlames(parent, tips) {
     return { cone, glow, mat, level: 0, kind: 'pop', len: 0.5 };
   });
 
-  // luce della fiammata sulla strada e sul paraurti
-  const light = new THREE.PointLight('#ff6a2a', 0, 6, 2);
-  light.position.copy(tips[0]).setZ((tips[0].z + tips[tips.length - 1].z) / 2).add(new THREE.Vector3(-0.6, 0.1, 0));
-  parent.add(light);
+  // niente luce puntiforme per la fiammata: ogni auto ne aggiungeva una e, quando alla partenza le auto della griglia
+  // diventavano visibili, il numero di luci cambiava e three.js ricompilava gli shader di tutta la scena (scatti al via)
 
   const pending = [];
   return {
@@ -115,8 +113,6 @@ export function createFlames(parent, tips) {
         if (it.level > max) { max = it.level; col = c.edge; }
         it.level = Math.max(0, it.level - dt * (it.kind === 'pop' ? 6 : 5));
       });
-      light.color.copy(col);
-      light.intensity = max * 9;
     },
   };
 }
