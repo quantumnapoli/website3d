@@ -1424,6 +1424,11 @@ const faderLinks = $$('.fader__marks a');
 const navSide = $('.nav__side');
 const navDot = $('.nav__track i');
 const navTrack = $('.nav__track');
+// menu fisso in alto e pulsante "salta intro" (rev. 36)
+const navEl = $('.nav');
+const menuLinks = $$('.nav__menu a');
+const burger = $('.nav__burger');
+const skipBtn = $('.skipintro');
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const maxScroll = () => Math.max(1, ScrollTrigger.maxScroll(window));
 const curScroll = () => (lenis ? lenis.scroll : window.scrollY);
@@ -1510,7 +1515,9 @@ ScrollTrigger.create({
       faderLinks.forEach((a) => a.classList.toggle('is-on', a.dataset.sec === sx.id || (sx.id === 'flip' && a.dataset.sec === 'tracks') || (sx.id === 'cut-world' && a.dataset.sec === 'club') || (sx.id === 'cut-booking' && a.dataset.sec === 'world')));
       const on = faderLinks.find((a) => a.classList.contains('is-on'));
       if (on) { faderTip.textContent = on.textContent; knob.setAttribute('aria-valuetext', on.textContent); }
+      menuLinks.forEach((a) => { if (on && a.dataset.sec === on.dataset.sec) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     }
+    menuState();
     knob.setAttribute('aria-valuenow', String(Math.round(p * 100)));
   },
 });
@@ -1538,14 +1545,60 @@ function dragTo(e) { scrollToY(railP(e) * maxScroll(), { lerp: 0.22 }); }
   el.addEventListener('pointercancel', end);
 });
 // le voci del menu portano al punto di arrivo della sezione (paragrafo intero, non l'inizio vuoto del pin)
-faderLinks.forEach((a) => a.addEventListener('click', (e) => {
-  e.preventDefault();
-  const sx = pageSecs.find((x) => x.id === a.dataset.sec);
+function goSec(id) {
+  const sx = pageSecs.find((x) => x.id === id);
   if (!sx) return;
   const d = Math.abs(sx.entry - curScroll()) / window.innerHeight;
   snapper.hold();
   scrollToY(sx.entry, { duration: Math.min(2.4, 0.8 + d * 0.12), easing: (t) => 1 - Math.pow(1 - t, 4), onComplete: () => snapper.release() });
+}
+faderLinks.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goSec(a.dataset.sec); }));
+
+// ---------- menu fisso in alto (rev. 36) ----------
+// compare quando il film iniziale è finito e l'hero è composto; prima la pagina resta pulita
+function menuState() {
+  const y = curScroll();
+  const past = !FILM_ON || (!!heroTl.scrollTrigger && y >= tl2y(heroTl, HERO_LIVE) - 4);
+  document.body.classList.toggle('has-menu', past);
+  if (!past && navEl.classList.contains('is-open')) closeMenu();
+  // il "salta intro" vive solo durante il film, a sito aperto
+  document.body.classList.toggle('intro-on', FILM_ON && heroReady && !past);
+}
+ScrollTrigger.addEventListener('refresh', menuState);
+function openMenu() {
+  navEl.classList.add('is-open'); burger.setAttribute('aria-expanded', 'true');
+  if (lenis) lenis.stop();
+  const first = menuLinks[0]; if (first) first.focus({ preventScroll: true });
+}
+function closeMenu(focusBurger) {
+  navEl.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false');
+  if (lenis && heroReady) lenis.start();
+  if (focusBurger) burger.focus({ preventScroll: true });
+}
+burger.addEventListener('click', () => (navEl.classList.contains('is-open') ? closeMenu() : openMenu()));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && navEl.classList.contains('is-open')) closeMenu(true); });
+menuLinks.forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (navEl.classList.contains('is-open')) closeMenu();
+  goSec(a.dataset.sec);
 }));
+
+// ---------- salta intro (rev. 36) ----------
+// non salta di colpo: la pagina scorre da sola fino all'hero composto, e il film passa tutto in pochi secondi
+skipBtn.addEventListener('click', () => {
+  if (!heroTl.scrollTrigger) return;
+  const to = tl2y(heroTl, HERO_LIVE);
+  const left = Math.max(0, to - curScroll()) / window.innerHeight;
+  if (!lenis) { window.scrollTo({ top: to, behavior: 'smooth' }); return; }
+  document.body.classList.add('is-skipping');
+  snapper.hold();
+  scrollToY(to, {
+    duration: Math.min(4.2, Math.max(1.2, 0.6 + left * 0.42)),
+    easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    lock: true,
+    onComplete: () => { snapper.release(); document.body.classList.remove('is-skipping'); menuState(); },
+  });
+});
 // tastiera sulla levetta: frecce = sezione precedente / successiva, Home / Fine
 knob.addEventListener('keydown', (e) => {
   const y = curScroll();
@@ -1812,7 +1865,7 @@ function enter(mode) {
   window.scrollTo(0, 0);
   ScrollTrigger.refresh();
   const done = () => {
-    loader.remove(); if (loaderFx) loaderFx.stop(); if (lenis) lenis.start(); heroReady = true;
+    loader.remove(); if (loaderFx) loaderFx.stop(); if (lenis) lenis.start(); heroReady = true; menuState();
     if (!FILM_ON) gsap.delayedCall(0.5, heroDemo);
   };
   // rete lentissima: il video non è ancora tutto in memoria, intanto si usa l'indirizzo diretto

@@ -245,6 +245,10 @@ Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazio
 
 > google-site-verification=2DOm64qmsl0PK_KBfnsjloNTFVq9vzErwGzftON3TRM
 
+### Revisione 36 del committente (testuale)
+
+> Dopo che hai fatto lo scroll iniziale, mettimi il menu fisso sopra. L'altra cosa fondamentale è che quando scrolli, puoi impostare il salta intro che scorre da solo fino alla Hero page.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -455,6 +459,7 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 36: menu fisso in alto che compare quando il film iniziale è finito e l'hero è composto (fascia del colore della sezione, voci Biografia → Mondo, voce attiva sottolineata in rosso; sotto i 1240 px pulsante Menu con elenco a tutto schermo, Esc per chiudere). Pulsante "Salta intro" visibile solo durante il film: non salta di colpo, fa scorrere la pagina da sola (circa 4 s) fino all'hero composto, così il film passa tutto.
 - Revisione 35: meta `google-site-verification` nella home (metodo "Tag HTML"). Per la proprietà "Dominio" di Search
   Console serve il record TXT `google-site-verification=…` nel DNS di emanueleesposito.com: lo aggiunge il committente.
 - Revisione 34 (SEO): tolto il noindex dalla home (`index, follow, max-image-preview:large`); la privacy resta

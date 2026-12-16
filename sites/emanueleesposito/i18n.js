@@ -64,6 +64,9 @@ const HTML = [
   ]],
   // numeri
   ['.numbers__lbl', 'In numbers'],
+  ['.nav__menu a', ['Biography', 'Tour', 'Numbers', 'Studio', 'Tracks', 'Club', 'World', 'Booking']],
+  ['.nav__burger-t', 'Menu'],
+  ['.skipintro__t', 'Skip intro'],
   ['.numbers__h', 'Emanuele Esposito in numbers'],
   ['.bio__h', 'Biography of Emanuele Esposito'],
   ['.num__cap', ['Global streams', 'On Shazam with <em>It\'s Not Right</em>', 'Platinum records', 'Gold records']],

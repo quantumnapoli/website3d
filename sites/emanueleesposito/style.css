@@ -142,6 +142,40 @@ body.is-red .nav__track i { background: var(--ink); }
 .nav__a, .nav__b { opacity: .72; transition: opacity .4s; }
 .nav__side.is-a .nav__a, .nav__side.is-b .nav__b { opacity: 1; }
 
+/* ---------- menu in alto (rev. 36): compare finita l'intro, con una fascia del colore della sezione ---------- */
+:root { --nav-bg: var(--ink); }
+body.is-light { --nav-bg: var(--paper); }
+body.is-red { --nav-bg: var(--red); }
+.nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--nav-bg); opacity: 0; pointer-events: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--nav-fg) 14%, transparent); transition: opacity .5s var(--ease), background-color .5s var(--ease); }
+body.has-menu .nav::before { opacity: .96; }
+/* nel flusso della barra: prende il posto della traccia Lato A / B e sta al centro dello spazio libero */
+.nav__menu { display: none; }
+body.has-menu .nav__menu { display: block; animation: nav-menu-in .6s var(--ease) both; }
+@keyframes nav-menu-in { from { opacity: 0; transform: translateY(-6px); } }
+.nav__menu ul { display: flex; gap: clamp(14px, 1.5vw, 28px); margin: 0; padding: 0; list-style: none; }
+.nav__menu a { position: relative; display: block; padding: 14px 0; color: var(--nav-fg); text-decoration: none;
+  font: 700 11px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase; }
+.nav__menu a::after { content: ""; position: absolute; left: 0; right: .2em; bottom: 8px; height: 1px; background: var(--red);
+  transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+.nav__menu a:hover::after, .nav__menu a:focus-visible::after, .nav__menu a[aria-current="true"]::after { transform: scaleX(1); }
+body.is-red .nav__menu a::after { background: var(--ink); }
+.nav__menu-booking { display: none; } /* su desktop c'è già il pulsante Booking */
+body.has-menu .nav__side { display: none; }
+.nav__burger { display: none; }
+@media (max-width: 1520px) { body.has-menu .nav__name { display: none; } }
+
+/* salta intro: durante il video iniziale, in basso a destra */
+.skipintro { position: fixed; right: calc(var(--pad) + 40px); bottom: calc(var(--pad) + var(--cookie-h, 0px)); z-index: 45;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 20px; border: 1px solid rgba(231,228,224,.5);
+  border-radius: 999px; color: var(--paper); background: rgba(5,2,3,.42); cursor: pointer;
+  font: 700 11px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .2em; text-transform: uppercase;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .4s var(--ease), transform .4s var(--ease), visibility 0s .4s, bottom .5s var(--ease), background-color .3s, border-color .3s; }
+body.intro-on:not(.is-skipping) .skipintro { opacity: 1; visibility: visible; transform: none;
+  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s, bottom .5s var(--ease), background-color .3s, border-color .3s; }
+.skipintro:hover, .skipintro:focus-visible { background: var(--red); border-color: var(--red); }
+
 /* ---------- pulsanti ---------- */
 .btn {
   position: relative; display: inline-flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 22px;
@@ -719,6 +753,35 @@ html.player-open { overflow: hidden; }
   .player__title { font-size: 14vw; }
   .player__sub { margin-bottom: 18px; }
   .player__btn { flex: 1; justify-content: center; padding: 0 12px; }
+}
+
+/* menu sul telefono e sui tablet: pulsante Menu che apre le sezioni a tutto schermo */
+@media (max-width: 1240px) {
+  .nav__burger { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 6px;
+    color: var(--nav-fg); font: 700 11px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .2em; text-transform: uppercase;
+    opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility 0s .4s, color .5s var(--ease); }
+  body.has-menu .nav__burger { opacity: 1; visibility: visible; transition: opacity .4s var(--ease), visibility 0s, color .5s var(--ease); }
+  .nav__burger-i { position: relative; width: 22px; height: 10px; }
+  .nav__burger-i i { position: absolute; left: 0; right: 0; top: 0; height: 1.5px; background: currentColor; transition: transform .4s var(--ease), top .4s var(--ease); }
+  .nav__burger-i i:last-child { top: 8.5px; }
+  .nav.is-open .nav__burger-i i:first-child { top: 4.25px; transform: rotate(45deg); }
+  .nav.is-open .nav__burger-i i:last-child { top: 4.25px; transform: rotate(-45deg); }
+  .nav.is-open { --nav-fg: var(--paper); }
+  .nav__menu, body.has-menu .nav__menu { position: fixed; inset: 0; z-index: -1; display: flex; align-items: center; animation: none;
+    padding: 96px var(--pad) 48px; background: var(--ink); opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility 0s .35s; }
+  .nav.is-open .nav__menu { opacity: 1; visibility: visible; transition: opacity .4s var(--ease), visibility 0s; }
+  .nav__menu ul { flex-direction: column; gap: 2px; }
+  .nav__menu a { padding: 6px 0; color: var(--paper); font: 900 clamp(42px, 11vw, 84px)/.95 var(--f-d); font-stretch: 50%; letter-spacing: 0; }
+  .nav__menu a::after { bottom: 4px; height: 3px; right: 0; }
+  .nav__menu-booking { display: block; }
+  .nav__menu-booking a { color: var(--red); }
+  .nav.is-open .nav__menu-booking a::after { background: var(--paper); }
+}
+@media (max-width: 860px) {
+  .skipintro { right: var(--pad); bottom: auto; top: 76px; }
+}
+@media (max-width: 600px) {
+  .nav__burger-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -154,6 +154,19 @@
     <a class="nav__logo" href="#top" aria-label="Emanuele Esposito, torna su">
       <span class="nav__mono">EE</span><span class="nav__name">Emanuele Esposito</span>
     </a>
+    <!-- menu in alto (rev. 36): compare finita l'intro; sul telefono si apre a tutto schermo dal pulsante Menu -->
+    <nav class="nav__menu" id="nav-menu" aria-label="Menu">
+      <ul>
+        <li><a href="#bio" data-sec="bio">Biografia</a></li>
+        <li><a href="#tour" data-sec="tour">Tour</a></li>
+        <li><a href="#numbers" data-sec="numbers">Numeri</a></li>
+        <li><a href="#studio" data-sec="studio">Studio</a></li>
+        <li><a href="#tracks" data-sec="tracks">Tracce</a></li>
+        <li><a href="#club" data-sec="club">Club</a></li>
+        <li><a href="#world" data-sec="world">Mondo</a></li>
+        <li class="nav__menu-booking"><a href="#booking" data-sec="booking">Booking</a></li>
+      </ul>
+    </nav>
     <div class="nav__side" aria-hidden="true">
       <span class="nav__a">Lato A</span>
       <span class="nav__track"><i></i></span>
@@ -173,8 +186,14 @@
       <a class="btn btn--nav" href="https://emanueleesposito.komi.io/" target="_blank" rel="noopener" data-magnetic>
         <span>Booking</span><span class="btn__arrow" aria-hidden="true">↗</span>
       </a>
+      <button class="nav__burger" type="button" aria-expanded="false" aria-controls="nav-menu">
+        <span class="nav__burger-t">Menu</span><span class="nav__burger-i" aria-hidden="true"><i></i><i></i></span>
+      </button>
     </div>
   </header>
+
+  <!-- salta intro (rev. 36): durante il video iniziale porta da solo all'hero, facendo scorrere il film -->
+  <button class="skipintro" type="button"><span class="skipintro__t">Salta intro</span><span class="skipintro__i" aria-hidden="true">↓</span></button>
 
   <!-- fader di avanzamento (mixer) = menu: si trascina, si clicca, e passandoci sopra mostra le sezioni -->
   <nav class="fader" aria-label="Sezioni">
