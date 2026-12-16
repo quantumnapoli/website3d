@@ -249,6 +249,10 @@ Via del Parco Margherita 24, 80121 Napoli NA. Il codice destinatario (fatturazio
 
 > Dopo che hai fatto lo scroll iniziale, mettimi il menu fisso sopra. L'altra cosa fondamentale è che quando scrolli, puoi impostare il salta intro che scorre da solo fino alla Hero page.
 
+### Revisione 37 del committente (testuale)
+
+> nella parte mondo dovresti prima caricarli, altrimenti quando arrivo c'è tutto nero e si caricano dopo
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -459,6 +463,7 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
+- Revisione 37: Mondo senza riquadri neri. Ogni clip ha una copertina (il suo primo fotogramma, `media/clips/posters/`, 452 KB in tutto) che si carica quando il Club si avvicina, insieme ai video delle prime clip (4 su desktop, 2 sul telefono); le altre clip scaricano il video due schermi prima di comparire. Sul telefono l'intestazione "In consolle nel mondo · 01 / 16" sta su una riga.
 - Revisione 36: menu fisso in alto che compare quando il film iniziale è finito e l'hero è composto (fascia del colore della sezione, voci Biografia → Mondo, voce attiva sottolineata in rosso; sotto i 1240 px pulsante Menu con elenco a tutto schermo, Esc per chiudere). Pulsante "Salta intro" visibile solo durante il film: non salta di colpo, fa scorrere la pagina da sola (circa 4 s) fino all'hero composto, così il film passa tutto.
 - Revisione 35: meta `google-site-verification` nella home (metodo "Tag HTML"). Per la proprietà "Dominio" di Search
   Console serve il record TXT `google-site-verification=…` nel DNS di emanueleesposito.com: lo aggiunge il committente.

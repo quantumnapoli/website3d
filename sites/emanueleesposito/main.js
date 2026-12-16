@@ -966,6 +966,17 @@ const worldMove = gsap.to(track, {
 });
 gsap.fromTo(names, { x: 0 }, { x: () => -(names.scrollWidth - window.innerWidth) * 0.55, ease: 'none', scrollTrigger: { ...worldST } });
 gsap.fromTo('.ruler__mark', { x: 0 }, { x: () => $('.ruler').clientWidth - 2, ease: 'none', scrollTrigger: { ...worldST } });
+// rev. 37: niente riquadri neri all'arrivo. Quando il Club si avvicina si caricano le copertine di tutte le clip
+// (il primo fotogramma, ~30 KB l'una) e i video delle prime clip, che sono già a schermo quando il Mondo si aggancia
+const clipVids = clips.map((c) => $('video', c));
+function warmClip(v) { if (v && v.preload !== 'auto') { v.preload = 'auto'; v.load(); } }
+ScrollTrigger.create({
+  trigger: '#club', start: 'top 250%', once: true,
+  onEnter: () => {
+    clipVids.forEach((v) => { if (v.dataset.poster && !v.poster) v.poster = v.dataset.poster; });
+    clipVids.slice(0, isMobile() ? 2 : 4).forEach(warmClip);
+  },
+});
 // ogni clip: si apre da una linea e parte solo quando è a schermo
 clips.forEach((clip) => {
   const v = $('video', clip);
@@ -974,10 +985,12 @@ clips.forEach((clip) => {
     clipPath: 'inset(0 0 0% 0)', ease: 'power3.out',
     scrollTrigger: { trigger: clip, containerAnimation: worldMove, start: 'left 100%', end: 'left 55%', scrub: true },
   });
+  // il video si scarica con un paio di schermi d'anticipo, così quando la clip si apre è già pronto
+  ScrollTrigger.create({ trigger: clip, containerAnimation: worldMove, start: 'left 200%', once: true, onEnter: () => warmClip(v) });
   ScrollTrigger.create({
     trigger: clip, containerAnimation: worldMove, start: 'left 140%', end: 'right -40%',
     onToggle: (s) => {
-      if (s.isActive) { if (v.preload !== 'auto') v.preload = 'auto'; if (!reduced) v.play().catch(() => {}); } else v.pause();
+      if (s.isActive) { warmClip(v); if (!reduced) v.play().catch(() => {}); } else v.pause();
     },
   });
 });
