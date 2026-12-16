@@ -731,8 +731,9 @@ html.player-open { overflow: hidden; }
   .club__timecode { display: none; }
 
   .world__head { top: 76px; right: var(--pad); gap: 12px; }
-  /* rev. 37: intestazione su una riga, sotto la barra del menu */
-  .world__head .lbl { font-size: 10px; letter-spacing: .18em; white-space: nowrap; }
+  /* rev. 37: intestazione a 11 px, il contatore resta su una riga e non va sopra le clip */
+  .world__head .lbl { font-size: 11px; letter-spacing: .12em; }
+  .world__head .world__count { flex: none; white-space: nowrap; }
   .world__names { font-size: 36vh; }
   /* telefono: le clip salgono un po' e lasciano la fascia bassa al mappamondo, che non copre più i nomi dei locali */
   .clip { width: min(50vw, 27vh); }
