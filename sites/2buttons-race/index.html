@@ -35,119 +35,144 @@
     </div>
   </header>
 
-  <!-- menu iniziale: modalità, giri, livello del computer -->
-  <section class="menu" aria-labelledby="menu-title">
-    <h1 id="menu-title" class="menu__title">Pick a car.<br>Own the track.</h1>
-    <p class="menu__text">Eight classics in the showroom, up to four on the grid: race the computer, a friend on the same keyboard or anyone online.</p>
+  <!-- menu iniziale in tre passi, una scelta alla volta: 1 modalità, 2 auto e colore, 3 gara -->
+  <section class="menu" data-step="mode" aria-labelledby="menu-title">
+    <nav class="steps" aria-label="Race setup">
+      <ol>
+        <li><button class="steps__item js-goto" type="button" data-go="mode"><b>1</b><span>Mode</span></button></li>
+        <li><button class="steps__item js-goto" type="button" data-go="car"><b>2</b><span>Car</span></button></li>
+        <li><button class="steps__item js-goto" type="button" data-go="race"><b>3</b><span>Race</span></button></li>
+      </ol>
+    </nav>
 
-    <div class="menu__group" role="radiogroup" aria-label="Mode">
-      <button class="mode is-on" type="button" role="radio" aria-checked="true" data-mode="cpu">
-        <b>Vs computer</b><span>You against 1 to 3 CPUs</span>
-      </button>
-      <button class="mode" type="button" role="radio" aria-checked="false" data-mode="duo">
-        <b>Two players</b><span>Same keyboard, split screen</span>
-      </button>
-      <button class="mode" type="button" role="radio" aria-checked="false" data-mode="online">
-        <b>Online</b><span>2 to 4 players, any device</span>
-      </button>
+    <!-- passo 1: tre grandi schede, un clic sceglie e porta avanti -->
+    <div class="step step--mode" data-step="mode">
+      <header class="step__head">
+        <h1 id="menu-title" class="menu__title">How do you want to race?</h1>
+      </header>
+      <div class="menu__group" role="radiogroup" aria-labelledby="menu-title">
+        <button class="mode is-on" type="button" role="radio" aria-checked="true" data-mode="cpu">
+          <span class="mode__art"><svg class="mode__car" style="color:#7d8cff" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg><svg class="mode__car" style="color:#8a8a86" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg></span>
+          <b>Vs computer</b><span class="mode__sub">You against 1 to 3 CPU drivers</span>
+          <span class="mode__go">Choose</span>
+        </button>
+        <button class="mode" type="button" role="radio" aria-checked="false" data-mode="duo">
+          <span class="mode__art"><svg class="mode__car" style="color:#7d8cff" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg><svg class="mode__car" style="color:#ff304f" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg></span>
+          <b>Two players</b><span class="mode__sub">Same keyboard, split screen</span>
+          <span class="mode__go">Choose</span>
+        </button>
+        <button class="mode" type="button" role="radio" aria-checked="false" data-mode="online">
+          <span class="mode__art"><svg class="mode__car" style="color:#7d8cff" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg><svg class="mode__car" style="color:#ff304f" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg><svg class="mode__car" style="color:#ffc21a" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg><svg class="mode__car" style="color:#3ccf6e" viewBox="0 0 64 28" aria-hidden="true"><path d="M6 20c-2 0-3-1-3-3v-3c0-2 1-3 3-3l9-1 8-6h17l10 6 8 1c2 0 3 1 3 3v3c0 2-1 3-3 3" fill="currentColor"/><circle cx="17" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/><circle cx="47" cy="21" r="5" fill="#060607" stroke="currentColor" stroke-width="2.4"/></svg></span>
+          <b>Online</b><span class="mode__sub">2 to 4 friends, any device</span>
+          <span class="mode__go">Choose</span>
+        </button>
+      </div>
+      <div class="step__foot step__foot--mode">
+        <button class="btn js-board" type="button">World leaderboard</button>
+        <p class="credits">A Two Buttons web experience · Mercedes-Benz 300 SL (1954) 3D model by Tobias-Pisarovic</p>
+      </div>
     </div>
 
-    <!-- gioco online: crea una stanza o entra con il codice dell'amico -->
-    <div class="online js-online" hidden>
-      <div class="online__actions js-online-actions">
-        <button class="btn btn--solid js-create" type="button">Create room</button>
-        <form class="online__join js-join">
-          <label class="sr-only" for="room-code">Room code</label>
-          <input id="room-code" class="online__code" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" pattern="[A-Za-z0-9]{4}">
-          <button class="btn" type="submit">Join</button>
-        </form>
-      </div>
-      <div class="online__room js-room" hidden>
-        <div class="online__head">
-          <p class="online__code-big"><small>Room</small><b class="js-room-code">----</b></p>
-          <button class="btn btn--solid js-copy" type="button">Invite friends</button>
+    <!-- passo 2: l'auto si sceglie nello showroom 3D; in due giocatori prima P1, poi P2 -->
+    <div class="step step--car js-showroom" data-step="car">
+      <h2 class="sr-only js-car-title">Pick your car</h2>
+      <div class="showroom">
+        <button class="sr-nav js-sr-prev" type="button" aria-label="Previous car" data-hover><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="sr-card">
+          <p class="sr-card__top"><span class="step__who"><span class="step__dot js-car-dot"></span><span class="js-car-who-txt">Your car</span></span><span class="sr-card__count js-sr-count">01 / 08</span></p>
+          <h3 class="sr-card__name js-sr-name">Mustang</h3>
+          <p class="sr-card__meta js-sr-meta">8 cylinders</p>
+          <p class="sr-card__label js-paint-label">Paint</p>
+          <div class="swatches" role="radiogroup" aria-label="Paint" data-p="0"><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button><button class="swatch swatch--orig" type="button" role="radio" aria-checked="false" aria-label="Original livery" data-c="original" hidden><span>Original</span></button></div>
+          <div class="swatches" role="radiogroup" aria-label="Paint" data-p="1" hidden><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button><button class="swatch swatch--orig" type="button" role="radio" aria-checked="false" aria-label="Original livery" data-c="original" hidden><span>Original</span></button></div>
         </div>
-        <p class="online__status"><span class="online__dot js-net-dot"></span><span class="js-net-status">Connecting…</span></p>
-        <ol class="roster js-roster" aria-label="Players in the room"></ol>
-        <p class="online__share"><label for="net-name">Your name</label> <input id="net-name" class="online__name" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Driver"> · <button class="linkbtn js-leave" type="button">Leave room</button></p>
+        <button class="sr-nav js-sr-next" type="button" aria-label="Next car" data-hover><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="step__foot">
+        <button class="btn step__back js-back" type="button">Back</button>
+        <p class="sr-hint">Drag or use the arrows to browse</p>
+        <button class="start sr-pick js-sr-pick" type="button" data-hover>Drive this one</button>
       </div>
     </div>
 
-    <!-- le auto si scelgono nello showroom: qui si sceglie per chi (tu, il computer, P2) e il colore -->
-    <div class="menu__cars">
-      <div class="slots" role="group" aria-label="Choose the car for">
-        <button class="slot is-on" type="button" aria-pressed="true" data-slot="0"><span class="slot__dot"></span><small class="js-slot0-label">Your car</small><b class="js-slot-name">Mustang</b></button>
-        <button class="slot" type="button" aria-pressed="false" data-slot="1"><span class="slot__dot"></span><small class="js-slot1-label">Computer car</small><b class="js-slot-name">300 SL</b></button>
+    <!-- passo 3: tre pannelli grandi (giri, avversari, livello) e il via -->
+    <div class="step step--race" data-step="race">
+      <header class="step__head">
+        <h2 class="menu__title">Set up the race</h2>
+        <p class="step__summary js-summary"></p>
+      </header>
+      <div class="panels">
+        <section class="panel" aria-labelledby="laps-label">
+          <h3 class="panel__title" id="laps-label">Laps</h3>
+          <div class="chips chips--big" role="radiogroup" aria-labelledby="laps-label" data-group="laps">
+            <button class="chip" type="button" role="radio" aria-checked="false" data-v="1"><b>1</b><span>Sprint</span></button>
+            <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="3"><b>3</b><span>Classic</span></button>
+            <button class="chip" type="button" role="radio" aria-checked="false" data-v="5"><b>5</b><span>Endurance</span></button>
+          </div>
+        </section>
+        <section class="panel js-rivals" aria-labelledby="rivals-label">
+          <h3 class="panel__title" id="rivals-label">Rivals</h3>
+          <div class="chips chips--big" role="radiogroup" aria-labelledby="rivals-label" data-group="rivals">
+            <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="1"><b>1</b><span>Duel</span></button>
+            <button class="chip" type="button" role="radio" aria-checked="false" data-v="2"><b>2</b><span>Three cars</span></button>
+            <button class="chip" type="button" role="radio" aria-checked="false" data-v="3"><b>3</b><span>Full grid</span></button>
+          </div>
+        </section>
+        <section class="panel js-level" aria-labelledby="level-label">
+          <h3 class="panel__title" id="level-label">Computer</h3>
+          <div class="chips chips--big" role="radiogroup" aria-labelledby="level-label" data-group="level">
+            <button class="chip" type="button" role="radio" aria-checked="false" data-v="easy"><b>Easy</b><span>Relaxed</span></button>
+            <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="normal"><b>Normal</b><span>A fair fight</span></button>
+            <button class="chip" type="button" role="radio" aria-checked="false" data-v="hard"><b>Hard</b><span>No mercy</span></button>
+          </div>
+        </section>
+        <!-- gioco online: crea una stanza o entra con il codice dell'amico -->
+        <section class="panel panel--wide online js-online" aria-label="Room" hidden>
+          <h3 class="panel__title">Room</h3>
+          <div class="online__actions js-online-actions">
+            <button class="btn btn--solid js-create" type="button">Create room</button>
+            <form class="online__join js-join">
+              <label class="sr-only" for="room-code">Room code</label>
+              <input id="room-code" class="online__code" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" pattern="[A-Za-z0-9]{4}">
+              <button class="btn" type="submit">Join</button>
+            </form>
+          </div>
+          <div class="online__room js-room" hidden>
+            <div class="online__head">
+              <p class="online__code-big"><small>Room</small><b class="js-room-code">----</b></p>
+              <button class="btn btn--solid js-copy" type="button">Invite friends</button>
+            </div>
+            <p class="online__status"><span class="online__dot js-net-dot"></span><span class="js-net-status">Connecting…</span></p>
+            <ol class="roster js-roster" aria-label="Players in the room"></ol>
+            <p class="online__share"><label for="net-name">Your name</label> <input id="net-name" class="online__name" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Driver"> · <button class="linkbtn js-leave" type="button">Leave room</button></p>
+          </div>
+        </section>
+        <section class="panel panel--wide js-keys-panel" aria-label="Controls" hidden>
+          <h3 class="panel__title">Controls</h3>
+          <div class="keys js-keys-duo">
+            <p><span class="tag tag--p1">P1</span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Left Shift</kbd> boost · <kbd>E</kbd> item · <kbd>R</kbd> reset</p>
+            <p><span class="tag tag--p2">P2</span>arrows · <kbd>Right Shift</kbd> boost · <kbd>/</kbd> item · <kbd>Enter</kbd> reset</p>
+            <p class="keys__note">Gamepads work too: one per player.</p>
+          </div>
+        </section>
       </div>
-      <div class="swatches" role="radiogroup" aria-label="Paint" data-p="0"><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button><button class="swatch swatch--orig" type="button" role="radio" aria-checked="false" aria-label="Original livery" data-c="original" hidden><span>Original</span></button></div>
-      <div class="swatches" role="radiogroup" aria-label="Paint" data-p="1" hidden><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Blue" data-c="blue" style="--sw:#2438d9"></button><button class="swatch is-on" type="button" role="radio" aria-checked="true" aria-label="Red" data-c="red" style="--sw:#ff304f"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-c="black" style="--sw:#1a1b21"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Pearl white" data-c="pearl" style="--sw:#ece9e1"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Yellow" data-c="yellow" style="--sw:#ffc21a"></button><button class="swatch" type="button" role="radio" aria-checked="false" aria-label="British green" data-c="green" style="--sw:#1b6b43"></button><button class="swatch swatch--orig" type="button" role="radio" aria-checked="false" aria-label="Original livery" data-c="original" hidden><span>Original</span></button></div>
-    </div>
-
-    <div class="menu__row">
-      <div>
-        <h2 class="menu__label" id="laps-label">Laps</h2>
-        <div class="chips" role="radiogroup" aria-labelledby="laps-label" data-group="laps">
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="1">1</button>
-          <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="3">3</button>
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="5">5</button>
+      <details class="howto">
+        <summary>How to play</summary>
+        <div class="keys js-keys-cpu">
+          <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> use item · <kbd>R</kbd> reset car · <kbd>C</kbd> camera · <kbd>Esc</kbd> pause</p>
+          <p class="keys__note">Gamepad: right trigger gas, left trigger brake, A boost, X item, Start pause.</p>
         </div>
-      </div>
-      <div class="js-rivals">
-        <h2 class="menu__label" id="rivals-label">Rivals</h2>
-        <div class="chips" role="radiogroup" aria-labelledby="rivals-label" data-group="rivals">
-          <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="1">1</button>
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="2">2</button>
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="3">3</button>
-        </div>
-      </div>
-      <div class="js-level">
-        <h2 class="menu__label" id="level-label">Computer</h2>
-        <div class="chips" role="radiogroup" aria-labelledby="level-label" data-group="level">
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="easy">Easy</button>
-          <button class="chip is-on" type="button" role="radio" aria-checked="true" data-v="normal">Normal</button>
-          <button class="chip" type="button" role="radio" aria-checked="false" data-v="hard">Hard</button>
-        </div>
+        <p class="keys js-keys-online" hidden>Share the invite link: up to 4 players, phones too. When everyone is in, anyone can press Start. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost</p>
+        <p class="keys js-keys-touch" hidden>Steer with the arrows on the left, gas and brake on the right.</p>
+        <p class="howto__sub">Item boxes</p>
+        <ul class="items__list js-items-list"></ul>
+      </details>
+      <div class="step__foot">
+        <button class="btn step__back js-back" type="button">Back</button>
+        <button class="start js-start" type="button" data-hover>Start race</button>
       </div>
     </div>
-
-    <details class="howto">
-      <summary>How to play</summary>
-      <div class="keys js-keys-cpu">
-        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> use item · <kbd>R</kbd> reset car · <kbd>C</kbd> camera · <kbd>Esc</kbd> pause</p>
-        <p class="keys__note">Gamepad: right trigger gas, left trigger brake, A boost, X item, Start pause.</p>
-      </div>
-      <div class="keys js-keys-duo" hidden>
-        <p><span class="tag tag--p1">P1</span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Left Shift</kbd> boost · <kbd>E</kbd> item · <kbd>R</kbd> reset</p>
-        <p><span class="tag tag--p2">P2</span>arrows · <kbd>Right Shift</kbd> boost · <kbd>/</kbd> item · <kbd>Enter</kbd> reset</p>
-        <p class="keys__note">Gamepads work too: one per player.</p>
-      </div>
-      <p class="keys js-keys-online" hidden>Share the invite link: up to 4 players, phones too. When everyone is in, anyone can press Start. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Shift</kbd> boost</p>
-      <p class="keys js-keys-touch" hidden>Steer with the arrows on the left, gas and brake on the right.</p>
-
-      <p class="howto__sub">Item boxes</p>
-      <ul class="items__list js-items-list"></ul>
-    </details>
-
-    <div class="menu__go">
-      <button class="start" type="button" data-hover>Start race</button>
-      <button class="btn js-board" type="button">World leaderboard</button>
-    </div>
-    <p class="credits">A Two Buttons web experience · Mercedes-Benz 300 SL (1954) 3D model by Tobias-Pisarovic</p>
   </section>
-
-
-  <!-- showroom: scheda dell'auto in primo piano e frecce per girare nella sala -->
-  <aside class="showroom js-showroom" aria-label="Showroom">
-    <button class="sr-nav js-sr-prev" type="button" aria-label="Previous car" data-hover><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="sr-card">
-      <p class="sr-card__count js-sr-count">01 / 08</p>
-      <h2 class="sr-card__name js-sr-name">Mustang</h2>
-      <p class="sr-card__meta js-sr-meta">8 cylinders</p>
-      <button class="btn btn--solid sr-card__pick js-sr-pick" type="button">Drive this one</button>
-    </div>
-    <button class="sr-nav js-sr-next" type="button" aria-label="Next car" data-hover><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <p class="sr-hint">Drag to look around · tap a car to bring it forward</p>
-  </aside>
 
   <!-- in gara: un pannello per pilota (in due giocatori ognuno sulla sua metà dello schermo) -->
   <div class="hud" data-p="0" hidden>

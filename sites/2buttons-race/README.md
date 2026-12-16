@@ -248,6 +248,25 @@ Richiesta del committente: «Vedi tu altre 10 migliorie al meglio possibile.» e
 10. **Impostazioni**: volume di musica ed effetti, qualità grafica (bassa, automatica, alta), vibrazione; auto, colore,
     giri, avversari e livello restano salvati tra una visita e l'altra («Forget my choices» li cancella).
 
+## Menu a passi
+
+Richiesta del committente: «Devi migliorare nettamente le impostazioni iniziali. Nella scelta dell'auto devi gestire una
+cosa alla volta: dopodiché si va avanti. La finestra a sinistra non va bene, devi fare qualcosa di più simile a un gioco:
+tre finestre grandi dove scegliere l'auto e il tipo di gara, con una UX perfetta.»
+
+Il pannello a sinistra è diventato un percorso in tre passi a tutto schermo, con l'indicatore 1 · 2 · 3 in alto
+(si torna a un passo già fatto con un clic):
+
+1. **Modalità**: tre schede grandi (Vs computer, Two players, Online); un clic sceglie e porta avanti.
+2. **Auto**: lo showroom 3D resta libero al centro, sotto c'è la scheda con nome, dati e colore. L'auto in primo piano è
+   l'anteprima, con il colore scelto. In due giocatori sceglie prima P1, poi P2. Le auto del computer si sorteggiano al
+   via, tutte diverse dalla tua.
+3. **Gara**: tre pannelli grandi (giri, avversari, livello del computer); in due giocatori al posto di avversari e livello
+   ci sono i comandi, online la stanza. Sopra, il riepilogo delle scelte; sotto, Back e Start race.
+
+Comandi: frecce per spostarsi tra le scelte (nel passo dell'auto per cambiare auto), Invio per confermare, Esc per tornare
+indietro; gamepad con croce o levetta, A, B, LB/RB per il colore e Start. Dopo una gara il menu riapre il passo 3.
+
 ## Deroghe alle regole generali (gioco tecnico)
 
 - **Niente video Higgsfield, nessuno scroll**: è un gioco a schermo intero.

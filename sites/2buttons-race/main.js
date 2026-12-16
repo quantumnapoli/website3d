@@ -179,18 +179,23 @@ const modelReady = Promise.all(players.map((p, i) => setCar(p, PAINT[i].model)))
 // ---------------------------------------------------------------------------------------------
 // Showroom: un'auto in esposizione per ogni modello (caricate una alla volta dopo l'avvio)
 // ---------------------------------------------------------------------------------------------
-const show = { slot: 0, loaded: new Set() };
+const show = { slot: 0, step: 'mode', reached: 0, loaded: new Set() };
+// nel passo dell'auto quella in primo piano è l'anteprima della scelta di chi sta scegliendo
+function previewKey(p) { return game.state === 'menu' && show.step === 'car' && p === slotPlayer() && show.loaded.has(garage.focused) ? garage.focused : p.carKey; }
 function ownersList() {
   const duo = cfg.mode === 'duo', online = cfg.mode === 'online';
   if (online && game.state === 'menu') {
-    const list = [{ key: players[0].carKey, label: 'YOU', color: PAINT[0].css, i: 0 }];
+    const list = [{ key: previewKey(players[0]), label: 'YOU', color: PAINT[0].css, i: 0 }];
     net.members.filter((m) => !m.me && m.info).forEach((m) => list.push({ key: m.info.car, label: (m.info.name || 'Friend').toUpperCase().slice(0, 10), color: (COLORS[m.info.paint] || COLORS.red).css, i: -1, paint: m.info.paint }));
     return list;
   }
-  return players.slice(0, online ? cfg.n : 2).map((p) => {
+  // contro il computer le auto degli avversari si sorteggiano al via: nel garage c'è solo la propria
+  // in due giocatori, mentre sceglie P1, l'auto di P2 non si mostra ancora
+  const n = online ? cfg.n : duo && !(game.state === 'menu' && show.step === 'car' && show.slot === 0) ? 2 : 1;
+  return players.slice(0, n).map((p) => {
     const mine = !online || p.i === net.me;
     const label = online ? (mine ? 'YOU' : (p.name || 'RIVAL').toUpperCase().slice(0, 10)) : duo ? `P${p.i + 1}` : p.i ? 'CPU' : 'YOU';
-    return { key: p.carKey, label, color: PAINT[p.i].css, i: p.i };
+    return { key: previewKey(p), label, color: PAINT[p.i].css, i: p.i };
   });
 }
 function syncShowroom() {
@@ -199,7 +204,9 @@ function syncShowroom() {
   for (const c of SHOWROOM) {
     const vis = garage.displayOf(c.key);
     if (!vis) continue;
-    const o = owners.find((w) => w.key === c.key);
+    // nel passo dell'auto vince l'anteprima di chi sta scegliendo (in due giocatori P1 e P2 possono avere la stessa auto)
+    const chooser = game.state === 'menu' && show.step === 'car' ? slotPlayer().i : -9;
+    const o = owners.find((w) => w.key === c.key && w.i === chooser) || owners.find((w) => w.key === c.key);
     const pk = o ? (o.i >= 0 ? PAINT[o.i] : COLORS[o.paint] || COLORS[c.paint]) : COLORS[c.paint];
     vis.setPaint(pk.color, pk.metal);
   }
@@ -249,49 +256,105 @@ function updateCard() {
   $('.js-sr-name').textContent = c.name;
   $('.js-sr-meta').textContent = [c.year, `${def.cylinders} cylinders`, `${def.length.toFixed(2)} m`].filter(Boolean).join(' · ');
   const p = slotPlayer();
-  const mine = p.carKey === key;
-  const who = cfg.mode === 'duo' ? `P${p.i + 1}` : cfg.mode === 'online' || p.i === 0 ? 'you' : 'the CPU';
+  const duo = cfg.mode === 'duo';
+  $('.js-car-who-txt').textContent = duo ? `Player ${p.i + 1}` : 'Your car';
+  $('.js-car-dot').style.background = PAINT[p.i].css;
+  $('.js-car-title').textContent = duo ? `P${p.i + 1}, pick your car` : 'Pick your car';
   const pick = $('.js-sr-pick');
   const ready = show.loaded.has(key);
-  pick.textContent = mine ? `Selected for ${who}` : !ready ? 'Loading the car…' : `Drive this one${who === 'you' ? '' : ` · ${who}`}`;
-  pick.disabled = mine || !ready;
-  pick.classList.toggle('is-on', mine);
-  $$('.slot').forEach((b) => {
-    const pl = slotPlayer(+b.dataset.slot);
-    $('.js-slot-name', b).textContent = carName(pl.carKey);
-    b.querySelector('.slot__dot').style.background = PAINT[pl.i].css;
-  });
+  pick.textContent = !ready ? 'Loading the car…' : duo && p.i === 0 ? 'Next: Player 2' : 'Next: the race';
+  pick.disabled = !ready;
+  syncSwatches(p);
 }
-function focusChanged() { updateCard(); }
+function focusChanged() { if (game.state === 'menu' && show.step === 'car') syncShowroom(); else updateCard(); }
+// conferma dell'auto in primo piano per chi sta scegliendo
 function pickFocused() {
   const p = slotPlayer(), key = garage.focused;
-  if (p.carKey === key) return;
-  setCar(p, key).then(() => garage.flash(key, PAINT[p.i].css)).catch((err) => console.warn('Modello non caricato', err));
+  if (!show.loaded.has(key)) return;
+  if (p.carKey !== key) setCar(p, key).catch((err) => console.warn('Modello non caricato', err));
+  garage.flash(key, PAINT[p.i].css);
   rev(p);
   ui.select();
+  haptics.pulse(0.3, 60);
   if (p.i === 0) prefs.set({ car: key });
   if (cfg.mode === 'online') netInfoChanged();
 }
+function confirmCar() {
+  pickFocused();
+  const p = slotPlayer();
+  if (cfg.mode === 'duo' && p.i === 0) goStep('car', 1); else goStep('race');
+}
 $('.js-sr-prev').addEventListener('click', () => { garage.step(-1, focusChanged); ui.swoosh(); });
 $('.js-sr-next').addEventListener('click', () => { garage.step(1, focusChanged); ui.swoosh(); });
-$('.js-sr-pick').addEventListener('click', pickFocused);
-$$('.slot').forEach((b) => b.addEventListener('click', () => {
-  show.slot = +b.dataset.slot;
-  $$('.slot').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
-  $$('.swatches').forEach((g) => { g.hidden = +g.dataset.p !== show.slot || g.dataset.fixed === '1'; });
-  garage.focusKey(slotPlayer().carKey, focusChanged);
-}));
+$('.js-sr-pick').addEventListener('click', confirmCar);
+
+// ---------------------------------------------------------------------------------------------
+// Menu a passi: una scelta alla volta (1 modalità, 2 auto e colore, 3 gara)
+// ---------------------------------------------------------------------------------------------
+const STEPS = ['mode', 'car', 'race'];
+function goStep(step, slot = 0) {
+  const back = STEPS.indexOf(step) < STEPS.indexOf(show.step) || (step === show.step && slot < show.slot);
+  show.step = step; show.slot = cfg.mode === 'online' ? 0 : slot;
+  show.reached = Math.max(show.reached, STEPS.indexOf(step));
+  $('.menu').dataset.step = step;
+  $$('.js-goto').forEach((b) => {
+    const k = STEPS.indexOf(b.dataset.go);
+    b.classList.toggle('is-on', b.dataset.go === step);
+    b.classList.toggle('is-done', k < STEPS.indexOf(step));
+    b.disabled = k > show.reached;
+    if (b.dataset.go === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  const panel = $(`.step[data-step="${step}"]`);
+  if (step === 'car') {
+    $$('.swatches').forEach((g) => { g.hidden = +g.dataset.p !== show.slot; });
+    garage.focusKey(slotPlayer().carKey, focusChanged);
+    syncShowroom();
+  } else syncShowroom();
+  if (step === 'race') syncRaceStep();
+  // opacità e non visibilità: un elemento nascosto non può ricevere il fuoco
+  gsap.fromTo(panel.children, { opacity: 0, x: back ? -28 : 28 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power3.out', stagger: 0.05, overwrite: true });
+  // il fuoco va sulla scelta principale del passo, così Invio porta avanti
+  const first = step === 'mode' ? $('.mode.is-on') || $('.mode') : step === 'car' ? $('.js-sr-pick') : $('.js-start');
+  if (first && !touch) first.focus({ preventScroll: true });
+}
+function goBack() {
+  if (show.step === 'race') goStep('car', cfg.mode === 'duo' ? 1 : 0);
+  else if (show.step === 'car' && show.slot === 1) goStep('car', 0);
+  else if (show.step === 'car') goStep('mode');
+  else return;
+  ui.swoosh();
+}
+$$('.js-back').forEach((b) => b.addEventListener('click', goBack));
+$$('.js-goto').forEach((b) => b.addEventListener('click', () => { if (!b.disabled && b.dataset.go !== show.step) { goStep(b.dataset.go); ui.swoosh(); } }));
+// riepilogo e pannelli del passo 3 secondo la modalità
+function syncRaceStep() {
+  const duo = cfg.mode === 'duo', online = cfg.mode === 'online';
+  const tag = (p, who) => `<span class="sum"><i style="background:${PAINT[p.i].css}"></i>${who} · ${carName(p.carKey)}</span>`;
+  const mode = { cpu: 'Vs computer', duo: 'Two players', online: 'Online' }[cfg.mode];
+  $('.js-summary').innerHTML = `<span class="sum sum--mode">${mode}</span>` + (duo ? tag(players[0], 'P1') + tag(players[1], 'P2') : tag(players[0], 'You'));
+  updateStartBtn();
+}
 window.addEventListener('keydown', (e) => {
-  if (game.state !== 'menu' || e.target.closest('input')) return;
-  if (!$('.overlay:not([hidden])') && e.code === 'ArrowLeft') { garage.step(-1, focusChanged); ui.swoosh(); e.preventDefault(); }
-  if (!$('.overlay:not([hidden])') && e.code === 'ArrowRight') { garage.step(1, focusChanged); ui.swoosh(); e.preventDefault(); }
+  if (game.state !== 'menu' || e.target.closest('input') || $('.overlay:not([hidden])')) return;
+  const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code];
+  if (show.step === 'car') {
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { garage.step(d, focusChanged); ui.swoosh(); e.preventDefault(); }
+    if (e.code === 'Enter' && !e.target.closest('button')) { confirmCar(); e.preventDefault(); }
+  } else if (d) {
+    // negli altri passi le frecce spostano il fuoco fra le scelte (come in un menu da console)
+    const list = $$(`.step[data-step="${show.step}"] button`).filter((b) => b.offsetParent && !b.disabled);
+    const k = list.indexOf(document.activeElement);
+    const next = list[k < 0 ? 0 : (k + d + list.length) % list.length];
+    if (next) { next.focus(); e.preventDefault(); }
+  }
+  if (e.code === 'Escape' || (e.code === 'Backspace' && !e.target.closest('input'))) { goBack(); e.preventDefault(); }
 });
 {
   // trascina per girarsi nella sala; un tocco breve su un'auto la porta in primo piano (sulla già in primo piano: la sceglie)
   const cv = renderer.domElement;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let down = null;
-  cv.addEventListener('pointerdown', (e) => { if (game.state !== 'menu') return; down = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0, id: e.pointerId }; });
+  cv.addEventListener('pointerdown', (e) => { if (game.state !== 'menu' || show.step !== 'car') return; down = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0, id: e.pointerId }; });
   window.addEventListener('pointermove', (e) => {
     if (!down || e.pointerId !== down.id) return;
     const dx = e.clientX - down.last; down.last = e.clientX;
@@ -312,41 +375,39 @@ window.addEventListener('keydown', (e) => {
 }
 
 boot([modelReady, new Promise((r) => { if (logoImg.complete) r(); else logoImg.onload = logoImg.onerror = r; })], {
-  onReady: () => gsap.from('.menu, .showroom', { autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out', delay: 0.3 }),
+  onReady: () => { if (!touch) $('.mode.is-on').focus({ preventScroll: true }); gsap.from('.menu .step.step--mode > *', { opacity: 0, y: 24, duration: 0.8, ease: 'power3.out', delay: 0.3, stagger: 0.08 }); },
 });
 
 // ---------------------------------------------------------------------------------------------
 // Menu
 // ---------------------------------------------------------------------------------------------
 const menu = $('.menu');
-$$('.mode').forEach((b) => b.addEventListener('click', () => {
-  cfg.mode = b.dataset.mode;
-  $$('.mode').forEach((m) => { m.classList.toggle('is-on', m === b); m.setAttribute('aria-checked', String(m === b)); });
-  $('.js-level').hidden = cfg.mode !== 'cpu';
-  $('.js-rivals').hidden = cfg.mode !== 'cpu';
-  $('.js-online').hidden = cfg.mode !== 'online';
-  $('.slot[data-slot="1"]').hidden = cfg.mode === 'online';
-  if (cfg.mode === 'online' && show.slot === 1) $('.slot[data-slot="0"]').click();
-  $('.js-keys-online').hidden = cfg.mode !== 'online';
+function setMode(mode) {
+  cfg.mode = mode;
+  $$('.mode').forEach((m) => { const on = m.dataset.mode === mode; m.classList.toggle('is-on', on); m.setAttribute('aria-checked', String(on)); });
+  $('.js-level').hidden = mode !== 'cpu';
+  $('.js-rivals').hidden = mode !== 'cpu';
+  $('.js-online').hidden = mode !== 'online';
+  $('.js-keys-panel').hidden = mode !== 'duo';
+  $('.menu').dataset.mode = mode;
+  $('.js-keys-online').hidden = mode !== 'online';
+  $('.js-keys-cpu').hidden = mode === 'online' || touch;
+  $('.js-keys-touch').hidden = !(touch && mode !== 'duo');
   updateStartBtn();
-  $('.js-slot1-label').textContent = cfg.mode === 'duo' ? 'P2 car' : 'Computer car';
-  $('.js-slot0-label').textContent = cfg.mode === 'duo' ? 'P1 car' : 'Your car';
-  syncShowroom();
-  $('.js-keys-cpu').hidden = cfg.mode !== 'cpu' || touch;
-  $('.js-keys-duo').hidden = cfg.mode !== 'duo';
-  $('.js-keys-touch').hidden = !(touch && cfg.mode === 'cpu');
-}));
+}
+$$('.mode').forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.mode); ui.select(); goStep('car', 0); }));
 if (!netAvailable()) $('[data-mode="online"]').hidden = true;
 // colore: solo le auto con la carrozzeria verniciabile (la 2CV tiene la sua livrea originale)
 function syncSwatches(p) {
   const g = $(`.swatches[data-p="${p.i}"]`);
   if (!g) return;
   // la 2CV ha anche "Originale"; le auto senza colore né livrea in texture non hanno scelta
-  const def = MODELS[p.carKey];
+  const def = MODELS[previewKey(p)];
   const fixed = !def.paintNames.length && !def.tintNames;
   g.dataset.fixed = fixed ? '1' : '';
   const slot = cfg.mode === 'online' ? (p.i === 0 ? 0 : -1) : p.i;
   g.hidden = fixed || slot !== show.slot;
+  if (slot === show.slot) { $('.js-paint-label').textContent = fixed ? 'Original paint' : 'Paint'; }
   const orig = $('[data-c="original"]', g);
   if (orig) orig.hidden = !def.tintNames;
 }
@@ -356,7 +417,7 @@ function setPaint(p, key, send = true) {
   Object.assign(PAINT[p.i], c, { key });
   if (p.vis) p.vis.setPaint(c.color, c.metal);
   syncShowroom();
-  garage.flash(p.carKey, c.css);
+  garage.flash(previewKey(p), c.css);
   $$(`.swatches[data-p="${p.i}"] .swatch`).forEach((b) => { const on = b.dataset.c === key; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
   if (send && cfg.mode === 'online' && p.i === 0 && game.state === 'menu') netInfoChanged();
 }
@@ -387,9 +448,9 @@ $$('.chips').forEach((g) => g.addEventListener('click', (e) => {
 }));
 // opzioni dell'ultima volta: si premono i chip giusti
 ['laps', 'rivals', 'level'].forEach((k) => { if (saved[k] != null) { const b = $(`.chips[data-group="${k}"] [data-v="${saved[k]}"]`); if (b) b.click(); } });
-if (touch) { $('.js-keys-cpu').hidden = true; $('.js-keys-touch').hidden = false; }
+setMode(cfg.mode);
 
-$('.start').addEventListener('click', () => (cfg.mode === 'online' ? onlineStart() : startRace()));
+$('.js-start').addEventListener('click', () => (cfg.mode === 'online' ? onlineStart() : startRace()));
 $$('.js-again, .js-restart').forEach((b) => b.addEventListener('click', () => {
   closeOverlays();
   if (cfg.mode !== 'online') startRace();
@@ -451,13 +512,15 @@ function closeOverlays() {
 
 // avversari in più contro il computer: auto diverse da quelle già in griglia, con i colori liberi
 async function fillCpuGrid() {
-  const used = new Set(players.slice(0, 2).map((p) => p.carKey));
+  // avversari sorteggiati fra le auto dello showroom, tutte diverse dalla propria e fra loro
+  const used = new Set([players[0].carKey]);
   const pool = SHOWROOM.map((c) => c.key).filter((k) => !used.has(k)).sort(() => Math.random() - 0.5);
-  const paints = ['yellow', 'green', 'pearl', 'black'].filter((k) => k !== PAINT[0].key && k !== PAINT[1].key);
+  const paints = ['red', 'yellow', 'green', 'pearl', 'black', 'blue'].filter((k) => k !== PAINT[0].key);
   const jobs = [];
-  for (let i = 2; i < cfg.n; i++) {
-    const p = players[i], key = pool[i - 2] || PAINT[i].model;
-    Object.assign(PAINT[i], COLORS[paints[i - 2]], { key: paints[i - 2] });
+  for (let i = 1; i < cfg.n; i++) {
+    const p = players[i], key = pool[i - 1] || PAINT[i].model;
+    Object.assign(PAINT[i], COLORS[paints[i - 1]], { key: paints[i - 1] });
+    if (p.carKey === key && p.vis) p.vis.setPaint(PAINT[i].color, PAINT[i].metal);
     jobs.push(p.carKey === key && p.vis ? Promise.resolve() : setCar(p, key));
   }
   await Promise.all(jobs);
@@ -467,7 +530,7 @@ async function startRace() {
   const duo = cfg.mode === 'duo';
   const online = cfg.mode === 'online';
   if (!online) cfg.n = cfg.mode === 'cpu' ? 1 + cfg.rivals : 2;
-  if (cfg.mode === 'cpu' && cfg.n > 2) await fillCpuGrid().catch((e) => console.warn('Avversari non caricati', e));
+  if (cfg.mode === 'cpu') await fillCpuGrid().catch((e) => console.warn('Avversari non caricati', e));
   if (racers().some((p) => !p.vis)) return;
   endReplay(false);
   await wipe(true);
@@ -504,7 +567,6 @@ async function startRace() {
   menuCam.from.copy(camA.position); menuCam.fromLook.copy(menuCam.look);
   document.documentElement.classList.toggle('is-split', duo);
   menu.hidden = true;
-  $('.js-showroom').hidden = true;
   $('.minimap').hidden = false;
   $('.pause-btn').hidden = false;
   $('.js-cam').hidden = false;
@@ -545,7 +607,7 @@ function toMenu() {
   hazards.reset();
   game.state = 'menu';
   menu.hidden = false;
-  $('.js-showroom').hidden = false;
+  goStep('race');
   players.forEach((p) => { p.hud.hidden = true; p.sound.set({ rpm: 850, load: 0, speed: 0 }); p.sound.squeal(0); });
   ghost.stop();
   $('.js-photo').hidden = true;
@@ -556,7 +618,7 @@ function toMenu() {
   // le auto tornano in griglia
   players.forEach((p, i) => { p.sim = createSim(T, GRID[i].s, GRID[i].lat, i * 3.1); });
   menuCam.s = L - 140;
-  gsap.fromTo(menu, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' });
+  gsap.fromTo(menu, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' });
 }
 
 function setPause(v) {
@@ -692,14 +754,22 @@ function padMenu(dt) {
   }
   if (game.replay) { if (hit(0) || hit(1) || hit(9)) endReplay(); return; }
   if (game.state === 'menu') {
-    if (move && dx) { garage.step(dx, focusChanged); ui.swoosh(); }
-    if (hit(0)) pickFocused();
-    if (hit(4) || hit(5)) {
-      const sw = $$(`.swatches[data-p="${show.slot}"] .swatch`).filter((b) => !b.hidden);
-      const k = sw.findIndex((b) => b.classList.contains('is-on'));
-      if (sw.length) sw[(k + (hit(5) ? 1 : -1) + sw.length) % sw.length].click();
+    if (hit(1)) { goBack(); return; }
+    if (show.step === 'car') {
+      if (move && dx) { garage.step(dx, focusChanged); ui.swoosh(); }
+      if (hit(0) || hit(9)) confirmCar();
+      if (hit(4) || hit(5)) {
+        const sw = $$(`.swatches[data-p="${show.slot}"] .swatch`).filter((b) => !b.hidden);
+        const k = sw.findIndex((b) => b.classList.contains('is-on'));
+        if (sw.length) sw[(k + (hit(5) ? 1 : -1) + sw.length) % sw.length].click();
+      }
+      return;
     }
-    if (hit(9)) $('.start').click();
+    // modalità e gara: croce o levetta tra le scelte, A conferma, Start parte
+    const list = $$(`.step[data-step="${show.step}"] button`).filter((b) => b.offsetParent && !b.disabled);
+    if (move && list.length) { const k = list.indexOf(document.activeElement); list[k < 0 ? 0 : (k + (dx || dy) + list.length) % list.length].focus(); }
+    if (hit(0)) { const b = list.includes(document.activeElement) ? document.activeElement : show.step === 'mode' ? $('.mode.is-on') : $('.js-start'); if (b) b.click(); }
+    if (hit(9) && show.step === 'race') $('.js-start').click();
     return;
   }
   if (hit(9) && game.state !== 'done') setPause(!game.paused);
@@ -1572,7 +1642,7 @@ function renderRoster() {
   }
 }
 function updateStartBtn() {
-  const b = $('.start');
+  const b = $('.js-start');
   if (cfg.mode !== 'online') { b.disabled = false; b.textContent = 'Start race'; return; }
   const n = Math.min(MAX_PLAYERS, net.members.filter((m) => !m.info || !m.info.busy || m.me).length);
   const full = net.members.findIndex((m) => m.me) >= MAX_PLAYERS;
