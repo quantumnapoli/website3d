@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andrea Cammarota Sartoria da Napoli — Camicie e cravatte su misura</title>
+  <meta name="description" content="Andrea Cammarota, sartoria da Napoli: camicie e cravatte su misura, fatte a mano nella bottega all'Arenella.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Andrea Cammarota Sartoria da Napoli">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="theme-color" content="#f2ece1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23121c2a'/><text x='32' y='45' font-family='serif' font-size='38' text-anchor='middle' fill='%23f2ece1'>AC</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader">
+    <div class="loader__inner">
+      <span class="loader__mark">Andrea Cammarota</span>
+      <div class="loader__bar"><i></i></div>
+      <span class="loader__cm">0 cm</span>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- metro da sarto: avanza con lo scroll da 0 a 100 cm -->
+  <div class="tape" aria-hidden="true">
+    <div class="tape__track"><i class="tape__fill"></i></div>
+    <span class="tape__label"><b class="tape__num">0</b> cm</span>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Andrea Cammarota, torna all'inizio">
+      <span class="nav__name">Andrea Cammarota</span>
+      <span class="nav__sub">Sartoria da Napoli</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#metodo">Metodo</a>
+      <a href="#cravatte">Cravatte</a>
+      <a href="#tiktok">TikTok</a>
+      <a href="#visita">Bottega</a>
+    </nav>
+    <a class="nav__cta magnetic" href="tel:+393333420975"><span>Chiama la bottega</span></a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: il telo di cotone in 3D, il nome si cuce lettera per lettera -->
+    <section class="hero" id="hero">
+      <div class="hero__stick">
+        <div class="hero__copy">
+          <p class="kicker hero__kicker">Sartoria da Napoli · Arenella</p>
+          <h1 class="hero__title">
+            <span class="hero__line" data-hero>Andrea</span>
+            <span class="hero__line hero__line--it" data-hero>Cammarota</span>
+          </h1>
+          <p class="hero__lead">Camicie e cravatte su misura, fatte a mano in bottega.</p>
+        </div>
+        <!-- protagonista: Andrea scontornato (foto vera da ricevere: media/andrea.webp, PNG/WebP trasparente) -->
+        <figure class="hero__sarto" data-sarto>
+          <svg class="hero__placeholder" viewBox="0 0 400 560" role="img" aria-label="Spazio per la foto scontornata di Andrea Cammarota">
+            <g fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="200" cy="130" r="62"/>
+              <path d="M70 560 C70 330 110 250 200 250 C290 250 330 330 330 560"/>
+              <path d="M168 230 L200 300 L232 230"/>
+            </g>
+            <!-- metro da sarto al collo -->
+            <path d="M150 238 C150 300 140 420 132 520" stroke="#5b8fc7" stroke-width="14" fill="none" stroke-dasharray="2 8"/>
+            <path d="M250 238 C252 300 262 400 270 470" stroke="#5b8fc7" stroke-width="14" fill="none" stroke-dasharray="2 8"/>
+            <text x="200" y="545" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="1.5" fill="currentColor">FOTO DI ANDREA IN ARRIVO</text>
+          </svg>
+        </figure>
+        <div class="hero__scroll" aria-hidden="true"><span>Scorri per prendere le misure</span><i></i></div>
+        <div class="hero__weave" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 2. BOTTEGA: parallax a tre piani -->
+    <section class="bottega" id="bottega">
+      <div class="bottega__back" aria-hidden="true" data-depth="-30">su misura</div>
+      <div class="bottega__body">
+        <p class="kicker" data-reveal>La bottega</p>
+        <h2 class="bottega__title" data-split="words">Una bottega in collina, all'Arenella.</h2>
+        <div class="bottega__cols">
+          <p data-reveal>Andrea Cammarota lavora con le sue collaboratrici e segue ogni capo dal taglio alla confezione.</p>
+          <p data-reveal>Camicie e cravatte artigianali, soprattutto per clienti privati. Su richiesta, piccole produzioni per conto terzi.</p>
+        </div>
+      </div>
+      <div class="bottega__ruler" aria-hidden="true" data-depth="40"></div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__row">
+          <span>fatto a mano</span><span>su misura</span><span>in bottega a Napoli</span><span>camicie</span><span>cravatte</span>
+          <span>fatto a mano</span><span>su misura</span><span>in bottega a Napoli</span><span>camicie</span><span>cravatte</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+    <!-- 3. METODO: sezione pinnata, il telo diventa camicia -->
+    <section class="metodo" id="metodo">
+      <div class="metodo__pin">
+        <div class="metodo__head">
+          <p class="kicker">Il metodo</p>
+          <div class="metodo__count" aria-hidden="true"><span class="metodo__now">01</span> / 04</div>
+        </div>
+        <div class="metodo__steps">
+          <article class="step">
+            <span class="step__cm">0 — 25 cm</span>
+            <h2>Il tessuto</h2>
+            <p>Si sceglie insieme, in bottega: cotone per le camicie, seta per le cravatte.</p>
+          </article>
+          <article class="step">
+            <span class="step__cm">25 — 50 cm</span>
+            <h2>Il telino di prova</h2>
+            <p>La camicia su misura comincia da qui: un telino di prova costruito sulle tue misure.</p>
+          </article>
+          <article class="step">
+            <span class="step__cm">50 — 75 cm</span>
+            <h2>Il taglio</h2>
+            <p>Il gesso segna il cartamodello sul tessuto. Poi le forbici, pezzo per pezzo.</p>
+          </article>
+          <article class="step">
+            <span class="step__cm">75 — 100 cm</span>
+            <h2>La confezione</h2>
+            <p>Ago e filo, a mano. Il capo esce dalla bottega cucito sulla persona che lo indosserà.</p>
+          </article>
+        </div>
+        <div class="metodo__progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 4. CRAVATTE: cerchio di seta, i fili diventano cravatta -->
+    <section class="cravatte" id="cravatte">
+      <div class="cravatte__pin">
+        <div class="cravatte__copy">
+          <p class="kicker">Le cravatte</p>
+          <h2 class="cravatte__title" data-split>Seta, a mano.</h2>
+          <p class="cravatte__text">Cravatte artigianali in seta, tagliate e cucite nella stessa bottega delle camicie.</p>
+          <a class="link-arrow" href="https://www.etsy.com/shop/CravatteDaNapoli" target="_blank" rel="noopener">Le cravatte su Etsy <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TIKTOK: feed fisso del profilo -->
+    <section class="tiktok" id="tiktok">
+      <div class="tiktok__head">
+        <p class="kicker" data-reveal>Dalla bottega, su TikTok</p>
+        <h2 class="tiktok__title" data-split="words">Guarda come nasce una camicia.</h2>
+        <a class="link-arrow" href="https://www.tiktok.com/@andreacammarotadanapoli" target="_blank" rel="noopener">@andreacammarotadanapoli <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="tiktok__grid">
+        <div class="tiktok__profile tilt" data-reveal>
+          <!-- embed ufficiale del profilo: mostra sempre gli ultimi video. Lo script si carica vicino alla sezione -->
+          <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@andreacammarotadanapoli" data-unique-id="andreacammarotadanapoli" data-embed-type="creator" style="max-width: 780px; min-width: 288px;">
+            <section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@andreacammarotadanapoli">@andreacammarotadanapoli</a></section>
+          </blockquote>
+        </div>
+        <div class="tiktok__videos">
+          <figure class="tiktok__video tilt" data-reveal data-tt="7606023545885396246">
+            <a class="tiktok__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7606023545885396246" target="_blank" rel="noopener">
+              <span class="tiktok__play" aria-hidden="true"></span>
+              <span class="tiktok__cap">Camicia su misura e fatta a mano in sartoria a Napoli</span>
+            </a>
+          </figure>
+          <figure class="tiktok__video tilt" data-reveal data-tt="7595973343111564566">
+            <a class="tiktok__facade" href="https://www.tiktok.com/@andreacammarotadanapoli/video/7595973343111564566" target="_blank" rel="noopener">
+              <span class="tiktok__play" aria-hidden="true"></span>
+              <span class="tiktok__cap">Camicie su misura realizzate in bottega a Napoli</span>
+            </a>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINALE: la bottega aperta -->
+    <section class="visita" id="visita">
+      <div class="visita__inner">
+        <p class="kicker" data-reveal>100 cm</p>
+        <h2 class="visita__title" data-split="words">Le misure si prendono in bottega.</h2>
+        <address class="visita__addr" data-reveal>
+          Via Giacinto Gigante 23 G<br>80136 Napoli · Arenella
+        </address>
+        <div class="visita__ctas">
+          <a class="btn btn--primary magnetic" href="tel:+393333420975"><span>Chiama 333 342 0975</span></a>
+          <a class="btn magnetic" href="https://www.google.com/maps/search/?api=1&amp;query=Via+Giacinto+Gigante+23+G+80136+Napoli" target="_blank" rel="noopener"><span>Indicazioni ↗</span></a>
+        </div>
+        <ul class="visita__social">
+          <li><a href="https://www.tiktok.com/@andreacammarotadanapoli" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.facebook.com/p/Andrea-Cammarota-Sartoria-da-Napoli-61573128340417/" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.etsy.com/shop/CravatteDaNapoli" target="_blank" rel="noopener">Etsy</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Andrea Cammarota Sartoria da Napoli. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.facebook.com/p/Andrea-Cammarota-Sartoria-da-Napoli-61573128340417/" target="_blank" rel="noopener">Pagina ufficiale</a>
+  </footer>
+</body>
+</html>
