@@ -122,6 +122,7 @@ function classic(o) {
     length: o.len, units: o.len, center: [0, 0],
     wheelY: o.wheelY, wheelR: o.wheelR,
     badges: [],
+    cut: o.cut || [],
     exhaust: o.exhaust,
     lamps: [...lamp('head', o.head, o.headSize || 0.45, '#fff1d6'), ...lamp('tail', o.tail, o.tailSize || 0.45, '#ff1634')],
     doorLogo: o.door, hoodLogo: o.hood, rearLogo: o.rear,
@@ -139,7 +140,7 @@ Object.assign(MODELS, {
     file: 'beetle', name: 'Beetle', year: '', cyl: 4, len: 4.08, wheelY: 0.427, wheelR: 0.308,
     head: [1.78, 0.74, 0.49], tail: [-1.49, 0.68, 0.5],
     exhaust: { x: -1.98, y: 0.28, z: [0.42, -0.42] },
-    door: { x: -0.1, y: 0.72, w: 0.62 }, hood: { x: 1.35, w: 0.5 }, rear: { panel: true, y: 0.98, w: 0.36, depth: 0.3 },
+    door: { x: 0.29, y: 0.68, w: 0.6 }, hood: { x: 1.35, w: 0.5 }, rear: { panel: true, y: 0.98, w: 0.36, depth: 0.3 },
   }),
   jaguar: classic({
     file: 'jaguar-mk2', name: 'Jaguar Mk 2', year: '1962', cyl: 6, len: 4.59, wheelY: 0.326, wheelR: 0.319,
@@ -151,13 +152,15 @@ Object.assign(MODELS, {
     file: 'fiat-500', name: 'Fiat 500', year: '', cyl: 2, len: 2.97, wheelY: 0.261, wheelR: 0.249,
     head: [1.29, 0.58, 0.41], tail: [-1.34, 0.47, 0.46], headSize: 0.38, tailSize: 0.35,
     exhaust: { x: -1.45, y: 0.2, z: [0.25] },
-    door: { x: 0.05, y: 0.55, w: 0.5 }, hood: { x: 1.05, w: 0.42 }, rear: { x: -1.15, w: 0.36 },
+    door: { x: 0.19, y: 0.55, w: 0.5 }, hood: { x: 1.05, w: 0.42 }, rear: { panel: true, y: 0.77, w: 0.38, depth: 0.25 },
+    // stemmino cromato al centro del cofano motore: starebbe sopra il logo
+    cut: [{ mesh: 'Plane004_5', min: [-1.3, 0.765, -0.022], max: [-1.18, 0.81, 0.022] }],
   }),
   fiat131: classic({
     file: 'fiat-131-abarth', name: 'Fiat 131 Abarth', year: '1977', cyl: 4, len: 4.19, wheelY: 0.298, wheelR: 0.294,
     head: [2.01, 0.52, 0.44], tail: [-2.01, 0.62, 0.49],
     exhaust: { x: -2.1, y: 0.22, z: [-0.45] },
-    door: { x: -0.05, y: 0.62, w: 0.75 }, hood: { x: 1.55, w: 0.6 }, rear: { x: -1.8, w: 0.5 },
+    door: { x: 0.34, y: 0.62, w: 0.68 }, hood: { x: 1.55, w: 0.6 }, rear: { x: -1.8, w: 0.5 },
   }),
   figaro: classic({
     file: 'nissan-figaro', name: 'Nissan Figaro', year: '1991', cyl: 4, len: 3.74, wheelY: 0.254, wheelR: 0.25,
@@ -202,6 +205,7 @@ function logoTextures() {
   const mat = (t) => new THREE.MeshPhysicalMaterial({
     map: t, transparent: true, depthWrite: false, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    side: THREE.DoubleSide,   // decalcomanie copiate da facce con le normali girate restano visibili
   });
   logoTex = { door: mat(door.t), hood: mat(hood.t), ratioDoor: LH / LW, ratioHood: 236 / 560 };
   return logoTex;
@@ -445,6 +449,23 @@ function tintMaterials(root, def) {
   return u;
 }
 
+// toglie da una mesh i triangoli con il baricentro dentro una scatola (coordinate del modello): per i fregi che fanno
+// parte di una mesh più grande. La geometria è condivisa fra i cloni, quindi si taglia una volta sola.
+function cutTriangles(mesh, min, max) {
+  const g = mesh && mesh.geometry;
+  if (!g || !g.index || g.userData.cut) return;
+  g.userData.cut = true;
+  const p = g.attributes.position, idx = g.index.array, keep = [];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < idx.length; i += 3) {
+    a.fromBufferAttribute(p, idx[i]); b.fromBufferAttribute(p, idx[i + 1]); c.fromBufferAttribute(p, idx[i + 2]);
+    a.add(b).add(c).divideScalar(3).applyMatrix4(mesh.matrixWorld);
+    const inside = a.x > min[0] && a.x < max[0] && a.y > min[1] && a.y < max[1] && a.z > min[2] && a.z < max[2];
+    if (!inside) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+  }
+  g.setIndex(keep);
+}
+
 function setupMaterials(root, def, color, metal) {
   const paint = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 });
   const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8ea', metalness: 1, roughness: 0.14 });
@@ -460,6 +481,7 @@ function setupMaterials(root, def, color, metal) {
   const paintMeshes = [], logoMeshes = [];
   const logoNames = def.logoNames || def.paintNames;   // superfici su cui proiettare i loghi
   // i materiali originali condivisi fra i cloni vengono sostituiti solo dove serve: gli altri restano condivisi
+  for (const c of def.cut || []) cutTriangles(root.getObjectByName(c.mesh), c.min, c.max);
   root.traverse((o) => {
     if (def.badges.includes(o.name)) o.visible = false;
     if (!o.isMesh) return;
@@ -477,11 +499,13 @@ function buildLogos(root, def, targets, cz) {
   const nrm = new THREE.Vector3();
   const hitFrom = (origin, dir) => {
     ray.set(origin, dir);
-    return ray.intersectObjects(targets, false).find((h) => {
-      if (!h.face) return false;
+    const hits = ray.intersectObjects(targets, false).filter((h) => h.face);
+    // di norma la prima faccia rivolta verso il raggio; alcuni modelli (Maggiolino) hanno pannelli con le normali
+    // girate: allora vale la prima faccia colpita, che dall'esterno è comunque la carrozzeria
+    return hits.find((h) => {
       nrm.copy(h.face.normal).transformDirection(h.object.matrixWorld);
       return nrm.dot(dir) < 0;
-    });
+    }) || hits[0];
   };
   const out = [];
   const add = (hit, euler, size, mat) => {
