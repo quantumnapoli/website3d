@@ -551,9 +551,9 @@ html.is-racing body { cursor: none; }
 .podium__who small { display: block; color: var(--muted); font-size: 10px; }
 .podium__step {
   width: 100%; display: grid; place-items: center; border-radius: 12px 12px 4px 4px; font-size: 22px;
-  background: rgba(243, 242, 238, .1); border-top: 4px solid var(--c, #f3f2ee);
+  background: linear-gradient(to bottom, var(--c, #f3f2ee) 0 4px, rgba(243, 242, 238, .1) 4px);
 }
-.podium li:nth-child(1) { order: 2; } .podium li:nth-child(1) .podium__step { height: 92px; background: rgba(255, 207, 90, .16); }
+.podium li:nth-child(1) { order: 2; } .podium li:nth-child(1) .podium__step { height: 92px; background: linear-gradient(to bottom, var(--c, #f3f2ee) 0 4px, rgba(255, 207, 90, .16) 4px); }
 .podium li:nth-child(2) { order: 1; } .podium li:nth-child(2) .podium__step { height: 66px; }
 .podium li:nth-child(3) { order: 3; } .podium li:nth-child(3) .podium__step { height: 48px; }
 .confetti { position: fixed; z-index: 49; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
