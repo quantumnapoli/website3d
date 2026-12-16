@@ -123,6 +123,19 @@ steps.forEach((st, i) => {
   if (i > 0) stepTl.fromTo(kids, { autoAlpha: 0, y: 46 }, { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.6, ease: 'power3.out' }, i * 2);
   if (i < steps.length - 1) stepTl.to(kids, { autoAlpha: 0, y: -40, stagger: 0.03, duration: 0.5, ease: 'power2.in' }, i * 2 + 1.45);
 });
+// una foto per capitolo: la successiva sale a tendina dal basso mentre la precedente arretra
+const mshots = gsap.utils.toArray('.mshot');
+mshots.forEach((sh, i) => {
+  const img = sh.querySelector('img');
+  if (i > 0) {
+    const at = i * 2 - 0.55;
+    stepTl.fromTo(sh, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power3.inOut' }, at)
+      .fromTo(img, { scale: 1.3, yPercent: 8 }, { scale: 1.08, yPercent: 0, duration: 0.9, ease: 'power3.out' }, at)
+      .to(mshots[i - 1].querySelector('img'), { scale: 0.92, autoAlpha: 0.35, duration: 0.9, ease: 'power2.in' }, at);
+  }
+  // lenta deriva mentre il capitolo resta a schermo
+  stepTl.fromTo(img, { scale: i ? 1.08 : 1.15 }, { scale: 1, duration: 1.4, ease: 'none', immediateRender: false }, i ? i * 2 + 0.35 : 0);
+});
 stepTl.to({}, { duration: 0.6 }); // respiro finale sull'ultimo capitolo
 const nowEl = document.querySelector('.metodo__now');
 const barEl = document.querySelector('.metodo__progress i');
@@ -367,6 +380,7 @@ function buildScene() {
       warm = seg(m, 0.5, 1);
       camZ = lerp(8.4, 7.4, ease(m)); camY = lerp(1.1, 0.2, ease(m)); camX = lerp(-0.2, 0.25, m);
     }
+    rig.visible = !inMetodo; // nel metodo parlano le foto dei capitoli
     rig.rotation.y += Math.sin(t * 0.35) * 0.03;
     updateCloth(t);
     chalkLines.forEach((l, i) => l.geometry.setDrawRange(0, Math.floor(l.userData.count * clamp01(chalk * 1.4 - i * 0.07))));

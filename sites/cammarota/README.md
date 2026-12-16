@@ -98,7 +98,7 @@ Indicazioni successive del committente (testuali):
 | 1 | Hero `#hero` | 0–8 cm | Andrea scontornato davanti al telo di cotone che ondeggia | wordmark Bodoni a lettere | parallax leggero (zoom nella trama tolto: copriva Andrea) |
 | 2 | Bottega `#bottega` | 8–20 cm | — (parallax a 3 piani: parola gigante, testo, metro) | parole che si accendono allo scroll (GSAP 006 paragraph_highlight), marquee | taglio netto |
 | 2b | Dettagli `#dettagli` (pinned) | 20–30 cm | galleria orizzontale di 6 foto (GSAP 011 horizontal_scroll): ogni foto si apre a clip-path e scorre in parallax dentro la cornice | didascalie 01–06 | — |
-| 3 | Metodo `#metodo` (pinned) | 20–62 cm | il telo si posa sul banco, il gesso segna il cartamodello; luce da mattino a lampada | capitoli 01–04 | taglio netto (tendina a righe tolta) |
+| 3 | Metodo `#metodo` (pinned) | 20–62 cm | una foto per capitolo (tessuto, telino di prova, taglio, confezione) che sale a tendina sulla precedente; il telo 3D qui è nascosto | capitoli 01–04 | taglio netto (tendina a righe tolta) |
 | 4 | Cravatte `#cravatte` | 62–78 cm | sezione compatta su fondo di seta: titolo e testo a sinistra, foto delle cravatte a destra con reveal a clip-path | titolo a lettere | — |
 | 5 | Speaqi `#speaqi` | 78–84 cm | iframe fornito dal committente, centrato (max 960 px) | — | — |
 | 6 | TikTok `#tiktok` | 84–92 cm | feed fisso degli ultimi 7 video (player ufficiale TikTok, caricato quando ci si avvicina) + card "Tutti i video"; le card entrano a ventaglio (GSAP 043 fan_card_scroll), tilt al puntatore solo su desktop | didascalie dei video | — |
@@ -106,7 +106,7 @@ Indicazioni successive del committente (testuali):
 
 ### Foto (provvisorie)
 
-Le 8 foto in `media/foto/` (tessuti, gesso, attrezzi, punto, colletto, bottega, cravatte, scatola) sono **generate con
+Le 12 foto in `media/foto/` (tessuti, gesso, attrezzi, punto, colletto, bottega, cravatte, scatola e le quattro `m-*` del metodo) sono **generate con
 Higgsfield** (`gpt_image_2_6_flare`): dettagli generici di sartoria, senza volti, testo o loghi, e senza Andrea.
 Non rappresentano prodotti reali della bottega: vanno sostituite con le foto vere appena il committente le invia
 (stessi nomi file, formato verticale 4:5, `bottega` orizzontale 16:9). Le PNG originali sono in `raw/cammarota/`.

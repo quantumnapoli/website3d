@@ -121,6 +121,10 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .step__cm { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--azzurro); }
 .step h2 { margin: 12px 0 16px; font-family: var(--display); font-weight: 400; font-size: clamp(40px, 5vw, 80px); line-height: .95; letter-spacing: -.01em; }
 .step p { margin: 0; color: color-mix(in srgb, var(--linen) 82%, transparent); max-width: 36ch; }
+.metodo__media { position: absolute; right: var(--gutter); top: 50%; translate: 0 -46%; width: min(40vw, 560px); aspect-ratio: 4 / 5; max-height: 72svh; z-index: 1; }
+.mshot { position: absolute; inset: 0; margin: 0; overflow: hidden; border-radius: 4px; clip-path: inset(100% 0 0 0); }
+.mshot:first-child { clip-path: inset(0 0 0 0); }
+.mshot img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 60%; }
 .metodo__progress { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 6vh; height: 1px; background: color-mix(in srgb, var(--linen) 22%, transparent); z-index: 2; }
 .metodo__progress i { position: absolute; inset: 0; background: var(--linen); transform: scaleX(0); transform-origin: left; }
 
@@ -234,6 +238,7 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
   .metodo { height: 340vh; }
   .metodo__head { top: 86px; }
   .metodo__steps { bottom: 9vh; }
+  .metodo__media { left: var(--gutter); right: var(--gutter); top: 128px; translate: none; width: auto; aspect-ratio: auto; height: 40svh; max-height: none; }
   .cravatte { padding: 14vh var(--gutter); }
   .cravatte__pin { grid-template-columns: 1fr; gap: 28px; }
   .cravatte__title, .cravatte__copy, .cravatte__img { grid-column: 1; grid-row: auto; }
