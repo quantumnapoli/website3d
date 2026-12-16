@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onda — Prodotti sull'onda</title>
+  <meta name="description" content="Quattro hero 3D: bicchieri da asporto, tazzine, bottiglie di vino e lattine che scorrono in orizzontale su un'onda. Concept dimostrativo, brand di fantasia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#efe6d8">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%236e1a28'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span>Onda</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M1 11c5 0 5-8 10-8s5 8 10 8 5-8 10-8 5 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Onda</a>
+    <nav class="nav__links" aria-label="Sezioni" data-nav></nav>
+  </header>
+
+  <main id="top">
+    <div data-heroes></div>
+
+    <section class="note" id="nota">
+      <p class="kicker" data-reveal>Il progetto</p>
+      <p class="note__text" data-reveal>Bicchieri, tazzine, bottiglie e lattine sono modellati in codice con Three.js: profili di rivoluzione, carta, porcellana, vetro e alluminio, grafiche disegnate al volo su canvas. Nessuna immagine, nessun video.</p>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo. “Onda” è un brand di fantasia: grafiche e nomi a scopo illustrativo, nessun prodotto reale in vendita.
+  </footer>
+</body>
+</html>

@@ -333,6 +333,22 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "onda",
+      "name": "Onda",
+      "sector": "beverage",
+      "netlify": "onda-3d-concept",
+      "siteId": "5c5bdc1b-3e65-49db-a4ad-fc32f8f0f462",
+      "url": "https://onda-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Caffè, vino, birra · brand di fantasia",
+      "concept": "Quattro hero sticky: bicchieri, tazzine, bottiglie e lattine 3D procedurali che scorrono in orizzontale su un'onda",
+      "colors": {
+        "bg": "#efe6d8",
+        "fg": "#2a1316",
+        "accent": "#6e1a28"
+      }
     }
   ]
 }
