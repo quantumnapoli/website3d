@@ -737,4 +737,20 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   ossa con un'attenuazione per distanza (chi sta più in fondo sulla catena segue); intanto il capo pende dal dito
   come un pendolo e oscilla quando lo lasci.
   La prima versione con una giacca costruita in codice è stata scartata (troppo squadrata).
-  Verifica: `wear/?auto&p=0..3`, `&dance&beat=N`.
+  Verifica: `wear/?auto&p=0..3`, `&dance&beat=N`. Resta come esempio del metodo "spring bones".
+- Pagina di prova `/drape` (non collegata dalla homepage): la stessa felpa simulata come stoffa vera su un manichino
+  che balla, calcolata offline in Blender (gratis, nel container) e riprodotta fotogramma per fotogramma; lo scroll fa
+  scorrere il tempo del ballo, Play lo fa andare avanti e indietro.
+  Catena (script fuori dalla repo, riproducibile): dal modello CLO si tiene un solo strato (il rovescio si riconosce
+  dal verso rispetto al corpo del manichino messo in posa dentro la felpa), polsini e orlo a coste si ricostruiscono come
+  fasce pulite estrudendo il bordo del corpo lungo l'asse delle coste originali, poi remeshing isotropico (pymeshlab,
+  triangoli da 13 mm, 10k vertici). Manichino: "Michelle" degli esempi di three.js (Mixamo), animazione SambaDance.
+  La felpa è legata allo scheletro (pesi presi dal corpo, posizione riportata nella posa di riposo con skinning
+  inverso) e sopra gira il cloth di Blender: collisione a lato unico col corpo, ancoraggio debole verso la posa
+  skinnata (forte dove il capo è aderente, cappuccio compreso; libero su orlo e maniche larghe).
+  Web: 171 fotogrammi a 24 fps, salvati a 12 fps (interpolati) in millimetri come differenza dal fotogramma prima,
+  coordinate e byte in piani separati, gzip decompresso nel browser con DecompressionStream
+  (`drape/models/hoodie-drape.bin.gz`, ~2,3 MB); la mesh di rendering separa i vertici lungo gli spigoli dove gli strati
+  saldati hanno verso opposto, così le normali non si annullano. Il manichino (`dancer.glb`, meshopt) ha busto e braccia
+  tolti: sotto la felpa non si vede e le compenetrazioni spariscono.
+  Verifica: `drape/?shot&p=0..1`, primo piano `&close`.

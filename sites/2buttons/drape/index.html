@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- /drape senza barra finale: i percorsi relativi (../) funzionano solo con la barra -->
+  <script>if (!location.pathname.endsWith('/')) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Draped — 2Buttons</title>
+  <meta name="description" content="A hoodie simulated as real cloth on a dancing body.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#dcdcd9">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23dcdcd9'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
+  <link rel="preload" href="../fonts/Gatega-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="drape.css">
+  <script type="importmap">{ "imports": { "three": "../_shared/vendor/three.module.min.js" } }</script>
+  <script type="module" src="drape.js"></script>
+</head>
+<body>
+  <canvas id="stage" aria-label="A cream hoodie on a dancing mannequin"></canvas>
+
+  <header class="top">
+    <a class="top__brand" href="../">2Buttons</a>
+    <p class="top__page">Cloth test <span class="js-time">0.0 s</span></p>
+    <button type="button" class="top__play js-play" aria-pressed="false">Play</button>
+  </header>
+
+  <main class="copy">
+    <h1 class="copy__title">Draped</h1>
+    <p class="copy__text">The hoodie is simulated as real cloth on a dancing body, then baked frame by frame. Scroll to move through the dance.</p>
+    <p class="copy__hint">Scroll <span aria-hidden="true">↓</span></p>
+  </main>
+
+  <div class="progress" aria-hidden="true"><span class="js-bar"></span></div>
+  <p class="loading js-load" aria-live="polite">Loading</p>
+</body>
+</html>
