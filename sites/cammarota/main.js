@@ -58,7 +58,6 @@ const progress = (sel, key, start = 'top top', end = 'bottom bottom') =>
   ScrollTrigger.create({ trigger: sel, start, end, onUpdate: (s) => { raw[key] = s.progress; } });
 progress('#hero', 'h');
 progress('#metodo', 'm');
-progress('#cravatte', 'c');
 progress('#visita', 'v', 'top bottom', 'bottom bottom');
 progress(document.body, 'page');
 
@@ -80,7 +79,7 @@ Object.keys(vis).forEach((id) => ScrollTrigger.create({
 }));
 
 // nav e metro chiari sulle sezioni scure
-['#metodo', '#cravatte', '#visita'].forEach((sel) => ScrollTrigger.create({
+['#metodo', '#visita'].forEach((sel) => ScrollTrigger.create({
   trigger: sel, start: 'top 64px', end: 'bottom 64px',
   onToggle: (s) => document.body.classList.toggle(`dark-${sel.slice(1)}`, s.isActive),
 }));
