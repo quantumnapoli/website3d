@@ -58,7 +58,7 @@ sections.forEach((sec) => {
   ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onToggle: (st) => { near[sec.id] = st.isActive; } });
   // i video si scaricano per intero solo quando la sezione si avvicina
   const v = sec.querySelector('video');
-  if (v) ScrollTrigger.create({ trigger, start: 'top 300%', end: 'bottom -100%', onEnter: () => { v.preload = 'auto'; }, onEnterBack: () => { v.preload = 'auto'; } });
+  if (v && sec.id !== 'nebbia') ScrollTrigger.create({ trigger, start: 'top 300%', end: 'bottom -100%', onEnter: () => { v.preload = 'auto'; }, onEnterBack: () => { v.preload = 'auto'; } });
 });
 const findCurrent = () => current;
 
@@ -69,9 +69,9 @@ const hudName = $('.hud__name');
 const actDots = $$('.hud__acts i');
 let clockFrom = 0, clockTo = 1;
 function measureClock() {
-  const a = $('#affumicatura'), u = $('#uscita');
+  const a = $('#affumicatura'), b = $('#brace');
   clockFrom = a.getBoundingClientRect().top + scrollY - innerHeight * 0.3;
-  clockTo = u.getBoundingClientRect().top + scrollY + u.offsetHeight * 0.45;
+  clockTo = b.getBoundingClientRect().top + scrollY + b.offsetHeight * 0.8;
 }
 ScrollTrigger.addEventListener('refresh', measureClock);
 let lastHours = -1, lastName = '';
@@ -88,7 +88,7 @@ function updateHud() {
   }
   const act = current.dataset.act !== undefined ? +current.dataset.act : (scrollY > clockTo ? 3 : -1);
   actDots.forEach((d, i) => { d.classList.toggle('is-on', i === act); d.classList.toggle('is-done', i < act); });
-  nav.classList.toggle('has-logo', current.id !== 'nebbia' || prog.nebbia > 0.12);
+  nav.classList.toggle('has-logo', !(current.id === 'nebbia' && prog.nebbia < 0.24));
 }
 
 /* =========================================================================
@@ -121,7 +121,6 @@ const vids = {
   affumicatura: scrubber($('#affumicatura video')),
   marinatura: scrubber($('#marinatura video')),
   brace: scrubber($('#brace video')),
-  uscita: scrubber($('.uscita__video')),
 };
 
 /* =========================================================================
@@ -130,15 +129,17 @@ const vids = {
 const libs = $$('.lib');
 const nebTL = gsap.timeline({ scrollTrigger: { trigger: '#nebbia', start: 'top top', end: 'bottom bottom', scrub: 0.7 } });
 nebTL
-  .to('.scrollcue', { autoAlpha: 0, duration: 0.03 }, 0)
-  .to('.nebbia__brand', { yPercent: -18, scale: 0.72, autoAlpha: 0, ease: 'power2.in', duration: 0.14 }, 0.02)
+  .fromTo('.nebbia__logo', { autoAlpha: 0, scale: 1.18, filter: 'blur(22px)' }, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.08, ease: 'power3.out' }, 0)
+  .fromTo('.nebbia__kicker', { autoAlpha: 0, y: 16, letterSpacing: '.6em' }, { autoAlpha: 1, y: 0, letterSpacing: '.26em', duration: 0.06, ease: 'power3.out' }, 0.03)
+  .fromTo('.nebbia__claim', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power3.out' }, 0.05)
+  .to('.nebbia__brand', { yPercent: -18, scale: 0.72, autoAlpha: 0, ease: 'power2.in', duration: 0.1 }, 0.15)
   .fromTo('.nebbia__video', { scale: 1.12 }, { scale: 1, ease: 'none', duration: 0.95 }, 0)
-  .to('.liberi__intro', { autoAlpha: 1, duration: 0.05 }, 0.2);
+  .to('.liberi__intro', { autoAlpha: 1, duration: 0.05 }, 0.25);
 libs.forEach((l, i) => {
-  nebTL.fromTo(l, { autoAlpha: 0, x: (i % 2 ? -1 : 1) * 160, skewX: (i % 2 ? 8 : -8) }, { autoAlpha: 1, x: 0, skewX: 0, duration: 0.07, ease: 'power3.out' }, 0.26 + i * 0.09);
+  nebTL.fromTo(l, { autoAlpha: 0, x: (i % 2 ? -1 : 1) * 160, skewX: (i % 2 ? 8 : -8) }, { autoAlpha: 1, x: 0, skewX: 0, duration: 0.07, ease: 'power3.out' }, 0.3 + i * 0.09);
 });
 nebTL
-  .to(['.liberi__intro', ...libs], { autoAlpha: 0, y: -60, stagger: 0.01, duration: 0.06, ease: 'power2.in' }, 0.72)
+  .to(['.liberi__intro', ...libs], { autoAlpha: 0, y: -60, stagger: 0.01, duration: 0.06, ease: 'power2.in' }, 0.74)
   .fromTo('.nebbia__tag', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.8)
   .to('.nebbia__tag', { autoAlpha: 0, duration: 0.03 }, 0.94)
   .to({}, { duration: 0.01 }, 0.99);
@@ -232,15 +233,205 @@ braceTL
   .to({}, { duration: 0.01 }, 0.99);
 
 /* =========================================================================
-   07 · USCITA
+   00 · HERO — il panino esce dal fumo
+   Il clip MAGI-2 (uscita.mp4, piano sequenza) è esportato in fotogrammi webp e disegnato su canvas:
+   niente seek del <video> (era la causa degli scatti). La posizione è smorzata e due fotogrammi adiacenti
+   vengono fusi, quindi il movimento resta continuo a qualunque velocità di scroll e a qualunque refresh.
+   Al caricamento la prima parte parte da sola (il fumo si apre, il panino appare), poi la guida lo scroll.
    ========================================================================= */
-gsap.timeline({ scrollTrigger: { trigger: '#uscita', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-  .fromTo('.uscita__iris', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: 0.14, ease: 'power2.inOut' }, 0)
-  .to('.uscita__k', { autoAlpha: 1, duration: 0.05 }, 0.56)
-  .fromTo('.ut--a', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power3.out' }, 0.6)
-  .fromTo('.ut--b', { autoAlpha: 0, y: 50, scale: 1.3 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: 'back.out(2)' }, 0.68)
-  .to('.uscita__copy', { autoAlpha: 0, y: -40, duration: 0.05 }, 0.94)
-  .to({}, { duration: 0.01 }, 0.99);
+const hero = (() => {
+  const sec = $('#uscita');
+  const cv = $('.uscita__seq');
+  const iris = $('.uscita__iris');
+  const ctx = cv.getContext('2d', { alpha: false });
+  const PORTRAIT = innerWidth / innerHeight < 1.2;
+  const dir = PORTRAIT ? 'm' : 'd';
+  const N = PORTRAIT ? 74 : 148;          // mobile: un fotogramma su due (la fusione copre il salto)
+  const INTRO = 0.58;                      // quota della sequenza che si apre da sola
+  const SCROLL_END = 0.42;                 // a questo progresso della sezione il fumo è del tutto aperto
+  const frames = new Array(N);
+  const ok = new Uint8Array(N);
+  const st = { intro: reducedMotion ? 1 : 0 };
+  let cur = reducedMotion ? 1 : 0, lastIdx = -1, dirty = true;
+
+  /* ---------- caricamento progressivo: prima un fotogramma ogni 16, poi si infittisce ---------- */
+  const url = (i) => `media/seq/${dir}/${String(i + 1).padStart(3, '0')}.webp`;
+  const order = [];
+  const seen = new Uint8Array(N);
+  [16, 8, 4, 2, 1].forEach((step) => { for (let i = 0; i < N; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); } });
+  if (!seen[N - 1]) order.push(N - 1);
+  order.splice(order.indexOf(N - 1), 1); order.splice(1, 0, N - 1); // l'ultimo subito: serve se si arriva già scrollati
+  function load(i) {
+    return new Promise((r) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => {
+        const done = () => { frames[i] = im; ok[i] = 1; dirty = true; r(); };
+        if (im.decode) im.decode().then(done, done); else done();
+      };
+      im.onerror = () => r();
+      im.src = url(i);
+    });
+  }
+  let next = 0, firstPass = null;
+  const firstCount = order.findIndex((i, k) => k > 1 && i % 8 !== 0); // fine della passata "ogni 8"
+  const loaded = new Promise((resAll) => {
+    let running = 0, settled = 0, resFirst;
+    firstPass = new Promise((r) => { resFirst = r; });
+    const pump = () => {
+      while (running < 6 && next < order.length) {
+        const i = order[next++]; running++;
+        load(i).then(() => {
+          running--; settled++;
+          if (settled === firstCount) resFirst();
+          if (settled === order.length) resAll(); else pump();
+        });
+      }
+    };
+    pump();
+  });
+  // il loader aspetta la prima passata (o 4 s), il resto arriva mentre l'intro gira
+  const ready = Promise.race([firstPass, new Promise((r) => setTimeout(r, 4000))]);
+
+  const nearest = (i) => {
+    if (ok[i]) return i;
+    for (let d = 1; d < N; d++) { if (i - d >= 0 && ok[i - d]) return i - d; if (i + d < N && ok[i + d]) return i + d; }
+    return -1;
+  };
+
+  /* ---------- layout: cover su desktop; in verticale il panino resta intero su un fondo sfocato ---------- */
+  let W = 0, H = 0, R = { x: 0, y: 0, w: 0, h: 0 }, portraitLayout = false;
+  const tiny = document.createElement('canvas'); tiny.width = 32; tiny.height = 18;
+  const tctx = tiny.getContext('2d');
+  const mk = document.createElement('canvas'); const mctx = mk.getContext('2d');
+  let maskGrad = null;
+  function layout() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const cw = cv.clientWidth || innerWidth, ch = cv.clientHeight || innerHeight;
+    W = Math.min(2400, Math.round(cw * dpr)); H = Math.round(ch * (W / cw));
+    cv.width = W; cv.height = H;
+    const ia = 16 / 9;
+    portraitLayout = W / H < 1.2;
+    if (!portraitLayout) {
+      const s = Math.max(W / ia, H);
+      R = { w: s * ia, h: s }; R.x = (W - R.w) / 2; R.y = (H - R.h) * 0.42;
+    } else {
+      R.w = Math.min(W * 1.5, H * 1.2 * ia); R.h = R.w / ia;
+      R.x = (W - R.w) / 2; R.y = H * 0.42 - R.h / 2;
+      mk.width = Math.round(R.w); mk.height = Math.round(R.h);
+      maskGrad = mctx.createLinearGradient(0, 0, 0, mk.height);
+      maskGrad.addColorStop(0, 'rgba(0,0,0,0)'); maskGrad.addColorStop(0.2, '#000');
+      maskGrad.addColorStop(0.8, '#000'); maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    }
+    ctx.imageSmoothingQuality = 'high';
+    dirty = true;
+  }
+  layout();
+  addEventListener('resize', () => { layout(); });
+
+  function drawPair(c, a, b, fr, x, y, w, h) {
+    c.globalAlpha = 1;
+    c.drawImage(frames[a], x, y, w, h);
+    if (b >= 0 && b !== a && fr > 0.004) { c.globalAlpha = fr; c.drawImage(frames[b], x, y, w, h); c.globalAlpha = 1; }
+  }
+  function draw(idx) {
+    const a0 = Math.floor(idx), fr = idx - a0;
+    const a = nearest(a0);
+    if (a < 0) return;
+    const b = ok[Math.min(N - 1, a0 + 1)] ? Math.min(N - 1, a0 + 1) : -1;
+    const f = a === a0 ? fr : 0;
+    if (!portraitLayout) { drawPair(ctx, a, b, f, R.x, R.y, R.w, R.h); return; }
+    // verticale: fondo = lo stesso fotogramma ridotto a 32×18 e ingrandito (sfocatura gratis), poi il quadro sfumato
+    tctx.drawImage(frames[a], 0, 0, 32, 18);
+    const bh = H, bw = bh * (16 / 9);
+    ctx.drawImage(tiny, (W - bw) / 2, 0, bw, bh);
+    ctx.fillStyle = 'rgba(15,15,15,.38)'; ctx.fillRect(0, 0, W, H);
+    mctx.globalCompositeOperation = 'source-over';
+    drawPair(mctx, a, b, f, 0, 0, mk.width, mk.height);
+    mctx.globalCompositeOperation = 'destination-in';
+    mctx.fillStyle = maskGrad; mctx.fillRect(0, 0, mk.width, mk.height);
+    mctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(mk, R.x, R.y, R.w, R.h);
+  }
+
+  let heroEnd = innerHeight * 3;
+  ScrollTrigger.addEventListener('refresh', () => { heroEnd = sec.offsetTop + sec.offsetHeight; });
+  gsap.ticker.add((time, dms) => {
+    if (reducedMotion || scrollY > heroEnd) return;
+    const target = clamp(st.intro * INTRO + range(prog.uscita, 0, SCROLL_END) * (1 - INTRO));
+    cur += (target - cur) * (1 - Math.exp(-Math.min(dms, 50) / 1000 * 7));
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    const idx = cur * (N - 1);
+    if (!dirty && Math.abs(idx - lastIdx) < 0.003) return;
+    dirty = false; lastIdx = idx;
+    draw(idx);
+  });
+
+  /* ---------- titolo: lettere in maschera (046 letter shuffle in entrata, 027 random drop in uscita) ---------- */
+  function maskLetters(el) {
+    const text = el.textContent.trim();
+    el.textContent = '';
+    const out = [];
+    text.split(/\s+/).forEach((w, k) => {
+      if (k) el.appendChild(document.createTextNode(' '));
+      const wd = document.createElement('span'); wd.className = 'wd';
+      [...w].forEach((c) => {
+        const m = document.createElement('span'); m.className = 'ch';
+        const i = document.createElement('i'); i.textContent = c;
+        m.appendChild(i); wd.appendChild(m); out.push(i);
+      });
+      el.appendChild(wd);
+    });
+    return out;
+  }
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const lettersA = maskLetters($('.ut--a'));
+  const lettersB = maskLetters($('.ut__txt'));
+  const allLetters = [...lettersA, ...lettersB];
+  const band = $('.ut__band');
+  const cue = $('.s-uscita .scrollcue span');
+  if (!reducedMotion) {
+    gsap.set(allLetters, { yPercent: 115 });
+    gsap.set(band, { scaleX: 0 });
+    gsap.set('.uscita__k', { autoAlpha: 0 });
+    gsap.set([cue, '.s-uscita .scrollcue i'], { autoAlpha: 0 });
+  } else gsap.set('.uscita__k', { autoAlpha: 1 });
+
+  function play() {
+    if (reducedMotion) return;
+    gsap.timeline()
+      .to(st, { intro: 1, duration: 3.6, ease: 'power2.inOut' }, 0)
+      .fromTo('.uscita__k', { autoAlpha: 0, y: 14, letterSpacing: '.7em' }, { autoAlpha: 1, y: 0, letterSpacing: '.26em', duration: 1.4, ease: 'power3.out' }, 1.5)
+      .to(shuffle(lettersA), { yPercent: 0, duration: 0.9, ease: 'power4.inOut', stagger: 0.04 }, 1.9)
+      .to(band, { scaleX: 1, duration: 0.8, ease: 'expo.inOut' }, 2.55)
+      .to(shuffle(lettersB), { yPercent: 0, duration: 0.85, ease: 'power4.inOut', stagger: 0.035 }, 2.85)
+      .to([cue, '.s-uscita .scrollcue i'], { autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, 3.6);
+  }
+
+  /* ---------- scroll: il fumo finisce di aprirsi, poi le lettere cadono e la camera entra nel fumo ---------- */
+  const exitTL = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.7 } });
+  exitTL
+    .to('.s-uscita .scrollcue', { autoAlpha: 0, duration: 0.05 }, 0.02)
+    .to('.uscita__copy', { y: () => -innerHeight * 0.05, duration: 0.45, ease: 'none' }, 0)
+    .to(allLetters, { y: (i, el) => el.offsetHeight * 1.2, ease: 'power1.inOut', duration: 0.1, stagger: { each: 0.006, from: 'random' } }, 0.5)
+    .to(band, { scaleY: 0, duration: 0.12, ease: 'power2.in' }, 0.6)
+    .to('.uscita__k', { y: -20, opacity: 0, duration: 0.08, ease: 'power2.in' }, 0.5)
+    .fromTo(iris, { scale: 1 }, { scale: 1.22, yPercent: -4, duration: 0.5, ease: 'power2.in' }, 0.5)
+    .to({}, { duration: 0.01 }, 0.99);
+
+  /* ---------- puntatore: leggera parallasse del quadro (solo mouse) ---------- */
+  if (!coarse && !reducedMotion) {
+    const px = gsap.quickTo(iris, 'x', { duration: 1.2, ease: 'power3' });
+    const py = gsap.quickTo(iris, 'y', { duration: 1.2, ease: 'power3' });
+    addEventListener('pointermove', (e) => {
+      if (scrollY > heroEnd) return;
+      px((e.clientX / innerWidth - 0.5) * -innerWidth * 0.018);
+      py((e.clientY / innerHeight - 0.5) * -innerHeight * 0.018);
+    }, { passive: true });
+  }
+
+  return { ready, loaded, play, get intro() { return st.intro; } };
+})();
 
 /* =========================================================================
    08 · PANINO — callout
@@ -514,9 +705,10 @@ function buildStage() {
     tintT.setRGB(0.86, 0.82, 0.76); glowT.setRGB(1, 0.42, 0.16);
     switch (id) {
       case 'nebbia':
-        tgt.density = lerp(1.05, 0.2, smooth(p, 0.02, 0.5)) + smooth(p, 0.8, 1) * 0.4;
-        tgt.white = smooth(p, 0.9, 1) * 1.05;
-        tgt.hole = coarse ? 0 : 1 - smooth(p, 0.3, 0.6);
+        tgt.density = lerp(1.1, 0.2, smooth(p, 0.0, 0.45)) + smooth(p, 0.8, 1) * 0.4;
+        tgt.white = (1 - smooth(p, 0, 0.06)) * 0.5;
+        tgt.white = Math.max(tgt.white, smooth(p, 0.9, 1) * 1.05);
+        tgt.hole = coarse ? 0 : smooth(p, 0.06, 0.12) * (1 - smooth(p, 0.3, 0.6));
         break;
       case 'idea':
         tgt.white = 1.05 * (1 - smooth(p, 0, 0.07));
@@ -537,10 +729,17 @@ function buildStage() {
         tgt.density = 0.22; tgt.warm = 1; tgt.rise = 0.9; tgt.bottom = 0.6;
         tgt.ember = smooth(p, 0.12, 0.3); tintT.setRGB(0.7, 0.45, 0.35); glowT.setRGB(1, 0.3, 0.08);
         break;
-      case 'uscita':
-        tgt.density = lerp(0.95, 0.05, smooth(p, 0.04, 0.5)); tgt.warm = 0.5; tgt.ember = 0.25 * (1 - smooth(p, 0.3, 0.6));
+      case 'uscita': {
+        // il fumo WebGL accompagna quello del video: si apre col panino, poi si richiude (sipario verso Cortona)
+        const open = Math.max(hero.intro, smooth(p, 0, 0.35));
+        tgt.density = lerp(0.5, 0.06, open) + smooth(p, 0.62, 1) * 1.05;
+        tgt.white = smooth(p, 0.9, 1) * 0.5;
+        tgt.warm = 0.6 - smooth(p, 0.55, 0.95) * 0.4; tgt.rise = 0.45; tgt.bottom = 0.35 * (1 - smooth(p, 0.6, 0.9));
+        tgt.ember = 0.35 * (1 - smooth(p, 0.5, 0.75));
+        tgt.hole = coarse ? 0 : smooth(p, 0.5, 0.75);
         tintT.setRGB(0.8, 0.72, 0.64);
         break;
+      }
       case 'panino':
         tgt.density = 0.16; tgt.bottom = 1; tgt.rise = 0.5; tgt.warm = 0.7; tgt.ember = 0.45;
         tintT.setRGB(0.6, 0.55, 0.5);
@@ -555,7 +754,7 @@ function buildStage() {
 
   // panino: stato per progresso
   function paninoPose(p, t, ptr) {
-    const vis = current.id === 'panino' || (current.id === 'uscita' && prog.uscita > 0.97);
+    const vis = current.id === 'panino';
     pan.visible = glow.visible = wispComp.visible = vis && prog.panino < 0.999;
     if (!pan.visible) return;
     const ex = smooth(p, 0.08, 0.24) * (1 - smooth(p, 0.82, 0.92));
@@ -627,7 +826,7 @@ function buildStage() {
   });
 
   return {
-    introOut: () => gsap.to(introObj, { v: 0, duration: 2.2, ease: 'power2.out' }),
+    introOut: () => gsap.to(introObj, { v: 0, duration: 2.8, ease: 'power2.inOut' }),
   };
 }
 
@@ -641,7 +840,6 @@ function tickPage() {
   vids.affumicatura.set(prog.affumicatura);
   vids.marinatura.set(prog.marinatura);
   vids.brace.set(range(prog.brace, 0.15, 1));
-  vids.uscita.set(range(prog.uscita, 0.03, 0.78));
   // un solo video per frame: prima quello della sezione corrente, poi gli altri a schermo
   if (!(vids[current.id] && vids[current.id].tick())) {
     for (const id of vidOrder) if (id !== current.id && near[id] && vids[id].tick()) break;
@@ -658,16 +856,14 @@ if (webglAvailable()) {
 if (!api) gsap.ticker.add(tickPage);
 
 /* =========================================================================
-   BOOT: il logo emerge dal fumo
+   BOOT: il panino esce dal fumo
    ========================================================================= */
-gsap.set('.nebbia__brand > *', { autoAlpha: 0 });
-boot([mediaReady(heroVideo)], {
+boot([hero.ready], {
   onReady: () => {
     measureClock();
     if (api) api.introOut();
-    const tl = gsap.timeline({ delay: 0.35 });
-    tl.fromTo('.nebbia__logo', { autoAlpha: 0, scale: 1.18, filter: 'blur(26px)' }, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 1.7, ease: 'expo.out' }, 0)
-      .fromTo('.nebbia__kicker', { autoAlpha: 0, y: 16, letterSpacing: '.6em' }, { autoAlpha: 1, y: 0, letterSpacing: '.26em', duration: 1.2, ease: 'power3.out' }, 0.5)
-      .fromTo('.nebbia__claim', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.8);
+    hero.play();
+    // il video della nebbia si scarica dopo i fotogrammi della hero
+    hero.loaded.then(() => { heroVideo.preload = 'auto'; });
   },
 });

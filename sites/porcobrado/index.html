@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <link rel="preload" as="image" href="media/brand/logo-white.webp">
+  <link rel="preload" as="image" href="media/seq/d/001.webp" media="(min-aspect-ratio: 6/5)">
+  <link rel="preload" as="image" href="media/seq/m/001.webp" media="(max-aspect-ratio: 6/5)">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -50,7 +52,7 @@
 
   <!-- NAV -->
   <header class="nav">
-    <a class="nav__logo" href="#nebbia" aria-label="Porcobrado, torna all'inizio"><img src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888"></a>
+    <a class="nav__logo" href="#uscita" aria-label="Porcobrado, torna all'inizio"><img src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888"></a>
     <div class="hud" aria-hidden="true">
       <div class="hud__acts"><i data-a="0">I</i><i data-a="1">II</i><i data-a="2">III</i></div>
       <div class="hud__clock"><b class="hud__h">000</b><span>ore</span></div>
@@ -62,17 +64,32 @@
   </header>
 
   <main id="top">
+    <!-- 00 · HERO — il panino esce dal fumo -->
+    <section class="s-uscita" id="uscita" data-name="Il panino">
+      <div class="sticky">
+        <div class="uscita__iris">
+          <canvas class="uscita__seq" role="img" aria-label="Il fumo si apre e scopre il panino Porcobrado sul tagliere"></canvas>
+          <img class="still" src="media/uscita-end.jpg" alt="Il panino Porcobrado sul tagliere tra gli ultimi fili di fumo">
+        </div>
+        <div class="uscita__copy">
+          <p class="kicker uscita__k">Dopo più di 100 ore</p>
+          <h1 class="uscita__title" aria-label="Non è un panino, è il Porcobrado."><span class="ut ut--a" aria-hidden="true">Non è un panino,</span> <span class="ut ut--b" aria-hidden="true"><i class="ut__band"></i><span class="ut__txt">è il Porcobrado.</span></span></h1>
+        </div>
+        <div class="scrollcue" aria-hidden="true"><span>Scorri nel fumo</span><i></i></div>
+      </div>
+    </section>
+
     <!-- 01 · NEBBIA -->
     <section class="s-nebbia" id="nebbia" data-name="Cortona">
       <div class="sticky">
         <div class="nebbia__media">
-          <video class="bg-video nebbia__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-label="Alba sulle colline di Cortona: la nebbia si dirada sui maiali al pascolo"></video>
+          <video class="bg-video nebbia__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="metadata" aria-label="Alba sulle colline di Cortona: la nebbia si dirada sui maiali al pascolo"></video>
           <img class="still" src="media/hero-end.jpg" alt="Maiali al pascolo tra la nebbia sulle colline toscane" loading="lazy">
           <div class="nebbia__shade"></div>
         </div>
         <div class="nebbia__brand">
           <p class="kicker nebbia__kicker">Cortona · Toscana</p>
-          <h1 class="nebbia__logo"><img src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888"></h1>
+          <h2 class="nebbia__logo"><img src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888"></h2>
           <p class="nebbia__claim">Il panino premiato migliore d'Europa</p>
         </div>
         <div class="liberi" aria-label="Alleviamo i nostri maiali all'aperto, liberi di respirare aria pura, liberi di dormire sotto le stelle, liberi di correre, liberi di rotolarsi nel fango e grufolare tutto il giorno.">
@@ -83,7 +100,6 @@
           <p class="lib" aria-hidden="true"><em>liberi di</em> rotolarsi nel fango</p>
         </div>
         <p class="nebbia__tag" aria-hidden="true"><span>Cinta Senese</span> allevata a km 0</p>
-        <div class="scrollcue" aria-hidden="true"><span>Scorri nel fumo</span><i></i></div>
       </div>
     </section>
 
@@ -176,20 +192,6 @@
           <h2 class="act__title brace__big"><span>18</span> ore al barbecue</h2>
           <p class="burn" aria-label="La cottura finale avviene esclusivamente con legna di quercia di Cortona nello speciale Barbecue da noi appositamente realizzato, che permette di cuocere la carne a bassa temperatura bagnandola con il proprio grasso fondente.">La cottura finale avviene esclusivamente con legna di quercia di Cortona nello speciale Barbecue da noi appositamente realizzato, che permette di cuocere la carne a bassa temperatura bagnandola con il proprio grasso fondente.</p>
           <p class="brace__nat">Senza conservanti o additivi: <strong>100% naturale e genuina.</strong></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 07 · FUORI DAL FUMO -->
-    <section class="s-uscita" id="uscita" data-name="Il panino">
-      <div class="sticky">
-        <div class="uscita__iris">
-          <video class="bg-video uscita__video" src="media/uscita.mp4" poster="media/uscita-poster.jpg" muted playsinline preload="metadata" aria-label="La camera attraversa il fumo e scopre il panino Porcobrado sul tagliere"></video>
-          <img class="still" src="media/uscita-end.jpg" alt="Il panino Porcobrado sul tagliere tra gli ultimi fili di fumo" loading="lazy">
-        </div>
-        <div class="uscita__copy">
-          <p class="kicker uscita__k">Dopo più di 100 ore</p>
-          <h2 class="uscita__title"><span class="ut ut--a">Non è un panino,</span> <span class="ut ut--b">è il Porcobrado.</span></h2>
         </div>
       </div>
     </section>
