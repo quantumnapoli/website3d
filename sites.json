@@ -384,9 +384,9 @@
         "fg": "#F2F0EB",
         "accent": "#FF3B47"
       },
-      "netlify": "volume-studio-3d",
+      "netlify": "2buttons-studio",
       "siteId": "1b23c38b-d341-4e59-a8fd-d79eb06fab96",
-      "url": "https://volume-studio-3d.netlify.app"
+      "url": "https://2buttons-studio.netlify.app"
     }
   ]
 }

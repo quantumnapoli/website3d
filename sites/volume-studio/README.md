@@ -5,7 +5,11 @@
 > `sites/2buttons/`), testi presi dal brief ufficiale 2Buttons (vedi `sites/2buttons/README.md`). Nuove sezioni:
 > `#valore` (Attract / Engage / Remember / Act) e `#collaborazioni` (For brands / For agencies), in
 > `css/duebottoni.css` e `js/duebottoni.js`. Il prompt originale qui sotto resta testuale; il nome "Volume" che vi
-> compare è storico. L'URL Netlify resta `volume-studio-3d.netlify.app` finché non si rinomina il sito.
+> compare è storico. Il sito Netlify è stato rinominato: ora è `2buttons-studio.netlify.app` (prima `volume-studio-3d`).
+> **Video del Viaggio (17/12/2026)**: sostituito con il video fornito dal committente (i due fondatori attraverso
+> mondi diversi, 45 s): accelerato 3× (15 s), senza audio, tutto keyframe, diviso in `viaggio-1` e `viaggio-2` da
+> 7,5 s (desktop 1280, mobile `-m` 640). Poster e foto-soglia (`media/img/hero-soglia*`) sono il primo fotogramma.
+> È un materiale fornito con cambi di scena voluti: la regola del piano sequenza non si applica.
 > `CONTATTO_EMAIL` in `js/config.js` è ancora vuoto: il configuratore copia il brief negli appunti.
 
 ## (Storico) Volume — studio di siti immersivi 3D

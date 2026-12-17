@@ -451,7 +451,7 @@ window.INDICE = {
         },
         {
           "name": "2Buttons · Studio",
-          "url": "https://volume-studio-3d.netlify.app",
+          "url": "https://2buttons-studio.netlify.app",
           "meta": "",
           "img": "https://d33wubrfki0l68.cloudfront.net/6b23948f52a7ce59f550848e/screenshot_2026-12-17-07-51-46-0000_ekavzgi4smnnsn3g4vrd1m5uf.webp"
         }
