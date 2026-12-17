@@ -753,5 +753,6 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   (`drape/models/hoodie-drape.bin.gz`, ~2,3 MB); la mesh di rendering separa i vertici lungo gli spigoli dove gli strati
   saldati hanno verso opposto, così le normali non si annullano. Il manichino (`dancer.glb`, meshopt) ha busto e braccia
   assottigliati di 2,5 cm verso l'interno: non bucano la felpa ma il corpo resta chiuso. Cappuccio, polsini e orlo
-  hanno rigidità a flessione più alta (gruppo di vertici). Ombre VSM sfumate, anche sulla stoffa.
+  hanno rigidità a flessione più alta (gruppo di vertici); polsini e cappuccio ancorati forte (polso, testa).
+  Ombre VSM sfumate sul corpo e a terra; la stoffa non le riceve (su sé stessa venivano seghettate).
   Verifica: `drape/?shot&p=0..1`, primo piano `&close`.

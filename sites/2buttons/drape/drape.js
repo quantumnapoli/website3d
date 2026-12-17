@@ -27,7 +27,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDraw
 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !q.has('noshadow');
 renderer.shadowMap.type = THREE.VSMShadowMap; // ombre sfumate: sulla stoffa niente bordi seghettati
 
 const BG = new THREE.Color(0xdcdcd9);
@@ -98,7 +98,7 @@ Promise.all([
   const p = new THREE.BufferAttribute(new Float32Array(c.nrv * 3), 3); p.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position', p);
   mesh = new THREE.Mesh(geo, fleece);
-  mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
+  mesh.castShadow = true; mesh.frustumCulled = false; // la stoffa non riceve ombre: su sé stessa verrebbero seghettate
   scene.add(mesh);
 
   dancer = gltf.scene;
