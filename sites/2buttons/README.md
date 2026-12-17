@@ -744,13 +744,13 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   Catena (script fuori dalla repo, riproducibile): dal modello CLO si tiene un solo strato (il rovescio si riconosce
   dal verso rispetto al corpo del manichino messo in posa dentro la felpa), polsini e orlo a coste si ricostruiscono come
   fasce pulite estrudendo il bordo del corpo lungo l'asse delle coste originali, poi remeshing isotropico (pymeshlab,
-  triangoli da 13 mm, 10k vertici). Manichino: "Michelle" degli esempi di three.js (Mixamo), animazione SambaDance.
+  triangoli da 13 mm, 10k vertici; i buchi piccoli rimasti si chiudono). Manichino: "Michelle" degli esempi di three.js (Mixamo), animazione SambaDance rallentata di 1,5 volte (la stoffa ha il tempo di seguire le braccia).
   La felpa è legata allo scheletro (pesi presi dal corpo, posizione riportata nella posa di riposo con skinning
   inverso) e sopra gira il cloth di Blender: collisione a lato unico col corpo, ancoraggio debole verso la posa
   skinnata (forte dove il capo è aderente, cappuccio compreso; libero su orlo e maniche larghe).
-  Web: 171 fotogrammi a 24 fps, salvati a 12 fps (interpolati) in millimetri come differenza dal fotogramma prima,
+  Web: 231 fotogrammi a 24 fps, salvati a 12 fps (interpolati) in millimetri come differenza dal fotogramma prima,
   coordinate e byte in piani separati, gzip decompresso nel browser con DecompressionStream
-  (`drape/models/hoodie-drape.bin.gz`, ~2,3 MB); la mesh di rendering separa i vertici lungo gli spigoli dove gli strati
+  (`drape/models/hoodie-drape.bin.gz`, ~2,7 MB); la mesh di rendering separa i vertici lungo gli spigoli dove gli strati
   saldati hanno verso opposto, così le normali non si annullano. Il manichino (`dancer.glb`, meshopt) ha busto e braccia
   assottigliati di 2,5 cm verso l'interno: non bucano la felpa ma il corpo resta chiuso. Cappuccio, polsini e orlo
   hanno rigidità a flessione più alta (gruppo di vertici); polsini e cappuccio ancorati forte (polso, testa).
