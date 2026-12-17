@@ -33,10 +33,10 @@ Il nome del brand diventa la regia: la Ciccia (carne fresca, burger chiusi a man
 
 | # | Scena (id) | Scroll | Cosa succede | Asset |
 |---|---|---|---|---|
-| 01 | **Briciole** `#briciole` — Reveal | 280vh sticky, nero | Wow < 2 s: migliaia di briciole piovono e compongono "Ciccia & Briciole" (Ciccia nei rossi della carne, Briciole negli ori del pane). Il cursore le sparpaglia. Kicker "BURGER CORNER · FIRENZE/SINCE 2015", "Best Burger In Town". Scroll: il nome si sbriciola e diventa una scia sinuosa che scende: "segui le briciole". | particelle (testo canvas) |
+| 01 | **Briciole** `#briciole` — Reveal + film | 560vh sticky (460vh mobile), nero | Wow < 2 s: migliaia di briciole piovono e compongono "Ciccia & Briciole". Scroll: il nome esplode, un iris si apre dal centro sul film `hero.mp4` scrubbato (bande cinema, zoom lento): una galassia di briciole si condensa nel pane, poi gli ingredienti atterrano uno dopo l'altro (insalata, pomodoro, burger, cheddar, bacon, anelli di cipolla) e il cappello chiude con uno sbuffo di briciole. A sinistra gli strati del menu ufficiale si accendono quando il loro ingrediente atterra, contatore 00→07. Finale: "Handcrafted burgers", l'iris si chiude e le briciole tornano scia: "segui le briciole". | particelle (testo canvas), `hero.mp4` (Happy Wan, 480p, 15 s) |
 | 02 | **Rivoluzione** `#rivoluzione` — Brand | pin GSAP 240vh, carta | La carta sale dal basso con un bordo frastagliato da briciola. "LA NOSTRA RIVOLUZIONE?" in Bodoni enorme, poi "UN HAMBURGER!!" timbrato in rosso; la scia di briciole attraversa la pagina ai lati. Meta description del sito come manifesto. | — |
 | 03 | **Ciccia** `#ciccia` — Product | 300vh sticky | Iris: un cerchio si apre sul video scrubbato della polpetta che sfrigola. "Ciccia" in outline che scorre, contatore "100%", "CARNE FRESCA", testi ufficiali sulla carne. | `ciccia.mp4` (MAGI-2, k2) |
-| 04 | **Il burger** `#burger` — 3D | 440vh sticky, nero | Le briciole esplodono e si ricompongono nel Bacon Burger fotografico (particelle), la camera orbita; il burger si scompone a strati con le didascalie del menu ufficiale. Poi le briciole volano via e il video riassembla il panino vero. "ORDINA IL NOSTRO HAMBURGER PIU' RICHIESTO — Bacon Burger". | `p-burger.webp`, `p-esploso.webp` (k0, k1), `torre.mp4` (k1→k0) |
+| 04 | **Il burger** `#burger` — 3D | 440vh sticky, nero | Le briciole esplodono e si ricompongono nel Bacon Burger fotografico (particelle), la camera orbita; il burger si scompone a strati con le didascalie del menu ufficiale. Poi le briciole volano via e un iris rivela il panino vero composto (ultimo fotogramma, immagine ferma). "ORDINA IL NOSTRO HAMBURGER PIU' RICHIESTO — Bacon Burger". | `p-burger.webp`, `p-esploso.webp` (k0, k1), `img/bacon-end.jpg` |
 | 05 | **Ingredienti** `#ingredienti` — Ingredients | flusso, carta | "Ingredienti FRESCHI", testo ufficiale; finestra-maschera che si allarga sul keyframe ingredienti; foto ufficiali (pomodori, hamburger freschi) in parallasse; badge "100% Handcrafted BURGERS". | `ingredienti` (k6), foto ufficiali |
 | 06 | **Menu** `#menu` — Product index | flusso, carta | Indice editoriale: nomi dei burger in Bodoni enorme con ingredienti dal menu ufficiale; all'hover la foto ufficiale segue il cursore con skew (mobile: miniature). | 10 foto ufficiali del menu |
 | 07 | **Chips** `#chips` — Briciole | 300vh sticky, nero | Wipe diagonale "a crepa" sul video della chip che si spezza; la parola BRICIOLE si frantuma lettera per lettera e le briciole WebGL esplodono dal centro in sincrono. Testo ufficiale sulle chips. | `chips.mp4` (MAGI-2, k3), foto ufficiale `chips` |
@@ -80,3 +80,12 @@ ketchup · k5 poster editoriale 4:5 (thumb) · k6 ingredienti in volo. Upscale l
 
 Video `magi_2` (1080p, audio off): ciccia 6 s (k2) · chips 5 s (k3) · torre 6 s (k1→k0) · ketchup 5 s (k4).
 `preview.mp4` = torre.
+
+## Video della hero (17/12/2026)
+
+`torre.mp4` (MAGI-2) è stato rimosso: a 1,83 s il burger già composto saltava a metà assemblaggio e si riempiva di nuovo.
+Al suo posto `hero.mp4`, generato con **Happy Wan** (`happy_wan`, su richiesta del committente), 480p, 15 s, senza audio,
+`end_image` = ultimo fotogramma reale del vecchio clip (Bacon Burger composto su nero). Piano sequenza: briciole →
+pane → insalata → pomodoro → burger → cheddar → bacon → anelli → cappello, mai un passo indietro.
+check-video: nessun taglio, nessun salto, nessuna dissolvenza; contact sheet controllato. 15 crediti.
+Ricodificato all-intra (854 px, 3,1 MB) per lo scrub.

@@ -146,7 +146,7 @@ function scrubber(video) {
 }
 const vids = {
   ciccia: scrubber($('#ciccia video')),
-  torre: scrubber($('#burger video')),
+  hero: scrubber($('#briciole video')),
   chips: scrubber($('#chips video')),
   ketchup: scrubber($('#counter video')),
 };
@@ -158,12 +158,42 @@ const st = (id, extra = {}) => ({ trigger: '#' + id, start: 'top top', end: 'bot
 
 // 01 · hero
 const trailWords = $$('.hero__trail span');
+// il nome si sbriciola, un iris si apre sul film: le briciole diventano il Bacon Burger, strato su strato
+const heroEnd = $$('.hero__end span');
 gsap.timeline({ scrollTrigger: st('briciole') })
-  .to('.scrollcue', { autoAlpha: 0, duration: 0.05 }, 0)
-  .to('.hero__kicker', { autoAlpha: 0, y: -40, duration: 0.15 }, 0.12)
-  .to('.hero__tag', { autoAlpha: 0, y: 30, duration: 0.15 }, 0.12)
-  .fromTo(trailWords, { autoAlpha: 0, y: 60, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, stagger: 0.08, duration: 0.14, ease: 'power3.out' }, 0.55)
-  .to(trailWords, { y: -80, autoAlpha: 0, stagger: 0.03, duration: 0.1, ease: 'power2.in' }, 0.9);
+  .to('.scrollcue', { autoAlpha: 0, duration: 0.02 }, 0)
+  .to('.hero__kicker', { autoAlpha: 0, y: -40, duration: 0.05 }, 0.03)
+  .to('.hero__tag', { autoAlpha: 0, y: 30, duration: 0.05 }, 0.03)
+  .fromTo('.hero__film', { clipPath: 'circle(0% at 50% 50%)', visibility: 'visible' }, { clipPath: 'circle(75% at 50% 50%)', duration: 0.1, ease: 'power2.in' }, 0.07)
+  .fromTo('.hero__film', { '--hz': 1.3 }, { '--hz': 1, duration: 0.72, ease: 'none' }, 0.07)
+  .fromTo('.hero__film', { '--hx': '0vw' }, { '--hx': isMobile ? '0vw' : '-22vw', duration: 0.05, ease: 'power2.inOut' }, 0.76)
+  .fromTo('.hero__bars i', { scaleY: 0 }, { scaleY: 1, duration: 0.06, ease: 'power2.out' }, 0.15)
+  .to('.hero__meter', { autoAlpha: 1, duration: 0.03 }, 0.18)
+  .fromTo(heroEnd, { clipPath: 'inset(0 0 100% 0)', yPercent: 40 }, { clipPath: 'inset(0 0 0% 0)', yPercent: 0, stagger: 0.02, duration: 0.05, ease: 'power3.out' }, 0.81)
+  .to(['.hero__layers', '.hero__meter'], { autoAlpha: 0, duration: 0.03 }, 0.77)
+  .to(heroEnd, { yPercent: -60, autoAlpha: 0, stagger: 0.01, duration: 0.04, ease: 'power2.in' }, 0.89)
+  .to('.hero__bars i', { scaleY: 0, duration: 0.04 }, 0.89)
+  .to('.hero__film', { clipPath: 'circle(0% at 50% 50%)', duration: 0.07, ease: 'power2.inOut' }, 0.89)
+  .fromTo(trailWords, { autoAlpha: 0, y: 60, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, stagger: 0.015, duration: 0.03, ease: 'power3.out' }, 0.93)
+  .to(trailWords, { y: -80, autoAlpha: 0, stagger: 0.01, duration: 0.02, ease: 'power2.in' }, 0.98);
+
+// strati: ciascuno si accende quando il suo ingrediente atterra nel film (tempi letti dal contact sheet)
+const LAYER_AT = [0.41, 0.46, 0.5, 0.55, 0.63, 0.69, 0.77];
+const layerEls = $$('.hero__layers li');
+const meterN = $('.hero__mn'), meterBar = $('.hero__meter em');
+let layerOn = -2;
+function updateLayers(vp) {
+  let n = -1;
+  LAYER_AT.forEach((t, k) => { if (vp >= t) n = k; });
+  meterBar.style.transform = `scaleX(${clamp(vp).toFixed(3)})`;
+  if (n === layerOn) return;
+  layerOn = n;
+  meterN.textContent = String(n + 1).padStart(2, '0');
+  layerEls.forEach((el, k) => {
+    gsap.to(el, { autoAlpha: k <= n ? 1 : 0, x: k <= n ? 0 : -30, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
+    el.classList.toggle('is-on', k === n);
+  });
+}
 
 // 03 · ciccia
 const cNum = $('.ciccia__n');
@@ -620,8 +650,10 @@ async function buildBriciole() {
     const tr = X.trail;
     beats = [
       { y: T('briciole', 0), s: S.NAME, x: X.name },
-      { y: T('briciole', 0.2), s: S.NAME, x: X.name },
-      { y: T('briciole', 0.74), s: S.TRAIL, x: tr(-Hv) },
+      { y: T('briciole', 0.05), s: S.NAME, x: X.name },
+      { y: T('briciole', 0.16), s: S.BURST, x: X.burst, a: 0 },
+      { y: T('briciole', 0.88), s: S.BURST, x: X.burst, a: 0 },
+      { y: T('briciole', 0.95), s: S.TRAIL, x: tr(-Hv) },
       { y: T('briciole', 1), s: S.TRAIL, x: tr(-0.72 * Hv) },
       { y: T('rivoluzione', 0), s: S.TRAIL, x: X.trailR(0.28 * Hv) },
       { y: T('rivoluzione', 1), s: S.TRAIL, x: X.trailR(0.95 * Hv) },
@@ -723,13 +755,15 @@ async function buildBriciole() {
 /* =========================================================================
    LOOP PRINCIPALE (DOM) + BOOT
    ========================================================================= */
-const VID_SEC = [['ciccia', 'ciccia'], ['torre', 'burger'], ['chips', 'chips'], ['ketchup', 'counter']];
+const VID_SEC = [['hero', 'briciole'], ['ciccia', 'ciccia'], ['chips', 'chips'], ['ketchup', 'counter']];
 function tick() {
   if (!geo.briciole) return;
   updatePaper();
   updateNav();
   vids.ciccia.set(prog('ciccia') * 1.05);
-  vids.torre.set(range(prog('burger'), 0.64, 0.97));
+  const hp = range(prog('briciole'), 0.12, 0.84);
+  vids.hero.set(hp);
+  updateLayers(hp);
   vids.chips.set(range(prog('chips'), 0.08, 0.9));
   vids.ketchup.set(range(prog('counter'), 0.24, 1));
   // un solo seek per frame, solo per i video la cui sezione è a schermo
