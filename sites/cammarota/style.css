@@ -184,7 +184,7 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .shot { flex: 0 0 auto; margin: 0; height: 62svh; aspect-ratio: 4 / 5; display: grid; grid-template-rows: 1fr auto; gap: 14px; }
 .shot--low { transform: translateY(8svh); }
 .shot--wide { aspect-ratio: 16 / 10; }
-.shot figcaption, .reveal-img figcaption { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; color: var(--ink-2); }
+.shot figcaption, .reveal-img figcaption { font-family: var(--mono); font-size: 13px; letter-spacing: .03em; color: var(--ink-2); }
 .shot figcaption b { color: var(--seta); font-weight: 500; margin-right: 10px; }
 
 /* cravatte e finale: foto a fianco del testo */
