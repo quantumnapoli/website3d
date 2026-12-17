@@ -44,10 +44,10 @@ const HEROES = [
     lead: 'Vetro scuro e vetro chiaro, capsule metalliche ed etichette di carta. Il vino si vede dove il vetro lo lascia vedere.',
     items: [
       { name: 'Aglianico',   sub: 'Rosso',  shape: 'bordeaux', glass: 0x1d2a18, flint: false, cap: 0x6e1a28, paper: '#f3ead9', ink: '#2a1316', mark: '#6e1a28' },
-      { name: 'Falanghina',  sub: 'Bianco', shape: 'burgundy', glass: 0xd9e4cf, flint: true,  wine: 0xe2c25a, cap: 0xc9a24a, paper: '#2a1316', ink: '#efe6d8', mark: '#c9a24a' },
+      { name: 'Falanghina',  sub: 'Bianco', shape: 'burgundy', glass: 0xd9e4cf, flint: true,  wine: 0xd9a92e, cap: 0xc9a24a, paper: '#2a1316', ink: '#efe6d8', mark: '#c9a24a' },
       { name: 'Piedirosso',  sub: 'Rosso',  shape: 'bordeaux', glass: 0x3a2210, flint: false, cap: 0x141012, paper: '#c97a4a', ink: '#1d0f0c', mark: '#1d0f0c' },
-      { name: 'Fiano',       sub: 'Bianco', shape: 'burgundy', glass: 0xe5eadb, flint: true,  wine: 0xd8bf62, cap: 0x7d8a5c, paper: '#f3ead9', ink: '#2c3320', mark: '#7d8a5c' },
-      { name: 'Rosato',      sub: 'Rosato', shape: 'bordeaux', glass: 0xf2e6e2, flint: true,  wine: 0xe87d7a, cap: 0xc9867a, paper: '#efe6d8', ink: '#5a1f24', mark: '#c9606a' },
+      { name: 'Fiano',       sub: 'Bianco', shape: 'burgundy', glass: 0xe5eadb, flint: true,  wine: 0xcfa83a, cap: 0x7d8a5c, paper: '#f3ead9', ink: '#2c3320', mark: '#7d8a5c' },
+      { name: 'Rosato',      sub: 'Rosato', shape: 'bordeaux', glass: 0xf2e6e2, flint: true,  wine: 0xe0605f, cap: 0xc9867a, paper: '#efe6d8', ink: '#5a1f24', mark: '#c9606a' },
       { name: 'Greco',       sub: 'Bianco', shape: 'burgundy', glass: 0x52653a, flint: false, cap: 0xefe6d8, paper: '#e3c65f', ink: '#2a1316', mark: '#2a1316' },
       { name: 'Primitivo',   sub: 'Rosso',  shape: 'bordeaux', glass: 0x120d0e, flint: false, cap: 0xc9a24a, paper: '#141012', ink: '#e8d9b8', mark: '#c9a24a' },
       { name: 'Pallagrello', sub: 'Bianco', shape: 'burgundy', glass: 0x6b4a1c, flint: false, cap: 0xb4532f, paper: '#f3ead9', ink: '#3a1a10', mark: '#b4532f' },
@@ -198,25 +198,31 @@ function wave(g, x0, y0, w, amp, cycles, color, lw, ph = 0) {
 // ================================================================ ambiente da studio (softbox nei riflessi)
 function studioEnv(renderer) {
   const env = new THREE.Scene();
-  env.add(new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: 0x8a7a68, side: THREE.BackSide })));
-  const box = (w, h, x, y, z, ry, k) => {
+  // stanza a gradiente: soffitto chiaro, pavimento caldo che rimbalza luce dal basso
+  const room = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 top = vec3(1.05,1.0,0.94); vec3 mid = vec3(0.5,0.45,0.4); vec3 low = vec3(0.62,0.47,0.34); gl_FragColor = vec4(h > 0.0 ? mix(mid, top, pow(h, 0.8)) : mix(mid, low, pow(-h, 0.6)), 1.0); }',
+  }));
+  env.add(room);
+  const box = (w, h, x, y, z, ry, k, rx = 0) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * 0.97, k * 0.92), side: THREE.DoubleSide }));
-    m.position.set(x, y, z); m.rotation.y = ry; env.add(m);
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
   };
-  box(1.6, 9, -7, 0, 2, Math.PI / 2, 7);
-  box(1.2, 9, 7, 0, 1, -Math.PI / 2, 5);
-  box(10, 2, 0, 5.5, 3, 0, 3);
-  box(6, 4, 0, 0, 9.5, Math.PI, 1.6);
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.9, 3.7) }));
-  top.position.y = 5.9; top.rotation.x = Math.PI / 2; env.add(top);
+  box(1.6, 10, -8, 0, 3, Math.PI / 2, 5.5);      // striscia sinistra (il riflesso verticale sul vetro)
+  box(1.0, 10, 8, 0, 2, -Math.PI / 2, 3.8);      // striscia destra, più stretta
+  box(2.2, 10, -5, 0, -8, 0.4, 3);             // controluce dietro a sinistra
+  box(2.2, 10, 5, 0, -8, -0.4, 3);             // controluce dietro a destra
+  box(9, 5, 0, 8, 1, 0, 5, Math.PI / 2);       // softbox dall'alto
+  box(7, 3, 0, 1, 11, Math.PI, 1.4);           // fronte morbido
   const pm = new THREE.PMREMGenerator(renderer);
   const tex = pm.fromScene(env, 0.035).texture;
   pm.dispose();
   return tex;
 }
 
-const SEG = isMobile ? 40 : 64;
-const lathe = (pts, smooth = 90) => {
+const SEG = isMobile ? 48 : 96;
+const lathe = (pts, smooth = 120) => {
   const curve = new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y)));
   const g = new THREE.LatheGeometry(curve.getPoints(smooth), SEG, Math.PI, Math.PI * 2);
   g.computeVertexNormals();
@@ -225,22 +231,81 @@ const lathe = (pts, smooth = 90) => {
 const shared = {};
 const once = (key, fn) => shared[key] || (shared[key] = fn());
 
+// texture di rilievo condivise (generate a runtime, nessuna immagine)
+function dataTex(w, h, draw, repeat = [1, 1]) {
+  const t = canvasTex(w, h, draw);
+  t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(...repeat);
+  return t;
+}
+const paperBump = () => once('paperBump', () => dataTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 9000; k++) {          // fibre corte in tutte le direzioni
+    const x = Math.random() * w, y = Math.random() * h, a = Math.random() * 6.28, l = 2 + Math.random() * 9;
+    g.strokeStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${0.05 + Math.random() * 0.12})`;
+    g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+}, [3, 2]));
+const ridgeBump = () => once('ridgeBump', () => dataTex(256, 16, (g, w, h) => {
+  for (let x = 0; x < w; x += 4) { g.fillStyle = x % 8 ? '#6a6a6a' : '#a0a0a0'; g.fillRect(x, 0, 4, h); }
+}, [6, 1]));
+// condensa: gocce grandi e piccole, la stessa disposizione per rilievo e lucidità
+const condensation = () => once('drops', () => {
+  const drops = [];
+  for (let k = 0; k < 700; k++) drops.push({ x: Math.random() * 2048, y: 80 + Math.random() * 860, r: Math.random() < 0.15 ? 7 + Math.random() * 9 : 1.5 + Math.random() * 4.5 });
+  const paint = (bump) => (g, w, h) => {
+    g.fillStyle = bump ? '#7a7a7a' : '#5a5a5a'; g.fillRect(0, 0, w, h);
+    drops.forEach((d) => {
+      if (d.r > 9) { // goccia che cola: scia verticale
+        g.fillStyle = bump ? 'rgba(150,150,150,.5)' : 'rgba(10,10,10,.6)';
+        g.fillRect(d.x - d.r * 0.35, d.y, d.r * 0.7, 40 + d.r * 6);
+      }
+      const gr = g.createRadialGradient(d.x - d.r * 0.25, d.y - d.r * 0.25, 0, d.x, d.y, d.r);
+      if (bump) { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.7, '#c8c8c8'); gr.addColorStop(1, 'rgba(122,122,122,0)'); }
+      else { gr.addColorStop(0, '#050505'); gr.addColorStop(0.85, '#101010'); gr.addColorStop(1, 'rgba(90,90,90,0)'); }
+      g.fillStyle = gr; g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.15, 0, 0, 6.29); g.fill();
+    });
+  };
+  return { bump: dataTex(2048, 1024, paint(true)), rough: dataTex(2048, 1024, paint(false)) };
+});
+
+// vetro: più trasparente dove lo si guarda di fronte, più riflettente sui bordi (Fresnel)
+function fresnelGlass(params, edge = 0.85) {
+  const m = new THREE.MeshPhysicalMaterial(params);
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+      `float fres = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.2);
+       diffuseColor.a = mix(diffuseColor.a, 1.0, fres * ${edge.toFixed(2)});
+       #include <opaque_fragment>`);
+  };
+  return m;
+}
+
 // ================================================================ 1. bicchiere da asporto
 function makeCup(it, i) {
   const G = once('cup', () => {
-    const body = new THREE.CylinderGeometry(0.5, 0.36, 1.7, SEG, 1, true, Math.PI, Math.PI * 2);
-    body.translate(0, 0.85, 0);
-    const inner = new THREE.CylinderGeometry(0.49, 0.35, 1.68, SEG, 1, true);
-    inner.translate(0, 0.85, 0);
-    const bottom = new THREE.CircleGeometry(0.36, SEG); bottom.rotateX(Math.PI / 2); bottom.translate(0, 0.01, 0);
-    const rim = new THREE.TorusGeometry(0.5, 0.022, 10, SEG); rim.rotateX(Math.PI / 2); rim.translate(0, 1.7, 0);
-    const lid = lathe([[0.0, 1.95], [0.2, 1.95], [0.3, 1.93], [0.37, 1.885], [0.43, 1.86], [0.49, 1.835], [0.53, 1.79], [0.535, 1.73], [0.515, 1.67], [0.49, 1.665]], 70);
-    const sip = new THREE.CapsuleGeometry(0.03, 0.12, 4, 10); sip.rotateZ(Math.PI / 2); sip.translate(0, 1.93, 0.33);
-    return { body, inner, bottom, rim, lid, sip };
+    const body = new THREE.CylinderGeometry(0.5, 0.36, 1.66, SEG, 1, true, Math.PI, Math.PI * 2);
+    body.translate(0, 0.87, 0);
+    const inner = new THREE.CylinderGeometry(0.49, 0.35, 1.64, SEG, 1, true);
+    inner.translate(0, 0.87, 0);
+    const skirt = lathe([[0.355, 0.0], [0.36, 0.04], [0.362, 0.06]], 8); // fondo rientrante con orlo
+    const bottom = new THREE.CircleGeometry(0.358, SEG); bottom.rotateX(Math.PI / 2); bottom.translate(0, 0.06, 0);
+    const rim = new THREE.TorusGeometry(0.505, 0.026, 14, SEG); rim.rotateX(Math.PI / 2); rim.translate(0, 1.7, 0);
+    // coperchio a gradini: bordo a scatto, gola, anello rialzato, cupola, zona del beccuccio
+    const lid = lathe([[0.0, 1.93], [0.16, 1.93], [0.25, 1.925], [0.3, 1.9], [0.34, 1.9], [0.37, 1.93], [0.4, 1.935], [0.43, 1.91],
+      [0.45, 1.86], [0.48, 1.84], [0.515, 1.83], [0.54, 1.8], [0.545, 1.75], [0.54, 1.705], [0.52, 1.675], [0.5, 1.668]], 160);
+    const sip = new THREE.CapsuleGeometry(0.032, 0.13, 4, 12); sip.rotateZ(Math.PI / 2); sip.scale(1, 0.5, 1); sip.translate(0, 1.935, 0.385);
+    return { body, inner, skirt, bottom, rim, lid, sip };
   });
   const tex = canvasTex(2048, 1400, (g, w, h) => {
     g.fillStyle = it.c; g.fillRect(0, 0, w, h);
-    grain(g, w, h, 3000, 0.04);
+    // ombreggiatura di stampa e giunta laterale della carta (sul retro, u = 0)
+    const sh = g.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(255,255,255,.05)'); sh.addColorStop(1, 'rgba(0,0,0,.08)');
+    g.fillStyle = sh; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 6, h); g.fillRect(w - 26, 0, 3, h);
+    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(w - 23, 0, 23, h);
+    grain(g, w, h, 4000, 0.035);
     const cx = w / 2;
     const mark = it.mark || it.ink;
     steamCup(g, cx, 470, 1.35, mark, 16);
@@ -250,134 +315,177 @@ function makeCup(it, i) {
     text(g, 'Tostato con calma,', cx + 230, 160, '400 34px Manrope, sans-serif', it.ink);
     text(g, 'bevuto in movimento.', cx + 230, 205, '400 34px Manrope, sans-serif', it.ink);
     wave(g, cx - 330, 1140, 660, 14, 3, mark, 10, i);
-    // retro
     text(g, 'ONDA', 260, 640, '800 120px Manrope, sans-serif', it.ink, 4);
     text(g, 'ONDA', w - 260, 640, '800 120px Manrope, sans-serif', it.ink, 4);
   });
   const root = new THREE.Group();
-  const paper = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, envMapIntensity: 0.7 });
-  const body = new THREE.Mesh(G.body, paper);
+  const paperProps = { roughness: 0.62, bumpMap: paperBump(), bumpScale: 0.35, sheen: 0.06, sheenRoughness: 0.9, sheenColor: 0xffffff, envMapIntensity: 0.75 };
+  const body = new THREE.Mesh(G.body, new THREE.MeshPhysicalMaterial({ map: tex, ...paperProps }));
   root.add(body);
-  root.add(new THREE.Mesh(G.inner, new THREE.MeshStandardMaterial({ color: 0xf1e9dc, roughness: 0.8, side: THREE.BackSide })));
-  root.add(new THREE.Mesh(G.bottom, new THREE.MeshStandardMaterial({ color: new THREE.Color(it.c), roughness: 0.7, side: THREE.DoubleSide })));
-  root.add(new THREE.Mesh(G.rim, new THREE.MeshStandardMaterial({ color: new THREE.Color(it.c), roughness: 0.55 })));
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: 0x1a1717, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3, envMapIntensity: 1, side: THREE.DoubleSide });
+  root.add(new THREE.Mesh(G.inner, new THREE.MeshStandardMaterial({ color: 0xefe6d6, roughness: 0.85, side: THREE.BackSide })));
+  const paperC = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(it.c), ...paperProps, side: THREE.DoubleSide });
+  root.add(new THREE.Mesh(G.skirt, paperC));
+  root.add(new THREE.Mesh(G.bottom, new THREE.MeshStandardMaterial({ color: 0xe8ddca, roughness: 0.8, side: THREE.DoubleSide })));
+  root.add(new THREE.Mesh(G.rim, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(it.c).lerp(new THREE.Color(0xffffff), 0.06), ...paperProps })));
+  const lidMat = new THREE.MeshPhysicalMaterial({ color: 0x1b1918, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 1.1, side: THREE.DoubleSide });
   root.add(new THREE.Mesh(G.lid, lidMat));
-  root.add(new THREE.Mesh(G.sip, new THREE.MeshStandardMaterial({ color: 0x060505, roughness: 0.6 })));
+  root.add(new THREE.Mesh(G.sip, new THREE.MeshStandardMaterial({ color: 0x050404, roughness: 0.7 })));
   root.position.y = -0.98;
-  return { obj: root, hit: body, baseRotX: 0.1 };
+  return { obj: root, hit: body, baseRotX: 0.08 };
 }
 
 // ================================================================ 2. tazzina da espresso con piattino
+// un solo profilo continuo: piede, parete esterna, bordo spesso arrotondato, parete interna, fondo.
+const ESP_PTS = [[0.0, 0.0], [0.15, 0.0], [0.168, 0.01], [0.172, 0.035], [0.2, 0.05], [0.25, 0.14], [0.31, 0.32], [0.355, 0.5], [0.378, 0.605],
+  [0.386, 0.632], [0.38, 0.648], [0.367, 0.642], [0.359, 0.605], [0.33, 0.46], [0.27, 0.27], [0.18, 0.13], [0.08, 0.1], [0.0, 0.1]];
+const ESP_LIP_V = 10 / (ESP_PTS.length - 1); // v del colmo del bordo: sotto è smalto colorato, sopra è bianco
 function makeEspresso(it, i) {
   const G = once('esp', () => {
-    const outer = lathe([[0.0, 0.0], [0.17, 0.0], [0.205, 0.02], [0.225, 0.06], [0.27, 0.2], [0.33, 0.42], [0.37, 0.58], [0.382, 0.63]], 70);
-    const inner = lathe([[0.366, 0.63], [0.352, 0.56], [0.31, 0.4], [0.25, 0.22], [0.15, 0.13], [0.0, 0.12]], 60);
-    const rim = new THREE.TorusGeometry(0.374, 0.011, 8, SEG); rim.rotateX(Math.PI / 2); rim.translate(0, 0.63, 0);
-    const coffee = new THREE.CircleGeometry(0.338, SEG); coffee.rotateX(-Math.PI / 2); coffee.translate(0, 0.5, 0);
-    const handle = new THREE.TorusGeometry(0.12, 0.032, 12, 32, Math.PI * 1.25);
-    handle.rotateZ(-Math.PI * 0.62); handle.translate(0.37, 0.36, 0);
-    const saucer = lathe([[0.0, 0.0], [0.26, 0.0], [0.3, 0.02], [0.32, 0.035], [0.5, 0.06], [0.66, 0.12], [0.7, 0.14], [0.69, 0.155], [0.64, 0.135], [0.5, 0.085], [0.33, 0.06], [0.0, 0.06]], 80);
-    saucer.translate(0, -0.06, 0);
-    return { outer, inner, rim, coffee, handle, saucer };
+    const cup = lathe(ESP_PTS, 200);
+    const coffee = new THREE.CircleGeometry(0.335, SEG); coffee.rotateX(-Math.PI / 2); coffee.translate(0, 0.5, 0);
+    // manico a orecchio: tubo lungo una curva, attaccato alla parete
+    const ear = new THREE.CatmullRomCurve3([[0.33, 0.5], [0.42, 0.55], [0.5, 0.5], [0.52, 0.38], [0.47, 0.25], [0.38, 0.2], [0.27, 0.19]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
+    const handle = new THREE.TubeGeometry(ear, 48, 0.03, 14, false);
+    handle.scale(1, 1, 0.75);
+    const saucer = lathe([[0.0, 0.012], [0.2, 0.012], [0.215, 0.0], [0.235, 0.0], [0.25, 0.018], [0.3, 0.04], [0.31, 0.05], [0.33, 0.045],
+      [0.5, 0.07], [0.64, 0.115], [0.7, 0.14], [0.712, 0.152], [0.703, 0.162], [0.64, 0.14], [0.5, 0.098], [0.34, 0.075], [0.3, 0.072], [0.25, 0.066], [0.0, 0.066]], 220);
+    saucer.translate(0, -0.066, 0);
+    return { cup, coffee, handle, saucer };
   });
   const crema = once('crema', () => canvasTex(512, 512, (g, w) => {
     const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-    gr.addColorStop(0, '#a5642f'); gr.addColorStop(0.55, '#c98a4c'); gr.addColorStop(0.85, '#8a4d24'); gr.addColorStop(1, '#3a1d0e');
+    gr.addColorStop(0, '#b06c34'); gr.addColorStop(0.5, '#c9894a'); gr.addColorStop(0.82, '#8a4d24'); gr.addColorStop(0.95, '#4a240f'); gr.addColorStop(1, '#2a1408');
     g.fillStyle = gr; g.fillRect(0, 0, w, w);
-    for (let k = 0; k < 900; k++) { // bollicine e striature della crema
-      const a = Math.random() * 6.28, r = Math.random() * w * 0.45;
-      g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,30,10' : '235,190,130'},${Math.random() * 0.25})`;
-      g.beginPath(); g.arc(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, Math.random() * 4 + 1, 0, 6.28); g.fill();
+    for (let k = 0; k < 40; k++) { // tigratura della crema
+      const a = Math.random() * 6.28, r0 = Math.random() * w * 0.12, r1 = w * (0.25 + Math.random() * 0.2);
+      g.strokeStyle = `rgba(${Math.random() < 0.5 ? '90,40,12' : '230,175,110'},${0.15 + Math.random() * 0.2})`;
+      g.lineWidth = 2 + Math.random() * 6; g.beginPath();
+      g.moveTo(w / 2 + Math.cos(a) * r0, w / 2 + Math.sin(a) * r0);
+      g.quadraticCurveTo(w / 2 + Math.cos(a + 0.4) * r1 * 0.6, w / 2 + Math.sin(a + 0.4) * r1 * 0.6, w / 2 + Math.cos(a + 0.2) * r1, w / 2 + Math.sin(a + 0.2) * r1);
+      g.stroke();
+    }
+    for (let k = 0; k < 1400; k++) { // microbolle
+      const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * w * 0.47;
+      g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,30,10' : '240,200,150'},${Math.random() * 0.3})`;
+      g.beginPath(); g.arc(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, Math.random() * 3 + 0.6, 0, 6.28); g.fill();
     }
   }));
-  const light = new THREE.Color(it.c).getHSL({}).l > 0.6;
-  const glazeTex = canvasTex(1024, 256, (g, w, h) => {
-    g.fillStyle = it.c; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#c9a24a'; g.fillRect(0, 10, w, 7); // filo oro sotto il bordo
-    text(g, 'ONDA', w / 2, h * 0.5, '700 64px "Bodoni Moda", Georgia, serif', light ? '#6e1a28' : '#f1e7d6', 14);
-    wave(g, w / 2 - 70, h * 0.74, 140, 6, 2, light ? '#6e1a28' : '#c9a24a', 4, i);
+  const col = new THREE.Color(it.c);
+  const light = col.getHSL({}).l > 0.6;
+  const glazeTex = canvasTex(1024, 1024, (g, w, h) => {
+    const yLip = (1 - ESP_LIP_V) * h;                 // la v cresce verso l'alto, il canvas verso il basso
+    g.fillStyle = '#f7f3ec'; g.fillRect(0, 0, w, h);  // interno bianco
+    g.fillStyle = it.c; g.fillRect(0, yLip, w, h - yLip);
+    g.fillStyle = '#c9a24a'; g.fillRect(0, yLip - 2, w, 10); // filo oro sul colmo del bordo
+    const ty = yLip + (h - yLip) * 0.3;
+    text(g, 'ONDA', w / 2, ty, '700 56px "Bodoni Moda", Georgia, serif', light ? '#6e1a28' : '#f1e7d6', 14);
+    wave(g, w / 2 - 60, ty + 46, 120, 6, 2, light ? '#6e1a28' : '#c9a24a', 4, i);
   });
-  const porcelain = (map, color = 0xffffff) => new THREE.MeshPhysicalMaterial({ color, map, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1 });
+  const porcelain = (map, color = 0xffffff) => new THREE.MeshPhysicalMaterial({
+    color, map, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.15, sheen: 0.15, sheenColor: 0xffffff,
+  });
   const root = new THREE.Group();
-  const outer = new THREE.Mesh(G.outer, porcelain(glazeTex));
-  root.add(outer);
-  root.add(new THREE.Mesh(G.inner, new THREE.MeshPhysicalMaterial({ color: 0xf7f3ec, roughness: 0.15, clearcoat: 1, side: THREE.DoubleSide })));
-  root.add(new THREE.Mesh(G.rim, porcelain(null, 0xf7f3ec)));
-  root.add(new THREE.Mesh(G.coffee, new THREE.MeshPhysicalMaterial({ map: crema, roughness: 0.3, clearcoat: 0.6, envMapIntensity: 0.5 })));
-  root.add(new THREE.Mesh(G.handle, porcelain(null, new THREE.Color(it.c))));
-  root.add(new THREE.Mesh(G.saucer, porcelain(null, new THREE.Color(it.c).lerp(new THREE.Color(0xf7f3ec), 0.55))));
+  const cup = new THREE.Mesh(G.cup, porcelain(glazeTex));
+  root.add(cup);
+  root.add(new THREE.Mesh(G.coffee, new THREE.MeshPhysicalMaterial({ map: crema, bumpMap: crema, bumpScale: 0.6, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.2, envMapIntensity: 0.5 })));
+  root.add(new THREE.Mesh(G.handle, porcelain(null, col)));
+  root.add(new THREE.Mesh(G.saucer, porcelain(null, col.clone().lerp(new THREE.Color(0xf7f3ec), 0.6))));
   root.scale.setScalar(2.15);
   root.position.y = -0.62;
-  return { obj: root, hit: outer, baseRotX: 0.42 };
+  return { obj: root, hit: cup, baseRotX: 0.4 };
 }
 
 // ================================================================ 3. bottiglia di vino
-function bottleProfile(shape) {
+function bottleProfile(shape, inset = 0) {
+  // fondo con rientranza (punt), corpo, spalla, collo, cercine
   const pts = shape === 'bordeaux'
-    ? [[0.0, 0.03], [0.30, 0.0], [0.355, 0.03], [0.37, 0.12], [0.37, 1.48], [0.362, 1.6], [0.31, 1.76], [0.2, 1.9], [0.146, 2.0], [0.132, 2.12], [0.126, 2.44], [0.142, 2.47], [0.142, 2.58], [0.128, 2.6], [0.0, 2.6]]
-    : [[0.0, 0.03], [0.32, 0.0], [0.375, 0.04], [0.388, 0.14], [0.388, 1.18], [0.37, 1.42], [0.31, 1.66], [0.22, 1.86], [0.152, 2.02], [0.132, 2.14], [0.126, 2.44], [0.142, 2.47], [0.142, 2.58], [0.128, 2.6], [0.0, 2.6]];
-  return new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(110);
+    ? [[0.0, 0.17], [0.09, 0.15], [0.2, 0.06], [0.3, 0.0], [0.355, 0.03], [0.37, 0.12], [0.37, 1.48], [0.362, 1.6], [0.31, 1.76], [0.2, 1.9], [0.146, 2.0], [0.132, 2.12], [0.126, 2.44], [0.142, 2.47], [0.142, 2.58], [0.128, 2.6], [0.0, 2.6]]
+    : [[0.0, 0.17], [0.09, 0.15], [0.2, 0.06], [0.32, 0.0], [0.375, 0.04], [0.388, 0.14], [0.388, 1.18], [0.37, 1.42], [0.31, 1.66], [0.22, 1.86], [0.152, 2.02], [0.132, 2.14], [0.126, 2.44], [0.142, 2.47], [0.142, 2.58], [0.128, 2.6], [0.0, 2.6]];
+  return new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(Math.max(0, r - inset), y))).getPoints(140);
 }
 function makeBottle(it, i) {
   const G = once('bottle-' + it.shape, () => {
-    const prof = bottleProfile(it.shape);
-    const body = new THREE.LatheGeometry(prof, SEG); body.computeVertexNormals();
-    const level = it.shape === 'bordeaux' ? 1.72 : 1.66;
-    const liq = prof.filter((p) => p.y <= level).map((p) => new THREE.Vector2(Math.max(0, p.x * 0.93 - 0.004), Math.max(0.03, p.y))).concat([new THREE.Vector2(0, level)]);
-    const liquid = new THREE.LatheGeometry(liq, SEG);
+    const body = new THREE.LatheGeometry(bottleProfile(it.shape), SEG); body.computeVertexNormals();
+    // parete interna: dà spessore al vetro chiaro (bordi più densi, come il vetro vero)
+    const innerP = bottleProfile(it.shape, 0.022).filter((p) => p.y > 0.2 && p.y < 2.5);
+    const inner = new THREE.LatheGeometry(innerP, SEG); inner.computeVertexNormals();
+    const level = it.shape === 'bordeaux' ? 1.74 : 1.68;
+    const liq = bottleProfile(it.shape, 0.026).filter((p) => p.y <= level && p.y >= 0.19).concat([new THREE.Vector2(0, level)]);
+    liq.unshift(new THREE.Vector2(0, 0.19));
+    const liquid = new THREE.LatheGeometry(liq, SEG); liquid.computeVertexNormals();
     const r = it.shape === 'bordeaux' ? 0.37 : 0.388;
-    const label = new THREE.CylinderGeometry(r + 0.004, r + 0.004, 0.78, SEG, 1, true, -1.25, 2.5);
+    const label = new THREE.CylinderGeometry(r + 0.003, r + 0.003, 0.78, SEG, 1, true, -1.25, 2.5);
     label.translate(0, it.shape === 'bordeaux' ? 0.78 : 0.68, 0);
-    const capsule = new THREE.CylinderGeometry(0.146, 0.14, 0.5, SEG); capsule.translate(0, 2.355, 0);
-    const band = new THREE.CylinderGeometry(0.134, 0.14, 0.16, SEG, 1, true, -1.3, 2.6); band.translate(0, 2.0, 0);
-    return { body, liquid, label, capsule, band };
+    const capsule = lathe([[0.128, 2.105], [0.137, 2.11], [0.139, 2.3], [0.147, 2.46], [0.149, 2.55], [0.149, 2.6], [0.14, 2.612], [0.0, 2.615]], 80);
+    const crimp = new THREE.TorusGeometry(0.147, 0.006, 8, SEG); crimp.rotateX(Math.PI / 2); crimp.translate(0, 2.5, 0);
+    const band = new THREE.CylinderGeometry(0.134, 0.141, 0.16, SEG, 1, true, -1.3, 2.6); band.translate(0, 2.0, 0);
+    return { body, inner, liquid, label, capsule, crimp, band };
   });
-  const tex = canvasTex(1024, 720, (g, w, h) => {
-    g.fillStyle = it.paper; g.fillRect(0, 0, w, h);
-    grain(g, w, h);
-    g.strokeStyle = it.mark; g.lineWidth = 4; g.strokeRect(150, 36, 724, 648);
-    g.lineWidth = 1.5; g.strokeRect(164, 50, 696, 620);
-    text(g, 'CANTINA', 519, 118, '600 30px Manrope, sans-serif', it.ink, 14);
-    text(g, 'ONDA', 523, 222, '700 128px "Bodoni Moda", Georgia, serif', it.ink, 22);
-    wave(g, 332, 318, 360, 16, 2, it.mark, 6, i);
-    text(g, it.name, 512, 448, `italic 500 ${it.name.length > 10 ? 78 : 92}px "Bodoni Moda", Georgia, serif`, it.ink);
-    text(g, `VINO ${it.sub.toUpperCase()}`, 518, 560, '600 28px Manrope, sans-serif', it.mark, 12);
-    text(g, `N° ${pad(i + 1)}`, 515, 624, '500 30px "Bodoni Moda", Georgia, serif', it.ink, 6);
-  });
-  const root = new THREE.Group();
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: it.glass, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.04,
-    envMapIntensity: it.flint ? 1.6 : 1.25, transparent: it.flint, opacity: it.flint ? 0.34 : 1, depthWrite: !it.flint,
-  });
-  const body = new THREE.Mesh(G.body, glass); body.renderOrder = 2; root.add(body);
-  if (it.flint) {
-    const liq = new THREE.Mesh(G.liquid, new THREE.MeshPhysicalMaterial({ color: it.wine, roughness: 0.18, transparent: true, opacity: 0.82, envMapIntensity: 0.6, emissive: it.wine, emissiveIntensity: 0.12 }));
-    liq.renderOrder = 1; root.add(liq);
+  // etichetta: colore + maschera della stampa a caldo (oro lucido dove la maschera è bianca)
+  const foil = it.mark === '#c9a24a' || it.name === 'Aglianico';
+  const markC = foil ? '#c9a24a' : it.mark;
+  const drawLabel = (mask) => (g, w, h) => {
+    const C = (c) => (mask ? (c === markC && foil ? '#ffffff' : '#000000') : c);
+    g.fillStyle = mask ? '#000' : it.paper; g.fillRect(0, 0, w, h);
+    if (!mask) grain(g, w, h, 3000, 0.05);
+    g.strokeStyle = C(markC); g.lineWidth = 5; g.strokeRect(150, 36, 724, 648);
+    g.lineWidth = 2; g.strokeRect(166, 52, 692, 616);
+    text(g, 'CANTINA', 519, 118, '600 30px Manrope, sans-serif', C(it.ink), 14);
+    text(g, 'ONDA', 523, 222, '700 128px "Bodoni Moda", Georgia, serif', C(foil ? markC : it.ink), 22);
+    wave(g, 332, 318, 360, 16, 2, C(markC), 6, i);
+    text(g, it.name, 512, 448, `italic 500 ${it.name.length > 10 ? 78 : 92}px "Bodoni Moda", Georgia, serif`, C(it.ink));
+    text(g, `VINO ${it.sub.toUpperCase()}`, 518, 560, '600 28px Manrope, sans-serif', C(markC), 12);
+    text(g, `N° ${pad(i + 1)}`, 515, 624, '500 30px "Bodoni Moda", Georgia, serif', C(it.ink), 6);
+  };
+  const tex = canvasTex(1024, 720, drawLabel(false));
+  const labelMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.7, bumpMap: paperBump(), bumpScale: 0.25, envMapIntensity: 0.6 });
+  if (foil) {
+    const fm = canvasTex(1024, 720, drawLabel(true)); fm.colorSpace = THREE.NoColorSpace;
+    labelMat.metalnessMap = fm; labelMat.metalness = 1;
+    const rm = canvasTex(1024, 720, (g, w, h) => { g.drawImage(fm.image, 0, 0); g.globalCompositeOperation = 'difference'; g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, w, h); });
+    rm.colorSpace = THREE.NoColorSpace; labelMat.roughnessMap = rm; labelMat.roughness = 1;
   }
-  const lbl = new THREE.Mesh(G.label, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, envMapIntensity: 0.55 }));
-  lbl.renderOrder = 3; root.add(lbl);
-  root.add(new THREE.Mesh(G.capsule, new THREE.MeshPhysicalMaterial({ color: it.cap, roughness: 0.32, metalness: 0.55, clearcoat: 0.6 })));
-  const band = new THREE.Mesh(G.band, new THREE.MeshStandardMaterial({ color: new THREE.Color(it.paper), roughness: 0.6 }));
-  band.renderOrder = 3; root.add(band);
+  const root = new THREE.Group();
+  const glass = it.flint
+    ? fresnelGlass({ color: it.glass, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.8, transparent: true, opacity: 0.2, depthWrite: false, specularIntensity: 1 }, 0.6)
+    : new THREE.MeshPhysicalMaterial({ color: it.glass, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.2, specularIntensity: 1 });
+  const body = new THREE.Mesh(G.body, glass); body.renderOrder = 3; root.add(body);
+  if (it.flint) {
+    const innerGlass = fresnelGlass({ color: it.glass, roughness: 0.05, envMapIntensity: 1.2, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.BackSide }, 0.5);
+    const inn = new THREE.Mesh(G.inner, innerGlass); inn.renderOrder = 1; root.add(inn);
+    const liqMat = fresnelGlass({ color: it.wine, roughness: 0.05, transparent: true, opacity: 0.9, envMapIntensity: 0.8, emissive: it.wine, emissiveIntensity: 0.06, clearcoat: 1 }, 0.3);
+    const liq = new THREE.Mesh(G.liquid, liqMat); liq.renderOrder = 2; root.add(liq);
+  }
+  const lbl = new THREE.Mesh(G.label, labelMat); lbl.renderOrder = 4; root.add(lbl);
+  const capMat = new THREE.MeshPhysicalMaterial({ color: it.cap, roughness: 0.3, metalness: 0.7, clearcoat: 0.8, clearcoatRoughness: 0.15, bumpMap: ridgeBump(), bumpScale: 0.3 });
+  root.add(new THREE.Mesh(G.capsule, capMat));
+  root.add(new THREE.Mesh(G.crimp, capMat));
+  const band = new THREE.Mesh(G.band, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(it.paper), roughness: 0.7, bumpMap: paperBump(), bumpScale: 0.25 }));
+  band.renderOrder = 4; root.add(band);
   root.position.y = -1.3;
-  return { obj: root, hit: body, baseRotX: 0.06 };
+  return { obj: root, hit: body, baseRotX: 0.05 };
 }
 
 // ================================================================ 4. lattina di birra
 function makeCan(it, i) {
   const G = once('can', () => {
-    const shell = lathe([[0.0, 0.05], [0.18, 0.0], [0.3, 0.0], [0.37, 0.04], [0.395, 0.12], [0.4, 0.2], [0.4, 1.72], [0.385, 1.82], [0.345, 1.9], [0.33, 1.95], [0.336, 1.985], [0.326, 2.0], [0.3, 1.975]], 90);
-    const top = new THREE.CircleGeometry(0.302, SEG); top.rotateX(-Math.PI / 2); top.translate(0, 1.965, 0);
-    const sleeve = new THREE.CylinderGeometry(0.403, 0.403, 1.5, SEG, 1, true, Math.PI, Math.PI * 2); sleeve.translate(0, 0.95, 0);
-    const tab = new THREE.BoxGeometry(0.17, 0.012, 0.3); tab.translate(0, 1.975, -0.05);
-    const ring = new THREE.TorusGeometry(0.05, 0.012, 6, 20); ring.rotateX(Math.PI / 2); ring.translate(0, 1.982, -0.13);
-    const mouth = new THREE.CircleGeometry(0.06, 20); mouth.scale(1.2, 0.7, 1); mouth.rotateX(-Math.PI / 2); mouth.translate(0, 1.968, 0.14);
-    return { shell, top, sleeve, tab, ring, mouth };
+    // fondo a cupola con anello d'appoggio, corpo, collo a gradini, bordo arrotolato
+    const shell = lathe([[0.0, 0.1], [0.12, 0.085], [0.25, 0.03], [0.29, 0.0], [0.32, 0.0], [0.36, 0.03], [0.392, 0.1], [0.4, 0.2], [0.4, 1.72],
+      [0.396, 1.77], [0.384, 1.8], [0.379, 1.81], [0.366, 1.85], [0.358, 1.86], [0.345, 1.9], [0.333, 1.94], [0.335, 1.975], [0.342, 1.99], [0.334, 2.003], [0.318, 1.995], [0.306, 1.975]], 240);
+    const top = lathe([[0.306, 1.975], [0.29, 1.96], [0.25, 1.958], [0.1, 1.962], [0.0, 1.963]], 30);
+    const sleeve = new THREE.CylinderGeometry(0.4025, 0.4025, 1.5, SEG, 1, true, Math.PI, Math.PI * 2); sleeve.translate(0, 0.95, 0);
+    const tabShape = new THREE.Shape();
+    tabShape.absarc(0, 0.05, 0.075, 0, Math.PI, false); tabShape.lineTo(-0.075, -0.12); tabShape.absarc(0, -0.12, 0.075, Math.PI, Math.PI * 2, false); tabShape.lineTo(0.075, 0.05);
+    const hole = new THREE.Path(); hole.absellipse(0, 0.06, 0.045, 0.032, 0, Math.PI * 2, true); tabShape.holes.push(hole);
+    const tab = new THREE.ExtrudeGeometry(tabShape, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 24 });
+    tab.rotateX(-Math.PI / 2); tab.translate(0, 1.968, -0.06);
+    const rivet = new THREE.SphereGeometry(0.02, 12, 8); rivet.scale(1, 0.4, 1); rivet.translate(0, 1.966, -0.06);
+    const mouth = new THREE.CircleGeometry(0.06, 24); mouth.scale(1.25, 0.75, 1); mouth.rotateX(-Math.PI / 2); mouth.translate(0, 1.9645, 0.145);
+    const score = new THREE.TorusGeometry(0.075, 0.004, 6, 40); score.scale(1.2, 0.8, 1); score.rotateX(Math.PI / 2); score.translate(0, 1.963, 0.14);
+    return { shell, top, sleeve, tab, rivet, mouth, score };
   });
   const tex = canvasTex(2048, 1024, (g, w, h) => {
     g.fillStyle = it.c; g.fillRect(0, 0, w, h);
-    // fasce a onda a tutto giro (passo multiplo della larghezza: nessuna giunzione visibile)
     for (let b = 0; b < 3; b++) {
       g.fillStyle = b === 1 ? it.ink : it.alt;
       g.globalAlpha = b === 1 ? 0.18 : 0.9;
@@ -396,26 +504,33 @@ function makeCan(it, i) {
     text(g, 'ONDA', w - 300, 300, '800 70px Manrope, sans-serif', it.ink, 12);
     g.fillStyle = it.ink; g.fillRect(0, 0, w, 14); g.fillRect(0, h - 14, w, 14);
   });
+  const drops = condensation();
   const root = new THREE.Group();
-  const alu = new THREE.MeshPhysicalMaterial({ color: 0xd8d8d6, metalness: 1, roughness: 0.24, envMapIntensity: 1.2 });
+  const alu = new THREE.MeshPhysicalMaterial({ color: 0xdcdcda, metalness: 1, roughness: 0.22, anisotropy: 0.7, anisotropyRotation: Math.PI / 2, envMapIntensity: 1.3 });
+  const aluTop = new THREE.MeshPhysicalMaterial({ color: 0xc9c9c5, metalness: 1, roughness: 0.3, anisotropy: 0.5, envMapIntensity: 1.2 });
   root.add(new THREE.Mesh(G.shell, alu));
-  root.add(new THREE.Mesh(G.top, new THREE.MeshPhysicalMaterial({ color: 0xc8c8c4, metalness: 1, roughness: 0.32 })));
+  root.add(new THREE.Mesh(G.top, aluTop));
   root.add(new THREE.Mesh(G.tab, alu));
-  root.add(new THREE.Mesh(G.ring, alu));
-  root.add(new THREE.Mesh(G.mouth, new THREE.MeshBasicMaterial({ color: 0x1a1a1a })));
-  const sleeve = new THREE.Mesh(G.sleeve, new THREE.MeshPhysicalMaterial({ map: tex, metalness: 0.45, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 0.9 }));
+  root.add(new THREE.Mesh(G.rivet, alu));
+  root.add(new THREE.Mesh(G.score, aluTop));
+  root.add(new THREE.Mesh(G.mouth, new THREE.MeshStandardMaterial({ color: 0x9a9a96, metalness: 1, roughness: 0.35 })));
+  // stampa su alluminio con condensa: rilievo e lucidità dalle stesse gocce
+  const sleeve = new THREE.Mesh(G.sleeve, new THREE.MeshPhysicalMaterial({
+    map: tex, metalness: 0.55, roughness: 1, roughnessMap: drops.rough, bumpMap: drops.bump, bumpScale: 1.2,
+    clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.1,
+  }));
   root.add(sleeve);
   root.position.y = -1.0;
-  return { obj: root, hit: sleeve, baseRotX: 0.12 };
+  return { obj: root, hit: sleeve, baseRotX: 0.1 };
 }
 
 const MAKERS = { cup: makeCup, espresso: makeEspresso, bottle: makeBottle, can: makeCan };
-// regia per tipo di prodotto: passo tra gli oggetti, scala, ampiezza dell'onda, quota
+// regia per tipo di prodotto: passo, scala, ampiezza dell'onda (bassa: un'onda morbida), quota
 const LAYOUT = {
-  cup:      { S: 1.85, Sm: 1.32, scale: 0.95, scaleM: 0.86, A: 0.38, y: 0.55, yM: 0.95 },
-  espresso: { S: 2.05, Sm: 1.5,  scale: 0.8,  scaleM: 0.62, A: 0.32, y: 0.6,  yM: 1.05 },
-  bottle:   { S: 1.9,  Sm: 1.32, scale: 0.95, scaleM: 0.86, A: 0.36, y: 0.5,  yM: 0.95 },
-  can:      { S: 1.8,  Sm: 1.3,  scale: 0.98, scaleM: 0.86, A: 0.4,  y: 0.5,  yM: 0.95 },
+  cup:      { S: 1.85, Sm: 1.32, scale: 0.95, scaleM: 0.86, A: 0.17, y: 0.55, yM: 0.95 },
+  espresso: { S: 2.05, Sm: 1.5,  scale: 0.8,  scaleM: 0.62, A: 0.13, y: 0.6,  yM: 1.05 },
+  bottle:   { S: 1.9,  Sm: 1.32, scale: 0.95, scaleM: 0.86, A: 0.16, y: 0.5,  yM: 0.95 },
+  can:      { S: 1.8,  Sm: 1.3,  scale: 0.98, scaleM: 0.86, A: 0.18, y: 0.5,  yM: 0.95 },
 };
 
 // ================================================================ scena
@@ -433,7 +548,17 @@ async function buildScene() {
   const { scene, camera, renderer } = stage;
   scene.environment = studioEnv(renderer);
   scene.add(new THREE.HemisphereLight(0xfff4e6, 0x6b4a3a, 0.7));
-  const key = new THREE.DirectionalLight(0xfff1dd, 1.6); key.position.set(-3, 5, 6); scene.add(key);
+  const key = new THREE.DirectionalLight(0xfff1dd, 1.7); key.position.set(-4, 6, 7); scene.add(key);
+  // ombre morbide tra gli oggetti (solo desktop: su mobile costano troppo)
+  if (!M) {
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -10, right: 10, top: 7, bottom: -7, near: 1, far: 30 });
+    key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025; key.shadow.radius = 6;
+  }
+  const fill = new THREE.DirectionalLight(0xffe2c4, 0.35); fill.position.set(0, -4, 5); scene.add(fill); // rimbalzo caldo dal basso
   const rim = new THREE.DirectionalLight(0xffd9b0, 1.1); rim.position.set(5, 2, -4); scene.add(rim);
   const halfH = camZ * Math.tan(THREE.MathUtils.degToRad(14));
 
@@ -444,7 +569,7 @@ async function buildScene() {
     h.A = lay.A * (M ? 0.8 : 1);
     h.y = M ? lay.yM : lay.y;
     h.L = h.items.length * h.S;
-    h.k = (Math.PI * 2) / (h.S * 2.7);
+    h.k = (Math.PI * 2) / (h.S * 5.2); // onda lunga: circa una cresta e mezza sullo schermo
     h.group = new THREE.Group();
     scene.add(h.group);
     h.objs = h.items.map((it, i) => {
@@ -454,6 +579,7 @@ async function buildScene() {
       const spinG = new THREE.Group();
       root.add(tilt); tilt.add(spinG); spinG.add(made.obj);
       root.scale.setScalar(h.scale);
+      root.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; } });
       h.group.add(root);
       return { root, tilt, spinG, hit: made.hit, baseRotX: made.baseRotX, hover: 0, spin: 0, side: i % 2 ? 1 : -1 };
     });
@@ -495,6 +621,7 @@ async function buildScene() {
       z: [-3, 1.6, 3.2][i % 3] + Math.random() * 0.6, s: (i % 3 === 2 ? 0.45 : 0.6) + Math.random() * (i % 3 === 2 ? 0.4 : 0.8),
       par: [0.55, 1.25, 1.6][i % 3], ph: Math.random() * 6.28,
     }));
+    h.parts.castShadow = true;
     h.group.add(h.parts);
   });
   const dummy = new THREE.Object3D();
@@ -507,7 +634,7 @@ async function buildScene() {
   stage.onFrame((t, dt, p) => {
     const worldPerPxV = (2 * halfH) / innerHeight;
     let anyVisible = false, pointerCursor = false;
-    const wt = reducedMotion ? 0 : t * 0.9;
+    const wt = reducedMotion ? 0 : t * 0.4;
 
     HEROES.forEach((h) => {
       // la scena segue lo stage sticky: entra dal basso, resta ferma, esce in alto
@@ -519,12 +646,12 @@ async function buildScene() {
       h.group.position.y = h.y - top * worldPerPxV;
 
       if (!h.dragging) { h.drag += h.dragVel * dt; h.dragVel *= Math.pow(0.04, dt); }
-      if (!reducedMotion) h.drift = (h.drift || 0) + dt * 0.16;
+      if (!reducedMotion) h.drift = (h.drift || 0) + dt * 0.1;
       const target = h.p * h.L * 1.5 + (h.drift || 0) + h.drag;
-      h.cur += (target - h.cur) * Math.min(1, dt * 5);
+      h.cur += (target - h.cur) * (1 - Math.exp(-dt * 2.6)); // inseguimento morbido dello scroll
       const vel = (h.cur - h.prev) / Math.max(dt, 1e-3);
       h.prev = h.cur;
-      h.energy += (Math.min(Math.abs(vel) * 0.05, 0.55) - h.energy) * Math.min(1, dt * 3);
+      h.energy += (Math.min(Math.abs(vel) * 0.018, 0.14) - h.energy) * (1 - Math.exp(-dt * 1.5));
       const A = (reducedMotion ? 0.15 : h.A) + h.energy;
 
       h.hovered = null;
@@ -543,10 +670,10 @@ async function buildScene() {
         const y = Math.sin(ph) * A;
         const slope = Math.cos(ph) * A * h.k;
         o.hover += ((o === h.hovered ? 1 : 0) - o.hover) * Math.min(1, dt * 8);
-        o.root.position.set(x, y + o.hover * 0.22, Math.cos(ph) * 0.55 - x * x * 0.025);
-        o.tilt.rotation.z = Math.atan(slope) * 0.7 + o.side * 0.1;
-        o.tilt.rotation.x = o.baseRotX + Math.sin(ph) * 0.05;
-        o.spinG.rotation.y = -x * 0.2 + Math.sin(t * 0.45 + i * 1.7) * 0.22 + o.spin + vel * 0.02 + o.hover * 0.4;
+        o.root.position.set(x, y + o.hover * 0.16, Math.cos(ph) * 0.22 - x * x * 0.018);
+        o.tilt.rotation.z = Math.atan(slope) * 0.45 + o.side * 0.06;
+        o.tilt.rotation.x = o.baseRotX + Math.sin(ph) * 0.025;
+        o.spinG.rotation.y = -x * 0.2 + Math.sin(t * 0.3 + i * 1.7) * 0.12 + o.spin + vel * 0.008 + o.hover * 0.35;
         o.root.scale.setScalar(h.scale * (1 + o.hover * 0.06));
         if (Math.abs(x) < bestD) { bestD = Math.abs(x); best = i; }
       });

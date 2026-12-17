@@ -35,6 +35,18 @@
 - **Video**: nessuno, su richiesta esplicita ("non generare nessuna immagine"). Deroga a PROMPT-BASE decisa dal committente.
 - **Call to action**: no.
 
+## Revisione 2 — onda più morbida, oggetti più reali
+
+> bene, ma l'onda è un po' troppo, dovrebbe essere più morbida e poi tutte gli oggetti dovrebbero essere più reali, come possiamo fare?
+
+- **Onda**: ampiezza dimezzata, onda lunga (circa una cresta e mezza sullo schermo), inclinazioni e oscillazioni ridotte,
+  inseguimento dello scroll esponenziale e lento, spinta della velocità limitata.
+- **Luce**: studio con gradiente e softbox, rimbalzo caldo dal basso, ombre morbide tra gli oggetti (solo desktop).
+- **Bicchieri**: carta con fibra in rilievo, giunta laterale, fondo rientrante, coperchio a gradini.
+- **Tazzine**: profilo unico con bordo spesso e filo oro, manico modellato, piede, crema tigrata in rilievo.
+- **Bottiglie**: vetro chiaro con effetto Fresnel e spessore, fondo rientrante, vino più denso, oro a caldo sulle etichette, capsula zigrinata.
+- **Lattine**: alluminio spazzolato (anisotropia), collo a gradini, linguetta vera, condensa in rilievo sulla stampa.
+
 ## Pubblicazione
 
 - Netlify: `onda-3d-concept` → https://onda-3d-concept.netlify.app (deploy via API con zip della cartella).
