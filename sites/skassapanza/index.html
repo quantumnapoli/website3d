@@ -42,10 +42,27 @@
 
   <header class="nav">
     <a class="nav__logo" href="#hero" aria-label="Skassapanza, torna all'inizio"><img src="media/brand/logo-hd.png" alt="Skassapanza" width="387" height="419"></a>
-    <div class="nav__meter" aria-hidden="true">
-      <span class="nav__label">Strato</span>
-      <span class="nav__count"><b class="nav__n">00</b>/<span class="nav__tot">09</span></span>
-      <span class="nav__bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="nav__strata">
+      <button class="nav__meter" type="button" aria-expanded="false" aria-controls="strata" aria-label="Indice degli strati">
+        <span class="nav__label" aria-hidden="true">Strato</span>
+        <span class="nav__count" aria-hidden="true"><b class="nav__n">00</b>/<span class="nav__tot">09</span></span>
+        <span class="nav__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <nav class="strata" id="strata" aria-label="Strati del sito" hidden>
+        <p class="strata__head"><span class="brush">strato per strato</span> il sito, dal pane in su</p>
+        <ol class="strata__list">
+          <li><a href="#hero"><b>01</b><span>Componi il tuo hamburger</span><em>Il jackpot</em></a></li>
+          <li><a href="#drop"><b>02</b><span>Fallo come vuoi</span><em>Gli strati cadono</em></a></li>
+          <li><a href="#build"><b>03</b><span>Strato per strato</span><em>Pane, carne, extra</em></a></li>
+          <li><a href="#base"><b>04</b><span>Tieni tutto?</span><em>Scegli la base</em></a></li>
+          <li><a href="#cesca"><b>05</b><span>Cesca della Skassapanza</span><em>Storia del nome</em></a></li>
+          <li><a href="#muro"><b>06</b><span>Il Muro della Fame</span><em>La sfida</em></a></li>
+          <li><a href="#store"><b>07</b><span>Il nostro store</span><em>Torino</em></a></li>
+          <li><a href="#finale"><b>08</b><span>Be your chef!</span><em>Componi il tuo</em></a></li>
+          <li><a href="#outro"><b>09</b><span>Mangialo con le mani</span><em>Fine</em></a></li>
+        </ol>
+        <a class="strata__menu" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener">Menù ufficiale <i aria-hidden="true">↗</i></a>
+      </nav>
     </div>
     <a class="nav__link" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener">Menù</a>
     <a class="nav__cta" href="https://skassapanzasrl.plateform.app/reserve" target="_blank" rel="noopener"><span>Prenota</span> <i aria-hidden="true">↗</i></a>

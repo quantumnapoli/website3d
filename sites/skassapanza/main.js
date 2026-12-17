@@ -258,6 +258,46 @@ const navN = $('.nav__n');
 const navBars = $$('.nav__bars i');
 let navCount = -1;
 const navTot = $('.nav__tot');
+// indice degli strati: il contatore "Strato" apre l'elenco delle sezioni (dal pane in su) e porta a quella scelta
+const strataBtn = $('.nav__meter');
+const strata = $('#strata');
+const strataLinks = $$('.strata__list a');
+function strataOpen(open, focusBtn = false) {
+  if (open === !strata.hidden) return;
+  strataBtn.setAttribute('aria-expanded', String(open));
+  if (open) {
+    // sezione corrente: l'ultima la cui cima ha superato metà schermo
+    let cur = strataLinks[0];
+    strataLinks.forEach((a) => { const el = $(a.getAttribute('href')); if (el && el.getBoundingClientRect().top <= innerHeight * 0.5) cur = a; });
+    strataLinks.forEach((a) => a.setAttribute('aria-current', String(a === cur)));
+    strata.hidden = false;
+    if (!reducedMotion) {
+      gsap.fromTo(strata, { opacity: 0, scale: 0.94, y: -8 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(2)' });
+      // gli strati cadono in pila, dal pane in su
+      gsap.fromTo(strataLinks, { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.4, ease: 'back.out(2.4)', stagger: -0.035, overwrite: true });
+    }
+    lenis?.stop();
+    cur.focus({ preventScroll: true });
+  } else {
+    strata.hidden = true;
+    lenis?.start();
+    if (focusBtn) strataBtn.focus();
+  }
+}
+strataBtn.addEventListener('click', () => strataOpen(strata.hidden));
+strataLinks.forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const el = $(a.getAttribute('href'));
+  strataOpen(false);
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.6 });
+  else scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: reducedMotion ? 'auto' : 'smooth' });
+}));
+$('.strata__menu').addEventListener('click', () => strataOpen(false));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !strata.hidden) strataOpen(false, true); });
+addEventListener('pointerdown', (e) => { if (!strata.hidden && !e.target.closest('.nav__strata')) strataOpen(false); });
+
 function setNav(n, tot = 8) {
   if (n === navCount && navTot.textContent === String(tot).padStart(2, '0')) return;
   navTot.textContent = String(tot).padStart(2, '0');
