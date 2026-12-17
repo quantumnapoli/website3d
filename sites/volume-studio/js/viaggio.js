@@ -1,10 +1,13 @@
-// 2. VIAGGIO — si attraversa la foto: due video MAGI-2 in piano sequenza guidati dallo scroll.
+// 2. VIAGGIO — si attraversa la foto: il video di 2Buttons (fornito dal committente) guidato dallo scroll.
 // - la sezione si sovrappone all'ultima schermata della hero (margin-top: -100svh) e diventa visibile solo quando la sua
 //   cima tocca il bordo alto: in quel momento la hero mostra la foto-soglia a tutto schermo e il video parte dal suo
 //   stesso fotogramma, quindi il passaggio non si vede;
 // - scrub di viaggio-1 e viaggio-2 in sequenza, un solo video decodificato alla volta, al massimo un seek per frame e
 //   mai mentre il video sta già cercando (come scrubVideo del motore, ma per due video);
-// - sopra: polvere dorata additiva che reagisce alla velocità di scroll e quattro frasi cinetiche (122 / 135);
+// - gli ultimi 5 secondi diventano "veri": quando lo scrub arriva in fondo parte viaggio-finale a velocità reale e con
+//   l'audio (se il browser lo blocca parte muto e il pulsante Audio chiede un tocco);
+// - sopra: polvere dorata che reagisce alla velocità di scroll e tre didascalie piccole in basso;
+// - "Guarda il video" apre il video intero in un <dialog> con i comandi del browser;
 // - uscita: l'ultimo fotogramma si rimpicciolisce in una carta (clip-path inset arrotondato + scala).
 import { sectionGL, sectionProgress, damp } from './util.js';
 
@@ -15,6 +18,8 @@ const VIDEO = [
   { base: 'media/viaggio-2', mobile: true },
 ];
 const FPS = 24;
+// punto dello scroll della sezione (0..1) in cui lo scrub finisce e parte il finale reale
+const SOGLIA = 0.7;
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const liscio = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -31,6 +36,10 @@ export function init(ctx) {
   const bordo = q('.viaggio__bordo');
   const polvereCanvas = q('.viaggio__dust');
   const frasi = [...sezione.querySelectorAll('.viaggio__frase')];
+  const finale = q('.viaggio__video--finale');
+  const btnAudio = q('.viaggio__audio');
+
+  filmato(q('.viaggio__film'), ctx.lenis);
 
   /* ---------- movimento ridotto: poster fermi e frasi in colonna ---------- */
   if (reducedMotion) {
@@ -58,7 +67,7 @@ export function init(ctx) {
   });
 
   /* ---------- video ---------- */
-  const durate = [10, 6.17];
+  const durate = [6.7, 6.7];
   const pronti = [false, false];
   function carica(i) {
     const v = vids[i];
@@ -96,7 +105,11 @@ export function init(ctx) {
   gsap.ticker.add(() => {
     if (!vicino) return;
     const dt = gsap.ticker.deltaRatio() / 60;
-    const meta = clamp(prog.p / 0.97);
+    if (prog.p > SOGLIA * 0.8) caricaFinale();
+    // isteresi: si entra nel finale alla soglia, se ne esce solo tornando un po' indietro
+    if (!inFinale && prog.p >= SOGLIA) entraFinale();
+    else if (inFinale && prog.p < SOGLIA - 0.015) esciFinale();
+    const meta = clamp(prog.p / SOGLIA);
     // inerzia breve; un salto grande (link di navigazione) va diretto
     vp = Math.abs(meta - vp) > 0.2 ? meta : damp(vp, meta, 9, dt);
     if (vp > 0.25) carica(1); // precarica il secondo quando ci si avvicina al confine
@@ -114,6 +127,62 @@ export function init(ctx) {
     const vecchio = vids[attivo];
     cerca(vecchio, attivo === 0 ? durate[0] - 1 / FPS : 0);
     if (nuovo.readyState >= 2 && !nuovo.seeking && Math.abs(nuovo.currentTime - tc) < 0.12) mostra(vuole);
+  });
+
+  /* ---------- finale reale con l'audio ---------- */
+  let audioVoluto = true;
+  let inFinale = false;
+  const etichetta = q('.viaggio__audio-testo');
+  const aggiornaAudio = (bloccato = false) => {
+    btnAudio.setAttribute('aria-pressed', String(audioVoluto));
+    btnAudio.classList.toggle('is-bloccato', bloccato);
+    btnAudio.classList.toggle('is-suona', inFinale && !finale.paused && !finale.muted);
+    etichetta.textContent = bloccato ? "Attiva l'audio" : audioVoluto ? 'Audio attivo' : 'Audio spento';
+  };
+  function caricaFinale() {
+    if (finale.dataset.caricato) return;
+    finale.dataset.caricato = '1';
+    finale.preload = 'auto';
+    finale.src = `media/viaggio-finale${isMobile ? '-m' : ''}.mp4`;
+    finale.load();
+  }
+  function avvia() {
+    finale.muted = !audioVoluto;
+    const pr = finale.play();
+    if (!pr || !pr.then) { aggiornaAudio(); return; }
+    pr.then(() => aggiornaAudio()).catch(() => {
+      if (!inFinale) return;
+      // niente gesto dell'utente: il browser vieta l'audio. Si parte muti e si chiede un tocco.
+      finale.muted = true;
+      finale.play().then(() => aggiornaAudio(audioVoluto)).catch(() => {});
+    });
+  }
+  function entraFinale() {
+    inFinale = true;
+    caricaFinale();
+    try { finale.currentTime = 0; } catch (e) { /* metadati non ancora arrivati */ }
+    finale.classList.add('is-on');
+    avvia();
+  }
+  function esciFinale() {
+    inFinale = false;
+    finale.pause();
+    finale.classList.remove('is-on');
+    aggiornaAudio();
+  }
+  btnAudio.addEventListener('click', () => {
+    const bloccato = btnAudio.classList.contains('is-bloccato');
+    audioVoluto = bloccato ? true : !audioVoluto;
+    finale.muted = !audioVoluto;
+    if (inFinale && finale.paused && !finale.ended) avvia();
+    aggiornaAudio();
+  });
+  finale.addEventListener('ended', () => aggiornaAudio());
+  // fuori dalla sezione il finale si ferma (e non riparte da solo finché non si torna alla soglia)
+  ScrollTrigger.create({
+    trigger: sezione, start: 'top bottom', end: 'bottom top',
+    onLeave: () => { if (inFinale) esciFinale(); },
+    onLeaveBack: () => { if (inFinale) esciFinale(); },
   });
 
   /* ---------- la carta finale: misure ---------- */
@@ -144,43 +213,19 @@ export function init(ctx) {
   });
   tl.to({}, { duration: 100 }, 0);
 
-  // velo scuro per leggere le frasi sul deserto (a p = 0 è a zero: il passaggio dalla hero resta invisibile)
+  // velo in basso sotto le didascalie; sparisce prima del finale reale
   tl.fromTo(velo, { opacity: 0 }, { opacity: 1, duration: 5 }, 2)
-    .to(velo, { opacity: 0, duration: 10 }, 86);
+    .to(velo, { opacity: 0, duration: 4 }, 64);
 
-  // 1 · "Entra." — le lettere salgono, poi la camera passa dentro la parola (122)
-  const [f1, f2, f3, f4] = frasi;
-  const [p1, p2, p3, p4] = parti;
-  tl.set(f1, { autoAlpha: 1 }, 3)
-    .fromTo(p1.chars, { yPercent: 118, rotate: 9 }, { yPercent: 0, rotate: 0, duration: 6, stagger: 0.7, ease: 'power3.out' }, 3)
-    .fromTo(f1, { scale: 1, opacity: 1 }, { scale: 7, opacity: 0, duration: 8, ease: 'power2.in' }, 14)
-    .set(f1, { autoAlpha: 0 }, 22.2);
-
-  // 2 · "Attraversa." — la parola attraversa lo schermo, le lettere ondeggiano (135)
-  tl.set(f2, { autoAlpha: 1 }, 22)
-    .fromTo(f2, { x: () => W() * 0.8 }, { x: () => -W() * 0.8, duration: 25 }, 22)
-    .fromTo(p2.chars,
-      { yPercent: (i) => (i % 2 ? 70 : -70), rotate: (i) => (i % 2 ? 14 : -14), opacity: 0 },
-      { yPercent: 0, rotate: 0, opacity: 1, duration: 7, stagger: 0.45, ease: 'power2.out' }, 22)
-    .to(p2.chars,
-      { yPercent: (i) => (i % 2 ? -70 : 70), rotate: (i) => (i % 2 ? -14 : 14), opacity: 0, duration: 7, stagger: 0.45, ease: 'power2.in' }, 37.5)
-    .set(f2, { autoAlpha: 0 }, 47.2);
-
-  // 3 · "Guarda da vicino." — le lettere convergono, la frase si avvicina, "vicino" cresce ancora
-  const meta3 = (p3.chars.length - 1) / 2;
-  tl.set(f3, { autoAlpha: 1 }, 48)
-    .fromTo(f3, { scale: 0.5, y: 0, opacity: 1 }, { scale: 1, duration: 13, ease: 'power2.out' }, 48)
-    .fromTo(p3.chars, { x: (i) => (i - meta3) * (isMobile ? 9 : 26), opacity: 0 },
-      { x: 0, opacity: 1, duration: 8, stagger: 0.22, ease: 'power3.out' }, 48)
-    .fromTo(p3.em || {}, { scale: 1 }, { scale: 1.2, duration: 8, ease: 'power1.inOut' }, 56)
-    .to(f3, { opacity: 0, y: -50, duration: 5, ease: 'power2.in' }, 64.5)
-    .set(f3, { autoAlpha: 0 }, 69.8);
-
-  // 4 · "Esci dall'altra parte." — le parole girano su un tamburo e restano mentre il fotogramma diventa carta
-  tl.set(f4, { autoAlpha: 1 }, 71)
-    .fromTo(p4.words, { rotationX: -100, yPercent: 50, opacity: 0, transformPerspective: 700 },
-      { rotationX: 0, yPercent: 0, opacity: 1, duration: 7, stagger: 1.5, ease: 'power3.out' }, 71)
-    .to(f4, { scale: 0.9, duration: 14, ease: 'power2.inOut' }, 86);
+  // tre didascalie piccole in basso: le lettere salgono dal loro taglio, poi la frase esce verso l'alto
+  const tempi = [[4, 20], [25, 41], [46, 62]];
+  frasi.forEach((f, i) => {
+    const [da, a] = tempi[i] || tempi[tempi.length - 1];
+    tl.set(f, { autoAlpha: 1 }, da)
+      .fromTo(parti[i].chars, { yPercent: 115 }, { yPercent: 0, duration: 4, stagger: 0.18, ease: 'power3.out' }, da)
+      .to(f, { yPercent: -60, opacity: 0, duration: 3, ease: 'power2.in' }, a)
+      .set(f, { autoAlpha: 0 }, a + 3.1);
+  });
 
   // uscita: il fotogramma si stringe in una carta e rivela la notte; dietro, un alone dorato
   tl.fromTo(uscita, { e: 0 }, { e: 1, duration: 13, ease: 'power3.inOut', onUpdate: applicaUscita }, 86)
@@ -265,7 +310,7 @@ export function init(ctx) {
     let vel = 0, viaggio = 0, vuoto = false;
     gl.onFrame((t, dt) => {
       const p = prog.p;
-      const a = liscio(0.012, 0.07, p) * (1 - 0.6 * liscio(0.86, 0.98, p));
+      const a = liscio(0.012, 0.07, p) * (1 - liscio(SOGLIA - 0.06, SOGLIA, p));
       vel = damp(vel, Math.min(1, Math.abs(prog.v) / 2400), 5, dt);
       viaggio = p * 2.4;
       U.uT.value = t;
@@ -280,6 +325,26 @@ export function init(ctx) {
       renderer.render(scena, camera);
     });
   }
+}
+
+/** "Guarda il video": il video intero in un <dialog>, caricato solo alla prima apertura. */
+function filmato(btn, lenis) {
+  const dlg = document.querySelector('.filmato');
+  if (!btn || !dlg || typeof dlg.showModal !== 'function') { if (btn) btn.hidden = true; return; }
+  const v = dlg.querySelector('.filmato__video');
+  const chiudi = () => dlg.close();
+  btn.addEventListener('click', () => {
+    if (!v.src) v.src = 'media/2buttons-film.mp4';
+    // il finale dello scroll tace mentre si guarda il video intero
+    document.querySelectorAll('.viaggio__video--finale').forEach((f) => f.pause());
+    dlg.showModal();
+    if (lenis) lenis.stop();
+    const pr = v.play();
+    if (pr && pr.catch) pr.catch(() => {});
+  });
+  dlg.querySelector('.filmato__chiudi').addEventListener('click', chiudi);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) chiudi(); });
+  dlg.addEventListener('close', () => { v.pause(); if (lenis) lenis.start(); btn.focus({ preventScroll: true }); });
 }
 
 /** Divide una frase in parole e lettere (testo leggibile per i lettori di schermo in una copia nascosta). */
