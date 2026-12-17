@@ -6,16 +6,12 @@
 > `#valore` (Attract / Engage / Remember / Act) e `#collaborazioni` (For brands / For agencies), in
 > `css/duebottoni.css` e `js/duebottoni.js`. Il prompt originale qui sotto resta testuale; il nome "Volume" che vi
 > compare è storico. Il sito Netlify è stato rinominato: ora è `2buttons-studio.netlify.app` (prima `volume-studio-3d`).
-> **Video del Viaggio (17/12/2026)**: sostituito con il video fornito dal committente (i due fondatori attraverso
-> mondi diversi, 45 s): accelerato 3× (15 s), senza audio, tutto keyframe, diviso in `viaggio-1` e `viaggio-2` da
-> 7,5 s (desktop 1280, mobile `-m` 640). Poster e foto-soglia (`media/img/hero-soglia*`) sono il primo fotogramma.
-> È un materiale fornito con cambi di scena voluti: la regola del piano sequenza non si applica.
-> **Finale reale e video intero (17/12/2026)**: lo scrub copre i primi 40 s del video (3×, 13,3 s); gli ultimi 5 s
-> (`media/viaggio-finale*.mp4`, con l'audio) partono a velocità reale quando lo scroll della sezione supera `SOGLIA`
-> (0,7) in `js/viaggio.js`. Se il browser blocca l'audio (nessun gesto dell'utente) il finale parte muto e il pulsante
-> "Attiva l'audio" lampeggia. "Guarda il video" apre `media/2buttons-film.mp4` (intero, 45 s, con l'audio) in un
-> `<dialog>`. Didascalie piccole in basso: "Fermati." / "Esplora." / "Poi passa all'azione." ("Ricorda e condividi"
-> tolta su richiesta).
+> **Il film (17/12/2026, versione definitiva su richiesta del committente)**: niente più video guidato dallo scroll.
+> La sezione `#viaggio` mostra il primo fotogramma del film del committente (la stessa foto-soglia della hero) con un
+> pulsante Play: si guarda il film intero (`media/2buttons-film.mp4`, 45 s, con l'audio; `-m` sul telefono) con lo
+> scroll fermo, poi il sito riparte da solo verso il Manifesto. Pausa con clic o Spazio, Esc o "Salta il film" per
+> uscire. Le frasi "Fermati / Esplora / Poi passa all'azione" sono state tolte con il video in scrub. È un materiale
+> fornito con cambi di scena voluti: la regola del piano sequenza non si applica.
 > `CONTATTO_EMAIL` in `js/config.js` è ancora vuoto: il configuratore copia il brief negli appunti.
 
 ## (Storico) Volume — studio di siti immersivi 3D
