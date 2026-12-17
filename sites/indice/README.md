@@ -21,3 +21,18 @@ dominio proprio, gli scraper, i test e i progetti con nome generato a caso.
   cambia URL: aggiornarlo in `data.js`.
 - HTML/CSS/JS statici, niente `_shared/`, niente build. `noindex` perché è una pagina di servizio.
 - Netlify: progetto `website3d-indice` (vedi `sites.json`, chiave `indice`).
+
+## Aggiornamento 17/12/2026
+
+Richiesta del committente: "si aggiungi anche altro che ci siamo persi, tipo race e vedi tu".
+
+- Aggiunti i concept pubblicati dopo il 3/12 (e tre rimasti fuori prima: Guscio Testudo, Guscio Carpisa, Cyborg Mirror).
+- Nuove sezioni: **Two Buttons** (versioni del sito dello studio, Loft, Race, Test drive, Duo, Volume), **Musica e club**
+  (Anyma, David Guetta, Deborah De Luca, Giuseppe Ottaviani, Indira Paganotto, DC-10, Cavo Paradiso, Papaya; Joseph Capriati
+  spostato qui da "Altri"), **Mondi 3D in tempo reale** (VISCERA, STRATUM, FREQUENZA, TEMPESTA, KINETICA).
+- Oca Nera Burger Station in Food; in "Altri" Rossore, Jaked, Cammarota Sartoria, MAYpad32, Guscio, Barberia, Onda, Cinevoro,
+  Spline Lab, Cyborg Mirror. Tra le pagine raccolta: Tipologie di sito e Libreria effetti.
+- "Vertex · The Future Is Built" ora si chiama **APEX · The Future Is Built** (rinominato per non duplicare VERTEX).
+- Restano esclusi, come da regole: siti personali o di clienti con dominio proprio (es. emanueleesposito.com, ileven.it),
+  scraper, test con nome generato a caso, Studio Espresso, Space Pillow (anteprima per un cliente).
+- Anteprime: screenshot Netlify dell'ultimo deploy di ciascun sito.

@@ -27,6 +27,18 @@ window.INDICE = {
       "url": "https://coffee-cinematic-experience-lab.netlify.app",
       "meta": "",
       "img": "https://d33wubrfki0l68.cloudfront.net/6b0bb9f0276bf7021bbbb24b/screenshot_2026-11-29-05-37-09-0000.webp"
+    },
+    {
+      "name": "Tipologie di sito",
+      "url": "https://website3d-tipologie.netlify.app",
+      "meta": "",
+      "img": "https://d33wubrfki0l68.cloudfront.net/6b20e1e9442c2310cf1cb07b/screenshot_2026-12-15-06-45-02-0000_xc8xekvtz40o86u7kb35gsxme.webp"
+    },
+    {
+      "name": "Libreria effetti",
+      "url": "https://website3d-libreria-effetti.netlify.app",
+      "meta": "",
+      "img": "https://d33wubrfki0l68.cloudfront.net/6b1b93ca1047de4612b1e338/screenshot_2026-12-11-06-10-31-0000_ulp27aos8sofu88s83ro35h49.webp"
     }
   ],
   "groups": [
@@ -145,6 +157,12 @@ window.INDICE = {
           "url": "https://salamini-beretta-3d-concept.netlify.app",
           "meta": "",
           "img": "https://d33wubrfki0l68.cloudfront.net/6b0d0ae3413c70d616ef1775/screenshot_2026-11-30-05-34-33-0000.webp"
+        },
+        {
+          "name": "Oca Nera Burger Station",
+          "url": "https://ocanera-burgerstation-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b181ea3924abb4c6ca22672/screenshot_2026-12-08-15-13-46-0000_f4p7aut9bdxifg59t66dut8a2.webp"
         }
       ]
     },
@@ -390,10 +408,190 @@ window.INDICE = {
       ]
     },
     {
+      "id": "twobuttons",
+      "short": "Two Buttons",
+      "title": "Two Buttons",
+      "lead": "Lo studio: le versioni del sito, il loft 3D e i due giochi con un solo pulsante.",
+      "sites": [
+        {
+          "name": "Two Buttons · Race",
+          "url": "https://twobuttons-race.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b22f1ce192bb4229b82bf38/screenshot_2026-12-16-20-17-24-0000_qulyyjzo4jmou9a02dr5imqog.webp"
+        },
+        {
+          "name": "Two Buttons · Test drive",
+          "url": "https://twobuttons-test-drive.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b2112c0e660b39301ef3a5a/screenshot_2026-12-15-10-13-26-0000_epwxi3mthlprgnk2cv20r7b9p.webp"
+        },
+        {
+          "name": "Two Buttons · Il Loft",
+          "url": "https://2buttons-loft.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1e480543bdd3fab2fe683d/screenshot_2026-12-13-07-23-55-0000_jxdrwyfgyx7u1qivdzw2gkie3.webp"
+        },
+        {
+          "name": "2Buttons",
+          "url": "https://duebuttons.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b2384be1d1e25c35d8097f3/screenshot_2026-12-17-06-44-22-0000_wn26mipnkoclijl0tkr2gwc8t.webp"
+        },
+        {
+          "name": "2Buttons · Final",
+          "url": "https://2buttons-final.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13bffece67e7df63a31970/screenshot_2026-12-05-07-40-51-0000_1b6hgvh4u3s1v45n24rd8msi2.webp"
+        },
+        {
+          "name": "2Buttons · New",
+          "url": "https://2buttonsnew.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13c1c31f9a4c9e84aa7b30/screenshot_2026-12-05-07-48-25-0000_f07bdzm4n6gnema1ssmao3mse.webp"
+        },
+        {
+          "name": "Two Buttons · Wow",
+          "url": "https://duebuttons-wow.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1a662eb1e9c5b1fc4c4cff/screenshot_2026-12-10-08-43-33-0000_puvm68n22l5wjsj333ynw00g9.webp"
+        },
+        {
+          "name": "Two Buttons · Minimal",
+          "url": "https://duebuttons-minimal.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1b27043c825ed5fe057295/screenshot_2026-12-10-22-26-21-0000_x48bqiky1yxgn2xijnrv9dj2x.webp"
+        },
+        {
+          "name": "Duo · Video × Codice",
+          "url": "https://duo-video-codice-3d.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1186f8de3b556c909cb721/screenshot_2026-12-03-15-13-08-0000_58d3vrikjvm8wed717y78vnox.webp"
+        },
+        {
+          "name": "Volume · Studio",
+          "url": "https://volume-studio-3d.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1c71a7d7b1f71a4bb37f71/screenshot_2026-12-11-21-57-02-0000_f42s4s1us53u8oqd4holacqvw.webp"
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "short": "Musica e club",
+      "title": "Musica e club",
+      "lead": "Artisti e club, raccontati in 3D.",
+      "sites": [
+        {
+          "name": "Joseph Capriati",
+          "url": "https://josephcapriati-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b0fae77ad1724388a7b8e32/screenshot_2026-12-02-05-37-01-0000.webp"
+        },
+        {
+          "name": "Anyma · ÆDEN",
+          "url": "https://anyma-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b133d1cf3d5ddfe1ccb234b/screenshot_2026-12-04-22-22-26-0000_k85f5dfqevd4rrfkznyjxg8oy.webp"
+        },
+        {
+          "name": "David Guetta",
+          "url": "https://davidguetta-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b132bebedb2dac2e725beef/screenshot_2026-12-04-21-09-09-0000_fp4cz3z6i99xtkpavhf3m2tn9.webp"
+        },
+        {
+          "name": "Deborah De Luca · She Sleeps",
+          "url": "https://deborahdeluca-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13b3e9ece709791465896a/screenshot_2026-12-05-06-49-23-0000_xxqeqhje34bqirj9qnouqkx4h.webp"
+        },
+        {
+          "name": "Deborah De Luca · Under Pressure",
+          "url": "https://deborahdeluca-under-pressure.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b149fb353708d93916bad7b/screenshot_2026-12-05-23-35-24-0000_yn9k1i7osv38yhpgr1gyhmmor.webp"
+        },
+        {
+          "name": "Giuseppe Ottaviani · Eight",
+          "url": "https://giuseppeottaviani-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13a6012be10b95616454cb/screenshot_2026-12-05-05-50-03-0000_n2123h4nj2wc8s222b4m2uaz4.webp"
+        },
+        {
+          "name": "Giuseppe Ottaviani · The Sound Architect",
+          "url": "https://giuseppeottaviani-sound-architect.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b16d0c0386d82fe8134a907/screenshot_2026-12-07-15-29-10-0000_zzn3vi4iao6k0cuvb6akgt8c3.webp"
+        },
+        {
+          "name": "Indira Paganotto · Psymama",
+          "url": "https://indirapaganotto-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13b3f6d00c3383b868fc61/screenshot_2026-12-05-06-49-35-0000_086gp7zxwcbpk93ar8y6eop5o.webp"
+        },
+        {
+          "name": "DC-10 Ibiza",
+          "url": "https://dc10-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13a5936fe71e14939daef2/screenshot_2026-12-05-05-48-12-0000_ya5qb687t9pbu5x6ryojz3j55.webp"
+        },
+        {
+          "name": "Cavo Paradiso",
+          "url": "https://cavoparadiso-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13a60a938f7319a9a4feb0/screenshot_2026-12-05-05-50-12-0000_eyww3t1d98fhydot59swehu76.webp"
+        },
+        {
+          "name": "Papaya · Zrće Beach",
+          "url": "https://papaya-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b13a9752ad52c259e6baee9/screenshot_2026-12-05-06-04-46-0000_n978c2oesed8izbr6kmjkiw9u.webp"
+        }
+      ]
+    },
+    {
+      "id": "mondi",
+      "short": "Mondi 3D",
+      "title": "Mondi 3D in tempo reale",
+      "lead": "Cinque brand di fantasia, ognuno un mondo da attraversare.",
+      "sites": [
+        {
+          "name": "VISCERA",
+          "url": "https://viscera-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1d378ad353821d2e0be2cb/screenshot_2026-12-12-12-01-20-0000_lxcqamtywmg66oz041zod98b5.webp"
+        },
+        {
+          "name": "STRATUM",
+          "url": "https://stratum-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1d37b3dd19d625ff27523d/screenshot_2026-12-12-12-02-01-0000_h0ck1y4goryhwuh1jqo5toaxn.webp"
+        },
+        {
+          "name": "FREQUENZA",
+          "url": "https://frequenza-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1d2cb1b495af953f469e70/screenshot_2026-12-12-11-15-03-0000_3b0k4z289nj9o2apmhc8318ob.webp"
+        },
+        {
+          "name": "TEMPESTA",
+          "url": "https://tempesta-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1d2d896994f800f52731f8/screenshot_2026-12-12-11-18-39-0000_0g69sz27o0fvky7wyuf0oti99.webp"
+        },
+        {
+          "name": "KINETICA",
+          "url": "https://kinetica-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1d2fddc41adad9cd025268/screenshot_2026-12-12-11-28-34-0000_kuufss0zlrskecsni675d6d3a.webp"
+        }
+      ]
+    },
+    {
       "id": "altri",
       "short": "Altri",
       "title": "Drink, lifestyle e altri",
-      "lead": "Gin, birra, yacht, musica, montagna e sperimentazioni.",
+      "lead": "Gin, birra, moda, prodotti, yacht, montagna e sperimentazioni.",
       "sites": [
         {
           "name": "Gin Mare",
@@ -438,12 +636,6 @@ window.INDICE = {
           "img": "https://d33wubrfki0l68.cloudfront.net/6b0feef6efaf05b6558b3b92/screenshot_2026-12-02-10-12-13-0000.webp"
         },
         {
-          "name": "Joseph Capriati",
-          "url": "https://josephcapriati-3d-concept.netlify.app",
-          "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b0fae77ad1724388a7b8e32/screenshot_2026-12-02-05-37-01-0000.webp"
-        },
-        {
           "name": "Venticento",
           "url": "https://venticento-3d-concept.netlify.app",
           "meta": "",
@@ -466,6 +658,72 @@ window.INDICE = {
           "url": "https://aestetica-gsap-concept.netlify.app",
           "meta": "",
           "img": "https://d33wubrfki0l68.cloudfront.net/6b115cb515da597432699e8f/screenshot_2026-12-03-12-12-48-0000_ak85wun06twhldasq85r9st8c.webp"
+        },
+        {
+          "name": "Rossore",
+          "url": "https://rossore-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1337084b8d1e608d00b964/screenshot_2026-12-04-21-56-34-0000_rqwv7lgkxwhscs9blwzexylv6.webp"
+        },
+        {
+          "name": "Jaked · More Than Skin",
+          "url": "https://jaked-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b192ac7b015138ca99e7dd6/screenshot_2026-12-09-10-17-51-0000_7mfllcw87uw8rk40zx2hy8m3n.webp"
+        },
+        {
+          "name": "Cammarota Sartoria",
+          "url": "https://cammarota-sartoria-3d.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b237dec972120f6f88ff799/screenshot_2026-12-17-06-15-13-0000_7bnaoyu7dqgqy3t2xvp7kxel0.webp"
+        },
+        {
+          "name": "MAYpad32",
+          "url": "https://maypad32-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1dcc505c645fc0e6b8d616/screenshot_2026-12-12-22-36-05-0000_0fs397l3sh0qb1xkcipvivm07.webp"
+        },
+        {
+          "name": "Guscio · Testudo",
+          "url": "https://testudo-guscio.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b091bc20c276bd5291a9b76/screenshot_2026-11-27-05-57-26-0000.webp"
+        },
+        {
+          "name": "Guscio · Carpisa",
+          "url": "https://carpisa-guscio.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b0909fe0ed0d869c5b2632f/screenshot_2026-11-27-04-42-14-0000.webp"
+        },
+        {
+          "name": "Barberia · hero demo",
+          "url": "https://barberia-3d-demo.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1fd4a3af1e2d792a69aad7/screenshot_2026-12-14-11-36-09-0000_4jjwwytrcnwpaolg5jq7q07pc.webp"
+        },
+        {
+          "name": "Onda · Prodotti sull'onda",
+          "url": "https://onda-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b2372347815a897bfed99d0/screenshot_2026-12-17-05-25-09-0000_xkr06jtyql4uc053gq1i0aqp8.webp"
+        },
+        {
+          "name": "Cinevoro",
+          "url": "https://cinevoro-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b1e38f44db37d794a285746/screenshot_2026-12-13-06-19-38-0000_vfw7pqfbst88sj8zxwr48d8fm.webp"
+        },
+        {
+          "name": "Spline Lab",
+          "url": "https://spline-lab-3d-concept.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b22492d2726d3068d6e5e17/screenshot_2026-12-16-08-17-51-0000_8vd3htxf9o0rj9zdoqbei1tlp.webp"
+        },
+        {
+          "name": "Cyborg Mirror",
+          "url": "https://cyborg-mirror.netlify.app",
+          "meta": "",
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b073cc42368c45b47a4290a/screenshot_2026-11-25-19-53-49-0000.webp"
         }
       ]
     }
