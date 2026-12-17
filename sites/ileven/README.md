@@ -814,7 +814,7 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
 ### Privacy policy su GetTerms (richiesta del committente)
 
 - Tolta `privacy.html`: il link "Privacy policy" del footer e quello della casella del modulo contatti puntano a
-  `https://gettermscdn.com/view/nqIUP/privacy/en-us` (pacchetto GetTerms `nqIUP`); `/privacy` e `/privacy.html` fanno redirect 301 a quell'indirizzo
+  `https://gettermscdn.com/view/nqIUP/privacy/it` (pacchetto GetTerms `nqIUP`); `/privacy` e `/privacy.html` fanno redirect 301 a quell'indirizzo
   (`netlify.toml`).
 - **Attenzione** (verificato il 16 dicembre 2026): il pacchetto GetTerms contiene solo la cookie policy e la pagina
   privacy è vuota. Il committente ha scelto di collegarla comunque; va generata la privacy policy nel pannello GetTerms
@@ -830,6 +830,13 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   logo della barra, larghezza massima della hero, etichette dell'ecosistema, scheda della simulazione di failover.
 - Verificato a 1440×900, 1920×1080 e 2560×1440: hero, chi siamo, servizi, ecosistema, metodo, partner, contatti e
   footer, nessun testo che esce dalle sezioni bloccate.
+
+### Policy in italiano
+
+- I link alla cookie policy e alla privacy policy (footer, modulo contatti, redirect di `/privacy`) puntano alla
+  versione italiana di GetTerms (`/view/nqIUP/cookies/it`, `/view/nqIUP/privacy/it`). La cookie policy italiana esiste
+  ("Informativa sui cookie", in vigore dal 6 dicembre 2026); la privacy resta vuota finché non viene generata su GetTerms.
+- Il banner usa `?auto=true`: con il browser in italiano si apre in italiano e il suo link porta già a `/cookies/it`.
 
 ## Checklist
 

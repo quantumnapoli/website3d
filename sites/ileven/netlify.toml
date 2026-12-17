@@ -15,12 +15,12 @@
 # l'informativa privacy è quella ospitata da GetTerms (pacchetto nqIUP): i vecchi indirizzi del sito portano lì
 [[redirects]]
   from = "/privacy"
-  to = "https://gettermscdn.com/view/nqIUP/privacy/en-us"
+  to = "https://gettermscdn.com/view/nqIUP/privacy/it"
   status = 301
   force = true
 
 [[redirects]]
   from = "/privacy.html"
-  to = "https://gettermscdn.com/view/nqIUP/privacy/en-us"
+  to = "https://gettermscdn.com/view/nqIUP/privacy/it"
   status = 301
   force = true
