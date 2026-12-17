@@ -42,9 +42,13 @@ gsap.to(rail, {
 const prog = { seamA: 0, seamB: 0, seamC: 0 };
 // cucitura hero → fallo-come-vuoi: il tratto di scroll in cui lo stage dell'hero esce e quello nuovo entra.
 // Le strisce gialle viaggiano su questo tratto (e non sul progresso delle due sezioni): niente più schermo giallo vuoto.
+// Durante la cucitura lo stage di 02 resta fisso a schermo pieno (classe is-held): niente sezione che sale
+// dal basso con il video fermo al primo frame; le strisce chiudono sull'hero e riaprono sul video che già scorre.
+const dropStage = $('.drop__stage');
 ScrollTrigger.create({
   trigger: '#drop', start: 'top bottom', end: 'top top',
   onUpdate: (st) => { prog.seamA = st.progress; }, onRefresh: (st) => { prog.seamA = st.progress; },
+  onToggle: (st) => dropStage.classList.toggle('is-held', st.isActive),
 });
 // seamB: costruzione → "Tieni tutto?" (colata di cheddar) · seamC: finale → outro (apertura a iride)
 [['#base', 'seamB'], ['#outro', 'seamC']].forEach(([trigger, key]) => ScrollTrigger.create({
@@ -819,7 +823,8 @@ function frame(t, dt, ptr) {
   const hr = rectOf(heroStage);
   const br = rectOf(buildStage);
   const fr = rectOf(finaleSec);
-  const heroVis = hr.bottom > 0 && hr.top < innerHeight;
+  // durante la cucitura 01 → 02 lo stage di 02 è fisso sopra l'hero: i rulli non vanno più disegnati
+  const heroVis = hr.bottom > 0 && hr.top < innerHeight && prog.seamA <= 0;
   const buildVis = br.bottom > 0 && br.top < innerHeight;
   const finVis = fr.bottom > 0 && fr.top < innerHeight;
   const next = heroVis ? 'reels' : buildVis ? 'build' : finVis ? 'finale' : 'none';
@@ -1023,18 +1028,20 @@ gsap.ticker.add(() => {
   pointer.sx += (pointer.x - pointer.sx) * 0.08;
   pointer.sy += (pointer.y - pointer.sy) * 0.08;
 
-  // 01 → 02 strisce del bun: entrano e escono nel tratto di scroll in cui le due sezioni si danno il cambio
+  // 01 → 02 strisce del bun: entrano sull'ultimo tratto dell'hero (schermo coperto quando l'hero si sblocca)
+  // ed escono sulla prima metà della cucitura, mentre lo stage di 02 è già fermo a schermo pieno
   const sa = prog.seamA;
   stripeBars.forEach((b, i) => {
     const dir = i % 2 ? 1 : -1;
-    const inn = eio(range(sa, i * 0.035, 0.4 + i * 0.03));
-    const out = eio(range(sa, 0.5 + i * 0.03, 0.98));
+    const inn = eio(range(prog.hero, 0.66 + i * 0.03, 0.9 + i * 0.018));
+    const out = eio(range(sa, 0.04 + i * 0.035, 0.48 + i * 0.03));
     const x = out > 0 ? -dir * out * 130 : dir * (1 - inn) * 130;
     put(b, 'transform', `translateX(${x.toFixed(2)}%)`);
   });
 
   // 02 video + iris blu
-  vDrop.to(range(prog.drop, 0.04, 0.8));
+  // il video scorre già durante la cucitura (100vh) e poi lungo la sezione (240vh): mai un frame fermo a vista
+  vDrop.to(range((sa * 100 + prog.drop * 240) / 340, 0.02, 0.84));
   put(dropIris, 'transform', `scale(${eio(range(prog.drop, 0.86, 1)).toFixed(4)})`);
 
   // 03 build: passo corrente, slot, combinazioni
