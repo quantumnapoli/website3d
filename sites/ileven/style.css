@@ -30,14 +30,16 @@
   --f-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --pad: clamp(20px, 4.2vw, 72px);
-  --nav-h: 76px;
+  --nav-h: 4.75rem;
   --slant: 0.488; /* tan(26°): l'inclinazione delle barre del logo rispetto alla verticale */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--ink); }
+/* schermi grandi: tutta la tipografia è in rem, quindi cresce con la radice. 16px fino a 1280px di larghezza,
+   poi +0,55px ogni 100px (circa 19,5px a 1920, 23px a 2560), al massimo 24px. Rispetta la dimensione scelta nel browser. */
+html { -webkit-text-size-adjust: 100%; background: var(--ink); font-size: clamp(100%, calc(100% + (100vw - 1280px) * 0.0055), 150%); }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -111,7 +113,7 @@ em { font-style: normal; color: var(--orange); }
 }
 .nav.is-solid { background: rgba(6, 10, 18, 0.9); }
 .nav.is-hidden { transform: translateY(-100%); }
-.nav__logo { position: relative; display: block; width: 112px; flex: none; }
+.nav__logo { position: relative; display: block; width: 7rem; flex: none; }
 .nav__logo img { width: 100%; height: auto; }
 .nav__logo-light { position: absolute; inset: 0; opacity: 0; }
 .nav__links { margin-left: auto; }
@@ -149,7 +151,7 @@ em { font-style: normal; color: var(--orange); }
 
 /* ---------- 01 hero ---------- */
 .hero { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--nav-h) + 4vh) var(--pad) 120px; }
-.hero__inner { position: relative; max-width: min(64vw, 1100px); }
+.hero__inner { position: relative; max-width: min(64vw, 69rem); }
 .hero__title {
   margin: 28px 0 32px;
   font-size: clamp(2.4rem, 5.4vw, 6.2rem);
@@ -256,7 +258,7 @@ em { font-style: normal; color: var(--orange); }
 .eco__head { position: relative; z-index: 2; max-width: 30rem; }
 .eco__head h2 { margin-top: 20px; font-size: clamp(1.6rem, 2.5vw, 2.6rem); }
 .eco__text { margin-top: 22px; color: #c3ccd8; max-width: 26rem; }
-.eco__hubs li { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; width: max-content; max-width: 210px; margin: 0; text-align: center; will-change: transform; }
+.eco__hubs li { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; width: max-content; max-width: 13rem; margin: 0; text-align: center; will-change: transform; }
 .eco__hubs b { font-size: 1rem; font-weight: 500; }
 .eco__hubs li { text-shadow: 0 0 6px var(--ink), 0 0 14px var(--ink), 0 0 24px var(--ink); transition: color .3s; }
 .eco__hubs li:hover b { color: var(--orange-hi); }
@@ -418,7 +420,7 @@ em { font-style: normal; color: var(--orange); }
 .drill__btn i { width: 8px; height: 8px; border-radius: 50%; background: var(--alert); box-shadow: 0 0 0 0 rgba(255, 61, 46, 0.6); animation: beacon 1.6s ease-out infinite; }
 @keyframes beacon { to { box-shadow: 0 0 0 10px rgba(255, 61, 46, 0); } }
 .drill__btn[aria-disabled='true'] { opacity: 0.55; cursor: progress; }
-.drill { position: absolute; left: 30%; top: calc(var(--nav-h) + 4vh + 150px); width: min(300px, 21vw); padding: 18px 20px 16px; border-left: 1px solid var(--line); visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .45s var(--ease-out), transform .45s var(--ease-out), visibility 0s .45s; }
+.drill { position: absolute; left: 30%; top: calc(var(--nav-h) + 4vh + 150px); width: min(19rem, 21vw); padding: 18px 20px 16px; border-left: 1px solid var(--line); visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .45s var(--ease-out), transform .45s var(--ease-out), visibility 0s .45s; }
 .drill.is-on { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .drill__head { display: flex; align-items: center; gap: 10px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); }
 .drill__head i { width: 8px; height: 8px; border-radius: 50%; background: var(--alert); }
@@ -519,7 +521,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
 }
 
 @media (max-width: 900px) {
-  :root { --nav-h: 64px; }
+  :root { --nav-h: 4rem; }
   .nav { gap: 16px; }
   .nav__links, .nav .btn--nav { display: none; }
   .nav__toggle { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; min-height: 44px; padding: 0 4px; font: 500 0.75rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; }

@@ -821,6 +821,16 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   (app.getterms.io/policy/nqIUP) perché la pagina mostri il testo.
 - Il pulsante "Preferenze cookie" e la X del banner restano nella home (vedi la sezione sul consenso).
 
+### Tipografia sugli schermi grandi (richiesta: "i font si vedono troppo piccoli")
+
+- Tutta la tipografia è in `rem`: la radice ora cresce con la larghezza oltre 1280 px
+  (`clamp(100%, 100% + (100vw - 1280px) × 0,0055, 150%)`): 16 px fino a 1280, 16,9 a 1440, 19,5 a 1920, 23 a 2560,
+  al massimo 24. Telefoni e tablet invariati; rispetta la dimensione del carattere scelta nel browser.
+- Passati in `rem` anche gli elementi in px legati al testo: altezza della barra (`--nav-h` 4,75rem, 4rem sotto 900 px),
+  logo della barra, larghezza massima della hero, etichette dell'ecosistema, scheda della simulazione di failover.
+- Verificato a 1440×900, 1920×1080 e 2560×1440: hero, chi siamo, servizi, ecosistema, metodo, partner, contatti e
+  footer, nessun testo che esce dalle sezioni bloccate.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale
