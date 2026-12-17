@@ -11,7 +11,7 @@ const HEROES = [
   {
     id: 'tazze', nav: 'Tazze', theme: 'light', bg: '#efe6d8', kind: 'cup',
     kicker: 'Onda Coffee · da asporto', title: 'Il caffè che segue la corrente',
-    lead: 'Otto bicchieri di carta in fila su un\'onda. Scorri per farli passare, trascinali o passaci sopra con il mouse.',
+    lead: 'Una giostra: i bicchieri girano in tondo, vengono verso di te e tornano indietro. Scorri o trascina per farla girare, tocca un bicchiere per guardarlo da vicino.',
     items: [
       { name: 'Espresso', sub: 'Caffè', c: '#7a2a1c', ink: '#f6ecdc' },
       { name: 'Americano', sub: 'Caffè lungo', c: '#c9a35a', ink: '#2a1612' },
@@ -26,7 +26,7 @@ const HEROES = [
   {
     id: 'tazzine', nav: 'Tazzine', theme: 'dark', bg: '#22140f', kind: 'espresso',
     kicker: 'Onda Espresso · al banco', title: 'Una tazzina dopo l\'altra',
-    lead: 'Porcellana smaltata, piattino e crema in superficie. L\'onda le porta avanti senza versare una goccia.',
+    lead: 'Una fila che serpeggia avanti e indietro come una corrente, senza versare una goccia. Tocca una tazzina per girarla e ingrandirla.',
     items: [
       { name: 'Ristretto', sub: 'Espresso', c: '#f4efe6' },
       { name: 'Lungo', sub: 'Espresso', c: '#b4532f' },
@@ -41,7 +41,7 @@ const HEROES = [
   {
     id: 'bottiglie', nav: 'Bottiglie', theme: 'light', bg: '#e9ddd2', kind: 'bottle',
     kicker: 'Onda Cantina · vini', title: 'Otto vini, una sola onda',
-    lead: 'Vetro scuro e vetro chiaro, capsule metalliche ed etichette di carta. Il vino si vede dove il vetro lo lascia vedere.',
+    lead: 'Un\'onda lunga attraversa la fila: solleva una bottiglia alla volta, la porta verso di te e la riappoggia. Toccane una per vederla da vicino.',
     items: [
       { name: 'Aglianico',   sub: 'Rosso',  shape: 'bordeaux', glass: 0x1d2a18, flint: false, cap: 0x6e1a28, paper: '#f3ead9', ink: '#2a1316', mark: '#6e1a28' },
       { name: 'Falanghina',  sub: 'Bianco', shape: 'burgundy', glass: 0xd9e4cf, flint: true,  wine: 0xd9a92e, cap: 0xc9a24a, paper: '#2a1316', ink: '#efe6d8', mark: '#c9a24a' },
@@ -56,7 +56,7 @@ const HEROES = [
   {
     id: 'lattine', nav: 'Lattine', theme: 'dark', bg: '#10302b', kind: 'can',
     kicker: 'Onda Birra · in lattina', title: 'Fresca, in fila, in movimento',
-    lead: 'Alluminio spazzolato, linguetta e grafica a tutto giro. Girano su se stesse mentre l\'onda le solleva.',
+    lead: 'Una ola su due file: le lattine saltano una dopo l\'altra, fanno un giro in aria e riatterrano. Toccane una per girarla e ingrandirla.',
     items: [
       { name: 'Lager', sub: 'Bionda', c: '#e9b949', ink: '#1a1414', alt: '#d9662b' },
       { name: 'IPA', sub: 'Luppolata', c: '#2f7a4e', ink: '#f6ecdc', alt: '#e9d36a' },
@@ -247,6 +247,12 @@ const paperBump = () => once('paperBump', () => dataTex(512, 512, (g, w, h) => {
     g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
   }
 }, [3, 2]));
+// ombra a terra: macchia morbida, densa al centro (contatto) e sfumata ai bordi (penombra)
+const blobTex = () => once('blob', () => canvasTex(256, 256, (g, w) => {
+  const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  [[0, 0.95], [0.18, 0.8], [0.4, 0.42], [0.65, 0.14], [0.85, 0.04], [1, 0]].forEach(([o, a]) => gr.addColorStop(o, `rgba(255,255,255,${a})`));
+  g.fillStyle = gr; g.fillRect(0, 0, w, w);
+}));
 const ridgeBump = () => once('ridgeBump', () => dataTex(256, 16, (g, w, h) => {
   for (let x = 0; x < w; x += 4) { g.fillStyle = x % 8 ? '#6a6a6a' : '#a0a0a0'; g.fillRect(x, 0, 4, h); }
 }, [6, 1]));
@@ -524,6 +530,116 @@ function makeCan(it, i) {
   return { obj: root, hit: sleeve, baseRotX: 0.1 };
 }
 
+// ================================================================ coreografie: una per sezione
+// u = posizione lungo la fila (avanza con scroll, trascinamento e deriva); t = tempo.
+const wrapL = (v, L) => ((((v + L / 2) % L) + L) % L) - L / 2;
+const POSES = {
+  // 1. giostra: un anello in profondità, i bicchieri vengono avanti e tornano dietro
+  cup(h, u, i, t) {
+    const th = (u / h.L) * Math.PI * 2;
+    const R = isMobile ? 1.8 : 3.9, Rz = isMobile ? 2.1 : 2.7;
+    return {
+      x: Math.sin(th) * R, z: Math.cos(th) * Rz - Rz * 0.72,
+      y: Math.sin(th * 2 - t * 2.2) * 0.12 + Math.cos(th) * 0.06,
+      rz: -Math.sin(th) * 0.12, rx: 0, ry: th * 0.85, f: Math.abs(th),
+    };
+  },
+  // 2. corrente: la fila serpeggia avanti e indietro, le tazzine restano dritte e seguono la direzione
+  espresso(h, u, i, t) {
+    const k = isMobile ? 1.25 : 0.75, Z = isMobile ? 1.4 : 1.8;
+    const ph = u * k - t * 1.3;
+    return {
+      x: u, z: Math.sin(ph) * Z - 0.3, y: Math.sin(u * 0.45 + t * 1.1) * 0.05,
+      rz: Math.cos(ph) * 0.03, rx: 0, ry: -Math.atan(Math.cos(ph) * Z * k) * 0.45, f: Math.abs(u),
+    };
+  },
+  // 3. onda lunga: una cresta attraversa la fila, solleva una bottiglia alla volta e la porta in avanti
+  bottle(h, u, i, t) {
+    const c = h.L / 2 - ((t * 2.9) % h.L);
+    const d = wrapL(u - c, h.L);
+    const g = Math.exp(-(d * d) / (2 * 1.05 * 1.05));
+    return {
+      x: u, y: g * (isMobile ? 0.6 : 0.7) + Math.sin(u * 0.5 + t * 1.4) * 0.03, z: g * 2.4 - 0.3,
+      rz: -d * g * 0.3, rx: -g * 0.1, ry: -d * g * 0.9, f: Math.abs(u),
+    };
+  },
+  // 4. ola su due file: ogni lattina salta quando passa l'onda, fa un giro in aria e atterra schiacciandosi un poco
+  can(h, u, i, t) {
+    const ph = u * 0.7 - t * 4.6;
+    const m = ((ph % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const win = 2.1, land = 0.45;
+    let jump = 0, flip = 0, sq = 0, s = 0;
+    if (m < win) { s = m / win; jump = Math.sin(s * Math.PI); flip = 0.5 - 0.5 * Math.cos(s * Math.PI); }
+    else if (m < win + land) sq = Math.sin(((m - win) / land) * Math.PI) * 0.09;
+    return {
+      x: u, z: i % 2 ? -1.1 : 0.6, y: Math.pow(jump, 1.3) * (isMobile ? 0.95 : 1.3),
+      rz: 0, rx: Math.sin(s * Math.PI) * 0.3, ry: flip * Math.PI * 2, sq, f: Math.abs(u) + (i % 2 ? 0.01 : 0),
+    };
+  },
+};
+
+// ================================================================ ispezione del singolo pezzo
+// tocco o clic: il pezzo viene in primo piano; trascinare ruota, rotella / pizzico / + − ingrandiscono.
+const FOCUS = { x: 0, y: isMobile ? 0.3 : 0.42, z: isMobile ? 4.2 : 4.8 }; // al centro della visuale
+const ZOOMBASE = { cup: 1.0, espresso: 0.95, bottle: 0.95, can: 1.05 };
+const inspect = { h: null, o: null, yaw: 0, pitch: 0, zoom: 1, vYaw: 0, vPitch: 0, el: document.querySelector('.inspect') };
+let pick = () => null;
+function openInspect(h, o) {
+  inspect.h = h; inspect.o = o;
+  inspect.yaw = 0; inspect.pitch = 0.12; inspect.zoom = 1; inspect.vYaw = 0.9; inspect.vPitch = 0;
+  inspect.el.querySelector('[data-iname]').textContent = o.item.name;
+  inspect.el.querySelector('[data-itype]').textContent = o.item.sub;
+  inspect.el.hidden = false;
+  document.documentElement.classList.add('is-inspecting');
+  requestAnimationFrame(() => inspect.el.classList.add('is-on'));
+  inspect.el.querySelector('.inspect__close').focus({ preventScroll: true });
+}
+function closeInspect() {
+  if (!inspect.o) return;
+  inspect.o = null; inspect.h = null;
+  inspect.el.classList.remove('is-on');
+  document.documentElement.classList.remove('is-inspecting');
+  setTimeout(() => { if (!inspect.o) inspect.el.hidden = true; }, 350);
+}
+(() => {
+  const el = inspect.el;
+  const pts = new Map();
+  let pinch0 = 0, zoom0 = 1;
+  const setZoom = (z) => { inspect.zoom = Math.min(1.9, Math.max(0.55, z)); };
+  el.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    el.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = inspect.zoom; }
+  });
+  el.addEventListener('pointermove', (e) => {
+    const p = pts.get(e.pointerId);
+    if (!p) return;
+    if (pts.size === 1) {
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      inspect.yaw += dx * 0.011; inspect.pitch = Math.max(-1.2, Math.min(1.2, inspect.pitch + dy * 0.008));
+      inspect.vYaw = dx * 0.6; inspect.vPitch = dy * 0.4;
+    }
+    p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; setZoom(zoom0 * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, pinch0)); }
+  });
+  // il livello copre tutto: niente scroll della pagina finché è aperto (né rotella né touch)
+  el.addEventListener('touchmove', (e) => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); setZoom(inspect.zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  el.querySelector('[data-zin]').addEventListener('click', () => setZoom(inspect.zoom * 1.25));
+  el.querySelector('[data-zout]').addEventListener('click', () => setZoom(inspect.zoom / 1.25));
+  el.querySelector('.inspect__close').addEventListener('click', closeInspect);
+  addEventListener('keydown', (e) => {
+    if (!inspect.o) return;
+    if (e.key === 'Escape') closeInspect();
+    if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) e.preventDefault();
+    if (e.key === 'ArrowLeft') inspect.vYaw = -2; if (e.key === 'ArrowRight') inspect.vYaw = 2;
+    if (e.key === '+' || e.key === '=') setZoom(inspect.zoom * 1.2); if (e.key === '-') setZoom(inspect.zoom / 1.2);
+  });
+})();
+
 const MAKERS = { cup: makeCup, espresso: makeEspresso, bottle: makeBottle, can: makeCan };
 // regia per tipo di prodotto: passo, scala, ampiezza dell'onda (bassa: un'onda morbida), quota
 const LAYOUT = {
@@ -544,7 +660,7 @@ async function buildScene() {
 
   const M = isMobile;
   const camZ = M ? 13 : 11;
-  const stage = createStage({ fov: 28, cameraPosition: [0, 0.2, camZ], exposure: 1.05 });
+  const stage = createStage({ fov: 28, cameraPosition: [0, 1.1, camZ], exposure: 1.05 });
   const { scene, camera, renderer } = stage;
   scene.environment = studioEnv(renderer);
   scene.add(new THREE.HemisphereLight(0xfff4e6, 0x6b4a3a, 0.7));
@@ -561,6 +677,11 @@ async function buildScene() {
   const fill = new THREE.DirectionalLight(0xffe2c4, 0.35); fill.position.set(0, -4, 5); scene.add(fill); // rimbalzo caldo dal basso
   const rim = new THREE.DirectionalLight(0xffd9b0, 1.1); rim.position.set(5, 2, -4); scene.add(rim);
   const halfH = camZ * Math.tan(THREE.MathUtils.degToRad(14));
+  const blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
+  // ingombro a terra, quota del fondo e distanza di riposo dal pavimento (unità del modello)
+  const FOOT = { cup: 0.5, espresso: 1.5, bottle: 0.4, can: 0.41 };
+  const BOT = { cup: 0.98, espresso: 0.76, bottle: 1.3, can: 1.0 };
+  const REST = { cup: 0.26, espresso: 0.18, bottle: 0.24, can: 0.12 };
 
   HEROES.forEach((h) => {
     const lay = LAYOUT[h.kind];
@@ -581,8 +702,21 @@ async function buildScene() {
       root.scale.setScalar(h.scale);
       root.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; } });
       h.group.add(root);
-      return { root, tilt, spinG, hit: made.hit, baseRotX: made.baseRotX, hover: 0, spin: 0, side: i % 2 ? 1 : -1 };
+      const shadow = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex(), color: 0x000000, transparent: true, depthWrite: false, opacity: 0.5 }));
+      shadow.renderOrder = -1;
+      h.group.add(shadow);
+      const o = { root, tilt, spinG, shadow, item: it, hit: made.hit, baseRotX: made.baseRotX, hover: 0, spin: 0, insp: 0, side: i % 2 ? 1 : -1 };
+      root.userData.o = o;
+      return o;
     });
+    h.floor = -BOT[h.kind] * h.scale - REST[h.kind];
+    h.shadowBase = h.theme === 'dark' ? 0.78 : 0.5;
+    if (!M) {
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.ShadowMaterial({ opacity: h.theme === 'dark' ? 0.3 : 0.14 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = h.floor; floor.receiveShadow = true;
+      h.group.add(floor);
+    }
+    h.insp = 0;
     h.cur = 0; h.prev = 0; h.energy = 0;
 
     // trascinamento orizzontale (mouse e touch: touch-action pan-y lascia libero lo scroll verticale)
@@ -600,8 +734,12 @@ async function buildScene() {
     const end = () => { dragging = false; h.dragging = false; };
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => h.stageEl.addEventListener(ev, end));
     h.stageEl.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) h.drag += e.deltaX * perPx(); }, { passive: true });
-    h.stageEl.addEventListener('click', () => {
-      if (h.hovered && Math.abs(h.dragVel) < 2) gsap.to(h.hovered, { spin: h.hovered.spin + Math.PI * 2, duration: 1.4, ease: 'power3.inOut' });
+    let downX = 0, downY = 0, downT = 0;
+    h.stageEl.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; downT = performance.now(); });
+    h.stageEl.addEventListener('pointerup', (e) => {
+      if (inspect.o || Math.hypot(e.clientX - downX, e.clientY - downY) > 8 || performance.now() - downT > 450) return;
+      const o = pick(h, e.clientX, e.clientY);
+      if (o) openInspect(h, o);
     });
   });
 
@@ -629,12 +767,23 @@ async function buildScene() {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2(9, 9);
   const finePointer = matchMedia('(pointer: fine)').matches;
+  const rayObj = (h, v) => {
+    ray.setFromCamera(v, camera);
+    const hit = ray.intersectObjects(h.objs.map((o) => o.root), true)[0];
+    let n = hit && hit.object;
+    while (n && !n.userData.o) n = n.parent;
+    return n ? n.userData.o : null;
+  };
+  pick = (h, cx, cy) => rayObj(h, new THREE.Vector2((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1));
   if (finePointer) addEventListener('pointermove', (e) => ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), { passive: true });
 
   stage.onFrame((t, dt, p) => {
     const worldPerPxV = (2 * halfH) / innerHeight;
     let anyVisible = false, pointerCursor = false;
     const wt = reducedMotion ? 0 : t * 0.4;
+    if (inspect.o && !reducedMotion) { // inerzia: il pezzo continua a girare piano dopo il trascinamento
+      inspect.yaw += inspect.vYaw * dt; inspect.vYaw += (0.25 - inspect.vYaw) * (1 - Math.exp(-dt * 1.2));
+    }
 
     HEROES.forEach((h) => {
       // la scena segue lo stage sticky: entra dal basso, resta ferma, esce in alto
@@ -655,27 +804,38 @@ async function buildScene() {
       const A = (reducedMotion ? 0.15 : h.A) + h.energy;
 
       h.hovered = null;
-      if (finePointer && !h.dragging && Math.abs(top) < 2) {
-        ray.setFromCamera(ndc, camera);
-        const hit = ray.intersectObjects(h.objs.map((o) => o.hit), false)[0];
-        if (hit) h.hovered = h.objs.find((o) => o.hit === hit.object);
+      if (finePointer && !h.dragging && !inspect.o && Math.abs(top) < 2) {
+        h.hovered = rayObj(h, ndc);
         if (h.hovered) pointerCursor = true;
       }
 
       const L = h.L;
+      h.insp += ((inspect.h === h ? 1 : 0) - h.insp) * (1 - Math.exp(-dt * 6));
+      const local = new THREE.Vector3(FOCUS.x, FOCUS.y - h.group.position.y, FOCUS.z);
       let best = 0, bestD = Infinity;
       h.objs.forEach((o, i) => {
-        const x = ((((i * h.S - h.cur + L / 2) % L) + L) % L) - L / 2;
-        const ph = x * h.k - wt;
-        const y = Math.sin(ph) * A;
-        const slope = Math.cos(ph) * A * h.k;
-        o.hover += ((o === h.hovered ? 1 : 0) - o.hover) * Math.min(1, dt * 8);
-        o.root.position.set(x, y + o.hover * 0.16, Math.cos(ph) * 0.22 - x * x * 0.018);
-        o.tilt.rotation.z = Math.atan(slope) * 0.45 + o.side * 0.06;
-        o.tilt.rotation.x = o.baseRotX + Math.sin(ph) * 0.025;
-        o.spinG.rotation.y = -x * 0.2 + Math.sin(t * 0.3 + i * 1.7) * 0.12 + o.spin + vel * 0.008 + o.hover * 0.35;
-        o.root.scale.setScalar(h.scale * (1 + o.hover * 0.06));
-        if (Math.abs(x) < bestD) { bestD = Math.abs(x); best = i; }
+        const u = ((((i * h.S - h.cur + L / 2) % L) + L) % L) - L / 2;
+        const P = POSES[h.kind](h, u, i, wt);
+        o.hover += ((o === h.hovered && !inspect.o ? 1 : 0) - o.hover) * Math.min(1, dt * 8);
+        o.insp += ((inspect.o === o ? 1 : 0) - o.insp) * (1 - Math.exp(-dt * 5));
+        const back = h.insp * (1 - o.insp);              // gli altri si fanno da parte durante l'ispezione
+        const e = o.insp * o.insp * (3 - 2 * o.insp);    // smoothstep
+        const wx = P.x, wy = P.y + o.hover * 0.16 - back * 4.2, wz = P.z - back * 1.5; // gli altri scendono sotto il pavimento
+        o.root.position.set(wx + (local.x - wx) * e, wy + (local.y - wy) * e, wz + (local.z - wz) * e);
+        const ry = P.ry + Math.sin(t * 0.3 + i * 1.7) * 0.08 + o.spin + vel * 0.006 + o.hover * 0.35;
+        o.tilt.rotation.z = P.rz * (1 - e);
+        o.tilt.rotation.x = (o.baseRotX + P.rx) * (1 - e) + inspect.pitch * e;
+        o.spinG.rotation.y = ry * (1 - e) + inspect.yaw * e;
+        const sc = h.scale * (1 + o.hover * 0.06) * (1 - back * 0.8) * (1 + (inspect.zoom * ZOOMBASE[h.kind] - 1) * e);
+        o.root.scale.set(sc * (1 + (P.sq || 0) * 0.5), sc * (1 - (P.sq || 0)), sc * (1 + (P.sq || 0) * 0.5));
+
+        // ombra a terra: stretta e scura quando l'oggetto è vicino al pavimento, larga e tenue quando sale
+        const gap = Math.max(0, o.root.position.y - BOT[h.kind] * sc - h.floor);
+        const size = FOOT[h.kind] * sc * 2.4 * (1 + gap * 0.75);
+        o.shadow.position.set(o.root.position.x + gap * 0.18, h.floor + 0.002, o.root.position.z - gap * 0.12);
+        o.shadow.scale.set(size, 1, size * 0.85);
+        o.shadow.material.opacity = h.shadowBase / (1 + gap * 2.4) * (1 - e * 0.6);
+        if (P.f < bestD) { bestD = P.f; best = i; }
       });
       setActive(h, best);
 
@@ -694,8 +854,8 @@ async function buildScene() {
     stage.setActive(anyVisible);
     document.documentElement.style.cursor = pointerCursor ? 'pointer' : '';
     camera.position.x = p.sx * 0.35;
-    camera.position.y = 0.2 + p.sy * 0.22;
-    camera.lookAt(0, 0.12, 0);
+    camera.position.y = 1.1 + p.sy * 0.22;
+    camera.lookAt(0, 0.05, 0);
   });
 }
 

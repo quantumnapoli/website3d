@@ -61,7 +61,26 @@ html[data-theme="dark"] .nav__logo { color: var(--fg); }
 .no-webgl .hero__stage { position: relative; }
 .no-webgl .hero__hint, .no-webgl .hero__progress { display: none; }
 
+/* ispezione del singolo pezzo: livello trasparente che cattura i gesti, l'oggetto resta visibile nel canvas */
+.inspect { position: fixed; inset: 0; z-index: 30; touch-action: none; cursor: grab; opacity: 0; transition: opacity .35s ease; }
+.inspect:active { cursor: grabbing; }
+.inspect.is-on { opacity: 1; }
+.inspect__head { position: absolute; left: var(--gutter); top: 96px; }
+.inspect__type { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
+.inspect__name { margin: 0; font: italic 500 clamp(40px, 5vw, 76px)/1 var(--display); color: var(--fg); }
+.inspect__hint { position: absolute; left: 50%; bottom: 34px; margin: 0; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2 * var(--gutter)); text-align: center; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+.inspect__tools { position: absolute; right: var(--gutter); top: 90px; display: flex; gap: 10px; }
+.inspect__tools button { min-width: 48px; height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); color: var(--fg); font-size: 15px; font-weight: 600; letter-spacing: .06em; white-space: nowrap; background: color-mix(in srgb, var(--fg) 8%, transparent); backdrop-filter: blur(6px); transition: background .2s, color .2s; }
+.inspect__tools button:hover, .inspect__tools button:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.inspect__tools [data-zin], .inspect__tools [data-zout] { padding: 0; font-size: 22px; }
+.inspect__close span { margin-left: 6px; }
+html.is-inspecting .hero__copy, html.is-inspecting .hero__now, html.is-inspecting .hero__count, html.is-inspecting .hero__index, html.is-inspecting .hero__progress, html.is-inspecting .nav__links { opacity: 0; pointer-events: none; transition: opacity .35s; }
+.hero__copy, .hero__now, .hero__count, .hero__index, .hero__progress, .nav__links { transition: opacity .35s; }
+
 @media (max-width: 760px) {
+  .inspect__head { top: 78px; }
+  .inspect__tools { top: auto; bottom: 64px; right: 50%; transform: translateX(50%); }
+  .inspect__hint { bottom: 26px; font-size: 11px; letter-spacing: .12em; }
   .nav__links { display: none; }
   .hero { height: 300vh; }
   .hero__index { top: 76px; }

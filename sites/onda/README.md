@@ -47,6 +47,22 @@
 - **Bottiglie**: vetro chiaro con effetto Fresnel e spessore, fondo rientrante, vino più denso, oro a caldo sulle etichette, capsula zigrinata.
 - **Lattine**: alluminio spazzolato (anisotropia), collo a gradini, linguetta vera, condensa in rilievo sulla stampa.
 
+## Revisione 3 — una coreografia per sezione, profondità, ispezione del pezzo
+
+> le onde devono essere diverse per ognuno, deve sembrare. un 3d quindi devi mettere le ombre che si avvicinano e si allontantno
+> fai qualcosa di wow, una per ogni sezione!
+>
+> dammi anche la possibilità di far girare o ingrandire ogni singolo pezzo
+
+- **Tazze — giostra**: anello in profondità, i bicchieri vengono avanti e tornano dietro girando su se stessi.
+- **Tazzine — corrente**: la fila serpeggia avanti e indietro (asse z), le tazzine restano dritte e seguono la direzione.
+- **Bottiglie — onda lunga**: una cresta attraversa la fila, solleva una bottiglia alla volta e la porta verso chi guarda.
+- **Lattine — ola**: due file sfalsate, ogni lattina salta al passaggio dell'onda, fa un giro in aria e atterra schiacciandosi.
+- **Ombre**: camera più alta (pavimento in prospettiva); per ogni pezzo un'ombra di contatto che si stringe e scurisce
+  vicino a terra e si allarga e sfuma quando sale; su desktop anche l'ombra vera della luce principale sul pavimento.
+- **Ispezione**: tocco/clic su un pezzo → viene in primo piano, gli altri scendono; trascinamento per ruotare (con inerzia),
+  rotella / pizzico / pulsanti + − per lo zoom, Chiudi o Esc per rimetterlo sull'onda.
+
 ## Pubblicazione
 
 - Netlify: `onda-3d-concept` → https://onda-3d-concept.netlify.app (deploy via API con zip della cartella).
