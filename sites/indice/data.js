@@ -438,24 +438,6 @@ window.INDICE = {
           "img": "https://d33wubrfki0l68.cloudfront.net/6b2384be1d1e25c35d8097f3/screenshot_2026-12-17-06-44-22-0000_wn26mipnkoclijl0tkr2gwc8t.webp"
         },
         {
-          "name": "2Buttons · Final",
-          "url": "https://2buttons-final.netlify.app",
-          "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b13bffece67e7df63a31970/screenshot_2026-12-05-07-40-51-0000_1b6hgvh4u3s1v45n24rd8msi2.webp"
-        },
-        {
-          "name": "2Buttons · New",
-          "url": "https://2buttonsnew.netlify.app",
-          "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b13c1c31f9a4c9e84aa7b30/screenshot_2026-12-05-07-48-25-0000_f07bdzm4n6gnema1ssmao3mse.webp"
-        },
-        {
-          "name": "Two Buttons · Wow",
-          "url": "https://duebuttons-wow.netlify.app",
-          "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b1a662eb1e9c5b1fc4c4cff/screenshot_2026-12-10-08-43-33-0000_puvm68n22l5wjsj333ynw00g9.webp"
-        },
-        {
           "name": "Two Buttons · Minimal",
           "url": "https://duebuttons-minimal.netlify.app",
           "meta": "",

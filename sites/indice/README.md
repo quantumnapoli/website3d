@@ -27,7 +27,7 @@ dominio proprio, gli scraper, i test e i progetti con nome generato a caso.
 Richiesta del committente: "si aggiungi anche altro che ci siamo persi, tipo race e vedi tu".
 
 - Aggiunti i concept pubblicati dopo il 3/12 (e tre rimasti fuori prima: Guscio Testudo, Guscio Carpisa, Cyborg Mirror).
-- Nuove sezioni: **Two Buttons** (versioni del sito dello studio, Loft, Race, Test drive, Duo, Volume), **Musica e club**
+- Nuove sezioni: **Two Buttons** (versioni del sito dello studio (Final, New e Wow poi eliminate anche da Netlify su richiesta), Loft, Race, Test drive, Duo, Volume), **Musica e club**
   (Anyma, David Guetta, Deborah De Luca, Giuseppe Ottaviani, Indira Paganotto, DC-10, Cavo Paradiso, Papaya; Joseph Capriati
   spostato qui da "Altri"), **Mondi 3D in tempo reale** (VISCERA, STRATUM, FREQUENZA, TEMPESTA, KINETICA).
 - Oca Nera Burger Station in Food; in "Altri" Rossore, Jaked, Cammarota Sartoria, MAYpad32, Guscio, Barberia, Onda, Cinevoro,
