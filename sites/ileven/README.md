@@ -608,9 +608,9 @@ dell'area da cui la scheda era stata aperta. Ora ogni scheda dei servizi porta i
 torna alla forma della posizione di scroll. Le schede dell'ecosistema non cambiano forma (si accende il polo, come prima).
 Verificato su desktop: Database → Alta affidabilità → Infrastrutture → Software, indietro e chiusura; nessun errore JS.
 
-### Credito "Powered by 2buttons.it" (richiesta del committente)
+### Credito "Powered by twobuttons.it" (richiesta del committente)
 
-Nel piè di pagina, sulla riga del copyright: a destra su desktop, sotto su mobile, con link a https://2buttons.it
+Nel piè di pagina, sulla riga del copyright: a destra su desktop, sotto su mobile, con link a https://twobuttons.it (corretto da 2buttons.it su indicazione del committente)
 (nuova scheda). Nella stessa occasione l'indicatore di capitolo fisso in basso a sinistra si ritira quando entra la riga
 del copyright (classe `at-foot`), perché prima ci finiva sopra.
 
