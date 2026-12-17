@@ -59,6 +59,11 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
 .nav__links a { text-decoration: none; position: relative; padding: 10px 0; }
 .nav__links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease); }
 .nav__links a:hover::after { transform: scaleX(1); transform-origin: left; }
+.nav__cta-ico { display: none; }
+.nav__social { display: flex; gap: 2px; margin: 0 -6px 0 0; padding: 0; list-style: none; }
+.nav__social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: inherit; transition: background-color .3s var(--ease), transform .3s var(--ease); }
+.nav__social a:hover { background: color-mix(in srgb, currentColor 12%, transparent); transform: translateY(-2px); }
+.nav__social a:focus-visible { outline: 2px solid var(--azzurro); outline-offset: 2px; }
 .nav__cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: var(--linen); text-decoration: none; font-weight: 600; font-size: 15px; }
 :is(.dark-metodo, .dark-cravatte, .dark-visita) .nav__cta { background: var(--linen); color: var(--ink); }
 
@@ -223,6 +228,10 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
   .visita__img { order: 0; height: 46svh; }
 }
 @media (max-width: 760px) {
+  .nav__cta { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .nav__cta-text { display: none; }
+  .nav__cta-ico { display: block; }
+  .nav__name, .nav__sub { white-space: nowrap; }
   .wa { width: 56px; padding: 0; justify-content: center; }
   .wa__label { display: none; }
   .concept-note { padding-bottom: 96px !important; }
@@ -230,7 +239,10 @@ body { background: transparent; color: var(--fg); font-family: var(--text); font
   .nav { gap: 12px; padding: 14px var(--gutter); }
   .nav__links { display: none; }
   .nav__name { font-size: 18px; }
-  .nav__cta { padding: 0 16px; font-size: 14px; }
+  .nav__cta { font-size: 14px; }
+  .nav__social { gap: 0; margin: 0; }
+  .nav__social a { width: 36px; height: 40px; }
+  .nav__social svg { width: 18px; height: 18px; }
   .tape { right: 8px; }
   .tape__track { height: 26vh; }
   .tape__label { writing-mode: vertical-rl; }
