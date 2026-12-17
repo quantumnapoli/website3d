@@ -1,0 +1,82 @@
+/* website3d — base condivisa. Ogni sito definisce i propri token in :root */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { margin: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img, video, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+main, header, footer { position: relative; z-index: 1; }
+
+/* split text */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.c { display: inline-block; will-change: transform; }
+
+/* loader */
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--loader-bg, #000); color: var(--loader-fg, #fff); }
+.loader__inner { display: grid; gap: 18px; justify-items: center; font: 600 13px/1 system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; }
+.loader__bar { width: 160px; height: 2px; background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
+.loader__bar i { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
+
+/* cursore */
+.cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--cursor, #fff); mix-blend-mode: difference; pointer-events: none; transition: width .3s, height .3s, margin .3s; }
+.cursor.is-hover { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+
+/* nota concept */
+.concept-note { position: relative; z-index: 2; padding: 18px 16px 26px; text-align: center; font: 400 12px/1.5 system-ui, sans-serif; opacity: .7; }
+.concept-note a { text-decoration: underline; }
+
+/* video di sfondo */
+.bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.no-webgl .webgl-only { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------------------------------------------------------------- esperienza: ingresso con musica e pulsante audio (experience.js) */
+/* I colori seguono il sito: --xp-fg (testo), --xp-bg (fondo pulsanti), --xp-accent. */
+/* Durante il loading resta sempre il cursore di sistema: i cursori disegnati dei siti (cursor: none + elemento che
+   segue il mouse) stanno sotto il loader o partono dopo l'ingresso, e i pulsanti "Entra" resterebbero senza puntatore. */
+.loader, .loader *, .a-loader, .a-loader * { cursor: auto !important; }
+.loader :is(button, a), .loader :is(button, a) *, .a-loader :is(button, a), .a-loader :is(button, a) *,
+[data-enter], [data-enter] * { cursor: pointer !important; }
+.loader button:disabled, .loader button:disabled *, .a-loader button:disabled, .a-loader button:disabled * { cursor: default !important; }
+.loader__enter { display: grid; gap: 12px; justify-items: center; margin-top: 28px; }
+.loader__btn {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 26px;
+  font: 600 13px/1 var(--xp-font, inherit); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--xp-bg, #000); background: var(--xp-fg, #fff); border: 1px solid var(--xp-fg, #fff);
+  border-radius: 999px; cursor: pointer; transition: transform .25s ease, background .25s ease, color .25s ease;
+}
+.loader__btn:hover, .loader__btn:focus-visible { transform: translateY(-2px); }
+.loader__btn:focus-visible { outline: 2px solid var(--xp-accent, currentColor); outline-offset: 4px; }
+.loader__btn--silent { background: transparent; color: var(--xp-fg, #fff); border-color: color-mix(in srgb, var(--xp-fg, #fff) 40%, transparent); }
+.loader__hint { margin: 4px 0 0; font: 500 12px/1.4 var(--xp-font, inherit); letter-spacing: .02em; color: color-mix(in srgb, var(--xp-fg, #fff) 70%, transparent); }
+.loader__btn-bars, .sound-toggle__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.loader__btn-bars i, .sound-toggle__bars i { display: block; width: 2px; height: 100%; background: currentColor; transform-origin: bottom; animation: xp-eq 1s ease-in-out infinite; }
+.loader__btn-bars i:nth-child(2), .sound-toggle__bars i:nth-child(2) { animation-delay: -.35s; }
+.loader__btn-bars i:nth-child(3), .sound-toggle__bars i:nth-child(3) { animation-delay: -.7s; }
+.sound-toggle__bars i:nth-child(4) { animation-delay: -.15s; }
+@keyframes xp-eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+
+.sound-toggle {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px;
+  font: 600 12px/1 var(--xp-font, inherit); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--xp-fg, #fff); background: color-mix(in srgb, var(--xp-bg, #000) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--xp-fg, #fff) 30%, transparent); border-radius: 999px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer;
+}
+.sound-toggle--fixed { position: fixed; left: 16px; bottom: 16px; z-index: 90; }
+.sound-toggle:focus-visible { outline: 2px solid var(--xp-accent, currentColor); outline-offset: 3px; }
+.sound-toggle:not(.is-on) .sound-toggle__bars i { animation-play-state: paused; transform: scaleY(.25); }
+.sound-toggle__state { min-width: 2.2em; color: var(--xp-accent, currentColor); }
+@media (prefers-reduced-motion: reduce) {
+  .loader__btn-bars i, .sound-toggle__bars i { animation: none; transform: scaleY(.6); }
+}

@@ -333,6 +333,24 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "vertex",
+      "name": "VERTEX",
+      "sector": "construction",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "live",
+      "category": "Costruzioni · brand immaginario",
+      "concept": "Building the Impossible — dal terreno vuoto alla torre accesa",
+      "colors": {
+        "bg": "#121417",
+        "fg": "#E9E6DF",
+        "accent": "#FF5A1F"
+      },
+      "netlify": "vertex-immersive-concept",
+      "siteId": "d3eb7ce8-afad-441e-92e9-a57f0f51c942",
+      "url": "https://vertex-immersive-concept.netlify.app"
     }
   ]
 }
