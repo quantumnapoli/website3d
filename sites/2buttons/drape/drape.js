@@ -55,7 +55,21 @@ const fleece = new THREE.MeshPhysicalMaterial({
   sheen: 1, sheenRoughness: 0.75, sheenColor: new THREE.Color(0xffffff),
   side: THREE.DoubleSide,
 });
+// la normale guarda sempre verso chi osserva: nelle pieghe strette, dove si vede il retro di un triangolo, niente tagli scuri
+fleece.onBeforeCompile = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>',
+    `#include <normal_fragment_begin>
+  // dove facce di verso opposto si toccano la normale media si annulla (nero): lì vale la normale della faccia
+  vec3 fnD = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+  if (dot(fnD, vViewPosition) < 0.0) fnD = -fnD;
+  float nL = length(vNormal);
+  vec3 nS = nL > 1e-4 ? vNormal / nL : fnD;
+  if (dot(nS, vViewPosition) < 0.0) nS = -nS;
+  normal = normalize(mix(fnD, nS, smoothstep(0.35, 0.8, nL)));`);
+};
 const skin = new THREE.MeshStandardMaterial({ color: 0xb9b5ae, roughness: 0.7, metalness: 0 });
+// il corpo un poco più lontano nel test di profondità: dove sfiora la stoffa (pochi millimetri) resta sotto e non affiora a spicchi
+skin.polygonOffset = true; skin.polygonOffsetFactor = +(q.get('pof') || 6); skin.polygonOffsetUnits = +(q.get('pou') || 12);
 
 /* ================= stoffa cotta ================= */
 const ui = { load: $('.js-load'), bar: $('.js-bar'), time: $('.js-time'), play: $('.js-play') };
@@ -93,6 +107,10 @@ Promise.all([
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/dancer.glb'),
 ]).then(([c, gltf]) => {
   cloth = c;
+  // copie dello stesso punto di stoffa (la maglia è separata dove le facce cambiano verso): normali da riunire
+  const first = new Int32Array(c.nv).fill(-1), twins = [];
+  for (let r = 0; r < c.nrv; r++) { const v = c.map[r]; if (first[v] < 0) first[v] = r; else twins.push(first[v], r); }
+  cloth.twins = Int32Array.from(twins);
   geo = new THREE.BufferGeometry();
   geo.setIndex(new THREE.BufferAttribute(c.idx, 1));
   const p = new THREE.BufferAttribute(new Float32Array(c.nrv * 3), 3); p.setUsage(THREE.DynamicDrawUsage);
@@ -107,6 +125,7 @@ Promise.all([
     if (o.isBone && /Hips$/.test(o.name)) hips = o;
   });
   scene.add(dancer);
+  if (q.has('nobody')) dancer.visible = false; // prova: solo la stoffa
   mixer = new THREE.AnimationMixer(dancer);
   action = mixer.clipAction(gltf.animations[0]); action.play(); action.paused = true;
 
@@ -129,6 +148,15 @@ function setFrame(u) {
   }
   geo.attributes.position.needsUpdate = true;
   geo.computeVertexNormals();
+  // lungo le separazioni le due copie prendono la stessa normale (ognuna col suo verso): niente crepe scure
+  const N = geo.attributes.normal.array, T = cloth.twins;
+  for (let j = 0; j < T.length; j += 2) {
+    const a3 = T[j] * 3, b3 = T[j + 1] * 3;
+    const sg = N[a3] * N[b3] + N[a3 + 1] * N[b3 + 1] + N[a3 + 2] * N[b3 + 2] < 0 ? -1 : 1;
+    let x = N[a3] + sg * N[b3], y = N[a3 + 1] + sg * N[b3 + 1], z = N[a3 + 2] + sg * N[b3 + 2];
+    const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
+    N[a3] = x; N[a3 + 1] = y; N[a3 + 2] = z; N[b3] = sg * x; N[b3 + 1] = sg * y; N[b3 + 2] = sg * z;
+  }
   // il manichino: il fotogramma i della stoffa è il fotogramma F0+i della scena, al tempo (F0+i)/24 s
   action.time = (F0 + f * (24 / cloth.fps)) / 24;
   mixer.update(0);

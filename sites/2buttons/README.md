@@ -742,17 +742,24 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   che balla, calcolata offline in Blender (gratis, nel container) e riprodotta fotogramma per fotogramma; lo scroll fa
   scorrere il tempo del ballo, Play lo fa andare avanti e indietro.
   Catena (script fuori dalla repo, riproducibile): dal modello CLO si tiene un solo strato (il rovescio si riconosce
-  dal verso rispetto al corpo del manichino messo in posa dentro la felpa), polsini e orlo a coste si ricostruiscono come
-  fasce pulite estrudendo il bordo del corpo lungo l'asse delle coste originali, poi remeshing isotropico (pymeshlab,
-  triangoli da 13 mm, 10k vertici; i buchi piccoli rimasti si chiudono). Manichino: "Michelle" degli esempi di three.js (Mixamo), animazione SambaDance rallentata di 1,5 volte (la stoffa ha il tempo di seguire le braccia).
+  dal verso rispetto al corpo del manichino messo in posa dentro la felpa), poi remeshing isotropico (pymeshlab,
+  triangoli da 13 mm, 10k vertici). Le maniche si tagliano con un piano 15 cm prima della punta (lì il polsino
+  originale era un groviglio di bordi spezzati) e si rifanno ad anelli regolari: la manica si stringe e finisce in una
+  costa con risvolto interno di 2 cm (bordo con spessore). Si chiudono solo i buchi interni, scelti per posizione:
+  restano aperti orlo, polsini e viso.
+  Manichino: "Michelle" degli esempi di three.js (Mixamo), SambaDance rallentata di 1,5 volte. Testa, capelli e
+  occhiali del modello non entravano nel cappuccio e lo bucavano (le "strisce"): al loro posto una testa ovale liscia
+  da manichino, legata all'osso della testa e dimensionata per stare nel cappuccio.
   La felpa è legata allo scheletro (pesi presi dal corpo, posizione riportata nella posa di riposo con skinning
-  inverso) e sopra gira il cloth di Blender: collisione a lato unico col corpo, ancoraggio debole verso la posa
-  skinnata (forte dove il capo è aderente, cappuccio compreso; libero su orlo e maniche larghe).
+  inverso) e sopra gira il cloth di Blender: collisione a lato unico col corpo, mani escluse (le dita agganciavano
+  vertici e facevano punte), ancoraggio verso la posa skinnata con rigidezza 6. Polsini e cappuccio sono agganciati del
+  tutto (peso 1): i polsini sono centrati sul polso del manichino (l'asse della manica era fuori di 9-11 cm) e legati
+  all'avambraccio, il cappuccio segue la testa.
   Web: 231 fotogrammi a 24 fps, salvati a 12 fps (interpolati) in millimetri come differenza dal fotogramma prima,
   coordinate e byte in piani separati, gzip decompresso nel browser con DecompressionStream
-  (`drape/models/hoodie-drape.bin.gz`, ~2,7 MB); la mesh di rendering separa i vertici lungo gli spigoli dove gli strati
-  saldati hanno verso opposto, così le normali non si annullano. Il manichino (`dancer.glb`, meshopt) ha busto e braccia
-  assottigliati di 2,5 cm verso l'interno: non bucano la felpa ma il corpo resta chiuso. Cappuccio, polsini e orlo
-  hanno rigidità a flessione più alta (gruppo di vertici); polsini e cappuccio ancorati forte (polso, testa).
+  (`drape/models/hoodie-drape.bin.gz`, ~2,6 MB); la mesh di rendering separa i vertici lungo gli spigoli dove gli strati
+  saldati hanno verso opposto e le due copie ricevono la stessa normale; nello shader della stoffa la normale guarda
+  sempre verso chi osserva. Il manichino (`dancer.glb`, meshopt) ha busto e braccia assottigliati di 2,5 cm verso
+  l'interno e un polygon offset nel test di profondità, così non affiora a spicchi dalle pieghe.
   Ombre VSM sfumate sul corpo e a terra; la stoffa non le riceve (su sé stessa venivano seghettate).
-  Verifica: `drape/?shot&p=0..1`, primo piano `&close`.
+  Verifica: `drape/?shot&p=0..1`, primo piano `&close`, senza manichino `&nobody`, senza ombre `&noshadow`.
