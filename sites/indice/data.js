@@ -450,10 +450,10 @@ window.INDICE = {
           "img": "https://d33wubrfki0l68.cloudfront.net/6b1186f8de3b556c909cb721/screenshot_2026-12-03-15-13-08-0000_58d3vrikjvm8wed717y78vnox.webp"
         },
         {
-          "name": "Volume · Studio",
+          "name": "2Buttons · Studio",
           "url": "https://volume-studio-3d.netlify.app",
           "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b1c71a7d7b1f71a4bb37f71/screenshot_2026-12-11-21-57-02-0000_f42s4s1us53u8oqd4holacqvw.webp"
+          "img": "https://d33wubrfki0l68.cloudfront.net/6b23948f52a7ce59f550848e/screenshot_2026-12-17-07-51-46-0000_ekavzgi4smnnsn3g4vrd1m5uf.webp"
         }
       ]
     },
