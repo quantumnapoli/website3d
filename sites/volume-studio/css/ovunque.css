@@ -1,0 +1,97 @@
+/* Sezione 8 · OVUNQUE — un dispositivo 3D entra in volo (effetto 157) e cambia formato come una cornice (effetto 155):
+   16:9 → 4:3 → 1:1 → 9:16. Fondo notte, testo a sinistra (sopra su mobile), dispositivo a destra (sotto su mobile). */
+
+.ovunque {
+  position: relative;
+  height: 330vh;
+  background: var(--notte);
+  color: var(--chiaro);
+}
+.ovunque__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 70% 52%, rgba(233, 184, 114, .07), transparent 70%),
+    var(--notte);
+}
+.ovunque__gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+/* ---------- testo ---------- */
+.ovunque__copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: 50%;
+  width: min(540px, 38vw);
+  transform: translateY(-46%);
+}
+.ovunque__copy .eyebrow { color: var(--muto-scuro); }
+.ovunque__copy h2 { font-size: clamp(52px, 6.2vw, 104px); }
+.ovunque__testo { margin-top: 24px; max-width: 34ch; color: var(--muto-scuro); font-size: clamp(16px, 1.25vw, 19px); }
+
+.ovunque__formato { margin-top: clamp(28px, 5vh, 52px); padding-top: 22px; border-top: 1px solid rgba(242, 239, 233, .12); }
+.ovunque__fmt { display: flex; align-items: baseline; gap: 18px; margin: 0; }
+[data-formato] {
+  display: inline-grid;
+  overflow: hidden;
+  font: 800 clamp(60px, 6.4vw, 108px)/1 var(--display);
+  letter-spacing: -0.045em;
+  padding: .06em .04em .12em 0;
+  margin: -.06em 0 -.12em;
+  font-variant-numeric: tabular-nums;
+}
+.fmt__strato { grid-area: 1 / 1; display: inline-flex; white-space: pre; }
+.fmt__strato span { display: inline-block; will-change: transform; }
+.fmt__strato .fmt__due { color: var(--accento); }
+.ovunque__uso {
+  font: 500 12px/1 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--oro);
+}
+
+.ovunque__pillole { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.ovunque__pillole button {
+  position: relative;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: .04em;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 239, 233, .2);
+  color: var(--muto-scuro);
+  transition: background-color .45s var(--ease-out), color .45s var(--ease-out), border-color .45s var(--ease-out);
+}
+.ovunque__pillole button:hover { color: var(--chiaro); border-color: rgba(242, 239, 233, .5); }
+.ovunque__pillole button[aria-pressed="true"] { background: var(--chiaro); border-color: var(--chiaro); color: var(--notte); }
+
+/* ---------- senza WebGL: cornice CSS che cambia formato (clip-path) ---------- */
+.ovunque__ripiego { display: none; }
+.no-webgl .ovunque__ripiego,
+.ovunque.is-ripiego .ovunque__ripiego {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  left: 44%; right: var(--gutter); top: 12%; bottom: 10%;
+}
+.ovunque__cornice { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; clip-path: inset(18% 0% 18% 0% round 18px); }
+.ovunque__cornice img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- mobile: testo sopra, dispositivo sotto ---------- */
+@media (max-width: 760px) {
+  .ovunque { height: 300vh; }
+  .ovunque__sticky { background: radial-gradient(90% 50% at 50% 72%, rgba(233, 184, 114, .08), transparent 70%), var(--notte); }
+  .ovunque__copy { top: calc(var(--nav-h) + 4px); left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+  .ovunque__copy .eyebrow { margin-bottom: 12px; }
+  .ovunque__copy h2 { font-size: clamp(40px, 11vw, 52px); }
+  .ovunque__testo { margin-top: 12px; font-size: 15px; line-height: 1.45; }
+  .ovunque__formato { margin-top: 16px; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  [data-formato] { font-size: 40px; }
+  .ovunque__fmt { gap: 10px; flex-direction: column; align-items: flex-start; }
+  .ovunque__uso { font-size: 10px; }
+  .ovunque__pillole { margin-top: 0; gap: 4px; flex-wrap: nowrap; }
+  .ovunque__pillole button { padding: 9px 9px; font-size: 11px; }
+  .no-webgl .ovunque__ripiego, .ovunque.is-ripiego .ovunque__ripiego { left: var(--gutter); right: var(--gutter); top: 50%; bottom: 4%; }
+}

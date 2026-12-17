@@ -369,6 +369,24 @@
       "netlify": "vertex-the-future-is-built",
       "siteId": "1bfd29d7-a34e-49b3-b9bd-5fe3e21b9d2e",
       "url": "https://vertex-the-future-is-built.netlify.app"
+    },
+    {
+      "slug": "volume-studio",
+      "name": "2Buttons — Immersive Digital Experience Studio",
+      "sector": "agency",
+      "collection": "standalone",
+      "fictional": false,
+      "status": "live",
+      "category": "Agenzia · esperienze digitali immersive",
+      "concept": "Crea qualcosa di cui parleranno — siti che si attraversano, due pulsanti: Strategy ed Execution",
+      "colors": {
+        "bg": "#0B0B0D",
+        "fg": "#F2F0EB",
+        "accent": "#FF3B47"
+      },
+      "netlify": "volume-studio-3d",
+      "siteId": "1b23c38b-d341-4e59-a8fd-d79eb06fab96",
+      "url": "https://volume-studio-3d.netlify.app"
     }
   ]
 }

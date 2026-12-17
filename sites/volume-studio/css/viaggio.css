@@ -1,0 +1,113 @@
+/* 2. VIAGGIO — video in scrub, polvere dorata, frasi cinetiche, uscita in una carta.
+   La sezione si sovrappone all'ultima schermata della hero: il primo fotogramma del video è la foto-soglia che la hero
+   lascia a tutto schermo, quindi lo scambio non si vede. */
+.viaggio {
+  position: relative;
+  height: 420vh;
+  margin-top: -100vh;
+  margin-top: -100svh;
+}
+.viaggio__sticky {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden;
+  background: var(--notte);
+  visibility: hidden;
+}
+.viaggio__sticky.is-on { visibility: visible; }
+
+.viaggio__media { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: clip-path, transform; }
+.viaggio__video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 50%;
+  opacity: 0;
+}
+.viaggio__video.is-on { opacity: 1; }
+
+/* velo per leggere le frasi sul deserto chiaro */
+.viaggio__velo {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 62% 46% at 50% 50%, rgba(11, 11, 13, .46), rgba(11, 11, 13, .16) 62%, rgba(11, 11, 13, 0) 88%),
+    linear-gradient(180deg, rgba(11, 11, 13, .22), rgba(11, 11, 13, 0) 30%, rgba(11, 11, 13, 0) 70%, rgba(11, 11, 13, .28));
+  opacity: 0;
+  pointer-events: none;
+}
+.viaggio__dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* alone dorato dietro la carta finale (z-index negativo: sta sotto il video finché lo schermo è pieno) */
+.viaggio__bordo {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--carta-w, 300px) * 1.9); height: calc(var(--carta-h, 400px) * 1.5);
+  margin: calc(var(--carta-h, 400px) * -.75) 0 0 calc(var(--carta-w, 300px) * -.95);
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(233, 184, 114, .34), rgba(233, 184, 114, .1) 55%, rgba(233, 184, 114, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- frasi ---------- */
+.viaggio__frasi {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+  padding: 0 var(--gutter);
+  pointer-events: none;
+}
+.viaggio__frase {
+  grid-area: 1 / 1;
+  margin: 0;
+  max-width: 13ch;
+  font: 800 clamp(64px, 11.5vw, 200px)/.88 var(--display);
+  letter-spacing: -0.045em;
+  text-align: center;
+  color: var(--chiaro);
+  text-shadow: 0 4px 44px rgba(11, 11, 13, .38);
+  will-change: transform, opacity;
+}
+.viaggio__frase:nth-child(1) { font-size: clamp(110px, 17vw, 300px); }
+.viaggio__frase:nth-child(2) { max-width: none; width: max-content; white-space: nowrap; font-size: clamp(96px, 17vw, 300px); }
+.viaggio__frase:nth-child(3) { max-width: 11ch; }
+.viaggio__frase:nth-child(4) { perspective: 900px; max-width: 12ch; }
+.viaggio__frase em {
+  font-family: var(--serif); font-style: italic; font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--oro);
+}
+.vf-w { display: inline-block; }
+.vf-c { display: inline-block; will-change: transform, opacity; }
+/* "Entra.": le lettere salgono dal loro taglio */
+.viaggio__frase:nth-child(1) .vf-w { overflow: hidden; padding: .06em .04em .1em; margin: -.06em -.04em -.1em; vertical-align: top; }
+/* "vicino" cresce dal suo centro */
+.viaggio__frase:nth-child(3) .vf-w:has(em) { transform-origin: 50% 60%; }
+/* "Esci dall'altra parte.": parole su un tamburo */
+.viaggio__frase:nth-child(4) .vf-w { transform-origin: 50% 100% -0.4em; backface-visibility: hidden; }
+
+@media (max-width: 760px) {
+  .viaggio { height: 360vh; }
+  .viaggio__frase { font-size: min(16vw, 76px); }
+  .viaggio__frase:nth-child(1) { font-size: 27vw; }
+  .viaggio__frase:nth-child(2) { font-size: 30vw; }
+  .viaggio__frase:nth-child(3), .viaggio__frase:nth-child(4) { max-width: 9ch; }
+}
+
+/* ---------- movimento ridotto: poster fermi, frasi in colonna ---------- */
+.viaggio--statico { height: auto; margin-top: 0; }
+.viaggio--statico .viaggio__sticky {
+  position: relative; height: auto; overflow: visible; visibility: visible;
+  display: grid; gap: clamp(28px, 5vw, 64px);
+  padding: clamp(72px, 12vh, 140px) var(--gutter);
+}
+.viaggio--statico .viaggio__media { position: relative; inset: auto; display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+.viaggio--statico .viaggio__video { position: relative; height: auto; aspect-ratio: 16 / 9; opacity: 1; border-radius: 18px; }
+.viaggio--statico .viaggio__dust, .viaggio--statico .viaggio__velo, .viaggio--statico .viaggio__bordo { display: none; }
+.viaggio--statico .viaggio__frasi { position: relative; inset: auto; display: grid; gap: 10px; place-items: start; padding: 0; }
+.viaggio--statico .viaggio__frase { grid-area: auto; max-width: none; text-align: left; font-size: clamp(40px, 6vw, 88px); white-space: normal; }
+@media (max-width: 760px) {
+  .viaggio--statico .viaggio__media { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viaggio { margin-top: 0; }
+}

@@ -1,0 +1,230 @@
+/* Sezione servizi: elenco a sinistra (il servizio attivo grande e nero), a destra le stesse carte dei lavori che
+   cambiano disposizione a ogni servizio (effetto 152). Fondo carta, testo inchiostro. */
+.servizi {
+  position: relative;
+  height: 700vh;
+  background: var(--carta);
+  color: var(--inchiostro);
+}
+.servizi__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--carta);
+}
+
+/* ---------- scena ---------- */
+.servizi__scena {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+}
+.servizi__gl { width: 100%; height: 100%; }
+.servizi__disposizione {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 7vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muto-chiaro);
+}
+.servizi__disposizione::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+
+/* ---------- testata e contatore ---------- */
+.servizi__head {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(var(--nav-h) + 3.5vh);
+}
+.servizi__head .eyebrow { color: var(--muto-chiaro); }
+.servizi__head h2 { font-size: clamp(40px, 4.4vw, 76px); }
+.servizi__conta {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 7vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: .08em;
+  color: var(--muto-chiaro);
+  font-variant-numeric: tabular-nums;
+}
+.servizi__conta-n { color: var(--inchiostro); }
+.servizi__barra {
+  position: relative;
+  width: 120px;
+  height: 2px;
+  margin-left: 14px;
+  background: rgba(18, 18, 20, .14);
+  overflow: hidden;
+}
+.servizi__barra i {
+  position: absolute;
+  inset: 0;
+  background: var(--inchiostro);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---------- elenco ---------- */
+.servizi__lista {
+  position: absolute;
+  left: var(--gutter);
+  top: 33vh;
+  width: 36vw;
+  height: 56vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.servizio {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  padding-left: 54px;
+}
+.servizio__n {
+  position: absolute;
+  left: 0;
+  top: .5em;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: .06em;
+  color: var(--muto-chiaro);
+  transition: color .5s;
+}
+.servizio__n::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: 22px;
+  height: 2px;
+  background: var(--accento);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform .6s var(--ease-out);
+}
+.servizio h3 {
+  font-size: var(--fs, clamp(28px, 2.9vw, 46px));
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  color: var(--muto-chiaro);
+  transition: color .5s;
+}
+.servizio__vai {
+  display: inline-block;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: inherit;
+}
+.servizio__vai:hover { color: var(--inchiostro); }
+.servizio p {
+  max-width: 36ch;
+  margin-top: 16px;
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 1.5;
+  color: var(--inchiostro);
+  opacity: 0;
+}
+.servizio.is-attivo h3,
+.servizio.is-attivo .servizio__n { color: var(--inchiostro); }
+.servizio.is-attivo .servizio__n::after { transform: scaleX(1); }
+
+/* passi (solo telefono): sette numeri da toccare per saltare a un servizio */
+.servizi__passi { display: none; }
+
+/* ---------- senza WebGL: tre carte ferme nella scena ---------- */
+.servizi__ripiego { display: none; }
+.no-webgl .servizi__ripiego {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(22vw, 300px);
+  aspect-ratio: 3 / 4;
+  transform: translate(-50%, -50%);
+}
+.no-webgl .servizi__ripiego img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 30px 60px -30px rgba(18, 18, 20, .45);
+}
+.no-webgl .servizi__ripiego img:nth-child(1) { transform: translateX(-62%) rotate(-8deg) scale(.86); }
+.no-webgl .servizi__ripiego img:nth-child(3) { transform: translateX(62%) rotate(8deg) scale(.86); }
+
+/* ---------- telefono: scena in alto, sotto solo il servizio attivo ---------- */
+@media (max-width: 760px) {
+  .servizi { height: 560vh; }
+  .servizi__scena { left: 0; width: auto; bottom: auto; height: 47svh; }
+  .servizi__disposizione { bottom: 14px; font-size: 11px; }
+  .servizi__head { top: calc(47svh + 22px); }
+  .servizi__head .eyebrow { margin: 0; }
+  .servizi__head h2 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .servizi__conta { top: calc(47svh + 22px); bottom: auto; left: auto; right: var(--gutter); font-size: 12px; }
+  .servizi__barra { width: 56px; margin-left: 10px; }
+  .servizi__lista { top: calc(47svh + 64px); left: var(--gutter); right: var(--gutter); width: auto; height: auto; }
+  .servizio { padding-left: 0; }
+  .servizio__n { display: none; }
+  .servizio h3 { font-size: clamp(30px, 10vw, 42px); white-space: normal; color: var(--inchiostro); }
+  .servizio p { margin-top: 14px; font-size: 16px; max-width: 40ch; }
+  .servizi__passi {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(18, 18, 20, .14);
+  }
+  .servizi__passi button {
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 12px 0 0;
+    font: 500 12px/1 var(--mono);
+    letter-spacing: .06em;
+    color: var(--muto-chiaro);
+  }
+  .servizi__passi button::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -1px;
+    width: 22px;
+    height: 2px;
+    margin-left: -11px;
+    background: var(--inchiostro);
+    transform: scaleX(0);
+    transition: transform .5s var(--ease-out);
+  }
+  .servizi__passi button[aria-current='step'] { color: var(--inchiostro); }
+  .servizi__passi button[aria-current='step']::before { transform: scaleX(1); }
+  .no-webgl .servizi__ripiego { width: 34vw; }
+}

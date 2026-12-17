@@ -1,0 +1,59 @@
+/* 2Buttons — due sezioni dal brief: "Il valore" (06) e "Brand e agenzie" (07). */
+
+/* ---------- IL VALORE: un unico percorso, quattro tappe che si accendono ---------- */
+.valore { position: relative; background: var(--carta); color: var(--inchiostro); padding: clamp(110px, 16vh, 180px) var(--gutter); overflow: hidden; }
+.valore .eyebrow { color: var(--muto-chiaro); }
+.valore h2 { max-width: 15ch; }
+.valore__intro { max-width: 44ch; margin-top: 28px; font-size: clamp(18px, 1.5vw, 22px); color: var(--muto-chiaro); }
+.valore__tappe { list-style: none; margin: clamp(56px, 9vh, 96px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+/* la linea del percorso che si disegna sotto le tappe */
+.valore__tappe::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(18, 18, 20, .12); }
+.valore__tappe::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--blu), var(--rosso)); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.tappa { position: relative; padding: 34px 24px 0 0; }
+.tappa::before { content: ''; position: absolute; left: 0; top: -7px; width: 16px; height: 16px; border-radius: 50%; background: var(--carta); border: 2px solid rgba(18, 18, 20, .25); transition: background .4s, border-color .4s, transform .5s var(--ease-out); z-index: 1; }
+.tappa.is-on::before { background: var(--c, var(--blu)); border-color: var(--c, var(--blu)); transform: scale(1.25); }
+.tappa:nth-child(2) { --c: #7a4ee0; } .tappa:nth-child(3) { --c: #c2456f; } .tappa:nth-child(4) { --c: var(--rosso); }
+.tappa__n { font: 500 12px var(--mono); letter-spacing: .14em; color: var(--muto-chiaro); }
+.tappa__t { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 3.5vw, 58px); letter-spacing: -0.04em; line-height: .95; margin: 14px 0 12px; color: rgba(18, 18, 20, .18); transition: color .5s var(--ease-out); }
+.tappa.is-on .tappa__t { color: var(--inchiostro); }
+.tappa p { max-width: 22ch; color: var(--muto-chiaro); }
+.valore__azioni { margin-top: clamp(56px, 8vh, 90px); font-size: clamp(20px, 2vw, 30px); line-height: 1.3; max-width: 40ch; font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; }
+.valore__promessa { margin-top: 18px; color: var(--muto-chiaro); }
+
+/* ---------- BRAND E AGENZIE: due pulsanti, due ingressi ---------- */
+.collaborazioni { position: relative; background: var(--notte); padding: clamp(110px, 16vh, 180px) var(--gutter); overflow: hidden; }
+.collaborazioni h2 { max-width: 17ch; }
+.collaborazioni__porte { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); margin-top: clamp(48px, 8vh, 88px); perspective: 1200px; }
+.porta { --c: var(--blu); --c2: #0a1f6e; position: relative; display: grid; gap: 18px; align-content: start; padding: clamp(28px, 3.4vw, 52px); min-height: clamp(320px, 42vh, 460px);
+  border-radius: 28px; text-decoration: none; color: var(--chiaro); overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c) 34%, transparent), transparent 60%), var(--notte-2);
+  border: 1px solid rgba(242, 239, 233, .1); transform-style: preserve-3d; will-change: transform; }
+.porta--rosso { --c: var(--rosso); --c2: #5c0a12; }
+.porta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .5s var(--ease-out);
+  background: radial-gradient(70% 70% at var(--mx, 70%) var(--my, 20%), color-mix(in srgb, var(--c) 45%, transparent), transparent 70%); }
+.porta:hover::after, .porta:focus-visible::after { opacity: 1; }
+/* il pulsante tridimensionale: si abbassa quando lo premi */
+.porta__tasto { width: clamp(78px, 8vw, 116px); aspect-ratio: 1; border-radius: 50%; margin-bottom: 12px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 40%, #fff) 0%, var(--c) 38%, var(--c2) 100%);
+  box-shadow: 0 14px 0 -2px var(--c2), 0 24px 40px rgb(0 0 0 / .55), inset 0 -6px 14px rgb(0 0 0 / .35), 0 0 46px color-mix(in srgb, var(--c) 55%, transparent);
+  transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out); }
+.porta:active .porta__tasto, .porta.is-premuto .porta__tasto { transform: translateY(10px); box-shadow: 0 4px 0 -2px var(--c2), 0 10px 20px rgb(0 0 0 / .5), inset 0 -4px 10px rgb(0 0 0 / .35), 0 0 70px color-mix(in srgb, var(--c) 80%, transparent); }
+.porta__label { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 4.4vw, 72px); letter-spacing: -0.04em; line-height: .95; }
+.porta__testo { max-width: 34ch; color: var(--muto-scuro); font-size: clamp(16px, 1.25vw, 19px); }
+.porta__vai { margin-top: auto; padding-top: 18px; font-weight: 500; color: var(--c); }
+.porta--rosso .porta__vai { color: #ff6a73; }
+.porta--blu .porta__vai { color: #7d9bff; }
+
+@media (max-width: 760px) {
+  .valore__tappe { grid-template-columns: 1fr; gap: 34px; padding-left: 26px; }
+  .valore__tappe::before, .valore__tappe::after { left: 7px; right: auto; width: 2px; height: auto; bottom: 0; }
+  .valore__tappe::after { transform-origin: top; transform: scaleY(var(--p, 0)); }
+  .tappa { padding: 0; }
+  .tappa::before { left: -26px; top: 6px; }
+  .collaborazioni__porte { grid-template-columns: 1fr; }
+  .porta { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tappa__t { color: var(--inchiostro); }
+  .valore__tappe::after { transform: none; }
+}

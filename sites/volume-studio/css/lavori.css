@@ -1,0 +1,291 @@
+/* 5. LAVORI — cornice ferma, lavori che scorrono dietro, nome enorme, miniature (porting di 138) */
+.lavori {
+  position: relative;
+  height: 700vh; /* (9 lavori + 1) × 70vh */
+  background: var(--carta); /* la sezione prima è chiara: la scena scura nasce come una carta e si apre */
+  color: var(--chiaro);
+}
+.lavori__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.lavori__scena {
+  /* geometria della cornice, condivisa da tutte le parti della scena */
+  --fh: min(56vh, 600px);
+  --fh: min(56svh, 600px);
+  --fw: calc(var(--fh) * .75);
+  --fy: 44%;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(62% 58% at 50% 44%, #1c1b20 0%, rgba(28, 27, 32, 0) 72%),
+    var(--notte);
+  will-change: clip-path;
+}
+.lavori__head {
+  position: absolute;
+  z-index: 4;
+  left: var(--gutter);
+  top: calc(var(--fy) - var(--fh) / 2);
+  max-width: calc(50% - var(--fw) / 2 - var(--gutter) - 56px);
+}
+.lavori__head .eyebrow { color: var(--muto-scuro); }
+.lavori__head h2 { font-size: clamp(30px, 2.9vw, 46px); line-height: .98; letter-spacing: -0.03em; max-width: 12ch; text-wrap: balance; }
+.lavori__nota {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  bottom: calc(56% - var(--fh) / 2);
+  max-width: min(30ch, calc(50% - var(--fw) / 2 - var(--gutter) - 56px));
+  font: 400 13px/1.55 var(--mono);
+  color: var(--muto-scuro);
+  text-align: right;
+}
+
+.lavori__galleria { position: absolute; inset: 0; }
+.lavori__lista { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 8vh; margin: 0; padding: 0 0 0 1.2em; font-size: 16px; line-height: 1.9; color: var(--chiaro); }
+.lavori__lista a { color: var(--accento); }
+
+/* ---------- alone colorato dietro la cornice ---------- */
+.lv-alone { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.lv-alone img {
+  position: absolute;
+  left: 50%;
+  top: var(--fy);
+  width: calc(var(--fw) * 1.7);
+  height: calc(var(--fh) * 1.25);
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: blur(70px) saturate(1.35);
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+/* ---------- cornice ---------- */
+.lv-cornice {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: var(--fy);
+  width: var(--fw);
+  height: var(--fh);
+  margin: calc(var(--fh) / -2) 0 0 calc(var(--fw) / -2);
+  perspective: 1100px;
+}
+.lv-cornice__tilt { position: absolute; inset: 0; will-change: transform; }
+.lv-cornice__win {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--notte-2);
+  box-shadow: 0 50px 90px -30px rgba(0, 0, 0, .75), 0 0 0 1px rgba(242, 239, 233, .08);
+  isolation: isolate;
+}
+.lv-cella { position: absolute; inset: 0; margin: 0; will-change: clip-path; }
+.lv-cella__media { position: absolute; inset: 0; overflow: hidden; }
+.lv-cella__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
+.lv-cella__velo { position: absolute; inset: 0; background: var(--notte); opacity: 0; pointer-events: none; }
+.lv-cornice__filo {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--accento);
+  box-shadow: 0 0 22px 2px rgba(255, 77, 46, .55);
+  opacity: 0;
+  pointer-events: none;
+}
+/* tacche agli angoli, come un mirino */
+.lv-cornice__tacca { position: absolute; width: 18px; height: 18px; border: 0 solid rgba(242, 239, 233, .55); pointer-events: none; }
+.lv-cornice__tacca--a { left: -14px; top: -14px; border-left-width: 1px; border-top-width: 1px; }
+.lv-cornice__tacca--b { right: -14px; top: -14px; border-right-width: 1px; border-top-width: 1px; }
+.lv-cornice__tacca--c { left: -14px; bottom: -14px; border-left-width: 1px; border-bottom-width: 1px; }
+.lv-cornice__tacca--d { right: -14px; bottom: -14px; border-right-width: 1px; border-bottom-width: 1px; }
+.lv-cornice__tag {
+  position: absolute;
+  z-index: 50;
+  left: 14px;
+  top: 14px;
+  margin: 0;
+  overflow: hidden;
+  padding: 7px 11px 6px;
+  border-radius: 999px;
+  background: rgba(11, 11, 13, .78);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--chiaro);
+}
+.lv-cornice__tagtxt { display: inline-block; }
+.lv-cella__link {
+  position: absolute;
+  z-index: 5;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 12px 18px;
+  border-radius: 999px;
+  background: var(--chiaro);
+  color: var(--inchiostro);
+  font: 600 14px/1 var(--text);
+  text-decoration: none;
+  transition: background .35s var(--ease-out), color .35s var(--ease-out);
+}
+.lv-cella__link i { font-style: normal; display: inline-block; transition: transform .45s var(--ease-out); }
+.lv-cella__link:hover { background: var(--accento); color: var(--notte); }
+.lv-cella__link:hover i { transform: translate(2px, -2px); }
+
+/* ---------- miniature: una fila che passa dietro la cornice ---------- */
+.lv-strip { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.lv-strip__track { position: absolute; left: 0; top: 50%; width: 100%; height: 0; }
+.lv-thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--notte-2);
+  box-shadow: 0 0 0 1px rgba(242, 239, 233, .14);
+  pointer-events: auto;
+  will-change: transform, opacity;
+  transition: box-shadow .35s var(--ease-out);
+}
+.lv-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+.lv-thumb:hover img { transform: scale(1.08); }
+.lv-thumb:hover { box-shadow: 0 0 0 1px var(--chiaro); }
+.lv-thumb:focus-visible { opacity: 1 !important; outline: 2px solid var(--accento); outline-offset: 3px; }
+
+/* ---------- contatore ---------- */
+.lv-conta {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  top: calc(var(--fy) - var(--fh) / 2);
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.lv-conta__mask { display: inline-block; overflow: hidden; padding-bottom: .04em; }
+.lv-conta__cur { display: inline-block; font: 800 clamp(48px, 5.2vw, 84px)/.9 var(--display); letter-spacing: -0.045em; }
+.lv-conta__tot { font: 400 13px/1 var(--mono); letter-spacing: .14em; color: var(--muto-scuro); }
+
+/* ---------- tipo e idea ---------- */
+.lv-info {
+  position: absolute;
+  z-index: 4;
+  left: var(--gutter);
+  bottom: calc(56% - var(--fh) / 2);
+  width: calc(50% - var(--fw) / 2 - var(--gutter) - 56px);
+  max-width: 34ch;
+  display: grid;
+}
+.lv-info__item { grid-area: 1 / 1; align-self: end; visibility: hidden; transition: visibility 0s .36s; }
+.lv-info__item > * { opacity: 0; transform: translateY(16px); transition: opacity .35s ease, transform .35s ease; }
+.lv-info__item.is-past > * { transform: translateY(-16px); }
+.lv-info__item.is-active { visibility: visible; transition-delay: 0s; }
+.lv-info__item.is-active > * { opacity: 1; transform: none; transition: opacity .7s var(--ease-out) .12s, transform .9s var(--ease-out) .12s; }
+.lv-info__item.is-active > :nth-child(2) { transition-delay: .2s; }
+.lv-info__tipo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font: 500 12px/1.3 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muto-scuro);
+}
+.lv-info__tipo span { color: var(--accento); }
+.lv-info__idea { font: 400 clamp(18px, 1.55vw, 24px)/1.3 var(--text); letter-spacing: -0.01em; color: var(--chiaro); text-wrap: balance; }
+
+/* ---------- nome enorme ---------- */
+.lv-nomi { position: absolute; z-index: 1; left: 0; right: 0; bottom: 2.6vh; bottom: 2.6svh; height: 0; pointer-events: none; }
+.lv-nome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: .04em 0 .05em;
+  font: 800 100px/.84 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--chiaro);
+}
+.lv-nome__in { display: inline-block; }
+.lv-nome__l {
+  display: inline-block;
+  transform: translate3d(0, 112%, 0);
+  transition: transform .5s cubic-bezier(.7, 0, .84, 0);
+  transition-delay: calc(var(--i) * 14ms);
+}
+.lv-nome.is-past .lv-nome__l { transform: translate3d(0, -112%, 0); }
+.lv-nome.is-active .lv-nome__l {
+  transform: none;
+  transition: transform 1s var(--ease-out);
+  transition-delay: calc(.12s + var(--i) * 32ms);
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 760px) {
+  .lavori__scena {
+    --top: 172px;
+    --fh: min(calc(84vw * 4 / 3), calc(100vh - var(--top) - 238px));
+    --fh: min(calc(84vw * 4 / 3), calc(100svh - var(--top) - 238px));
+    --fy: calc(var(--top) + var(--fh) / 2);
+  }
+  .lavori__head { top: 74px; right: var(--gutter); max-width: none; }
+  .lavori__head .eyebrow { margin-bottom: 12px; }
+  .lavori__head h2 { font-size: 26px; max-width: none; }
+  .lavori__nota { display: none; }
+  .lv-conta { top: 68px; gap: 6px; }
+  .lv-conta__cur { font-size: 24px; }
+  .lv-conta__tot { font-size: 11px; }
+  .lv-alone img { filter: blur(44px) saturate(1.3); }
+  .lv-nome { letter-spacing: -0.035em; }
+  .lv-cornice__tacca { width: 12px; height: 12px; }
+  .lv-cornice__tacca--a, .lv-cornice__tacca--c { left: -9px; }
+  .lv-cornice__tacca--b, .lv-cornice__tacca--d { right: -9px; }
+  .lv-cornice__tacca--a, .lv-cornice__tacca--b { top: -9px; }
+  .lv-cornice__tacca--c, .lv-cornice__tacca--d { bottom: -9px; }
+  .lv-cornice__tag { left: 10px; top: 10px; font-size: 10px; }
+  .lv-cella__link { right: 10px; bottom: 10px; padding: 11px 14px 11px 15px; font-size: 13px; }
+  .lv-nomi { top: calc(var(--top) + var(--fh) + 12px); bottom: auto; height: auto; }
+  .lv-nome { top: 0; bottom: auto; }
+  .lv-info {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    max-width: none;
+    top: calc(var(--top) + var(--fh) + 84px);
+    bottom: auto;
+    text-align: center;
+  }
+  .lv-info__item { align-self: start; }
+  .lv-info__tipo { justify-content: center; margin-bottom: 6px; font-size: 11px; }
+  .lv-info__idea { font-size: 16px; }
+  .lv-strip__track { top: auto !important; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .lv-thumb.is-active { box-shadow: 0 0 0 2px var(--accento); }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .lavori__scena { --fh: min(calc(84vw * 4 / 3), calc(100svh - var(--top) - 214px)); }
+  .lv-info__idea { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-nome__l, .lv-info__item > * { transition: none !important; }
+}
