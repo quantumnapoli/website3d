@@ -19,7 +19,7 @@ giganti, personaggi illustrati sopra il testo) e i file del modello `DROID.blend
 
 La prima parte riguarda `sites/koi-italia-concept/`; questo sito è il secondo.
 
-Seconda richiesta (v2):
+Seconda richiesta (v2), poi superata dalla v3:
 
 > Per quanto riguarda Droid, lo devi colorare. O è possibile? Lo devi fare più grande e devi migliorare i movimenti.
 > Fai finta che sia un negozio di robottini: crea delle immagini di robottini, non dico nello stile delle carpe koi, ma
@@ -51,20 +51,21 @@ Seconda richiesta (v2):
   limitata, passi anche girando sul posto (tutte le zampe spazzano nello stesso verso), rollio verso l'interno della
   curva e beccheggio in accelerazione, torretta (scocca, armi, pistoni) che ruota sul bacino e guarda il puntatore,
   da fermo si guarda intorno e ogni tanto fa un saltello o una scrollata.
-- **Negozio (v2)**: slider 3D ad anello in CSS (`preserve-3d`) con 8 robottini generati con Higgsfield
-  (nano_banana_3, sfondo trasparente, nessuna scritta; originali in `raw/droid-concept/bots/`, nel sito in
-  `media/bots/` come WebP). Si trascina con inerzia (mouse e dito), frecce, tastiera, tocco su una carta laterale;
-  avanza da solo quando nessuno lo tocca. A sinistra numero, nome che sale lettera per lettera e tipo del robottino.
-  Negozio di fantasia: nomi e tipi descrivono le immagini, niente prezzi. Lo slider sta sopra il canvas: il droide gli
-  passa dietro e, in questo blocco, resta nella fascia bassa.
-- **Salto**: legato allo scroll. Il picco cade quando il confine tra due blocchi passa sotto i piedi del droide: si
-  rannicchia, salta con un giro su se stesso e le zampe raccolte, l'ombra si stacca e si rimpicciolisce, atterra sul
-  colore nuovo. Tornando su fa il salto al contrario.
-- **Scritte**: lettere separate che salgono all'ingresso, respirano piano e si alzano quando il droide passa davanti.
-- **Bagliore** dei materiali `glow`: giallo sul blu, blu sul giallo, giallo sul rosso.
-- **Font**: Anton (parole giganti), Space Mono (testi e nav).
-- **Call to action**: no.
-
+- **v3, quattro blocchi con due compagni**. Richiesta del committente, con i file `BATTLE_DROID_KORAH.7z` e
+  `TOON_TROOPER.7z`: "Secondo me vuoi togliere quelle foto del cazzo E aggiungere questi 2 robot che possono fare qualcosa
+  di carino all'interno del sito. Gli metti 4 aree e vediamo quello che succede." Le foto dei robottini e lo slider sono
+  stati tolti.
+  - **Modelli**: FBX con scheletro, convertiti con FBX2glTF in GLB, poi con gltf-transform: tolto il pavimento,
+    semplificati al 50 %, quantizzati (`media/trooper.glb` 1,9 MB, `media/korah.glb` 3,5 MB; 1,1 e 1,7 MB compressi).
+    Originali in `raw/droid-concept/models/` (non versionata). Caricati con `GLTFLoader` (r170, in `shared/vendor/three-addons/`).
+  - **Animazione** (`actors.js`): nessuna clip registrata; le ossa ruotano negli assi del modello rispetto alla posa a T.
+    Camminata, respiro, testa che segue il droide, saluto, salto, fendente, fendente girato, ballo. Gli stivali del
+    Trooper nel file sono comandi IK fuori dalla catena della gamba: vengono riattaccati agli stinchi.
+  - **Blocchi**: 1 blu "DROID", il droide da solo. 2 giallo "CIAO": arriva Trooper e saluta; se il droide gli si avvicina
+    risaluta; cliccandolo salta o saluta. 3 rosso "KORAH": arriva Korah con la spada in guardia; se il droide si avvicina
+    tira un fendente e il droide lo salta; cliccandolo fa un fendente girato. 4 crema "BALLA": tutti e tre ballano a tempo.
+    Chi non è nel suo blocco esce camminando dal suo lato.
+  - **Clic sul droide**: salto alto con avvitamento.
 ## Deroghe
 
 - Niente video MAGI-2: il protagonista è il modello 3D fornito dal committente.

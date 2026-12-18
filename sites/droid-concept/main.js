@@ -1,22 +1,23 @@
 // DROID — concept. Un droide 3D a quattro zampe (modello del committente, convertito da OBJ in media/droid.bin)
-// cammina sopra tre blocchi di colore pieno. Va dove clicchi; scorrendo, salta al blocco successivo mentre il
+// cammina sopra quattro blocchi di colore pieno, con due compagni umanoidi (TROOPER e KORAH, actors.js). Va dove clicchi; scorrendo, salta al blocco successivo mentre il
 // confine tra i colori gli passa sotto i piedi. Le zampe non hanno uno scheletro: la camminata è procedurale,
 // con un perno all'anca e uno al ginocchio calcolati dalla geometria.
 import { THREE, gsap, ScrollTrigger, createStage, webglAvailable, reducedMotion, isMobile } from './_shared/engine/core.js';
+import { loadActors } from './actors.js';
 
 const html = document.documentElement;
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const blocks = [...document.querySelectorAll('.blk')];
 // colore della scritta della nav e del bagliore del droide per ogni blocco
-const FG = ['#ffe23d', '#0d0d10', '#fff4e2'];
-const GLOW = [new THREE.Color('#ffe23d'), new THREE.Color('#1c2cf5'), new THREE.Color('#ffe23d')];
+const FG = ['#ffe23d', '#0d0d10', '#fff4e2', '#0d0d10'];
+const GLOW = [new THREE.Color('#ffe23d'), new THREE.Color('#1c2cf5'), new THREE.Color('#ffe23d'), new THREE.Color('#1c2cf5')];
 
 /* ---------- scritte giganti: lettere separate che respirano e si alzano quando passa il droide ---------- */
 const giants = [...document.querySelectorAll('[data-giant]')].map((el) => {
   const word = el.textContent.trim();
   el.setAttribute('aria-label', word);
   el.innerHTML = [...word].map((c) => `<span class="ch" aria-hidden="true">${c}</span>`).join('');
-  return { el, chars: [...el.querySelectorAll('.ch')].map((node) => ({ node, x: 0, w: 0, lift: 0 })) };
+  return { el, b: blocks.indexOf(el.closest('.blk')), chars: [...el.querySelectorAll('.ch')].map((node) => ({ node, x: 0, w: 0, lift: 0 })) };
 });
 function measureGiants() {
   for (const g of giants) for (const c of g.chars) {
@@ -39,10 +40,22 @@ function introText() {
   });
 }
 
-/* ---------- scroll: blocco corrente e progresso continuo s (0..2) ---------- */
-let sRaw = 0, sSm = 0;
-function readScroll() { sRaw = window.scrollY / window.innerHeight; }
+/* ---------- scroll: blocco corrente e progresso continuo s (0..2) ----------
+   Il blocco del negozio è più alto dello schermo (resta fermo mentre sfogli i robottini): s vale 1 per tutta la sua
+   durata e passa da i a i+1 solo nell'ultimo schermo prima del blocco successivo, così il salto del droide resta
+   legato al confine tra i colori. */
+let sRaw = 0, sSm = 0, tops = [];
+function measureTops() { tops = blocks.map((b) => b.offsetTop); }
+function virtualS(y) {
+  const H = window.innerHeight;
+  for (let i = 0; i < tops.length - 1; i++) {
+    if (y < tops[i + 1]) return i + Math.min(1, Math.max(0, (y - (tops[i + 1] - H)) / H));
+  }
+  return tops.length - 1;
+}
+function readScroll() { sRaw = virtualS(window.scrollY); }
 window.addEventListener('scroll', readScroll, { passive: true });
+window.addEventListener('resize', () => { measureTops(); readScroll(); });
 let curBlock = -1;
 function setBlock(i) {
   if (i === curBlock) return;
@@ -161,114 +174,10 @@ function buildDroid({ meta, P, N, I }, mats) {
   return { root, lift, body, top, legs };
 }
 
-/* ---------- negozio: slider 3D ad anello con i robottini ---------- */
-// l'anello ruota attorno all'asse verticale; si trascina (mouse e dito), si usano le frecce o la tastiera,
-// e da solo avanza piano quando nessuno lo tocca. Il robottino davanti è quello mostrato a sinistra.
-function shop() {
-  const wrapEl = document.querySelector('.shop');
-  if (!wrapEl) return;
-  const ring = wrapEl.querySelector('.shop__ring');
-  const cards = [...ring.querySelectorAll('.bot')];
-  const n = cards.length, step = 360 / n;
-  const nameEl = document.querySelector('.js-bot-name'), tagEl = document.querySelector('.js-bot-tag'), numEl = document.querySelector('.js-bot-n');
-  const st = { rot: 0 };
-  let R = 300, front = -1, lastTouch = -10, dragging = false;
-
-  function layout() {
-    const cw = cards[0].offsetWidth;
-    R = (cw / 2) / Math.tan(Math.PI / n) * 1.22;
-    cards.forEach((c, i) => { c.dataset.a = i * step; });
-  }
-  function render() {
-    ring.style.transform = `translateZ(${-R}px) rotateX(-9deg) rotateY(${st.rot}deg)`;
-    cards.forEach((c, i) => {
-      // angolo della carta rispetto allo spettatore: 0 davanti, 180 dietro
-      const a = ((i * step + st.rot) % 360 + 540) % 360 - 180;
-      const k = Math.cos(a * Math.PI / 180);                 // 1 davanti, -1 dietro
-      const bob = Math.sin(performance.now() / 700 + i * 1.3) * 6;
-      c.style.transform = `rotateY(${i * step}deg) translateZ(${R}px) translateY(${bob.toFixed(1)}px) rotateY(${(-a * 0.25).toFixed(1)}deg)`;
-      c.style.opacity = (0.35 + 0.65 * Math.max(0, (k + 0.3) / 1.3)).toFixed(3);
-      c.style.zIndex = Math.round(k * 100) + 100;
-    });
-    const f = ((Math.round(-st.rot / step) % n) + n) % n;
-    if (f !== front) setFront(f);
-  }
-  function setFront(f) {
-    front = f;
-    cards.forEach((c, i) => c.classList.toggle('is-front', i === f));
-    const c = cards[f];
-    numEl.textContent = String(f + 1).padStart(2, '0');
-    tagEl.textContent = c.dataset.tag;
-    nameEl.innerHTML = [...c.dataset.name].map((ch) => `<span class="c">${ch}</span>`).join('');
-    if (!reducedMotion) {
-      gsap.fromTo(nameEl.querySelectorAll('.c'), { yPercent: 105 }, { yPercent: 0, duration: 0.55, ease: 'expo.out', stagger: 0.035, overwrite: true });
-      gsap.fromTo(tagEl, { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', overwrite: true });
-    }
-  }
-  function goTo(idx, dur = 0.9) {
-    const target = -idx * step;
-    gsap.to(st, { rot: target, duration: reducedMotion ? 0 : dur, ease: 'expo.out', overwrite: true });
-  }
-  const nearestIdx = () => Math.round(-st.rot / step);
-  const go = (d) => { lastTouch = performance.now(); goTo(nearestIdx() + d); };
-
-  document.querySelectorAll('.shop__btn').forEach((b) => b.addEventListener('click', () => go(+b.dataset.d)));
-  wrapEl.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
-    if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
-  });
-
-  // trascinamento con inerzia: alla fine si ferma sul robottino più vicino nella direzione del lancio
-  let x0 = 0, r0 = 0, lastX = 0, lastT = 0, vel = 0, moved = 0;
-  wrapEl.addEventListener('pointerdown', (e) => {
-    dragging = true; moved = 0; x0 = lastX = e.clientX; r0 = st.rot; lastT = performance.now(); vel = 0;
-    gsap.killTweensOf(st); wrapEl.classList.add('is-drag');
-    wrapEl.setPointerCapture(e.pointerId);
-  });
-  wrapEl.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const now = performance.now();
-    st.rot = r0 + (e.clientX - x0) * 0.32;
-    vel = (e.clientX - lastX) / Math.max(1, now - lastT);
-    moved = Math.max(moved, Math.abs(e.clientX - x0));
-    lastX = e.clientX; lastT = now;
-  });
-  const end = (e) => {
-    if (!dragging) return;
-    dragging = false; wrapEl.classList.remove('is-drag'); lastTouch = performance.now();
-    if (moved < 6) {
-      // tocco senza trascinare: porta davanti la carta toccata
-      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('.bot');
-      if (hit) {
-        const i = +hit.dataset.i;
-        let d = ((i - ((nearestIdx() % n) + n) % n) % n + n) % n; if (d > n / 2) d -= n;
-        goTo(nearestIdx() + d);
-      }
-      return;
-    }
-    const proj = st.rot + vel * 280;
-    goTo(Math.round(-proj / step), 1.1);
-  };
-  wrapEl.addEventListener('pointerup', end);
-  wrapEl.addEventListener('pointercancel', end);
-
-  // avanza da solo quando è a schermo e nessuno lo tocca da un po'
-  let visible = false;
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.4 }).observe(wrapEl);
-  if (!reducedMotion) setInterval(() => {
-    if (visible && !dragging && performance.now() - lastTouch > 5000 && !document.hidden) goTo(nearestIdx() + 1, 1.3);
-  }, 3200);
-
-  layout();
-  window.addEventListener('resize', () => { layout(); render(); });
-  gsap.ticker.add(render);
-  render();
-}
-
 /* ---------- scena ---------- */
 async function start() {
+  measureTops();
   introText();
-  shop();
   measureGiants();
   readScroll(); sSm = sRaw;
   setBlock(Math.round(sRaw));
@@ -309,7 +218,7 @@ async function start() {
   let droid;
   try { droid = buildDroid(await loadDroid(), mats); } catch (e) { console.error(e); html.classList.add('no-webgl'); return; }
   // più grande della prima versione: il droide è il protagonista
-  const S = isMobile ? 0.78 : 0.95;
+  const S = isMobile ? 0.66 : 0.95;
   droid.root.scale.setScalar(S);
   scene.add(droid.root);
 
@@ -338,7 +247,7 @@ async function start() {
     yawRate: 0, accel: 0, look: 0, nod: 0, still: 0,
   };
   // gesti da fermo: rannicchiata, saltello, scrollata (animati da GSAP, letti nel ciclo di disegno)
-  const ex = { cr: 0, h: 0, wig: 0 };
+  const ex = { cr: 0, h: 0, wig: 0, spin: 0 };
   let acting = null;
   function gesture(kind) {
     if (acting || reducedMotion) return;
@@ -349,12 +258,21 @@ async function start() {
         .to(ex, { h: 0, duration: 0.32, ease: 'power2.in' })
         .to(ex, { cr: 0.6, duration: 0.1, ease: 'power1.out' })
         .to(ex, { cr: 0, duration: 0.35, ease: 'back.out(3)' });
+    } else if (kind === 'flip') {
+      // salto alto con avvitamento: si rannicchia, sale girando su se stesso, atterra molleggiando
+      acting.to(ex, { cr: 1, duration: 0.25, ease: 'power2.in' })
+        .to(ex, { cr: 0, h: 2.2, duration: 0.45, ease: 'power2.out' })
+        .to(ex, { spin: Math.PI * 2, duration: 0.9, ease: 'power2.inOut' }, '<')
+        .to(ex, { h: 0, duration: 0.45, ease: 'power2.in' }, '-=0.45')
+        .to(ex, { cr: 0.9, duration: 0.1, ease: 'power1.out' })
+        .to(ex, { cr: 0, duration: 0.5, ease: 'back.out(3)' })
+        .set(ex, { spin: 0 });
     } else {
       acting.to(ex, { wig: 1, duration: 0.9, ease: 'sine.inOut' }).to(ex, { wig: 0, duration: 0.3 });
     }
   }
 
-  const shopW = () => Math.max(0, 1 - Math.abs(sSm - 1) * 1.6);   // 1 quando il blocco del negozio è a schermo
+  const shopW = () => 0;   // (fascia bassa del vecchio negozio: non più usata)
   const zLow = () => bounds.zMin + (bounds.zShop - bounds.zMin) * shopW();
   let nextWander = 3.2;
   function pickWander() {
@@ -373,8 +291,13 @@ async function start() {
     const p = groundAt((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     if (p) { pointer.x = p.x; pointer.z = p.z; pointer.at = nowT; }
   }, { passive: true });
+  const hitRay = new THREE.Raycaster();
   window.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button, .shop, .paint')) return;
+    if (e.target.closest('a, button, .paint')) return;
+    // clic sul droide: salto con avvitamento
+    hitRay.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
+    if (hitRay.intersectObject(droid.root, true).length) { gesture('flip'); return; }
+    if (cast) for (const a of cast.list) if (a.home && hitRay.intersectObject(a.root, true).length) { kick(a); return; }
     const p = groundAt((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     if (!p) return;
     st.tx = gsap.utils.clamp(-bounds.x - 1, bounds.x + 1, p.x);
@@ -391,6 +314,24 @@ async function start() {
     paintDroid(mats, i);
     gesture('hop');
   }));
+
+  /* compagni: Trooper (blocco 2) e Korah (blocco 3) entrano a piedi quando il loro blocco è a schermo; nel blocco 4
+     ballano tutti e tre. Korah tira un fendente quando il droide gli si avvicina, e il droide lo salta. */
+  const focus = { x: 0, z: 0, until: -1 };
+  let cast = null;
+  loadActors(scene).then((a) => {
+    cast = a;
+    if (isMobile) for (const c of a.list) c.root.scale.setScalar(0.8);
+    const { trooper, korah } = a;
+    trooper.x = trooper.offX = bounds.x + 11; korah.x = korah.offX = -bounds.x - 11;
+    trooper.onArrive = () => { trooper.play('wave'); trooper.cool = 4; };
+    korah.onArrive = () => { korah.cool = 1.5; };
+    if (DEBUG) window.__cast = a;
+  }).catch((e) => console.error(e));
+  const kick = (who) => {
+    if (who.kind === 'trooper') who.play(Math.random() < 0.5 ? 'jump' : 'wave');
+    else if (who.play('spin')) gsap.delayedCall(0.55, () => gesture('hop'));
+  };
 
   html.classList.add('is-on');
   const glowNow = new THREE.Color();
@@ -483,13 +424,14 @@ async function start() {
     droid.body.rotation.z = step * 0.035 * gait + roll + Math.sin(time * 18) * 0.05 * ex.wig;
     droid.body.rotation.x = gsap.utils.clamp(-0.16, 0.16, -st.speed * 0.025 - st.accel * 0.05) + crouch * 0.12 + ex.cr * 0.08;
     droid.lift.position.y = jumpH + ex.h * 1.1;
-    droid.lift.rotation.y = spin;
+    droid.lift.rotation.y = spin + ex.spin;
     droid.root.position.set(st.x, 0, st.z);
     droid.root.rotation.y = st.yaw;
 
     /* torretta: guarda il puntatore se si è mosso da poco, altrimenti anticipa la curva o si guarda intorno */
     let lookT;
-    if (time - pointer.at < 2.5 && !inJump) lookT = wrap(Math.atan2(-(pointer.x - st.x), -(pointer.z - st.z)) - st.yaw);
+    if (time < focus.until && !inJump) lookT = wrap(Math.atan2(-(focus.x - st.x), -(focus.z - st.z)) - st.yaw);
+    else if (time - pointer.at < 2.5 && !inJump) lookT = wrap(Math.atan2(-(pointer.x - st.x), -(pointer.z - st.z)) - st.yaw);
     else if (st.speed > 0.2) lookT = st.yawRate * 0.25;
     else lookT = Math.sin(time * 0.45) * 0.45 + Math.sin(time * 1.13) * 0.12;
     lookT = gsap.utils.clamp(-0.7, 0.7, lookT);
@@ -497,6 +439,34 @@ async function start() {
     droid.top.rotation.y = st.look + Math.sin(time * 22) * 0.06 * ex.wig;
     droid.top.rotation.z = -st.look * 0.06;
     droid.top.rotation.x = Math.sin(time * 0.9) * 0.025 - ex.cr * 0.06;
+
+    /* compagni */
+    const bNow = Math.round(sc), beat = time * Math.PI * 2 * 1.05;
+    if (cast) {
+      const { trooper, korah } = cast;
+      const dancing = bNow === 3;
+      // su telefono i compagni stanno più indietro e ai lati, così non si coprono con il droide
+      const hx = isMobile ? Math.max(1.6, bounds.x * 0.75) : bounds.x * 0.36, hz = isMobile ? -2.2 : 0.4;
+      const dxs = isMobile ? Math.max(2.1, bounds.x * 0.95) : bounds.x * 0.78, dzs = isMobile ? -2 : -0.2;
+      trooper.home = bNow === 1 ? { x: hx, z: hz } : dancing ? { x: dxs, z: dzs } : null;
+      korah.home = bNow === 2 ? { x: -hx, z: hz } : dancing ? { x: -dxs, z: dzs } : null;
+      // con il puntatore fermo guardano il droide
+      const ctx = { dx: st.x, dz: st.z, lx: st.x, lz: st.z, dance: dancing, beat };
+      for (const a of cast.list) a.update(dt, time, ctx);
+      if (!reducedMotion && !inJump) {
+        const dT = Math.hypot(st.x - trooper.x, st.z - trooper.z), dK = Math.hypot(st.x - korah.x, st.z - korah.z);
+        if (bNow === 1 && trooper.arrived && dT < 4.2 && !trooper.cool) { trooper.play('wave'); trooper.cool = 6; }
+        if (bNow === 2 && korah.arrived && dK < 4.6 && !korah.cool && korah.play('slash')) { korah.cool = 3.2; gsap.delayedCall(0.42, () => gesture('hop')); }
+        if (trooper.home && bNow === 1) { focus.x = trooper.x; focus.z = trooper.z; focus.until = time + 0.2; }
+        if (korah.home && bNow === 2) { focus.x = korah.x; focus.z = korah.z; focus.until = time + 0.2; }
+      }
+    }
+    // nel blocco 4 il droide va al centro e balla a tempo
+    if (bNow === 3 && !reducedMotion) {
+      if (!st.dancing) { st.dancing = true; st.tx = 0; st.tz = isMobile ? 1.2 : 1.4; st.user = true; }
+      nextWander = 2;
+      if (st.still > 0.4) { droid.body.position.y += Math.abs(Math.sin(beat / 2)) * 0.35; droid.top.rotation.y += Math.sin(beat / 2) * 0.35; droid.body.rotation.z += Math.sin(beat / 2) * 0.06; }
+    } else st.dancing = false;
 
     blob.position.set(st.x, 0.01, st.z + 0.3);
     const lifted = Math.min(1, air + ex.h * 0.3);
@@ -512,7 +482,8 @@ async function start() {
     v3.set(st.x, (2.6 + jumpH) * S, st.z).project(camera);
     const dsx = (v3.x + 1) / 2 * innerWidth;
     const bi = Math.round(sc);
-    giants.forEach((g, gIdx) => {
+    giants.forEach((g) => {
+      const gIdx = g.b;
       if (Math.abs(gIdx - sc) > 1) return;
       g.chars.forEach((c, ci) => {
         const near = gIdx === bi && !inJump ? Math.exp(-Math.pow((c.x - dsx) / (c.w * 0.9 + 1), 2)) : 0;
