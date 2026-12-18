@@ -109,7 +109,7 @@ section { position: relative; }
 .btn--dark:hover { color: var(--cream); }
 
 /* ---------- 01 farina ---------- */
-.farina { height: 320vh; }
+.farina { height: 230vh; }
 .farina .stage { background: var(--ink); }
 .farina__media { inset: 0; }
 /* fluidità: niente filter sui video scrubbati, un velo scuro in opacity */
@@ -300,7 +300,7 @@ section { position: relative; }
   .thermo { left: 6px; }
   .thermo__tube { height: 22vh; width: 3px; }
   .thermo__label { font-size: 8px; }
-  .farina { height: 260vh; }
+  .farina { height: 210vh; }
   .farina__logo { width: 86vw; }
   .farina__title { font-size: 30px; margin-top: 18px; }
   .kw { font-size: 22vw; }

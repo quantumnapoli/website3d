@@ -78,7 +78,7 @@ main { z-index: auto; }
 .tag { display: inline-block; background: var(--red); color: #fff; padding: 4px 8px 3px; margin-right: 8px; letter-spacing: .2em; }
 
 /* ---------- 01 intro ---------- */
-.s-intro { position: relative; height: 330vh; }
+.s-intro { position: relative; height: 240vh; }
 .intro__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
 .intro__stage { position: absolute; inset: 0; }
 .intro__dim { position: absolute; inset: 0; background: #000; opacity: .95; pointer-events: none; }
@@ -328,7 +328,7 @@ main { z-index: auto; }
   .nav__cta { padding: 0 12px; letter-spacing: .14em; font-size: 11px; }
   .nav__right { gap: 6px; }
 
-  .s-intro { height: 300vh; }
+  .s-intro { height: 220vh; }
   .intro__video { object-position: 50% 50%; }
   .intro__logo { width: 62vw; }
   .live { font-size: 27vw; -webkit-text-stroke-width: 1.5px; }

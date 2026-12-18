@@ -696,7 +696,7 @@ gsap.ticker.add(() => {
   const irisT = `scale(${(ease.in(iris) * Math.hypot(innerWidth, innerHeight) / 4.6).toFixed(2)})`;
   if (irisT !== lastIris) { irisEl.style.transform = irisT; lastIris = irisT; }
   const pl = prog('leonardo');
-  vLeo.to(range(pl, 0.1, 0.72));
+  vLeo.to(range(pl, 0, 0.62));
   const pf = prog('fries');
   wipeFriesIn.set(range(pf, 0, 0.12));
   vFries.to(range(pf, 0.0, 0.8));

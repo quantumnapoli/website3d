@@ -614,8 +614,8 @@ function computeFilm(act) {
     const p = prog.reel1;
     f.color = 0; f.gate = 1; f.weave = 1; f.flick = 1; f.vig = 0.95;
     f.zoom = 1 + p * 0.06;
-    f.fade = p > 0.4 && p < 0.74 ? 0.88 : 0;
-    f.burn = range(p, 0.86, 1.05);
+    // niente schermo nero a metà: il film scorre fino alla bruciatura finale, breve
+    f.burn = range(p, 0.92, 1.04);
   } else if (act === 'smash') {
     const p = prog.smash;
     f.color = range(p, 0.04, 0.5);

@@ -8,7 +8,8 @@ Il settore e il brand non sono noti finché il committente non passa il progetto
 
 1. `docs/PROMPT-BASE.md`: il prompt master che vale per **ogni** sito e la sua traduzione in requisiti verificabili.
 2. `sites/<slug>/README.md`: il prompt e i dati del singolo progetto (è la base di tutto per quel sito).
-3. `docs/BRIEF.md`: regole operative (brand, stack, asset Higgsfield, test, deploy, autovalutazione).
+3. `docs/RISORSE-MOTION.md`: librerie motion/3D di riferimento (Aceternity, Skiper UI, MotionSites, …) da consultare per ogni sito.
+4. `docs/BRIEF.md`: regole operative (brand, stack, asset Higgsfield, test, deploy, autovalutazione).
 
 Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 
@@ -30,9 +31,13 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `docs/gsap/`: **51 effetti GSAP pronti** forniti dal committente, con catalogo e guida al porting in `docs/gsap/README.md`.
   Sono riferimenti: si scelgono in base al concept e si riscrivono nel `main.js` del sito, mai linkati.
 - `sites/<slug>/_shared/`: copia generata di `shared/`, non modificarla a mano.
-- `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
+- `.claude/agents/regista-video.md`: subagente che genera e verifica i video (Happy Wan 480p, piano sequenza).
+- `docs/TIPOLOGIE.md`: le due tipologie di sito a video agganciati (1: scena a tutto schermo; 2: prodotto su fondo
+  pieno, con 2A video già sul colore della sezione e 2B scontornato). Il README del progetto dichiara quale usa.
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
+- `sites/tipologie/`: catalogo delle tipologie da mandare ai clienti (11 tipologie, ognuna con un esempio vero).
+  Quando nasce un sito di una nuova tipologia, si aggiunge lì come esempio.
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 - `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
@@ -60,7 +65,8 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 
 ## Regole fisse
 
-- Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.
+- Video: Higgsfield, modello di default **Happy Wan** (`happy_wan`) a **480p**, senza audio; immagini e keyframe con
+  **Nano Banana 3** (`nano_banana_3`) a 1k. MAGI-2 (`magi_2`) resta l'alternativa. Nessun testo, scritta o logo dentro i video generati.
 - Video sempre in **piano sequenza**: un'unica ripresa continua, niente tagli né dissolvenze tra una scena e l'altra.
   Li genera il subagente `regista-video` (`.claude/agents/regista-video.md`); ogni clip passa `scripts/check-video.sh`.
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).

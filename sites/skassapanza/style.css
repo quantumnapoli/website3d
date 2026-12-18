@@ -55,7 +55,8 @@ main { z-index: 1; }
 .nav__logo { width: 54px; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
 .nav__logo img { width: 100%; height: auto; }
 .nav__logo:hover { transform: rotate(-8deg) scale(1.08); }
-.nav__meter { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 800 12px/1 var(--f-head); letter-spacing: .14em; text-transform: uppercase; padding: 10px 14px; border-radius: 99px; background: rgba(0, 20, 70, .78); border: 1px solid rgba(255,255,255,.18); }
+.nav__strata { position: relative; margin-left: auto; }
+.nav__meter { appearance: none; color: var(--white); cursor: pointer; min-height: 44px; transition: background .3s, border-color .3s; display: flex; align-items: center; gap: 10px; font: 800 12px/1 var(--f-head); letter-spacing: .14em; text-transform: uppercase; padding: 10px 14px; border-radius: 99px; background: rgba(0, 20, 70, .78); border: 1px solid rgba(255,255,255,.18); }
 .nav__label { opacity: .7; }
 .nav__n { color: var(--yellow); display: inline-block; min-width: 2ch; }
 .nav__bars { display: flex; flex-direction: column-reverse; gap: 2px; }
@@ -72,13 +73,35 @@ main { z-index: 1; }
 .nav__cta:hover i { transform: translate(2px, -2px); }
 .nav a:focus-visible, .btn:focus-visible, .store__social a:focus-visible, .outro__addr a:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
 
+/* ---------- indice degli strati (si apre dal contatore) ---------- */
+.nav__meter:hover, .nav__meter[aria-expanded="true"] { background: var(--blue-deep); border-color: var(--yellow); }
+.nav__meter:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+.strata { position: absolute; top: calc(100% + 12px); right: 0; width: min(380px, calc(100vw - 2 * var(--gut))); max-height: calc(100svh - 110px); overflow: auto;
+  padding: 18px 10px 12px; border-radius: 26px; background: var(--blue-deep); border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 24px 60px rgba(0, 8, 30, .55); transform-origin: 85% 0; overscroll-behavior: contain; }
+.strata[hidden] { display: none; }
+.strata__head { margin: 0 12px 12px; font: 700 13px/1.35 var(--f-body); color: rgba(255,255,255,.78); }
+.strata__head .brush { display: block; font-size: 30px; line-height: 1; color: var(--yellow); }
+.strata__list { display: flex; flex-direction: column-reverse; margin: 0; padding: 0; list-style: none; }
+.strata__list a { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: 16px; text-decoration: none; color: var(--white); transition: background .25s, color .25s; }
+.strata__list b { grid-row: span 2; font: 900 13px/1.5 var(--f-head); color: var(--yellow); letter-spacing: .06em; }
+.strata__list span { font: 800 15px/1.2 var(--f-head); }
+.strata__list em { font: 600 13px/1.3 var(--f-body); font-style: normal; color: rgba(255,255,255,.7); }
+.strata__list a:hover, .strata__list a:focus-visible { background: var(--yellow); color: var(--blue-deep); outline: none; }
+.strata__list a:hover b, .strata__list a:focus-visible b, .strata__list a:hover em, .strata__list a:focus-visible em { color: var(--blue-deep); }
+.strata__list a[aria-current="true"] { background: rgba(252,191,0,.14); box-shadow: inset 3px 0 0 var(--yellow); }
+.strata__menu { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 10px 2px 0; padding: 0 14px; border-radius: 99px;
+  font: 800 13px/1 var(--f-head); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--white); border: 1px solid rgba(255,255,255,.2); transition: background .25s, color .25s; }
+.strata__menu i { font-style: normal; }
+.strata__menu:hover, .strata__menu:focus-visible { background: var(--white); color: var(--blue); outline: none; }
+
 /* ---------- wipe a strisce ---------- */
 .stripes { position: fixed; inset: -14vh -14vw; z-index: 40; display: grid; grid-template-rows: repeat(6, 1fr); gap: 0; pointer-events: none; transform: rotate(-6deg); }
 .stripes i { display: block; background: var(--yellow); border-radius: 999px; transform: translateX(-130%); margin: -1px 0; will-change: transform; }
 .stripes i:nth-child(even) { transform: translateX(130%); background: var(--yellow-2); }
 
 /* ---------- 01 hero ---------- */
-.hero { height: 200vh; }
+.hero { height: 130vh; }
 .hero__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .hero__top { position: absolute; left: 0; right: 0; top: clamp(70px, 10vh, 110px); display: grid; justify-items: center; text-align: center; }
 .hero__top .kicker { margin-bottom: 10px; }
@@ -100,8 +123,9 @@ main { z-index: 1; }
 @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 /* ---------- 02 drop ---------- */
-.drop { height: 340vh; }
+.drop { height: 270vh; }
 .drop__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--blue-deep); }
+.drop__stage.is-held { position: fixed; left: 0; right: 0; }
 .drop__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .drop__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,20,70,.75) 0%, rgba(0,20,70,.15) 42%, transparent 60%), linear-gradient(0deg, rgba(0,15,55,.6), transparent 30%); }
 .drop__words { position: absolute; left: var(--gut); bottom: 20vh; display: flex; flex-direction: column; align-items: flex-start; }
@@ -304,6 +328,7 @@ main { z-index: 1; }
   .nav__meter { padding: 8px 11px; }
   .nav__cta { padding: 0 13px; font-size: 11px; }
   .nav__link { display: none; }
+  .strata { position: fixed; top: 68px; left: 16px; right: 16px; width: auto; max-height: calc(100svh - 84px); }
   .btn--xl { min-height: 56px; font-size: 16px; padding: 0 26px; }
   .outro__addr { font-size: 10px; }
   .finale__ctas .btn { min-height: 44px; font-size: 11px; padding: 0 14px; }

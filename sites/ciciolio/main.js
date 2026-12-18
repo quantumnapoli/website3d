@@ -176,8 +176,8 @@ farTL
   .to('.kw--3', { opacity: 0, y: -40, duration: 0.1 }, 0.8)
   .fromTo(farinaMedia, { '--zs': 1.08 }, { '--zs': 1, duration: 0.5 }, 0)
   .fromTo('.dim--hero', { opacity: 0.45 }, { opacity: 0.05, duration: 0.5 }, 0)
-  .to('.dim--hero', { opacity: 0.88, duration: 0.2 }, 0.78);
-ScrollTrigger.create({ trigger: '#farina', start: 'top top', end: 'bottom bottom', onUpdate: (s) => vHero.set(range(s.progress, 0, 0.92)) });
+  .to('.dim--hero', { opacity: 0.35, duration: 0.2 }, 0.8);
+ScrollTrigger.create({ trigger: '#farina', start: 'top top', end: 'bottom bottom', onUpdate: (s) => vHero.set(range(s.progress, 0, 0.85)) });
 
 // 02 IMPASTO
 const quote = $('.impasto__quote .big-quote');

@@ -120,7 +120,7 @@ introTL
   .to('.scrollcue', { autoAlpha: 0, duration: 0.04 }, 0)
   .to('.intro__copy', { yPercent: -26, scale: 0.82, autoAlpha: 0, ease: 'power2.in', duration: 0.2 }, 0.03);
 // fluidità: un velo nero in opacity al posto di filter: brightness() scrubbato sul video a tutto schermo
-if (!reducedMotion) introTL.fromTo('.intro__dim', { opacity: 0.95 }, { opacity: 0, ease: 'power1.inOut', duration: 0.24 }, 0.04);
+if (!reducedMotion) introTL.fromTo('.intro__dim', { opacity: 0.6 }, { opacity: 0, ease: 'power1.out', duration: 0.08 }, 0);
 introTL
   .fromTo('.intro__video', { scale: 1.08 }, { scale: 1, ease: 'none', duration: 0.9 }, 0)
   .fromTo('.live--l', { xPercent: -70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 0.18 }, 0.26)
@@ -130,7 +130,7 @@ introTL
   .to('.intro__live', { autoAlpha: 0, duration: 0.08 }, 0.8)
   .fromTo('.intro__line', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'back.out(2)' }, 0.66)
   .to('.intro__line', { autoAlpha: 0, duration: 0.05 }, 0.86)
-  .to('.curtain', { scaleY: 1, ease: 'power3.in', duration: 0.1 }, 0.89)
+  // niente sipario nero: l'esplosione passa dritta al blocco successivo
   .to({}, { duration: 0.01 }, 0.99);
 
 /* =========================================================================
@@ -139,7 +139,7 @@ introTL
 const headChars = splitText($('.head__title .ht'), 'chars');
 const headTL = gsap.timeline({ scrollTrigger: { trigger: '#headliner', start: 'top top', end: 'bottom bottom', scrub: 0.8 } });
 headTL
-  .to('.head__vid', { autoAlpha: 1, duration: 0.08 }, 0)
+  .fromTo('.head__vid', { autoAlpha: 0.6 }, { autoAlpha: 1, duration: 0.03 }, 0)
   .from('.head__copy .kicker', { autoAlpha: 0, y: 24, duration: 0.05 }, 0.01)
   .from(headChars, { yPercent: 115, rotate: 9, stagger: 0.014, duration: 0.07, ease: 'back.out(2.2)' }, 0.02)
   .from('.head__award', { autoAlpha: 0, x: -40, duration: 0.06 }, 0.08)
@@ -975,8 +975,8 @@ gsap.ticker.add((time, deltaMS) => {
   const pulse = reducedMotion ? 0.3 : Math.exp(-(beat % 1) * 4);
 
   // fluidità: seek solo sul video della sezione attiva (gli altri restano fermi e non decodificano)
-  if (current === 'intro') vHero.to(range(prog.intro, 0.04, 0.95));
-  else if (current === 'headliner') vExplode.to(range(prog.headliner, 0.2, 0.7));
+  if (current === 'intro') vHero.to(range(prog.intro, 0, 0.9));
+  else if (current === 'headliner') vExplode.to(range(prog.headliner, 0, 0.6));
   else if (current === 'backstage') vFire.to(prog.backstage);
   else if (current === 'encore') vEncore.to(range(prog.encore, 0.5, 1));
 

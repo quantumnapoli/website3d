@@ -153,16 +153,25 @@ body { background: var(--nero); color: var(--crema); font-family: var(--text); f
 .brace__nat strong { color: var(--brace); }
 .s-brace .act__copy { width: min(640px, 88vw); }
 
-/* ---------------- 07 uscita ---------------- */
-.s-uscita { position: relative; z-index: 2; height: 300vh; background: var(--nero); }
-.uscita__iris { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); }
-.uscita__copy { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; padding: 0 var(--gutter); }
-.uscita__k { opacity: 0; }
-.uscita__title { margin: 0; font: 900 clamp(44px, 7vw, 120px)/.9 var(--display); text-transform: uppercase; text-shadow: 0 4px 40px rgba(0,0,0,.6); }
-.ut { display: inline-block; opacity: 0; }
-.ut--b { color: #fff; background: var(--rosso); padding: .06em .18em 0; transform-origin: 0 100%; text-shadow: none; box-shadow: 0 20px 60px -10px rgba(0,0,0,.6); }
-.s-uscita .sticky::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46vh; background: linear-gradient(0deg, rgba(15,15,15,.85), rgba(15,15,15,0)); pointer-events: none; }
-.uscita__copy { z-index: 2; }
+/* ---------------- 00 hero: il panino esce dal fumo ---------------- */
+.s-uscita { position: relative; z-index: 2; height: 280vh; background: var(--nero); }
+.uscita__iris { position: absolute; inset: -3%; will-change: transform; }
+.uscita__seq { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.uscita__copy { position: absolute; z-index: 2; left: 0; right: 0; bottom: 10vh; text-align: center; padding: 0 var(--gutter); pointer-events: none; }
+.uscita__k { opacity: 0; display: inline-block; margin-bottom: 18px; padding: 7px 12px 6px 14px; border-radius: 999px; background: rgba(15,15,15,.72); color: var(--crema); }
+.uscita__title { margin: 0; font: 900 clamp(46px, 7.4vw, 128px)/.9 var(--display); text-transform: uppercase; }
+.ut { display: inline-block; position: relative; }
+.ut--a { text-shadow: 0 4px 40px rgba(0,0,0,.65); }
+.ut--b { color: #fff; padding: .06em .18em 0; margin-top: .04em; }
+.ut__band { position: absolute; inset: 0; background: var(--rosso); transform-origin: 0 50%; box-shadow: 0 20px 60px -10px rgba(0,0,0,.6); }
+.ut__txt { position: relative; }
+/* lettere in maschera: .ch scende all'uscita (random drop), la i interna sale all'ingresso (shuffle reveal) */
+.ch { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em 0 .02em; margin: -.04em 0 -.02em; }
+.ch > i { display: inline-block; font-style: normal; will-change: transform; }
+.wd { display: inline-block; white-space: nowrap; }
+.s-uscita .sticky::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 52vh; background: linear-gradient(0deg, rgba(15,15,15,.9), rgba(15,15,15,.45) 45%, rgba(15,15,15,0)); pointer-events: none; z-index: 1; }
+.s-uscita .scrollcue { z-index: 2; left: auto; right: var(--gutter); bottom: 4vh; transform: none; writing-mode: vertical-rl; gap: 12px; }
+.s-uscita .scrollcue span { transform: rotate(180deg); }
 
 /* ---------------- 08 panino ---------------- */
 .s-panino { position: relative; z-index: 2; height: 460vh; background: var(--nero); }
@@ -299,6 +308,9 @@ body { background: var(--nero); color: var(--crema); font-family: var(--text); f
   .lib { font-size: clamp(30px, 10vw, 46px); white-space: normal; }
   .lib:nth-child(odd) { text-align: left; }
   .nebbia__tag { bottom: 12vh; font-size: 11px; }
+  .uscita__copy { bottom: 12vh; }
+  .uscita__title { font-size: clamp(40px, 12.4vw, 64px); }
+  .s-uscita .scrollcue { display: none; }
   .idea__sticky { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; padding: 78px 16px 40px; }
   .idea__q { grid-row: 1; margin-top: 22px; font-size: 28px; }
   .arch { grid-column: 1; grid-row: 2; justify-self: center; width: 50vw; max-height: 32vh; margin: 14px 0 0; }
@@ -336,7 +348,8 @@ body { background: var(--nero); color: var(--crema); font-family: var(--text); f
 @media (prefers-reduced-motion: reduce) {
   .grain, .scrollcue i { animation: none; }
 }
-.reduced .nebbia__video, .reduced .uscita__video { display: none; }
+.reduced .nebbia__video, .reduced .uscita__seq { display: none; }
+.reduced .uscita__k { opacity: 1; }
 .reduced .still { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .no-webgl .fallback-img { display: block; position: absolute; left: 50%; top: 50%; height: 70vh; width: auto; transform: translate(-50%, -46%); opacity: .95; }
 .no-webgl .nebbia__shade { background: rgba(15,15,15,.35); }
