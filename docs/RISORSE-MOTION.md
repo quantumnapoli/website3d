@@ -27,10 +27,12 @@ Obiettivo: alzare la qualità (niente grafiche "slop"), prendendo idee, ritmo e 
 | [reactbits.dev](https://reactbits.dev/) | Effetti di testo, sfondi animati e WebGL, componenti | React; ogni componente ha variante JS+CSS e Tailwind | Gratis, open source (licenza MIT + Commons Clause, da verificare) | CLI shadcn/jsrepo (`npx shadcn@latest add …`) | Split/blur/scramble text, sfondi Aurora/Silk/Particles/Threads, cursori, scroll velocity |
 | [magicui.design](https://magicui.design/) | Componenti animati su shadcn | React, Tailwind, Motion | Gratis (MIT) + Pro a pagamento per template | Registry shadcn; **MCP ufficiale** (`@magicuidesign/mcp`) da collegare come connettore se serve | Marquee, number ticker, text reveal, globe, bento grid, border beam, shimmer |
 | [21st.dev](https://21st.dev/) | Marketplace community di componenti UI (hero, sfondi, testi, shader) | React, Tailwind, shadcn | Componenti gratuiti, ognuno con la licenza del suo autore; MCP "Magic" con piano gratuito limitato e piano a pagamento (da verificare) | Registry shadcn (`npx shadcn@latest add "https://21st.dev/r/…"`); MCP Magic (`@21st-dev/magic`, richiede chiave API) | Hero animate, sfondi shader, card 3D, effetti di testo: si sceglie per idea e si riscrive |
-| [animasterlib.dev](https://animasterlib.dev/) | Libreria di animazioni indicata dal committente (nome confermato dal committente) | **Da verificare** | **Da verificare** | **Da verificare** | — |
+| [unicorn.studio](https://www.unicorn.studio/) | Editor no-code di effetti WebGL (shader, distorsioni, particelle, interazione col mouse e con lo scroll) | Embed JS vanilla (`unicornStudio.js` + `data-us-project`), compatibile col nostro stack | Piano gratuito con badge; piani a pagamento per togliere il badge ed esportare (da verificare) | Nessun MCP; si progetta nell'editor e si esporta l'embed o il JSON della scena | Sfondi hero e transizioni shader; il file esportato va messo nella cartella del sito, niente dipendenza dal CDN in produzione se l'export lo consente |
+| [shadergradient.co](https://www.shadergradient.co/) | Generatore di sfondi a gradiente 3D animati | Three.js; pacchetto React (`@shadergradient/react`) e componente Framer | Gratis, open source (MIT, da verificare) | Nessuno; parametri copiabili come URL/oggetto | Sfondi morbidi e materici: si copiano i parametri e si ricrea lo shader in Three.js nello stage del sito |
+| [animmasterlib.dev](https://animmasterlib.dev/) | Libreria di animazioni indicata dal committente (indirizzo confermato dal committente) | **Da verificare** | **Da verificare** | **Da verificare** | — |
 
 Note di verifica (2026-12-18): dal container di sviluppo i quattro domini non sono raggiungibili (rete limitata), quindi
-i dati sopra vengono da ricerche web e da listini di terzi. Vanno confermati aprendo i siti; animasterlib.dev non
+i dati sopra vengono da ricerche web e da listini di terzi. Vanno confermati aprendo i siti; animmasterlib.dev non
 compare nei motori di ricerca.
 
 ## Candidate da valutare (proposte, non ancora attive)
@@ -43,8 +45,6 @@ Il committente le controlla; quelle approvate passano nella tabella "Risorse att
 | [cult-ui.com](https://www.cult-ui.com/) | Componenti animati shadcn, gratis |
 | [gsap.com/showcase](https://gsap.com/showcase/) | Siti reali costruiti con GSAP |
 | [awwwards.com](https://www.awwwards.com/) e [godly.website](https://godly.website/) | Riferimenti di qualità per direzione visiva e ritmo |
-| [unicorn.studio](https://www.unicorn.studio/) | Effetti WebGL esportabili come embed JS |
-| [shadergradient.co](https://www.shadergradient.co/) | Sfondi a gradiente 3D animati |
 | [lottiefiles.com](https://lottiefiles.com/) | Animazioni vettoriali leggere |
 
 ## Aggiungere un dominio
