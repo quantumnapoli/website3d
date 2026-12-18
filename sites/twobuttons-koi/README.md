@@ -65,6 +65,7 @@ di stile. Ritagliate sul trasparente e salvate in WebP 2048 px in `media/koi/`. 
 
 ## Stato e note
 
+- URL: https://twobuttons-koi.netlify.app (Netlify `twobuttons-koi`, siteId `013007de-07b3-4e5f-9c1e-c9bd6e8c5de3`).
 - Stato: wip, intro fatta. Verificata in Chromium (desktop 1440×900 e telefono 390×844): nessun errore in console.
 - Movimento ridotto: le carpe sono già in scena e si muovono piano, il logo non si compone.
 - Senza WebGL: tre carpe ferme in HTML attorno alla scritta.
