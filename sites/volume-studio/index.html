@@ -72,31 +72,35 @@
       </div>
     </section>
 
-    <!-- ===================== 2. IL FILM (play, poi riparte il sito) ===================== -->
-    <section class="viaggio" id="viaggio" aria-label="Il film di 2Buttons">
+    <!-- ===================== 2. IL VETRO (la foto si ferma, loro rompono lo schermo ed entrano) ===================== -->
+    <section class="viaggio" id="viaggio" aria-labelledby="benvenuti-titolo">
       <div class="viaggio__sticky">
         <div class="viaggio__media">
-          <!-- il poster è il primo fotogramma del film: è la stessa foto-soglia che la hero lascia a tutto schermo.
-               src assegnato da js/viaggio.js (versione -m sul telefono) -->
-          <video class="viaggio__video" poster="media/viaggio-1-poster.jpg" playsinline preload="none"></video>
+          <!-- video in scrub: il primo fotogramma è la foto-soglia della hero. src assegnato da js/viaggio.js -->
+          <video class="viaggio__video" poster="media/vetro-poster.jpg" muted playsinline preload="none" aria-hidden="true"></video>
         </div>
+        <div class="viaggio__lampo" aria-hidden="true"></div>
         <div class="viaggio__velo" aria-hidden="true"></div>
-        <div class="viaggio__avvio">
-          <button class="viaggio__play" type="button" aria-describedby="viaggio-meta">
-            <span class="viaggio__play-cerchio" aria-hidden="true"><span class="viaggio__play-icona"></span></span>
-            <span class="viaggio__play-titolo">Guarda il film</span>
+        <canvas class="viaggio__gl webgl-only" aria-hidden="true"></canvas>
+        <div class="viaggio__benvenuti">
+          <h2 class="viaggio__titolo" id="benvenuti-titolo">Welcome to <em>our world</em></h2>
+          <button class="viaggio__apri" type="button" aria-describedby="viaggio-meta">
+            <span class="viaggio__play" aria-hidden="true"></span>Guarda il film
           </button>
           <p class="viaggio__meta" id="viaggio-meta">45 secondi · con l'audio</p>
         </div>
-        <div class="viaggio__barra" aria-hidden="true"><i></i></div>
-        <div class="viaggio__comandi">
-          <button class="viaggio__audio" type="button" aria-pressed="true">
-            <span class="viaggio__onde" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="viaggio__audio-testo">Audio attivo</span>
-          </button>
-          <button class="viaggio__salta" type="button">Salta il film <span aria-hidden="true">→</span></button>
+        <!-- il film intero: si apre sopra la scena, lo scroll resta fermo finché non finisce o si chiude -->
+        <div class="viaggio__film" hidden>
+          <video class="viaggio__film-video" poster="media/film-poster.jpg" playsinline preload="none"></video>
+          <div class="viaggio__barra" aria-hidden="true"><i></i></div>
+          <div class="viaggio__comandi">
+            <button class="viaggio__audio" type="button" aria-pressed="true">
+              <span class="viaggio__onde" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="viaggio__audio-testo">Audio attivo</span>
+            </button>
+            <button class="viaggio__chiudi" type="button">Chiudi il film <span aria-hidden="true">×</span></button>
+          </div>
         </div>
-        <div class="viaggio__bordo" aria-hidden="true"></div>
       </div>
     </section>
 

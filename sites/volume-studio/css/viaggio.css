@@ -1,9 +1,9 @@
-/* 2. IL FILM — la foto-soglia della hero diventa il film di 2Buttons: si preme Play, lo si guarda intero con l'audio
-   (lo scroll è fermo), poi il sito riparte da solo. All'uscita il fotogramma si stringe in una carta.
-   La sezione si sovrappone all'ultima schermata della hero: il poster è la stessa foto-soglia, quindi lo scambio non si vede. */
+/* 2. IL VETRO — la foto-soglia della hero si ferma; scrollando i due fondatori rompono il vetro dello schermo ed
+   entrano, poi si mettono ai lati: al centro "Welcome to our world" e gli oggetti 3D che entrano nello schermo.
+   La sezione si sovrappone all'ultima schermata della hero: il primo fotogramma del video è la stessa foto-soglia. */
 .viaggio {
   position: relative;
-  height: 260vh;
+  height: 620vh;
   margin-top: -100vh;
   margin-top: -100svh;
 }
@@ -16,83 +16,81 @@
 }
 .viaggio__sticky.is-on { visibility: visible; }
 
-.viaggio__media { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: clip-path, transform; background: #000; }
+.viaggio__media { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform, opacity; background: #000; }
 .viaggio__video {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover; object-position: 50% 50%;
 }
 
-/* velo leggero per leggere il pulsante; durante il film sparisce */
+/* lampo bianco sul pugno */
+.viaggio__lampo {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 46%, #fff, rgba(255, 255, 255, .55) 40%, rgba(255, 255, 255, 0) 75%);
+  opacity: 0; pointer-events: none; mix-blend-mode: screen;
+}
+/* velo al centro per leggere il titolo sopra la città */
 .viaggio__velo {
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 40% 34% at 50% 52%, rgba(11, 11, 13, .38), rgba(11, 11, 13, 0) 100%),
-    linear-gradient(180deg, rgba(11, 11, 13, 0) 60%, rgba(11, 11, 13, .45));
-  pointer-events: none;
-  transition: opacity .6s var(--ease-out);
+    radial-gradient(ellipse 34% 30% at 50% 50%, rgba(11, 11, 13, .5), rgba(11, 11, 13, 0) 100%),
+    linear-gradient(180deg, rgba(11, 11, 13, .25), rgba(11, 11, 13, 0) 35%, rgba(11, 11, 13, 0) 70%, rgba(11, 11, 13, .45));
+  opacity: 0; pointer-events: none;
 }
+.viaggio__gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-/* ---------- Play ---------- */
-.viaggio__avvio {
+/* ---------- Welcome to our world ---------- */
+.viaggio__benvenuti {
   position: absolute; inset: 0;
-  display: grid; place-content: center; justify-items: center; gap: 14px;
+  display: grid; place-content: center; justify-items: center; gap: 18px;
+  padding: 0 var(--gutter);
+  text-align: center;
   pointer-events: none;
-  transition: opacity .5s var(--ease-out), transform .7s var(--ease-out);
 }
-.viaggio__play {
-  pointer-events: auto;
-  display: grid; justify-items: center; gap: 18px;
-  padding: 0; border: 0; background: none;
+.viaggio__titolo {
+  margin: 0;
+  font: 800 clamp(52px, 7.4vw, 136px)/.92 var(--display);
+  letter-spacing: -0.045em;
   color: var(--chiaro);
+  text-shadow: 0 4px 40px rgba(11, 11, 13, .55);
+}
+.viaggio__titolo em {
+  font-size: 1.12em;
+  font-family: var(--serif); font-style: italic; font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--accento);
+}
+.vf-w { display: inline-block; overflow: hidden; padding: .06em .04em .14em; margin: -.06em -.04em -.14em; vertical-align: top; }
+.vf-c { display: inline-block; will-change: transform; }
+
+.viaggio__apri {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 48px; margin-top: 10px; padding: 0 22px;
+  border: 0; border-radius: 999px;
+  background: var(--accento); color: var(--notte);
+  font: 600 15px/1 var(--text);
+  box-shadow: 0 12px 40px rgba(255, 59, 71, .4);
   cursor: pointer;
+  transition: transform .45s var(--ease-out);
 }
-.viaggio__play-cerchio {
-  position: relative;
-  display: grid; place-items: center;
-  width: clamp(96px, 9vw, 136px); aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--accento);
-  box-shadow: 0 18px 60px rgba(255, 59, 71, .45), inset 0 -6px 14px rgba(0, 0, 0, .18), inset 0 6px 14px rgba(255, 255, 255, .25);
-  transition: transform .5s var(--ease-out);
-}
-/* due anelli che respirano attorno al pulsante */
-.viaggio__play-cerchio::before, .viaggio__play-cerchio::after {
-  content: ''; position: absolute; inset: -2px; border-radius: 50%;
-  border: 2px solid rgba(255, 59, 71, .7);
-  animation: anello 2.4s cubic-bezier(.2, .7, .3, 1) infinite;
-}
-.viaggio__play-cerchio::after { animation-delay: 1.2s; }
-@keyframes anello { from { transform: scale(1); opacity: .9; } to { transform: scale(1.75); opacity: 0; } }
-.viaggio__play-icona {
-  width: 0; height: 0; margin-left: 8%;
-  border-left: clamp(26px, 2.4vw, 36px) solid var(--chiaro);
-  border-top: clamp(16px, 1.5vw, 22px) solid transparent;
-  border-bottom: clamp(16px, 1.5vw, 22px) solid transparent;
-}
-.viaggio__play-titolo {
-  font: 800 clamp(30px, 3.4vw, 56px)/1 var(--display);
-  letter-spacing: -0.035em;
-  text-shadow: 0 2px 24px rgba(11, 11, 13, .5);
-}
-.viaggio__play:hover .viaggio__play-cerchio { transform: scale(1.08); }
-.viaggio__play:active .viaggio__play-cerchio { transform: scale(.96); }
-.viaggio__play:focus-visible { outline: none; }
-.viaggio__play:focus-visible .viaggio__play-cerchio { outline: 2px solid var(--chiaro); outline-offset: 6px; }
+.viaggio__apri:hover { transform: scale(1.05); }
+.viaggio__apri:focus-visible { outline: 2px solid var(--chiaro); outline-offset: 4px; }
+.viaggio__play { width: 0; height: 0; border-left: 10px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .viaggio__meta {
   margin: 0;
-  font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
   color: var(--chiaro); opacity: .85;
-  text-shadow: 0 1px 12px rgba(11, 11, 13, .6);
+  text-shadow: 0 1px 12px rgba(11, 11, 13, .7);
 }
 
-/* ---------- comandi durante il film ---------- */
+/* ---------- il film intero ---------- */
+.viaggio__film { position: absolute; inset: 0; z-index: 5; background: #000; }
+.viaggio__film[hidden] { display: none; }
+.viaggio__film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
 .viaggio__comandi {
   position: absolute; right: var(--gutter); bottom: clamp(26px, 5vh, 52px);
   display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
-  z-index: 3;
-  opacity: 0; visibility: hidden; transform: translateY(10px);
-  transition: opacity .4s, transform .5s var(--ease-out), visibility 0s .4s;
 }
 .viaggio__comandi button {
   display: inline-flex; align-items: center; gap: 10px;
@@ -100,74 +98,41 @@
   border-radius: 999px;
   font: 500 14px/1 var(--text);
   color: var(--chiaro);
-  background: rgba(11, 11, 13, .5);
+  background: rgba(11, 11, 13, .55);
   border: 1px solid rgba(242, 239, 233, .28);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   cursor: pointer;
-  transition: background .3s, transform .4s var(--ease-out);
 }
-.viaggio__comandi button:hover { background: rgba(11, 11, 13, .75); transform: translateY(-2px); }
+.viaggio__comandi button:hover { background: rgba(11, 11, 13, .8); }
 .viaggio__comandi button:focus-visible { outline: 2px solid var(--chiaro); outline-offset: 3px; }
+.viaggio__chiudi span { font-size: 20px; line-height: 1; }
 .viaggio__onde { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
 .viaggio__onde i { width: 2px; height: 12px; border-radius: 2px; background: currentColor; transform: scaleY(.35); }
 .viaggio__audio[aria-pressed="false"] .viaggio__onde { opacity: .45; }
-.viaggio.is-film:not(.is-pausa) .viaggio__audio[aria-pressed="true"] .viaggio__onde i { animation: onda .9s ease-in-out infinite; }
+.viaggio__film.is-suona .viaggio__audio[aria-pressed="true"] .viaggio__onde i { animation: onda .9s ease-in-out infinite; }
 .viaggio__onde i:nth-child(2) { animation-delay: -.3s !important; }
 .viaggio__onde i:nth-child(3) { animation-delay: -.6s !important; }
 .viaggio__onde i:nth-child(4) { animation-delay: -.15s !important; }
 @keyframes onda { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
-
-/* barra di avanzamento */
-.viaggio__barra {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
-  background: rgba(242, 239, 233, .16);
-  opacity: 0; transition: opacity .4s;
-}
+.viaggio__barra { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(242, 239, 233, .16); }
 .viaggio__barra i {
-  display: block; height: 100%; width: 100%;
+  display: block; height: 100%;
   background: linear-gradient(90deg, var(--blu), var(--accento));
   transform-origin: 0 50%; transform: scaleX(var(--avanza, 0));
 }
-
-/* ---------- stati ---------- */
-.viaggio.is-film .viaggio__velo { opacity: 0; }
-.viaggio.is-film .viaggio__avvio { opacity: 0; transform: scale(.92); }
-.viaggio.is-film .viaggio__play { pointer-events: none; }
-.viaggio.is-film .viaggio__comandi { opacity: 1; visibility: visible; transform: none; transition: opacity .4s .3s, transform .5s .3s var(--ease-out), visibility 0s; }
-.viaggio.is-film .viaggio__barra { opacity: 1; }
-.viaggio.is-film .viaggio__video { cursor: pointer; }
-/* in pausa torna il pulsante (Riprendi) */
-.viaggio.is-film.is-pausa .viaggio__avvio { opacity: 1; transform: none; }
-.viaggio.is-film.is-pausa .viaggio__play { pointer-events: auto; }
-.viaggio.is-film.is-pausa .viaggio__velo { opacity: 1; }
-/* durante il film la navigazione si fa da parte */
 .film-in-corso .nav { transform: translateY(-110%); }
 
-/* alone dorato dietro la carta finale */
-.viaggio__bordo {
-  position: absolute; left: 50%; top: 50%;
-  width: calc(var(--carta-w, 300px) * 1.9); height: calc(var(--carta-h, 400px) * 1.5);
-  margin: calc(var(--carta-h, 400px) * -.75) 0 0 calc(var(--carta-w, 300px) * -.95);
-  z-index: -1;
-  background: radial-gradient(closest-side, rgba(233, 184, 114, .34), rgba(233, 184, 114, .1) 55%, rgba(233, 184, 114, 0));
-  opacity: 0;
-  pointer-events: none;
-}
-
 @media (max-width: 760px) {
+  .viaggio { height: 540vh; }
+  .viaggio__titolo { font-size: min(15vw, 68px); }
   .viaggio__comandi { left: var(--gutter); justify-content: flex-start; }
   .viaggio__comandi button { padding: 0 14px; font-size: 13px; }
-  .viaggio__meta { font-size: 11px; }
-}
-/* telefono in verticale: durante il film si vede tutta l'inquadratura (16:9 con le bande) */
-@media (orientation: portrait) {
-  .viaggio.is-film .viaggio__video { object-fit: contain; }
 }
 
-/* ---------- movimento ridotto: niente sovrapposizione né carta, il resto uguale ---------- */
+/* ---------- movimento ridotto: ultimo fotogramma fermo, titolo e pulsante visibili ---------- */
 .viaggio--statico { height: auto; margin-top: 0; }
 .viaggio--statico .viaggio__sticky { position: relative; visibility: visible; }
-.viaggio--statico .viaggio__play-cerchio::before, .viaggio--statico .viaggio__play-cerchio::after { animation: none; opacity: 0; }
+.viaggio--statico .viaggio__velo { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .viaggio { margin-top: 0; }
 }

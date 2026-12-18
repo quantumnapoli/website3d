@@ -6,12 +6,14 @@
 > `#valore` (Attract / Engage / Remember / Act) e `#collaborazioni` (For brands / For agencies), in
 > `css/duebottoni.css` e `js/duebottoni.js`. Il prompt originale qui sotto resta testuale; il nome "Volume" che vi
 > compare è storico. Il sito Netlify è stato rinominato: ora è `2buttons-studio.netlify.app` (prima `volume-studio-3d`).
-> **Il film (17/12/2026, versione definitiva su richiesta del committente)**: niente più video guidato dallo scroll.
-> La sezione `#viaggio` mostra il primo fotogramma del film del committente (la stessa foto-soglia della hero) con un
-> pulsante Play: si guarda il film intero (`media/2buttons-film.mp4`, 45 s, con l'audio; `-m` sul telefono) con lo
-> scroll fermo, poi il sito riparte da solo verso il Manifesto. Pausa con clic o Spazio, Esc o "Salta il film" per
-> uscire. Le frasi "Fermati / Esplora / Poi passa all'azione" sono state tolte con il video in scrub. È un materiale
-> fornito con cambi di scena voluti: la regola del piano sequenza non si applica.
+> **Il vetro (18/12/2026, TEST)**: la sezione `#viaggio` ora è uno scrub di `media/vetro.mp4` (8 s, generato con
+> Higgsfield **Seedance 2.0 Mini 480p**, il modello più economico, 4 crediti, su richiesta del committente; partenza dalla
+> foto-soglia come `start_image`): la foto resta ferma, i due fondatori rompono il vetro con un pugno (lampo e tremolio a
+> `PUGNO` = 2,4 s), lo attraversano e si mettono ai lati. Al centro "Welcome to *our world*" (testo HTML, mai nel video)
+> e oggetti 3D Three.js (i due pulsanti del logo, toro cromato, nodo oro, gemma di vetro, sfere) che entrano dallo
+> schermo rotto; all'uscita volano verso la camera. "Guarda il film" apre il film intero (`media/2buttons-film*.mp4`)
+> sopra la scena con l'audio e lo scroll fermo. Da rifare in alta risoluzione (MAGI-2 o Seedance 720p/1080p) se il test
+> è approvato. La hero carica `media/vetro-poster.jpg` come foto-soglia.
 > `CONTATTO_EMAIL` in `js/config.js` è ancora vuoto: il configuratore copia il brief negli appunti.
 
 ## (Storico) Volume — studio di siti immersivi 3D

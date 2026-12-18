@@ -475,10 +475,10 @@ export function init(ctx) {
     scena.add(polvere);
 
     /* ---------- caricamento: foto-soglia (sempre piena risoluzione: a fine corsa copre lo schermo) + atlas ---------- */
-    // la foto-soglia è il primo fotogramma del video viaggio-1 (stessa immagine di media/img/hero-soglia, ma con i
+    // la foto-soglia è il primo fotogramma del video del vetro (media/vetro.mp4) (stessa immagine di media/img/hero-soglia, ma con i
     // toni della codifica video): a fine corsa il passaggio al video non ha scarti di colore. Se manca, si usa la webp.
     const pFoto = new Promise((ok) => {
-      new THREE.TextureLoader().load('media/viaggio-1-poster.jpg', ok, undefined, () => imgTexture('media/img/hero-soglia', { small: false }).then(ok));
+      new THREE.TextureLoader().load('media/vetro-poster.jpg', ok, undefined, () => imgTexture('media/img/hero-soglia', { small: false }).then(ok));
     }).then((tex) => {
       if (tex) {
         tex.colorSpace = THREE.SRGBColorSpace;
