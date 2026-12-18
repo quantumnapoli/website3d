@@ -271,12 +271,14 @@ async function build() {
     gsap.fromTo(el, { scale: 0.4, opacity: 0.9 }, { scale: 7, opacity: 0, duration: 1.3, ease: 'power2.out', onComplete: () => el.remove() });
   };
   window.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button, input, .card, .tile')) return;
+    if (e.target.closest('a, button, input, .card, .sheet')) return;
     setPtr(e); ptr.on = true;
     const f = e.pointerType === 'mouse' ? fishAt(ptr.x, ptr.y) : null; // al tocco si scorre: niente guida
     if (f) {
       held = f; f.lead = true; f.ht = 0.95;
       document.body.classList.add('is-leading');
+    } else if (e.target.closest('.tiles')) {
+      feed(e.clientX, e.clientY);
     } else {
       ring(e.clientX, e.clientY);
       scatter(ptr.x, ptr.y, unit() * 1.1);
@@ -296,6 +298,37 @@ async function build() {
   window.addEventListener('pointercancel', release);
   document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) ptr.on = false; });
   window.addEventListener('resize', () => { measure(); sizeFish(); });
+
+  /* ---- zone e mangime ---- */
+  const zone = { repel: null, attract: null };
+  const foods = [];
+  const nearestFood = (f) => {
+    let best = null, bd = Infinity;
+    for (const p of foods) { const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < bd && d < unit() * 2.4) { bd = d; best = p; } }
+    return best;
+  };
+  const eat = (p) => {
+    const i = foods.indexOf(p);
+    if (i < 0) return;
+    foods.splice(i, 1);
+    gsap.to(p.el, { scale: 0, opacity: 0, duration: 0.25, onComplete: () => p.el.remove() });
+    ring(p.cx, p.cy);
+  };
+  // briciole di mangime che cadono sull'acqua dove si tocca: le koi più vicine salgono a prenderle
+  const feed = (cx, cy) => {
+    for (let k = 0; k < 5; k++) {
+      const px = cx + gsap.utils.random(-34, 34), py = cy + gsap.utils.random(-26, 26);
+      const el = document.createElement('i');
+      el.className = 'food';
+      el.style.left = `${px}px`; el.style.top = `${py}px`;
+      document.body.appendChild(el);
+      gsap.from(el, { scale: 2.4, opacity: 0, duration: 0.4, delay: k * 0.05, ease: 'back.out(3)' });
+      const p = { x: toWorldX(px), y: toWorldY(py), cx: px, cy: py, el };
+      foods.push(p);
+      gsap.delayedCall(9, () => eat(p));
+    }
+    fish.forEach((f) => { if (f.live) f.ht = Math.min(0.95, f.ht + 0.3); });
+  };
 
   // scorrendo, l'acqua va con la pagina: le koi restano un po' indietro (di più quelle vicine alla superficie)
   let lastScroll = window.scrollY, scrollV = 0;
@@ -323,6 +356,18 @@ async function build() {
     if (ptr.on && !held) {
       const dx = f.x - ptr.x, dy = f.y - ptr.y, d = Math.hypot(dx, dy), R = unit() * 0.55;
       if (d < R) { want += wrapA(Math.atan2(dy, dx) - f.th) * 2.0 * (1 - d / R); f.flee = Math.max(f.flee, 0.5 * (1 - d / R)); }
+    }
+    // la scheda aperta le tiene lontane; pannello sotto il mouse e mangime le attirano
+    if (zone.repel) {
+      const dx = f.x - zone.repel.x, dy = f.y - zone.repel.y, d = Math.hypot(dx, dy), R = zone.repel.r;
+      if (d < R) { want += wrapA(Math.atan2(dy, dx) - f.th) * 2.4 * (1 - d / R); f.flee = Math.max(f.flee, 0.4 * (1 - d / R)); }
+    }
+    const food = nearestFood(f);
+    const goal = food || zone.attract;
+    if (goal && !zone.repel) {
+      const d = Math.hypot(goal.x - f.x, goal.y - f.y);
+      want += wrapA(Math.atan2(goal.y - f.y, goal.x - f.x) - f.th) * (food ? 1.6 : 0.7) * Math.min(1, d / (f.L * 0.6));
+      if (food && d < f.L * 0.32) eat(food);
     }
     if (f.kick !== undefined && f.flee > 0.3) want += wrapA(f.kick - f.th) * 2.2 * Math.min(1, f.flee);
     want = THREE.MathUtils.clamp(want, -1.7, 1.7);
@@ -442,6 +487,14 @@ async function build() {
       count = n;
     },
     setCount,
+    // la scheda aperta: le koi si aprono a raggiera e le restano attorno
+    open(cx, cy, rpx) {
+      const x = toWorldX(cx), y = toWorldY(cy), r = pxToWorld(rpx);
+      scatter(x, y, r * 2.2);
+      zone.repel = { x, y, r };
+    },
+    close() { zone.repel = null; },
+    attract(cx, cy) { zone.attract = cx == null ? null : { x: toWorldX(cx), y: toWorldY(cy) }; },
     get count() { return count; },
     max: fish.length,
     _fish: fish,
@@ -470,10 +523,53 @@ function counter(scene) {
   });
 }
 
+// scheda della carpa: un clic su una carta del mazzo la apre grande; le koi si allontanano a raggiera
+// e le girano attorno, la carta fluttua e si inclina seguendo il mouse (o l'inclinazione lenta da sola)
+function sheet(scene) {
+  const box = document.querySelector('.sheet');
+  if (!box) return;
+  const card = box.querySelector('.sheet__card');
+  let float = null, last = null;
+  const rx = gsap.quickTo(card, 'rotateX', { duration: 0.8, ease: 'power3' }), ry = gsap.quickTo(card, 'rotateY', { duration: 0.8, ease: 'power3' });
+  const tilt = (e) => { ry((e.clientX / innerWidth - 0.5) * 34); rx(-(e.clientY / innerHeight - 0.5) * 26); };
+  const open = (src) => {
+    last = src;
+    card.className = `sheet__card ${src.classList.contains('card--r') ? 'is-r' : 'is-c'}`;
+    card.querySelector('.sheet__n').textContent = src.querySelector('.card__n').textContent;
+    const img = card.querySelector('.sheet__koi'); img.src = src.querySelector('.card__koi').src;
+    card.querySelector('.sheet__name').textContent = src.querySelector('.card__name').textContent;
+    card.querySelector('.sheet__txt').textContent = src.querySelector('.card__txt').textContent;
+    box.hidden = false;
+    const from = src.getBoundingClientRect(), to = card.getBoundingClientRect();
+    scene?.open(innerWidth / 2, innerHeight / 2, Math.max(to.width, to.height) * 0.62);
+    gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+    gsap.fromTo(card, {
+      x: from.left + from.width / 2 - innerWidth / 2, y: from.top + from.height / 2 - innerHeight / 2,
+      scale: from.width / to.width, rotateY: -180, rotateX: 0,
+    }, { x: 0, y: 0, scale: 1, rotateY: 0, duration: reducedMotion ? 0.01 : 1.1, ease: 'expo.out' });
+    if (!reducedMotion) float = gsap.to(card, { y: -16, z: 30, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.1 });
+    window.addEventListener('pointermove', tilt);
+    box.querySelector('.sheet__x').focus({ preventScroll: true });
+  };
+  const close = () => {
+    if (box.hidden) return;
+    window.removeEventListener('pointermove', tilt);
+    if (float) float.kill();
+    scene?.close();
+    gsap.to(card, { scale: 0.6, rotateY: 90, opacity: 0, duration: 0.45, ease: 'power3.in' });
+    gsap.to(box, { opacity: 0, duration: 0.45, onComplete: () => { box.hidden = true; gsap.set(card, { opacity: 1 }); if (last) last.focus({ preventScroll: true }); } });
+  };
+  document.querySelectorAll('.card').forEach((c) => {
+    c.addEventListener('click', () => open(c));
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c); } });
+  });
+  box.addEventListener('click', (e) => { if (!e.target.closest('.sheet__card')) close(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+}
+
 function reveals() {
   gsap.registerPlugin(ScrollTrigger);
-  const word = document.querySelector('.hw');
-  word.innerHTML = [...word.textContent].map((c) => `<span class="c">${c}</span>`).join('');
+  document.querySelectorAll('.hw').forEach((w) => { w.innerHTML = [...w.textContent].map((c) => `<span class="c">${c}</span>`).join(''); });
   tiles();
   if (reducedMotion) return;
 
@@ -528,18 +624,24 @@ function tiles() {
 
 async function start() {
   reveals();
-  if (reducedMotion) { html.classList.add('koi-still'); return; }
+  if (reducedMotion) { html.classList.add('koi-still'); sheet(null); return; }
   let scene = null;
   if (webglAvailable()) {
     try { scene = await build(); } catch (e) { console.warn(e); scene = null; }
   }
-  if (!scene) { noWebGLFallback(); return; }
+  if (!scene) { noWebGLFallback(); sheet(null); return; }
   html.classList.add('is-on');
   // scoppio dal centro della parola gigante
   const word = document.querySelector('.hero__word');
   const r = word ? word.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
   gsap.delayedCall(0.55, () => scene.burst(START, r.left + r.width / 2, r.top + r.height / 2));
   counter(scene);
+  sheet(scene);
+  // pannelli dei contatti: le koi si raccolgono sotto quello su cui sta il mouse
+  document.querySelectorAll('.tile').forEach((t) => {
+    t.addEventListener('pointerenter', () => { const r = t.getBoundingClientRect(); scene.attract(r.left + r.width / 2, Math.max(0, r.top) + Math.min(r.height, innerHeight) / 2); });
+    t.addEventListener('pointerleave', () => scene.attract(null));
+  });
   if (DEBUG) window.__exp = scene;
 }
 

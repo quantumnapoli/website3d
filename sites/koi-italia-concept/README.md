@@ -24,15 +24,20 @@ per le carpe, crea un finto sito con questo logo di base, con 2/3 bnlocchi con c
 
 - **Idea** (v3, sullo stile della prima immagine di riferimento inviata dal committente: fondo rosso pieno, parola
   gigante in serif, koi fotorealistiche che nuotano sopra la scritta, piccoli comandi agli angoli). Tre blocchi:
-  1. **Apertura** (rosso): logo in alto a sinistra, "Carpe" gigante in Playfair Display. Appena si apre la pagina le koi
+  1. **Apertura** (rosso): logo in alto a sinistra, "Carpe *koi*" gigante in Playfair Display grassetto (800, "koi"
+     in corsivo; il committente ha scritto "coi", si usa la grafia del logo). Appena si apre la pagina le koi
      escono di scatto dal centro della parola, a raggiera, poi rallentano e nuotano. Contatore « − N koi + » in basso a
      sinistra per aggiungerne o toglierne (1–9 su desktop, 1–6 su telefono).
   2. **Negozio** (nero): "Nel nostro negozio trovi le varietà". Il blocco resta fermo e scorrendo il mazzo di cinque
      schede (Kohaku, Showa, Tancho, Ogon, Karasu) si apre a ventaglio; su telefono le schede volano via una alla volta.
-     Inclinazione 3D sotto il mouse. Le koi passano sotto le schede.
+     Inclinazione 3D sotto il mouse. Clic (o Invio) su una scheda: la carta vola fuori dal mazzo girandosi, si apre
+     grande al centro e fluttua in 3D (pesce, nome e testo a profondità diverse, si inclina seguendo il mouse); le koi
+     si aprono a raggiera e le girano attorno senza attraversarla. Esc, "Chiudi" o clic fuori per richiuderla.
   3. **Contatti** (rosso, crema, nero): tre pannelli affiancati che si allargano al passaggio del mouse o al tocco; la
      parola cresce col pannello (unità `cqi`). Indirizzo, email e telefono restano segnaposto finché non li fornisce il
-     committente.
+     committente. Effetti finali con le koi: passando sopra un pannello le koi ci si raccolgono sotto; un clic o un
+     tocco lascia cadere briciole di mangime, le koi vicine salgono a prenderle e ognuna sparisce con un anello.
+- **Koi sempre sopra** a tutto (schede, scheda aperta, testi), come chiesto dal committente.
 - **Koi**: le stesse dell'esperimento 12 del Lab (`sites/twobuttons-lab/12-koi-rosse/`), su un canvas fisso sopra la
   pagina. Clic o tocco: un anello e le koi vicine scappano; col mouse una koi tenuta premuta segue il puntatore.
   Lo shader riconverte l'uscita in sRGB (`#include <colorspace_fragment>`): senza, le koi erano grigie e spente (v1).

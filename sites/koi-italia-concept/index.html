@@ -29,7 +29,7 @@
   <main>
     <!-- 1 · apertura: parola gigante, le koi ne escono di scatto -->
     <section class="blk hero" id="hero" aria-labelledby="t-hero">
-      <h1 class="hero__word" id="t-hero" aria-label="Carpe koi"><span class="hw" aria-hidden="true">Carpe</span></h1>
+      <h1 class="hero__word" id="t-hero" aria-label="Carpe koi"><span class="hw" aria-hidden="true">Carpe</span><span class="hw hw--2" aria-hidden="true">koi</span></h1>
       <p class="tag tag--l" aria-hidden="true">Koi<br>Italia</p>
       <p class="tag tag--r" aria-hidden="true">Carpe<br>koi</p>
       <div class="count" hidden>
@@ -45,31 +45,31 @@
       <div class="shop__pin">
         <h2 class="shop__title" id="t-shop"><span class="sm">Nel nostro negozio trovi</span> le varietà</h2>
         <div class="deck">
-          <article class="card card--r">
+          <article tabindex="0" role="button" class="card card--r">
             <span class="card__n">01 / 05</span>
             <img class="card__koi" src="media/koi/kohaku-still.webp" alt="" width="1024" height="384" loading="lazy">
             <h3 class="card__name">Kohaku</h3>
             <p class="card__txt">Corpo bianco con disegni rossi.</p>
           </article>
-          <article class="card card--c">
+          <article tabindex="0" role="button" class="card card--c">
             <span class="card__n">02 / 05</span>
             <img class="card__koi" src="media/koi/showa-still.webp" alt="" width="1024" height="405" loading="lazy">
             <h3 class="card__name">Showa</h3>
             <p class="card__txt">Fondo nero con macchie rosse e bianche.</p>
           </article>
-          <article class="card card--r">
+          <article tabindex="0" role="button" class="card card--r">
             <span class="card__n">03 / 05</span>
             <img class="card__koi" src="media/koi/tancho-still.webp" alt="" width="1024" height="392" loading="lazy">
             <h3 class="card__name">Tancho</h3>
             <p class="card__txt">Bianca, con una sola macchia rossa e tonda sulla testa.</p>
           </article>
-          <article class="card card--c">
+          <article tabindex="0" role="button" class="card card--c">
             <span class="card__n">04 / 05</span>
             <img class="card__koi" src="media/koi/ogon-still.webp" alt="" width="1024" height="407" loading="lazy">
             <h3 class="card__name">Ogon</h3>
             <p class="card__txt">Un solo colore metallico: la Yamabuki Ogon è giallo oro.</p>
           </article>
-          <article class="card card--r">
+          <article tabindex="0" role="button" class="card card--r">
             <span class="card__n">05 / 05</span>
             <img class="card__koi" src="media/koi/karasu-still.webp" alt="" width="1024" height="386" loading="lazy">
             <h3 class="card__name">Karasu</h3>
@@ -88,6 +88,17 @@
       <p class="credit">Concept non ufficiale di Two Buttons. Logo di Koi Italia usato solo per la proposta.</p>
     </section>
   </main>
+
+  <!-- scheda aperta: la carpa scelta, grande, che fluttua in 3D -->
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name" hidden>
+    <div class="sheet__card">
+      <span class="sheet__n"></span>
+      <img class="sheet__koi" src="media/koi/kohaku-still.webp" alt="" width="1024" height="384" loading="lazy">
+      <h3 class="sheet__name" id="sheet-name"></h3>
+      <p class="sheet__txt"></p>
+    </div>
+    <button class="sheet__x" type="button" aria-label="Chiudi la scheda">Chiudi ✕</button>
+  </div>
 
   <!-- senza WebGL o con movimento ridotto restano tre koi ferme nell'apertura -->
   <div class="still" aria-hidden="true">

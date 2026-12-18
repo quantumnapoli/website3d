@@ -1,6 +1,6 @@
 /* Koi Italia — concept v3. Tre blocchi: apertura rossa con la parola gigante, negozio a schede, tre pannelli di contatto.
    Le koi nuotano sopra tutta la pagina su un canvas fisso. */
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('fonts/playfair-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('fonts/playfair-latin.woff2') format('woff2'); }
 @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-display: swap; src: url('fonts/playfair-italic-latin.woff2') format('woff2'); }
 @font-face { font-family: 'Space Mono'; font-weight: 400; font-display: swap; src: url('fonts/space-mono-400-latin.woff2') format('woff2'); }
 
@@ -27,12 +27,11 @@ body.on-koi, body.is-leading { cursor: pointer; }
 .top__nav a:hover, .top__nav a:focus-visible { border-color: currentColor; }
 
 .blk { position: relative; min-height: 100svh; }
-/* main senza contesto di impilamento proprio: così il negozio può stare sopra le koi, che gli passano sotto */
-main { z-index: auto; }
 
 /* 1 · apertura */
 .hero { background: var(--red); display: grid; place-items: center; overflow: hidden; }
-.hero__word { margin: 0; font: 400 clamp(150px, 30vw, 520px)/.8 var(--serif); letter-spacing: -.045em; color: var(--cream); white-space: nowrap; }
+.hero__word { margin: 0; display: grid; justify-items: center; font: 800 min(25vw, 40svh)/.78 var(--serif); letter-spacing: -.045em; color: var(--cream); white-space: nowrap; }
+.hw--2 { font-style: italic; font-weight: 700; }
 .hw { display: inline-block; }
 .hw .c { display: inline-block; }
 .tag { position: absolute; top: 50%; margin: 0; transform: translateY(-50%); font-size: 11px; line-height: 1.4; letter-spacing: .2em; text-transform: uppercase; }
@@ -52,11 +51,11 @@ main { z-index: auto; }
 
 /* 2 · negozio: blocco fissato mentre il mazzo si apre */
 .shop { background: var(--ink); height: 260svh; }
-.shop__pin { z-index: 6; position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: auto 1fr; align-items: center; justify-items: center; padding: clamp(80px, 12vh, 120px) 20px 40px; overflow: hidden; }
+.shop__pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: auto 1fr; align-items: center; justify-items: center; padding: clamp(80px, 12vh, 120px) 20px 40px; overflow: hidden; }
 .shop__title { margin: 0; text-align: center; font: 400 clamp(44px, 6vw, 96px)/.95 var(--serif); letter-spacing: -.02em; }
 .shop__title .sm { display: block; margin-bottom: .5em; font: italic 400 clamp(18px, 1.6vw, 24px)/1.2 var(--serif); letter-spacing: 0; color: #ff8a8f; }
 .deck { position: relative; width: 100%; height: min(54vh, 470px); perspective: 1200px; }
-.card { position: absolute; left: 50%; top: 50%; width: clamp(200px, 17vw, 270px); aspect-ratio: 3 / 4.2; margin: 0; padding: 18px 18px 20px; border-radius: 16px;
+.card { cursor: pointer; position: absolute; left: 50%; top: 50%; width: clamp(200px, 17vw, 270px); aspect-ratio: 3 / 4.2; margin: 0; padding: 18px 18px 20px; border-radius: 16px;
   display: grid; grid-template-rows: auto 1fr auto auto; transform: translate(-50%, -50%); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .55); will-change: transform; }
 .card--r { background: var(--red); color: var(--cream); }
 .card--c { background: var(--cream); color: var(--ink); }
@@ -84,11 +83,29 @@ main { z-index: auto; }
 .tile:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
 .credit { position: absolute; left: 0; right: 0; bottom: 18px; margin: 0; text-align: center; font-size: 12px; color: var(--cream); pointer-events: none; mix-blend-mode: difference; }
 
+/* scheda aperta: velo scuro, la carta grande fluttua e si inclina col mouse */
+.sheet { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(17, 16, 18, .72); perspective: 1400px; }
+.sheet[hidden] { display: none; }
+.sheet__card { position: relative; width: min(420px, 78vw); aspect-ratio: 3 / 4.2; padding: 26px 26px 30px; border-radius: 22px; display: grid; grid-template-rows: auto 1fr auto auto;
+  transform-style: preserve-3d; box-shadow: 0 60px 120px -30px rgba(0, 0, 0, .7); }
+.sheet__card.is-r { background: var(--red); color: var(--cream); }
+.sheet__card.is-c { background: var(--cream); color: var(--ink); }
+.sheet__n { font-size: 12px; letter-spacing: .16em; transform: translateZ(30px); }
+.sheet__koi { width: 128%; max-width: none; margin: 0 -14%; align-self: center; height: auto; transform: translateZ(90px) rotate(-16deg); filter: drop-shadow(18px 34px 18px rgba(0, 0, 0, .35)); }
+.sheet__name { margin: 0; font: 800 clamp(48px, 6vw, 72px)/1 var(--serif); letter-spacing: -.03em; transform: translateZ(50px); }
+.sheet__txt { margin: 10px 0 0; font-size: 14px; line-height: 1.5; transform: translateZ(30px); }
+.sheet__x { position: absolute; top: clamp(18px, 3vh, 32px); right: clamp(20px, 3vw, 44px); padding: 12px 20px; border: 1px solid var(--cream); border-radius: 999px; color: var(--cream);
+  font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+.sheet__x:hover, .sheet__x:focus-visible { background: var(--cream); color: var(--ink); }
+
+/* mangime sull'acqua */
+.food { position: fixed; z-index: 4; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #b9773a; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .25), 2px 3px 4px rgba(0, 0, 0, .3); pointer-events: none; }
+
 /* anello del tocco */
 .ring { position: fixed; z-index: 6; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 1.5px solid rgba(255, 255, 255, .85); border-radius: 50%; pointer-events: none; }
 
 @media (max-width: 760px) {
-  .hero__word { font-size: 36vw; }
+  .hero__word { font-size: 34vw; }
   .tag { display: none; }
   .top__nav { gap: 16px; }
   .shop { height: 330svh; }
