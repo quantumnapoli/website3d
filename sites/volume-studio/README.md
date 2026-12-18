@@ -9,16 +9,17 @@
 > **Modelli Higgsfield per questo sito (richiesta del committente, 18/12/2026): da ora in poi Muse** — `muse_image_2_0`
 > per le immagini e `muse_video_2_0` per i video (al posto di MAGI-2 / Seedance). Muse Video non accetta `start_image`:
 > il fotogramma di partenza va passato come `image_references` e la foto della hero si ricava dal primo fotogramma del video.
-> **Il vetro (18/12/2026, TEST 3, Muse)**: la foto della hero cresce e si ferma al **90% dello schermo, piatta**
+> **Il vetro (18/12/2026, TEST 4, Muse)**: la foto della hero cresce e si ferma al **90% dello schermo, piatta**
 > (`cornice()` in `js/apertura.js`, 16:9). Nello stesso riquadro parte lo scrub di `media/vetro.mp4` (8 s, 1280×720,
-> Muse Video 2.0): strada buia e bagnata di notte, luce blu da dietro e calda di lato, un vetro che copre tutto
-> l'inquadratura. **Massimo** (occhiali, giacca nera) e **Guglielmo** (barba, gilet blu), dalle loro schede su
-> Higgsfield. Pugno a `PUGNO` = 3,4 s (lampo e tremolio) con il suono `media/vetro-pugno.mp3` (preso dall'audio nativo
-> del video; parte scrollando in avanti, dopo il primo clic/tocco/tasto sulla pagina come impongono i browser). Il
-> vetro resta bucato, saltano dentro e il riquadro si apre a tutto schermo (sul telefono a tutta larghezza, alto quanto
-> basta per non tagliare i volti). Poi **"Welcome to *our world*" passa dietro ai due**: `media/vetro-fronte.webp` è
-> l'ultimo fotogramma con canale alfa (rimozione sfondo Higgsfield), sopra il titolo e identico al video sotto.
-> Oggetti 3D tolti. Da rifare in alta risoluzione se il test è approvato.
+> Muse Video 2.0, riferimenti: il fotogramma Muse della strada e la scheda di Guglielmo): strada buia e bagnata di
+> notte, vetro che copre tutta l'inquadratura, **Massimo** (occhiali, giacca nera) e **Guglielmo** (barba, capelli
+> tirati indietro, gilet blu). Pugno a `PUGNO` = 2,95 s, poi alle loro spalle esplode luce con scintille e fumo
+> (`SCOPPIO` = 4,29 s), saltano dentro e il riquadro si apre a tutto schermo (sul telefono a tutta larghezza, alto
+> quanto basta per non tagliare i volti). Il suono `media/vetro-pugno.mp3` (colpo, vetro e scoppio, dall'audio del
+> video) parte scrollando in avanti, dopo il primo clic/tocco/tasto sulla pagina come impongono i browser.
+> **Nota piano sequenza**: Muse ha messo un cambio d'inquadratura a 4,29 s (due tentativi, entrambi con il salto);
+> il lampo bianco dello scoppio lo copre. Poi **"Welcome to *our world*" passa dietro ai due**: `media/vetro-fronte.webp`
+> è l'ultimo fotogramma con canale alfa (rimozione sfondo Higgsfield), sopra il titolo e identico al video sotto.
 > `CONTATTO_EMAIL` in `js/config.js` è ancora vuoto: il configuratore copia il brief negli appunti.
 
 ## (Storico) Volume — studio di siti immersivi 3D

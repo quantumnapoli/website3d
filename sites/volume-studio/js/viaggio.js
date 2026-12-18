@@ -12,8 +12,9 @@ import { cornice, FOTO_ASP } from './apertura.js';
 const VETRO = 'media/vetro';
 const FILM = 'media/2buttons-film';
 const FPS = 24;
-const PUGNO = 3.4; // secondo del video in cui il pugno rompe il vetro
-const SUONO = 3.0; // il suono (media/vetro-pugno.mp3, preso dall'audio del video) parte qui, scrollando in avanti
+const PUGNO = 2.95; // secondo del video in cui il pugno rompe il vetro
+const SCOPPIO = 4.29; // l'esplosione di luce alle loro spalle: il lampo copre il cambio d'inquadratura del video
+const SUONO = 2.75; // il suono (media/vetro-pugno.mp3: colpo, vetro e scoppio, dall'audio del video) parte qui
 // tappe dello scroll della sezione (0..1)
 const FERMO = 0.05;   // fin qui la foto è ferma
 const FINE_VIDEO = 0.5; // qui il video è all'ultimo fotogramma
@@ -134,8 +135,11 @@ export function init(ctx) {
     tPrima = t;
     if (pronto && video.readyState >= 1 && !video.seeking && Math.abs(video.currentTime - t) > 0.5 / FPS) video.currentTime = t;
     // lampo e tremolio subito dopo il pugno (seguono lo scrub, anche all'indietro)
-    const urto = t > PUGNO - 0.04 ? Math.max(0, 1 - (t - PUGNO + 0.04) / 0.55) : 0;
-    lampo.style.opacity = (urto * 0.75).toFixed(3);
+    const colpo = (a, dur) => (t > a - 0.04 ? Math.max(0, 1 - (t - a + 0.04) / dur) : 0);
+    const urto = colpo(PUGNO, 0.55);
+    // scoppio: lampo pieno in avvicinamento (da 0,12 s prima) e coda lunga, nasconde il salto d'inquadratura
+    const scoppio = t > SCOPPIO - 0.12 ? (t < SCOPPIO ? (t - SCOPPIO + 0.12) / 0.12 : Math.max(0, 1 - (t - SCOPPIO) / 0.7)) : 0;
+    lampo.style.opacity = Math.min(1, Math.max(urto * 0.75, scoppio * 0.95)).toFixed(3);
     if (urto > 0.01) {
       const a = urto * (isMobile ? 6 : 12);
       gsap.set(media, { x: (Math.random() - 0.5) * a, y: (Math.random() - 0.5) * a });
