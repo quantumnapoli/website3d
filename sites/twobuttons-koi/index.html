@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Two Buttons — Koi</title>
+  <meta name="description" content="Two Buttons, immersive digital experience studio.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta property="og:title" content="Two Buttons">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23fbfaf7'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
+  <link rel="preload" href="fonts/Gatega-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- tre piani: koi sotto la scritta (#gl), il logo in HTML, koi sopra la scritta (#gl-top) -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <main class="intro" id="top">
+    <h1 class="logo" aria-label="Two Buttons">
+      <span class="logo__row logo__row--a" aria-hidden="true"><span class="logo__word js-word">Two</span><span class="logo__dots"><i class="logo__dot logo__dot--blue"></i><i class="logo__dot logo__dot--red"></i></span></span>
+      <span class="logo__row logo__row--b js-word" aria-hidden="true">Buttons</span>
+    </h1>
+  </main>
+
+  <canvas id="gl-top" aria-hidden="true"></canvas>
+  <p class="tag js-tag">Immersive Digital<br>Experience Studio</p>
+
+  <!-- senza WebGL: le carpe restano ferme, posate attorno alla scritta -->
+  <div class="still" aria-hidden="true">
+    <img class="still__k still__k--1" src="media/koi/koi-kohaku.webp" alt="" width="2048" height="889">
+    <img class="still__k still__k--2" src="media/koi/koi-black.webp" alt="" width="2048" height="943">
+    <img class="still__k still__k--3" src="media/koi/koi-gold.webp" alt="" width="2048" height="880">
+  </div>
+</body>
+</html>

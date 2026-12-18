@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "twobuttons-koi",
+      "name": "Two Buttons — Koi",
+      "sector": "agency",
+      "status": "wip",
+      "lab": false,
+      "category": "Agenzia · intro",
+      "concept": "Intro su fondo bianco: il logo Two Buttons grande al centro si compone lettera per lettera, poi sei carpe koi dipinte nuotano in modo sinuoso sopra e sotto la scritta e si scansano dal puntatore o dal dito.",
+      "colors": {
+        "bg": "#fbfaf7",
+        "fg": "#0e0e10",
+        "accent": "#3461ff"
+      }
     }
   ]
 }
