@@ -364,13 +364,16 @@ async function build() {
     }
     const food = nearestFood(f);
     const goal = food || zone.attract;
-    if (goal && !zone.repel) {
+    if (goal && !zone.repel && (food || Math.hypot(goal.x - f.x, goal.y - f.y) > f.L * 1.2)) {
       const d = Math.hypot(goal.x - f.x, goal.y - f.y);
       want += wrapA(Math.atan2(goal.y - f.y, goal.x - f.x) - f.th) * (food ? 1.6 : 0.7) * Math.min(1, d / (f.L * 0.6));
       if (food && d < f.L * 0.32) eat(food);
     }
     if (f.kick !== undefined && f.flee > 0.3) want += wrapA(f.kick - f.th) * 2.2 * Math.min(1, f.flee);
-    want = THREE.MathUtils.clamp(want, -1.7, 1.7);
+    // una koi vera non gira su se stessa: la virata più stretta ha un raggio di circa due terzi del corpo,
+    // quindi la velocità di rotazione è limitata dalla velocità di avanzamento
+    const wMax = Math.max(0.12, 1.6 * f.v / f.L);
+    want = THREE.MathUtils.clamp(want, -wMax, wMax);
     f.w += (want - f.w) * Math.min(1, dt * 1.8);
     f.th += f.w * dt;
     f.flee = Math.max(0, f.flee - dt * 0.45);
@@ -385,7 +388,8 @@ async function build() {
     const near = THREE.MathUtils.clamp(1 - d / (f.L * 0.5), 0, 1);
     want = want * (1 - near) + (f.w >= 0 ? 0.55 : -0.55) * near;
     want += 0.18 * Math.sin((t + f.seed) * 0.9);
-    want = THREE.MathUtils.clamp(want, -1.1, 1.1);
+    const wMax = Math.max(0.12, 1.6 * f.v / f.L);
+    want = THREE.MathUtils.clamp(want, -wMax, wMax);
     f.w += (want - f.w) * Math.min(1, dt * 1.4);
     f.th += f.w * dt;
     f.v += (f.speed * THREE.MathUtils.clamp(0.55 + d / (f.L * 1.6), 0.55, 1.6) - f.v) * Math.min(1, dt * 0.9);
@@ -491,7 +495,6 @@ async function build() {
     open(cx, cy, rpx) {
       const x = toWorldX(cx), y = toWorldY(cy), r = pxToWorld(rpx);
       scatter(x, y, r * 2.2);
-      zone.repel = { x, y, r };
     },
     close() { zone.repel = null; },
     attract(cx, cy) { zone.attract = cx == null ? null : { x: toWorldX(cx), y: toWorldY(cy) }; },
@@ -523,47 +526,105 @@ function counter(scene) {
   });
 }
 
-// scheda della carpa: un clic su una carta del mazzo la apre grande; le koi si allontanano a raggiera
-// e le girano attorno, la carta fluttua e si inclina seguendo il mouse (o l'inclinazione lenta da sola)
+// schede delle varietà: solo informazioni note e verificabili sulle varietà, nessun dato del negozio
+const VARIETA = {
+  kohaku: { lead: 'La varietà da cui tutto comincia: bianco puro e rosso deciso.', facts: [['Fondo', 'Bianco'], ['Disegno', 'Macchie rosse sul dorso'], ['Gruppo', 'Gosanke, con Sanke e Showa']], sw: ['#f4f1ea', '#d4261c'] },
+  showa: { lead: 'Il nero avvolge il corpo e incornicia rosso e bianco.', facts: [['Fondo', 'Nero'], ['Disegno', 'Rosso e bianco sul nero'], ['Gruppo', 'Gosanke'], ['Nome', 'Dall\u2019era Showa']], sw: ['#151515', '#d4261c', '#f4f1ea'] },
+  tancho: { lead: 'Un solo cerchio rosso sulla testa, nient\u2019altro.', facts: [['Fondo', 'Bianco'], ['Disegno', 'Una macchia rossa tonda sulla testa'], ['Nome', 'Dalla gru giapponese tanch\u014D']], sw: ['#f4f1ea', '#d4261c'] },
+  ogon: { lead: 'Un solo colore, con la pelle che riflette la luce come metallo.', facts: [['Fondo', 'Metallico, tinta unita'], ['Esempio', 'Yamabuki Ogon, giallo oro'], ['Nome', 'Ogon significa \u00aboro\u00bb']], sw: ['#e3a72a', '#f6d77a'] },
+  karasu: { lead: 'Interamente nera, dalla testa alla coda.', facts: [['Fondo', 'Nero'], ['Disegno', 'Nessuno: tinta unita'], ['Nome', 'Karasu significa \u00abcorvo\u00bb']], sw: ['#151515', '#3a3a3a'] },
+};
+
+// scheda della carpa: la carta del mazzo si allarga con continuità fino a quasi tutto lo schermo, poi le
+// informazioni si compongono una dopo l'altra; alla chiusura il pannello torna esattamente nella carta di partenza.
 function sheet(scene) {
   const box = document.querySelector('.sheet');
   if (!box) return;
-  const card = box.querySelector('.sheet__card');
-  let float = null, last = null;
-  const rx = gsap.quickTo(card, 'rotateX', { duration: 0.8, ease: 'power3' }), ry = gsap.quickTo(card, 'rotateY', { duration: 0.8, ease: 'power3' });
-  const tilt = (e) => { ry((e.clientX / innerWidth - 0.5) * 34); rx(-(e.clientY / innerHeight - 0.5) * 26); };
-  const open = (src) => {
-    last = src;
-    card.className = `sheet__card ${src.classList.contains('card--r') ? 'is-r' : 'is-c'}`;
-    card.querySelector('.sheet__n').textContent = src.querySelector('.card__n').textContent;
-    const img = card.querySelector('.sheet__koi'); img.src = src.querySelector('.card__koi').src;
-    card.querySelector('.sheet__name').textContent = src.querySelector('.card__name').textContent;
-    card.querySelector('.sheet__txt').textContent = src.querySelector('.card__txt').textContent;
+  const panel = box.querySelector('.sheet__panel'), veil = box.querySelector('.sheet__veil');
+  const koi = box.querySelector('.sheet__koi'), name = box.querySelector('.sheet__name');
+  const facts = box.querySelector('.sheet__facts'), sw = box.querySelector('.sheet__sw');
+  let src = null, tl = null, float = null, busy = false;
+  const tilt = (e) => {
+    gsap.to(koi, { rotateY: (e.clientX / innerWidth - 0.5) * 30, rotateX: -(e.clientY / innerHeight - 0.5) * 22, duration: 0.9, ease: 'power3.out', overwrite: 'auto' });
+  };
+  // trasformazione che porta il pannello (alle sue misure finali) sopra la carta
+  const toCard = () => {
+    const c = src.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    const cs = gsap.getProperty(panel, 'x'), cy = gsap.getProperty(panel, 'y');
+    const bx = pr.left - cs, by = pr.top - cy;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    return { x: c.left - bx, y: c.top - by, scaleX: c.width / w, scaleY: c.height / h };
+  };
+  const fill = () => {
+    const k = src.dataset.k, d = VARIETA[k];
+    panel.className = `sheet__panel ${src.classList.contains('card--r') ? 'is-r' : 'is-c'}`;
+    box.querySelector('.sheet__n').textContent = src.querySelector('.card__n').textContent;
+    koi.src = src.querySelector('.card__koi').src;
+    name.innerHTML = [...src.querySelector('.card__name').textContent].map((ch) => `<span class="c">${ch}</span>`).join('');
+    name.setAttribute('aria-label', src.querySelector('.card__name').textContent);
+    box.querySelector('.sheet__lead').textContent = d.lead;
+    facts.innerHTML = d.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    sw.innerHTML = d.sw.map((c) => `<i style="background:${c}"></i>`).join('');
+  };
+  const open = (card) => {
+    if (busy || !box.hidden) return;
+    busy = true; src = card;
+    fill();
     box.hidden = false;
-    const from = src.getBoundingClientRect(), to = card.getBoundingClientRect();
-    scene?.open(innerWidth / 2, innerHeight / 2, Math.max(to.width, to.height) * 0.62);
-    gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 });
-    gsap.fromTo(card, {
-      x: from.left + from.width / 2 - innerWidth / 2, y: from.top + from.height / 2 - innerHeight / 2,
-      scale: from.width / to.width, rotateY: -180, rotateX: 0,
-    }, { x: 0, y: 0, scale: 1, rotateY: 0, duration: reducedMotion ? 0.01 : 1.1, ease: 'expo.out' });
-    if (!reducedMotion) float = gsap.to(card, { y: -16, z: 30, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.1 });
-    window.addEventListener('pointermove', tilt);
+    gsap.set(panel, { x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: 28 });
+    const from = toCard();
+    scene?.open(innerWidth / 2, innerHeight / 2, Math.min(innerWidth, innerHeight) * 0.45);
+    const kids = box.querySelectorAll('.sheet__stage, .sheet__info, .sheet__x');
+    tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => { busy = false; } });
+    tl.set(src, { autoAlpha: 0 })
+      .set(kids, { autoAlpha: 0 })
+      .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power2.out' }, 0)
+      .fromTo(panel, { ...from, borderRadius: 16 / from.scaleX }, { x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: 28, duration: 1.05, ease: 'expo.inOut' }, 0)
+      .set(kids, { autoAlpha: 1 }, 0.75)
+      .from(koi, { xPercent: -60, rotate: -28, scale: 0.6, opacity: 0, duration: 1.4 }, 0.75)
+      .from('.sheet__ring', { scale: 0.2, opacity: 0, duration: 1.4 }, 0.8)
+      .from('.sheet__n', { y: 14, opacity: 0, duration: 0.8 }, 0.9)
+      .from(name.querySelectorAll('.c'), { yPercent: 110, rotate: 8, duration: 1, stagger: 0.04 }, 0.9)
+      .from('.sheet__lead', { y: 20, opacity: 0, duration: 1 }, 1.15)
+      .fromTo(facts.querySelectorAll('div'), { '--line': 0 }, { '--line': 1, duration: 0.9, stagger: 0.1, ease: 'power3.inOut' }, 1.2)
+      .from(facts.querySelectorAll('dt, dd'), { yPercent: 100, opacity: 0, duration: 0.8, stagger: 0.05 }, 1.3)
+      .from(sw.children, { scale: 0, duration: 0.6, stagger: 0.08, ease: 'back.out(3)' }, 1.5)
+      .from('.sheet__x', { opacity: 0, y: -10, duration: 0.6 }, 1.2);
+    if (reducedMotion) tl.progress(1);
+    else {
+      float = gsap.timeline({ repeat: -1, yoyo: true, delay: 1.6, defaults: { ease: 'sine.inOut' } })
+        .to(koi, { y: -18, duration: 2.6 }, 0).to('.sheet__shadow', { scaleX: 0.82, opacity: 0.6, duration: 2.6 }, 0);
+      window.addEventListener('pointermove', tilt);
+    }
     box.querySelector('.sheet__x').focus({ preventScroll: true });
   };
   const close = () => {
-    if (box.hidden) return;
+    if (box.hidden || busy) return;
+    busy = true;
     window.removeEventListener('pointermove', tilt);
-    if (float) float.kill();
-    scene?.close();
-    gsap.to(card, { scale: 0.6, rotateY: 90, opacity: 0, duration: 0.45, ease: 'power3.in' });
-    gsap.to(box, { opacity: 0, duration: 0.45, onComplete: () => { box.hidden = true; gsap.set(card, { opacity: 1 }); if (last) last.focus({ preventScroll: true }); } });
+    if (float) { float.kill(); float = null; }
+    tl.kill();
+    const kids = box.querySelectorAll('.sheet__stage, .sheet__info, .sheet__x');
+    const to = toCard();
+    gsap.timeline({
+      onComplete: () => {
+        box.hidden = true; busy = false;
+        gsap.set(src, { autoAlpha: 1 });
+        gsap.set([kids, koi, '.sheet__shadow'], { clearProps: 'all' });
+        scene?.close();
+        src.focus({ preventScroll: true, focusVisible: false });
+      },
+    })
+      .to(kids, { autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0)
+      .to(panel, { ...to, borderRadius: 16 / to.scaleX, duration: reducedMotion ? 0.01 : 0.85, ease: 'expo.inOut' }, 0.15)
+      .to(veil, { opacity: 0, duration: 0.6 }, 0.3);
   };
   document.querySelectorAll('.card').forEach((c) => {
     c.addEventListener('click', () => open(c));
     c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c); } });
   });
-  box.addEventListener('click', (e) => { if (!e.target.closest('.sheet__card')) close(); });
+  veil.addEventListener('click', close);
+  box.querySelector('.sheet__x').addEventListener('click', close);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 }
 
@@ -610,6 +671,11 @@ function reveals() {
     c.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
   gsap.from('.shop__title', { y: 40, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.shop', start: 'top 70%' } });
+
+  // finale · l'ensō si traccia mentre si arriva in fondo, poi il logo sale dall'acqua
+  gsap.to('.enso__p', { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.fin', start: 'top 85%', end: 'top 5%', scrub: 0.6 } });
+  gsap.from('.fin__logo', { y: 60, scale: 0.85, autoAlpha: 0, filter: 'blur(10px)', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.fin', start: 'top 25%' } });
+  gsap.from('.fin__up', { y: 20, autoAlpha: 0, duration: 1, delay: 0.4, scrollTrigger: { trigger: '.fin', start: 'top 25%' } });
 
   // 3 · i pannelli salgono uno dopo l'altro, le parole li seguono
   gsap.from('.tile', { yPercent: 100, duration: 1.2, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.tiles', start: 'top 75%' } });

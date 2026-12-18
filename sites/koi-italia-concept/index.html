@@ -45,31 +45,31 @@
       <div class="shop__pin">
         <h2 class="shop__title" id="t-shop"><span class="sm">Nel nostro negozio trovi</span> le varietà</h2>
         <div class="deck">
-          <article tabindex="0" role="button" class="card card--r">
+          <article tabindex="0" role="button" class="card card--r" data-k="kohaku">
             <span class="card__n">01 / 05</span>
             <img class="card__koi" src="media/koi/kohaku-still.webp" alt="" width="1024" height="384" loading="lazy">
             <h3 class="card__name">Kohaku</h3>
             <p class="card__txt">Corpo bianco con disegni rossi.</p>
           </article>
-          <article tabindex="0" role="button" class="card card--c">
+          <article tabindex="0" role="button" class="card card--c" data-k="showa">
             <span class="card__n">02 / 05</span>
             <img class="card__koi" src="media/koi/showa-still.webp" alt="" width="1024" height="405" loading="lazy">
             <h3 class="card__name">Showa</h3>
             <p class="card__txt">Fondo nero con macchie rosse e bianche.</p>
           </article>
-          <article tabindex="0" role="button" class="card card--r">
+          <article tabindex="0" role="button" class="card card--r" data-k="tancho">
             <span class="card__n">03 / 05</span>
             <img class="card__koi" src="media/koi/tancho-still.webp" alt="" width="1024" height="392" loading="lazy">
             <h3 class="card__name">Tancho</h3>
             <p class="card__txt">Bianca, con una sola macchia rossa e tonda sulla testa.</p>
           </article>
-          <article tabindex="0" role="button" class="card card--c">
+          <article tabindex="0" role="button" class="card card--c" data-k="ogon">
             <span class="card__n">04 / 05</span>
             <img class="card__koi" src="media/koi/ogon-still.webp" alt="" width="1024" height="407" loading="lazy">
             <h3 class="card__name">Ogon</h3>
             <p class="card__txt">Un solo colore metallico: la Yamabuki Ogon è giallo oro.</p>
           </article>
-          <article tabindex="0" role="button" class="card card--r">
+          <article tabindex="0" role="button" class="card card--r" data-k="karasu">
             <span class="card__n">05 / 05</span>
             <img class="card__koi" src="media/koi/karasu-still.webp" alt="" width="1024" height="386" loading="lazy">
             <h3 class="card__name">Karasu</h3>
@@ -85,19 +85,43 @@
       <div class="tile tile--red" tabindex="0"><span class="tile__k">01</span><span class="tile__w">Vieni</span><span class="tile__d">[indirizzo da fornire]</span></div>
       <div class="tile tile--cream" tabindex="0"><span class="tile__k">02</span><span class="tile__w">Scrivi</span><span class="tile__d">[email da fornire]</span></div>
       <div class="tile tile--ink" tabindex="0"><span class="tile__k">03</span><span class="tile__w">Chiama</span><span class="tile__d">[telefono da fornire]</span></div>
+    </section>
+
+    <!-- finale: un ensō, il cerchio giapponese tracciato con un solo colpo di pennello, si disegna scorrendo -->
+    <section class="blk fin" aria-label="Koi Italia">
+      <svg class="enso" viewBox="0 0 600 600" aria-hidden="true">
+        <defs>
+          <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="16"/>
+          </filter>
+        </defs>
+        <path class="enso__p" pathLength="1" filter="url(#brush)" d="M318 92 C 438 98 520 186 516 302 C 512 420 420 512 300 510 C 178 508 86 418 88 298 C 90 196 156 116 252 96"/>
+      </svg>
+      <img class="fin__logo" src="media/logo-koi-italia@3x.png" alt="Koi Italia" width="747" height="330" loading="lazy">
+      <a class="fin__up" href="#hero">Torna in superficie <span aria-hidden="true">↑</span></a>
       <p class="credit">Concept non ufficiale di Two Buttons. Logo di Koi Italia usato solo per la proposta.</p>
     </section>
   </main>
 
-  <!-- scheda aperta: la carpa scelta, grande, che fluttua in 3D -->
+  <!-- scheda aperta: la carta scelta si allarga fino a occupare quasi tutto lo schermo (sopra le koi) -->
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name" hidden>
-    <div class="sheet__card">
-      <span class="sheet__n"></span>
-      <img class="sheet__koi" src="media/koi/kohaku-still.webp" alt="" width="1024" height="384" loading="lazy">
-      <h3 class="sheet__name" id="sheet-name"></h3>
-      <p class="sheet__txt"></p>
+    <div class="sheet__veil"></div>
+    <div class="sheet__panel">
+      <div class="sheet__stage" aria-hidden="true">
+        <span class="sheet__ring"></span>
+        <img class="sheet__koi" src="media/koi/kohaku-still.webp" alt="" width="1024" height="384">
+        <span class="sheet__shadow"></span>
+      </div>
+      <div class="sheet__info">
+        <span class="sheet__n"></span>
+        <h3 class="sheet__name" id="sheet-name"></h3>
+        <p class="sheet__lead"></p>
+        <dl class="sheet__facts"></dl>
+        <div class="sheet__sw" aria-label="Colori"></div>
+      </div>
+      <button class="sheet__x" type="button" aria-label="Chiudi la scheda"><span>Chiudi</span> ✕</button>
     </div>
-    <button class="sheet__x" type="button" aria-label="Chiudi la scheda">Chiudi ✕</button>
   </div>
 
   <!-- senza WebGL o con movimento ridotto restano tre koi ferme nell'apertura -->

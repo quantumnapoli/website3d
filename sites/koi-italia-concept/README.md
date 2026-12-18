@@ -30,14 +30,21 @@ per le carpe, crea un finto sito con questo logo di base, con 2/3 bnlocchi con c
      sinistra per aggiungerne o toglierne (1–9 su desktop, 1–6 su telefono).
   2. **Negozio** (nero): "Nel nostro negozio trovi le varietà". Il blocco resta fermo e scorrendo il mazzo di cinque
      schede (Kohaku, Showa, Tancho, Ogon, Karasu) si apre a ventaglio; su telefono le schede volano via una alla volta.
-     Inclinazione 3D sotto il mouse. Clic (o Invio) su una scheda: la carta vola fuori dal mazzo girandosi, si apre
-     grande al centro e fluttua in 3D (pesce, nome e testo a profondità diverse, si inclina seguendo il mouse); le koi
-     si aprono a raggiera e le girano attorno senza attraversarla. Esc, "Chiudi" o clic fuori per richiuderla.
+     Inclinazione 3D sotto il mouse. Clic (o Invio) su una scheda: la carta stessa si allarga con continuità fino
+     all'80% dello schermo (sopra le koi, che intanto si aprono a raggiera), poi si compongono il pesce che fluttua e
+     si inclina col mouse, il nome lettera per lettera, una riga, le caratteristiche con linee che si tracciano e i
+     colori della varietà. Le informazioni sono solo dati noti sulle varietà (fondo, disegno, gruppo Gosanke,
+     significato del nome). Alla chiusura (Chiudi, Esc, clic fuori) il pannello torna esattamente nella carta.
   3. **Contatti** (rosso, crema, nero): tre pannelli affiancati che si allargano al passaggio del mouse o al tocco; la
      parola cresce col pannello (unità `cqi`). Indirizzo, email e telefono restano segnaposto finché non li fornisce il
      committente. Effetti finali con le koi: passando sopra un pannello le koi ci si raccolgono sotto; un clic o un
      tocco lascia cadere briciole di mangime, le koi vicine salgono a prenderle e ognuna sparisce con un anello.
-- **Koi sempre sopra** a tutto (schede, scheda aperta, testi), come chiesto dal committente.
+- **Koi sempre sopra** a tutto (schede e testi); solo la scheda aperta sta sopra di loro.
+- **Niente giri sul posto**: la velocità di rotazione è limitata da quella di avanzamento (raggio di virata minimo
+  di circa due terzi del corpo), quindi una koi non ruota mai su se stessa; vicino a un punto di richiamo smette di
+  puntarlo invece di girarci attorno.
+- **Finale**: dopo i contatti un ensō (il cerchio giapponese a un solo colpo di pennello) si traccia scorrendo,
+  il logo emerge al centro e un pulsante riporta "in superficie".
 - **Koi**: le stesse dell'esperimento 12 del Lab (`sites/twobuttons-lab/12-koi-rosse/`), su un canvas fisso sopra la
   pagina. Clic o tocco: un anello e le koi vicine scappano; col mouse una koi tenuta premuta segue il puntatore.
   Lo shader riconverte l'uscita in sRGB (`#include <colorspace_fragment>`): senza, le koi erano grigie e spente (v1).
