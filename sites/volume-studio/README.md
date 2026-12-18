@@ -8,18 +8,19 @@
 > compare è storico. Il sito Netlify è stato rinominato: ora è `2buttons-studio.netlify.app` (prima `volume-studio-3d`).
 > **Modelli Higgsfield per questo sito (richieste del committente, 18/12/2026)**: prima Muse (`muse_image_2_0`,
 > `muse_video_2_0`), poi per il vetro **Happy Wan** (`happy_wan`, con `start_image`), mantenendo i personaggi.
-> **Il vetro (18/12/2026, Happy Wan)**: la foto della hero cresce e si ferma in una **finestra arrotondata all'80%**
-> sul fondo scuro del sito (`cornice()` in `js/apertura.js`). I due video del vetro sono **a tutto schermo** e il loro
-> primo fotogramma è proprio quella schermata (fondo RGB 11,11,13, la stessa finestra): il cambio tra hero e video non
-> si vede. `media/vetro.mp4` (16:9, 1280×720) per desktop e `media/vetro-m.mp4` (9:16, 720×1280) per telefono, scelti
-> con `stretto()`, 8 s, piano sequenza verificato. Nella strada di notte **Massimo** (occhiali, giacca nera) e
-> **Guglielmo** (barba, capelli raccolti, gilet blu) danno un pugno al vetro, alle loro spalle esplode luce e fumo e
-> **saltano fuori dalla finestra nello spazio del sito**, diventando grandi. Tempi misurati in `TEMPI` di
-> `js/viaggio.js` (desktop pugno 1,92 s / scoppio 2,75 s; telefono 1,42 s / 2,83 s), con lampo e tremolio. Suono:
-> `media/vetro-pugno.mp3` e `vetro-pugno-m.mp3` (dall'audio di ciascun video), dopo il primo clic/tocco/tasto sulla
-> pagina come impongono i browser. Poster: `media/vetro-primo(-m).jpg`. Poi **"Welcome to *our world*" passa dietro ai
-> due**: `media/vetro-fronte(-m).webp` è l'ultimo fotogramma con canale alfa (rimozione sfondo Higgsfield).
-> Nota: sul desktop, dopo il pugno, l'interno della finestra cambia prospettiva (Happy Wan), senza tagli.
+> **Il vetro (18/12/2026, Happy Wan, seconda versione)**: la foto della hero cresce e si ferma in una **finestra
+> arrotondata all'80%** sul fondo scuro del sito (`cornice()` in `js/apertura.js`). Lì la sostituisce il video del vetro
+> **nella stessa finestra del sito** (stesse misure, stesso ritaglio: il cambio non si vede). Nei video il vetro è tutto
+> il fotogramma, nessuna finestra disegnata. Nella strada di notte **Guglielmo** (barba, capelli raccolti, gilet blu)
+> dà un pugno al vetro, che si crepa; **quando il vetro si spacca la finestra si apre di colpo a tutto schermo** (0,32 s)
+> e i due, con **Massimo** (occhiali tartarugati, blazer nero), saltano verso di noi fino al primo piano, con luce e fumo
+> alle spalle. Tornando su, la finestra si richiude. Due video dedicati: `media/vetro.mp4` (16:9) e `media/vetro-m.mp4`
+> (9:16, partito da un'immagine verticale allargata dalla foto della hero), scelti con `stretto()`; sul telefono la hero
+> usa come foto `media/vetro-primo-m.jpg`. Tempi misurati (`TEMPI` in `js/viaggio.js`): pugno 2,0 s su entrambi,
+> rottura 3,0 s (desktop) e 2,88 s (telefono). Suono: `media/vetro-pugno(-m).mp3` (pugno e vetro che si spacca,
+> dall'audio di ciascun video), dopo il primo clic/tocco/tasto sulla pagina come impongono i browser. Poi
+> **"Welcome to *our world*" passa dietro ai due**: `media/vetro-fronte(-m).webp` è l'ultimo fotogramma con canale
+> alfa (rimozione sfondo Higgsfield).
 > `CONTATTO_EMAIL` in `js/config.js` è ancora vuoto: il configuratore copia il brief negli appunti.
 
 ## (Storico) Volume — studio di siti immersivi 3D

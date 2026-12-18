@@ -4,8 +4,8 @@
 //    ellittico attorno alla foto-soglia, che ruota piano;
 //  - 126/139 carrellata in avanti: lo scroll è un movimento di macchina, il tunnel si apre e le carte passano ai lati;
 //  - 144/154 avvicinamento alla foto: la foto cresce e si ferma all'80%, piatta (niente lente né separazione dei
-//    colori); a p = 1 coincide con la finestra del primo fotogramma del video del vetro (cornice()), che subentra
-//    a tutto schermo senza che si veda il cambio;
+//    colori); a p = 1 coincide con il riquadro del video del vetro (cornice()), che lo sostituisce nella stessa
+//    finestra e si apre a tutto schermo quando il vetro si spacca;
 //  - 135/161 parola tra parentesi su un rullo: "Siti che si (guardano · sfogliano · scorrono · attraversano)."
 import { sectionGL, sectionProgress, imgTexture, damp } from './util.js';
 
@@ -235,6 +235,7 @@ export function init(ctx) {
     }
 
     /* ---------- foto-soglia: piano suddiviso con lente a barile ---------- */
+    let fotoAsp = FOTO_ASP; // proporzioni reali della foto caricata (16:9 su desktop, verticale sul telefono)
     const fotoU = {
       uMap: { value: null },
       uScala: { value: new THREE.Vector2(1, 1) },
@@ -495,12 +496,15 @@ export function init(ctx) {
     // la foto-soglia è il primo fotogramma del video del vetro (media/vetro.mp4) (stessa immagine di media/img/hero-soglia, ma con i
     // toni della codifica video): a fine corsa il passaggio al video non ha scarti di colore. Se manca, si usa la webp.
     const pFoto = new Promise((ok) => {
-      new THREE.TextureLoader().load('media/vetro-poster.jpg', ok, undefined, () => imgTexture('media/img/hero-soglia', { small: false }).then(ok));
+      // telefono: il primo fotogramma del video verticale (media/vetro-m.mp4), stesso ritaglio del riquadro
+      const src = stretto(window.innerWidth, window.innerHeight, isMobile) ? 'media/vetro-primo-m.jpg' : 'media/vetro-poster.jpg';
+      new THREE.TextureLoader().load(src, ok, undefined, () => imgTexture('media/img/hero-soglia', { small: false }).then(ok));
     }).then((tex) => {
       if (tex) {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         fotoU.uMap.value = tex;
+        if (tex.image && tex.image.width) fotoAsp = tex.image.width / tex.image.height;
       }
       return tex;
     });
@@ -591,7 +595,7 @@ export function init(ctx) {
       const fh = mix(L.b0, L.bF, eFoto) * vh;
       foto.scale.set(fw, fh, 1);
       const pa = fw / fh;
-      if (pa > FOTO_ASP) fotoU.uScala.value.set(1, FOTO_ASP / pa); else fotoU.uScala.value.set(pa / FOTO_ASP, 1);
+      if (pa > fotoAsp) fotoU.uScala.value.set(1, fotoAsp / pa); else fotoU.uScala.value.set(pa / fotoAsp, 1);
       const sx = fotoU.uScala.value.x, sy = fotoU.uScala.value.y;
       const fuocoX = mix(L.mobile ? 0.64 : 0.5, 0.5, liscio(0.15, 0.9, p));
       fotoU.uFuoco.value.set(clamp(fuocoX, sx / 2, 1 - sx / 2), clamp(0.5, sy / 2, 1 - sy / 2));

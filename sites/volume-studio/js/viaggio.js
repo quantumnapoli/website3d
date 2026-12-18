@@ -1,28 +1,32 @@
-// 2. IL VETRO — la foto della hero si ferma all'80%. Il video del vetro (Happy Wan, guidato dallo scroll) è a tutto
-// schermo e il suo primo fotogramma disegna la stessa finestra sul fondo scuro: il cambio non si vede. Massimo e
-// Guglielmo, nella strada di notte dentro la finestra, danno un pugno al vetro, alle loro spalle esplode luce e fumo,
-// saltano fuori dalla finestra nello spazio del sito e restano in primo piano. Poi "Welcome to our world" dietro di loro.
+// 2. IL VETRO — la foto della hero si ferma nella finestra all'80%. Lì la sostituisce il video del vetro (Happy Wan,
+// guidato dallo scroll) nella STESSA finestra del sito: stesse misure e stesso ritaglio (cornice() di apertura.js),
+// il cambio non si vede. Nella strada di notte Guglielmo dà un pugno al vetro, che si crepa; quando il vetro si
+// spacca la finestra si apre di colpo a tutto schermo (APRI) e i due fondatori saltano fuori, verso di noi, in
+// primo piano. Poi "Welcome to our world" dietro di loro.
 // - la sezione si sovrappone all'ultima schermata della hero (margin-top: -100svh);
-// - due video: 16:9 (desktop) e 9:16 (telefono), ciascuno con la sua finestra (cornice() di apertura.js);
-// - all'inizio la foto resta ferma (FERMO), poi lo scrub; sul pugno lampo, tremolio e suono;
+// - due video senza finestra disegnata, il vetro è tutto il fotogramma: 16:9 (desktop) e 9:16 (telefono);
+// - all'inizio la foto resta ferma (FERMO), poi lo scrub; sul pugno lampo, tremolio e suono; sulla rottura si apre;
 // - "Guarda il film" apre il film intero sopra la scena, con l'audio e lo scroll fermo finché non finisce o si chiude;
 // - uscita: il titolo cresce e svanisce, la scena si spegne sul Manifesto.
 import { sectionProgress, damp } from './util.js';
-import { stretto } from './apertura.js';
+import { stretto, cornice } from './apertura.js';
 
 const VETRO = 'media/vetro';
 const FILM = 'media/2buttons-film';
 const FPS = 24;
 // tempi misurati sui due video (Happy Wan, 8 s, 24 fps): il pugno e lo scoppio cadono in punti diversi
+// pugno: il colpo sul vetro; scoppio: il vetro si spacca e la finestra si apre a tutto schermo; suono: inizio dell'mp3
 const TEMPI = {
-  d: { pugno: 1.92, scoppio: 2.75, suono: 1.82 }, // media/vetro.mp4 (16:9) e media/vetro-pugno.mp3 (dal secondo 1,82)
-  m: { pugno: 1.42, scoppio: 2.83, suono: 1.32 }, // media/vetro-m.mp4 (9:16) e media/vetro-pugno-m.mp3 (dal secondo 1,32)
+  d: { pugno: 2.0, scoppio: 3.0, suono: 1.95 },   // media/vetro.mp4 (16:9) e media/vetro-pugno.mp3
+  m: { pugno: 2.0, scoppio: 2.88, suono: 1.95 },  // media/vetro-m.mp4 (9:16) e media/vetro-pugno-m.mp3
 };
+const APRI = 0.32; // secondi: la finestra passa dall'80% a tutto schermo
 // tappe dello scroll della sezione (0..1)
 const FERMO = 0.05;   // fin qui la foto è ferma
 const FINE_VIDEO = 0.5; // qui il video è all'ultimo fotogramma
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
 const liscio = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export function init(ctx) {
@@ -99,6 +103,30 @@ export function init(ctx) {
     return null;
   }
 
+  /* ---------- la finestra: all'inizio è il riquadro della hero, sulla rottura del vetro si apre a tutto schermo ---------- */
+  const fin = { v: 0 };
+  let aperta = false;
+  const posa = () => {
+    const W = sticky.clientWidth || window.innerWidth;
+    const H = sticky.clientHeight || window.innerHeight;
+    const c = cornice(window.innerWidth, window.innerHeight, !!suf);
+    // il riquadro della hero è calcolato sulla finestra del browser: stesso centro e stesse misure
+    const w = mix(c.w, W, fin.v), h = mix(c.h, H, fin.v);
+    media.style.width = `${w}px`;
+    media.style.height = `${h}px`;
+    media.style.left = `${(W - w) / 2}px`;
+    media.style.top = `${(H - h) / 2}px`;
+    media.style.borderRadius = `${mix(c.r, 0, fin.v)}px`;
+  };
+  media.classList.add('viaggio__media--finestra');
+  posa();
+  window.addEventListener('resize', posa);
+  const apri = (si) => {
+    if (si === aperta) return;
+    aperta = si;
+    gsap.to(fin, { v: si ? 1 : 0, duration: si ? APRI : 0.45, ease: si ? 'power3.out' : 'power2.inOut', overwrite: true, onUpdate: posa });
+  };
+
   const parti = spezza(titolo);
   const prog = sectionProgress(sezione);
 
@@ -122,6 +150,7 @@ export function init(ctx) {
     // il suono del pugno: solo andando avanti e senza salti (un salto di scroll lungo non lo fa partire)
     if (tPrima < SUONO && t >= SUONO && t - tPrima < 1.2) suona();
     tPrima = t;
+    apri(t >= SCOPPIO);
     if (pronto && video.readyState >= 1 && !video.seeking && Math.abs(video.currentTime - t) > 0.5 / FPS) video.currentTime = t;
     // lampo e tremolio subito dopo il pugno (seguono lo scrub, anche all'indietro)
     const colpo = (a, dur) => (t > a - 0.04 ? Math.max(0, 1 - (t - a + 0.04) / dur) : 0);
