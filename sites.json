@@ -380,7 +380,10 @@
         "bg": "#c8141c",
         "fg": "#111012",
         "accent": "#e2a41f"
-      }
+      },
+      "netlify": "koi-italia-concept",
+      "siteId": "633f1bb2-0a8b-4d25-883c-8dc4f3ad16df",
+      "url": "https://koi-italia-concept.netlify.app"
     }
   ]
 }

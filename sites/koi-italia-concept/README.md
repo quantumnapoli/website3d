@@ -42,3 +42,7 @@ per le carpe, crea un finto sito con questo logo di base, con 2/3 bnlocchi con c
 
 - Desktop 1440×900 e mobile 390×844, scorrimento graduale su tutta la pagina: nessun errore in console, nessuna
   pagina più larga dello schermo. Con movimento ridotto e senza WebGL: tre koi ferme sull'apertura.
+
+## Pubblicazione
+
+- URL: https://koi-italia-concept.netlify.app (Netlify `koi-italia-concept`, siteId `633f1bb2-0a8b-4d25-883c-8dc4f3ad16df`).
