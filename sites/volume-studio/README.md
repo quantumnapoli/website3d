@@ -6,20 +6,20 @@
 > `#valore` (Attract / Engage / Remember / Act) e `#collaborazioni` (For brands / For agencies), in
 > `css/duebottoni.css` e `js/duebottoni.js`. Il prompt originale qui sotto resta testuale; il nome "Volume" che vi
 > compare è storico. Il sito Netlify è stato rinominato: ora è `2buttons-studio.netlify.app` (prima `volume-studio-3d`).
-> **Modelli Higgsfield per questo sito (richiesta del committente, 18/12/2026): da ora in poi Muse** — `muse_image_2_0`
-> per le immagini e `muse_video_2_0` per i video (al posto di MAGI-2 / Seedance). Muse Video non accetta `start_image`:
-> il fotogramma di partenza va passato come `image_references` e la foto della hero si ricava dal primo fotogramma del video.
-> **Il vetro (18/12/2026, TEST 4, Muse)**: la foto della hero cresce e si ferma al **90% dello schermo, piatta**
-> (`cornice()` in `js/apertura.js`, 16:9). Nello stesso riquadro parte lo scrub di `media/vetro.mp4` (8 s, 1280×720,
-> Muse Video 2.0, riferimenti: il fotogramma Muse della strada e la scheda di Guglielmo): strada buia e bagnata di
-> notte, vetro che copre tutta l'inquadratura, **Massimo** (occhiali, giacca nera) e **Guglielmo** (barba, capelli
-> tirati indietro, gilet blu). Pugno a `PUGNO` = 2,95 s, poi alle loro spalle esplode luce con scintille e fumo
-> (`SCOPPIO` = 4,29 s), saltano dentro e il riquadro si apre a tutto schermo (sul telefono a tutta larghezza, alto
-> quanto basta per non tagliare i volti). Il suono `media/vetro-pugno.mp3` (colpo, vetro e scoppio, dall'audio del
-> video) parte scrollando in avanti, dopo il primo clic/tocco/tasto sulla pagina come impongono i browser.
-> **Nota piano sequenza**: Muse ha messo un cambio d'inquadratura a 4,29 s (due tentativi, entrambi con il salto);
-> il lampo bianco dello scoppio lo copre. Poi **"Welcome to *our world*" passa dietro ai due**: `media/vetro-fronte.webp`
-> è l'ultimo fotogramma con canale alfa (rimozione sfondo Higgsfield), sopra il titolo e identico al video sotto.
+> **Modelli Higgsfield per questo sito (richieste del committente, 18/12/2026)**: prima Muse (`muse_image_2_0`,
+> `muse_video_2_0`), poi per il vetro **Happy Wan** (`happy_wan`, con `start_image`), mantenendo i personaggi.
+> **Il vetro (18/12/2026, Happy Wan)**: la foto della hero cresce e si ferma in una **finestra arrotondata all'80%**
+> sul fondo scuro del sito (`cornice()` in `js/apertura.js`). I due video del vetro sono **a tutto schermo** e il loro
+> primo fotogramma è proprio quella schermata (fondo RGB 11,11,13, la stessa finestra): il cambio tra hero e video non
+> si vede. `media/vetro.mp4` (16:9, 1280×720) per desktop e `media/vetro-m.mp4` (9:16, 720×1280) per telefono, scelti
+> con `stretto()`, 8 s, piano sequenza verificato. Nella strada di notte **Massimo** (occhiali, giacca nera) e
+> **Guglielmo** (barba, capelli raccolti, gilet blu) danno un pugno al vetro, alle loro spalle esplode luce e fumo e
+> **saltano fuori dalla finestra nello spazio del sito**, diventando grandi. Tempi misurati in `TEMPI` di
+> `js/viaggio.js` (desktop pugno 1,92 s / scoppio 2,75 s; telefono 1,42 s / 2,83 s), con lampo e tremolio. Suono:
+> `media/vetro-pugno.mp3` e `vetro-pugno-m.mp3` (dall'audio di ciascun video), dopo il primo clic/tocco/tasto sulla
+> pagina come impongono i browser. Poster: `media/vetro-primo(-m).jpg`. Poi **"Welcome to *our world*" passa dietro ai
+> due**: `media/vetro-fronte(-m).webp` è l'ultimo fotogramma con canale alfa (rimozione sfondo Higgsfield).
+> Nota: sul desktop, dopo il pugno, l'interno della finestra cambia prospettiva (Happy Wan), senza tagli.
 > `CONTATTO_EMAIL` in `js/config.js` è ancora vuoto: il configuratore copia il brief negli appunti.
 
 ## (Storico) Volume — studio di siti immersivi 3D

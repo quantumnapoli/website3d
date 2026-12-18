@@ -16,11 +16,10 @@
 }
 .viaggio__sticky.is-on { visibility: visible; }
 
-/* il riquadro del video: stesse misure della foto della hero a fine corsa (90%); js/viaggio.js lo apre nel salto */
+/* il video è a tutto schermo: il suo primo fotogramma disegna la finestra della hero sul fondo scuro (stesse misure,
+   cornice() in js/apertura.js), quindi il passaggio dalla hero non si vede; dopo il pugno i due escono dalla finestra */
 .viaggio__media {
-  position: absolute; inset: 0; margin: auto;
-  width: 90vw; height: 50.625vw; max-height: 90svh;
-  border-radius: 14px; overflow: hidden;
+  position: absolute; inset: 0; overflow: hidden;
   transform-origin: 50% 50%; will-change: transform, opacity; background: #000;
 }
 .viaggio__video {
@@ -153,7 +152,6 @@
 .viaggio__titolo { position: relative; z-index: 3; }
 .viaggio__fronte {
   position: absolute; inset: 0; margin: auto; z-index: 4;
-  width: 90vw; height: 50.625vw; max-height: 90svh;
   overflow: hidden; pointer-events: none;
   opacity: 0; visibility: hidden;
 }

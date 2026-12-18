@@ -3,9 +3,9 @@
 //  - 151 vortice di carte → cilindro: le carte dei lavori arrivano a spirale dal buio e si assestano in un tunnel
 //    ellittico attorno alla foto-soglia, che ruota piano;
 //  - 126/139 carrellata in avanti: lo scroll è un movimento di macchina, il tunnel si apre e le carte passano ai lati;
-//  - 144/154 avvicinamento alla foto: la foto cresce e si ferma al 90% dello schermo, piatta (niente lente né
-//    separazione dei colori); a p = 1 occupa lo stesso riquadro del video della sezione Il vetro (cornice()).
-//    Il riquadro finale è esportato da cornice() e usato anche da js/viaggio.js;
+//  - 144/154 avvicinamento alla foto: la foto cresce e si ferma all'80%, piatta (niente lente né separazione dei
+//    colori); a p = 1 coincide con la finestra del primo fotogramma del video del vetro (cornice()), che subentra
+//    a tutto schermo senza che si veda il cambio;
 //  - 135/161 parola tra parentesi su un rullo: "Siti che si (guardano · sfogliano · scorrono · attraversano)."
 import { sectionGL, sectionProgress, imgTexture, damp } from './util.js';
 
@@ -15,15 +15,17 @@ export const FOTO_ASP = 16 / 9; // proporzioni del video del vetro (1280×720): 
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-// riquadro finale della foto (e del video del vetro), in px: 90% dello schermo, 16:9; sul telefono 4:5
-export const QUOTA = 0.9;
+// riquadro finale della foto, in px. Coincide con la finestra disegnata nel primo fotogramma del video del vetro,
+// che a tutto schermo (object-fit: cover) prende il posto della hero senza che si veda il cambio:
+//  - desktop: video 1280×720, finestra 1024×576 al centro (80%), raggio 12 px;
+//  - telefono: video 720×1280, finestra 576×720 al centro (80% della larghezza, 4:5), raggio 20 px.
+export const VIDEO_D = { w: 1280, h: 720, fw: 1024, fh: 576, r: 12 };
+export const VIDEO_M = { w: 720, h: 1280, fw: 576, fh: 720, r: 20 };
+export const stretto = (W, H, isMobile) => isMobile || W / H < 0.8;
 export function cornice(W, H, mobile = W / H < 0.8) {
-  if (!mobile) {
-    const w = Math.min(W * QUOTA, H * QUOTA * FOTO_ASP);
-    return { w, h: w / FOTO_ASP };
-  }
-  const w = W * QUOTA;
-  return { w, h: Math.min(w / 0.8, H * QUOTA) };
+  const v = mobile ? VIDEO_M : VIDEO_D;
+  const s = Math.max(W / v.w, H / v.h);
+  return { w: v.fw * s, h: v.fh * s, r: v.r * s };
 }
 const liscio = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const morbido = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -178,7 +180,7 @@ export function init(ctx) {
       const h0 = W >= H ? w0 / FOTO_ASP : Math.min(w0 / 0.78, H * 0.5);
       const fin = cornice(W, H, isMobile || W / H < 0.8);
       const w = mix(w0, fin.w, e), h = mix(h0, fin.h, e) * Math.max(S.apri, liscio(0.2, 0.6, p));
-      const r = mix(18, 14, liscio(0.55, 0.92, p));
+      const r = mix(18, fin.r, liscio(0.55, 0.92, p));
       velo.style.clipPath = `inset(${((H - h) / 2).toFixed(1)}px ${((W - w) / 2).toFixed(1)}px round ${r.toFixed(1)}px)`;
       velo.style.setProperty('--velo', (0.7 * (1 - liscio(0.08, 0.6, p))).toFixed(3));
     });
@@ -229,7 +231,7 @@ export function init(ctx) {
       }
       // frazione dello schermo occupata dalla foto a fine corsa (90%)
       const fin = cornice(w, h, L.mobile);
-      L.aF = fin.w / w; L.bF = fin.h / h;
+      L.aF = fin.w / w; L.bF = fin.h / h; L.rF = fin.r;
     }
 
     /* ---------- foto-soglia: piano suddiviso con lente a barile ---------- */
@@ -594,7 +596,7 @@ export function init(ctx) {
       const fuocoX = mix(L.mobile ? 0.64 : 0.5, 0.5, liscio(0.15, 0.9, p));
       fotoU.uFuoco.value.set(clamp(fuocoX, sx / 2, 1 - sx / 2), clamp(0.5, sy / 2, 1 - sy / 2));
       fotoU.uDimPx.value.set((fw / vw) * L.wPx, (fh / vh) * L.hPx);
-      fotoU.uRaggio.value = mix(18, 14, liscio(0.55, 0.92, p));
+      fotoU.uRaggio.value = mix(18, L.rF, liscio(0.55, 0.92, p));
       fotoU.uApri.value = Math.max(S.apri, liscio(0.2, 0.6, p));
       fotoU.uCurva.value = 0; // la foto resta piatta: niente lente a barile
       fotoU.uScuro.value = 0.7 * (1 - liscio(0.06, 0.62, p));

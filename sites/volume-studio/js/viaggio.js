@@ -1,24 +1,26 @@
-// 2. IL VETRO — la foto-soglia della hero si ferma al 90% dello schermo; scrollando, Massimo e Guglielmo (studio nero,
-// video generato con Higgsfield partendo dalla foto-soglia, guidato dallo scroll) danno un pugno al vetro, il vetro
-// resta bucato e loro saltano dentro: il riquadro si apre a tutto schermo e si entra nel video. Poi "Welcome to our world".
-// - la sezione si sovrappone all'ultima schermata della hero (margin-top: -100svh) e il video sta nello stesso
-//   riquadro della foto (cornice() di apertura.js): il primo fotogramma è la foto-soglia, il passaggio non si vede;
-// - all'inizio la foto resta ferma (FERMO), poi lo scrub; sul pugno un lampo e un tremolio del riquadro;
+// 2. IL VETRO — la foto della hero si ferma all'80%. Il video del vetro (Happy Wan, guidato dallo scroll) è a tutto
+// schermo e il suo primo fotogramma disegna la stessa finestra sul fondo scuro: il cambio non si vede. Massimo e
+// Guglielmo, nella strada di notte dentro la finestra, danno un pugno al vetro, alle loro spalle esplode luce e fumo,
+// saltano fuori dalla finestra nello spazio del sito e restano in primo piano. Poi "Welcome to our world" dietro di loro.
+// - la sezione si sovrappone all'ultima schermata della hero (margin-top: -100svh);
+// - due video: 16:9 (desktop) e 9:16 (telefono), ciascuno con la sua finestra (cornice() di apertura.js);
+// - all'inizio la foto resta ferma (FERMO), poi lo scrub; sul pugno lampo, tremolio e suono;
 // - "Guarda il film" apre il film intero sopra la scena, con l'audio e lo scroll fermo finché non finisce o si chiude;
 // - uscita: il titolo cresce e svanisce, la scena si spegne sul Manifesto.
 import { sectionProgress, damp } from './util.js';
-import { cornice, FOTO_ASP } from './apertura.js';
+import { stretto } from './apertura.js';
 
 const VETRO = 'media/vetro';
 const FILM = 'media/2buttons-film';
 const FPS = 24;
-const PUGNO = 2.95; // secondo del video in cui il pugno rompe il vetro
-const SCOPPIO = 4.29; // l'esplosione di luce alle loro spalle: il lampo copre il cambio d'inquadratura del video
-const SUONO = 2.75; // il suono (media/vetro-pugno.mp3: colpo, vetro e scoppio, dall'audio del video) parte qui
+// tempi misurati sui due video (Happy Wan, 8 s, 24 fps): il pugno e lo scoppio cadono in punti diversi
+const TEMPI = {
+  d: { pugno: 1.92, scoppio: 2.75, suono: 1.82 }, // media/vetro.mp4 (16:9) e media/vetro-pugno.mp3 (dal secondo 1,82)
+  m: { pugno: 1.42, scoppio: 2.83, suono: 1.32 }, // media/vetro-m.mp4 (9:16) e media/vetro-pugno-m.mp3 (dal secondo 1,32)
+};
 // tappe dello scroll della sezione (0..1)
 const FERMO = 0.05;   // fin qui la foto è ferma
 const FINE_VIDEO = 0.5; // qui il video è all'ultimo fotogramma
-const SALTO = 1.4; // secondi dopo il pugno in cui il riquadro comincia ad aprirsi (si entra nel video)
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const liscio = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -38,9 +40,14 @@ export function init(ctx) {
   const meta = q('.viaggio__meta');
   const fronte = q('.viaggio__fronte');
   const html = document.documentElement;
+  // formato scelto una volta sola, con la stessa regola della finestra della hero: video, suono, primo fotogramma e ritaglio
+  const suf = stretto(window.innerWidth, window.innerHeight, isMobile) ? '-m' : '';
+  const { pugno: PUGNO, scoppio: SCOPPIO, suono: SUONO } = TEMPI[suf ? 'm' : 'd'];
+  video.poster = `media/vetro-primo${suf}.jpg`;
+  fronte.querySelector('img').src = `media/vetro-fronte${suf}.webp`;
 
   /* ---------- suono del pugno: il browser lo concede dopo il primo tocco, clic o tasto sulla pagina ---------- */
-  const suono = new Audio('media/vetro-pugno.mp3');
+  const suono = new Audio(`media/vetro-pugno${suf}.mp3`);
   suono.preload = 'auto';
   suono.volume = 0.85;
   let sbloccato = false;
@@ -75,7 +82,8 @@ export function init(ctx) {
       const pr = video.play();
       if (pr && pr.then) pr.then(ferma).catch(() => {}); else ferma();
     }, { once: true });
-    video.src = `${VETRO}${isMobile ? '-m' : ''}.mp4`;
+    // due video: 16:9 per desktop, 9:16 per telefono (stessa regola della finestra della hero)
+    video.src = `${VETRO}${suf}.mp4`;
     video.load();
   };
   document.addEventListener('volume:ready', () => setTimeout(caricaVetro, 250), { once: true });
@@ -102,25 +110,6 @@ export function init(ctx) {
   const avvicina = (self) => { vicino = dentro(self); };
   ScrollTrigger.create({ trigger: sezione, start: 'top bottom', end: 'bottom top', onToggle: avvicina, onRefresh: avvicina });
 
-  /* ---------- riquadro: parte dal 90% (come la foto della hero) e si apre a tutto schermo nel salto ---------- */
-  let apertura = -1;
-  const riquadro = (k) => {
-    const W = sticky.clientWidth, H = sticky.clientHeight;
-    const stretto = isMobile || W / H < 0.8;
-    const f = cornice(W, H, stretto);
-    // sul telefono il video orizzontale a tutto schermo taglierebbe i volti: si apre a tutta larghezza, alto quanto basta
-    const H2 = stretto ? Math.min(H, (W / FOTO_ASP) * 1.6) : H;
-    const e = k * k * (3 - 2 * k);
-    media.style.width = `${(f.w + (W - f.w) * e).toFixed(1)}px`;
-    media.style.height = `${(f.h + (H2 - f.h) * e).toFixed(1)}px`;
-    media.style.borderRadius = `${(14 * (1 - e)).toFixed(2)}px`;
-    fronte.style.width = media.style.width;
-    fronte.style.height = media.style.height;
-    apertura = k;
-  };
-  riquadro(0);
-  window.addEventListener('resize', () => riquadro(Math.max(0, apertura)));
-
   /* ---------- scrub, lampo e tremolio ---------- */
   let vp = 0;
   let tPrima = 0;
@@ -137,9 +126,9 @@ export function init(ctx) {
     // lampo e tremolio subito dopo il pugno (seguono lo scrub, anche all'indietro)
     const colpo = (a, dur) => (t > a - 0.04 ? Math.max(0, 1 - (t - a + 0.04) / dur) : 0);
     const urto = colpo(PUGNO, 0.55);
-    // scoppio: lampo pieno in avvicinamento (da 0,12 s prima) e coda lunga, nasconde il salto d'inquadratura
-    const scoppio = t > SCOPPIO - 0.12 ? (t < SCOPPIO ? (t - SCOPPIO + 0.12) / 0.12 : Math.max(0, 1 - (t - SCOPPIO) / 0.7)) : 0;
-    lampo.style.opacity = Math.min(1, Math.max(urto * 0.75, scoppio * 0.95)).toFixed(3);
+    // scoppio: un lampo caldo più leggero che accompagna l'esplosione del video (lì il piano sequenza non ha tagli)
+    const scoppio = t > SCOPPIO - 0.08 ? (t < SCOPPIO ? (t - SCOPPIO + 0.08) / 0.08 : Math.max(0, 1 - (t - SCOPPIO) / 0.6)) : 0;
+    lampo.style.opacity = Math.min(1, Math.max(urto * 0.7, scoppio * 0.45)).toFixed(3);
     if (urto > 0.01) {
       const a = urto * (isMobile ? 6 : 12);
       gsap.set(media, { x: (Math.random() - 0.5) * a, y: (Math.random() - 0.5) * a });
@@ -147,9 +136,6 @@ export function init(ctx) {
       gsap.set(media, { x: 0, y: 0 });
     }
     media._scosso = urto > 0.01;
-    // il salto: dal pugno in poi il riquadro si apre fino a tutto schermo, legato al tempo del video
-    const k = clamp((t - PUGNO - SALTO) / Math.max(0.5, durata - 1 / FPS - PUGNO - SALTO));
-    if (Math.abs(k - apertura) > 0.0005) riquadro(k);
   });
 
   /* ---------- regia del titolo e dell'uscita (timeline 0..100 sullo scroll) ---------- */
