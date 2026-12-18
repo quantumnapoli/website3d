@@ -690,3 +690,8 @@ al sito esterno.** In pratica:
 - Revisione 10: sottofondo = loop dell'audio del suo video "Typical Day" (vedi sopra). Da fare: confermare titolo e diritti
   della musica, o sostituirla con un master pulito;
   rimozione della `concept-note` se il sito diventa quello ufficiale.
+
+## Aggiornamento dicembre 2026
+
+- Tasto play in basso a sinistra (`autoplay.js`): la pagina scorre da sola a 0,38 schermi al secondo, per registrare i video.
+- "Salta intro" rallentato: circa 10 s invece di 4, così il film iniziale si vede tutto.

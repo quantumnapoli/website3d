@@ -167,3 +167,8 @@ https://puok-landing-202606.netlify.app/ Dovresti inserire questo all'interno de
   misura e la stessa posizione del primo fotogramma del video. Da rifinire, eventualmente:
   - in `explode` la camera arretra più del previsto (vedi le note di regia);
   - le foto ufficiali dei panini sono a 682 px: nelle card più grandi si vede il limite di risoluzione.
+
+## Aggiornamento dicembre 2026
+
+- Tasto play in basso a sinistra (`autoplay.js`): la pagina scorre da sola a 0,38 schermi al secondo, per registrare i video.
+- Nuovo video Happy Wan 480p, 8 s, piano sequenza, con esplosione del prodotto (ricodificato all-intra).
