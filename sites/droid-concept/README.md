@@ -25,6 +25,12 @@ Seconda richiesta (v2), poi superata dalla v3:
 > Fai finta che sia un negozio di robottini: crea delle immagini di robottini, non dico nello stile delle carpe koi, ma
 > avendo una sorta di slider in 3D con tutti questi robottini.
 
+Richiesta v3.1:
+
+> Rendi più fluidi i movimenti di Trooper e Korah
+>
+> Tra l'altro, ci sono due che si attraversano l'un l'altro. Invece devi creare la possibilità di scontro.
+
 ## Dati del progetto
 
 - **Brand**: nessuno. È un concept dimostrativo di Two Buttons; "DROID" è il nome del file del modello.
@@ -66,6 +72,12 @@ Seconda richiesta (v2), poi superata dalla v3:
     tira un fendente e il droide lo salta; cliccandolo fa un fendente girato. 4 crema "BALLA": tutti e tre ballano a tempo.
     Chi non è nel suo blocco esce camminando dal suo lato.
   - **Clic sul droide**: salto alto con avvitamento.
+  - **Fluidità (v3.1)**: ogni osso raggiunge la posa con uno slerp smorzato (niente scatti tra camminata, gesti e
+    guardia); passo, piegamento del ginocchio, oscillazione delle braccia e saltello crescono con la velocità;
+    la guardia di Korah sfuma dentro e fuori.
+  - **Scontri (v3.1)**: droide, Trooper e Korah sono corpi solidi (cerchi sul pavimento, il droide pesa di più) e non
+    si attraversano. Se si vengono addosso abbastanza veloci è uno scontro: si respingono, barcollano e compare un
+    lampo d'impatto. Chi aspetta fuori scena è nascosto, così la sua ombra non entra nell'inquadratura.
 ## Deroghe
 
 - Niente video MAGI-2: il protagonista è il modello 3D fornito dal committente.

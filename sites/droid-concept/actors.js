@@ -6,7 +6,7 @@ import { THREE } from './_shared/engine/core.js';
 import { GLTFLoader } from './_shared/vendor/three-addons/loaders/GLTFLoader.js';
 
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
-const qTmp = new THREE.Quaternion();
+const qTmp = new THREE.Quaternion(), qGoal = new THREE.Quaternion();
 const clamp = (a, b, v) => Math.min(b, Math.max(a, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = (t) => t * t * (3 - 2 * t);
@@ -16,6 +16,7 @@ class Rig {
     root.updateMatrixWorld(true);
     this.b = {};
     root.traverse((o) => { if (o.isBone || o.type === 'Bone') this.b[o.name] = o; });
+    this.first = true;
     const wq = new THREE.Quaternion();
     for (const k in this.b) {
       const o = this.b[k];
@@ -28,13 +29,18 @@ class Rig {
     const o = this.b[name]; if (!o || !a) return;
     const r = o.userData.rig; r.D.premultiply(qTmp.setFromAxisAngle(axis, a)); r.on = true;
   }
-  apply() {
-    for (const k in this.b) {
-      const r = this.b[k].userData.rig;
-      if (!r.on) continue;
-      this.b[k].quaternion.copy(r.P0i).multiply(r.D).multiply(r.P0).multiply(r.L0);
+  // la posa calcolata è un bersaglio: ogni osso ci arriva con uno smorzamento esponenziale, così i passaggi tra
+  // camminata, guardia, gesti e ballo non scattano mai, anche quando un livello entra o esce di colpo
+  apply(dt) {
+    const k = this.first ? 1 : 1 - Math.exp(-dt * 13);
+    for (const name in this.b) {
+      const o = this.b[name], r = o.userData.rig;
+      if (r.on) qGoal.copy(r.P0i).multiply(r.D).multiply(r.P0).multiply(r.L0);
+      else qGoal.copy(r.L0);
+      o.quaternion.slerp(qGoal, k);
       r.D.identity(); r.on = false;
     }
+    this.first = false;
   }
   reset() { for (const k in this.b) this.b[k].quaternion.copy(this.b[k].userData.rig.L0); }
 }
@@ -86,15 +92,24 @@ class Actor {
     this.root = new THREE.Group(); this.root.add(this.face);
     this.model = model;
     Object.assign(this, { x: 30, z: 0.5, yaw: 0, tx: 30, tz: 0.5, speed: 0, phase: 0, lift: 0, crouch: 0,
-      act: null, actT: 0, cool: 0, look: 0, dance: 0, home: null, offX: 30, arrived: false });
+      act: null, actT: 0, cool: 0, look: 0, dance: 0, home: null, offX: 30, arrived: false,
+      kvx: 0, kvz: 0, guard: 0, bobS: 0, px: 30, pz: 0.5, r: kind === 'korah' ? 1.15 : 1.0, bumpDir: 1 });
   }
 
   // gesti: 'wave' saluto, 'jump' salto di gioia, 'slash' fendente, 'spin' fendente girando su se stesso
   play(kind) {
     if (this.act) return false;
     this.act = kind; this.actT = 0;
-    this.actDur = { wave: 2.2, jump: 1.2, slash: 1.1, spin: 1.5 }[kind];
+    this.actDur = { wave: 2.2, jump: 1.2, slash: 1.1, spin: 1.5, bump: 0.95 }[kind];
     return true;
+  }
+
+  // urto: spinta all'indietro e barcollata; interrompe saluto e ballo ma non un salto o un fendente già partiti
+  knock(nx, nz, power) {
+    this.kvx += nx * power; this.kvz += nz * power;
+    // da che parte arriva il colpo rispetto al davanti del personaggio: decide se cade all'indietro o in avanti
+    this.bumpDir = (Math.sin(this.yaw) * nx + Math.cos(this.yaw) * nz) > 0 ? -1 : 1;
+    if (this.act === 'wave' || !this.act) { this.act = null; this.play('bump'); }
   }
 
   update(dt, time, ctx) {
@@ -104,8 +119,12 @@ class Actor {
     if (this.home) { this.tx = this.home.x; this.tz = this.home.z; } else { this.tx = this.offX; this.tz = 0.4; }
     const dx = this.tx - this.x, dz = this.tz - this.z, d = Math.hypot(dx, dz);
     const busy = this.act && this.act !== 'wave';
-    const want = d > 0.25 && !busy ? (this.home ? Math.min(4.2, d * 1.4 + 0.8) : 6) : 0;
-    this.speed += (want - this.speed) * Math.min(1, dt * 3);
+    this.px = this.x; this.pz = this.z;
+    // spinta degli urti, che si smorza
+    this.x += this.kvx * dt; this.z += this.kvz * dt;
+    const damp = Math.exp(-dt * 5); this.kvx *= damp; this.kvz *= damp;
+    const want = d > 0.25 && !busy ? (this.home ? Math.min(d > 5 ? 5.5 : 4.2, d * 1.4 + 0.8) : 6) : 0;
+    this.speed += (want - this.speed) * Math.min(1, dt * (want > this.speed ? 2.2 : 3.2));
     let yawT;
     if (d > 0.25 && this.speed > 0.15) {
       yawT = Math.atan2(dx, dz);
@@ -118,11 +137,12 @@ class Actor {
       yawT = clamp(-0.9, 0.9, wrap(toDroid) * 0.45);
       if (!this.arrived && this.home) { this.arrived = true; this.onArrive?.(); }
     }
-    this.yaw += wrap(yawT - this.yaw) * Math.min(1, dt * 4);
-    this.phase += dt * (this.speed * 2.1);
+    this.yaw += clamp(-dt * 3.2, dt * 3.2, wrap(yawT - this.yaw) * Math.min(1, dt * 3.5));
+    this.phase += dt * (0.4 + this.speed * 1.9) * Math.min(1, this.speed * 2);
 
-    const walk = Math.min(1, this.speed / 1.4);
-    const s = Math.sin(this.phase * 2), fw = (a) => -f * a;   // fw: rotazione attorno a X che porta avanti l'estremo
+    const walk = ease(Math.min(1, this.speed / 1.6));
+    const ph = this.phase * 2, s = Math.sin(ph), cph = Math.cos(ph), fw = (a) => -f * a;   // fw: rotazione attorno a X che porta avanti l'estremo
+    const stride = 0.32 + 0.22 * Math.min(1, this.speed / 3.5);   // passo più lungo quando corre
 
     /* posa di base: braccia lungo i fianchi, respiro */
     const breath = Math.sin(time * 1.7) * 0.03;
@@ -131,10 +151,15 @@ class Actor {
 
     /* camminata */
     if (walk > 0.01) {
-      R.rot(B.thighP, X, fw(0.55 * s * walk)); R.rot(B.thighN, X, fw(-0.55 * s * walk));
-      R.rot(B.shinP, X, fw(-0.8 * Math.max(0, -s) * walk)); R.rot(B.shinN, X, fw(-0.8 * Math.max(0, s) * walk));
-      R.rot(B.armP, X, fw(-0.45 * s * walk)); R.rot(B.armN, X, fw(0.45 * s * walk));
-      R.rot(B.spine, Y, 0.08 * s * walk);
+      // il ginocchio si piega mentre la gamba torna avanti (derivata del passo positiva), con attacco e uscita morbidi
+      R.rot(B.thighP, X, fw(stride * s * walk)); R.rot(B.thighN, X, fw(-stride * s * walk));
+      R.rot(B.shinP, X, fw(-0.85 * Math.pow(Math.max(0, cph), 1.6) * walk - 0.08 * walk));
+      R.rot(B.shinN, X, fw(-0.85 * Math.pow(Math.max(0, -cph), 1.6) * walk - 0.08 * walk));
+      // braccia in controfase, un poco in ritardo sulle gambe
+      const sa = Math.sin(ph - 0.35);
+      R.rot(B.armP, X, fw(-0.4 * sa * walk)); R.rot(B.armN, X, fw(0.4 * sa * walk));
+      R.rot(B.spine, Y, 0.07 * s * walk);
+      R.rot(B.spine, X, fw(0.06 * walk * Math.min(1, this.speed / 3)));
     }
 
     /* testa: segue il droide (o il puntatore) */
@@ -168,6 +193,17 @@ class Actor {
         R.rot(B.armN, Z, -(c.lower + 1.15) * a);
         R.rot(B.foreN, Z, (-0.7 - 0.45 * Math.sin(time * 14)) * a);
         R.rot(B.spine, Z, 0.08 * a);
+      } else if (this.act === 'bump') {
+        // barcollata: il busto va indietro (o avanti), braccia larghe, piccolo saltello, poi ritorna
+        const a = Math.sin(Math.PI * Math.pow(u, 0.7));
+        const d = this.bumpDir;
+        R.rot(B.spine, X, fw(-0.45 * a * d)); R.rot(B.spine, Z, 0.18 * a * Math.sin(u * 9));
+        R.rot(B.armP, Z, (c.lower + 0.7) * a); R.rot(B.armN, Z, -(c.lower + 0.7) * a);
+        R.rot(B.foreP, Y, f * -0.6 * a); R.rot(B.foreN, Y, f * 0.6 * a);
+        R.rot(B.thighP, X, fw(0.35 * a * d)); R.rot(B.shinP, X, fw(-0.5 * a));
+        R.rot(B.thighN, X, fw(-0.2 * a * d));
+        R.rot(B.head, X, fw(0.25 * a * d));
+        lift = Math.sin(Math.PI * clamp(0, 1, u / 0.45)) * 0.45 * (u < 0.45 ? 1 : 0);
       } else if (this.act === 'jump') {
         const cr = u < 0.22 ? Math.sin(Math.PI * u / 0.22) : u > 0.82 ? Math.sin(Math.PI * (u - 0.82) / 0.18) : 0;
         const air = u >= 0.22 && u <= 0.82 ? Math.sin(Math.PI * (u - 0.22) / 0.6) : 0;
@@ -189,15 +225,22 @@ class Actor {
         if (this.act === 'spin') spin = ease(clamp(0, 1, (u - 0.35) / 0.5)) * Math.PI * 2;
       }
       if (u >= 1) { this.act = null; }
-    } else if (this.kind === 'korah' && !walk && this.dance < 0.5) {
-      // korah in guardia: spada avanti, ginocchia piegate
-      R.rot(B.armP, X, fw(0.55)); R.rot(B.foreP, Y, f * -0.6);
-      R.rot(B.thighP, X, fw(0.18)); R.rot(B.shinP, X, fw(-0.3)); R.rot(B.thighN, X, fw(-0.1));
-      bob -= 0.15;
+    }
+    // korah in guardia: spada avanti, ginocchia piegate. Il peso sale e scende piano, così entra ed esce senza scatti
+    const gT = this.kind === 'korah' && !this.act && this.dance < 0.5 ? 1 - walk : 0;
+    this.guard += (gT - this.guard) * Math.min(1, dt * 4);
+    if (this.guard > 0.01) {
+      const g = this.guard;
+      R.rot(B.armP, X, fw(0.55 * g)); R.rot(B.foreP, Y, f * -0.6 * g);
+      R.rot(B.thighP, X, fw(0.18 * g)); R.rot(B.shinP, X, fw(-0.3 * g)); R.rot(B.thighN, X, fw(-0.1 * g));
+      bob -= 0.15 * g;
     }
 
-    R.apply();
-    this.root.position.set(this.x, Math.max(0, lift) + bob * 0.25 + Math.abs(Math.sin(this.phase * 2)) * 0.12 * walk, this.z);
+    R.apply(dt);
+    // molleggio del passo senza spigoli: due salite per ciclo, con un coseno al posto del valore assoluto
+    const step = (1 - Math.cos(ph * 2)) / 2 * 0.1 * walk;
+    this.bobS += (bob * 0.25 - this.bobS) * Math.min(1, dt * 8);
+    this.root.position.set(this.x, Math.max(0, lift) + this.bobS + step, this.z);
     this.root.rotation.y = this.yaw + spin;
   }
 }

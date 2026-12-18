@@ -45,6 +45,10 @@ body { font: 400 14px/1.45 var(--mono); color: var(--ink); }
 
 body.can-walk { cursor: crosshair; }
 
+/* lampo d'impatto quando due personaggi si scontrano */
+.bang { position: fixed; left: 0; top: 0; z-index: 7; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
+.bang svg { width: 100%; height: 100%; fill: var(--cream); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+
 /* anello dove clicchi */
 .mark { position: fixed; z-index: 6; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid var(--fg); border-radius: 50%;
   pointer-events: none; transform: scaleY(.45); }

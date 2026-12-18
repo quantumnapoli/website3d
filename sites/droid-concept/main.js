@@ -244,7 +244,7 @@ async function start() {
   const st = {
     x: -bounds.x - 5, z: 0.6, yaw: -Math.PI / 2,     // entra da sinistra
     tx: 0, tz: 0.6, speed: 0, phase: 0, user: false,
-    yawRate: 0, accel: 0, look: 0, nod: 0, still: 0,
+    yawRate: 0, accel: 0, look: 0, nod: 0, still: 0, kx: 0, kz: 0, px: 0, pz: 0,
   };
   // gesti da fermo: rannicchiata, saltello, scrollata (animati da GSAP, letti nel ciclo di disegno)
   const ex = { cr: 0, h: 0, wig: 0, spin: 0 };
@@ -284,6 +284,17 @@ async function start() {
 
   // clic o tocco sul pavimento: il droide ci va. Lo slider, i link e i bottoni hanno i loro gesti
   const mark = document.createElement('div'); mark.className = 'mark'; mark.style.opacity = 0; document.body.appendChild(mark);
+  // lampo d'impatto degli scontri
+  const bang = document.createElement('div'); bang.className = 'bang'; bang.setAttribute('aria-hidden', 'true');
+  bang.innerHTML = '<svg viewBox="-50 -50 100 100"><polygon points="0,-46 9,-16 38,-30 18,-4 46,8 15,12 24,40 0,20 -22,42 -15,12 -46,6 -18,-6 -36,-32 -9,-16"/></svg>';
+  document.body.appendChild(bang);
+  gsap.set(bang, { autoAlpha: 0 });
+  function bangAt(x, y, z) {
+    v3.set(x, y, z).project(camera);
+    gsap.fromTo(bang, { x: (v3.x + 1) / 2 * innerWidth, y: (1 - v3.y) / 2 * innerHeight, scale: 0.2, rotate: gsap.utils.random(-30, 30), autoAlpha: 1 },
+      { scale: 1.25, duration: 0.35, ease: 'back.out(3)', onComplete: () => gsap.to(bang, { autoAlpha: 0, scale: 0.8, duration: 0.25 }) });
+  }
+  const bumpCool = new Map();
   document.body.classList.add('can-walk');
   const pointer = { x: 0, z: 0, at: -99 };
   let nowT = 0;
@@ -323,7 +334,7 @@ async function start() {
     cast = a;
     if (isMobile) for (const c of a.list) c.root.scale.setScalar(0.8);
     const { trooper, korah } = a;
-    trooper.x = trooper.offX = bounds.x + 11; korah.x = korah.offX = -bounds.x - 11;
+    trooper.x = trooper.offX = bounds.x + 7; korah.x = korah.offX = -bounds.x - 7;
     trooper.onArrive = () => { trooper.play('wave'); trooper.cool = 4; };
     korah.onArrive = () => { korah.cool = 1.5; };
     if (DEBUG) window.__cast = a;
@@ -346,6 +357,7 @@ async function start() {
     nowT = time;
     dt = Math.min(dt, 0.05);
 
+    st.px = st.x; st.pz = st.z;
     /* scroll: progresso morbido, blocco più vicino, salto */
     sSm += (sRaw - sSm) * Math.min(1, dt * 14);
     const nB = blocks.length - 1;
@@ -358,7 +370,9 @@ async function start() {
     const peak = i + 1 - footY, half = Math.min(0.42, footY - 0.03, 1 - footY);
     let jt = clamp01((sc - (peak - half)) / (2 * half));
     if (sc >= nB) jt = 1;
-    if (reducedMotion) jt = 0;
+    if (reducedMotion || jt < 1e-3) jt = 0;
+    if (jt > 0.999) jt = 1;
+    // soglie: un residuo di arrotondamento non deve lasciare il droide bloccato "in volo"
     const inJump = jt > 0 && jt < 1;
     // fasi: rannicchiato, in volo, atterraggio
     const air = jt < 0.14 || jt > 0.86 ? 0 : Math.sin(Math.PI * (jt - 0.14) / 0.72);
@@ -393,6 +407,9 @@ async function start() {
           if (st.still > 1.6 && !acting && Math.random() < dt * 0.25) gesture(Math.random() < 0.6 ? 'hop' : 'wig');
         }
       } else st.speed *= 0.9;
+      // spinta degli urti
+      st.x += st.kx * dt; st.z += st.kz * dt;
+      const kd = Math.exp(-dt * 4.5); st.kx *= kd; st.kz *= kd;
       st.yawRate += (yawRate - st.yawRate) * Math.min(1, dt * 6);
       st.accel += (acc / Math.max(dt, 1e-3) - st.accel) * Math.min(1, dt * 4);
     } else {
@@ -453,6 +470,43 @@ async function start() {
       // con il puntatore fermo guardano il droide
       const ctx = { dx: st.x, dz: st.z, lx: st.x, lz: st.z, dance: dancing, beat };
       for (const a of cast.list) a.update(dt, time, ctx);
+      // chi aspetta fuori scena non deve proiettare l'ombra nell'inquadratura
+      for (const a of cast.list) a.root.visible = !!a.home || Math.abs(a.x) < bounds.x + 3.5;
+
+      /* scontri: droide, Trooper e Korah sono corpi solidi (cerchi sul pavimento). Se si sovrappongono si separano;
+         se si vengono addosso abbastanza forte è uno scontro: si spingono via, barcollano, lampo d'impatto. */
+      if (!reducedMotion) {
+        const droidUp = inJump || ex.h > 0.25;
+        const bodies = [];
+        if (!droidUp) bodies.push({ who: 'droid', x: st.x, z: st.z, vx: (st.x - st.px) / dt, vz: (st.z - st.pz) / dt, r: 2.15 * S, m: 2.2 });
+        for (const a of cast.list) {
+          if (Math.abs(a.x) > bounds.x + 5 || (a.act === 'jump' && a.actT > 0.2 && a.actT < 1)) continue;
+          bodies.push({ who: a, x: a.x, z: a.z, vx: (a.x - a.px) / dt, vz: (a.z - a.pz) / dt, r: a.r * (isMobile ? 0.8 : 1), m: 1 });
+        }
+        for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
+          const A = bodies[i], Bd = bodies[j];
+          let nx = Bd.x - A.x, nz = Bd.z - A.z; const dd = Math.hypot(nx, nz) || 1e-3, min = A.r + Bd.r;
+          if (dd >= min) continue;
+          nx /= dd; nz /= dd;
+          // separazione, divisa secondo la massa (il droide pesa di più)
+          const pen = min - dd, wa = Bd.m / (A.m + Bd.m), wb = A.m / (A.m + Bd.m);
+          const move = (b, k) => { if (b.who === 'droid') { st.x += nx * k; st.z += nz * k; } else { b.who.x += nx * k; b.who.z += nz * k; } };
+          move(A, -pen * wa); move(Bd, pen * wb);
+          // velocità con cui si vengono incontro lungo la linea che li unisce
+          const closing = (A.vx - Bd.vx) * nx + (A.vz - Bd.vz) * nz;
+          const key = (A.who.kind || 'droid') + (Bd.who.kind || 'droid');
+          if (closing > 1.1 && !(bumpCool.get(key) > time)) {
+            bumpCool.set(key, time + 1.2);
+            const pow = Math.min(7, 2 + closing * 1.4);
+            const hit = (b, sgn) => {
+              if (b.who === 'droid') { st.kx += nx * sgn * pow * 0.7; st.kz += nz * sgn * pow * 0.7; st.speed *= 0.2; gesture('wig'); }
+              else b.who.knock(nx * sgn, nz * sgn, pow * (A.who === 'droid' || Bd.who === 'droid' ? 1.3 : 1));
+            };
+            hit(A, -1); hit(Bd, 1);
+            bangAt(A.x + nx * A.r, 2.4, A.z + nz * A.r);
+          }
+        }
+      }
       if (!reducedMotion && !inJump) {
         const dT = Math.hypot(st.x - trooper.x, st.z - trooper.z), dK = Math.hypot(st.x - korah.x, st.z - korah.z);
         if (bNow === 1 && trooper.arrived && dT < 4.2 && !trooper.cool) { trooper.play('wave'); trooper.cool = 6; }
