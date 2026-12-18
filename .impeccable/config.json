@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-18T09:02:57.073Z",
         "reason": "Il titolo visivo è il logo (immagine) e i nomi delle varietà sono a 96px; gli h2 sono etichette volutamente piccole: la gerarchia c'è ma il rilevatore non la vede"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/droid-concept/index.html"
+        ],
+        "createdAt": "2026-12-18T09:32:32.645Z",
+        "reason": "Le parole giganti hanno interlinea .82 voluta (stile poster): il glifo tocca il proprio box per scelta; i blocchi hanno già margine laterale"
       }
     ]
   }
