@@ -350,23 +350,6 @@
       "netlify": "twobuttons-koi",
       "siteId": "013007de-07b3-4e5f-9c1e-c9bd6e8c5de3",
       "url": "https://twobuttons-koi.netlify.app"
-    },
-    {
-      "slug": "twobuttons-vespa",
-      "name": "Two Buttons — Vespe",
-      "sector": "agency",
-      "status": "wip",
-      "lab": false,
-      "category": "Agenzia · intro",
-      "concept": "Intro su fondo bianco: il logo Two Buttons grande al centro si compone lettera per lettera, poi scooter d'epoca dipinti, visti dall'alto, sfrecciano in curva sotto e sopra la scritta lasciando una scia di gas di scarico ad acquerello; si afferrano e si lanciano.",
-      "colors": {
-        "bg": "#fbfaf7",
-        "fg": "#0e0e10",
-        "accent": "#ff304f"
-      },
-      "netlify": "twobuttons-vespa",
-      "siteId": "3735de4e-47f3-4956-bceb-4c8c240de8b6",
-      "url": "https://twobuttons-vespa.netlify.app"
     }
   ]
 }

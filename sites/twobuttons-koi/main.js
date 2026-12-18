@@ -1,8 +1,8 @@
 // Two Buttons — Koi: il logo si compone lettera per lettera, poi sei carpe nuotano SOPRA il logo.
 // Ogni carpa è UNA sola immagine (PNG trasparente, Nano Banana 3) su un piano suddiviso: il vertex shader
 // la piega a onda lungo la spina (più in coda che in testa) e la curva verso il lato in cui vira.
-// Acqua: la scena (logo compreso) viene disegnata in una texture e poi ripassata con uno shader di onde:
-// premendo sul fondo l'acqua si increspa, rifrange e deforma anche il logo.
+// Acqua: la scena (logo compreso) viene disegnata in una texture e poi ripassata con uno shader di gocce:
+// piccole gocce cadono da sole e dove si preme; i loro anelli fitti e brevi deformano appena anche il logo.
 // Una carpa premuta si afferra, si trascina e si lancia; poi riprende a nuotare.
 import {
   THREE, gsap, createStage, webglAvailable, noWebGLFallback, loadTexture, isMobile, reducedMotion,
@@ -22,7 +22,7 @@ const KOI = [
 ];
 // su telefono ne bastano quattro: lo schermo è stretto e le carpe restano grandi
 const ACTIVE = isMobile ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5];
-const MAX_RIPPLES = 10;
+const MAX_RIPPLES = 24; // gocce attive insieme
 
 /* ------------------------------------------------------------------ */
 /* Composizione del logo (SVG in pagina, una traccia per lettera)      */
@@ -119,8 +119,8 @@ const KOI_FRAG = /* glsl */`
   }
 `;
 
-// passaggio finale: l'acqua. Ogni onda è un anello che si allarga e si smorza;
-// sposta i pixel della scena (rifrazione, con i tre colori un poco separati) e li illumina sulle creste.
+// passaggio finale: l'acqua. Ogni goccia apre pochi anelli piccoli e fitti che si spengono in fretta;
+// spostano appena i pixel della scena (logo compreso) e accendono un filo di luce sulle creste.
 const POST_VERT = /* glsl */`
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
@@ -129,6 +129,7 @@ const POST_FRAG = /* glsl */`
   uniform sampler2D uScene;
   uniform vec2 uRes;                    // pixel CSS dello schermo
   uniform float uTime;
+  uniform float uK;                     // scala delle gocce (più piccole su telefono)
   uniform vec4 uRip[${MAX_RIPPLES}];   // x, y (px), istante di nascita, forza
   varying vec2 vUv;
 
@@ -139,15 +140,16 @@ const POST_FRAG = /* glsl */`
       vec4 r = uRip[i];
       if (r.w <= 0.0) continue;
       float age = uTime - r.z;
-      if (age < 0.0 || age > 6.0) continue;
-      float d = distance(p, r.xy);
-      float front = age * 330.0;                  // il fronte corre a 330 px/s
-      float width = 110.0 + age * 120.0;          // e si allarga
+      if (age < 0.0 || age > 2.4) continue;
+      float d = distance(p, r.xy) / uK;
+      if (d > 40.0 + age * 95.0) continue;               // oltre il fronte l'acqua è ferma
+      float front = age * 70.0;                          // il fronte corre piano: 70 px/s
       float x = d - front;
-      float env = exp(-x * x / (width * width)) * exp(-age * 0.55) * r.w;
-      // dentro l'anello resta l'acqua mossa, che si calma piano
-      float inner = smoothstep(front, 0.0, d) * exp(-age * 0.95) * 0.6 * r.w;
-      h += env * sin(x * 0.045) + inner * sin(d * 0.06 - age * 6.0);
+      float band = 10.0 + age * 22.0;                    // tre o quattro anelli fitti dietro al fronte
+      float env = exp(-x * x / (band * band)) * exp(-age * 2.1) * r.w;
+      h += env * sin(x * 0.42);
+      // il tonfo: una piccola cupola nel punto d'impatto, che dura un attimo
+      h += r.w * exp(-d * d / 30.0) * max(0.0, 1.0 - age * 5.0) * 1.4;
     }
     return h;
   }
@@ -155,24 +157,23 @@ const POST_FRAG = /* glsl */`
   void main() {
     vec2 p = vUv * uRes;
     float h = height(p);
-    float hx = height(p + vec2(2.0, 0.0)) - h;
-    float hy = height(p + vec2(0.0, 2.0)) - h;
-    vec2 grad = vec2(hx, hy) * 0.5;
-    // rifrazione: i pixel si spostano lungo la pendenza dell'onda (in px), il rosso un po' più del blu
-    vec2 off = grad * 620.0 / uRes;
+    float hx = height(p + vec2(1.5, 0.0)) - h;
+    float hy = height(p + vec2(0.0, 1.5)) - h;
+    vec2 grad = vec2(hx, hy) / 1.5;
+    // rifrazione leggera: pochi pixel
+    vec2 off = grad * 16.0 * uK / uRes;
     vec4 c;
-    c.r = texture2D(uScene, vUv + off * 1.12).r;
+    c.r = texture2D(uScene, vUv + off * 1.06).r;
     c.g = texture2D(uScene, vUv + off).g;
-    c.b = texture2D(uScene, vUv + off * 0.88).b;
+    c.b = texture2D(uScene, vUv + off * 0.94).b;
     c.a = texture2D(uScene, vUv + off).a;
-    // luce sull'acqua: creste chiare e valli appena azzurrate, anche sul fondo bianco
-    vec3 n = normalize(vec3(-grad * 12.0, 1.0));
-    float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 28.0);
-    float shade = clamp(dot(n.xy, vec2(0.6, -0.55)) * 3.4, -1.0, 1.0);
-    float hl = clamp(spec * 0.85 + max(shade, 0.0) * 0.3, 0.0, 0.9);
-    float dk = clamp(-shade * 0.32, 0.0, 0.5);
-    vec3 tint = vec3(0.36, 0.48, 0.62);       // valli: un velo d'acqua azzurra
-    // la scena è premoltiplicata: velo e luce si stendono sopra come strati
+    // luce: un filo chiaro sulle creste e un'ombra appena azzurra nelle valli
+    vec3 n = normalize(vec3(-grad * 3.2, 1.0));
+    float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 40.0);
+    float shade = clamp(dot(n.xy, vec2(0.6, -0.55)) * 2.6, -1.0, 1.0);
+    float hl = clamp(spec * 0.7 + max(shade, 0.0) * 0.3, 0.0, 0.7);
+    float dk = clamp(-shade * 0.38, 0.0, 0.4);
+    vec3 tint = vec3(0.4, 0.52, 0.64);
     c.rgb = c.rgb * (1.0 - dk) + tint * dk;  c.a = c.a * (1.0 - dk) + dk;
     c.rgb = c.rgb * (1.0 - hl) + vec3(1.0) * hl; c.a = c.a * (1.0 - hl) + hl;
     // da lineare a sRGB (togliendo e rimettendo la premoltiplicazione)
@@ -207,7 +208,7 @@ async function build() {
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, depthBuffer: false });
   const rip = Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector4(0, 0, -99, 0));
   const post = new THREE.ShaderMaterial({
-    uniforms: { uScene: { value: rt.texture }, uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }, uTime: { value: 0 }, uRip: { value: rip } },
+    uniforms: { uScene: { value: rt.texture }, uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }, uTime: { value: 0 }, uK: { value: isMobile ? 0.8 : 1 }, uRip: { value: rip } },
     vertexShader: POST_VERT, fragmentShader: POST_FRAG, depthTest: false, depthWrite: false, transparent: true,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, // copia esatta (premoltiplicata)
   });
@@ -218,8 +219,8 @@ async function build() {
   const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   let ripI = 0;
-  const ripple = (px, py, force = 1) => {
-    rip[ripI].set(px, window.innerHeight - py, post.uniforms.uTime.value, force * (reducedMotion ? 0.5 : 1));
+  const ripple = (px, py, force = 1, age = 0) => {
+    rip[ripI].set(px, window.innerHeight - py, post.uniforms.uTime.value - age, force * (reducedMotion ? 0.5 : 1));
     ripI = (ripI + 1) % MAX_RIPPLES;
   };
 
@@ -338,10 +339,16 @@ async function build() {
       f.off = { x: f.x - ptr.x, y: f.y - ptr.y };
       f.body.renderOrder = ++topOrder;
       gsap.to(f, { lift: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
-      ripple(e.clientX, e.clientY, 0.55);
+      ripple(e.clientX, e.clientY, 0.5);
       document.body.classList.add('is-grabbing');
     } else {
+      // al click cadono due o tre gocce vicine, una dopo l'altra
       ripple(e.clientX, e.clientY, 1);
+      const n = 1 + Math.floor(Math.random() * 2);
+      for (let k = 0; k < n; k++) {
+        const a = Math.random() * 6.283, r = 14 + Math.random() * 30;
+        gsap.delayedCall(0.08 + k * 0.11 + Math.random() * 0.08, () => ripple(e.clientX + Math.cos(a) * r, e.clientY + Math.sin(a) * r, 0.45 + Math.random() * 0.3));
+      }
     }
   }, { passive: true });
   window.addEventListener('pointermove', (e) => {
@@ -349,7 +356,7 @@ async function build() {
     const t = performance.now();
     ptr.hist.push({ x: ptr.x, y: ptr.y, t });
     while (ptr.hist.length > 2 && t - ptr.hist[0].t > 90) ptr.hist.shift();
-    if (held && t - lastTrail > 140) { lastTrail = t; ripple(e.clientX, e.clientY, 0.22); }
+    if (held && t - lastTrail > 120) { lastTrail = t; ripple(e.clientX, e.clientY, 0.3); }
     if (!held && e.pointerType === 'mouse') document.body.classList.toggle('on-koi', !!fishAt(ptr.x, ptr.y));
   }, { passive: true });
   const release = (e) => {
@@ -366,7 +373,7 @@ async function build() {
     f.tv = { x: vx, y: vy };
     if (Math.hypot(vx, vy) > 0.2) f.th = Math.atan2(vy, vx);
     // ricade in acqua: un tonfo dove tocca
-    gsap.to(f, { lift: 0, duration: 0.45, ease: 'power2.in', overwrite: 'auto', onComplete: () => ripple(...toPx(f.x, f.y), 0.8) });
+    gsap.to(f, { lift: 0, duration: 0.45, ease: 'power2.in', overwrite: 'auto', onComplete: () => ripple(...toPx(f.x, f.y), 0.9) });
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
@@ -412,8 +419,19 @@ async function build() {
     f.y += Math.sin(f.th) * f.v * dt;
   };
 
+  // gocce che cadono da sole: rade, in punti a caso, ogni tanto una coppia
+  let nextDrop = 1.5;
+  const rain = (t) => {
+    if (t < nextDrop) return;
+    nextDrop = t + (reducedMotion ? 2.5 : 0.35) + Math.random() * (reducedMotion ? 3 : 1.1);
+    const x = Math.random() * window.innerWidth, y = Math.random() * window.innerHeight;
+    ripple(x, y, 0.35 + Math.random() * 0.45);
+    if (Math.random() < 0.25) gsap.delayedCall(0.12, () => ripple(x + (Math.random() - 0.5) * 50, y + (Math.random() - 0.5) * 50, 0.3));
+  };
+
   stage.onFrame((t, dt) => {
     now = t;
+    rain(t);
     for (let i = 0; i < fish.length; i++) {
       const f = fish[i];
       if (!f.live) continue;
