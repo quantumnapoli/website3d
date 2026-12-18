@@ -543,7 +543,29 @@ function sheet(scene) {
   const panel = box.querySelector('.sheet__panel'), veil = box.querySelector('.sheet__veil');
   const koi = box.querySelector('.sheet__koi'), name = box.querySelector('.sheet__name');
   const facts = box.querySelector('.sheet__facts'), sw = box.querySelector('.sheet__sw');
-  let src = null, tl = null, float = null, busy = false;
+  const pic = box.querySelector('.sheet__src'), cv = box.querySelector('.sheet__swim'), cx = cv.getContext('2d');
+  let src = null, tl = null, float = null, busy = false, swimT = 0;
+  // nuoto: la foto è tagliata in strisce verticali; ogni striscia scende o sale su un'onda che corre dalla testa
+  // (a destra) alla coda e si allarga verso la coda. Poco movimento, ma continuo, come una carpa che sta ferma in acqua.
+  const swim = (time, dt) => {
+    if (box.hidden || !pic.complete || !pic.naturalWidth) return;
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    swimT += reducedMotion ? 0 : (dt || 16) / 1000;
+    cx.clearRect(0, 0, W, H);
+    const iw = pic.naturalWidth, ih = pic.naturalHeight;
+    const dw = W / 1.08, dh = dw * ih / iw, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+    const N = 96, sw = iw / N, dsw = dw / N;
+    const amp = dh * 0.075, w = swimT * 4.2;
+    for (let i = 0; i < N; i++) {
+      const tail = 1 - (i + 0.5) / N;                          // 0 alla testa, 1 alla coda
+      const off = amp * Math.pow(tail, 1.7) * Math.sin(w - tail * 4.6) + amp * 0.12 * Math.sin(w * 0.5);
+      cx.drawImage(pic, i * sw, 0, sw + 1, ih, x0 + i * dsw, y0 + off, dsw + 1, dh);
+    }
+  };
+  gsap.ticker.add(swim);
   const tilt = (e) => {
     gsap.to(koi, { rotateY: (e.clientX / innerWidth - 0.5) * 30, rotateX: -(e.clientY / innerHeight - 0.5) * 22, duration: 0.9, ease: 'power3.out', overwrite: 'auto' });
   };
@@ -559,7 +581,7 @@ function sheet(scene) {
     const k = src.dataset.k, d = VARIETA[k];
     panel.className = `sheet__panel ${src.classList.contains('card--r') ? 'is-r' : 'is-c'}`;
     box.querySelector('.sheet__n').textContent = src.querySelector('.card__n').textContent;
-    koi.src = src.querySelector('.card__koi').src;
+    pic.src = src.querySelector('.card__koi').src;
     name.innerHTML = [...src.querySelector('.card__name').textContent].map((ch) => `<span class="c">${ch}</span>`).join('');
     name.setAttribute('aria-label', src.querySelector('.card__name').textContent);
     box.querySelector('.sheet__lead').textContent = d.lead;

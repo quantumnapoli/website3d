@@ -65,3 +65,10 @@ per le carpe, crea un finto sito con questo logo di base, con 2/3 bnlocchi con c
 ## Pubblicazione
 
 - URL: https://koi-italia-concept.netlify.app (Netlify `koi-italia-concept`, siteId `633f1bb2-0a8b-4d25-883c-8dc4f3ad16df`).
+
+### Aggiornamento: il pesce della scheda nuota
+
+Richiesta: "dobbiamo far muovere anche questo pesce, anche se poco. Però si deve muovere." Nella scheda aperta la foto
+della carpa è ridisegnata su un canvas a 96 strisce verticali: un'onda corre dalla testa alla coda e si allarga verso la
+coda, così corpo e pinna caudale ondeggiano piano mentre la carpa fluttua. Con movimento ridotto il pesce resta fermo.
+

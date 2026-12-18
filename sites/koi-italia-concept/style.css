@@ -94,6 +94,9 @@ body.on-koi, body.is-leading { cursor: pointer; }
 .sheet__stage { position: relative; display: grid; place-items: center; perspective: 1200px; }
 .sheet__ring { position: absolute; width: min(34vw, 58svh); aspect-ratio: 1; border-radius: 50%; border: 1px solid currentColor; opacity: .25; }
 .sheet__koi { position: relative; z-index: 1; width: min(38vw, 700px); max-width: none; height: auto; filter: drop-shadow(30px 46px 22px rgba(0, 0, 0, .32)); will-change: transform; }
+.sheet__src { display: block; width: 100%; height: auto; visibility: hidden; }
+/* il pesce che nuota: la foto ridisegnata a strisce su un canvas, ondulata verso la coda */
+.sheet__swim { position: absolute; inset: -8% -4%; width: 108%; height: 116%; }
 .sheet__shadow { position: absolute; left: 22%; right: 22%; bottom: 16%; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .28), transparent); }
 .sheet__info { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: clamp(28px, 4vw, 64px) clamp(28px, 4vw, 64px) clamp(28px, 4vw, 64px) 0; }
 .sheet__n { font-size: 12px; letter-spacing: .2em; }
