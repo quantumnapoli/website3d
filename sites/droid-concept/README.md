@@ -59,4 +59,4 @@ La prima parte riguarda `sites/koi-italia-concept/`; questo sito è il secondo.
 
 ## Pubblicazione
 
-- Netlify: progetto `droid-concept`.
+- Netlify: progetto `droid-concept` (siteId 091dd5f9-8d58-4f20-873c-c98f095b43e3), https://droid-concept.netlify.app

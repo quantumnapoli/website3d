@@ -398,7 +398,9 @@
         "fg": "#ffe23d",
         "accent": "#d41f12"
       },
-      "netlify": "droid-concept"
+      "netlify": "droid-concept",
+      "siteId": "091dd5f9-8d58-4f20-873c-c98f095b43e3",
+      "url": "https://droid-concept.netlify.app"
     }
   ]
 }
