@@ -367,6 +367,20 @@
       "netlify": "twobuttons-lab",
       "siteId": "3735de4e-47f3-4956-bceb-4c8c240de8b6",
       "url": "https://twobuttons-lab.netlify.app"
+    },
+    {
+      "slug": "koi-italia-concept",
+      "name": "Koi Italia — concept",
+      "sector": "pets",
+      "status": "wip",
+      "lab": false,
+      "category": "Koi · proposta",
+      "concept": "Concept non ufficiale per Koi Italia: sezioni fatte di 2–3 blocchi di colore pieno presi dal logo, e sopra tutta la pagina nuotano koi fotorealistiche a strati (corpo e pinne separate) che attraversano i blocchi e scappano al tocco.",
+      "colors": {
+        "bg": "#c8141c",
+        "fg": "#111012",
+        "accent": "#e2a41f"
+      }
     }
   ]
 }
