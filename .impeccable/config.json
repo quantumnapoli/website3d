@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/koi-italia-concept/index.html"
+        ],
+        "createdAt": "2026-12-18T09:02:57.073Z",
+        "reason": "Il titolo visivo è il logo (immagine) e i nomi delle varietà sono a 96px; gli h2 sono etichette volutamente piccole: la gerarchia c'è ma il rilevatore non la vede"
       }
     ]
   }
