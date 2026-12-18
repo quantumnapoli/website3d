@@ -1,0 +1,51 @@
+/* Two Buttons — Vespe. Fondo bianco, logo grande al centro, scooter visti dall'alto che passano sotto e sopra la scritta.
+   Font: Gatega (file forniti dal committente per 2Buttons). Logo e colori: logo definitivo Two Buttons (blu #2438d9, rosso #ff304f). */
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  --paper: #fbfaf7;
+  --ink: #0e0e10;
+  --mute: #55545a;
+  --blue: #2438d9;
+  --red: #ff304f;
+  --font: 'Gatega', system-ui, sans-serif;
+}
+
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-ride { cursor: grab; }
+body.is-grabbing { cursor: grabbing; }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
+
+.intro { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; }
+
+/* il logo definitivo in SVG: una traccia per lettera, le due "o" blu e rossa sovrapposte */
+.logo { margin: 0; line-height: 0; }
+.logo__svg { display: block; width: min(76vw, 1180px, 150vh); height: auto; overflow: visible; }
+.logo-gl .logo__svg { visibility: hidden; } /* il logo ora è nella scena 3D */
+.lg { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
+
+.tag { position: fixed; z-index: 3; right: clamp(20px, 6vw, 96px); bottom: clamp(24px, 9vh, 110px); margin: 0;
+  font-size: 14px; line-height: 1.25; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+
+/* prima del via: niente salti mentre il font arriva */
+html:not(.is-on) .logo, html:not(.is-on) .tag { visibility: hidden; }
+
+/* senza WebGL: scooter fermi */
+.still { display: none; }
+.no-webgl .still { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.still__k { position: absolute; height: auto; filter: drop-shadow(0 18px 22px rgba(20, 20, 30, .12)); }
+.still__k--1 { width: min(36vw, 520px); left: 56%; top: 8%; transform: rotate(-18deg); }
+.still__k--2 { width: min(32vw, 460px); left: 2%; top: 66%; transform: rotate(168deg); }
+.still__k--3 { width: min(30vw, 420px); left: 4%; top: 6%; transform: rotate(12deg); }
+
+@media (max-width: 760px) {
+  .logo__svg { width: 86vw; }
+  .tag { font-size: 12px; left: 20px; right: auto; }
+  .still__k--1 { width: 80vw; left: 30%; top: 2%; }
+  .still__k--2 { width: 70vw; top: 70%; }
+  .still__k--3 { display: none; }
+}
