@@ -5,6 +5,7 @@ import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
   webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion,
 } from './_shared/engine/core.js';
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 
 // ================================================================ dati (brand di fantasia "Onda")
 const HEROES = [
@@ -384,7 +385,7 @@ function makeEspresso(it, i) {
     g.fillStyle = it.c; g.fillRect(0, yLip, w, h - yLip);
     g.fillStyle = '#c9a24a'; g.fillRect(0, yLip - 2, w, 10); // filo oro sul colmo del bordo
     const ty = yLip + (h - yLip) * 0.3;
-    text(g, 'ONDA', w / 2, ty, '700 56px "Bodoni Moda", Georgia, serif', light ? '#6e1a28' : '#f1e7d6', 14);
+    text(g, 'ONDA', w / 2, ty, '700 56px "Bricolage Grotesque", sans-serif', light ? '#6e1a28' : '#f1e7d6', 14);
     wave(g, w / 2 - 60, ty + 46, 120, 6, 2, light ? '#6e1a28' : '#c9a24a', 4, i);
   });
   const porcelain = (map, color = 0xffffff) => new THREE.MeshPhysicalMaterial({
@@ -393,7 +394,7 @@ function makeEspresso(it, i) {
   const root = new THREE.Group();
   const cup = new THREE.Mesh(G.cup, porcelain(glazeTex));
   root.add(cup);
-  root.add(new THREE.Mesh(G.coffee, new THREE.MeshPhysicalMaterial({ map: crema, bumpMap: crema, bumpScale: 0.6, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.2, envMapIntensity: 0.5 })));
+  root.add(new THREE.Mesh(G.coffee, new THREE.MeshPhysicalMaterial({ map: crema, bumpMap: crema, bumpScale: 0.8, roughness: 0.55, envMapIntensity: 0.07, color: 0x8a5a3c, clearcoat: 0.25, clearcoatRoughness: 0.35 })));
   root.add(new THREE.Mesh(G.handle, porcelain(null, col)));
   root.add(new THREE.Mesh(G.saucer, porcelain(null, col.clone().lerp(new THREE.Color(0xf7f3ec), 0.6))));
   root.scale.setScalar(2.15);
@@ -437,11 +438,11 @@ function makeBottle(it, i) {
     g.strokeStyle = C(markC); g.lineWidth = 5; g.strokeRect(150, 36, 724, 648);
     g.lineWidth = 2; g.strokeRect(166, 52, 692, 616);
     text(g, 'CANTINA', 519, 118, '600 30px Manrope, sans-serif', C(it.ink), 14);
-    text(g, 'ONDA', 523, 222, '700 128px "Bodoni Moda", Georgia, serif', C(foil ? markC : it.ink), 22);
+    text(g, 'ONDA', 523, 222, '700 128px "Bricolage Grotesque", sans-serif', C(foil ? markC : it.ink), 22);
     wave(g, 332, 318, 360, 16, 2, C(markC), 6, i);
-    text(g, it.name, 512, 448, `italic 500 ${it.name.length > 10 ? 78 : 92}px "Bodoni Moda", Georgia, serif`, C(it.ink));
+    text(g, it.name, 512, 448, `600 ${it.name.length > 10 ? 70 : 84}px "Bricolage Grotesque", sans-serif`, C(it.ink));
     text(g, `VINO ${it.sub.toUpperCase()}`, 518, 560, '600 28px Manrope, sans-serif', C(markC), 12);
-    text(g, `N° ${pad(i + 1)}`, 515, 624, '500 30px "Bodoni Moda", Georgia, serif', C(it.ink), 6);
+    text(g, `N° ${pad(i + 1)}`, 515, 624, '500 30px "Bricolage Grotesque", sans-serif', C(it.ink), 6);
   };
   const tex = canvasTex(1024, 720, drawLabel(false));
   const labelMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.7, bumpMap: paperBump(), bumpScale: 0.25, envMapIntensity: 0.6 });
@@ -452,22 +453,30 @@ function makeBottle(it, i) {
     rm.colorSpace = THREE.NoColorSpace; labelMat.roughnessMap = rm; labelMat.roughness = 1;
   }
   const root = new THREE.Group();
-  const glass = it.flint
-    ? fresnelGlass({ color: it.glass, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.8, transparent: true, opacity: 0.2, depthWrite: false, specularIntensity: 1 }, 0.6)
-    : new THREE.MeshPhysicalMaterial({ color: it.glass, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.2, specularIntensity: 1 });
-  const body = new THREE.Mesh(G.body, glass); body.renderOrder = 3; root.add(body);
-  if (it.flint) {
-    const innerGlass = fresnelGlass({ color: it.glass, roughness: 0.05, envMapIntensity: 1.2, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.BackSide }, 0.5);
-    const inn = new THREE.Mesh(G.inner, innerGlass); inn.renderOrder = 1; root.add(inn);
-    const liqMat = fresnelGlass({ color: it.wine, roughness: 0.05, transparent: true, opacity: 0.9, envMapIntensity: 0.8, emissive: it.wine, emissiveIntensity: 0.06, clearcoat: 1 }, 0.3);
-    const liq = new THREE.Mesh(G.liquid, liqMat); liq.renderOrder = 2; root.add(liq);
-  }
-  const lbl = new THREE.Mesh(G.label, labelMat); lbl.renderOrder = 4; root.add(lbl);
+  // vetro vero: trasmissione con rifrazione, spessore e assorbimento del colore (più scuro dove il vetro è spesso)
+  const tint = new THREE.Color(it.glass);
+  const hsl = tint.getHSL({});
+  const glass = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, metalness: 0, roughness: 0.035, ior: 1.52, specularIntensity: 1, envMapIntensity: 1.15,
+    transmission: 1, thickness: it.flint ? 0.22 : 0.5, dispersion: it.flint ? 0.4 : 0.1,
+    attenuationColor: it.flint ? tint : new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.4), 0.32),
+    attenuationDistance: it.flint ? 2.5 : 0.05,
+    clearcoat: 0.6, clearcoatRoughness: 0.03,
+  });
+  const body = new THREE.Mesh(G.body, glass); root.add(body);
+  // il vino dentro, visto attraverso il vetro (anche nelle bottiglie scure, sulla spalla e controluce)
+  const wine = it.wine || 0x3a0812;
+  const liq = new THREE.Mesh(G.liquid, new THREE.MeshPhysicalMaterial({
+    color: wine, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.55,
+    emissive: wine, emissiveIntensity: it.wine ? 0.22 : 0.05, // il vino si accende in controluce
+  }));
+  root.add(liq);
+  const lbl = new THREE.Mesh(G.label, labelMat); root.add(lbl);
   const capMat = new THREE.MeshPhysicalMaterial({ color: it.cap, roughness: 0.3, metalness: 0.7, clearcoat: 0.8, clearcoatRoughness: 0.15, bumpMap: ridgeBump(), bumpScale: 0.3 });
   root.add(new THREE.Mesh(G.capsule, capMat));
   root.add(new THREE.Mesh(G.crimp, capMat));
   const band = new THREE.Mesh(G.band, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(it.paper), roughness: 0.7, bumpMap: paperBump(), bumpScale: 0.25 }));
-  band.renderOrder = 4; root.add(band);
+  root.add(band);
   root.position.y = -1.3;
   return { obj: root, hit: body, baseRotX: 0.05 };
 }
@@ -653,16 +662,27 @@ const LAYOUT = {
 async function buildScene() {
   try {
     await Promise.all([
-      document.fonts.load('700 128px "Bodoni Moda"'), document.fonts.load('italic 500 92px "Bodoni Moda"'),
+      document.fonts.load('700 128px "Bricolage Grotesque"'), document.fonts.load('600 84px "Bricolage Grotesque"'),
       document.fonts.load('600 28px Manrope'), document.fonts.load('800 120px Manrope'), document.fonts.load('400 34px Manrope'),
     ]);
   } catch (e) { /* font di riserva */ }
 
   const M = isMobile;
   const camZ = M ? 13 : 11;
-  const stage = createStage({ fov: 28, cameraPosition: [0, 1.1, camZ], exposure: 1.05 });
+  const stage = createStage({ fov: 28, cameraPosition: [0, 1.1, camZ], exposure: 1.0, clearAlpha: 1, clearColor: new THREE.Color(HEROES[0].bg), toneMapping: THREE.NeutralToneMapping });
   const { scene, camera, renderer } = stage;
+  // luce e riflessi da un HDRI di studio fotografico reale (Poly Haven, CC0); in attesa, lo studio procedurale
   scene.environment = studioEnv(renderer);
+  scene.background = new THREE.Color(HEROES[0].bg);
+  try {
+    const hdr = await new EXRLoader().loadAsync('media/studio.exr');
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromEquirectangular(hdr).texture;
+    pm.dispose(); hdr.dispose();
+    scene.environmentRotation.set(0, -0.6, 0); // softbox principale in alto a sinistra, come la luce chiave
+    scene.environmentIntensity = 1.05;
+  } catch (e) { /* resta lo studio procedurale */ }
   scene.add(new THREE.HemisphereLight(0xfff4e6, 0x6b4a3a, 0.7));
   const key = new THREE.DirectionalLight(0xfff1dd, 1.7); key.position.set(-4, 6, 7); scene.add(key);
   // ombre morbide tra gli oggetti (solo desktop: su mobile costano troppo)
@@ -700,7 +720,7 @@ async function buildScene() {
       const spinG = new THREE.Group();
       root.add(tilt); tilt.add(spinG); spinG.add(made.obj);
       root.scale.setScalar(h.scale);
-      root.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; } });
+      root.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent && !(m.material.transmission > 0 && h.items[i].flint); m.receiveShadow = true; } });
       h.group.add(root);
       const shadow = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex(), color: 0x000000, transparent: true, depthWrite: false, opacity: 0.5 }));
       shadow.renderOrder = -1;
@@ -744,12 +764,37 @@ async function buildScene() {
   });
 
   // chicchi di caffè, acini, luppolo: particelle a tema per ogni hero, su tre profondità
-  const bean = new THREE.SphereGeometry(0.12, 18, 12); bean.scale(1, 0.62, 1.35);
+  const bean = new THREE.SphereGeometry(0.12, 40, 28); bean.scale(1, 0.62, 1.35);
+  {
+    const pa = bean.attributes.position;
+    for (let k = 0; k < pa.count; k++) {
+      let x = pa.getX(k), y = pa.getY(k); const z = pa.getZ(k);
+      if (y > 0) {
+        y *= 0.5;                                                  // faccia piatta
+        const sx = x - Math.sin(z * 22) * 0.012;                   // solco leggermente a S
+        y -= Math.exp(-(sx * sx) / 0.00018) * 0.03 * Math.min(1, (0.16 - Math.abs(z)) * 8);
+      }
+      pa.setXYZ(k, x, y, z);
+    }
+    bean.computeVertexNormals();
+  }
+  // cono di luppolo: brattee a scaglie sovrapposte
+  const hop = new THREE.SphereGeometry(0.1, 36, 30); hop.scale(1, 1.45, 1);
+  {
+    const pa = hop.attributes.position;
+    for (let k = 0; k < pa.count; k++) {
+      const x = pa.getX(k), y = pa.getY(k), z = pa.getZ(k);
+      const a = Math.atan2(z, x), row = y * 42;
+      const scale = 1 + 0.16 * Math.pow(Math.max(0, Math.sin(a * 4 + Math.floor(row) * 0.8)), 2) * (row - Math.floor(row)) - (y > 0.11 ? (y - 0.11) * 2.2 : 0);
+      pa.setXYZ(k, x * scale, y, z * scale);
+    }
+    hop.computeVertexNormals();
+  }
   const PART = {
-    cup: { geo: bean, mat: new THREE.MeshPhysicalMaterial({ color: 0x3a1f12, roughness: 0.35, clearcoat: 0.8, envMapIntensity: 0.8 }) },
-    espresso: { geo: bean, mat: new THREE.MeshPhysicalMaterial({ color: 0x4a2a16, roughness: 0.35, clearcoat: 0.8, envMapIntensity: 0.8 }) },
+    cup: { geo: bean, mat: new THREE.MeshPhysicalMaterial({ color: 0x3a2014, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.6 }) },
+    espresso: { geo: bean, mat: new THREE.MeshPhysicalMaterial({ color: 0x4a2a16, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.6 }) },
     bottle: { geo: new THREE.SphereGeometry(0.11, 20, 14), mat: new THREE.MeshPhysicalMaterial({ color: 0x3b1430, roughness: 0.35, clearcoat: 0.8, sheen: 0.6, sheenColor: 0x9a7fa8, envMapIntensity: 0.8 }) },
-    can: { geo: new THREE.ConeGeometry(0.1, 0.24, 7, 1), mat: new THREE.MeshPhysicalMaterial({ color: 0x9fbf5a, roughness: 0.5, clearcoat: 0.3, flatShading: true, envMapIntensity: 0.7 }) },
+    can: { geo: hop, mat: new THREE.MeshPhysicalMaterial({ color: 0x7f9e3e, roughness: 0.62, sheen: 0.6, sheenColor: 0xd8e6a0, envMapIntensity: 0.7 }) },
   };
   HEROES.forEach((h) => {
     const n = M ? 12 : 22;
@@ -852,6 +897,7 @@ async function buildScene() {
     });
 
     stage.setActive(anyVisible);
+    scene.background.setStyle(getComputedStyle(document.body).backgroundColor);
     document.documentElement.style.cursor = pointerCursor ? 'pointer' : '';
     camera.position.x = p.sx * 0.35;
     camera.position.y = 1.1 + p.sy * 0.22;

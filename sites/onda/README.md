@@ -63,6 +63,20 @@
 - **Ispezione**: tocco/clic su un pezzo → viene in primo piano, gli altri scendono; trascinamento per ruotare (con inerzia),
   rotella / pizzico / pulsanti + − per lo zoom, Chiudi o Esc per rimetterlo sull'onda.
 
+## Revisione 4 — realismo dei prodotti e cambio di font
+
+Richiesta: «Dobbiamo migliorare drasticamente la parte dei prodotti che devono essere più realistiche» e «Togli quel font».
+
+- **Luce da studio reale:** HDRI CC0 di Poly Haven (studio, dal pacchetto npm `@pmndrs/assets`), in `media/studio.exr`,
+  caricato con `EXRLoader` e PMREM. Serve solo per luce e riflessi: non è un'immagine generata né visibile come sfondo.
+  Se non si carica resta l'ambiente procedurale.
+- **Vetro vero:** bottiglie in `MeshPhysicalMaterial` con trasmissione, IOR 1,52, attenuazione colorata (verde, ambra) e
+  dispersione sul vetro bianco; il canvas è opaco e il suo sfondo segue il colore della pagina, come la trasmissione richiede.
+- **Tone mapping Neutral** per colori fedeli alle grafiche; ombre di contatto per ogni pezzo più ombre reali su desktop.
+- **Particelle:** chicchi con il solco a S, acini, coni di luppolo a squame; crema dell'espresso color nocciola.
+- **Font:** via il Bodoni Moda; titoli ed etichette in **Bricolage Grotesque**, testi in Manrope.
+- Addon Three.js aggiunti al motore condiviso: `shared/vendor/three-addons/` (EXRLoader, fflate; licenza MIT).
+
 ## Pubblicazione
 
 - Netlify: `onda-3d-concept` → https://onda-3d-concept.netlify.app (deploy via API con zip della cartella).
