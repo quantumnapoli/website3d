@@ -22,24 +22,25 @@ slug `twobuttons-koi`.
 
 - **Brand**: Two Buttons (2Buttons), agenzia del committente.
 - **Settore** (`sector`): `agency`.
-- **Materiali forniti**: font Gatega (gli stessi file di `sites/2buttons/fonts/`), i due riferimenti visivi sopra.
-  **Manca il logo in SVG**: per ora il logo è la scritta "Two Buttons" in Gatega con i due bottoni blu e rosso di 2Buttons.
+- **Materiali forniti**: logo definitivo Two Buttons in SVG (`media/logo-two-buttons.svg`, preso da
+  `sites/2buttons/media/` sul branch `2buttons-minimal`, estratto dal PDF del committente), font Gatega per la riga
+  piccola, i due riferimenti visivi sopra.
 - **Testi**: solo il nome e "Immersive Digital Experience Studio", la stessa riga che usa `sites/2buttons/`.
   Il testo della hero da comporre non è ancora arrivato: si compone il logo.
 
 ## Concept
 
-- **Idea portante**: fondo bianco, il logo gigante al centro si compone lettera per lettera (le lettere salgono
-  sfocate e ruotate, i due bottoni nascono con un rimbalzo), poi entrano le carpe e nuotano sopra e sotto la scritta.
+- **Idea portante**: fondo bianco, il logo SVG gigante al centro si compone lettera per lettera (una traccia per
+  lettera: salgono ruotate da sotto; la "o" blu nasce con un rimbalzo e la rossa esce da dietro scivolando a destra), poi entrano le carpe e nuotano sopra e sotto la scritta.
 - **Prodotto eroe**: sei carpe koi dipinte, una immagine ciascuna (vedi sotto). Nessuna scomposizione in pezzi.
 - **Movimento**: ogni carpa è un piano Three.js di 64×8 segmenti; il vertex shader piega l'immagine con un'onda che
   cresce dalla testa alla coda, curva il corpo a C quando vira e fa battere appena le pinne. Il nuoto è un vagare
   morbido con richiamo verso lo schermo e separazione tra carpe dello stesso piano.
-- **Piani**: due canvas WebGL, uno sotto e uno sopra il logo in HTML (kohaku e nera-oro sopra, le altre sotto);
+- **Piani**: due canvas WebGL, uno sotto e uno sopra il logo in HTML (kohaku e nera-oro sopra, le altre sotto); su richiesta del committente la kohaku è più grande delle altre (1,6×);
   le ombre morbide (mip alto della stessa immagine) cadono tutte sul fondo.
 - **Interazione**: le carpe si scansano dal puntatore e accelerano; al click o al tocco un'onda si allarga
   sull'acqua e le carpe vicine scattano via. Su telefono vale il dito (pointer events).
-- **Palette e font**: carta `#fbfaf7`, inchiostro `#0e0e10`, blu `#3461ff` e rosso `#ff3b47` dei due bottoni. Gatega.
+- **Palette e font**: carta `#fbfaf7`, colori del logo: inchiostro `#060607`, blu `#2438d9`, rosso `#ff304f`.
 - **Call to action**: no, per ora è solo l'intro.
 
 ## Immagini (Higgsfield, Nano Banana 3)
@@ -69,4 +70,4 @@ di stile. Ritagliate sul trasparente e salvate in WebP 2048 px in `media/koi/`. 
 - Stato: wip, intro fatta. Verificata in Chromium (desktop 1440×900 e telefono 390×844): nessun errore in console.
 - Movimento ridotto: le carpe sono già in scena e si muovono piano, il logo non si compone.
 - Senza WebGL: tre carpe ferme in HTML attorno alla scritta.
-- Da fare: logo SVG vero, testo della hero, cosa succede dopo l'intro.
+- Da fare: testo della hero, cosa succede dopo l'intro.

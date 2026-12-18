@@ -11,7 +11,7 @@ const html = document.documentElement;
 
 // le sei carpe: file, lunghezza relativa, piano (top = sopra la scritta), velocità relativa
 const KOI = [
-  { src: 'media/koi/koi-kohaku.webp', len: 1.0, top: true, speed: 1.0 },
+  { src: 'media/koi/koi-kohaku.webp', len: 1.6, top: true, speed: 0.8 }, // la protagonista, più grande,
   { src: 'media/koi/koi-black.webp', len: 0.68, top: true, speed: 1.15 },
   { src: 'media/koi/koi-red.webp', len: 0.82, top: false, speed: 0.95 },
   { src: 'media/koi/koi-gold.webp', len: 0.78, top: false, speed: 1.05 },
@@ -24,29 +24,22 @@ const ACTIVE = isMobile ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5];
 /* ------------------------------------------------------------------ */
 /* Composizione del logo                                               */
 /* ------------------------------------------------------------------ */
-function splitChars(el) {
-  const text = el.textContent;
-  el.textContent = '';
-  return [...text].map((ch) => {
-    const s = document.createElement('span');
-    s.className = 'c';
-    s.textContent = ch;
-    el.appendChild(s);
-    return s;
-  });
-}
-
 function composeLogo() {
-  const chars = [...document.querySelectorAll('.js-word')].flatMap(splitChars);
   html.classList.add('is-on');
   if (reducedMotion) return gsap.timeline();
+  const letters = gsap.utils.toArray('.lg:not(.lg--dot)');
+  const blue = $('.lg[data-l="o-blue"]'), red = $('.lg[data-l="o-red"]');
+  // la "o" rossa parte nascosta dietro quella blu e ne esce scivolando a destra
+  const shift = blue && red ? blue.getBBox().x - red.getBBox().x : 0;
   return gsap.timeline()
-    .from(chars, {
-      yPercent: 110, xPercent: () => gsap.utils.random(-30, 30), rotate: () => gsap.utils.random(-28, 28),
-      autoAlpha: 0, filter: 'blur(14px)', duration: 1.25, ease: 'expo.out', stagger: { each: 0.06, from: 'center' },
+    .from(letters, {
+      yPercent: 120, xPercent: () => gsap.utils.random(-25, 25), rotate: () => gsap.utils.random(-24, 24),
+      scale: 0.6, autoAlpha: 0, duration: 1.25, ease: 'expo.out', stagger: { each: 0.06, from: 'center' },
     }, 0)
-    .from('.logo__dot', { scale: 0, duration: 1.1, ease: 'elastic.out(1, 0.5)', stagger: 0.12 }, 0.55)
-    .from('.js-tag', { autoAlpha: 0, y: 14, duration: 0.9, ease: 'power3.out' }, 1.1);
+    .from(blue, { scale: 0, duration: 1.1, ease: 'elastic.out(1, 0.5)' }, 0.5)
+    .from(red, { scale: 0, duration: 0.01 }, 0.5)
+    .from(red, { x: shift, duration: 1.0, ease: 'back.out(2.2)' }, 0.95)
+    .from('.js-tag', { autoAlpha: 0, y: 14, duration: 0.9, ease: 'power3.out' }, 1.2);
 }
 
 /* ------------------------------------------------------------------ */
@@ -267,7 +260,7 @@ async function build() {
 /* Avvio                                                               */
 /* ------------------------------------------------------------------ */
 async function start() {
-  const fonts = document.fonts ? Promise.race([document.fonts.load('400 1em Gatega'), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
+  const fonts = document.fonts ? Promise.race([document.fonts.load('700 1em Gatega'), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
   let scene = null;
   if (webglAvailable()) {
     try { scene = await build(); } catch (e) { console.warn(e); scene = null; }
