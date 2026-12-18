@@ -6,7 +6,7 @@
 :root {
   --blue: #1c2cf5;
   --yellow: #ffe23d;
-  --red: #ec2a1c;
+  --red: #d41f12;
   --ink: #0d0d10;
   --cream: #fff4e2;
   --display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
@@ -27,7 +27,7 @@ body { font: 400 14px/1.45 var(--mono); color: var(--ink); }
 .nav__meta { margin-right: auto; opacity: .85; }
 .nav__count b { font-weight: 700; }
 
-.blk { position: relative; height: 100svh; min-height: 520px; overflow: hidden; scroll-snap-align: start; display: grid; place-items: center; }
+.blk { position: relative; height: 100svh; min-height: 520px; padding: 0 clamp(16px, 3vw, 40px); overflow: hidden; scroll-snap-align: start; display: grid; place-items: center; }
 .blk--1 { background: var(--blue); color: var(--yellow); }
 .blk--2 { background: var(--yellow); color: var(--ink); }
 .blk--3 { background: var(--red); color: var(--cream); }

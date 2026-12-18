@@ -396,7 +396,7 @@
       "colors": {
         "bg": "#1c2cf5",
         "fg": "#ffe23d",
-        "accent": "#ec2a1c"
+        "accent": "#d41f12"
       },
       "netlify": "droid-concept"
     }
