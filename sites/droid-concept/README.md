@@ -31,6 +31,15 @@ Richiesta v3.1:
 >
 > Tra l'altro, ci sono due che si attraversano l'un l'altro. Invece devi creare la possibilità di scontro.
 
+Richiesta v4:
+
+> Il problema è che si scontrano sempre. Il salto, secondo me, devi fare in modo che non avvenga da solo: tra uno
+> sblocco e l'altro ci deve essere qualcosa. Per cui, se torno indietro, salgo sopra, fai in modo che cada, oppure deve
+> saltare solo quando scende.
+>
+> Analizza bene tutti i movimenti, perché in questo momento non sono belli. Deve essere un prodotto wow: deve durare 15
+> secondi, ma deve essere wow.
+
 ## Dati del progetto
 
 - **Brand**: nessuno. È un concept dimostrativo di Two Buttons; "DROID" è il nome del file del modello.
@@ -72,6 +81,19 @@ Richiesta v3.1:
     tira un fendente e il droide lo salta; cliccandolo fa un fendente girato. 4 crema "BALLA": tutti e tre ballano a tempo.
     Chi non è nel suo blocco esce camminando dal suo lato.
   - **Clic sul droide**: salto alto con avvitamento.
+  - **Regia v4 (circa 15 secondi, quattro blocchi da 3–4 s)**: il passaggio tra blocchi non segue più la posizione dello
+    scroll ma il suo verso. Scendendo il droide si carica, salta con una ruota completa vista di fronte e atterra nel
+    posto del blocco nuovo; risalendo viene trascinato giù con il blocco che se ne va e ricade dall'alto. Ogni atterraggio
+    è un urto: due onde sul pavimento nel colore del testo, schegge che rimbalzano, scossa della camera, lettere giganti
+    che saltano a molla, chi è vicino barcolla. All'apertura il droide piomba dal cielo nel primo blocco.
+  - **Ingressi**: Trooper entra di corsa (busto avanti, gomiti chiusi), frena, saluta; il droide risponde con un saltello.
+    Korah piomba dal cielo in ginocchio con la spada indietro, l'onda d'urto sbalza il droide, poi si rialza in guardia.
+  - **Niente scontri continui**: il droide ha un posto per blocco, lontano dai compagni, e da solo si muove solo verso il
+    lato libero; Trooper e Korah, se la strada passa sul droide, gli girano dietro. Lo scontro con lampo c'è solo quando
+    sei tu a mandare il droide addosso a qualcuno.
+  - **Passo senza scivolate**: la fase del passo avanza con la strada percorsa (lunghezza della gamba misurata sul
+    modello), passo e piegamento crescono con la corsa, busto in avanti in accelerazione e indietro in frenata, girandosi
+    sul posto fanno piccoli passi.
   - **Fluidità (v3.1)**: ogni osso raggiunge la posa con uno slerp smorzato (niente scatti tra camminata, gesti e
     guardia); passo, piegamento del ginocchio, oscillazione delle braccia e saltello crescono con la velocità;
     la guardia di Korah sfuma dentro e fuori.
