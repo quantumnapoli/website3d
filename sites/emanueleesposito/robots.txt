@@ -1,0 +1,5 @@
+# Emanuele Esposito — tutto il sito è indicizzabile
+User-agent: *
+Allow: /
+
+Sitemap: https://emanueleesposito.com/sitemap.xml
