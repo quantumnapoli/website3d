@@ -1,0 +1,15 @@
+/* Two Buttons Lab — 09 Sabbia. Granelli su una lastra di pietra scura e calda, luce radente da sinistra. */
+:root { --stone: #120e0b; --sand: #d6b98c; }
+
+html, body { height: 100%; }
+body { background: var(--stone); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+#gl { z-index: 1; opacity: 0; transition: opacity 1.2s ease; }
+.is-on #gl { opacity: 1; }
+
+/* senza WebGL */
+.still { display: none; }
+.no-webgl .still { position: fixed; inset: 0; display: grid; place-items: center; z-index: 0;
+  background: radial-gradient(120% 90% at 20% 10%, #2a2018 0%, var(--stone) 60%); }
+.still__t { margin: 0; max-width: 86vw; font: 700 clamp(72px, 17vw, 260px)/.92 'Gatega', system-ui, sans-serif; letter-spacing: 0;
+  color: var(--sand); text-align: center; overflow-wrap: anywhere;
+  text-shadow: -2px -2px 0 rgba(255, 236, 200, .25), 6px 10px 18px rgba(0, 0, 0, .7); }

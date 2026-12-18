@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>02 Inchiostro — Two Buttons Lab</title>
+  <meta name="description" content="Two Buttons Lab, esperimento 02: inchiostro su carta di riso, simulazione di fluido in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#efe7d6">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23fbfaf7'/><circle cx='21' cy='32' r='10' fill='%232438d9'/><circle cx='43' cy='32' r='10' fill='%23ff304f'/></svg>">
+  <link rel="preload" href="../fonts/Gatega-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../_shared/engine/base.css">
+  <link rel="stylesheet" href="../lab/lab.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "../_shared/vendor/three.module.min.js" } }</script>
+  <script src="../_shared/vendor/gsap.min.js" defer></script>
+  <script src="../_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- l'acqua, l'inchiostro e la carta: tutto in WebGL -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- senza WebGL: il testo scritto in grande su un fondo di carta -->
+  <div class="still" aria-hidden="true"><p class="still__t js-still">Inchiostro</p></div>
+</body>
+</html>

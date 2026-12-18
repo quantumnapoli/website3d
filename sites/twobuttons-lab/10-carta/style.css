@@ -1,0 +1,25 @@
+/* Two Buttons Lab — 10 Carta. Tavolo chiaro, un foglio di carta spessa con il testo stampato. */
+:root {
+  --table: #cfcdc8;
+  --sheet: #f7f5ef;
+  --ink: #171614;
+}
+html, body { height: 100%; }
+body { background: var(--table); color: var(--ink); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-sheet { cursor: grab; }
+body.is-grabbing { cursor: grabbing; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+
+.lab__write { background: rgba(240, 237, 231, .78); }
+
+/* senza WebGL: il foglio fermo, con l'ombra morbida */
+.still { display: none; }
+.no-webgl .still { display: grid; place-items: center; position: fixed; inset: 0; z-index: 0; padding-bottom: 8vh;
+  background: radial-gradient(90% 80% at 40% 30%, #e6e2db, var(--table) 70%); }
+.still__sheet { width: min(72vw, 104vh); aspect-ratio: 1.414; display: grid; place-items: center; background: var(--sheet);
+  transform: rotate(-1.2deg); box-shadow: 0 1px 1px rgba(40, 34, 26, .12), 0 18px 40px -12px rgba(40, 34, 26, .32); }
+.still__t { margin: 0; font: 700 clamp(48px, 13vw, 210px)/.92 'Gatega', sans-serif; letter-spacing: -.02em; color: var(--ink); }
+@media (max-width: 760px) {
+  .still__sheet { width: 84vw; aspect-ratio: .707; }
+  .still__t { font-size: 18vw; }
+}

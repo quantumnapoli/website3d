@@ -1,0 +1,18 @@
+/* Two Buttons Lab — 06 Tessuto. Parete chiara, un telo di lino indaco appeso a un'asta di noce. */
+:root { --wall: #ece8e1; --ink: #0e0e10; --cloth: #27375a; --print: #efe6d2; }
+html, body { height: 100%; }
+body { background: radial-gradient(120% 90% at 40% 30%, #f4f1ec 0%, var(--wall) 55%, #ddd8cf 100%); color: var(--ink);
+  overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-cloth { cursor: grab; }
+body.is-grabbing { cursor: grabbing; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; }
+
+/* senza WebGL: un telo fermo, disegnato in CSS, con il testo stampato */
+.still { display: none; }
+.no-webgl .still { display: grid; place-items: center; position: fixed; inset: 0; }
+.still__t { margin: 0 0 8vh; width: min(78vw, 1100px, 90vh); aspect-ratio: 1.6; display: grid; place-items: center; padding: 4vw;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px), var(--cloth);
+  color: var(--print); font: 700 clamp(56px, 14vw, 220px)/.9 'Gatega', system-ui, sans-serif; letter-spacing: -.02em;
+  box-shadow: 18px 30px 60px rgba(30, 30, 40, .22); overflow-wrap: anywhere; text-align: center; }
+@media (max-width: 760px) { .still__t { width: 88vw; aspect-ratio: .8; } }

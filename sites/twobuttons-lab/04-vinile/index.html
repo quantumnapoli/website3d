@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>04 Vinile — Two Buttons Lab</title>
+  <meta name="description" content="Two Buttons Lab, esperimento 04: un giradischi in 3D con il tuo nome sull'etichetta. Trascina il disco per scratchare.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23fbfaf7'/><circle cx='21' cy='32' r='10' fill='%232438d9'/><circle cx='43' cy='32' r='10' fill='%23ff304f'/></svg>">
+  <link rel="preload" href="../fonts/Gatega-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../_shared/engine/base.css">
+  <link rel="stylesheet" href="../lab/lab.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "../_shared/vendor/three.module.min.js" } }</script>
+  <script src="../_shared/vendor/gsap.min.js" defer></script>
+  <script src="../_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- il testo del visitatore, enorme e scuro su scuro, come un manifesto alle spalle del giradischi -->
+  <div class="poster" aria-hidden="true"><div class="poster__t js-poster"></div></div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- audio sintetizzato: parte al primo gesto, si spegne da qui -->
+  <button class="deck-audio js-audio" type="button" aria-pressed="true" aria-label="Disattiva l’audio">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M16 9.5l5 5m0-5l-5 5"/></svg>
+  </button>
+
+  <!-- senza WebGL: un disco disegnato in CSS con l'etichetta -->
+  <div class="still" aria-hidden="true">
+    <div class="still__disc"><div class="still__label js-still-label"></div></div>
+  </div>
+</body>
+</html>

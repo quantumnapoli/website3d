@@ -350,6 +350,23 @@
       "netlify": "twobuttons-koi",
       "siteId": "013007de-07b3-4e5f-9c1e-c9bd6e8c5de3",
       "url": "https://twobuttons-koi.netlify.app"
+    },
+    {
+      "slug": "twobuttons-lab",
+      "name": "Two Buttons Lab",
+      "sector": "agency",
+      "status": "live",
+      "lab": false,
+      "category": "Agenzia · esperimenti",
+      "concept": "Undici esperimenti interattivi a effetto wow per i potenziali clienti, numerati in basso a sinistra: il visitatore scrive un nome o una frase, sceglie il carattere e l'esperimento si ricostruisce attorno al suo testo (koi, inchiostro, vetro bagnato, vinile, bolle, tessuto, gelatina, farfalle, sabbia, carta, metallo liquido).",
+      "colors": {
+        "bg": "#fbfaf7",
+        "fg": "#0e0e10",
+        "accent": "#2438d9"
+      },
+      "netlify": "twobuttons-lab",
+      "siteId": "3735de4e-47f3-4956-bceb-4c8c240de8b6",
+      "url": "https://twobuttons-lab.netlify.app"
     }
   ]
 }

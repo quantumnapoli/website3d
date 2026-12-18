@@ -1,0 +1,65 @@
+/* Two Buttons Lab: interfaccia comune a tutti gli esperimenti.
+   In basso a sinistra il numero dell'esperimento con le frecce e il campo per scrivere il proprio testo. */
+@font-face { font-family: 'Gatega'; src: url('../fonts/Gatega-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('../fonts/Gatega-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'PT Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/pt-serif-400i-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: 'PT Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/pt-serif-400i-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Big Shoulders Display'; font-style: normal; font-weight: 900; font-display: swap; src: url('../fonts/big-shoulders-display-900-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Big Shoulders Display'; font-style: normal; font-weight: 900; font-display: swap; src: url('../fonts/big-shoulders-display-900-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --lab-ink: #0e0e10;
+  --lab-paper: #fbfaf7;
+  --lab-line: rgba(14, 14, 16, .16);
+  --lab-field: rgba(251, 250, 247, .78);
+  --lab-font: 'Gatega', system-ui, sans-serif;
+}
+.lab-dark {
+  --lab-ink: #f4f2ec;
+  --lab-paper: #0b0b0d;
+  --lab-line: rgba(244, 242, 236, .22);
+  --lab-field: rgba(11, 11, 13, .6);
+}
+
+.lab { position: fixed; z-index: 50; left: clamp(16px, 3.4vw, 48px); bottom: clamp(16px, 4vh, 44px);
+  display: grid; gap: 14px; color: var(--lab-ink); font-family: var(--lab-font); }
+.lab__row { display: flex; align-items: center; gap: 14px; }
+.lab__n { font-weight: 700; font-size: clamp(44px, 5.4vw, 76px); line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.lab__meta { display: grid; gap: 6px; }
+.lab__of { font-size: 13px; font-weight: 400; opacity: .6; font-variant-numeric: tabular-nums; }
+.lab__name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.lab__arrows { display: flex; gap: 6px; margin-left: 4px; }
+.lab__arrow { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--lab-line);
+  color: inherit; text-decoration: none; font-size: 18px; transition: background-color .25s, color .25s, border-color .25s; }
+.lab__arrow:hover, .lab__arrow:focus-visible { background: var(--lab-ink); color: var(--lab-paper); border-color: var(--lab-ink); outline: none; }
+
+.lab__write { display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; border: 1px solid var(--lab-line);
+  background: var(--lab-field); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); width: min(380px, calc(100vw - 32px)); }
+.lab__input { flex: 1; min-width: 0; height: 38px; border: 0; background: transparent; color: inherit; font: 400 16px/1 var(--lab-font);
+  padding: 0 12px; outline: none; }
+.lab__input::placeholder { color: inherit; opacity: .55; }
+.lab__font, .lab__go { height: 38px; border-radius: 999px; border: 0; cursor: pointer; font: 700 14px/1 var(--lab-font); color: inherit; }
+.lab__font { width: 44px; background: transparent; border: 1px solid var(--lab-line); }
+.lab__font[data-f="serif"] { font-family: 'PT Serif', serif; font-style: italic; font-weight: 400; font-size: 16px; }
+.lab__font[data-f="shoulders"] { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 17px; }
+.lab__go { padding: 0 18px; background: var(--lab-ink); color: var(--lab-paper); }
+.lab__font:focus-visible, .lab__go:focus-visible { outline: 2px solid var(--lab-ink); outline-offset: 2px; }
+
+.lab-brand { position: fixed; z-index: 50; top: clamp(16px, 3vh, 34px); left: clamp(16px, 3.4vw, 48px); margin: 0;
+  color: var(--lab-ink); font: 700 13px/1.25 var(--lab-font); text-transform: uppercase; letter-spacing: .04em; }
+.lab-hint { position: fixed; z-index: 50; top: clamp(16px, 3vh, 34px); right: clamp(16px, 3.4vw, 48px); margin: 0; max-width: 34ch; text-align: right;
+  color: var(--lab-ink); font: 400 13px/1.35 var(--lab-font); opacity: .7; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 760px) {
+  .lab { gap: 10px; }
+  .lab__arrow { width: 40px; height: 40px; }
+  .lab-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab__arrow { transition: none; }
+}
+
+/* ogni esperimento è una schermata sola: niente scorrimento né allargamenti su telefono */
+html, body { overflow: hidden; overscroll-behavior: none; }

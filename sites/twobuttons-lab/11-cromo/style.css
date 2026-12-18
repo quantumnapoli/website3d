@@ -1,0 +1,17 @@
+/* Two Buttons Lab — 11 Metallo liquido. Cromo vivo su un fondo nero, luce da studio. */
+:root { --night: #0a0a0c; }
+
+html, body { height: 100%; }
+body { background: var(--night); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+#gl { z-index: 1; opacity: 0; transition: opacity 1s ease; }
+.is-on #gl { opacity: 1; }
+
+/* senza WebGL: il nome in cromo dipinto */
+.still { display: none; }
+.no-webgl .still { position: fixed; inset: 0; display: grid; place-items: center; z-index: 0;
+  background: radial-gradient(90% 70% at 50% 40%, #1a1b1f 0%, var(--night) 70%); }
+.still__t { margin: 0; max-width: 86vw; font: 700 clamp(72px, 17vw, 260px)/.95 'Gatega', system-ui, sans-serif; letter-spacing: 0;
+  text-align: center; overflow-wrap: anywhere; color: #c9ccd2;
+  background: linear-gradient(180deg, #f7f8fa 0%, #9da2ab 46%, #24262b 50%, #6b707a 70%, #e8eaee 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .6)); }

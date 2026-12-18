@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>03 Vetro bagnato — Two Buttons Lab</title>
+  <meta name="description" content="Two Buttons Lab: pioggia su una finestra di notte, dietro il vetro un'insegna accesa col tuo nome.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07080c">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23fbfaf7'/><circle cx='21' cy='32' r='10' fill='%232438d9'/><circle cx='43' cy='32' r='10' fill='%23ff304f'/></svg>">
+  <link rel="preload" href="../fonts/pt-serif-400i-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../_shared/engine/base.css">
+  <link rel="stylesheet" href="../lab/lab.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "../_shared/vendor/three.module.min.js" } }</script>
+  <script src="../_shared/vendor/gsap.min.js" defer></script>
+  <script src="../_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- la finestra: città, insegna, appannatura e gocce sono tutte nella scena WebGL -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- senza WebGL: l'insegna accesa dietro un vetro appannato, ferma -->
+  <div class="still" aria-hidden="true"><p class="still__sign js-still">Pioggia</p></div>
+</body>
+</html>

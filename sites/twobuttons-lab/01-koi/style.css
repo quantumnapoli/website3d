@@ -1,0 +1,45 @@
+/* Two Buttons Lab — 01 Koi. Fondo bianco, logo grande al centro, carpe sopra e sotto la scritta.
+   Font: Gatega (file forniti dal committente per 2Buttons). Logo e colori: logo definitivo Two Buttons (blu #2438d9, rosso #ff304f). */
+
+:root {
+  --paper: #fbfaf7;
+  --ink: #0e0e10;
+  --mute: #55545a;
+  --blue: #2438d9;
+  --red: #ff304f;
+  --font: 'Gatega', system-ui, sans-serif;
+}
+
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-koi { cursor: pointer; }
+body.is-leading { cursor: pointer; }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
+
+.intro { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; }
+
+/* il logo definitivo in SVG: una traccia per lettera, le due "o" blu e rossa sovrapposte */
+.logo { margin: 0; line-height: 0; }
+.logo__svg { display: block; width: min(76vw, 1180px, 150vh); height: auto; overflow: visible; }
+.logo-gl .logo__svg { visibility: hidden; } /* il logo ora è nella scena 3D */
+.lg { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
+
+
+/* prima del via: niente salti mentre il font arriva */
+html:not(.is-on) .logo { visibility: hidden; }
+
+/* senza WebGL: carpe ferme */
+.still { display: none; }
+.no-webgl .still { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.still__k { position: absolute; height: auto; filter: drop-shadow(0 18px 22px rgba(20, 20, 30, .12)); }
+.still__k--1 { width: min(46vw, 640px); left: 52%; top: 6%; transform: rotate(-24deg); }
+.still__k--2 { width: min(34vw, 460px); left: -4%; top: 62%; transform: rotate(14deg) scaleX(-1); }
+.still__k--3 { width: min(30vw, 420px); left: 6%; top: 4%; transform: rotate(160deg); }
+
+@media (max-width: 760px) {
+  .logo__svg { width: 86vw; }
+  .still__k--1 { width: 80vw; left: 30%; top: 2%; }
+  .still__k--2 { width: 70vw; top: 70%; }
+  .still__k--3 { display: none; }
+}

@@ -1,0 +1,19 @@
+/* Two Buttons Lab — 07 Gelatina. Studio chiaro color pistacchio, piano lucido, lettere di gelatina di lampone. */
+:root { --bg: #eef1ea; --jelly: #c8173f; }
+html, body { height: 100%; }
+body { background: var(--bg); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-jelly { cursor: grab; }
+body.is-pulling { cursor: grabbing; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+
+.still { display: none; }
+.no-webgl .still {
+  display: grid; place-items: center; position: fixed; inset: 0;
+  background: linear-gradient(180deg, #f3f5ef 0%, #e6ebe2 66%, #dfe5da 66.2%, #edf0e8 100%);
+}
+.still__t {
+  font: 700 min(22vw, 40vh)/1 'Gatega', sans-serif; letter-spacing: -.02em; color: var(--jelly);
+  background: radial-gradient(60% 70% at 40% 35%, #ff7b93 0%, #e02a52 45%, #8e0a28 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 18px 18px rgba(200, 23, 63, .25));
+}

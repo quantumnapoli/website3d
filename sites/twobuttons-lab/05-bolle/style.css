@@ -1,0 +1,21 @@
+/* Two Buttons Lab — 05 Bolle. Parete chiara di studio, testo nero enorme, bolle di sapone davanti. */
+:root { --wall: #ebeae5; --ink: #101012; }
+
+html, body { height: 100%; }
+body { background: var(--wall); color: var(--ink); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-bubble { cursor: pointer; }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
+.is-on #gl { opacity: 1; }
+
+/* senza WebGL */
+.still { display: none; }
+.no-webgl .still { position: fixed; inset: 0; z-index: 0; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, #f6f5f1, var(--wall) 60%, #dcdad3); }
+.still__text { margin: 0 0 6vh; font: 700 clamp(80px, 22vw, 340px)/.9 'Gatega', system-ui, sans-serif; letter-spacing: -.02em; color: var(--ink); }
+.still__b { position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.9) 0 6%, transparent 7%),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgba(255, 120, 200, .18) 70%, rgba(120, 220, 200, .25) 80%, rgba(255, 210, 120, .3) 90%, rgba(80, 80, 90, .25) 99%, transparent 100%); }
+.still__b--1 { width: 22vmin; height: 22vmin; left: 18%; top: 22%; }
+.still__b--2 { width: 34vmin; height: 34vmin; left: 58%; top: 40%; }
+.still__b--3 { width: 14vmin; height: 14vmin; left: 40%; top: 66%; }

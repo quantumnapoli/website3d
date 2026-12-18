@@ -1,0 +1,21 @@
+/* Two Buttons Lab — 03 Vetro bagnato. Notte, pioggia sulla finestra, un'insegna calda dietro il vetro. */
+:root { --night: #07080c; }
+
+html, body { height: 100%; }
+body { background: var(--night); color: #f4f2ec; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.is-on #gl { opacity: 1; }
+
+/* senza WebGL: insegna sfocata dietro il vetro, luci di città sotto */
+.still { display: none; }
+.no-webgl .still { position: fixed; inset: 0; z-index: 0; display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 78%, rgba(255, 170, 80, .35) 0 2.2%, transparent 2.6%),
+    radial-gradient(circle at 34% 84%, rgba(160, 200, 255, .28) 0 1.6%, transparent 2%),
+    radial-gradient(circle at 62% 80%, rgba(255, 120, 60, .3) 0 2.6%, transparent 3%),
+    radial-gradient(circle at 82% 88%, rgba(255, 210, 150, .3) 0 1.8%, transparent 2.2%),
+    radial-gradient(ellipse at 50% 100%, #2a160f 0%, transparent 60%),
+    linear-gradient(#05070c, #0d0f17 60%, #170e0b); }
+.still__sign { margin: 0 0 8vh; font: italic 400 clamp(72px, 17vw, 260px)/1 'PT Serif', serif; color: #ffe8cf;
+  text-shadow: 0 0 .06em #ff9a5a, 0 0 .3em rgba(255, 110, 50, .7), 0 0 .8em rgba(255, 80, 30, .45); filter: blur(1.5px); }

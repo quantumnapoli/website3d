@@ -1,0 +1,21 @@
+/* Two Buttons Lab — 02 Inchiostro. Carta di riso avorio, inchiostro nero-bluastro, un solo sigillo vermiglione. */
+:root {
+  --paper: #efe7d6;
+  --ink: #15171d;
+}
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+
+/* l'interfaccia del Lab resta leggibile sulla carta */
+.lab__write { background: rgba(243, 237, 224, .72); }
+
+/* senza WebGL */
+.still { display: none; }
+.no-webgl .still { display: grid; place-items: center; position: fixed; inset: 0; z-index: 0; padding: 0 6vw 18vh;
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgba(255, 252, 244, .7), rgba(0, 0, 0, 0) 60%),
+    radial-gradient(80% 60% at 80% 90%, rgba(180, 150, 100, .12), rgba(0, 0, 0, 0) 70%),
+    var(--paper); }
+.still__t { margin: 0; font: 700 clamp(56px, 13vw, 220px)/.92 'Gatega', serif; letter-spacing: -.02em; color: var(--ink);
+  text-align: center; filter: blur(.4px); text-shadow: 0 0 2px rgba(21, 23, 29, .45), 0 0 14px rgba(21, 23, 29, .12); }

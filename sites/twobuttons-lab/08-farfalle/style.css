@@ -1,0 +1,11 @@
+/* Two Buttons Lab — 08 Farfalle. Carta calda chiara, il testo fatto di farfalle posate. */
+:root { --paper: #ece6da; --ink: #0e0e10; }
+html, body { height: 100%; }
+body { background: radial-gradient(130% 100% at 50% 40%, #f3eee5 0%, var(--paper) 60%, #ddd5c6 100%); color: var(--ink);
+  overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; }
+
+.still { display: none; }
+.no-webgl .still { display: grid; place-items: center; position: fixed; inset: 0; }
+.still__t { margin: 0; max-width: 90vw; text-align: center; color: #c8641c; font: 700 clamp(64px, 15vw, 240px)/.9 'Gatega', system-ui, sans-serif;
+  letter-spacing: -.02em; overflow-wrap: anywhere; text-shadow: 0 10px 30px rgba(60, 40, 20, .18); }
