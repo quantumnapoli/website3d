@@ -23,6 +23,9 @@ Obiettivo: alzare la qualità (niente grafiche "slop"), prendendo idee, ritmo e 
 | [ui.aceternity.com](https://ui.aceternity.com/) | Libreria di componenti animati (hero, sfondi, card 3D, testo, scroll) | React, Next, Tailwind, Motion | Gratis 100+ componenti; Pro a pagamento (circa 169–199 $ una tantum, da verificare sul sito). Licenza: uso illimitato in prodotti per sé o per clienti ([licenza](https://ui.aceternity.com/licence)) | Copia-incolla e installazione via registry shadcn (`npx shadcn@latest add <url componente>`); MCP non confermato | Parallax hero, sfondi a raggi/griglia/beam, card 3D con tilt, testo che si scrive, macbook/scroll reveal, sticky scroll |
 | [skiper-ui.com](https://skiper-ui.com/) | Componenti e micro-interazioni "premium" | React, Tailwind, Motion | Free + premium una tantum (fasce fino a ~549 $ secondo terzi, da verificare). Uso in progetti commerciali dichiarato | Copia-incolla | Transizioni di pagina, menu, testi animati, cursori, scroll creativi |
 | [motionsites.ai](https://motionsites.ai/) | Libreria di prompt e template di hero animate per builder AI | Prompt per Lovable/Cursor/Claude | Freemium, piano illimitato ~10 $/mese (da verificare) | Nessuno: si copia il prompt | Idee di hero e di motion da tradurre nel concept; i prompt si adattano, non si incollano |
+| [tympanus.net/codrops](https://tympanus.net/codrops/) | Demo e tutorial WebGL, shader e GSAP | **Vanilla JS**, Three.js, GSAP: il più vicino al nostro stack | Gratis; licenza delle demo da controllare demo per demo (di solito MIT, alcune solo uso personale) | Nessuno: codice su GitHub | Transizioni di immagini con shader, gallerie 3D, distorsioni allo scroll, effetti di testo cinetico |
+| [reactbits.dev](https://reactbits.dev/) | Effetti di testo, sfondi animati e WebGL, componenti | React; ogni componente ha variante JS+CSS e Tailwind | Gratis, open source (licenza MIT + Commons Clause, da verificare) | CLI shadcn/jsrepo (`npx shadcn@latest add …`) | Split/blur/scramble text, sfondi Aurora/Silk/Particles/Threads, cursori, scroll velocity |
+| [magicui.design](https://magicui.design/) | Componenti animati su shadcn | React, Tailwind, Motion | Gratis (MIT) + Pro a pagamento per template | Registry shadcn; **MCP ufficiale** (`@magicuidesign/mcp`) da collegare come connettore se serve | Marquee, number ticker, text reveal, globe, bento grid, border beam, shimmer |
 | [animmasterlib.dev](https://animmasterlib.dev/) | Libreria di animazioni indicata dal committente | **Da verificare** | **Da verificare** | **Da verificare** | — |
 
 Note di verifica (2026-12-18): dal container di sviluppo i quattro domini non sono raggiungibili (rete limitata), quindi
@@ -35,12 +38,9 @@ Il committente le controlla; quelle approvate passano nella tabella "Risorse att
 
 | Dominio | Perché |
 |---|---|
-| [reactbits.dev](https://reactbits.dev/) | Effetti testo, sfondi WebGL, componenti animati; gratis, open source, ha versione JS+CSS |
-| [magicui.design](https://magicui.design/) | Componenti animati su shadcn, gratis + Pro; ha un MCP ufficiale |
 | [motion-primitives.com](https://motion-primitives.com/) | Primitive di motion pulite, open source |
 | [21st.dev](https://21st.dev/) | Marketplace di componenti con MCP "Magic" per agenti AI |
 | [cult-ui.com](https://www.cult-ui.com/) | Componenti animati shadcn, gratis |
-| [tympanus.net/codrops](https://tympanus.net/codrops/) | Demo e tutorial WebGL/GSAP di altissimo livello, codice vanilla: la fonte più compatibile col nostro stack |
 | [gsap.com/showcase](https://gsap.com/showcase/) | Siti reali costruiti con GSAP |
 | [awwwards.com](https://www.awwwards.com/) e [godly.website](https://godly.website/) | Riferimenti di qualità per direzione visiva e ritmo |
 | [unicorn.studio](https://www.unicorn.studio/) | Effetti WebGL esportabili come embed JS |
