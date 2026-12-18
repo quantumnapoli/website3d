@@ -1,0 +1,20 @@
+/* Two Buttons Lab — 12 Koi rosse. Stagno dal fondo rosso pieno, koi fotorealistiche a strati. */
+:root { --pond: #6a060b; }
+.lab-dark { --lab-paper: #3a0306; --lab-field: rgba(40, 2, 5, .55); }
+
+html, body { height: 100%; }
+body { background: var(--pond); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-koi, body.is-leading { cursor: pointer; }
+#gl { z-index: 1; opacity: 0; transition: opacity 1.2s ease; }
+.is-on #gl { opacity: 1; }
+
+/* senza WebGL: il testo sul rosso e tre koi ferme */
+.still { display: none; }
+.no-webgl .still { position: fixed; inset: 0; display: grid; place-items: center; z-index: 0; overflow: hidden;
+  background: radial-gradient(90% 75% at 50% 45%, #8f0d14 0%, #4c0207 100%); }
+.still__t { margin: 0; max-width: 90vw; font: 900 clamp(80px, 19vw, 300px)/.86 'Big Shoulders Display', system-ui, sans-serif;
+  text-transform: uppercase; text-align: center; overflow-wrap: anywhere; color: #e8c9bf; }
+.still__k { position: absolute; height: auto; filter: drop-shadow(18px 26px 22px rgba(40, 0, 4, .55)); }
+.still__k--1 { width: min(46vw, 620px); left: 6%; top: 14%; transform: rotate(-12deg); }
+.still__k--2 { width: min(38vw, 520px); right: 4%; top: 52%; transform: rotate(168deg); }
+.still__k--3 { width: min(34vw, 460px); left: 30%; bottom: 6%; transform: rotate(8deg); }

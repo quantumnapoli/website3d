@@ -12,4 +12,5 @@ export const EXPERIMENTS = [
   { n: '09', slug: '09-sabbia', name: 'Sabbia', text: 'Sabbia' },
   { n: '10', slug: '10-carta', name: 'Carta', text: 'Carta' },
   { n: '11', slug: '11-cromo', name: 'Metallo liquido', text: 'Cromo' },
+  { n: '12', slug: '12-koi-rosse', name: 'Koi rosse', text: 'Two Buttons' },
 ];

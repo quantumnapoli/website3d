@@ -43,6 +43,7 @@ Un solo sito Netlify, una sottocartella per esperimento:
 | 09 | `09-sabbia/` | parola di sabbia che il vento porta via e ricompone | Sabbia |
 | 10 | `10-carta/` | foglio di carta stampato che si solleva e si piega | Carta |
 | 11 | `11-cromo/` | testo di metallo liquido cromato | Cromo |
+| 12 | `12-koi-rosse/` | koi fotorealistiche a strati (corpo + pinne separate) in uno stagno rosso, sopra il testo | Two Buttons |
 
 - `index.html` porta al primo esperimento, tenendo l'eventuale testo.
 - `lab/lab.js`, `lab/lab.css`, `lab/experiments.js`: parte comune. In basso a sinistra il numero, il nome e le frecce
@@ -53,7 +54,7 @@ Un solo sito Netlify, una sottocartella per esperimento:
 
 ## Deroghe
 
-- Nessun video MAGI-2, nessuno scroll e nessuna immagine generata (tranne le koi dell'esperimento 01): dopo
+- Nessun video MAGI-2, nessuno scroll e nessuna immagine generata (tranne le koi degli esperimenti 01 e 12): dopo
   l'esperimento delle Vespe bocciato, tutto è procedurale (Three.js, shader, canvas) per una resa credibile.
 - Niente call to action: sono esperimenti da mostrare ai clienti.
 
@@ -61,10 +62,33 @@ Un solo sito Netlify, una sottocartella per esperimento:
 
 - URL: https://twobuttons-lab.netlify.app (Netlify `twobuttons-lab`, siteId `3735de4e-47f3-4956-bceb-4c8c240de8b6`;
   è il progetto che ospitava le Vespe, rinominato).
-- Stato: online, 11 esperimenti completi. Verificati senza errori in console su desktop 1440×900 e mobile 390×844
+- Stato: online, 12 esperimenti completi. Verificati senza errori in console su desktop 1440×900 e mobile 390×844
   (browser con rendering software: valutato l'aspetto, non la fluidità).
 - Limiti noti:
   - 04 Vinile: l'audio è sintetizzato nel codice e non è stato ascoltato; lo scratch all'indietro richiede AudioWorklet.
   - 06 Tessuto: la fisica del telo è su CPU (max 4 passi per frame): su dispositivi lenti rallenta invece di scattare.
   - 08 Farfalle: su telefono una parola lunga e singola si legge meno bene.
   - 10 Carta: niente accartocciamento; passando da piega a sollevamento il foglio fa un piccolo salto.
+
+## 12 Koi rosse: koi a strati
+
+Richiesta del committente dopo il Lab (con due riferimenti: hero rossa "CREATE DAILY" con una koi di tre quarti sopra il
+testo, e una griglia di koi su rosso sangue): *"Ma io volevo roba che si muovesse sullo schermo… creare degli elementi,
+non la solita background… elementi stile questo delle carpe… Sono state generate tutte le immagini per poi suddividere
+le varie aree… prodotto top… molto più realistico."* Scelta del committente fra le proposte: **koi a strati su rosso**.
+
+- **Immagini:** 5 koi fotorealistiche, Nano Banana 3, 2k, 21:9, PNG trasparente nativo, vista di tre quarti dall'alto,
+  corpo dritto e testa a destra (kohaku, showa, yamabuki ogon, tancho, karasu). 0,75 crediti l'una, 3,75 in tutto.
+  Una immagine per koi: le parti si ricavano in locale, senza generarle a parte.
+- **Scomposizione** (`scripts/split-parts/`): si stima il profilo liscio del corpo (curva polinomiale che
+  scarta ciò che sporge); quello che sporge sono le pinne, separate per lato e posizione in pettorale lontana,
+  dorsale, anale, ventrale, pettorale vicina. Per ogni koi: `<varietà>-body.webp` (corpo con coda, senza pinne),
+  `<varietà>-fins.webp` (atlante delle pinne), `<varietà>-still.webp` (immagine intera per chi non ha WebGL) e
+  `koi.json` con il rettangolo, il perno d'attacco e la posizione nell'atlante di ogni pinna.
+- **Animazione:** il corpo si piega a onda lungo la spina (coda più ampia) e a C in virata; ogni pinna ruota e si
+  accorcia attorno al suo perno e segue l'onda del corpo nel punto d'attacco. Le pettorali remano piano quando la koi
+  va adagio, si chiudono quando spinge, e in virata quella interna si apre. La pettorale lontana sta sotto il corpo.
+- **Profondità:** ogni koi cambia quota piano piano; in basso è più piccola e velata dal rosso, in alto più grande con
+  l'ombra più lontana e sfocata. Le koi si scansano solo alla stessa quota e si allineano in piccoli branchi.
+- **Acqua:** caustiche procedurali sul fondo, sul testo e sul dorso delle koi; il tocco sull'acqua fa un'onda e mette in
+  fuga le koi vicine, che scendono e poi tornano. Tenendo premuta una koi, sale e segue piano il dito.
