@@ -3,17 +3,28 @@
 //  - 151 vortice di carte → cilindro: le carte dei lavori arrivano a spirale dal buio e si assestano in un tunnel
 //    ellittico attorno alla foto-soglia, che ruota piano;
 //  - 126/139 carrellata in avanti: lo scroll è un movimento di macchina, il tunnel si apre e le carte passano ai lati;
-//  - 144/154 tuffo nella foto: la foto cresce fino a coprire lo schermo, con lente a barile e separazione dei colori ai
-//    bordi che a fine corsa tornano a zero (a p = 1 resta la foto esatta, object-fit: cover, come il primo fotogramma
-//    del video della sezione Viaggio);
+//  - 144/154 avvicinamento alla foto: la foto cresce e si ferma al 90% dello schermo, piatta (niente lente né
+//    separazione dei colori); a p = 1 occupa lo stesso riquadro del video della sezione Il vetro (cornice()).
+//    Il riquadro finale è esportato da cornice() e usato anche da js/viaggio.js;
 //  - 135/161 parola tra parentesi su un rullo: "Siti che si (guardano · sfogliano · scorrono · attraversano)."
 import { sectionGL, sectionProgress, imgTexture, damp } from './util.js';
 
 const CARTE = ['fold', 'chroma', 'playform', 'modular', 'kinetic', 'caffe', 'hotel', 'materasso', 'sneaker', 'sfera', 'studio-notte'];
 const PAROLE = ['si accorgeranno', 'si ricorderanno', 'parleranno'];
-const FOTO_ASP = 16 / 9;
+export const FOTO_ASP = 864 / 496; // proporzioni del video del vetro: foto e video coincidono nel riquadro
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+// riquadro finale della foto (e del video del vetro), in px: 90% dello schermo, 16:9; sul telefono 4:5
+export const QUOTA = 0.9;
+export function cornice(W, H, mobile = W / H < 0.8) {
+  if (!mobile) {
+    const w = Math.min(W * QUOTA, H * QUOTA * FOTO_ASP);
+    return { w, h: w / FOTO_ASP };
+  }
+  const w = W * QUOTA;
+  return { w, h: Math.min(w / 0.8, H * QUOTA) };
+}
 const liscio = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const morbido = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
 const mix = (a, b, t) => a + (b - a) * t;
@@ -165,8 +176,9 @@ export function init(ctx) {
       const e = morbido(0.03, 0.97, p);
       const w0 = W >= H ? Math.min(W * 0.46, H * 0.5 * FOTO_ASP) : W * 0.8;
       const h0 = W >= H ? w0 / FOTO_ASP : Math.min(w0 / 0.78, H * 0.5);
-      const w = mix(w0, W, e), h = mix(h0, H, e) * Math.max(S.apri, liscio(0.2, 0.6, p));
-      const r = 18 * (1 - liscio(0.55, 0.92, p));
+      const fin = cornice(W, H, isMobile || W / H < 0.8);
+      const w = mix(w0, fin.w, e), h = mix(h0, fin.h, e) * Math.max(S.apri, liscio(0.2, 0.6, p));
+      const r = mix(18, 14, liscio(0.55, 0.92, p));
       velo.style.clipPath = `inset(${((H - h) / 2).toFixed(1)}px ${((W - w) / 2).toFixed(1)}px round ${r.toFixed(1)}px)`;
       velo.style.setProperty('--velo', (0.7 * (1 - liscio(0.08, 0.6, p))).toFixed(3));
     });
@@ -215,6 +227,9 @@ export function init(ctx) {
         L.Rx = Math.min(hw * 1.25 + 0.12, (vw / 2) * 0.98);
         L.Ry = hh * 1.42 + 0.16;
       }
+      // frazione dello schermo occupata dalla foto a fine corsa (90%)
+      const fin = cornice(w, h, L.mobile);
+      L.aF = fin.w / w; L.bF = fin.h / h;
     }
 
     /* ---------- foto-soglia: piano suddiviso con lente a barile ---------- */
@@ -570,8 +585,8 @@ export function init(ctx) {
       /* foto-soglia: a p = 1 coincide con il tronco di vista a distanza DF (cover esatto) */
       const dist = camera.position.z;
       const vh = 2 * dist * TAN, vw = vh * L.asp;
-      const fw = mix(L.a0, 1, eFoto) * vw;
-      const fh = mix(L.b0, 1, eFoto) * vh;
+      const fw = mix(L.a0, L.aF, eFoto) * vw;
+      const fh = mix(L.b0, L.bF, eFoto) * vh;
       foto.scale.set(fw, fh, 1);
       const pa = fw / fh;
       if (pa > FOTO_ASP) fotoU.uScala.value.set(1, FOTO_ASP / pa); else fotoU.uScala.value.set(pa / FOTO_ASP, 1);
@@ -579,12 +594,12 @@ export function init(ctx) {
       const fuocoX = mix(L.mobile ? 0.64 : 0.5, 0.5, liscio(0.15, 0.9, p));
       fotoU.uFuoco.value.set(clamp(fuocoX, sx / 2, 1 - sx / 2), clamp(0.5, sy / 2, 1 - sy / 2));
       fotoU.uDimPx.value.set((fw / vw) * L.wPx, (fh / vh) * L.hPx);
-      fotoU.uRaggio.value = 18 * (1 - liscio(0.55, 0.92, p));
+      fotoU.uRaggio.value = mix(18, 14, liscio(0.55, 0.92, p));
       fotoU.uApri.value = Math.max(S.apri, liscio(0.2, 0.6, p));
-      fotoU.uCurva.value = liscio(0.32, 0.66, p) * (1 - liscio(0.76, 0.96, p));
+      fotoU.uCurva.value = 0; // la foto resta piatta: niente lente a barile
       fotoU.uScuro.value = 0.7 * (1 - liscio(0.06, 0.62, p));
       if (p >= 0.97) {
-        fotoU.uCurva.value = 0; fotoU.uScuro.value = 0; fotoU.uRaggio.value = 0;
+        fotoU.uScuro.value = 0;
       }
       alone.scale.set(fw * 1.9, fh * 2.6, 1);
       aloneMat.uniforms.uA.value = 0.26 * S.apri * (1 - liscio(0.6, 0.9, p)) * (0.85 + 0.15 * Math.sin(tempo * 1.3));
