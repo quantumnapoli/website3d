@@ -19,7 +19,7 @@
 /* il riquadro del video: stesse misure della foto della hero a fine corsa (90%); js/viaggio.js lo apre nel salto */
 .viaggio__media {
   position: absolute; inset: 0; margin: auto;
-  width: 90vw; height: 51.67vw; max-height: 90svh;
+  width: 90vw; height: 50.625vw; max-height: 90svh;
   border-radius: 14px; overflow: hidden;
   transform-origin: 50% 50%; will-change: transform, opacity; background: #000;
 }
@@ -47,14 +47,16 @@
 /* ---------- Welcome to our world ---------- */
 .viaggio__benvenuti {
   position: absolute; inset: 0;
-  display: grid; place-content: center; justify-items: center; gap: 18px;
-  padding: 0 var(--gutter);
+  /* titolo in alto, a tutta larghezza (dietro le teste); pulsante e durata in basso */
+  display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 12px;
+  padding: clamp(64px, 9vh, 110px) var(--gutter) clamp(28px, 6vh, 64px);
   text-align: center;
   pointer-events: none;
 }
 .viaggio__titolo {
-  margin: 0;
-  font: 800 clamp(40px, 5.4vw, 100px)/.92 var(--display);
+  margin: 0; align-self: start;
+  font: 800 clamp(40px, 8.4vw, 160px)/.9 var(--display);
+  white-space: nowrap;
   letter-spacing: -0.045em;
   color: var(--chiaro);
   text-shadow: 0 4px 40px rgba(11, 11, 13, .55);
@@ -67,6 +69,8 @@
 }
 .vf-w { display: inline-block; overflow: hidden; padding: .06em .04em .14em; margin: -.06em -.04em -.14em; vertical-align: top; }
 .vf-c { display: inline-block; will-change: transform; }
+.viaggio__titolo .vf-a-capo { display: none; }
+@media (max-width: 760px) { .viaggio__titolo .vf-a-capo { display: inline; } }
 
 .viaggio__apri {
   pointer-events: auto;
@@ -129,7 +133,7 @@
 
 @media (max-width: 760px) {
   .viaggio { height: 540vh; }
-  .viaggio__titolo { font-size: min(15vw, 68px); }
+  .viaggio__titolo { font-size: min(15vw, 68px); white-space: normal; }
   .viaggio__comandi { left: var(--gutter); justify-content: flex-start; }
   .viaggio__comandi button { padding: 0 14px; font-size: 13px; }
 }
@@ -141,3 +145,20 @@
 @media (prefers-reduced-motion: reduce) {
   .viaggio { margin-top: 0; }
 }
+
+/* ---------- livelli: video < velo < titolo < fondatori ritagliati < pulsante < lampo < film ----------
+   la scritta "Welcome to our world" passa dietro ai due fondatori (ritaglio con canale alfa dell'ultimo fotogramma) */
+.viaggio__media { z-index: 1; }
+.viaggio__velo { z-index: 2; }
+.viaggio__titolo { position: relative; z-index: 3; }
+.viaggio__fronte {
+  position: absolute; inset: 0; margin: auto; z-index: 4;
+  width: 90vw; height: 50.625vw; max-height: 90svh;
+  overflow: hidden; pointer-events: none;
+  opacity: 0; visibility: hidden;
+}
+.viaggio__fronte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.viaggio__apri, .viaggio__meta { position: relative; z-index: 5; }
+.viaggio__lampo { z-index: 6; }
+.viaggio__film { z-index: 10; }
+.viaggio--statico .viaggio__fronte { opacity: 1; visibility: visible; }

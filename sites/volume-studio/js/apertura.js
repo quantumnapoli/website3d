@@ -11,7 +11,7 @@ import { sectionGL, sectionProgress, imgTexture, damp } from './util.js';
 
 const CARTE = ['fold', 'chroma', 'playform', 'modular', 'kinetic', 'caffe', 'hotel', 'materasso', 'sneaker', 'sfera', 'studio-notte'];
 const PAROLE = ['si accorgeranno', 'si ricorderanno', 'parleranno'];
-export const FOTO_ASP = 864 / 496; // proporzioni del video del vetro: foto e video coincidono nel riquadro
+export const FOTO_ASP = 16 / 9; // proporzioni del video del vetro (1280×720): foto e video coincidono nel riquadro
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 

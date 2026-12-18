@@ -79,7 +79,6 @@
           <!-- video in scrub: il primo fotogramma è la foto-soglia della hero. src assegnato da js/viaggio.js -->
           <video class="viaggio__video" poster="media/vetro-poster.jpg" muted playsinline preload="none" aria-hidden="true"></video>
         </div>
-        <div class="viaggio__lampo" aria-hidden="true"></div>
         <div class="viaggio__velo" aria-hidden="true"></div>
         <div class="viaggio__benvenuti">
           <h2 class="viaggio__titolo" id="benvenuti-titolo">Welcome to <em>our world</em></h2>
@@ -88,6 +87,9 @@
           </button>
           <p class="viaggio__meta" id="viaggio-meta">45 secondi · con l'audio</p>
         </div>
+        <!-- i due fondatori ritagliati dall'ultimo fotogramma: stanno davanti alla scritta, che passa dietro -->
+        <div class="viaggio__fronte" aria-hidden="true"><img src="media/vetro-fronte.webp" alt="" decoding="async" loading="lazy"></div>
+        <div class="viaggio__lampo" aria-hidden="true"></div>
         <!-- il film intero: si apre sopra la scena, lo scroll resta fermo finché non finisce o si chiude -->
         <div class="viaggio__film" hidden>
           <video class="viaggio__film-video" poster="media/film-poster.jpg" playsinline preload="none"></video>

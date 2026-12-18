@@ -6,16 +6,19 @@
 > `#valore` (Attract / Engage / Remember / Act) e `#collaborazioni` (For brands / For agencies), in
 > `css/duebottoni.css` e `js/duebottoni.js`. Il prompt originale qui sotto resta testuale; il nome "Volume" che vi
 > compare è storico. Il sito Netlify è stato rinominato: ora è `2buttons-studio.netlify.app` (prima `volume-studio-3d`).
-> **Il vetro (18/12/2026, TEST 2)**: la foto della hero cresce e si ferma al **90% dello schermo, piatta** (niente lente
-> a barile né separazione dei colori; `cornice()` in `js/apertura.js`, proporzioni 864:496 come il video). Nello stesso
-> riquadro parte lo scrub di `media/vetro.mp4` (8 s, Higgsfield **Seedance 2.0 Mini 480p**, il modello più economico, su
-> richiesta del committente): studio nero neutro, **Massimo** (occhiali, giacca nera, t-shirt bianca) e **Guglielmo**
-> (barba, gilet blu, camicia bianca), presi dalle loro schede personaggio su Higgsfield. Pugno sul vetro a
-> `PUGNO` = 3,05 s (lampo e tremolio), il vetro resta bucato, saltano dentro e il riquadro si apre a tutto schermo
-> (sul telefono a tutta larghezza, alto quanto basta per non tagliare i volti). Poi "Welcome to *our world*" (testo HTML,
-> mai nel video) e "Guarda il film", che apre il film intero con l'audio e lo scroll fermo. Gli oggetti 3D sono stati
-> tolti. Da fare: audio del vetro che si rompe dal sito; rifare il video in alta risoluzione se il test è approvato.
-> Fotogramma di partenza: `media/vetro-poster.jpg` (Nano Banana Pro con le due schede come riferimento).
+> **Modelli Higgsfield per questo sito (richiesta del committente, 18/12/2026): da ora in poi Muse** — `muse_image_2_0`
+> per le immagini e `muse_video_2_0` per i video (al posto di MAGI-2 / Seedance). Muse Video non accetta `start_image`:
+> il fotogramma di partenza va passato come `image_references` e la foto della hero si ricava dal primo fotogramma del video.
+> **Il vetro (18/12/2026, TEST 3, Muse)**: la foto della hero cresce e si ferma al **90% dello schermo, piatta**
+> (`cornice()` in `js/apertura.js`, 16:9). Nello stesso riquadro parte lo scrub di `media/vetro.mp4` (8 s, 1280×720,
+> Muse Video 2.0): strada buia e bagnata di notte, luce blu da dietro e calda di lato, un vetro che copre tutto
+> l'inquadratura. **Massimo** (occhiali, giacca nera) e **Guglielmo** (barba, gilet blu), dalle loro schede su
+> Higgsfield. Pugno a `PUGNO` = 3,4 s (lampo e tremolio) con il suono `media/vetro-pugno.mp3` (preso dall'audio nativo
+> del video; parte scrollando in avanti, dopo il primo clic/tocco/tasto sulla pagina come impongono i browser). Il
+> vetro resta bucato, saltano dentro e il riquadro si apre a tutto schermo (sul telefono a tutta larghezza, alto quanto
+> basta per non tagliare i volti). Poi **"Welcome to *our world*" passa dietro ai due**: `media/vetro-fronte.webp` è
+> l'ultimo fotogramma con canale alfa (rimozione sfondo Higgsfield), sopra il titolo e identico al video sotto.
+> Oggetti 3D tolti. Da rifare in alta risoluzione se il test è approvato.
 > `CONTATTO_EMAIL` in `js/config.js` è ancora vuoto: il configuratore copia il brief negli appunti.
 
 ## (Storico) Volume — studio di siti immersivi 3D

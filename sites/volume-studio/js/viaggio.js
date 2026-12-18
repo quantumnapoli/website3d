@@ -12,7 +12,8 @@ import { cornice, FOTO_ASP } from './apertura.js';
 const VETRO = 'media/vetro';
 const FILM = 'media/2buttons-film';
 const FPS = 24;
-const PUGNO = 3.05; // secondo del video in cui il pugno rompe il vetro
+const PUGNO = 3.4; // secondo del video in cui il pugno rompe il vetro
+const SUONO = 3.0; // il suono (media/vetro-pugno.mp3, preso dall'audio del video) parte qui, scrollando in avanti
 // tappe dello scroll della sezione (0..1)
 const FERMO = 0.05;   // fin qui la foto è ferma
 const FINE_VIDEO = 0.5; // qui il video è all'ultimo fotogramma
@@ -34,7 +35,29 @@ export function init(ctx) {
   const titolo = q('.viaggio__titolo');
   const btnApri = q('.viaggio__apri');
   const meta = q('.viaggio__meta');
+  const fronte = q('.viaggio__fronte');
   const html = document.documentElement;
+
+  /* ---------- suono del pugno: il browser lo concede dopo il primo tocco, clic o tasto sulla pagina ---------- */
+  const suono = new Audio('media/vetro-pugno.mp3');
+  suono.preload = 'auto';
+  suono.volume = 0.85;
+  let sbloccato = false;
+  const sblocca = () => {
+    if (sbloccato) return;
+    sbloccato = true;
+    suono.muted = true;
+    const pr = suono.play();
+    const fine = () => { suono.pause(); suono.currentTime = 0; suono.muted = false; };
+    if (pr && pr.then) pr.then(fine).catch(() => { sbloccato = false; suono.muted = false; }); else fine();
+  };
+  ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, sblocca, { passive: true }));
+  const suona = () => {
+    if (document.hidden || document.body.classList.contains('film-in-corso')) return;
+    try { suono.currentTime = 0; } catch (e) { /* non ancora caricato */ }
+    const pr = suono.play();
+    if (pr && pr.catch) pr.catch(() => {});
+  };
 
   /* ---------- video del vetro ---------- */
   let durata = 8;
@@ -90,6 +113,8 @@ export function init(ctx) {
     media.style.width = `${(f.w + (W - f.w) * e).toFixed(1)}px`;
     media.style.height = `${(f.h + (H2 - f.h) * e).toFixed(1)}px`;
     media.style.borderRadius = `${(14 * (1 - e)).toFixed(2)}px`;
+    fronte.style.width = media.style.width;
+    fronte.style.height = media.style.height;
     apertura = k;
   };
   riquadro(0);
@@ -97,12 +122,16 @@ export function init(ctx) {
 
   /* ---------- scrub, lampo e tremolio ---------- */
   let vp = 0;
+  let tPrima = 0;
   gsap.ticker.add(() => {
     if (!vicino) return;
     const dt = gsap.ticker.deltaRatio() / 60;
     const meta = clamp((prog.p - FERMO) / (FINE_VIDEO - FERMO));
     vp = Math.abs(meta - vp) > 0.25 ? meta : damp(vp, meta, 10, dt);
     const t = Math.min(vp * durata, durata - 1 / FPS);
+    // il suono del pugno: solo andando avanti e senza salti (un salto di scroll lungo non lo fa partire)
+    if (tPrima < SUONO && t >= SUONO && t - tPrima < 1.2) suona();
+    tPrima = t;
     if (pronto && video.readyState >= 1 && !video.seeking && Math.abs(video.currentTime - t) > 0.5 / FPS) video.currentTime = t;
     // lampo e tremolio subito dopo il pugno (seguono lo scrub, anche all'indietro)
     const urto = t > PUGNO - 0.04 ? Math.max(0, 1 - (t - PUGNO + 0.04) / 0.55) : 0;
@@ -120,13 +149,15 @@ export function init(ctx) {
   });
 
   /* ---------- regia del titolo e dell'uscita (timeline 0..100 sullo scroll) ---------- */
-  gsap.set([titolo, btnApri, meta], { autoAlpha: 0 });
+  gsap.set([titolo, btnApri, meta, fronte], { autoAlpha: 0 });
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: { trigger: sezione, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
   });
   tl.to({}, { duration: 100 }, 0);
-  tl.fromTo(velo, { opacity: 0 }, { opacity: 1, duration: 8 }, 46)
+  // i fondatori ritagliati coprono il video all'ultimo fotogramma: sono identici, il cambio non si vede
+  tl.set(fronte, { autoAlpha: 1 }, 48)
+    .fromTo(velo, { opacity: 0 }, { opacity: 1, duration: 8 }, 46)
     .set(titolo, { autoAlpha: 1 }, 50)
     .fromTo(parti, { yPercent: 118 }, { yPercent: 0, duration: 8, stagger: 0.32, ease: 'power3.out' }, 50)
     .fromTo(titolo, { scale: 0.92 }, { scale: 1, duration: 14, ease: 'power2.out' }, 50)
@@ -134,7 +165,7 @@ export function init(ctx) {
     // uscita
     .to([btnApri, meta], { autoAlpha: 0, y: -10, duration: 3 }, 86)
     .to(titolo, { scale: 1.25, autoAlpha: 0, duration: 11, ease: 'power2.in' }, 87)
-    .to(media, { scale: 1.08, opacity: 0, duration: 12, ease: 'power2.in' }, 87)
+    .to([media, fronte], { scale: 1.08, opacity: 0, duration: 12, ease: 'power2.in' }, 87)
     .to(velo, { opacity: 0, duration: 8 }, 90);
 
   return null;
@@ -237,8 +268,10 @@ function spezza(el) {
         else parola(tok, false);
       });
     } else if (n.nodeType === 1) {
-      // "our world": a capo, due parole in corsivo
-      vis.appendChild(document.createElement('br'));
+      // "our world": due parole in corsivo; su desktop sulla stessa riga, sul telefono a capo (CSS)
+      const ac = document.createElement('br');
+      ac.className = 'vf-a-capo';
+      vis.appendChild(ac);
       n.textContent.split(/\s+/).forEach((w, i, arr) => {
         parola(w, true);
         if (i < arr.length - 1) vis.appendChild(document.createTextNode(' '));
