@@ -22,18 +22,23 @@ per le carpe, crea un finto sito con questo logo di base, con 2/3 bnlocchi con c
 
 ## Concept
 
-- **Idea** (v2, dopo il feedback "molto più pulito, un tre blocchi"): tre blocchi a tutto schermo, uno per colore
-  del logo: rosso del sole, nero del contorno, crema delle lettere. Pochi elementi centrati. Sopra tutta la pagina nuotano
-  le koi fotorealistiche a strati dell'esperimento 12 del Lab (`sites/twobuttons-lab/12-koi-rosse/`) e attraversano i
-  confini tra i blocchi.
-- **Blocchi**: rosso (logo e una riga) · nero (le cinque varietà) · crema (contatti da fornire e nota sul concept).
-- **Colori delle koi**: lo shader riconverte in sRGB l'uscita (`#include <colorspace_fragment>`). Senza questa riga la
-  v1 mostrava koi grigie e spente.
-- **Koi**: canvas fisso sopra i blocchi, che non intercetta clic e selezione. Scorrendo restano un po' indietro (spinta
-  limitata per frame). Clic o tocco: un anello e le koi vicine scappano verso il fondo; col mouse, una koi tenuta
-  premuta sale e segue il puntatore. Su telefono 4 koi e niente guida (il dito serve a scorrere).
-- **Font**: Big Shoulders Display 900 (titoli), PT Serif corsivo (testi brevi), sans di sistema (corpo).
+- **Idea** (v3, sullo stile della prima immagine di riferimento inviata dal committente: fondo rosso pieno, parola
+  gigante in serif, koi fotorealistiche che nuotano sopra la scritta, piccoli comandi agli angoli). Tre blocchi:
+  1. **Apertura** (rosso): logo in alto a sinistra, "Carpe" gigante in Playfair Display. Appena si apre la pagina le koi
+     escono di scatto dal centro della parola, a raggiera, poi rallentano e nuotano. Contatore « − N koi + » in basso a
+     sinistra per aggiungerne o toglierne (1–9 su desktop, 1–6 su telefono).
+  2. **Negozio** (nero): "Nel nostro negozio trovi le varietà". Il blocco resta fermo e scorrendo il mazzo di cinque
+     schede (Kohaku, Showa, Tancho, Ogon, Karasu) si apre a ventaglio; su telefono le schede volano via una alla volta.
+     Inclinazione 3D sotto il mouse. Le koi passano sotto le schede.
+  3. **Contatti** (rosso, crema, nero): tre pannelli affiancati che si allargano al passaggio del mouse o al tocco; la
+     parola cresce col pannello (unità `cqi`). Indirizzo, email e telefono restano segnaposto finché non li fornisce il
+     committente.
+- **Koi**: le stesse dell'esperimento 12 del Lab (`sites/twobuttons-lab/12-koi-rosse/`), su un canvas fisso sopra la
+  pagina. Clic o tocco: un anello e le koi vicine scappano; col mouse una koi tenuta premuta segue il puntatore.
+  Lo shader riconverte l'uscita in sRGB (`#include <colorspace_fragment>`): senza, le koi erano grigie e spente (v1).
+- **Font**: Playfair Display (parole grandi, corsivo per le righe brevi), Space Mono (etichette e comandi).
 - **Call to action**: no (concept).
+- **Storico**: v1 a blocchi multipli per sezione, v2 a tre blocchi minimali, v3 questa.
 
 ## Deroghe
 

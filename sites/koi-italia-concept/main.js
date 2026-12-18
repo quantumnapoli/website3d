@@ -6,7 +6,7 @@
 // Clic o tocco su un punto qualsiasi: un anello sull'acqua e le koi vicine scappano verso il fondo.
 // Col mouse, tenendo premuta una koi, questa sale e segue piano il puntatore.
 import {
-  THREE, gsap, createStage, webglAvailable, noWebGLFallback, loadTexture, isMobile, reducedMotion,
+  THREE, gsap, ScrollTrigger, createStage, webglAvailable, noWebGLFallback, loadTexture, isMobile, reducedMotion,
 } from './_shared/engine/core.js';
 
 const html = document.documentElement;
@@ -20,8 +20,12 @@ const KOI = [
   { name: 'karasu', len: 1.0, speed: 0.9 },
   { name: 'kohaku', len: 0.7, speed: 1.15 },
   { name: 'tancho', len: 0.64, speed: 1.2 },
+  { name: 'showa', len: 0.78, speed: 1.1 },
+  { name: 'ogon', len: 0.72, speed: 1.15 },
 ];
-const ACTIVE = isMobile ? 4 : KOI.length;
+// koi caricate (il contatore va da 1 a questo numero) e koi in acqua all'inizio
+const ACTIVE = isMobile ? 6 : KOI.length;
+const START = isMobile ? 4 : 7;
 const LIGHT = new THREE.Vector2(0.55, -0.83); // ombre in basso a destra
 
 /* ------------------------------------------------------------------ */
@@ -267,7 +271,7 @@ async function build() {
     gsap.fromTo(el, { scale: 0.4, opacity: 0.9 }, { scale: 7, opacity: 0, duration: 1.3, ease: 'power2.out', onComplete: () => el.remove() });
   };
   window.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button, input')) return;
+    if (e.target.closest('a, button, input, .card, .tile')) return;
     setPtr(e); ptr.on = true;
     const f = e.pointerType === 'mouse' ? fishAt(ptr.x, ptr.y) : null; // al tocco si scorre: niente guida
     if (f) {
@@ -405,14 +409,41 @@ async function build() {
     });
   });
 
+  // le koi accese adesso: quelle oltre il numero scelto escono di scena sfumando
+  let count = 0;
+  const setCount = (n) => {
+    n = THREE.MathUtils.clamp(n, 1, fish.length);
+    fish.forEach((f, i) => {
+      if (i < n && !f.on) {
+        f.on = true; enter(f, i); f.live = true; f.inAt = now;
+        gsap.to(f.shared.uAlpha, { value: 1, duration: 0.8, overwrite: true });
+      } else if (i >= n && f.on) {
+        f.on = false;
+        gsap.to(f.shared.uAlpha, { value: 0, duration: 0.6, overwrite: true, onComplete: () => { if (!f.on) f.live = false; } });
+      }
+    });
+    count = n;
+    return n;
+  };
+
   return {
-    swimIn(delay = 0) {
+    // apertura: le koi escono di scatto dal centro della scritta, a raggiera, poi rallentano e tornano a nuotare
+    burst(n, cx = 0, cy = 0) {
       fish.forEach((f, i) => {
-        enter(f, i);
-        gsap.to(f.shared.uAlpha, { value: 1, duration: 0.8, delay: delay + i * 0.35 });
-        gsap.delayedCall(delay + i * 0.35, () => { f.live = true; f.inAt = now; });
+        if (i >= n) return;
+        const a = (i / n) * Math.PI * 2 + gsap.utils.random(-0.3, 0.3);
+        f.x = toWorldX(cx) + Math.cos(a) * f.L0 * 0.15; f.y = toWorldY(cy) + Math.sin(a) * f.L0 * 0.15;
+        f.th = a; f.w = 0; f.v = f.speed * 5.5;
+        f.flee = 1.6; f.kick = a;
+        f.h = f.ht = 0.35 + Math.random() * 0.6;
+        f.on = true; f.live = true; f.inAt = now - 10;
+        gsap.to(f.shared.uAlpha, { value: 1, duration: 0.35, delay: i * 0.04 });
       });
+      count = n;
     },
+    setCount,
+    get count() { return count; },
+    max: fish.length,
     _fish: fish,
     _scatter: scatter,
   };
@@ -422,15 +453,77 @@ async function build() {
 /* Avvio                                                               */
 /* ------------------------------------------------------------------ */
 // testi: entrano dal basso, riga per riga, quando la sezione arriva nello schermo
+// contatore « − 7 KOI + »: aggiunge o toglie koi dall'acqua
+function counter(scene) {
+  const box = document.querySelector('.count');
+  if (!box) return;
+  const out = box.querySelector('.count__n');
+  const show = (n) => { out.textContent = n; box.querySelector('[data-d="-1"]').disabled = n <= 1; box.querySelector('[data-d="1"]').disabled = n >= scene.max; };
+  show(START);
+  box.hidden = false;
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]');
+    if (!b) return;
+    const n = scene.setCount(scene.count + Number(b.dataset.d));
+    show(n);
+    gsap.fromTo(out, { yPercent: b.dataset.d > 0 ? 60 : -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.35, ease: 'power3.out' });
+  });
+}
+
 function reveals() {
-  if (reducedMotion || !window.gsap) return;
   gsap.registerPlugin(ScrollTrigger);
-  gsap.from('.blk--red .logo, .blk--red .cap', { y: 24, autoAlpha: 0, duration: 1.4, ease: 'expo.out', stagger: 0.12, delay: 0.2 });
-  gsap.utils.toArray('.blk:not(.blk--red)').forEach((blk) => {
-    gsap.from(blk.querySelectorAll('.label, .names li, .ph'), {
-      y: 24, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: blk, start: 'top 70%' },
+  const word = document.querySelector('.hw');
+  word.innerHTML = [...word.textContent].map((c) => `<span class="c">${c}</span>`).join('');
+  tiles();
+  if (reducedMotion) return;
+
+  // 1 · la parola sale lettera per lettera, poi si apre un poco mentre la pagina scorre via
+  gsap.from('.hw .c', { yPercent: 105, rotate: 6, duration: 1.3, ease: 'expo.out', stagger: 0.05, delay: 0.1 });
+  gsap.from('.top, .tag, .down', { autoAlpha: 0, duration: 1, delay: 0.7, stagger: 0.08 });
+  gsap.to('.hw', { letterSpacing: '0.02em', yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+  // 2 · il mazzo: le schede partono impilate e storte, scorrendo si distribuiscono (a ventaglio su schermo largo,
+  //     una dopo l'altra su telefono, dove le precedenti volano via)
+  const cards = gsap.utils.toArray('.card');
+  const n = cards.length;
+  cards.forEach((c, i) => gsap.set(c, { xPercent: -50, yPercent: -50, x: 0, y: (n - i) * -3, rotate: gsap.utils.random(-9, 9), zIndex: n - i }));
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '.shop', start: 'top top', end: 'bottom bottom', scrub: 0.8 } });
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 761px)', () => {
+    const gap = () => Math.min(innerWidth * 0.175, 300);
+    cards.forEach((c, i) => {
+      const k = i - (n - 1) / 2;
+      tl.to(c, { x: () => k * gap(), y: () => Math.abs(k) * 26, rotate: k * 5, rotateY: 0, duration: 1, ease: 'power3.inOut' }, i * 0.18);
     });
   });
+  mm.add('(max-width: 760px)', () => {
+    cards.slice(0, -1).forEach((c, i) => {
+      const dir = i % 2 ? 1 : -1;
+      tl.to(c, { x: () => dir * innerWidth * 0.95, y: -60, rotate: dir * 24, duration: 1, ease: 'power2.in' }, i * 0.9);
+    });
+    tl.to({}, { duration: 0.4 });
+  });
+
+  // inclinazione 3D della scheda sotto il mouse
+  if (matchMedia('(hover: hover)').matches) cards.forEach((c) => {
+    const rx = gsap.quickTo(c, 'rotateX', { duration: 0.5, ease: 'power3' }), ry = gsap.quickTo(c, 'rotateY', { duration: 0.5, ease: 'power3' });
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 22); rx(-((e.clientY - r.top) / r.height - 0.5) * 22);
+    });
+    c.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  });
+  gsap.from('.shop__title', { y: 40, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.shop', start: 'top 70%' } });
+
+  // 3 · i pannelli salgono uno dopo l'altro, le parole li seguono
+  gsap.from('.tile', { yPercent: 100, duration: 1.2, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.tiles', start: 'top 75%' } });
+  gsap.from('.tile__w', { yPercent: 60, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: 0.12, delay: 0.25, scrollTrigger: { trigger: '.tiles', start: 'top 75%' } });
+}
+
+// al tocco i pannelli si aprono uno alla volta (col mouse basta passarci sopra)
+function tiles() {
+  const all = [...document.querySelectorAll('.tile')];
+  all.forEach((t) => t.addEventListener('click', () => all.forEach((o) => o.classList.toggle('is-open', o === t && !o.classList.contains('is-open')))));
 }
 
 async function start() {
@@ -442,7 +535,11 @@ async function start() {
   }
   if (!scene) { noWebGLFallback(); return; }
   html.classList.add('is-on');
-  scene.swimIn(0.3);
+  // scoppio dal centro della parola gigante
+  const word = document.querySelector('.hero__word');
+  const r = word ? word.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  gsap.delayedCall(0.55, () => scene.burst(START, r.left + r.width / 2, r.top + r.height / 2));
+  counter(scene);
   if (DEBUG) window.__exp = scene;
 }
 

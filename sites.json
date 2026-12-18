@@ -375,15 +375,30 @@
       "status": "wip",
       "lab": false,
       "category": "Koi · proposta",
-      "concept": "Concept non ufficiale per Koi Italia: sezioni fatte di 2–3 blocchi di colore pieno presi dal logo, e sopra tutta la pagina nuotano koi fotorealistiche a strati (corpo e pinne separate) che attraversano i blocchi e scappano al tocco.",
+      "concept": "Concept non ufficiale per Koi Italia in tre blocchi: apertura rossa con «Carpe» gigante da cui le koi escono di scatto (contatore per aggiungerne), negozio con mazzo di schede delle varietà che si apre scorrendo, tre pannelli di contatto che si allargano.",
       "colors": {
-        "bg": "#c8141c",
-        "fg": "#111012",
-        "accent": "#e2a41f"
+        "bg": "#cf141c",
+        "fg": "#f6efe4",
+        "accent": "#111012"
       },
       "netlify": "koi-italia-concept",
       "siteId": "633f1bb2-0a8b-4d25-883c-8dc4f3ad16df",
       "url": "https://koi-italia-concept.netlify.app"
+    },
+    {
+      "slug": "droid-concept",
+      "name": "DROID — concept",
+      "sector": "tech",
+      "status": "wip",
+      "lab": false,
+      "category": "3D interattivo · proposta",
+      "concept": "Tre blocchi di colore pieno con parole giganti; un droide 3D a quattro zampe (modello del committente) cammina con la sua ombra, va dove clicchi e salta al blocco successivo mentre scorri.",
+      "colors": {
+        "bg": "#1c2cf5",
+        "fg": "#ffe23d",
+        "accent": "#ec2a1c"
+      },
+      "netlify": "droid-concept"
     }
   ]
 }
