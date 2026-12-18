@@ -22,70 +22,26 @@
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <main>
-    <!-- 1. Apertura: tre blocchi (rosso, nero, crema) -->
-    <section class="sec sec--hero" aria-labelledby="t-hero">
-      <div class="blk blk--red blk--hero-main">
-        <img class="logo" src="media/logo-koi-italia@3x.png" alt="Koi Italia" width="747" height="330">
-        <h1 class="display" id="t-hero"><span class="line">Carpe</span><span class="line">koi</span></h1>
-        <p class="lead">Varietà, colori e storie delle carpe koi.</p>
-      </div>
-      <div class="blk blk--ink blk--hero-side">
-        <ul class="vlist" aria-label="Varietà">
-          <li>Kohaku</li><li>Showa</li><li>Tancho</li><li>Ogon</li><li>Karasu</li>
-        </ul>
-      </div>
-      <div class="blk blk--cream blk--hero-foot">
-        <p class="hint"><span class="hint__dot" aria-hidden="true"></span>Le koi nuotano sopra la pagina: avvicinati e si scansano.</p>
-        <p class="scroll" aria-hidden="true">Scorri</p>
-      </div>
+    <!-- tre blocchi a tutto schermo, un colore pieno ciascuno; le koi li attraversano -->
+    <section class="blk blk--red" aria-labelledby="t-hero">
+      <h1 class="sr-only" id="t-hero">Koi Italia</h1>
+      <img class="logo" src="media/logo-koi-italia@3x.png" alt="Koi Italia" width="747" height="330">
+      <p class="cap">Varietà, colori e storie delle carpe koi</p>
+      <p class="scroll" aria-hidden="true">Scorri</p>
     </section>
 
-    <!-- 2. Le varietà: tre blocchi (crema, oro, nero) -->
-    <section class="sec sec--var" aria-labelledby="t-var">
-      <div class="blk blk--cream blk--var-intro">
-        <p class="kicker">01</p>
-        <h2 class="display display--m" id="t-var">Le varietà</h2>
-        <p class="body">Ogni koi si riconosce dal colore della pelle e dal disegno delle macchie. Cinque varietà, cinque caratteri.</p>
-      </div>
-      <div class="blk blk--gold blk--var-a">
-        <dl class="vars">
-          <div class="var"><dt>Kohaku</dt><dd>Corpo bianco con disegni rossi.</dd></div>
-          <div class="var"><dt>Tancho</dt><dd>Bianca, con una sola macchia rossa e tonda sulla testa.</dd></div>
-          <div class="var"><dt>Ogon</dt><dd>Un solo colore metallico: la Yamabuki Ogon è giallo oro.</dd></div>
-        </dl>
-      </div>
-      <div class="blk blk--ink blk--var-b">
-        <dl class="vars">
-          <div class="var"><dt>Showa</dt><dd>Fondo nero con macchie rosse e bianche.</dd></div>
-          <div class="var"><dt>Karasu</dt><dd>Interamente nera: il nome significa «corvo».</dd></div>
-        </dl>
-      </div>
+    <section class="blk blk--ink" aria-labelledby="t-var">
+      <h2 class="label" id="t-var">Le varietà</h2>
+      <ul class="names">
+        <li>Kohaku</li><li>Showa</li><li>Tancho</li><li>Ogon</li><li>Karasu</li>
+      </ul>
     </section>
 
-    <!-- 3. Lo stagno: due blocchi (rosso scuro, crema). Qui le koi sono protagoniste -->
-    <section class="sec sec--pond" aria-labelledby="t-pond">
-      <div class="blk blk--deep blk--pond-main">
-        <p class="kicker">02</p>
-        <h2 class="display display--xl" id="t-pond"><span class="line">Tocca</span><span class="line">l’acqua</span></h2>
-      </div>
-      <div class="blk blk--cream blk--pond-side">
-        <p class="body">Clicca o tocca un punto qualsiasi: le koi vicine scappano verso il fondo, poi tornano. Tieni premuta una koi con il mouse e ti segue piano.</p>
-      </div>
-    </section>
-
-    <!-- 4. Contatti: due blocchi (rosso, nero). Dati da fornire dal committente -->
-    <section class="sec sec--contact" aria-labelledby="t-contact">
-      <div class="blk blk--red blk--contact-a">
-        <p class="kicker">03</p>
-        <h2 class="display display--m" id="t-contact">Contatti</h2>
-        <p class="placeholder">[email da fornire]</p>
-        <p class="placeholder">[telefono da fornire]</p>
-      </div>
-      <div class="blk blk--ink blk--contact-b">
-        <p class="placeholder">[indirizzo da fornire]</p>
-        <img class="logo logo--small" src="media/logo-koi-italia@3x.png" alt="" width="747" height="330" loading="lazy">
-        <p class="credit">Concept non ufficiale realizzato da Two Buttons. Logo di Koi Italia usato solo per la proposta.</p>
-      </div>
+    <section class="blk blk--cream" aria-labelledby="t-contact">
+      <h2 class="label" id="t-contact">Contatti</h2>
+      <p class="ph">[email da fornire]</p>
+      <p class="ph">[telefono da fornire]</p>
+      <p class="credit">Concept non ufficiale di Two Buttons. Logo di Koi Italia usato solo per la proposta.</p>
     </section>
   </main>
 

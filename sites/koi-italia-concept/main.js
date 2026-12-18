@@ -1,4 +1,4 @@
-// Koi Italia — concept. Pagina fatta di sezioni a 2–3 blocchi di colore pieno; sopra tutta la pagina nuotano
+// Koi Italia — concept. Tre blocchi a tutto schermo di colore pieno (rosso, nero, crema); sopra tutta la pagina nuotano
 // koi fotorealistiche a strati (le stesse dell'esperimento 12 del Lab di Two Buttons): corpo piegato a onda,
 // pinne ritagliate a parte che remano attorno al loro perno, quote diverse con ombre più o meno staccate.
 // Le koi vivono in un canvas fisso sopra i blocchi che non intercetta clic né selezione: quando si scorre
@@ -135,7 +135,7 @@ const KOI_FRAG = /* glsl */`
       // e bordi del ritaglio sfumati
       float a = texture2D(uMap, vUv, uFin > 0.5 ? min(uSoft * 0.5, 1.6) : min(uSoft, 3.8)).a;
       a *= smoothstep(0.0, 0.16, min(min(vQ.x, 1.0 - vQ.x), min(vQ.y, 1.0 - vQ.y)));
-      gl_FragColor = vec4(0.03, 0.02, 0.02, a * (0.42 - 0.1 * (1.0 - uDepth)) * uAlpha * (1.0 - 0.35 * uFin));
+      gl_FragColor = vec4(0.02, 0.012, 0.012, a * (0.42 - 0.1 * (1.0 - uDepth)) * uAlpha * (1.0 - 0.35 * uFin));
       return;
     }
     vec4 c = texture2D(uMap, vUv);
@@ -148,10 +148,13 @@ const KOI_FRAG = /* glsl */`
     }
     // la luce dell'acqua corre anche sul dorso
     float k = caustic(vW * 1.4 - 250.0, uTime * 0.42 + 23.0);
-    col += k * vec3(0.16, 0.14, 0.12) * (1.0 - 0.6 * uDepth);
+    col += k * vec3(0.05, 0.045, 0.04) * (1.0 - 0.6 * uDepth);
     // più in basso, un filo più scura (fuori dallo stagno non c'è un'acqua colorata da cui farsi velare)
-    col *= 1.0 - 0.16 * uDepth;
+    col *= 1.0 - 0.08 * uDepth;
     gl_FragColor = vec4(col, a * uAlpha);
+    // le texture sRGB arrivano allo shader in spazio lineare: vanno riconvertite per lo schermo,
+    // altrimenti i bianchi diventano grigi e i colori si spengono
+    #include <colorspace_fragment>
   }
 `;
 
@@ -422,13 +425,11 @@ async function build() {
 function reveals() {
   if (reducedMotion || !window.gsap) return;
   gsap.registerPlugin(ScrollTrigger);
-  gsap.from('.sec--hero .display .line, .sec--hero .lead, .sec--hero .logo', { yPercent: 40, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
-  gsap.from('.vlist li', { xPercent: 30, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: 0.06, delay: 0.4 });
-  gsap.utils.toArray('.sec:not(.sec--hero)').forEach((sec) => {
-    const els = sec.querySelectorAll('.kicker, .display .line, .display:not(:has(.line)), .body, .var, .placeholder, .logo--small, .credit');
-    gsap.from(els, { yPercent: 30, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07, scrollTrigger: { trigger: sec, start: 'top 75%' } });
-    // i blocchi di colore entrano come pannelli: si aprono dal basso
-    gsap.from(sec.querySelectorAll('.blk'), { clipPath: 'inset(100% 0 0 0)', duration: 1.1, ease: 'power3.inOut', stagger: 0.12, scrollTrigger: { trigger: sec, start: 'top 85%' } });
+  gsap.from('.blk--red .logo, .blk--red .cap', { y: 24, autoAlpha: 0, duration: 1.4, ease: 'expo.out', stagger: 0.12, delay: 0.2 });
+  gsap.utils.toArray('.blk:not(.blk--red)').forEach((blk) => {
+    gsap.from(blk.querySelectorAll('.label, .names li, .ph'), {
+      y: 24, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: blk, start: 'top 70%' },
+    });
   });
 }
 

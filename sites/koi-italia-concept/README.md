@@ -22,11 +22,13 @@ per le carpe, crea un finto sito con questo logo di base, con 2/3 bnlocchi con c
 
 ## Concept
 
-- **Idea**: le sezioni sono fatte di 2–3 blocchi di colore pieno presi dal logo (rosso del sole, nero del contorno,
-  crema delle lettere) più l'oro della yamabuki e un rosso scuro. Sopra tutta la pagina nuotano le koi fotorealistiche
-  a strati dell'esperimento 12 del Lab (`sites/twobuttons-lab/12-koi-rosse/`): attraversano i confini tra i blocchi.
-- **Sezioni**: apertura (rosso, nero, crema) · le varietà (crema, oro, nero) · lo stagno, "Tocca l'acqua" (rosso scuro,
-  crema) · contatti (rosso, nero).
+- **Idea** (v2, dopo il feedback "molto più pulito, un tre blocchi"): tre blocchi a tutto schermo, uno per colore
+  del logo: rosso del sole, nero del contorno, crema delle lettere. Pochi elementi centrati. Sopra tutta la pagina nuotano
+  le koi fotorealistiche a strati dell'esperimento 12 del Lab (`sites/twobuttons-lab/12-koi-rosse/`) e attraversano i
+  confini tra i blocchi.
+- **Blocchi**: rosso (logo e una riga) · nero (le cinque varietà) · crema (contatti da fornire e nota sul concept).
+- **Colori delle koi**: lo shader riconverte in sRGB l'uscita (`#include <colorspace_fragment>`). Senza questa riga la
+  v1 mostrava koi grigie e spente.
 - **Koi**: canvas fisso sopra i blocchi, che non intercetta clic e selezione. Scorrendo restano un po' indietro (spinta
   limitata per frame). Clic o tocco: un anello e le koi vicine scappano verso il fondo; col mouse, una koi tenuta
   premuta sale e segue il puntatore. Su telefono 4 koi e niente guida (il dito serve a scorrere).

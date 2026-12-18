@@ -217,6 +217,9 @@ const KOI_FRAG = /* glsl */`
     vec3 water = vec3(0.5, 0.04, 0.06);
     col = mix(col, water, uDepth * 0.42) * (1.0 - 0.18 * uDepth);
     gl_FragColor = vec4(col, a * uAlpha);
+    // le texture sRGB arrivano allo shader in spazio lineare: vanno riconvertite per lo schermo,
+    // altrimenti i bianchi diventano grigi e i colori si spengono
+    #include <colorspace_fragment>
   }
 `;
 

@@ -1,102 +1,55 @@
-/* Koi Italia — concept. Sezioni fatte di 2–3 blocchi di colore pieno; le koi nuotano sopra tutta la pagina. */
+/* Koi Italia — concept. Tre blocchi a tutto schermo, un colore pieno ciascuno; le koi nuotano sopra tutta la pagina. */
 @font-face { font-family: 'Big Shoulders Display'; font-style: normal; font-weight: 900; font-display: swap; src: url('fonts/big-shoulders-display-900-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Big Shoulders Display'; font-style: normal; font-weight: 900; font-display: swap; src: url('fonts/big-shoulders-display-900-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'PT Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('fonts/pt-serif-400i-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
 @font-face { font-family: 'PT Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('fonts/pt-serif-400i-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
-  /* colori presi dal logo (sole rosso, contorno nero, lettere bianche) e dalle koi */
+  /* dal logo: rosso del sole, nero del contorno, crema delle lettere */
   --red: #c8141c;
-  --deep: #5e050a;
   --ink: #111012;
   --cream: #f3ece0;
-  --gold: #e2a41f;
-  --gap: 0px;
-  --pad: clamp(22px, 3.4vw, 56px);
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --serif: 'PT Serif', Georgia, serif;
   --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-html { background: var(--ink); }
+html { background: var(--red); }
 body { color: var(--ink); font: 400 17px/1.55 var(--sans); }
-/* le koi stanno SOPRA i blocchi: il canvas non intercetta nulla */
+/* le koi stanno sopra i blocchi; il canvas non intercetta nulla */
 #gl { z-index: 5; opacity: 0; transition: opacity 1.2s ease; }
 .is-on #gl { opacity: 1; }
 body.on-koi, body.is-leading { cursor: pointer; }
 
-/* ---- sezioni e blocchi ---- */
-.sec { display: grid; gap: var(--gap); }
-.blk { position: relative; padding: var(--pad); display: flex; flex-direction: column; overflow: hidden; }
-.blk--red { background: var(--red); color: #fff7f0; }
-.blk--deep { background: var(--deep); color: #fbe9e3; }
+.blk { position: relative; min-height: 100svh; padding: clamp(28px, 5vw, 72px); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: clamp(18px, 2.4vh, 28px); }
+.blk--red { background: var(--red); color: #fff6ef; }
 .blk--ink { background: var(--ink); color: var(--cream); }
 .blk--cream { background: var(--cream); color: var(--ink); }
-.blk--gold { background: var(--gold); color: #1a1206; }
 
-.sec--hero { min-height: 100svh; grid-template-columns: 1fr minmax(240px, 30%); grid-template-rows: 1fr auto; }
-.blk--hero-main { grid-row: 1 / 3; justify-content: space-between; }
-.blk--hero-side { justify-content: flex-end; }
-.blk--hero-foot { justify-content: space-between; gap: 28px; min-height: 34svh; }
+.logo { width: clamp(220px, 26vw, 380px); height: auto; }
+.cap { margin: 0; font: 400 clamp(18px, 1.5vw, 22px)/1.3 var(--serif); font-style: italic; }
+.scroll { position: absolute; bottom: clamp(22px, 4vh, 40px); left: 0; right: 0; margin: 0;
+  font: 900 13px/1 var(--display); letter-spacing: .24em; text-transform: uppercase; opacity: .85; }
 
-.sec--var { min-height: 100svh; grid-template-columns: 1.1fr 1fr 1fr; }
-.blk--var-intro { justify-content: space-between; }
-.blk--var-a, .blk--var-b { justify-content: flex-end; }
+.label { margin: 0; font: 900 14px/1 var(--display); letter-spacing: .24em; text-transform: uppercase; opacity: .8; }
+.names { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .6em;
+  font: 900 clamp(44px, 6vw, 96px)/1 var(--display); text-transform: uppercase; }
+.ph { margin: 0; font: 400 clamp(22px, 2vw, 30px)/1.25 var(--serif); font-style: italic; }
+.credit { position: absolute; bottom: clamp(18px, 3vh, 32px); left: 24px; right: 24px; margin: 0; font-size: 12px; color: #5d5852; }
 
-.sec--pond { min-height: 110svh; grid-template-columns: 1fr minmax(260px, 28%); }
-.blk--pond-main { justify-content: space-between; }
-.blk--pond-side { justify-content: flex-end; }
+@media (max-width: 760px) {
+  .names { flex-direction: column; gap: .05em; }
+}
 
-.sec--contact { min-height: 80svh; grid-template-columns: 1fr 1fr; }
-.blk--contact-a, .blk--contact-b { justify-content: space-between; gap: 18px; }
-
-/* ---- tipografia ---- */
-.logo { width: clamp(180px, 22vw, 330px); height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .18)); }
-.logo--small { width: clamp(140px, 14vw, 200px); filter: none; }
-.display { margin: 0; font: 900 clamp(110px, 21vw, 360px)/.8 var(--display); text-transform: uppercase; letter-spacing: 0; }
-.display .line { display: block; }
-.display--m { font-size: clamp(64px, 8.5vw, 150px); line-height: .86; }
-.display--xl { font-size: clamp(110px, 19vw, 330px); }
-.lead { margin: 0; max-width: 26ch; font: 400 clamp(22px, 2.1vw, 32px)/1.2 var(--serif); font-style: italic; }
-.body { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.3vw, 20px); }
-.kicker { margin: 0 0 auto; font: 900 22px/1 var(--display); letter-spacing: .04em; }
-
-.vlist { list-style: none; margin: 0; padding: 0; font: 900 clamp(40px, 4.6vw, 76px)/.95 var(--display); text-transform: uppercase; }
-.vlist li { opacity: 1; }
-.vlist li:nth-child(odd) { color: #ff4a50; } /* rosso schiarito: sul nero il rosso del logo non basta per il contrasto */
-
-.hint { display: flex; gap: 12px; align-items: baseline; margin: 0; max-width: 30ch; font: 400 clamp(19px, 1.5vw, 23px)/1.3 var(--serif); font-style: italic; }
-.hint__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--red); transform: translateY(-1px); }
-.scroll { margin: 0; font: 900 16px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; }
-
-.vars { margin: 0; display: grid; gap: clamp(22px, 3vh, 40px); }
-.var dt { font: 900 clamp(44px, 4.4vw, 76px)/.9 var(--display); text-transform: uppercase; }
-.var dd { margin: 8px 0 0; max-width: 28ch; font: 400 clamp(18px, 1.35vw, 21px)/1.35 var(--serif); font-style: italic; }
-
-.placeholder { margin: 0; font: 400 clamp(22px, 2vw, 30px)/1.2 var(--serif); font-style: italic; opacity: .85; }
-.credit { margin: 0; max-width: 40ch; font-size: 13px; opacity: .6; }
-
-/* anello del tocco sull'acqua */
+/* anello del tocco */
 .ring { position: fixed; z-index: 6; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 1.5px solid rgba(255, 255, 255, .85);
   border-radius: 50%; pointer-events: none; }
 
-/* ---- telefono: i blocchi si impilano ---- */
-@media (max-width: 760px) {
-  .sec--hero, .sec--var, .sec--pond, .sec--contact { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; }
-  .blk--hero-main { grid-row: auto; min-height: 78svh; }
-  .blk--hero-side { min-height: 42svh; }
-  .blk--hero-foot { min-height: 30svh; }
-  .blk--var-intro { min-height: 60svh; gap: 40px; }
-  .blk--var-a, .blk--var-b { min-height: 56svh; }
-  .blk--pond-main { min-height: 80svh; }
-  .blk--contact-a, .blk--contact-b { min-height: 42svh; }
-  .kicker { margin-bottom: 28px; }
-}
-
-/* senza WebGL o con movimento ridotto: tre koi ferme sull'apertura */
+/* senza WebGL o con movimento ridotto: tre koi ferme sul primo blocco */
 .still { display: none; }
 .no-webgl .still, .koi-still .still { display: block; position: absolute; inset: 0 0 auto; height: 100svh; z-index: 4; pointer-events: none; overflow: hidden; }
-.still__k { position: absolute; height: auto; filter: drop-shadow(16px 24px 18px rgba(0, 0, 0, .35)); }
-.still__k--1 { width: min(44vw, 600px); left: 34%; top: 8%; transform: rotate(-14deg); }
-.still__k--2 { width: min(34vw, 460px); left: 52%; top: 56%; transform: rotate(170deg); }
-.still__k--3 { width: min(30vw, 400px); left: 6%; top: 62%; transform: rotate(10deg); }
+.still__k { position: absolute; height: auto; filter: drop-shadow(16px 24px 18px rgba(0, 0, 0, .3)); }
+.still__k--1 { width: min(40vw, 560px); left: 4%; top: 8%; transform: rotate(-14deg); }
+.still__k--2 { width: min(32vw, 440px); right: 3%; top: 58%; transform: rotate(170deg); }
+.still__k--3 { width: min(28vw, 380px); left: 10%; bottom: 6%; transform: rotate(8deg); }
