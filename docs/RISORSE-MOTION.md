@@ -26,10 +26,11 @@ Obiettivo: alzare la qualità (niente grafiche "slop"), prendendo idee, ritmo e 
 | [tympanus.net/codrops](https://tympanus.net/codrops/) | Demo e tutorial WebGL, shader e GSAP | **Vanilla JS**, Three.js, GSAP: il più vicino al nostro stack | Gratis; licenza delle demo da controllare demo per demo (di solito MIT, alcune solo uso personale) | Nessuno: codice su GitHub | Transizioni di immagini con shader, gallerie 3D, distorsioni allo scroll, effetti di testo cinetico |
 | [reactbits.dev](https://reactbits.dev/) | Effetti di testo, sfondi animati e WebGL, componenti | React; ogni componente ha variante JS+CSS e Tailwind | Gratis, open source (licenza MIT + Commons Clause, da verificare) | CLI shadcn/jsrepo (`npx shadcn@latest add …`) | Split/blur/scramble text, sfondi Aurora/Silk/Particles/Threads, cursori, scroll velocity |
 | [magicui.design](https://magicui.design/) | Componenti animati su shadcn | React, Tailwind, Motion | Gratis (MIT) + Pro a pagamento per template | Registry shadcn; **MCP ufficiale** (`@magicuidesign/mcp`) da collegare come connettore se serve | Marquee, number ticker, text reveal, globe, bento grid, border beam, shimmer |
-| [animmasterlib.dev](https://animmasterlib.dev/) | Libreria di animazioni indicata dal committente | **Da verificare** | **Da verificare** | **Da verificare** | — |
+| [21st.dev](https://21st.dev/) | Marketplace community di componenti UI (hero, sfondi, testi, shader) | React, Tailwind, shadcn | Componenti gratuiti, ognuno con la licenza del suo autore; MCP "Magic" con piano gratuito limitato e piano a pagamento (da verificare) | Registry shadcn (`npx shadcn@latest add "https://21st.dev/r/…"`); MCP Magic (`@21st-dev/magic`, richiede chiave API) | Hero animate, sfondi shader, card 3D, effetti di testo: si sceglie per idea e si riscrive |
+| [animasterlib.dev](https://animasterlib.dev/) | Libreria di animazioni indicata dal committente (nome confermato dal committente) | **Da verificare** | **Da verificare** | **Da verificare** | — |
 
 Note di verifica (2026-12-18): dal container di sviluppo i quattro domini non sono raggiungibili (rete limitata), quindi
-i dati sopra vengono da ricerche web e da listini di terzi. Vanno confermati aprendo i siti; animmasterlib.dev non
+i dati sopra vengono da ricerche web e da listini di terzi. Vanno confermati aprendo i siti; animasterlib.dev non
 compare nei motori di ricerca.
 
 ## Candidate da valutare (proposte, non ancora attive)
@@ -39,7 +40,6 @@ Il committente le controlla; quelle approvate passano nella tabella "Risorse att
 | Dominio | Perché |
 |---|---|
 | [motion-primitives.com](https://motion-primitives.com/) | Primitive di motion pulite, open source |
-| [21st.dev](https://21st.dev/) | Marketplace di componenti con MCP "Magic" per agenti AI |
 | [cult-ui.com](https://www.cult-ui.com/) | Componenti animati shadcn, gratis |
 | [gsap.com/showcase](https://gsap.com/showcase/) | Siti reali costruiti con GSAP |
 | [awwwards.com](https://www.awwwards.com/) e [godly.website](https://godly.website/) | Riferimenti di qualità per direzione visiva e ritmo |
