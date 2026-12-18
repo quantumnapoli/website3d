@@ -21,6 +21,12 @@
   <header class="nav">
     <a class="nav__logo" href="#b1">DROID</a>
     <span class="nav__meta">Concept interattivo</span>
+    <div class="paint" role="group" aria-label="Colore del droide">
+      <button type="button" aria-pressed="true" aria-label="Vernice crema e arancio" style="--a:#f3eee6;--b:#ff5a1f"></button>
+      <button type="button" aria-pressed="false" aria-label="Vernice crema e blu" style="--a:#f3eee6;--b:#1c2cf5"></button>
+      <button type="button" aria-pressed="false" aria-label="Vernice rossa e nera" style="--a:#e2311d;--b:#16171b"></button>
+      <button type="button" aria-pressed="false" aria-label="Vernice grafite" style="--a:#5a5e69;--b:#15161a"></button>
+    </div>
     <span class="nav__count" aria-hidden="true"><b class="js-count">01</b> / 03</span>
   </header>
 
@@ -32,9 +38,45 @@
     </section>
 
     <section class="blk blk--2" id="b2" aria-labelledby="t2">
-      <h2 class="giant" id="t2" data-giant>SALTA</h2>
-      <p class="side side--l">Un blocco,<br>un colore pieno.</p>
-      <p class="side side--r">Lui atterra<br>con la sua ombra.</p>
+      <h2 class="giant giant--shop" id="t2" data-giant>BOTS</h2>
+      <p class="kicker">Negozio di robottini <span>· 08 modelli</span></p>
+      <div class="shop" role="region" aria-roledescription="carosello" aria-label="Robottini in vetrina" tabindex="0">
+        <div class="shop__ring">
+          <figure class="bot" data-i="0" data-name="Bolt" data-tag="Compagno da scrivania">
+            <img src="media/bots/bolt.webp" alt="Bolt: robottino arancione e bianco con un grande occhio azzurro" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+          <figure class="bot" data-i="1" data-name="Tivù" data-tag="Robot a cingoli">
+            <img src="media/bots/tivu.webp" alt="Tivù: robottino verde menta con la testa a televisore e i cingoli" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+          <figure class="bot" data-i="2" data-name="Ragno" data-tag="Esploratore a zampe">
+            <img src="media/bots/ragno.webp" alt="Ragno: robot sferico blu e oro con zampe da ragno e un occhio rosso" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+          <figure class="bot" data-i="3" data-name="Rullo" data-tag="Monoruota">
+            <img src="media/bots/rullo.webp" alt="Rullo: robottino giallo tondo che si muove su una ruota sola" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+          <figure class="bot" data-i="4" data-name="Latta" data-tag="Robot di latta a carica">
+            <img src="media/bots/latta.webp" alt="Latta: robot rosso di latta in stile vintage con la cupola trasparente" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+          <figure class="bot" data-i="5" data-name="Ronzio" data-tag="Drone a quattro eliche">
+            <img src="media/bots/ronzio.webp" alt="Ronzio: drone bianco e lilla con quattro eliche e un visore rosa" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+          <figure class="bot" data-i="6" data-name="Corazza" data-tag="Mech da collezione">
+            <img src="media/bots/corazza.webp" alt="Corazza: grosso mech verde militare con piastre arancioni" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+          <figure class="bot" data-i="7" data-name="Fido" data-tag="Cane robot">
+            <img src="media/bots/fido.webp" alt="Fido: cane robot rosa con le orecchie snodate" width="300" height="360" loading="lazy" decoding="async" draggable="false">
+          </figure>
+        </div>
+      </div>
+      <div class="shop__info" aria-live="polite">
+        <span class="shop__n"><b class="js-bot-n">01</b> / 08</span>
+        <h3 class="shop__name js-bot-name">Bolt</h3>
+        <p class="shop__tag js-bot-tag">Compagno da scrivania</p>
+      </div>
+      <div class="shop__nav">
+        <button type="button" class="shop__btn" data-d="-1" aria-label="Robottino precedente">←</button>
+        <button type="button" class="shop__btn" data-d="1" aria-label="Robottino successivo">→</button>
+      </div>
     </section>
 
     <section class="blk blk--3" id="b3" aria-labelledby="t3">

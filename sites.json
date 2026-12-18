@@ -392,7 +392,7 @@
       "status": "wip",
       "lab": false,
       "category": "3D interattivo · proposta",
-      "concept": "Tre blocchi di colore pieno con parole giganti; un droide 3D a quattro zampe (modello del committente) cammina con la sua ombra, va dove clicchi e salta al blocco successivo mentre scorri.",
+      "concept": "Tre blocchi di colore pieno con parole giganti; un droide 3D a quattro zampe (modello del committente), verniciabile dalla nav, cammina con la sua ombra, guarda il puntatore, va dove clicchi e salta al blocco successivo; nel blocco giallo un negozio di robottini con slider 3D ad anello.",
       "colors": {
         "bg": "#1c2cf5",
         "fg": "#ffe23d",

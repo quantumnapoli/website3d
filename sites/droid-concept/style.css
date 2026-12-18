@@ -49,7 +49,54 @@ body.can-walk { cursor: crosshair; }
 .mark { position: fixed; z-index: 6; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid var(--fg); border-radius: 50%;
   pointer-events: none; transform: scaleY(.45); }
 
+/* vernice del droide, nella nav */
+.paint { display: flex; gap: 6px; }
+.paint button { width: 30px; height: 30px; padding: 0; border: 2px solid var(--fg); border-radius: 50%; cursor: pointer;
+  background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); transition: transform .25s ease, border-color .5s ease; }
+.paint button:hover { transform: scale(1.12); }
+.paint button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--fg) inset; transform: scale(1.12); }
+.paint button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+/* ---------- blocco 2: negozio di robottini, slider 3D ad anello ---------- */
+.blk--2 { --cw: 240px; --ch: 300px; }
+/* main senza z-index: così lo slider e i suoi testi possono stare sopra il canvas del droide, le scritte giganti sotto */
+main { z-index: auto; }
+.giant--shop { color: transparent; -webkit-text-stroke: 3px var(--ink); transform: translateY(-4%); }
+.kicker { position: absolute; top: 88px; left: clamp(20px, 3vw, 40px); margin: 0; font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.kicker span { font-weight: 400; }
+.shop { position: absolute; z-index: 6; left: 0; right: 0; top: 70px; height: 62%; perspective: 1500px; perspective-origin: 50% 20%; touch-action: pan-y; cursor: grab; outline: none; }
+.shop.is-drag { cursor: grabbing; }
+.shop:focus-visible .bot.is-front { outline: 3px solid var(--ink); outline-offset: 6px; }
+.shop__ring { position: absolute; left: 50%; top: 52%; width: 0; height: 0; transform-style: preserve-3d; }
+.bot { position: absolute; width: var(--cw); height: var(--ch); margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+  display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 26px; background: var(--cream);
+  box-shadow: 0 18px 0 -6px rgba(13, 13, 16, .9); backface-visibility: visible; user-select: none; }
+.bot img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .18)); }
+.bot.is-front { background: #fff; }
+.shop__info { position: absolute; left: clamp(20px, 3vw, 40px); top: 50%; transform: translateY(-50%); z-index: 6; max-width: 260px; pointer-events: none; }
+.shop__n { font-weight: 700; font-size: 13px; letter-spacing: .08em; }
+.shop__name { margin: 0 0 4px; padding-top: .14em; font: 400 clamp(48px, 6vw, 96px)/.9 var(--display); text-transform: uppercase; overflow: hidden; }
+.shop__name .c { display: inline-block; }
+.shop__tag { margin: 0; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.shop__nav { position: absolute; right: clamp(20px, 3vw, 40px); top: 50%; transform: translateY(-50%); z-index: 6; display: flex; gap: 10px; }
+.shop__btn { width: 58px; height: 58px; border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow); color: var(--ink);
+  font: 700 22px/1 var(--mono); cursor: pointer; transition: background .2s ease, color .2s ease, transform .2s ease; }
+.shop__btn:hover, .shop__btn:focus-visible { background: var(--ink); color: var(--yellow); outline: none; }
+.shop__btn:active { transform: scale(.92); }
+
 @media (max-width: 760px) {
+  .blk--2 { --cw: 150px; --ch: 190px; }
+  .giant--shop { -webkit-text-stroke-width: 2px; transform: translateY(-22%); }
+  .kicker { top: 74px; }
+  .kicker span { display: none; }
+  .shop { top: 60px; height: 46%; }
+  .shop__ring { top: 52%; }
+  .shop__info { left: 0; right: 0; top: auto; bottom: 22px; transform: none; max-width: none; text-align: center; }
+  .shop__name { font-size: 46px; }
+  .shop__nav { left: 12px; right: 12px; top: 34%; justify-content: space-between; pointer-events: none; }
+  .shop__btn { width: 46px; height: 46px; font-size: 18px; pointer-events: auto; }
+  .paint { gap: 4px; }
+  .paint button { width: 26px; height: 26px; }
   .giant { font-size: 34vw; transform: translateY(-14%); }
   .blk--3 .giant { font-size: 24vw; }
   .nav__meta { display: none; }
