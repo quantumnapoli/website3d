@@ -3,7 +3,7 @@
 // la piega a onda lungo la spina (più in coda che in testa) e la curva verso il lato in cui vira.
 // Acqua: la scena (logo compreso) viene disegnata in una texture e poi ripassata con uno shader di gocce:
 // piccole gocce cadono da sole e dove si preme; i loro anelli fitti e brevi deformano appena anche il logo.
-// Una carpa premuta si afferra, si trascina e si lancia; poi riprende a nuotare.
+// Premendo una carpa la si guida: segue piano il dito nuotando, senza scatti; lasciata, riprende a vagare.
 import {
   THREE, gsap, createStage, webglAvailable, noWebGLFallback, loadTexture, isMobile, reducedMotion,
 } from './_shared/engine/core.js';
@@ -256,7 +256,7 @@ async function build() {
     return {
       k, u, body, shadow, aspect, mask: maskOf(tex.image),
       x: 0, y: 0, th: 0, v: 0, w: 0, turn: 0, seed: Math.random() * 100, flee: 0, inAt: 0, live: false,
-      grab: false, lift: 0, tv: null, off: { x: 0, y: 0 },
+      lead: false,
     };
   });
 
@@ -310,8 +310,8 @@ async function build() {
   };
 
   /* ---- puntatore: fuga, presa, lancio, onde ---- */
-  const ptr = { x: 0, y: 0, px: 0, py: 0, on: false, hist: [] };
-  let held = null, lastTrail = 0, topOrder = fish.length;
+  const ptr = { x: 0, y: 0, px: 0, py: 0, on: false };
+  let held = null, topOrder = fish.length;
   const setPtr = (e) => {
     ptr.px = e.clientX; ptr.py = e.clientY;
     ptr.x = toWorldX(e.clientX); ptr.y = toWorldY(e.clientY);
@@ -331,16 +331,13 @@ async function build() {
   };
   window.addEventListener('pointerdown', (e) => {
     setPtr(e); ptr.on = true;
-    ptr.hist = [{ x: ptr.x, y: ptr.y, t: performance.now() }];
     const f = fishAt(ptr.x, ptr.y);
     if (f) {
-      // presa: la carpa sale sopra le altre, si solleva dall'acqua e si dimena
-      held = f; f.grab = true; f.tv = null;
-      f.off = { x: f.x - ptr.x, y: f.y - ptr.y };
+      // guida: la carpa non si afferra, segue piano il dito nuotando, finché non lo si stacca
+      held = f; f.lead = true;
       f.body.renderOrder = ++topOrder;
-      gsap.to(f, { lift: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
-      ripple(e.clientX, e.clientY, 0.5);
-      document.body.classList.add('is-grabbing');
+      ripple(e.clientX, e.clientY, 0.4);
+      document.body.classList.add('is-leading');
     } else {
       // al click cadono due o tre gocce vicine, una dopo l'altra
       ripple(e.clientX, e.clientY, 1);
@@ -353,27 +350,16 @@ async function build() {
   }, { passive: true });
   window.addEventListener('pointermove', (e) => {
     setPtr(e); ptr.on = true;
-    const t = performance.now();
-    ptr.hist.push({ x: ptr.x, y: ptr.y, t });
-    while (ptr.hist.length > 2 && t - ptr.hist[0].t > 90) ptr.hist.shift();
-    if (held && t - lastTrail > 120) { lastTrail = t; ripple(e.clientX, e.clientY, 0.3); }
     if (!held && e.pointerType === 'mouse') document.body.classList.toggle('on-koi', !!fishAt(ptr.x, ptr.y));
   }, { passive: true });
   const release = (e) => {
     if (e && e.pointerType === 'touch') ptr.on = false;
     if (!held) return;
     const f = held; held = null;
-    document.body.classList.remove('is-grabbing');
-    // lancio: velocità degli ultimi 90 ms del puntatore
-    const h = ptr.hist, a = h[0], b = h[h.length - 1], dt = Math.max(0.016, (b.t - a.t) / 1000);
-    let vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
-    const sp = Math.hypot(vx, vy), max = view.w * 1.4;
-    if (sp > max) { vx *= max / sp; vy *= max / sp; }
-    f.grab = false;
-    f.tv = { x: vx, y: vy };
-    if (Math.hypot(vx, vy) > 0.2) f.th = Math.atan2(vy, vx);
-    // ricade in acqua: un tonfo dove tocca
-    gsap.to(f, { lift: 0, duration: 0.45, ease: 'power2.in', overwrite: 'auto', onComplete: () => ripple(...toPx(f.x, f.y), 0.9) });
+    document.body.classList.remove('is-leading');
+    // lasciata: riprende a vagare da dove si trova, con la velocità che aveva
+    f.lead = false;
+    f.inAt = now - 3;
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
@@ -419,6 +405,29 @@ async function build() {
     f.y += Math.sin(f.th) * f.v * dt;
   };
 
+  // guidata dal dito: vira verso il puntatore con la stessa morbidezza del nuoto libero (niente scatti),
+  // accelera poco se il dito è lontano e rallenta quando lo raggiunge, girandogli attorno pigra
+  const follow = (f, i, t, dt) => {
+    const dx = ptr.x - f.x, dy = ptr.y - f.y, d = Math.hypot(dx, dy);
+    let want = wrapA(Math.atan2(dy, dx) - f.th) * 1.3;
+    const near = THREE.MathUtils.clamp(1 - d / (f.L * 0.5), 0, 1);
+    want = want * (1 - near) + (f.w >= 0 ? 0.55 : -0.55) * near; // vicino al dito: un giro largo
+    want += 0.18 * Math.sin((t + f.seed) * 0.9); // un filo di ondeggiare anche mentre segue
+    for (let j = 0; j < fish.length; j++) {
+      const o = fish[j];
+      if (j === i || !o.live) continue;
+      const ox = f.x - o.x, oy = f.y - o.y, od = Math.hypot(ox, oy), lim = (f.L + o.L) * 0.3;
+      if (od < lim && od > 1e-4) want += wrapA(Math.atan2(oy, ox) - f.th) * 0.4 * (1 - od / lim);
+    }
+    want = THREE.MathUtils.clamp(want, -1.1, 1.1);
+    f.w += (want - f.w) * Math.min(1, dt * 1.4);
+    f.th += f.w * dt;
+    const target = f.speed * THREE.MathUtils.clamp(0.55 + d / (f.L * 1.6), 0.55, 1.6);
+    f.v += (target - f.v) * Math.min(1, dt * 0.9);
+    f.x += Math.cos(f.th) * f.v * dt;
+    f.y += Math.sin(f.th) * f.v * dt;
+  };
+
   // gocce che cadono da sole: rade, in punti a caso, ogni tanto una coppia
   let nextDrop = 1.5;
   const rain = (t) => {
@@ -436,32 +445,9 @@ async function build() {
       const f = fish[i];
       if (!f.live) continue;
       let push = 1;
-      if (f.grab) {
-        // in mano: segue il dito con un poco di ritardo e punta dove va
-        const tx = ptr.x + f.off.x, ty = ptr.y + f.off.y;
-        const nx = f.x + (tx - f.x) * Math.min(1, dt * 16), ny = f.y + (ty - f.y) * Math.min(1, dt * 16);
-        const mvx = (nx - f.x) / Math.max(dt, 1e-3), mvy = (ny - f.y) / Math.max(dt, 1e-3);
-        if (Math.hypot(mvx, mvy) > f.speed * 0.5) {
-          const dTh = wrapA(Math.atan2(mvy, mvx) - f.th) * Math.min(1, dt * 6);
-          f.th += dTh; f.w = dTh / Math.max(dt, 1e-3) * 0.5;
-        } else f.w *= 0.9;
-        f.x = nx; f.y = ny;
-        push = 3.2; // si dimena
-      } else if (f.tv) {
-        // lanciata: scivola per inerzia, rimbalza sui bordi, poi riprende a nuotare
-        f.x += f.tv.x * dt; f.y += f.tv.y * dt;
-        const hw = view.w / 2 - f.L * 0.2, hh = view.h / 2 - f.L * 0.2;
-        if ((f.x > hw && f.tv.x > 0) || (f.x < -hw && f.tv.x < 0)) { f.tv.x *= -0.55; ripple(...toPx(f.x, f.y), 0.5); }
-        if ((f.y > hh && f.tv.y > 0) || (f.y < -hh && f.tv.y < 0)) { f.tv.y *= -0.55; ripple(...toPx(f.x, f.y), 0.5); }
-        const sp = Math.hypot(f.tv.x, f.tv.y);
-        if (sp > 0.05) {
-          const dTh = wrapA(Math.atan2(f.tv.y, f.tv.x) - f.th) * Math.min(1, dt * 5);
-          f.th += dTh; f.w = dTh / Math.max(dt, 1e-3) * 0.4;
-        }
-        const k = Math.exp(-dt * 1.7);
-        f.tv.x *= k; f.tv.y *= k;
-        push = 1 + Math.min(3, sp / f.speed);
-        if (sp < f.speed * 1.2) { f.v = Math.max(sp, f.speed); f.tv = null; f.flee = 0.8; f.inAt = t - 3; }
+      if (f.lead) {
+        follow(f, i, t, dt);
+        push = f.v / f.speed;
       } else {
         swim(f, i, t, dt);
         push = f.v / f.speed;
@@ -472,15 +458,10 @@ async function build() {
       f.turn += (THREE.MathUtils.clamp(f.w * 0.16, -0.22, 0.22) - f.turn) * Math.min(1, dt * 4);
       f.u.uTurn.value = f.turn;
       f.u.uTime.value = t;
-      // sollevata dall'acqua: un poco più grande, ombra più lontana e più morbida
-      const s = 1 + f.lift * 0.08;
-      f.body.scale.set(s, s, 1);
       f.body.position.set(f.x, f.y, 0);
       f.body.rotation.z = f.th;
-      const off = 0.08 + f.lift * 0.14;
-      f.shadow.position.set(f.x + f.L * off * 0.6, f.y - f.L * off, 0);
+      f.shadow.position.set(f.x + f.L * 0.048, f.y - f.L * 0.08, 0);
       f.shadow.rotation.z = f.th;
-      f.u.uSoft.value = 3.5 + f.lift * 1.5;
     }
     post.uniforms.uTime.value = t;
     renderer.setRenderTarget(rt);

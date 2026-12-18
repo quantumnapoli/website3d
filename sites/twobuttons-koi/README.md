@@ -42,10 +42,10 @@ slug `twobuttons-koi`.
   committente l'acqua è leggera e raccolta: piccole gocce cadono da sole ogni tanto e dove si preme (due o tre vicine),
   ognuna apre pochi anelli fitti che si spengono in un paio di secondi e spostano appena i pixel, logo compreso. Finita la composizione il logo SVG viene trasformato in
   un'immagine nitida e messo nella scena; quello in pagina resta nascosto per il layout e per lo screen reader.
-- **Prendere e lanciare**: premendo su una carpa (si controlla la sua sagoma, non il rettangolo) la si afferra: sale
-  sopra le altre, si solleva (più grande, ombra più lontana e sfocata) e si dimena; si trascina e, lasciandola, parte
-  con la velocità del gesto, rimbalza sui bordi con un'onda, ricade con un tonfo e riprende a nuotare. Mentre la si
-  trascina lascia una scia di piccole onde. Le altre carpe si scansano dal puntatore. Su telefono vale il dito.
+- **Guidare una carpa**: su richiesta del committente le carpe non si afferrano né si lanciano. Tenendo premuta una
+  carpa (si controlla la sua sagoma, non il rettangolo) lei segue il dito nuotando: vira con la stessa morbidezza del
+  nuoto libero, accelera appena se il dito è lontano e quando lo raggiunge gli gira attorno pigra. Lasciata, riprende
+  a vagare. Le altre si scansano dal puntatore. Su telefono vale il dito.
 - **Palette e font**: carta `#fbfaf7`, colori del logo: inchiostro `#060607`, blu `#2438d9`, rosso `#ff304f`.
 - **Call to action**: no, per ora è solo l'intro.
 
