@@ -14,17 +14,18 @@
 }
 
 html, body { height: 100%; }
-body { background: var(--paper); color: var(--ink); font-family: var(--font); overflow: hidden; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.on-koi { cursor: grab; }
+body.is-grabbing { cursor: grabbing; }
 
-#gl, #gl-top { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
-#gl { z-index: 0; }
-#gl-top { z-index: 2; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
 
 .intro { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; }
 
 /* il logo definitivo in SVG: una traccia per lettera, le due "o" blu e rossa sovrapposte */
 .logo { margin: 0; line-height: 0; }
 .logo__svg { display: block; width: min(76vw, 1180px, 150vh); height: auto; overflow: visible; }
+.logo-gl .logo__svg { visibility: hidden; } /* il logo ora è nella scena 3D */
 .lg { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
 
 .tag { position: fixed; z-index: 3; right: clamp(20px, 6vw, 96px); bottom: clamp(24px, 9vh, 110px); margin: 0;

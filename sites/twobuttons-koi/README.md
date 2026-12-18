@@ -38,8 +38,14 @@ slug `twobuttons-koi`.
   morbido con richiamo verso lo schermo e separazione tra carpe dello stesso piano.
 - **Piani**: due canvas WebGL, uno sotto e uno sopra il logo in HTML (kohaku e nera-oro sopra, le altre sotto); su richiesta del committente la kohaku è più grande delle altre (1,6×);
   le ombre morbide (mip alto della stessa immagine) cadono tutte sul fondo.
-- **Interazione**: le carpe si scansano dal puntatore e accelerano; al click o al tocco un'onda si allarga
-  sull'acqua e le carpe vicine scattano via. Su telefono vale il dito (pointer events).
+- **Acqua**: la scena (logo compreso) si disegna in una texture e passa per uno shader di onde. Premendo sul fondo
+  parte un'onda lenta e larga che rifrange tutto ciò che c'è sotto, con i tre colori un poco separati, creste chiare e
+  valli azzurrate: il logo si deforma come sott'acqua. Finita la composizione il logo SVG viene trasformato in
+  un'immagine nitida e messo nella scena; quello in pagina resta nascosto per il layout e per lo screen reader.
+- **Prendere e lanciare**: premendo su una carpa (si controlla la sua sagoma, non il rettangolo) la si afferra: sale
+  sopra le altre, si solleva (più grande, ombra più lontana e sfocata) e si dimena; si trascina e, lasciandola, parte
+  con la velocità del gesto, rimbalza sui bordi con un'onda, ricade con un tonfo e riprende a nuotare. Mentre la si
+  trascina lascia una scia di piccole onde. Le altre carpe si scansano dal puntatore. Su telefono vale il dito.
 - **Palette e font**: carta `#fbfaf7`, colori del logo: inchiostro `#060607`, blu `#2438d9`, rosso `#ff304f`.
 - **Call to action**: no, per ora è solo l'intro.
 

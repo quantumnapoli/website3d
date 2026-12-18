@@ -1,7 +1,9 @@
-// Two Buttons — Koi: il logo si compone lettera per lettera, poi sei carpe nuotano sopra e sotto la scritta.
+// Two Buttons — Koi: il logo si compone lettera per lettera, poi sei carpe nuotano SOPRA il logo.
 // Ogni carpa è UNA sola immagine (PNG trasparente, Nano Banana 3) su un piano suddiviso: il vertex shader
 // la piega a onda lungo la spina (più in coda che in testa) e la curva verso il lato in cui vira.
-// Il nuoto è un "wander" con sterzata morbida; le carpe si scansano dal puntatore o dal dito.
+// Acqua: la scena (logo compreso) viene disegnata in una texture e poi ripassata con uno shader di onde:
+// premendo sul fondo l'acqua si increspa, rifrange e deforma anche il logo.
+// Una carpa premuta si afferra, si trascina e si lancia; poi riprende a nuotare.
 import {
   THREE, gsap, createStage, webglAvailable, noWebGLFallback, loadTexture, isMobile, reducedMotion,
 } from './_shared/engine/core.js';
@@ -9,20 +11,21 @@ import {
 const $ = (s) => document.querySelector(s);
 const html = document.documentElement;
 
-// le sei carpe: file, lunghezza relativa, piano (top = sopra la scritta), velocità relativa
+// le sei carpe: file, lunghezza relativa, velocità relativa
 const KOI = [
-  { src: 'media/koi/koi-kohaku.webp', len: 1.6, top: true, speed: 0.8 }, // la protagonista, più grande,
-  { src: 'media/koi/koi-black.webp', len: 0.68, top: true, speed: 1.15 },
-  { src: 'media/koi/koi-red.webp', len: 0.82, top: false, speed: 0.95 },
-  { src: 'media/koi/koi-gold.webp', len: 0.78, top: false, speed: 1.05 },
-  { src: 'media/koi/koi-blue.webp', len: 0.74, top: false, speed: 0.9 },
-  { src: 'media/koi/koi-platinum.webp', len: 0.86, top: false, speed: 0.85 },
+  { src: 'media/koi/koi-kohaku.webp', len: 1.6, speed: 0.8 }, // la protagonista, più grande
+  { src: 'media/koi/koi-black.webp', len: 0.68, speed: 1.15 },
+  { src: 'media/koi/koi-red.webp', len: 0.82, speed: 0.95 },
+  { src: 'media/koi/koi-gold.webp', len: 0.78, speed: 1.05 },
+  { src: 'media/koi/koi-blue.webp', len: 0.74, speed: 0.9 },
+  { src: 'media/koi/koi-platinum.webp', len: 0.86, speed: 0.85 },
 ];
 // su telefono ne bastano quattro: lo schermo è stretto e le carpe restano grandi
 const ACTIVE = isMobile ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5];
+const MAX_RIPPLES = 10;
 
 /* ------------------------------------------------------------------ */
-/* Composizione del logo                                               */
+/* Composizione del logo (SVG in pagina, una traccia per lettera)      */
 /* ------------------------------------------------------------------ */
 function composeLogo() {
   html.classList.add('is-on');
@@ -42,10 +45,31 @@ function composeLogo() {
     .from('.js-tag', { autoAlpha: 0, y: 14, duration: 0.9, ease: 'power3.out' }, 1.2);
 }
 
+// il logo SVG diventa un'immagine nitida (alla densità dello schermo) da mettere nella scena
+function rasterLogo(svg, scale) {
+  const r = svg.getBoundingClientRect();
+  const w = Math.round(r.width * scale), h = Math.round(r.height * scale);
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('width', w); clone.setAttribute('height', h);
+  clone.querySelectorAll('[style]').forEach((n) => n.removeAttribute('style'));
+  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      res({ canvas: c, rect: r });
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+
 /* ------------------------------------------------------------------ */
-/* Shader della carpa                                                  */
+/* Shader                                                              */
 /* ------------------------------------------------------------------ */
-const VERT = /* glsl */`
+const KOI_VERT = /* glsl */`
   uniform vec2 uSize;     // lunghezza e larghezza della carpa (mondo)
   uniform float uPhase;   // fase dell'onda, avanza con il nuoto
   uniform float uAmp;     // ampiezza dell'onda, in frazioni di lunghezza
@@ -77,14 +101,15 @@ const VERT = /* glsl */`
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
   }
 `;
-const FRAG = /* glsl */`
+const KOI_FRAG = /* glsl */`
   uniform sampler2D uMap;
   uniform float uShadow;  // 1 = ombra morbida sul fondo
+  uniform float uSoft;    // sfocatura dell'ombra (più alta quando la carpa è sollevata)
   uniform float uAlpha;
   varying vec2 vUv;
   void main() {
     if (uShadow > 0.5) {
-      float a = texture2D(uMap, vUv, 3.5).a;   // mip alto = ombra sfocata
+      float a = texture2D(uMap, vUv, uSoft).a;   // mip alto = ombra sfocata
       gl_FragColor = vec4(0.07, 0.08, 0.12, a * 0.13 * uAlpha);
     } else {
       vec4 c = texture2D(uMap, vUv);
@@ -94,13 +119,76 @@ const FRAG = /* glsl */`
   }
 `;
 
+// passaggio finale: l'acqua. Ogni onda è un anello che si allarga e si smorza;
+// sposta i pixel della scena (rifrazione, con i tre colori un poco separati) e li illumina sulle creste.
+const POST_VERT = /* glsl */`
+  varying vec2 vUv;
+  void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+const POST_FRAG = /* glsl */`
+  uniform sampler2D uScene;
+  uniform vec2 uRes;                    // pixel CSS dello schermo
+  uniform float uTime;
+  uniform vec4 uRip[${MAX_RIPPLES}];   // x, y (px), istante di nascita, forza
+  varying vec2 vUv;
+
+  // altezza dell'acqua in un punto (px)
+  float height(vec2 p) {
+    float h = 0.0;
+    for (int i = 0; i < ${MAX_RIPPLES}; i++) {
+      vec4 r = uRip[i];
+      if (r.w <= 0.0) continue;
+      float age = uTime - r.z;
+      if (age < 0.0 || age > 6.0) continue;
+      float d = distance(p, r.xy);
+      float front = age * 330.0;                  // il fronte corre a 330 px/s
+      float width = 110.0 + age * 120.0;          // e si allarga
+      float x = d - front;
+      float env = exp(-x * x / (width * width)) * exp(-age * 0.55) * r.w;
+      // dentro l'anello resta l'acqua mossa, che si calma piano
+      float inner = smoothstep(front, 0.0, d) * exp(-age * 0.95) * 0.6 * r.w;
+      h += env * sin(x * 0.045) + inner * sin(d * 0.06 - age * 6.0);
+    }
+    return h;
+  }
+
+  void main() {
+    vec2 p = vUv * uRes;
+    float h = height(p);
+    float hx = height(p + vec2(2.0, 0.0)) - h;
+    float hy = height(p + vec2(0.0, 2.0)) - h;
+    vec2 grad = vec2(hx, hy) * 0.5;
+    // rifrazione: i pixel si spostano lungo la pendenza dell'onda (in px), il rosso un po' più del blu
+    vec2 off = grad * 620.0 / uRes;
+    vec4 c;
+    c.r = texture2D(uScene, vUv + off * 1.12).r;
+    c.g = texture2D(uScene, vUv + off).g;
+    c.b = texture2D(uScene, vUv + off * 0.88).b;
+    c.a = texture2D(uScene, vUv + off).a;
+    // luce sull'acqua: creste chiare e valli appena azzurrate, anche sul fondo bianco
+    vec3 n = normalize(vec3(-grad * 12.0, 1.0));
+    float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 28.0);
+    float shade = clamp(dot(n.xy, vec2(0.6, -0.55)) * 3.4, -1.0, 1.0);
+    float hl = clamp(spec * 0.85 + max(shade, 0.0) * 0.3, 0.0, 0.9);
+    float dk = clamp(-shade * 0.32, 0.0, 0.5);
+    vec3 tint = vec3(0.36, 0.48, 0.62);       // valli: un velo d'acqua azzurra
+    // la scena è premoltiplicata: velo e luce si stendono sopra come strati
+    c.rgb = c.rgb * (1.0 - dk) + tint * dk;  c.a = c.a * (1.0 - dk) + dk;
+    c.rgb = c.rgb * (1.0 - hl) + vec3(1.0) * hl; c.a = c.a * (1.0 - hl) + hl;
+    // da lineare a sRGB (togliendo e rimettendo la premoltiplicazione)
+    vec3 col = c.a > 0.0 ? c.rgb / c.a : vec3(0.0);
+    col = mix(col * 12.92, 1.055 * pow(col, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, col));
+    gl_FragColor = vec4(col * c.a, c.a);
+  }
+`;
+
 /* ------------------------------------------------------------------ */
 /* Scena                                                               */
 /* ------------------------------------------------------------------ */
 async function build() {
-  const opts = { fov: 35, cameraPosition: [0, 0, 10], toneMapping: THREE.NoToneMapping, dprMax: 1.5 };
-  const back = createStage({ ...opts, canvas: $('#gl') });
-  const front = createStage({ ...opts, canvas: $('#gl-top') });
+  const stage = createStage({ fov: 35, cameraPosition: [0, 0, 10], toneMapping: THREE.NoToneMapping, dprMax: 1.5 });
+  const { renderer, scene, camera } = stage;
+  stage.setActive(false); // disegno io: prima nella texture, poi l'acqua sullo schermo
 
   const view = { w: 1, h: 1 };
   const measure = () => {
@@ -108,11 +196,44 @@ async function build() {
     view.w = view.h * (window.innerWidth / window.innerHeight);
   };
   measure();
-  // unità di misura delle carpe: segue il lato utile dello schermo
   const unit = () => (view.w > view.h ? Math.min(view.w * 0.42, view.h * 0.78) : Math.min(view.w * 0.9, view.h * 0.42));
+  const toWorldX = (px) => (px / window.innerWidth - 0.5) * view.w;
+  const toWorldY = (py) => -(py / window.innerHeight - 0.5) * view.h;
+  const toPx = (x, y) => [(x / view.w + 0.5) * window.innerWidth, (0.5 - y / view.h) * window.innerHeight];
+
+  // texture della scena e passaggio dell'acqua
+  const size = new THREE.Vector2();
+  renderer.getDrawingBufferSize(size);
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, depthBuffer: false });
+  const rip = Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector4(0, 0, -99, 0));
+  const post = new THREE.ShaderMaterial({
+    uniforms: { uScene: { value: rt.texture }, uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }, uTime: { value: 0 }, uRip: { value: rip } },
+    vertexShader: POST_VERT, fragmentShader: POST_FRAG, depthTest: false, depthWrite: false, transparent: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, // copia esatta (premoltiplicata)
+  });
+  const postScene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post);
+  quad.frustumCulled = false;
+  postScene.add(quad);
+  const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  let ripI = 0;
+  const ripple = (px, py, force = 1) => {
+    rip[ripI].set(px, window.innerHeight - py, post.uniforms.uTime.value, force * (reducedMotion ? 0.5 : 1));
+    ripI = (ripI + 1) % MAX_RIPPLES;
+  };
 
   const texs = await Promise.all(ACTIVE.map((i) => loadTexture(KOI[i].src)));
   if (texs.some((t) => !t)) throw new Error('koi texture missing');
+
+  // maschera alfa di ogni carpa, per sapere se il dito è davvero sul pesce (non sul trasparente)
+  const maskOf = (img) => {
+    const w = 256, h = Math.max(8, Math.round(256 * img.height / img.width));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    return { w, h, a: ctx.getImageData(0, 0, w, h).data };
+  };
 
   const geo = new THREE.PlaneGeometry(1, 1, 64, 8);
   const fish = ACTIVE.map((idx, n) => {
@@ -121,27 +242,27 @@ async function build() {
     const aspect = tex.image.width / tex.image.height;
     const u = {
       uMap: { value: tex }, uSize: { value: new THREE.Vector2(1, 1 / aspect) }, uPhase: { value: Math.random() * 6 },
-      uAmp: { value: 0.05 }, uTurn: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: 0 }, uShadow: { value: 0 },
+      uAmp: { value: 0.05 }, uTurn: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: 0 }, uShadow: { value: 0 }, uSoft: { value: 3.5 },
     };
-    const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: false });
-    const smat = new THREE.ShaderMaterial({ uniforms: { ...u, uShadow: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: false });
+    const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: KOI_VERT, fragmentShader: KOI_FRAG, transparent: true, depthWrite: false, depthTest: false });
+    const smat = new THREE.ShaderMaterial({ uniforms: { ...u, uShadow: { value: 1 } }, vertexShader: KOI_VERT, fragmentShader: KOI_FRAG, transparent: true, depthWrite: false, depthTest: false });
     const body = new THREE.Mesh(geo, mat);
     const shadow = new THREE.Mesh(geo, smat);
     body.frustumCulled = shadow.frustumCulled = false; // il vertex shader sposta i vertici fuori dal piano
-    // le ombre cadono sul fondo: stanno nella scena di sotto anche per le carpe di sopra
-    shadow.renderOrder = -10 + n; body.renderOrder = n;
-    back.scene.add(shadow);
-    (k.top ? front.scene : back.scene).add(body);
+    // ordine: logo (-100), tutte le ombre, poi tutte le carpe sopra il logo
+    shadow.renderOrder = -50 + n; body.renderOrder = n;
+    scene.add(shadow, body);
     return {
-      k, u, body, shadow, aspect,
+      k, u, body, shadow, aspect, mask: maskOf(tex.image),
       x: 0, y: 0, th: 0, v: 0, w: 0, turn: 0, seed: Math.random() * 100, flee: 0, inAt: 0, live: false,
+      grab: false, lift: 0, tv: null, off: { x: 0, y: 0 },
     };
   });
 
   const sizeFish = () => fish.forEach((f) => {
     const L = unit() * f.k.len;
-    f.L = L;
-    f.u.uSize.value.set(L, L / f.aspect);
+    f.L = L; f.W = L / f.aspect;
+    f.u.uSize.value.set(L, f.W);
     f.speed = L * 0.16 * f.k.speed * (reducedMotion ? 0.35 : 1);
   });
   sizeFish();
@@ -159,93 +280,203 @@ async function build() {
     f.th = Math.atan2(ty - f.y, tx - f.x);
     f.v = f.speed * 1.6;
   };
-  // movimento ridotto: le carpe sono già in scena, ferme in una composizione, e si spostano appena
+  // movimento ridotto: le carpe sono già in scena, in una composizione, e si spostano appena
   const place = (f, i) => {
     const spots = [[0.18, 0.2, -0.5], [-0.3, -0.28, 0.3], [-0.28, 0.26, 2.7], [0.3, -0.3, 2.3], [0.05, -0.4, 0.1], [-0.05, 0.38, 3.0]];
     const [sx, sy, a] = spots[i % spots.length];
     f.x = sx * view.w; f.y = sy * view.h; f.th = a; f.v = f.speed;
   };
 
-  // puntatore e dito in coordinate del mondo
-  const ptr = { x: 0, y: 0, on: false, at: 0 };
-  const toWorld = (e) => { ptr.x = (e.clientX / window.innerWidth - 0.5) * view.w; ptr.y = -(e.clientY / window.innerHeight - 0.5) * view.h; };
-  window.addEventListener('pointermove', (e) => { toWorld(e); ptr.on = true; }, { passive: true });
-  window.addEventListener('pointerleave', () => { ptr.on = false; });
-  document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) ptr.on = false; });
-  window.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') ptr.on = false; });
-
-  // tocco o click: un'onda sull'acqua e le carpe vicine scattano via
-  const ringGeo = new THREE.RingGeometry(0.96, 1, 96);
-  const ripple = (x, y) => {
-    for (let r = 0; r < 2; r++) {
-      const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x9aa0b4, transparent: true, opacity: 0.35, depthWrite: false }));
-      m.position.set(x, y, 0); m.scale.setScalar(0.05); m.renderOrder = -20;
-      back.scene.add(m);
-      gsap.to(m.scale, { x: 2.6, y: 2.6, duration: 2.2, delay: r * 0.28, ease: 'power2.out' });
-      gsap.to(m.material, { opacity: 0, duration: 2.2, delay: r * 0.28, ease: 'power1.out', onComplete: () => { back.scene.remove(m); m.material.dispose(); } });
-    }
-    fish.forEach((f) => {
-      const d = Math.hypot(f.x - x, f.y - y);
-      if (d < unit() * 1.1) f.flee = Math.max(f.flee, 1 - d / (unit() * 1.1));
-    });
+  /* ---- logo nella scena (dopo la composizione) ---- */
+  let logo = null;
+  const adoptLogo = async () => {
+    const svg = $('.logo__svg');
+    if (!svg) return;
+    const res = await rasterLogo(svg, Math.min(3, renderer.getPixelRatio() * 1.5));
+    if (!res) return;
+    const { canvas, rect } = res;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    if (!logo) {
+      logo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+      logo.renderOrder = -100;
+      scene.add(logo);
+    } else { logo.material.map.dispose(); logo.material.map = tex; }
+    logo.scale.set(rect.width / window.innerWidth * view.w, rect.height / window.innerHeight * view.h, 1);
+    logo.position.set(toWorldX(rect.left + rect.width / 2), toWorldY(rect.top + rect.height / 2), 0);
+    html.classList.add('logo-gl'); // da qui il logo in pagina resta solo per il layout
   };
-  window.addEventListener('pointerdown', (e) => { toWorld(e); ptr.on = true; if (!reducedMotion) ripple(ptr.x, ptr.y); }, { passive: true });
 
-  window.addEventListener('resize', () => { measure(); sizeFish(); });
+  /* ---- puntatore: fuga, presa, lancio, onde ---- */
+  const ptr = { x: 0, y: 0, px: 0, py: 0, on: false, hist: [] };
+  let held = null, lastTrail = 0, topOrder = fish.length;
+  const setPtr = (e) => {
+    ptr.px = e.clientX; ptr.py = e.clientY;
+    ptr.x = toWorldX(e.clientX); ptr.y = toWorldY(e.clientY);
+  };
+  // la carpa sotto il puntatore (la più in alto), usando la sua maschera alfa
+  const fishAt = (x, y) => {
+    const byTop = fish.filter((f) => f.live).sort((a, b) => b.body.renderOrder - a.body.renderOrder);
+    for (const f of byTop) {
+      const dx = x - f.x, dy = y - f.y, c = Math.cos(-f.th), s = Math.sin(-f.th);
+      const lx = dx * c - dy * s, ly = dx * s + dy * c;
+      const u = lx / f.L + 0.5, v = ly / f.W + 0.5;
+      if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+      const m = f.mask, mx = Math.min(m.w - 1, Math.floor(u * m.w)), my = Math.min(m.h - 1, Math.floor((1 - v) * m.h));
+      if (m.a[(my * m.w + mx) * 4 + 3] > 90) return f;
+    }
+    return null;
+  };
+  window.addEventListener('pointerdown', (e) => {
+    setPtr(e); ptr.on = true;
+    ptr.hist = [{ x: ptr.x, y: ptr.y, t: performance.now() }];
+    const f = fishAt(ptr.x, ptr.y);
+    if (f) {
+      // presa: la carpa sale sopra le altre, si solleva dall'acqua e si dimena
+      held = f; f.grab = true; f.tv = null;
+      f.off = { x: f.x - ptr.x, y: f.y - ptr.y };
+      f.body.renderOrder = ++topOrder;
+      gsap.to(f, { lift: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+      ripple(e.clientX, e.clientY, 0.55);
+      document.body.classList.add('is-grabbing');
+    } else {
+      ripple(e.clientX, e.clientY, 1);
+    }
+  }, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    setPtr(e); ptr.on = true;
+    const t = performance.now();
+    ptr.hist.push({ x: ptr.x, y: ptr.y, t });
+    while (ptr.hist.length > 2 && t - ptr.hist[0].t > 90) ptr.hist.shift();
+    if (held && t - lastTrail > 140) { lastTrail = t; ripple(e.clientX, e.clientY, 0.22); }
+    if (!held && e.pointerType === 'mouse') document.body.classList.toggle('on-koi', !!fishAt(ptr.x, ptr.y));
+  }, { passive: true });
+  const release = (e) => {
+    if (e && e.pointerType === 'touch') ptr.on = false;
+    if (!held) return;
+    const f = held; held = null;
+    document.body.classList.remove('is-grabbing');
+    // lancio: velocità degli ultimi 90 ms del puntatore
+    const h = ptr.hist, a = h[0], b = h[h.length - 1], dt = Math.max(0.016, (b.t - a.t) / 1000);
+    let vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+    const sp = Math.hypot(vx, vy), max = view.w * 1.4;
+    if (sp > max) { vx *= max / sp; vy *= max / sp; }
+    f.grab = false;
+    f.tv = { x: vx, y: vy };
+    if (Math.hypot(vx, vy) > 0.2) f.th = Math.atan2(vy, vx);
+    // ricade in acqua: un tonfo dove tocca
+    gsap.to(f, { lift: 0, duration: 0.45, ease: 'power2.in', overwrite: 'auto', onComplete: () => ripple(...toPx(f.x, f.y), 0.8) });
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) ptr.on = false; });
+
+  window.addEventListener('resize', () => {
+    measure(); sizeFish();
+    renderer.getDrawingBufferSize(size); rt.setSize(size.x, size.y);
+    post.uniforms.uRes.value.set(window.innerWidth, window.innerHeight);
+    if (logo) adoptLogo();
+  });
 
   // nuoto: virata morbida guidata da due sinusoidi lente, richiamo verso lo schermo, fuga dal puntatore
   const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   let now = 0;
-  const tick = (t, dt) => {
+  const swim = (f, i, t, dt) => {
+    const lt = t + f.seed;
+    let want = 0.38 * Math.sin(lt * 0.23) + 0.22 * Math.sin(lt * 0.61 + 1.7); // vagare
+    const bx = view.w * 0.5 + f.L * 0.15, by = view.h * 0.5 + f.L * 0.15;
+    if (Math.abs(f.x) > bx || Math.abs(f.y) > by || t - f.inAt < 4) {
+      const tx = Math.sin(lt * 0.17) * view.w * 0.2, ty = Math.cos(lt * 0.13) * view.h * 0.18;
+      want += wrapA(Math.atan2(ty - f.y, tx - f.x) - f.th) * 1.1;
+    }
+    // separazione: le carpe non si sovrappongono a lungo
+    for (let j = 0; j < fish.length; j++) {
+      const o = fish[j];
+      if (j === i || !o.live) continue;
+      const dx = f.x - o.x, dy = f.y - o.y, d = Math.hypot(dx, dy), lim = (f.L + o.L) * 0.34;
+      if (d < lim && d > 1e-4) want += wrapA(Math.atan2(dy, dx) - f.th) * 0.6 * (1 - d / lim);
+    }
+    // puntatore: dentro il raggio la carpa vira via e accelera (non mentre se ne tiene un'altra in mano)
+    if (ptr.on && !held) {
+      const dx = f.x - ptr.x, dy = f.y - ptr.y, d = Math.hypot(dx, dy), R = unit() * 0.6;
+      if (d < R) { want += wrapA(Math.atan2(dy, dx) - f.th) * 2.4 * (1 - d / R); f.flee = Math.max(f.flee, 0.6 * (1 - d / R)); }
+    }
+    want = THREE.MathUtils.clamp(want, -1.6, 1.6);
+    f.w += (want - f.w) * Math.min(1, dt * 1.8);
+    f.th += f.w * dt;
+    f.flee = Math.max(0, f.flee - dt * 0.6);
+    const target = f.speed * (1 + f.flee * 2.2);
+    f.v += (target - f.v) * Math.min(1, dt * 1.4);
+    f.x += Math.cos(f.th) * f.v * dt;
+    f.y += Math.sin(f.th) * f.v * dt;
+  };
+
+  stage.onFrame((t, dt) => {
     now = t;
     for (let i = 0; i < fish.length; i++) {
       const f = fish[i];
       if (!f.live) continue;
-      const lt = t + f.seed;
-      let want = 0.38 * Math.sin(lt * 0.23) + 0.22 * Math.sin(lt * 0.61 + 1.7); // vagare
-      // richiamo: oltre i bordi (con margine) la carpa gira verso un punto interno
-      const bx = view.w * 0.5 + f.L * 0.15, by = view.h * 0.5 + f.L * 0.15;
-      if (Math.abs(f.x) > bx || Math.abs(f.y) > by || t - f.inAt < 4) {
-        const tx = Math.sin(lt * 0.17) * view.w * 0.2, ty = Math.cos(lt * 0.13) * view.h * 0.18;
-        want += wrapA(Math.atan2(ty - f.y, tx - f.x) - f.th) * 1.1;
+      let push = 1;
+      if (f.grab) {
+        // in mano: segue il dito con un poco di ritardo e punta dove va
+        const tx = ptr.x + f.off.x, ty = ptr.y + f.off.y;
+        const nx = f.x + (tx - f.x) * Math.min(1, dt * 16), ny = f.y + (ty - f.y) * Math.min(1, dt * 16);
+        const mvx = (nx - f.x) / Math.max(dt, 1e-3), mvy = (ny - f.y) / Math.max(dt, 1e-3);
+        if (Math.hypot(mvx, mvy) > f.speed * 0.5) {
+          const dTh = wrapA(Math.atan2(mvy, mvx) - f.th) * Math.min(1, dt * 6);
+          f.th += dTh; f.w = dTh / Math.max(dt, 1e-3) * 0.5;
+        } else f.w *= 0.9;
+        f.x = nx; f.y = ny;
+        push = 3.2; // si dimena
+      } else if (f.tv) {
+        // lanciata: scivola per inerzia, rimbalza sui bordi, poi riprende a nuotare
+        f.x += f.tv.x * dt; f.y += f.tv.y * dt;
+        const hw = view.w / 2 - f.L * 0.2, hh = view.h / 2 - f.L * 0.2;
+        if ((f.x > hw && f.tv.x > 0) || (f.x < -hw && f.tv.x < 0)) { f.tv.x *= -0.55; ripple(...toPx(f.x, f.y), 0.5); }
+        if ((f.y > hh && f.tv.y > 0) || (f.y < -hh && f.tv.y < 0)) { f.tv.y *= -0.55; ripple(...toPx(f.x, f.y), 0.5); }
+        const sp = Math.hypot(f.tv.x, f.tv.y);
+        if (sp > 0.05) {
+          const dTh = wrapA(Math.atan2(f.tv.y, f.tv.x) - f.th) * Math.min(1, dt * 5);
+          f.th += dTh; f.w = dTh / Math.max(dt, 1e-3) * 0.4;
+        }
+        const k = Math.exp(-dt * 1.7);
+        f.tv.x *= k; f.tv.y *= k;
+        push = 1 + Math.min(3, sp / f.speed);
+        if (sp < f.speed * 1.2) { f.v = Math.max(sp, f.speed); f.tv = null; f.flee = 0.8; f.inAt = t - 3; }
+      } else {
+        swim(f, i, t, dt);
+        push = f.v / f.speed;
       }
-      // separazione: due carpe dello stesso piano non si sovrappongono a lungo
-      for (let j = 0; j < fish.length; j++) {
-        if (j === i || fish[j].k.top !== f.k.top || !fish[j].live) continue;
-        const dx = f.x - fish[j].x, dy = f.y - fish[j].y, d = Math.hypot(dx, dy), lim = (f.L + fish[j].L) * 0.38;
-        if (d < lim && d > 1e-4) want += wrapA(Math.atan2(dy, dx) - f.th) * 0.6 * (1 - d / lim);
-      }
-      // puntatore: dentro il raggio la carpa vira via e accelera
-      if (ptr.on) {
-        const dx = f.x - ptr.x, dy = f.y - ptr.y, d = Math.hypot(dx, dy), R = unit() * 0.75;
-        if (d < R) { want += wrapA(Math.atan2(dy, dx) - f.th) * 2.4 * (1 - d / R); f.flee = Math.max(f.flee, 0.6 * (1 - d / R)); }
-      }
-      want = THREE.MathUtils.clamp(want, -1.6, 1.6);
-      f.w += (want - f.w) * Math.min(1, dt * 1.8);
-      f.th += f.w * dt;
-      f.flee = Math.max(0, f.flee - dt * 0.6);
-      const target = f.speed * (1 + f.flee * 2.2);
-      f.v += (target - f.v) * Math.min(1, dt * 1.4);
-      f.x += Math.cos(f.th) * f.v * dt;
-      f.y += Math.sin(f.th) * f.v * dt;
       // onda più rapida e ampia quando la carpa spinge
-      const push = f.v / f.speed;
       f.u.uPhase.value += dt * (2.2 + push * 2.6) * (reducedMotion ? 0.4 : 1);
-      f.u.uAmp.value += ((0.045 + 0.03 * Math.min(push - 1, 1.5)) * (reducedMotion ? 0.5 : 1) - f.u.uAmp.value) * Math.min(1, dt * 3);
+      f.u.uAmp.value += ((0.045 + 0.03 * Math.min(push - 1, 2.2)) * (reducedMotion ? 0.5 : 1) - f.u.uAmp.value) * Math.min(1, dt * 3);
       f.turn += (THREE.MathUtils.clamp(f.w * 0.16, -0.22, 0.22) - f.turn) * Math.min(1, dt * 4);
       f.u.uTurn.value = f.turn;
       f.u.uTime.value = t;
+      // sollevata dall'acqua: un poco più grande, ombra più lontana e più morbida
+      const s = 1 + f.lift * 0.08;
+      f.body.scale.set(s, s, 1);
       f.body.position.set(f.x, f.y, 0);
       f.body.rotation.z = f.th;
-      // l'ombra cade in basso a destra, un po' più lontana per le carpe che passano sopra la scritta
-      const off = f.k.top ? 0.11 : 0.06;
+      const off = 0.08 + f.lift * 0.14;
       f.shadow.position.set(f.x + f.L * off * 0.6, f.y - f.L * off, 0);
       f.shadow.rotation.z = f.th;
+      f.u.uSoft.value = 3.5 + f.lift * 1.5;
     }
-  };
-  back.onFrame(tick);
+    post.uniforms.uTime.value = t;
+    renderer.setRenderTarget(rt);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    renderer.render(postScene, postCam);
+  });
 
   return {
+    adoptLogo,
+    ripple,
     swimIn(delay = 0) {
       fish.forEach((f, i) => {
         if (reducedMotion) place(f, i); else enter(f, i);
@@ -253,6 +484,7 @@ async function build() {
         gsap.delayedCall(reducedMotion ? 0 : delay + i * 0.45, () => { f.live = true; f.inAt = now; });
       });
     },
+    _fish: fish,
   };
 }
 
@@ -265,10 +497,15 @@ async function start() {
   if (webglAvailable()) {
     try { scene = await build(); } catch (e) { console.warn(e); scene = null; }
   }
-  if (!scene) { noWebGLFallback(); const top = $('#gl-top'); if (top) top.style.display = 'none'; }
+  if (!scene) noWebGLFallback();
   await fonts;
-  composeLogo();
-  if (scene) scene.swimIn(reducedMotion ? 0 : 0.9);
+  const tl = composeLogo();
+  // finita la composizione, il logo passa nella scena 3D: così le onde lo deformano
+  if (scene) {
+    if (reducedMotion) scene.adoptLogo();
+    else tl.eventCallback('onComplete', () => scene.adoptLogo());
+    scene.swimIn(reducedMotion ? 0 : 0.9);
+  }
   if (new URLSearchParams(location.search).has('debug')) window.__koi = scene;
 }
 
