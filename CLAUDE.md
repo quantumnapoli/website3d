@@ -8,7 +8,8 @@ Il settore e il brand non sono noti finché il committente non passa il progetto
 
 1. `docs/PROMPT-BASE.md`: il prompt master che vale per **ogni** sito e la sua traduzione in requisiti verificabili.
 2. `sites/<slug>/README.md`: il prompt e i dati del singolo progetto (è la base di tutto per quel sito).
-3. `docs/BRIEF.md`: regole operative (brand, stack, asset Higgsfield, test, deploy, autovalutazione).
+3. `docs/RISORSE-MOTION.md`: librerie motion/3D di riferimento (Aceternity, Skiper UI, MotionSites, …) da consultare per ogni sito.
+4. `docs/BRIEF.md`: regole operative (brand, stack, asset Higgsfield, test, deploy, autovalutazione).
 
 Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 

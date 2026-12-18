@@ -40,6 +40,7 @@ Lo scroll è la macchina da presa: il visitatore attraversa una sequenza, non le
 - HTML/CSS/JS statici, nessun build step. Ogni cartella `sites/<slug>/` è pubblicabile da sola.
 - `sites/<slug>/_shared/` è una **copia** di `shared/` (creata da `node scripts/sync-shared.mjs <slug>`).
   Non modificare `shared/` o `_shared/`: se serve una funzione, mettila nel `main.js` del sito.
+- **Librerie motion di riferimento**: `docs/RISORSE-MOTION.md` (si riscrivono in vanilla/GSAP, mai linkate).
 - **Effetti GSAP pronti**: 51 esempi in `docs/gsap/` (catalogo, mobile e guida al porting in `docs/gsap/README.md`).
   Plugin extra senza CDN in `_shared/vendor/gsap-plugins/` (Observer, CustomEase, InertiaPlugin).
 - Motore: `shared/engine/core.js` — `createStage` (Three.js su ticker GSAP), `smoothScroll` (Lenis),
