@@ -1,18 +1,124 @@
-// NUVOLA — Flat Depth Collection Vol. 03
-// La bottiglia sta tra due parole, gira per viste generate e si rovescia; gocce e chicchi su tre piani.
+// NUVOLA — Flat Depth Collection Vol. 03, passata "wow"
+// Una bottiglia 3D vera (bottle3d.js) che viaggia per tutta la pagina su una tela fissa, tra "Bevi" e "nuvole";
+// il latte è un fluido 2D (milk.js) che apre il sito, esce dalla bottiglia rovesciata e diventa la scena dopo.
+// Senza WebGL (o con ?nowebgl) restano le viste generate della prima versione e la pagina è completa.
 import {
-  gsap, ScrollTrigger, smoothScroll, createPointer, tilt, autoReveal, progress, preload, boot, customCursor,
-  clamp, span, ease, isMobile, finePointer, reducedMotion,
+  gsap, ScrollTrigger, smoothScroll, createPointer, tilt, autoReveal, progress, preload, customCursor,
+  clamp, lerp, span, ease, isMobile, finePointer, reducedMotion,
 } from './_shared/engine/flat/index.js';
+import { Milk } from './milk.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const SVG = 'http://www.w3.org/2000/svg';
-if (reducedMotion) document.documentElement.classList.add('rm');
+const root = document.documentElement;
+const rm = reducedMotion;
+if (rm) root.classList.add('rm');
+const view = { w: window.innerWidth, h: window.innerHeight };
 
+/* ------------------------------------------------------------------ */
+/* Apertura, prima parte: il latte sale con il contatore di caricamento */
+/* (parte subito, prima ancora che il modello 3D sia pronto)           */
+/* ------------------------------------------------------------------ */
 const lenis = smoothScroll();
+if (lenis) lenis.stop();
+root.classList.add('is-lock');
+window.scrollTo(0, 0);
+
+const milkCanvas = $('#milk');
+const milk = new Milk(milkCanvas, '#fff7e6');
+const raw = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
+window.addEventListener('pointermove', (e) => {
+  const now = performance.now(), dt = Math.max(8, now - raw.t);
+  if (raw.x > -500) { raw.vx = ((e.clientX - raw.x) / dt) * 1000; raw.vy = ((e.clientY - raw.y) / dt) * 1000; }
+  raw.x = e.clientX; raw.y = e.clientY; raw.t = now;
+}, { passive: true });
+
+const load = { done: 0, total: 0, shown: 0, forced: false, t0: performance.now() };
+const track = (p) => { load.total++; return Promise.resolve(p).catch(() => null).finally(() => { load.done++; }); };
+const ap = { el: $('#apertura'), n: $('.apertura__n'), conta: $('#conta'), phase: 'load', int: -1, mark: 0, built: false };
+const cloudPath = new Path2D('M22 60a19 19 0 0 1-2-38A26 26 0 0 1 70 16a22 22 0 0 1 4 44Z');
+if (!rm) {
+  milkCanvas.classList.add('is-top');
+  milk.enable(true);
+  milk.snap(0.07);
+}
+/** Marchio a nuvola dipinto sul latte (si vede solo dove c'è latte: la superficie lo taglia quando scende). */
+function drawMark() {
+  if (ap.mark <= 0.01) return;
+  const c = milk.ctx, s = (Math.min(view.w, view.h) * 0.3 * ap.mark) / 96;
+  c.save();
+  c.globalCompositeOperation = 'source-atop';
+  c.translate(view.w / 2 - 48 * s, view.h * 0.45 - 30 * s); c.scale(s, s);
+  c.fillStyle = '#0a1466'; c.fill(cloudPath);
+  c.restore();
+}
+function tickApertura(dt) {
+  if (ap.phase !== 'load') return;
+  const elapsed = (performance.now() - load.t0) / 1000;
+  const real = elapsed > 6 || load.forced ? 1 : load.total ? load.done / load.total : 0;
+  const minTime = rm ? 0.5 : 1.55;
+  load.shown = Math.min(real * 100, load.shown + dt * (100 / minTime) * (load.forced ? 4 : 1));
+  const int = Math.round(load.shown);
+  if (int !== ap.int) { ap.conta.textContent = int; ap.int = int; }
+  if (!rm) {
+    milk.level = 0.07 + 0.9 * (load.shown / 100);
+    const x = view.w / 2, s = milk.surfaceAt(x), slope = (milk.surfaceAt(x + 60) - milk.surfaceAt(x - 60)) / 120;
+    const y = Math.max(s, ap.n.offsetHeight * 1.2);
+    ap.n.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0) translateY(-80%) rotate(${(Math.atan(slope) * 57.3 * 0.8).toFixed(2)}deg)`;
+  }
+  if (load.shown >= 100 && ap.built && (load.done >= load.total || elapsed > 6 || load.forced)) reveal();
+}
+let lastTick = performance.now();
+gsap.ticker.add(() => {
+  const now = performance.now(), dt = Math.min(0.05, (now - lastTick) / 1000);
+  lastTick = now;
+  milk.ptr.x = raw.x; milk.ptr.y = raw.y; milk.ptr.vx = raw.vx; milk.ptr.vy = raw.vy;
+  raw.vx *= 0.8; raw.vy *= 0.8;
+  tickApertura(dt);
+  if (frame) frame(dt);
+  milk.step(dt); milk.draw();
+  if (ap.phase !== 'done') drawMark();
+});
+let frame = null;
+const skip = () => { if (ap.phase === 'load') load.forced = true; else if (ap.phase === 'out' && ap.tl) ap.tl.progress(1); };
+ap.el.addEventListener('click', skip);
+window.addEventListener('keydown', (e) => { if (ap.phase !== 'done' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); skip(); } });
+
+track(document.fonts.load('400 1em "Bagel Fat One"'));
+track(document.fonts.load('500 1em Figtree'));
+track(document.fonts.load('700 1em Figtree'));
+
+/* ------------------------------------------------------------------ */
+/* Il modello 3D (se c'è WebGL2)                                       */
+/* ------------------------------------------------------------------ */
+function webglOK() {
+  if (new URLSearchParams(location.search).has('nowebgl')) return false;
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
+}
+let stage = null;
+if (webglOK()) {
+  try {
+    const m = await track(import('./bottle3d.js'));
+    stage = m.createStage($('#gl'), { mobile: isMobile });
+    await track(new Promise((res) => { stage.warm(); requestAnimationFrame(res); }));
+  } catch (e) { stage = null; }
+}
+const GL = !!stage;
+root.classList.add(GL ? 'has-gl' : 'no-gl');
+if (!GL) $('#gl').remove();
+
 const pointer = createPointer({ smooth: 0.07 });
-customCursor();
+const cursor = customCursor();
+if (cursor) {
+  document.addEventListener('pointerover', (e) => {
+    const el = e.target.closest && e.target.closest('[data-cursor]');
+    cursor.classList.toggle('is-act', !!el);
+    cursor.dataset.label = el ? el.dataset.cursor : '';
+  });
+  window.addEventListener('pointerdown', () => cursor.classList.add('is-down'));
+  window.addEventListener('pointerup', () => cursor.classList.remove('is-down'));
+}
 
 /* ------------------------------------------------------------------ */
 /* Nav: chiara sul blu, scura su latte e giallo                        */
@@ -22,14 +128,12 @@ const setNav = (dark) => nav.classList.toggle('nav--dark', dark);
 const navSecs = $$('section[data-nav]');
 let lastY = 0;
 function updateNav() {
-  // colore: lo decide la sezione che sta sotto la barra (la colata diventa latte a fine scena)
-  for (const sec of navSecs) {
-    const r = sec.getBoundingClientRect();
-    if (r.top <= 40 && r.bottom > 40) { setNav(sec.id === 'rovescio' ? pour.p > 0.9 : sec.dataset.nav === 'dark'); break; }
+  for (const s of navSecs) {
+    const r = s.getBoundingClientRect();
+    if (r.top <= 40 && r.bottom > 40) { setNav(s.id === 'rovescio' ? pour.p > 0.9 : s.dataset.nav === 'dark'); break; }
   }
-  // scende con lo scroll verso l'alto, si ritira scendendo: non copre i titoli
   const y = window.scrollY;
-  if (Math.abs(y - lastY) > 6) { nav.classList.toggle('nav--hide', y > lastY && y > window.innerHeight * 0.6); lastY = y; }
+  if (Math.abs(y - lastY) > 6) { nav.classList.toggle('nav--hide', y > lastY && y > view.h * 0.6); lastY = y; }
 }
 window.addEventListener('scroll', updateNav, { passive: true });
 
@@ -38,7 +142,6 @@ window.addEventListener('scroll', updateNav, { passive: true });
 /* ------------------------------------------------------------------ */
 const C = { blud: 'var(--blu-d)', latte: 'var(--latte)', sole: 'var(--sole)', avena: 'var(--avena)', mandorla: 'var(--mandorla)', fondo: '#17249a' };
 const VB = { goccia: '0 0 40 56', tondo: '0 0 40 40', schizzo: '0 0 80 60', chicco: '0 0 30 56', mandorla: '0 0 40 60' };
-
 /** Crea una forma: [tipo, x%, y%, lato in vmin, colore, profondità, rotazione, soloDesktop] */
 function fx(parent, [kind, x, y, size, color, depth, rot = 0, desktopOnly = false], i = 0) {
   if (desktopOnly && isMobile) return null;
@@ -56,20 +159,11 @@ function fx(parent, [kind, x, y, size, color, depth, rot = 0, desktopOnly = fals
   parent.appendChild(el);
   return el;
 }
-
 const PLANES = {
   hero: {
-    back: [
-      ['tondo', 3, 56, 34, C.blud, -1.2], ['goccia', 80, 8, 13, C.blud, -1.6, 18], ['schizzo', 78, 60, 26, C.blud, -1, -10],
-      ['tondo', 29, 10, 9, C.blud, -1.8], ['goccia', 13, 20, 8, C.blud, -1.4, -20],
-    ],
-    mid: [
-      ['goccia', 40.5, 74, 3.2, C.sole, 1.4, 24], ['goccia', 43, 81, 2.2, C.sole, 1.8, 10], ['goccia', 62, 17, 2.8, C.sole, 1.2, -16, true],
-      ['goccia', 22, 72, 3, C.latte, 1.6, -12, true], ['goccia', 73, 73, 3.6, C.latte, 1.3, 14, true], ['tondo', 91, 36, 2.4, C.latte, 1.9],
-    ],
-    front: [
-      ['goccia', 5, 23, 12, C.latte, 3.6, -14], ['goccia', 87, 55, 9.5, C.sole, 4.2, 16], ['schizzo', -7, 58, 17, C.latte, 3, 12, true],
-    ],
+    back: [['tondo', 3, 56, 34, C.blud, -1.2], ['goccia', 80, 8, 13, C.blud, -1.6, 18], ['schizzo', 78, 60, 26, C.blud, -1, -10], ['tondo', 29, 10, 9, C.blud, -1.8], ['goccia', 13, 20, 8, C.blud, -1.4, -20]],
+    mid: [['goccia', 40.5, 74, 3.2, C.sole, 1.4, 24], ['goccia', 43, 81, 2.2, C.sole, 1.8, 10], ['goccia', 62, 17, 2.8, C.sole, 1.2, -16, true], ['goccia', 22, 72, 3, C.latte, 1.6, -12, true], ['goccia', 73, 73, 3.6, C.latte, 1.3, 14, true], ['tondo', 91, 36, 2.4, C.latte, 1.9]],
+    front: [['goccia', 5, 23, 12, C.latte, 3.6, -14], ['goccia', 87, 55, 9.5, C.sole, 4.2, 16], ['schizzo', -7, 58, 17, C.latte, 3, 12, true]],
   },
   rovescio: {
     back: [['tondo', 70, 60, 30, C.blud, -1.4], ['goccia', 8, 10, 14, C.blud, -1.8, -14], ['schizzo', 16, 66, 22, C.blud, -1.1, 8, true]],
@@ -81,21 +175,61 @@ const PLANES = {
   },
 };
 for (const [id, planes] of Object.entries(PLANES)) {
-  const sec = document.getElementById(id);
+  const s = document.getElementById(id);
   for (const [name, items] of Object.entries(planes)) {
-    const host = $(`[data-plane="${name}"]`, sec);
+    const host = $(`[data-plane="${name}"]`, s);
     items.forEach((it, i) => fx(host, it, i));
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Parole che colano: caratteri + colature SVG agganciate alle lettere */
+/* Colature: un gambo che si allunga (scaleY) e una goccia in punta     */
+/* che cresce, si stacca e cade. Le guida lo scroll: più scorri, più    */
+/* cola. Stesso pezzo per le lettere e per i bordi tra le sezioni.      */
 /* ------------------------------------------------------------------ */
-// [indice lettera, posizione orizzontale nella lettera 0..1, lunghezza in em, goccia che cade]
+function makeDrip(host, before = null) {
+  const el = document.createElement('span');
+  el.className = 'drip';
+  el.innerHTML = '<i class="drip__stem"></i><i class="drip__bulb"></i>';
+  const fall = document.createElement('i');
+  fall.className = 'drip__fall';
+  host.insertBefore(el, before); host.insertBefore(fall, before);
+  return { el, stem: el.firstChild, bulb: el.lastChild, fall, len: 100, k: 0, phase: 0, rate: 1.5, falling: false, x: 0, top: 0, w: 10 };
+}
+function placeDrip(d, x, top, w, len) {
+  d.x = x; d.top = top; d.w = w; d.len = len;
+  d.el.style.cssText = `left:${x.toFixed(1)}px;top:${top.toFixed(1)}px;width:${w.toFixed(1)}px;height:${len.toFixed(1)}px`;
+  d.fall.style.cssText = `left:${x.toFixed(1)}px;top:${top.toFixed(1)}px;width:${w.toFixed(1)}px;margin-top:${(-0.8 * w).toFixed(1)}px`;
+}
+function releaseDrip(d, dist) {
+  if (d.falling) return;
+  d.falling = true;
+  gsap.fromTo(d.fall, { y: d.k * d.len, scaleY: 1, scaleX: 1, autoAlpha: 1 }, {
+    y: d.k * d.len + dist, scaleY: 1.9, scaleX: 0.78, duration: 0.8, ease: 'power2.in',
+    onComplete: () => { gsap.set(d.fall, { autoAlpha: 0 }); d.falling = false; },
+  });
+}
+/** G = quanto è colata la famiglia (0..1+), adv = scroll percorso in schermate, vel = velocità normalizzata. */
+function updateDrips(list, G, adv, vel, dt, t) {
+  for (const d of list) {
+    if (!rm) {
+      d.phase += adv * d.rate + dt * 0.035;
+      if (d.phase >= 1) { d.phase -= 1; if (G > 0.35) releaseDrip(d, view.h * 0.7); }
+    }
+    const breath = rm ? 0 : Math.sin(t * 1.3 + d.rate * 9) * 0.03;
+    const L = G * (0.44 + 0.56 * d.phase + breath) * (1 + Math.min(1, Math.abs(vel)) * 0.35);
+    d.k += (L - d.k) * Math.min(1, dt * 9);
+    d.stem.style.transform = `scaleY(${Math.max(0, d.k).toFixed(3)})`;
+    d.bulb.style.transform = `translate3d(0, ${(d.k * d.len).toFixed(1)}px, 0) scale(${(Math.min(1, G * 2.5) * (0.6 + 0.4 * d.phase)).toFixed(3)})`;
+  }
+}
+
+/* Parole che colano: caratteri + colature agganciate alle lettere (misurate sul layout) */
+// [indice lettera, posizione orizzontale nella lettera 0..1, lunghezza in em]
 const DRIPS = {
-  Bevi: [[0, 0.3, 0.6, true], [1, 0.52, 0.3], [3, 0.5, 0.46]],
-  nuvole: [[0, 0.24, 0.44], [2, 0.5, 0.28], [4, 0.5, 0.64, true], [5, 0.56, 0.34]],
-  nuvola: [[0, 0.24, 0.48], [1, 0.62, 0.3], [3, 0.5, 0.36, true], [4, 0.5, 0.62], [5, 0.7, 0.4]],
+  Bevi: [[0, 0.3, 0.62], [1, 0.52, 0.34], [3, 0.5, 0.48]],
+  nuvole: [[0, 0.24, 0.46], [2, 0.5, 0.3], [4, 0.5, 0.66], [5, 0.56, 0.36]],
+  nuvola: [[0, 0.24, 0.5], [1, 0.62, 0.32], [3, 0.5, 0.38], [4, 0.5, 0.64], [5, 0.7, 0.42]],
 };
 function buildWord(el) {
   const text = el.dataset.word;
@@ -103,45 +237,40 @@ function buildWord(el) {
   const probe = document.createElement('i');
   probe.className = 'probe';
   el.appendChild(probe);
-  const drips = (DRIPS[text] || []).map(([ci, xf, len, falls], i) => {
-    const svg = document.createElementNS(SVG, 'svg');
-    svg.setAttribute('class', 'drip');
-    svg.setAttribute('viewBox', '0 0 24 100');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    const use = document.createElementNS(SVG, 'use');
-    use.setAttribute('href', '#s-colata');
-    svg.appendChild(use);
-    el.insertBefore(svg, el.firstChild);
-    let drop = null;
-    if (falls) { drop = document.createElement('i'); drop.className = 'goccia-cade'; drop.style.setProperty('--d', `${1.2 + i * 1.1}s`); el.appendChild(drop); }
-    return { svg, drop, ci, xf, len, i };
-  });
-  const w = { el, chars, probe, drips, k: reducedMotion ? 1 : 0 };
+  const drips = (DRIPS[text] || []).map(([ci, xf, len], i) => Object.assign(makeDrip(el, el.firstChild), { ci, xf, lenEm: len, phase: (i * 0.37 + 0.2) % 1, rate: 1.1 + ((i * 7) % 5) * 0.32 }));
+  const w = { el, chars, probe, drips, G: rm ? 1 : 0, popped: rm };
   w.layout = () => {
-    const fs = parseFloat(getComputedStyle(el).fontSize);
-    const base = probe.offsetTop;
+    const fs = parseFloat(getComputedStyle(el).fontSize), base = probe.offsetTop;
     for (const d of drips) {
-      const c = chars[d.ci];
-      const dw = fs * 0.15, dh = fs * d.len;
-      const left = c.offsetLeft + c.offsetWidth * d.xf - dw / 2, top = base - fs * 0.17;
-      d.svg.style.cssText = `width:${dw.toFixed(1)}px;height:${dh.toFixed(1)}px;left:${left.toFixed(1)}px;top:${top.toFixed(1)}px`;
-      if (d.drop) { d.drop.style.left = (left + dw / 2 - fs * 0.045).toFixed(1) + 'px'; d.drop.style.top = (top + dh * 0.96).toFixed(1) + 'px'; }
-    }
-  };
-  w.render = (t) => {
-    for (const d of drips) {
-      const breath = reducedMotion ? 0 : Math.sin(t * 1.1 + d.i * 1.7) * 0.05;
-      d.svg.style.transform = `scaleY(${Math.max(0, w.k * (1 + breath)).toFixed(3)})`;
+      const c = chars[d.ci], dw = fs * 0.13;
+      placeDrip(d, c.offsetLeft + c.offsetWidth * d.xf - dw / 2, base - fs * 0.17, dw, fs * d.lenEm);
     }
   };
   return w;
 }
 const words = Object.fromEntries($$('[data-word]').map((el) => [el.dataset.word, buildWord(el)]));
-const layoutWords = () => Object.values(words).forEach((w) => w.layout());
+
+/* Bordi che colano tra una sezione e l'altra: il colore di sopra scende in quella di sotto */
+const EDGE = [[4, 5.5, 0.55], [13, 3, 0.9], [24, 7, 0.4], [37, 2.6, 0.7], [58, 4.5, 0.5], [71, 2.4, 1], [82, 6.5, 0.6], [93, 3.4, 0.8]];
+const edges = $$('section[data-colata]').map((s) => {
+  const host = document.createElement('div');
+  host.className = 'colata';
+  host.style.color = `var(--${s.dataset.colata})`;
+  host.setAttribute('aria-hidden', 'true');
+  s.appendChild(host);
+  const list = EDGE.filter((_, i) => !isMobile || i % 2 === 0).map(([x, w, l], i) => Object.assign(makeDrip(host), { xp: x, wv: w, lf: l, phase: (i * 0.29) % 1, rate: 0.9 + (i % 4) * 0.35 }));
+  return { sec: s, host, list, G: rm ? 0.8 : 0 };
+});
+function layoutEdges() {
+  const vmin = Math.min(view.w, view.h) / 100;
+  for (const e of edges) {
+    const W = e.host.offsetWidth, H = view.h * (isMobile ? 0.13 : 0.2);
+    for (const d of e.list) placeDrip(d, (d.xp / 100) * W, -2, d.wv * vmin * (isMobile ? 1.5 : 1), H * d.lf);
+  }
+}
 
 /* ------------------------------------------------------------------ */
-/* Bottiglia a viste: 4 immagini generate (0, 60, 120, 180 gradi) più   */
-/* due specchiate (240, 300) fanno un giro completo                    */
+/* Ripiego senza WebGL: bottiglia a viste (4 immagini + 2 specchiate)   */
 /* ------------------------------------------------------------------ */
 const VIEWS = [['b0', false], ['b60', false], ['b120', false], ['b180', false], ['b120', true], ['b60', true]];
 function makeBottle(host) {
@@ -159,133 +288,159 @@ function makeBottle(host) {
   b.set = (deg) => {
     b.angle = deg;
     const a = ((deg % 360) + 360) % 360, s = a / 60, i = Math.floor(s) % 6, f = s - Math.floor(s), j = (i + 1) % 6;
-    const t = ease(span(f, 0.22, 0.78));
+    const tt = ease(span(f, 0.22, 0.78));
     frames.forEach((fm, k) => {
-      const o = k === i ? 1 : k === j ? +t.toFixed(3) : 0, z = k === j ? 2 : 1;
+      const o = k === i ? 1 : k === j ? +tt.toFixed(3) : 0, z = k === j ? 2 : 1;
       if (fm.o !== o) { fm.fr.style.opacity = o; fm.o = o; }
       if (fm.z !== z) { fm.fr.style.zIndex = z; fm.z = z; }
     });
-    host.style.transform = `scaleX(${(1 - 0.07 * Math.sin(Math.PI * f)).toFixed(4)})`; // si stringe a metà del passo: sembra girare
+    host.style.transform = `scaleX(${(1 - 0.07 * Math.sin(Math.PI * f)).toFixed(4)})`;
   };
   b.set(0);
   return b;
 }
+const sprite = GL ? null : { hero: makeBottle($('#heroBottle [data-bottle]')), pour: makeBottle($('#pourBottle [data-bottle]')) };
+if (!GL) ['b0', 'b60', 'b120', 'b180', 'b0-body', 'b0-cap'].forEach((n) => track(preload(`media/${n}.webp`)));
 
 /* ------------------------------------------------------------------ */
-/* Visibilità delle sezioni (si aggiorna solo ciò che si vede)         */
+/* Stato delle quattro bottiglie e trascinamento con inerzia            */
+/* ------------------------------------------------------------------ */
+// drag: angolo accumulato trascinando; dv: velocità che si spegne da sola; kick: giri regalati da clic e ingressi
+const B = [0, 1, 2, 3].map((i) => ({ i, drag: 0, dv: 0, kick: 0, hop: 0, hover: 0, up: 0, e: rm ? 1 : 0, held: false }));
+function dragOn(el, b, { onTap } = {}) {
+  let down = null, moved = false;
+  el.style.touchAction = 'pan-y';
+  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, t: performance.now() }; moved = false; b.held = true; b.dv = 0; });
+  window.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x, now = performance.now();
+    if (!moved && Math.abs(dx) < 6) return;
+    moved = true;
+    b.drag += dx * 0.55;
+    b.dv = (dx * 0.55) / Math.max(8, now - down.t) * 16.7;
+    down.x = e.clientX; down.t = now;
+  }, { passive: true });
+  const up = () => { if (down) { down = null; b.held = false; } };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  el.addEventListener('click', (e) => { if (moved) { moved = false; e.stopImmediatePropagation(); return; } if (onTap) onTap(e); });
+}
+const kick = (b, turns = 1, d = 1.4) => gsap.to(b, { kick: b.kick + 360 * turns, duration: rm ? 0.01 : d, ease: 'power3.inOut', overwrite: 'auto' });
+
+/* ------------------------------------------------------------------ */
+/* Visibilità delle sezioni e piani                                    */
 /* ------------------------------------------------------------------ */
 const visible = new Set();
 const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id))), { rootMargin: '10% 0px' });
 $$('main section[id]').forEach((s) => io.observe(s));
-const depthEls = $$('main section[id]').map((sec) => ({ id: sec.id, els: $$('[data-depth]', sec).filter((el) => !el.closest('.rain')).map((el) => ({ el, d: parseFloat(el.dataset.depth) || 0 })) }));
+const depthEls = $$('main section[id]').map((s) => ({
+  id: s.id,
+  els: $$('[data-depth]', s).filter((el) => !el.closest('.rain')).map((el) => ({ el, d: parseFloat(el.dataset.depth) || 0, rep: s.id === 'hero' && !!el.closest('.plane--mid, .plane--front'), rx: 0, ry: 0, cx: 0, cy: 0 })),
+}));
 const K = isMobile ? 0.55 : 1;
+const sec = { hero: $('#hero'), rov: $('#rovescio'), gamma: $('#gamma'), ing: $('#ingredienti'), uso: $('#uso'), fin: $('#finale') };
+const rectOf = (el) => { const r = el.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: el.offsetHeight }; };
 
 /* ------------------------------------------------------------------ */
 /* 1. HERO                                                             */
 /* ------------------------------------------------------------------ */
-const heroBottle = makeBottle($('#heroBottle [data-bottle]'));
-const hero = { p: 0, spin: 0, drag: 0, intro: reducedMotion ? 1 : 0 };
+const hero = { p: 0, btn: $('.hero__bottle-btn') };
 progress('#hero', (p) => { hero.p = p; }, { start: 'top top', end: 'bottom top' });
-{
-  const btn = $('.hero__bottle-btn');
-  let down = null, moved = false;
-  btn.style.touchAction = 'pan-y';
-  btn.addEventListener('pointerdown', (e) => { down = { x: e.clientX, a: hero.drag }; moved = false; });
-  window.addEventListener('pointermove', (e) => {
-    if (!down) return;
-    const dx = e.clientX - down.x;
-    if (Math.abs(dx) > 6) moved = true;
-    if (moved) hero.drag = down.a + dx * 0.9;
-  }, { passive: true });
-  const up = () => { down = null; };
-  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-  btn.addEventListener('click', () => {
-    if (moved) { moved = false; return; }
-    gsap.to(hero, { spin: hero.spin + 360, duration: reducedMotion ? 0.01 : 1.5, ease: 'power3.inOut', overwrite: true });
-  });
-}
+dragOn(hero.btn, B[0], { onTap: () => kick(B[0], 1, 1.5) });
+const intro = { on: false, spin: 0, swing: 0, sink: 0, landed: false };
 
 /* ------------------------------------------------------------------ */
 /* 2. ROVESCIAMENTO (pinned, scrub)                                    */
 /* ------------------------------------------------------------------ */
 const pour = {
-  p: 0, sec: $('#rovescio'), box: $('#pourBottle'), bottle: makeBottle($('#pourBottle [data-bottle]')), stream: $('#stream'), pool: $('#pool'),
-  end: $('#poolText'), go: $('.rovescio__go'), deg: $('#deg'), back: $('.rovescio__back span'), claims: $$('.claim'),
-  planeB: $('#rovescio [data-plane="back"]'), planeF: $('#rovescio [data-plane="front"]'), geo: null, lastDeg: -1,
+  p: 0, stageEl: $('.rovescio__stage'), box: $('#pourBottle'), cover: $('#cover'), end: $('#poolText'), go: $('.rovescio__go'), deg: $('#deg'),
+  back: $('.rovescio__back span'), claims: $$('.claim'), planeB: $('#rovescio [data-plane="back"]'), planeF: $('#rovescio [data-plane="front"]'),
+  lastDeg: -1, covered: false, geo: null,
 };
-function measurePour() {
-  const vw = pour.sec.clientWidth, vh = $('.rovescio__stage').clientHeight, H = pour.box.offsetHeight;
-  const D = Math.hypot(vw / 2, vh) * 2.1;
-  pour.pool.style.cssText = `width:${D}px;height:${D}px;margin:${-D / 2}px 0 0 ${-D / 2}px`;
-  pour.geo = { vw, vh, H, cx: pour.box.offsetLeft + pour.box.offsetWidth / 2, cy: pour.box.offsetTop + H / 2 };
-}
-const CLAIM_WIN = [[0.03, 0.19], [0.21, 0.37], [0.39, 0.55]];
-function renderPour() {
-  const g = pour.geo; if (!g) return;
-  const P = pour.p;
-  const t = ease(span(P, 0.6, 0.8));                       // rovesciamento
-  const angle = 360 * span(P, 0, 0.57) + pointer.sx * 24 * (1 - span(P, 0.5, 0.57)); // a fine giro resta la vista frontale (quella col tappo separato)
-  pour.bottle.set(angle);
-  const shown = Math.round(clamp(360 * span(P, 0, 0.57), 0, 360));
+const CLAIM_WIN = [[0.04, 0.2], [0.22, 0.38], [0.4, 0.54]];
+let pourST = null;
+if (!rm) pourST = progress('#rovescio', (p) => { pour.p = p; }, { start: 'top top', end: '+=440%', pin: true, anticipatePin: 1 });
+dragOn(pour.stageEl, B[0]);
+// la scena pinned è un contesto di impilamento sotto la tela 3D: le frasi escono in un livello fisso sopra la bottiglia
+if (!rm) { const cl = $('.claims'); cl.classList.add('claims--fixed'); document.body.appendChild(cl); }
+const flipOf = (P) => ease(span(P, 0.64, 0.77));
+const capOf = (P) => ease(span(P, 0.575, 0.655));
+const levelOf = (P) => ease(span(P, 0.79, 0.93)) * 1.14;
+
+/** Tutto ciò che nella scena non è la bottiglia: frasi, contagradi, piani, copertura finale. */
+function renderPourDom() {
+  const P = pour.p, vw = view.w, vh = view.h;
+  const shown = Math.round(clamp(360 * span(P, 0, 0.56), 0, 360));
   if (shown !== pour.lastDeg) { pour.deg.textContent = shown; pour.lastDeg = shown; }
-
-  const rot = t * 150 + pointer.sx * 3 * (1 - t);
-  const x = -t * g.H * 0.26 + pointer.sx * 16 * (1 - t), y = -t * g.vh * (isMobile ? 0.07 : 0.2) + pointer.sy * 8 * (1 - t);
-  pour.box.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
-
-  // il tappo salta lungo l'asse della bottiglia
-  const c = ease(span(P, 0.6, 0.71));
-  pour.bottle.cap.style.transform = `translate3d(${(c * g.H * 0.3).toFixed(1)}px, ${(-c * g.H * 0.55).toFixed(1)}px, 0) rotate(${(c * 260).toFixed(1)}deg)`;
-  pour.bottle.cap.style.opacity = (1 - span(P, 0.69, 0.74)).toFixed(3);
-
-  // getto: parte dalla bocca (in cima alla bottiglia, ruotata intorno al centro) e cade dritto
-  const th = (rot * Math.PI) / 180, r = g.H * 0.44;
-  const mx = g.cx + x + r * Math.sin(th), my = g.cy + y - r * Math.cos(th);
-  const s = Math.pow(span(P, 0.73, 0.85), 1.6);
-  pour.stream.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scaleY(${(s * (g.vh - my + 30) / g.vh).toFixed(4)})`;
-
-  // la pozza sale dal bordo basso come un cerchio pieno e diventa il fondo della scena dopo
-  const q = ease(span(P, 0.8, 0.965));
-  pour.pool.style.transform = `scale(${q.toFixed(4)})`;
-  const e = span(P, 0.9, 0.975);
-  pour.end.style.opacity = e.toFixed(3);
-  pour.end.style.transform = `translate3d(0, ${((1 - ease(e)) * 40).toFixed(1)}px, 0)`;
-
   pour.claims.forEach((el, k) => {
     const [a, b] = CLAIM_WIN[k];
     const inn = ease(span(P, a, a + 0.04)), out = ease(span(P, b - 0.04, b));
     el.style.opacity = (inn * (1 - out)).toFixed(3);
     el.style.transform = `translate3d(0, ${((1 - inn) * 44 - out * 44).toFixed(1)}px, 0)`;
   });
-  const gi = ease(span(P, 0.57, 0.61)), gout = ease(span(P, 0.68, 0.73));
+  const gi = ease(span(P, 0.555, 0.6)), gout = ease(span(P, 0.7, 0.75));
   pour.go.style.opacity = (gi * (1 - gout)).toFixed(3);
   pour.go.style.transform = `translate3d(0, ${((1 - gi) * 30).toFixed(1)}px, 0)`;
-
-  pour.back.style.transform = `translate3d(${(-P * g.vw * 0.7).toFixed(1)}px, 0, 0)`;
+  pour.back.style.transform = `translate3d(${(-P * vw * 0.7).toFixed(1)}px, 0, 0)`;
   pour.planeB.style.transform = `translate3d(0, ${(P * 50).toFixed(1)}px, 0)`;
-  pour.planeF.style.transform = `translate3d(0, ${((0.4 - P) * g.vh * 0.5).toFixed(1)}px, 0)`;
+  pour.planeF.style.transform = `translate3d(0, ${((0.4 - P) * vh * 0.5).toFixed(1)}px, 0)`;
+  const e = span(P, 0.94, 0.975);
+  pour.end.style.opacity = pour.covered ? e.toFixed(3) : 0;
+  pour.end.style.transform = `translate3d(0, ${((1 - ease(e)) * 40).toFixed(1)}px, 0)`;
 }
-let pourST = null;
-if (!reducedMotion) {
-  pourST = progress('#rovescio', (p) => { pour.p = p; }, { start: 'top top', end: '+=360%', pin: true, anticipatePin: 1 });
+/** Il latte della scena: esce dalla bocca (x, y) lungo la direzione (dx, dy), la pozza sale e copre lo schermo. */
+let milkWant = false;
+function pourMilk(mouth, dir) {
+  const P = pour.p, lvl = levelOf(P);
+  const full = P > 0.94 && milk.by < -50;
+  if (full !== pour.covered) {
+    pour.covered = full;
+    pour.cover.style.opacity = full ? 1 : 0;
+    if (!full && P > 0.72) { milk.enable(true); milk.snap(lvl); }
+  }
+  if (P <= 0.72 || pour.covered) return;
+  milkWant = true;
+  milk.sink = null;
+  milk.level = lvl;
+  const flow = span(P, 0.735, 0.775) * (1 - span(P, 0.91, 0.93));
+  if (flow > 0.02 && mouth) {
+    const r0 = clamp(view.w * 0.011, 8, 15) * (0.45 + 0.55 * flow);
+    const n = clamp(Math.ceil(frameDt * 260), 3, 14);
+    for (let i = 0; i < n; i++) {
+      const j = (Math.random() - 0.5) * r0 * 0.8, sp = 250 + Math.random() * 50;
+      milk.emit(mouth.x - dir.y * j, mouth.y + dir.x * j, dir.x * sp + (Math.random() - 0.5) * 20, dir.y * sp, r0 * (0.7 + Math.random() * 0.35), false, (i / n) * frameDt);
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. GAMMA: il prodotto sborda dalla card e si alza                   */
+/* 3. GAMMA: quattro gusti, stessa bottiglia                           */
 /* ------------------------------------------------------------------ */
-const cards = $$('.card');
-cards.forEach((card) => {
+const gam = { p: 0, cards: $$('.card'), objs: $$('.card__obj') };
+progress('#gamma', (p) => { gam.p = p; }, { start: 'top bottom', end: 'bottom top' });
+gam.cards.forEach((card, i) => {
+  const b = B[i];
   if (finePointer) tilt(card, { max: 7 });
-  card.addEventListener('click', () => {
-    const on = !card.classList.contains('is-up');
-    cards.forEach((c) => { c.classList.remove('is-up'); c.setAttribute('aria-pressed', 'false'); });
-    card.classList.toggle('is-up', on);
-    card.setAttribute('aria-pressed', String(on));
+  const over = (on) => { gsap.to(b, { hover: on ? 1 : 0, duration: rm ? 0.01 : 0.55, ease: on ? 'back.out(2)' : 'power3.out', overwrite: 'auto' }); };
+  card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { over(true); if (!rm) kick(b, 1, 1.1); } });
+  card.addEventListener('pointerleave', () => over(false));
+  card.addEventListener('focus', () => over(true)); card.addEventListener('blur', () => over(false));
+  dragOn(card, b, {
+    onTap: () => {
+      const on = !card.classList.contains('is-up');
+      gam.cards.forEach((c, k) => { c.classList.remove('is-up'); c.setAttribute('aria-pressed', 'false'); gsap.to(B[k], { up: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' }); });
+      card.classList.toggle('is-up', on);
+      card.setAttribute('aria-pressed', String(on));
+      if (on) { gsap.to(b, { up: 1, duration: rm ? 0.01 : 0.7, ease: 'back.out(2.2)', overwrite: 'auto' }); if (!rm) kick(b, 1, 1.2); }
+    },
   });
 });
-if (!reducedMotion) {
-  gsap.from(cards, { y: 90, autoAlpha: 0, duration: 0.9, ease: 'back.out(1.4)', stagger: 0.09, scrollTrigger: { trigger: '.cards', start: 'top 82%' } });
-  gsap.from('.card__obj', { yPercent: 40, duration: 1.1, ease: 'back.out(1.8)', stagger: 0.09, scrollTrigger: { trigger: '.cards', start: 'top 82%' } });
+if (!rm) {
+  gsap.from(gam.cards, { y: 90, autoAlpha: 0, duration: 0.9, ease: 'back.out(1.4)', stagger: 0.09, scrollTrigger: { trigger: '.cards', start: 'top 82%' } });
+  // le bottiglie entrano dall'alto girando, una dopo l'altra, e atterrano nelle card
+  const tl = gsap.timeline({ paused: true });
+  B.forEach((b, i) => tl.to(b, { e: 1, duration: 1.25, ease: 'back.out(1.25)' }, i * 0.11));
+  ScrollTrigger.create({ trigger: '.cards', start: 'top 80%', onEnter: () => tl.play(), onLeaveBack: () => tl.pause(0) });
+  if (!GL) gsap.from('.card__obj', { yPercent: 40, duration: 1.1, ease: 'back.out(1.8)', stagger: 0.09, scrollTrigger: { trigger: '.cards', start: 'top 82%' } });
 }
 
 /* ------------------------------------------------------------------ */
@@ -309,96 +464,308 @@ const rain = { p: 0.5, items: [] };
       const rot = Math.round(rnd() * 360);
       const el = fx(host, [kind, L.xs(i), ((i + rnd() * 0.8) / L.n) * 100, size * (kind === 'goccia' ? 0.6 : 1), color, L.depth, rot]);
       if (L.name === 'back') el.style.setProperty('--riga', 'var(--notte)');
-      rain.items.push({ el, svg: el.firstChild, speed: L.speed * (0.8 + rnd() * 0.4), depth: L.depth, rot, spin: (rnd() - 0.5) * 240 });
+      rain.items.push({ el, svg: el.firstChild, speed: L.speed * (0.8 + rnd() * 0.4), depth: L.depth, rot, spin: (rnd() - 0.5) * 240, hx: 0, hy: 0, px: 0, py: 0, tw: 0, front: L.name !== 'back' });
     }
   }
   progress('#ingredienti', (p) => { rain.p = p; }, { start: 'top bottom', end: 'bottom top' });
 }
-function renderRain() {
-  const vh = window.innerHeight, p = reducedMotion ? 0.5 : rain.p;
+function measureRain() {
+  const top = sec.ing.getBoundingClientRect().top;
+  for (const it of rain.items) { it.hx = it.el.offsetLeft + it.el.offsetWidth / 2; it.hy = it.el.offsetTop + it.el.offsetHeight / 2; }
+  rain.top = top + window.scrollY;
+}
+/** Piove con lo scroll; i pezzi dei piani davanti scappano dal puntatore e ruotano quando li sfiori. */
+function renderRain(vel) {
+  const vh = view.h, p = rm ? 0.5 : rain.p, top = rain.top - window.scrollY;
   for (const it of rain.items) {
-    const y = (p - 0.5) * it.speed * vh * 1.5 + pointer.sy * it.depth * 26 * K;
-    const x = pointer.sx * it.depth * 26 * K;
+    let y = (p - 0.5) * it.speed * vh * 1.5 + pointer.sy * it.depth * 26 * K;
+    let x = pointer.sx * it.depth * 26 * K;
+    if (it.front && !rm && raw.x > -500) {
+      const dx = it.hx + x - raw.x, dy = top + it.hy + y - raw.y, d = Math.hypot(dx, dy), R = 190;
+      const f = d < R ? (1 - d / R) : 0;
+      it.px += ((d > 0.1 ? (dx / d) * f * 90 : 0) - it.px) * 0.12; it.py += ((d > 0.1 ? (dy / d) * f * 90 : 0) - it.py) * 0.12;
+      it.tw += (f * 80 - it.tw) * 0.1;
+      x += it.px; y += it.py;
+    }
     it.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    it.svg.style.transform = `rotate(${(it.rot + (p - 0.5) * it.spin * it.speed).toFixed(1)}deg)`;
+    it.svg.style.transform = `rotate(${(it.rot + (p - 0.5) * it.spin * it.speed + it.tw + vel * 40 * it.speed).toFixed(1)}deg)`;
   }
 }
 
 /* ------------------------------------------------------------------ */
 /* 5. COME SI USA: agita, versa, monta                                 */
 /* ------------------------------------------------------------------ */
-const uso = { p: 0, bottle: $('#usoBottle'), stream: $('#usoStream'), foam: $('#usoFoam'), cup: $('.uso__cup'), geo: null };
-function measureUso() {
-  const b = uso.bottle, H = b.offsetHeight;
-  uso.geo = { H, cx: b.offsetLeft + b.offsetWidth / 2, cy: b.offsetTop + H / 2, cupTop: uso.cup.getBoundingClientRect().top - $('.uso__scene').getBoundingClientRect().top };
-}
+const uso = { p: 0, box: $('#usoBottle'), foam: $('#usoFoam'), cup: $('.uso__cup'), stageEl: $('.uso__stage'), img: $('#usoBottle img') };
 progress('#uso', (p) => { uso.p = p; }, { start: 'top top', end: 'bottom bottom' });
-function renderUso(time) {
-  const g = uso.geo; if (!g) return;
-  const p = reducedMotion ? 0 : uso.p;
+dragOn(uso.stageEl, B[0]);
+/** Valori della scena per il progresso p: scossa, rollio (gradi, antiorario negativo), tappo, getto, schiuma. */
+function usoState(t) {
+  const p = rm ? 0 : uso.p;
   const shakeAmt = span(p, 0.02, 0.08) * (1 - span(p, 0.26, 0.34));
-  const shake = Math.sin(p * 190) * 15 * shakeAmt;
-  const tip = ease(span(p, 0.36, 0.5)) - ease(span(p, 0.68, 0.8));
-  const rot = shake - 112 * tip;
-  const lift = shakeAmt * Math.abs(Math.sin(p * 190)) * -g.H * 0.04;
-  uso.bottle.style.transform = `translate3d(${(pointer.sx * 10).toFixed(1)}px, ${lift.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
-  const th = (rot * Math.PI) / 180, r = g.H * 0.45;
-  const mx = g.cx + r * Math.sin(th) + pointer.sx * 10, my = g.cy - r * Math.cos(th);
-  const len = Math.max(10, g.cupTop + g.H * 0.06 - my);
-  const s = span(p, 0.47, 0.54) * (1 - span(p, 0.64, 0.7));
-  uso.stream.style.height = len.toFixed(0) + 'px';
-  uso.stream.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scaleY(${s.toFixed(3)})`;
-  uso.stream.style.opacity = s > 0.01 ? 1 : 0;
+  const wob = Math.sin(p * 190);
+  const tip = ease(span(p, 0.4, 0.52)) - ease(span(p, 0.67, 0.78));
   const f = span(p, 0.72, 0.9);
-  const pop = f <= 0 ? 0 : 1 + Math.sin(f * Math.PI) * 0.22 * (1 - f) - (1 - f) * (1 - f);
-  const wob = reducedMotion ? 0 : Math.sin(time * 2) * 0.02 * f;
-  uso.foam.style.transform = `scale(${Math.max(0, pop + wob).toFixed(3)})`;
+  return {
+    shake: wob * 15 * shakeAmt, lift: shakeAmt * Math.abs(wob) * -0.04, tip,
+    cap: ease(span(p, 0.33, 0.4)) - ease(span(p, 0.78, 0.85)),
+    flow: span(p, 0.5, 0.54) * (1 - span(p, 0.63, 0.67)),
+    foam: f <= 0 ? 0 : Math.max(0, 1 + Math.sin(f * Math.PI) * 0.22 * (1 - f) - (1 - f) * (1 - f) + (rm ? 0 : Math.sin(t * 2) * 0.02 * f)),
+  };
+}
+function usoMilk(s, mouth, dir) {
+  if (s.flow <= 0.02 && !(milk.on && milk.drops.length && visible.has('uso'))) return;
+  milkWant = true;
+  const c = uso.cup.getBoundingClientRect();
+  milk.sink = { x0: c.left, x1: c.left + c.width * 0.8, y: c.top + c.height * 0.12 };
+  if (milk.level > -0.05) milk.snap(-0.1);
+  if (s.flow > 0.02 && mouth) {
+    const r0 = clamp(uso.stageEl.offsetHeight * 0.013, 4.5, 10) * (0.5 + 0.5 * s.flow);
+    const n = clamp(Math.ceil(frameDt * 220), 3, 12);
+    for (let i = 0; i < n; i++) milk.emit(mouth.x + (Math.random() - 0.5) * r0 * 0.6, mouth.y + (Math.random() - 0.5) * r0 * 0.6, dir.x * 120 + (Math.random() - 0.5) * 12, dir.y * 120 + 40, r0 * (0.75 + Math.random() * 0.35), true, (i / n) * frameDt);
+  }
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. FINALE: i prodotti salgono dal bordo                             */
+/* 6. FINALE: le quattro bottiglie salgono dal bordo                   */
 /* ------------------------------------------------------------------ */
-const fin = { p: reducedMotion ? 1 : 0, shelf: $$('.shelf') };
-if (!reducedMotion) {
+const fin = { p: rm ? 1 : 0, slots: $$('.slot') };
+const slotOf = [];
+fin.slots.forEach((el) => {
+  const b = B[+el.dataset.b];
+  slotOf[b.i] = el;
+  dragOn(el, b, { onTap: () => { if (rm) return; kick(b, 1, 0.9); gsap.fromTo(b, { hop: 0 }, { hop: 1, duration: 0.32, ease: 'power2.out', yoyo: true, repeat: 1 }); } });
+});
+if (!rm) {
   progress('#finale', (p) => { fin.p = p; }, { start: 'top 75%', end: 'bottom bottom' });
   gsap.from(words.nuvola.chars, { yPercent: 90, rotation: () => gsap.utils.random(-14, 14), autoAlpha: 0, duration: 0.9, ease: 'back.out(1.6)', stagger: 0.06, scrollTrigger: { trigger: '.finale__word', start: 'top 85%' } });
 }
 function renderFinale() {
-  const vh = window.innerHeight;
-  fin.shelf.forEach((el, i) => {
-    const k = 1 - ease(span(fin.p, 0.25 + i * 0.08, 0.72 + i * 0.08));
-    el.style.setProperty('--rise', (k * vh * 0.7).toFixed(1) + 'px');
+  const vh = view.h;
+  fin.slots.forEach((el, i) => {
+    const b = B[+el.dataset.b];
+    const k = GL && b.i === 0 ? 0 : 1 - ease(span(fin.p, 0.25 + i * 0.08, 0.72 + i * 0.08));
+    el.style.setProperty('--rise', (k * vh * 0.8 - b.hop * el.offsetHeight * 0.16).toFixed(1) + 'px');
+    el._k = k;
   });
-  words.nuvola.k = reducedMotion ? 1 : span(fin.p, 0.3, 0.95) * 1.25;
+  words.nuvola.G = rm ? 1 : span(fin.p, 0.3, 0.95) * 1.2;
 }
+
+/* ------------------------------------------------------------------ */
+/* Le pose della bottiglia 3D: ogni stazione è un elemento del layout   */
+/* (centro e altezza letti dal DOM), tra una stazione e l'altra viaggia */
+/* ------------------------------------------------------------------ */
+const Z = { aEnd: 0, ingMid: 0 };
+const mix = (a, b, f) => { const o = {}; for (const k of ['cx', 'cy', 'h', 'roll', 'pitch', 'spin', 'cap', 'scale']) o[k] = lerp(a[k] || (k === 'scale' ? 1 : 0), b[k] || (k === 'scale' ? 1 : 0), f); return o; };
+const cam = { x: 0, y: 0, z: 10 };
+
+function poseHeroPour(t) {
+  const b = B[0], P = pour.p, vh = view.h;
+  const a = rectOf(hero.btn), c = rectOf(pour.box), w = ease(hero.p);
+  const o = { cx: lerp(a.cx, c.cx, w), cy: lerp(a.cy, c.cy, w), h: lerp(a.h, c.h, w) };
+  const sway = pointer.sx * (finePointer ? 58 : 80);
+  const fl = flipOf(P);
+  o.spin = -48 * (1 - w) + sway * (1 - 0.7 * w) * (1 - fl) + 360 * w + 360 * span(P, 0, 0.56) + b.drag + b.kick + intro.spin;
+  o.roll = 13 * (1 - w) + fl * 150 + pointer.sx * 3 * w * (1 - fl) + intro.swing * Math.sin(t * 3.1) * 24;
+  o.pitch = -pointer.sy * 9 * (1 - fl) + Math.sin(fl * Math.PI) * 30 + fl * 14;
+  o.cx += -fl * o.h * 0.26; o.cy += -fl * vh * (isMobile ? 0.07 : 0.2);
+  o.cap = capOf(P);
+  if (intro.on) {
+    // apertura: galleggia sul latte che scende, poi resta al suo posto e sgocciola
+    const float = milk.surfaceAt(o.cx) - o.h * 0.06 + Math.sin(t * 4.2) * 5;
+    if (float < o.cy) o.cy = float;
+    else if (!intro.landed) {
+      intro.landed = true;
+      gsap.fromTo(intro, { sink: 1 }, { sink: 0, duration: 1.2, ease: 'elastic.out(1, 0.38)' });
+      gsap.to(intro, { swing: 0, duration: 1.1, ease: 'power2.out' });
+      const base = stage ? stage.project(stage.bottles[0], 0, -0.5, 0) : { x: o.cx, y: o.cy + o.h / 2 };
+      for (let i = 0; i < 9; i++) gsap.delayedCall(0.05 + i * 0.11, () => milk.emit(base.x + (Math.random() - 0.5) * o.h * 0.22, base.y - Math.random() * o.h * 0.2, (Math.random() - 0.5) * 60, 40, 5 + Math.random() * 6, true));
+    }
+    o.cy += intro.sink * o.h * 0.05;
+  }
+  // camera: si avvicina al tappo (frase 1) e all'etichetta (frase 2), poi torna
+  const wc = rm ? 0 : ease(span(P, 0.045, 0.1)) * (1 - ease(span(P, 0.16, 0.215)));
+  const wl = rm ? 0 : ease(span(P, 0.225, 0.28)) * (1 - ease(span(P, 0.34, 0.395)));
+  if (wc > 0.001 || wl > 0.001) {
+    const u = stage.upp, s = o.h * u, bx = (o.cx - view.w / 2) * u, by = -(o.cy - vh / 2) * u, tan2 = 2 * stage.tan, asp = view.w / vh;
+    const focus = (fy, vis, side) => {                 // fy: quota sul modello, vis: quanta bottiglia entra in altezza, side: da che parte finisce
+      const d = (vis * s) / tan2, vw = vis * s * asp;
+      return isMobile ? { x: bx, y: by + fy * s - vis * s * 0.12, z: d } : { x: bx - side * vw * 0.2, y: by + fy * s, z: d };
+    };
+    const fc = focus(0.4, isMobile ? 0.7 : 0.58, 1), fl2 = focus(0, isMobile ? 1.05 : 0.86, -1);
+    cam.x = fc.x * wc + fl2.x * wl; cam.y = fc.y * wc + fl2.y * wl; cam.z = lerp(lerp(10, fc.z, wc), fl2.z, wl);
+  } else { cam.x = 0; cam.y = 0; cam.z = 10; }
+  return o;
+}
+function poseCard(i, t) {
+  if (B[i].e <= 0.001) return null;                    // non è ancora entrata
+  const b = B[i], r = rectOf(gam.objs[i]), sign = i % 2 ? 1 : -1;
+  const o = { cx: r.cx, cy: r.cy, h: r.h * 0.97 };
+  o.cy += -(1 - b.e) * (view.h * 0.95 + r.h) - (b.hover * 0.11 + b.up * 0.07) * r.h;
+  o.scale = 1 + b.hover * 0.07 + b.up * 0.2;
+  o.spin = -24 + i * 62 + gam.p * 260 + (1 - b.e) * 720 + b.kick + b.drag + pointer.sx * 28 * (0.4 + b.hover);
+  o.roll = sign * 6 * (1 - 2.3 * b.hover) + (1 - b.e) * sign * 40;
+  o.pitch = -pointer.sy * (5 + b.hover * 12) + (rm ? 0 : Math.sin(t * 1.4 + i) * 2);
+  o.squash = 1;
+  return o;
+}
+function poseUso(t, s) {
+  const b = B[0], r = rectOf(uso.box);
+  const o = { cx: r.cx + pointer.sx * 10, cy: r.cy + s.lift * r.h, h: r.h };
+  o.roll = s.shake - 112 * s.tip;
+  o.pitch = s.tip * 16 - pointer.sy * 7 * (1 - s.tip);
+  o.spin = 58 + uso.p * 220 + s.shake * 3 + pointer.sx * 30 * (1 - s.tip) + b.drag + b.kick;
+  o.cap = s.cap;
+  return o;
+}
+function poseSlot(i, t) {
+  const b = B[i], el = slotOf[i], r = rectOf(el), rr = parseFloat(el.dataset.r || 0);
+  const k = el._k || 0;
+  return {
+    cx: r.cx, cy: r.cy, h: r.h, roll: rr + pointer.sx * 4 + (rm ? 0 : Math.sin(t * 1.1 + i * 2) * 1.5),
+    pitch: -pointer.sy * 8, spin: i * 84 - 30 + fin.p * 300 + k * 420 + pointer.sx * 46 + b.drag + b.kick,
+  };
+}
+const onScreen = (o) => o && o.cy + o.h * 0.75 > 0 && o.cy - o.h * 0.75 < view.h && o.cx + o.h * 0.6 > 0 && o.cx - o.h * 0.6 < view.w;
+let glShown = false;
+function renderGL(t) {
+  const y = window.scrollY, vh = view.h;
+  const poses = [null, null, null, null];
+  let camOn = false;
+  if (y < Z.aEnd) {
+    if (!(pour.p > 0.94 && pour.covered) && !root.classList.contains('is-loading')) { poses[0] = poseHeroPour(t); camOn = true; }
+  } else if (y < Z.ingMid) poses[0] = poseCard(0, t);
+  else {
+    const s = usoState(t), ft = sec.fin.getBoundingClientRect().top, f = ease(span(ft, vh * 0.8, vh * 0.15));
+    poses[0] = f <= 0 ? poseUso(t, s) : f >= 1 ? poseSlot(0, t) : mix(poseUso(t, s), poseSlot(0, t), f);
+  }
+  for (let i = 1; i < 4; i++) poses[i] = y < Z.ingMid ? (y > Z.aEnd - vh * 1.5 ? poseCard(i, t) : null) : poseSlot(i, t);
+  if (!camOn) { cam.x = 0; cam.y = 0; cam.z = 10; }
+  stage.camera.position.set(cam.x, cam.y, cam.z);
+  let any = false;
+  stage.bottles.forEach((b3, i) => {
+    const o = poses[i];
+    if (onScreen(o) || (o && camOn && i === 0)) { stage.place(b3, o); any = true; } else b3.group.visible = false;
+  });
+  if (any) { stage.render(); glShown = true; } else if (glShown) { stage.clear(); glShown = false; }
+  return poses;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ripiego senza WebGL: le stesse scene con le immagini                 */
+/* ------------------------------------------------------------------ */
+function measureFallback() {
+  const H = pour.box.offsetHeight;
+  pour.geo = { H, cx: pour.box.offsetLeft + pour.box.offsetWidth / 2, cy: pour.box.offsetTop + H / 2 };
+  const ub = uso.box, UH = ub.offsetHeight;
+  uso.geo = { H: UH };
+}
+function renderFallback(t) {
+  const b = B[0], vh = view.h;
+  if (visible.has('hero')) sprite.hero.set(pointer.sx * (finePointer ? 58 : 105) - 48 + b.kick + b.drag + hero.p * 168);
+  if (visible.has('rovescio') && !rm && pour.geo) {
+    const g = pour.geo, P = pour.p, fl = flipOf(P);
+    sprite.pour.set(360 * span(P, 0, 0.56) + pointer.sx * 24 * (1 - span(P, 0.5, 0.57)));
+    const rot = fl * 150 + pointer.sx * 3 * (1 - fl);
+    const x = -fl * g.H * 0.26 + pointer.sx * 16 * (1 - fl), y = -fl * vh * (isMobile ? 0.07 : 0.2) + pointer.sy * 8 * (1 - fl);
+    pour.box.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+    const c = capOf(P);
+    sprite.pour.cap.style.transform = `translate3d(${(c * g.H * 0.3).toFixed(1)}px, ${(-c * g.H * 0.55).toFixed(1)}px, 0) rotate(${(c * 260).toFixed(1)}deg)`;
+    sprite.pour.cap.style.opacity = (1 - span(c, 0.8, 1)).toFixed(3);
+    const th = (rot * Math.PI) / 180, r = g.H * 0.44, sr = pour.stageEl.getBoundingClientRect();
+    pourMilk({ x: sr.left + g.cx + x + r * Math.sin(th), y: sr.top + g.cy + y - r * Math.cos(th) }, { x: Math.sin(th), y: -Math.cos(th) });
+  }
+  if (visible.has('uso')) {
+    const s = usoState(t), rot = s.shake - 112 * s.tip, H = uso.box.offsetHeight;
+    uso.box.style.transform = `translate3d(${(pointer.sx * 10).toFixed(1)}px, ${(s.lift * H).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+    const rc = uso.box.parentElement.getBoundingClientRect(), th = (rot * Math.PI) / 180, r = H * 0.45;
+    const cx = rc.left + uso.box.offsetLeft + uso.box.offsetWidth / 2 + pointer.sx * 10, cy = rc.top + uso.box.offsetTop + H / 2;
+    usoMilk(s, { x: cx + r * Math.sin(th), y: cy - r * Math.cos(th) }, { x: Math.sin(th), y: -Math.cos(th) });
+    uso.foam.style.transform = `scale(${s.foam.toFixed(3)})`;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Tipografia che sente la velocità dello scroll                       */
+/* ------------------------------------------------------------------ */
+const velEls = $$('main section[id]').map((s) => ({ id: s.id, els: $$('.display, .lista__w, .step__v, .claim h2', s) }));
+const scroll = { y: 0, v: 0, sk: 0 };
 
 /* ------------------------------------------------------------------ */
 /* Ciclo di disegno                                                    */
 /* ------------------------------------------------------------------ */
-pointer.onFrame((p, t) => {
+let T = 0, frameDt = 0.016;
+function mainFrame(dt) {
+  T += dt; frameDt = dt;
+  const t = T, p = pointer, y = window.scrollY, vh = view.h;
+  const dy = y - scroll.y; scroll.y = y;
+  scroll.v += (clamp(dy / Math.max(dt, 0.004) / 2600, -1, 1) - scroll.v) * 0.18;
+  const adv = Math.abs(dy) / vh, vel = scroll.v;
+  milkWant = false;
+
   for (const g of depthEls) {
     if (!visible.has(g.id)) continue;
-    for (const { el, d } of g.els) {
-      el.style.setProperty('--dx', (p.sx * d * 26 * K).toFixed(1) + 'px');
-      el.style.setProperty('--dy', (p.sy * d * 26 * K).toFixed(1) + 'px');
+    for (const it of g.els) {
+      let dx = p.sx * it.d * 26 * K, dyy = p.sy * it.d * 26 * K;
+      if (it.rep && !rm && raw.x > -500) {         // le gocce del hero scappano dal puntatore
+        const ex = it.cx - raw.x, ey = it.cy - y - raw.y, d = Math.hypot(ex, ey), R = 170, f = d < R ? 1 - d / R : 0;
+        it.rx += ((d > 0.1 ? (ex / d) * f * 80 : 0) - it.rx) * 0.14; it.ry += ((d > 0.1 ? (ey / d) * f * 80 : 0) - it.ry) * 0.14;
+        dx += it.rx; dyy += it.ry;
+      }
+      it.el.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      it.el.style.setProperty('--dy', dyy.toFixed(1) + 'px');
     }
   }
-  if (visible.has('hero')) {
-    const sway = p.sx * (finePointer ? 58 : 105);
-    heroBottle.set(sway - 48 + hero.spin + hero.drag + hero.p * 168);
-    words.Bevi.k = words.nuvole.k = hero.intro * (1 + hero.p * 0.9);
-    words.Bevi.render(t); words.nuvole.render(t);
+  // inerzia del trascinamento
+  for (const b of B) { if (!b.held && Math.abs(b.dv) > 0.01) { b.drag += b.dv * dt * 60; b.dv *= Math.pow(0.94, dt * 60); } }
+  // titoli: si piegano con la velocità
+  if (!rm && Math.abs(vel - scroll.sk) > 0.002) {
+    scroll.sk = vel;
+    for (const g of velEls) { if (!visible.has(g.id)) continue; for (const el of g.els) el.style.transform = `skewY(${(vel * -5).toFixed(2)}deg)`; }
   }
-  if (visible.has('rovescio') && !reducedMotion) renderPour();
-  if (visible.has('ingredienti')) renderRain();
-  if (visible.has('uso')) renderUso(t);
-  if (visible.has('finale')) { renderFinale(); words.nuvola.render(t); }
-});
+
+  if (visible.has('hero')) {
+    // il latte che si ritira scopre le parole: scattano e cominciano a colare
+    if (intro.on) for (const w of [words.Bevi, words.nuvole]) {
+      if (!w.popped) { const r = w.el.getBoundingClientRect(); if (milk.surfaceAt(r.left + r.width / 2) > r.bottom - r.height * 0.2) popWord(w, r); }
+    }
+    updateDrips(words.Bevi.drips, words.Bevi.G * (1 + hero.p * 0.6), adv, vel, dt, t);
+    updateDrips(words.nuvole.drips, words.nuvole.G * (1 + hero.p * 0.6), adv, vel, dt, t);
+  }
+  if (visible.has('rovescio') && !rm) renderPourDom();
+  if (visible.has('ingredienti')) renderRain(vel);
+  if (visible.has('finale')) { renderFinale(); updateDrips(words.nuvola.drips, words.nuvola.G, adv, vel, dt, t); }
+  for (const e of edges) {
+    const r = e.sec.getBoundingClientRect();
+    if (r.top > vh * 1.05 || r.top < -vh * 0.6) continue;
+    if (!rm) e.G = ease(span(r.top, vh * 0.98, vh * 0.2));
+    updateDrips(e.list, e.G, adv, vel, dt, t);
+  }
+
+  if (GL) {
+    const poses = renderGL(t);
+    if (visible.has('rovescio') && !rm && poses[0] && window.scrollY < Z.aEnd) {
+      const b3 = stage.bottles[0], m = stage.project(b3, 0, 0.48, 0), m2 = stage.project(b3, 0, 0.6, 0);
+      const l = Math.hypot(m2.x - m.x, m2.y - m.y) || 1;
+      pourMilk(m, { x: (m2.x - m.x) / l, y: (m2.y - m.y) / l });
+    } else if (visible.has('rovescio') && !rm) pourMilk(null, null);
+    if (visible.has('uso')) {
+      const s = usoState(t);
+      uso.foam.style.transform = `scale(${s.foam.toFixed(3)})`;
+      if (poses[0] && window.scrollY >= Z.ingMid) {
+        const b3 = stage.bottles[0], m = stage.project(b3, 0, 0.48, 0), m2 = stage.project(b3, 0, 0.6, 0);
+        const l = Math.hypot(m2.x - m.x, m2.y - m.y) || 1;
+        usoMilk(s, m, { x: (m2.x - m.x) / l, y: (m2.y - m.y) / l });
+      }
+    }
+  } else renderFallback(t);
+
+  if (ap.phase === 'done') milk.enable(milkWant);
+}
 
 /* ------------------------------------------------------------------ */
 /* Microinterazioni: pulsanti magnetici                                */
 /* ------------------------------------------------------------------ */
-if (finePointer && !reducedMotion) {
+if (finePointer && !rm) {
   $$('[data-magnet]').forEach((el) => {
     const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }), yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
     el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * 0.35); yTo((e.clientY - r.top - r.height / 2) * 0.45); }, { passive: true });
@@ -407,28 +774,94 @@ if (finePointer && !reducedMotion) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Avvio                                                               */
+/* Misure                                                              */
 /* ------------------------------------------------------------------ */
-function measure() { layoutWords(); measurePour(); measureUso(); }
+function measure() {
+  view.w = window.innerWidth; view.h = window.innerHeight;
+  Object.values(words).forEach((w) => w.layout());
+  layoutEdges();
+  measureRain();
+  const y = window.scrollY, top = (el) => el.getBoundingClientRect().top + y;
+  Z.aEnd = pourST ? pourST.end + view.h * 0.6 : top(sec.gamma) - view.h * 0.4;
+  Z.ingMid = top(sec.ing) + sec.ing.offsetHeight * 0.5 - view.h * 0.5;
+  for (const g of depthEls) for (const it of g.els) if (it.rep) { it.el.style.setProperty('--dx', '0px'); it.el.style.setProperty('--dy', '0px'); const r = it.el.getBoundingClientRect(); it.cx = r.left + r.width / 2; it.cy = r.top + r.height / 2 + y; }
+  if (!GL) measureFallback();
+}
 ScrollTrigger.addEventListener('refresh', measure);
-window.addEventListener('resize', measure);
+window.addEventListener('resize', () => { milk.resize(); if (GL) stage.resize(); measure(); });
 autoReveal();
 
-function intro() {
+/* ------------------------------------------------------------------ */
+/* Apertura, seconda parte: il latte copre tutto, si ritira e lascia    */
+/* il titolo (fatto di latte) e la bottiglia che galleggia e sgocciola  */
+/* ------------------------------------------------------------------ */
+const heroIn = ['.hero__lead', '.hero__cta', '.hero__hint'];
+function popWord(w, r) {
+  w.popped = true;
+  gsap.fromTo(w.chars, { scaleY: 1.28, scaleX: 0.9, y: -14 }, { scaleY: 1, scaleX: 1, y: 0, duration: 1, ease: 'elastic.out(1, 0.42)', stagger: 0.035, transformOrigin: '50% 100%' });
+  gsap.to(w, { G: 1, duration: 1.5, ease: 'elastic.out(1, 0.5)', delay: 0.1 });
+  // qualche goccia di latte resta attaccata alle lettere e cade
+  w.chars.forEach((c, i) => {
+    const cr = c.getBoundingClientRect();
+    for (let k = 0; k < 2; k++) gsap.delayedCall(0.1 + i * 0.06 + k * 0.28 + Math.random() * 0.1, () => { if (ap.phase !== 'done') milk.emit(cr.left + cr.width * (0.2 + Math.random() * 0.6), r.bottom - r.height * 0.18, 0, 30, 4 + Math.random() * 5, true); });
+  });
+}
+function showHero() {
   measure();
-  if (reducedMotion) return;
-  const tl = gsap.timeline({ defaults: { ease: 'back.out(1.7)' } });
-  tl.from([...words.Bevi.chars, ...words.nuvole.chars], { yPercent: 120, rotation: () => gsap.utils.random(-18, 18), autoAlpha: 0, duration: 0.85, stagger: 0.045 }, 0.1)
-    .from('#heroBottle', { y: () => -window.innerHeight, rotation: -50, duration: 1.1, ease: 'back.out(1.2)' }, 0.2)
-    .fromTo(hero, { spin: -360 }, { spin: 0, duration: 1.5, ease: 'power3.out' }, 0.2)
-    .from('.bollino', { scale: 0, duration: 0.6, clearProps: 'transform' }, 1.05)
-    .to(hero, { intro: 1, duration: 1.4, ease: 'elastic.out(1, 0.55)' }, 0.75)
-    .from('#hero .fx', { autoAlpha: 0, duration: 0.5, stagger: 0.04, ease: 'power2.out' }, 0.5)
-    .from('.hero__lead', { autoAlpha: 0, y: 24, duration: 0.7, ease: 'power3.out' }, 1.0)
-    .from('.hero__cta', { autoAlpha: 0, scale: 0.6, duration: 0.6 }, 1.1)
-    .from('.hero__hint', { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 1.3);
+  gsap.set('.bollino', { scale: 0 });
+  gsap.set(heroIn, { autoAlpha: 0, y: 26 });
+  gsap.set('#hero .plane--mid .fx, #hero .plane--front .fx', { autoAlpha: 0, scale: 0.4 });
+  gsap.set(nav, { yPercent: -130 });
+  gsap.set(ap.n, { autoAlpha: 0 }); gsap.set('.apertura__c', { autoAlpha: 0 });
+  root.classList.remove('is-loading');
+  intro.on = true; intro.landed = false; intro.spin = -620; intro.swing = 1;
+  gsap.to(intro, { spin: 0, duration: 2.6, ease: 'power3.out' });
+  if (!GL) gsap.from('#heroBottle', { y: -view.h, rotation: -50, duration: 1.2, ease: 'back.out(1.2)', delay: 0.7 });
+}
+function settle(tl, at) {
+  tl.to('.bollino', { scale: 1, duration: 0.7, ease: 'back.out(2.4)', clearProps: 'transform' }, at)
+    .to('#hero .plane--mid .fx, #hero .plane--front .fx', { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.05, clearProps: 'transform' }, at)
+    .to(heroIn, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.09 }, at + 0.1)
+    .to(nav, { yPercent: 0, duration: 0.7, ease: 'power3.out', clearProps: 'transform' }, at + 0.15);
+}
+function finish() {
+  if (ap.phase === 'done') return;
+  ap.phase = 'done';
+  intro.on = false; intro.spin = 0; intro.swing = 0; intro.sink = 0;
+  for (const w of [words.Bevi, words.nuvole]) if (!w.popped) { w.popped = true; w.G = 1; }
+  ap.el.remove();
+  milkCanvas.classList.remove('is-top');
+  milk.enable(false); milk.snap(-0.1);
+  root.classList.remove('is-lock');
+  root.classList.add('is-ready');
+  if (lenis) { lenis.start(); if (location.hash) lenis.scrollTo(location.hash, { immediate: true }); }
+  ScrollTrigger.refresh();
+}
+function reveal() {
+  if (ap.phase !== 'load') return;
+  ap.phase = 'out';
+  ScrollTrigger.refresh();
+  if (rm) {
+    measure();
+    root.classList.remove('is-loading');
+    ap.el.style.opacity = 0;
+    setTimeout(finish, 350);
+    return;
+  }
+  const st = { level: milk.level };
+  const tl = gsap.timeline({ onUpdate: () => { milk.level = st.level; }, onComplete: finish });
+  ap.tl = tl;
+  tl.to(st, { level: 0.9, duration: 0.2, ease: 'power2.out' })                    // anticipo: il latte prende fiato
+    .to(st, { level: 1.16, duration: 0.42, ease: 'power3.in' })                   // colpo: copre tutto
+    .to(ap, { mark: 1, duration: 0.45, ease: 'back.out(2.2)' }, '<0.12')          // sul latte compare la nuvola
+    .add(showHero, '>-0.02')
+    .to(st, { level: -0.1, duration: 1.75, ease: 'power2.inOut' }, '+=0.2')       // si ritira e lascia titolo e bottiglia
+    .add(() => { milk.poke(view.w * 0.3, -5, 160); milk.poke(view.w * 0.72, 4, 160); }, '<0.35');
+  settle(tl, tl.duration() - 0.45);
+  tl.to({}, { duration: 0.25 });
 }
 
 updateNav();
-boot(['b0', 'b60', 'b120', 'b180', 'b0-body', 'b0-cap'].map((n) => preload(`media/${n}.webp`)), { onReady: intro });
-if (lenis && location.hash) lenis.scrollTo(location.hash, { immediate: true });
+measure();
+frame = mainFrame;
+ap.built = true;

@@ -59,7 +59,7 @@ Tutte chiuse con "no text, no letters, no logo, no brand marks, no watermark". C
 
 ## Checklist (adattata alle deroghe Vol. 03)
 
-- [x] Nessun video, nessun WebGL (`data-no-webgl`), 3D simulato con piani e viste
+- [x] Nessun video; dalla passata wow la bottiglia è 3D vero (WebGL), con ripiego a viste senza WebGL
 - [x] Flat: colori pieni, nessun gradiente, ombre solo sotto i prodotti delle card e sotto le pillole
 - [x] In ogni scena un elemento rompe la cornice; almeno tre piani
 - [x] Sezione pinned in scrub (`rovescio`), transizione a colore pieno
@@ -74,3 +74,47 @@ Tutte chiuse con "no text, no letters, no logo, no brand marks, no watermark". C
 
 - Stato: wip, non pubblicato.
 - Autovalutazione: hero e rovesciamento sono le scene più forti; la rotazione è credibile perché le viste generate sono coerenti. Limiti: lo scambio tra viste è una dissolvenza (a metà passo la stampa si sdoppia per un attimo); nella vista frontale del rovesciamento il tappo separato porta con sé l'anello del collo; il getto di "Versa" ha un contorno che si deforma con la scala; fluidità misurata solo in Chromium headless, non su dispositivi reali.
+
+## Passata wow (seconda passata, 19/12/2026)
+
+Richiesta del committente: apertura memorabile, oggetto che gira davvero in 3D, basta scene statiche. UI, palette e font invariati.
+
+### Apertura (loader + ingresso, una sequenza sola)
+- Il latte (fluido 2D su canvas, `milk.js`) sale dal basso seguendo il contatore di caricamento vero (font, modulo 3D, compilazione
+  materiali; senza WebGL le sei viste). Il numero galleggia sulla superficie e ne segue l'inclinazione. Minimo 1,55 s, massimo 6 s.
+- Al 100%: il latte prende fiato, copre tutto lo schermo (sopra compare la nuvola del marchio), poi si ritira. Sotto restano le
+  parole "Bevi nuvole" (color latte: le lascia il latte) che scattano e cominciano a colare; la bottiglia 3D galleggia sulla
+  superficie che scende, si ferma al suo posto e sgocciola. Poi bollino, gocce, testi e nav. Circa 3,3 s dopo il 100%.
+- Clic, tocco, Invio, Spazio o Esc saltano. Con `prefers-reduced-motion`: contatore breve e ingresso diretto.
+- `html.is-ready` a fine ingresso.
+
+### Bottiglia 3D (procedurale, `bottle3d.js`, nessun file modello, 0 crediti)
+- Corpo: `LatheGeometry` dal profilo misurato su `media/b0.webp` (curva per la spalla, spigoli per collare e collo). Tappo: secondo
+  solido di rotazione con righe (texture a canvas). Etichetta: maschera a canvas (nuvola davanti, tre gocce dietro) colorata nello
+  shader, così i quattro gusti cambiano colore senza altre texture. Materiale toon a tre toni, niente riflessi, niente postprocessing.
+- Una sola tela fissa (`#gl`, z 2) nel contesto di impilamento della pagina: la bottiglia passa davanti a "Bevi" e dietro a "nuvole".
+- Le pose si leggono dal layout (centro e altezza di un elemento segnaposto per ogni scena): la stessa bottiglia viaggia da hero a
+  rovesciamento, poi card, "come si usa", finale. Trascinamento con inerzia ovunque, clic = un giro.
+- Camera: nella scena pinned si avvicina al tappo (frase 1) e all'etichetta (frase 2). Trasformazioni: il tappo salta via, la
+  bottiglia si rovescia in 3D (rollio + beccheggio) e versa; in "come si usa" si agita, si stappa, versa nella tazza.
+- Prestazioni: pixel ratio max 2 (1,5 mobile), 4 mesh che condividono le geometrie, render solo se una bottiglia è a schermo.
+- Senza WebGL2 (o con `?nowebgl`): viste generate della prima versione nel hero e nel rovesciamento, immagini ferme `media/v0-3.webp`
+  (render del modello) in card e finale. Il latte funziona uguale.
+
+### Scena per scena
+- `rovescio`: 440% pinned. Giro di 360 gradi, due avvicinamenti di camera, tappo, rovesciamento, getto di latte che parte dalla
+  bocca proiettata a schermo, pozza con onde che sale e copre: diventa il fondo della gamma. Il latte reagisce al puntatore.
+- `gamma`: quattro gusti, stesso modello con colori diversi (Avena, Mandorla, Tostata, Barista: i prodotti cartone/yogurt/gelato
+  sono stati sostituiti come chiesto). Entrano dall'alto girando; hover = si alzano e guardano il puntatore, clic = vengono avanti.
+- Bordi tra le sezioni: il colore di sopra cola in quella di sotto, guidato dallo scroll.
+- Lettere: le colature sono gambo + goccia; con lo scroll si allungano, la goccia si stacca e cade, poi ricresce.
+- `ingredienti`: chicchi e mandorle scappano dal puntatore; i titoli si piegano con la velocità di scroll.
+- `uso`: bottiglia 3D che si agita, si stappa, versa nella tazza con il fluido, schiuma.
+- `finale`: la bottiglia vola dal cerchio alla fila, le altre tre salgono girando; tocco = saltano.
+- Cursore con stati ("gira", "alza", "salta").
+
+### Note
+- Crediti Higgsfield spesi in questa passata: 0 (nessuna immagine nuova, nessun 3D generato).
+- `media/carton.webp`, `yogurt.webp`, `cone.webp` non sono più usati.
+- Limiti: su touch la tela fissa segue lo scroll nativo con un fotogramma di ritardo possibile (bottiglie nelle card); fluidità
+  verificata solo in Chromium headless con GPU software.
