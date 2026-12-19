@@ -29,6 +29,8 @@ Obiettivo: alzare la qualità (niente grafiche "slop"), prendendo idee, ritmo e 
 | [21st.dev](https://21st.dev/) | Marketplace community di componenti UI (hero, sfondi, testi, shader) | React, Tailwind, shadcn | Componenti gratuiti, ognuno con la licenza del suo autore; MCP "Magic" con piano gratuito limitato e piano a pagamento (da verificare) | Registry shadcn (`npx shadcn@latest add "https://21st.dev/r/…"`); MCP Magic (`@21st-dev/magic`, richiede chiave API) | Hero animate, sfondi shader, card 3D, effetti di testo: si sceglie per idea e si riscrive |
 | [unicorn.studio](https://www.unicorn.studio/) | Editor no-code di effetti WebGL (shader, distorsioni, particelle, interazione col mouse e con lo scroll) | Embed JS vanilla (`unicornStudio.js` + `data-us-project`), compatibile col nostro stack | Piano gratuito con badge; piani a pagamento per togliere il badge ed esportare (da verificare) | Nessun MCP; si progetta nell'editor e si esporta l'embed o il JSON della scena | Sfondi hero e transizioni shader; il file esportato va messo nella cartella del sito, niente dipendenza dal CDN in produzione se l'export lo consente |
 | [shadergradient.co](https://www.shadergradient.co/) | Generatore di sfondi a gradiente 3D animati | Three.js; pacchetto React (`@shadergradient/react`) e componente Framer | Gratis, open source (MIT, da verificare) | Nessuno; parametri copiabili come URL/oggetto | Sfondi morbidi e materici: si copiano i parametri e si ricrea lo shader in Three.js nello stage del sito |
+| [gsap.com/showcase](https://gsap.com/showcase/) | Vetrina di siti reali costruiti con GSAP | GSAP, spesso con Three.js/WebGL: è il nostro motore | Gratis da consultare; i siti sono opere dei loro autori, niente codice copiato | Nessuno | Ritmo dello scroll, pin e scrub, transizioni tra sezioni; l'effetto si ricostruisce con `docs/gsap/` e il motore condiviso |
+| [awwwards.com](https://www.awwwards.com/) | Premi e archivio dei migliori siti web (Site of the Day, collezioni per tecnica e settore) | Vari | Gratis da consultare; i siti sono opere dei loro autori, niente codice né asset copiati | Nessuno | Direzione visiva, tipografia e ritmo; si cercano esempi per **settore del cliente** e per tecnica (WebGL, scroll, 3D) come metro di qualità prima del concept |
 | [animmasterlib.dev](https://animmasterlib.dev/) | Libreria di animazioni indicata dal committente (indirizzo confermato dal committente) | **Da verificare** | **Da verificare** | **Da verificare** | — |
 
 Note di verifica (2026-12-18): dal container di sviluppo i quattro domini non sono raggiungibili (rete limitata), quindi
@@ -43,8 +45,7 @@ Il committente le controlla; quelle approvate passano nella tabella "Risorse att
 |---|---|
 | [motion-primitives.com](https://motion-primitives.com/) | Primitive di motion pulite, open source |
 | [cult-ui.com](https://www.cult-ui.com/) | Componenti animati shadcn, gratis |
-| [gsap.com/showcase](https://gsap.com/showcase/) | Siti reali costruiti con GSAP |
-| [awwwards.com](https://www.awwwards.com/) e [godly.website](https://godly.website/) | Riferimenti di qualità per direzione visiva e ritmo |
+| [godly.website](https://godly.website/) | Riferimenti di qualità per direzione visiva e ritmo |
 | [lottiefiles.com](https://lottiefiles.com/) | Animazioni vettoriali leggere |
 
 ## Aggiungere un dominio
