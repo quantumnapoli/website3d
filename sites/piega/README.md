@@ -102,3 +102,45 @@ CSS statico (`hue-rotate`) sul giallo: gomme e parti nere restano uguali.
   Limiti: le viste sono quattro, quindi la rotazione è a scatti morbidi e non un giro completo; le tinte via `hue-rotate`
   sono credibili ma non identiche a una verniciatura reale; ruote e manubrio non cambiano sulla foto (cambiano icona, scheda
   e prezzo); la bici ai tre quarti è meno nitida della laterale perché generata a 1k.
+
+## Passata wow (dicembre 2026)
+
+Il committente ha giudicato il sito «carino ma statico»: la bici doveva girare davvero in 3D, ingrandirsi, fare qualcosa in più.
+Questa passata sostituisce la meccanica pseudo-3D descritta sopra (che resta valida solo come ripiego senza WebGL).
+Palette, testi, brand e le scene «porta» e «dettagli» sono rimasti; le sezioni «Concept» e «Storyboard» qui sopra descrivono la versione precedente.
+
+### Modello 3D
+- **Strada scelta: procedurale, solo codice** (`bike.js`, ~24 KB non compresso, nessun file GLB, nessuna texture).
+  Un'unica bici parametrica in tre varianti: **Lampo** (trave unica, ruote a cinque razze, carter), **Corte** (scavalco basso a doppio tubo,
+  ruote a raggi, manubrio curvo, parafanghi e portapacchi), **Scatto** (telaio triangolato, tre razze, portapacchi anteriore).
+  Circa 10.500 triangoli e 22–26 draw call per bici; materiali `MeshToonMaterial` a 4 toni, niente riflessi, vetro o bloom.
+- Metodo della skill **img2threejs** partendo da `media/lampo-lato.webp` (osservazione, gerarchia di parti e perni, render di confronto
+  di lato, di tre quarti e da piegata). **Non** è stata eseguita la sua catena completa (stato `forge`, generatore TypeScript, gate automatici):
+  è stato seguito il metodo a mano, in JavaScript, per restare senza build step.
+- Perni reali: cerniera del telaio (asse verticale, 172°), piantone del manubrio (180°), reggisella che scorre (29 cm), ruote, sterzo.
+  Le misure da piegata (**87 × 67 × 41 cm**) sono calcolate dai limiti del modello e scritte nella scheda: sostituiscono le
+  59 × 62 × 34 della versione precedente. Restano misure di un prodotto di fantasia.
+- `gl.js`: un solo canvas trasparente fisso tra i fondi delle sezioni e i livelli di testo in primo piano; mondo a pixel (a z=0 un'unità = 1 px CSS),
+  ombra piana a terra in due passate con stencil, DPR massimo 2 (1,5 su mobile), disegno solo quando la posa cambia, nessun postprocessing.
+
+### Cosa fa la bici
+- **Apertura**: arriva piegata come un pacco; il contatore (vero: font, modulo 3D, tre bici, compilazione) la apre gesto per gesto
+  (sella, manubrio, telaio). A 100 il blu del loader si richiude nel pannello del modello, la bici scatta, frena con un rimbalzo al centro,
+  entra il titolo e le altre due arrivano girando. Minimo ~1,6 s, tetto 6 s, «Salta l'apertura», versione corta con riduzione del movimento.
+- **Modelli**: le tre varianti sul loro pannello; trascinamento della fila e della bici (rotazione con inerzia); la scelta viene avanti e cresce.
+- **Configura**: colore sul materiale (con giro completo e pannello che si allaga), ruote e manubrio cambiano geometria, totale aggiornato.
+- **Si piega**: tre gesti legati allo scroll sul modello vero, poi scheda con le misure. Si può girare trascinando.
+- **Dove la porti**: sezione fissata, la bici piegata entra nelle tre scene con il fondo che cambia colore.
+- **Dettagli**: quattro punti cliccabili; la camera si avvicina davvero (dolly) a sella, cerniera, carter, ruota; la parola LAMPO resta dietro.
+- **Finale**: le tre bici passano davanti a «Piega» e dietro a «e vai.».
+- Micro-interazioni: stati del cursore, pulsanti magnetici, titoli che si inclinano con la velocità di scroll; varianti touch.
+
+### Ripiego senza WebGL
+Con `?nowebgl`, WebGL assente o tempo scaduto le stesse pose muovono i ritagli fotografici già presenti in `media/`: la pagina resta completa
+(apertura, modelli, configuratore a tinte, piega a fotogrammi, porta, dettagli, finale) ma senza rotazione, dolly né cambio di ruote e manubrio.
+
+### Crediti e verifiche
+- **Crediti Higgsfield spesi in questa passata: 0** (nessuna immagine nuova, nessuna generazione 3D). Rifatta solo `media/thumb.jpg` da screenshot.
+- `scripts/test-sites.mjs --only=piega`: PASS. Screenshot desktop e mobile in due giri, console pulita, nessuno scroll orizzontale.
+- Limiti noti: fluidità non misurabile nel container (GPU software); Corte e Scatto si vedono solo aperte; sul finale mobile le bici sono vicine tra loro;
+  a metà del gesto 2 la bici passa quasi di taglio.
