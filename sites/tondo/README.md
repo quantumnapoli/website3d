@@ -14,7 +14,7 @@ Riferimento di questo sito: hero monocroma blu, cornice bianca arrotondata con t
 
 - **Brand**: TONDO, di fantasia. Tre sedute di fantasia (Tondo, Tondone, Tondino) con misure e prezzi inventati, dichiarati nella `concept-note`.
 - **Settore** (`sites.json`): `home`.
-- Deroghe Vol. 03: nessun video, nessuna scena Three.js (`data-no-webgl`), nessun link esterno, nessuna CTA verso l'esterno.
+- Deroghe Vol. 03: nessun video, nessun link esterno, nessuna CTA verso l'esterno. Dalla passata wow il sito usa Three.js (vedi sotto); la meccanica a immagini qui descritta resta come riserva senza WebGL (`?nowebgl`).
 - **Palette**: un solo colore pieno per volta più bianco. Blu Piscina `#1c43de`, Rosso Pomodoro `#d4351c`, Verde Prato `#0b7a48`; per ognuno una tinta chiara (seduta) e una scura (ombra piena).
 - **Font**: Baloo 2 800 (nome e titoli), Instrument Sans (testi). Google Fonts.
 
@@ -76,3 +76,38 @@ Tutti i prompt chiudono con "no text, no letters, no logo, no brand marks, no wa
 - Limiti: le viste generate non sono una rotazione geometricamente esatta. La vista "90°" è più un tre quarti stretto che un profilo, e in 45° e 90° le gambe toccano il bordo dell'immagine (taglio piatto in basso). Il giro è a scatti (8 fotogrammi), reso voluto da un piccolo rimbalzo.
 - Su mobile la poltrona nella hero non sborda dalla cornice: rompe il piano della parola e proietta l'ombra, ma resta dentro il pannello.
 - Il cambio colore usa una transizione di `background-color` (una tantum, non in scrub).
+
+
+## Passata wow (19/12/2026)
+
+Richiesta del committente: "molto carini, ma devono essere migliorati drasticamente per avere l'effetto wow […] sono progetti molto statici". UI, palette, font e testi restano; cambia ciò che succede.
+
+### Modello 3D: procedurale, in codice (`tondo3d.js`)
+
+Nessun GLB: i modelli sono costruiti con geometrie Three.js r170, perché devono trasformarsi (palla, guaine che si ritirano) e un GLB generato è una maglia unica. Zero crediti, zero file in più oltre al codice (circa 20 KB).
+
+- **Poltrona**: `TubeGeometry` (raggio 15,5 cm) lungo un percorso analitico di rette e archi (gamba, curva, ferro di cavallo dietro la schiena, curva, gamba), due gambe posteriori, cuscino superellissoide, cerniera sottile sul lato esterno. Ingombro 96 × 84 × 78 cm, seduta a 42.
+- **Tondone** (rotoli a capsula) e **Tondino** (toro schiacciato con pieghe e bottone).
+- **Materiale**: shader piatto a tre toni con bordo netto più contorno scuro (guscio rovesciato). Uniform: `uBall` (ogni vertice va su una sfera: palla ↔ seduta), `uPuff` (gonfia), `uWipe` (il colore nuovo cola dall'alto).
+- **Ombre piene**: seconda passata con colore uniforme, o sagoma spostata sullo schermo (hero, idea, finale) o proiezione planare a terra (modelli, materiali, misure), ritagliata con lo scissor sul pannello o sul foglio.
+- **Una sola tela** (`#gl`) e un solo contesto WebGL: `main.js` la sposta nello slot della scena attiva. Nella hero e nel finale lo slot sta tra le lettere dietro e quelle davanti. Si ridisegna solo quando cambia la firma del fotogramma; `devicePixelRatio` massimo 2 (1,5 su mobile).
+
+### Cosa è cambiato
+
+| Scena | Prima | Ora |
+|---|---|---|
+| Apertura | barra generica, dissolvenza | la parola è in contorno; un tondo bianco col contatore vero (font, byte di Three.js, costruzione dei modelli) rotola sotto e accende le lettere; al 100% si schiaccia, salta via, e dall'alto cade una palla bianca che diventa poltrona, rimbalza dentro la parola e si tinge. Minimo 1,5 s, dopo 6 s entra comunque, clic o tasto per saltare |
+| Hero | 8 fotogrammi a scatti | rotazione continua (scroll, trascinamento con inerzia, frecce); durante lo scroll la poltrona orbita attraverso la parola: davanti a "ton" verso di noi, dietro a "do"; tre punti caldi con camera che si avvicina; il colore cola sul materiale; in uscita torna palla e cade |
+| Idea | pouf immagine che scivola | il pouf rotola come una ruota tra le righe, poi si corica; tocco: salta e gira |
+| Modelli | tre immagini | tre sedute 3D che girano mentre i fogli scorrono, trascinabili, ombra a terra sul foglio |
+| Materiali | fogli CSS | la fodera si ritira lungo il tubo: velluto, ovatta, schiuma, telaio |
+| Misure | disegno SVG che si corica | camera dalla pianta al tre quarti con quasi un giro intero; quattro quote 3D si disegnano, i numeri seguono i punti |
+| Colori | immagini nei tondi | tre poltrone 3D che cadono nei tondi; il tocco fa saltare la poltrona e un tondo di colore ridipinge la pagina |
+| Finale | immagine che cade | palla che cade, diventa poltrona, rimbalza tra "sied" e "iti"; trascina per girarla, tocca per farla ricadere |
+| Tra le scene | blocchi | bordo tondo della sezione che arriva; titoli che si piegano con la velocità; cursore con stato "trascina" |
+
+Riserva: senza WebGL, con `?nowebgl` o se i moduli non arrivano entro 6 s, restano le immagini e le scene della prima versione. Con `prefers-reduced-motion`: niente apertura animata né tende, pagina completa.
+
+Crediti Higgsfield spesi in questa passata: **0** (nessuna immagine nuova, nessun 3D generato).
+
+Limiti noti: il GLB generato non è stato provato (scelta dichiarata sopra); la fluidità reale non è misurabile nel container (GPU software); il divano è il modello più semplice dei tre; i punti caldi non hanno un equivalente nella riserva a immagini.

@@ -25,8 +25,6 @@ ol { padding: 0; list-style: none; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 8px; }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 120; padding: 12px 18px; background: var(--w); color: var(--c); border-radius: 999px; font-weight: 600; }
 .skip:focus { top: 12px; }
-.loader__inner span { font: 800 44px/1 var(--disp); letter-spacing: -.02em; text-transform: none; }
-.loader__bar { height: 6px; border-radius: 6px; }
 .w { padding: .12em .04em .22em; margin: -.12em -.04em -.22em; }
 
 .eyebrow { font: 600 14px/1 var(--text); letter-spacing: .08em; text-transform: uppercase; }
@@ -84,18 +82,21 @@ h2 { font: 800 clamp(44px, 7vw, 112px)/.92 var(--disp); letter-spacing: -.03em; 
   -webkit-mask: var(--img, url(media/v0.webp)) center / 100% 100% no-repeat; mask: var(--img, url(media/v0.webp)) center / 100% 100% no-repeat; }
 .chair__shadow.is-flip { scale: -1 1; }
 
-/* punti sulla poltrona */
-.spots { position: absolute; inset: 0; transition: opacity .25s; }
-.spots.is-off { opacity: 0; pointer-events: none; }
-.spot { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; }
+/* punti caldi: seguono il modello 3D (la posizione la scrive main.js) */
+.spots { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.spot-w { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity .25s; }
+.spot-w.is-off { opacity: 0; }
+.spot-w.is-off .spot { pointer-events: none; }
+.spot { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; pointer-events: auto; }
 .spot i { width: 26px; height: 26px; border-radius: 50%; background: var(--w); position: relative; transition: transform .3s cubic-bezier(.2, .9, .3, 1.4); }
 .spot i::before, .spot i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 2px; margin: -1px 0 0 -5px; background: var(--c); border-radius: 2px; }
 .spot i::after { transform: rotate(90deg); }
-.spot:hover i, .spot[aria-expanded="true"] i { transform: scale(1.25) rotate(45deg); }
-.tip { position: absolute; left: var(--x); top: var(--y); width: 210px; margin: 22px 0 0 -230px; padding: 12px 16px; border-radius: 18px 4px 18px 18px; background: var(--w); color: var(--c);
-  font: 500 14px/1.35 var(--text); opacity: 0; transform: scale(.8); transform-origin: 100% 0; pointer-events: none; transition: opacity .2s, transform .3s cubic-bezier(.2, .9, .3, 1.3); z-index: 3; }
-.tip--r { margin-left: 22px; border-radius: 4px 18px 18px 18px; transform-origin: 0 0; }
-.spot:hover + .tip, .spot[aria-expanded="true"] + .tip { opacity: 1; transform: none; }
+.spot:hover i { transform: scale(1.25); }
+.spot[aria-expanded="true"] i { transform: scale(1.25) rotate(45deg); }
+.tip { position: absolute; left: 0; top: 0; width: 220px; margin: 26px 0 0 -246px; padding: 12px 16px; border-radius: 18px 4px 18px 18px; background: var(--w); color: var(--c);
+  font: 500 14px/1.35 var(--text); opacity: 0; transform: scale(.8); transform-origin: 100% 0; pointer-events: none; transition: opacity .2s, transform .3s cubic-bezier(.2, .9, .3, 1.3); }
+.tip--r { margin-left: 26px; border-radius: 4px 18px 18px 18px; transform-origin: 0 0; }
+.spot[aria-expanded="true"] + .tip { opacity: 1; transform: none; }
 
 /* interfaccia della hero */
 .pills { position: absolute; z-index: 8; top: calc(var(--m) + var(--b) + 12px); display: flex; gap: 6px; }
@@ -129,7 +130,7 @@ h2 { font: 800 clamp(44px, 7vw, 112px)/.92 var(--disp); letter-spacing: -.03em; 
 .down--up:hover svg { transform: translateY(-3px); }
 
 /* ============ 2. idea ============ */
-.idea { position: relative; padding: 16vh 6vw 18vh; background: var(--w); overflow: hidden; }
+.idea { padding: 16vh 6vw 18vh; background: var(--w); overflow: hidden; }
 .idea__lines { position: relative; margin: 5vh 0 7vh; }
 .idea__line { position: relative; font: 800 clamp(58px, 14.2vw, 240px)/.86 var(--disp); letter-spacing: -.045em; white-space: nowrap; }
 .idea__line--1 { z-index: 1; }
@@ -230,8 +231,7 @@ h2 { font: 800 clamp(44px, 7vw, 112px)/.92 var(--disp); letter-spacing: -.03em; 
   .hero .word { top: 10.5svh; padding-left: .2em; }
   .hero__stage { --cw: min(100vw, 46svh); --ct: 19svh; }
   .chairbox { --chair-w: var(--cw); bottom: auto; top: var(--ct); }
-  .tip { width: 170px; margin-left: -190px; font-size: 13px; }
-  .tip--r { margin-left: 22px; }
+  .tip, .tip--r { width: 200px; margin: 30px 0 0 -100px; border-radius: 18px; transform-origin: 50% 0; font-size: 13px; }
   .hero__copy { left: 28px; right: 28px; width: auto; bottom: calc(var(--m) + var(--b) + 50px); gap: 14px; justify-items: stretch; }
   .hero__copy p { font-size: 15px; line-height: 1.4; }
   .hero__copy .btn { justify-content: center; min-height: 52px; }
@@ -296,3 +296,95 @@ h2 { font: 800 clamp(44px, 7vw, 112px)/.92 var(--disp); letter-spacing: -.03em; 
 
 /* il testo del foglio sta sopra l'ombra della seduta */
 .model__no, .model__name { position: relative; }
+
+
+/* ================= passata wow: 3D vero, apertura, tende tonde ================= */
+
+/* ogni sezione è un piano a sé: la tela 3D di una scena non sale mai sopra la scena dopo */
+main > section { position: relative; z-index: 0; }
+
+/* la tela: una sola, spostata da main.js nello slot della scena attiva */
+.slot3d { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.slot3d--fixed { inset: auto; left: 0; top: 0; width: 0; height: 0; z-index: 2; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: auto; pointer-events: none; }
+.slot3d--fixed #gl { position: fixed; width: 100vw; height: 100vh; height: 100lvh; }
+html:not(.has-3d) #gl { display: none; }
+[data-drag] { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.models__pin .slot3d, .layers__pin .slot3d, .sizes__pin .slot3d { z-index: 4; }
+.layers__pin, .sizes__pin { position: relative; }
+#slot-colori { z-index: 3; }
+
+/* con il 3D le immagini della prima versione restano solo come ingombro */
+.has-3d .tinted, .has-3d .chairbox--shadow, .has-3d .endbox, .has-3d .stack, .has-3d .plan, .has-3d .idea__obj { visibility: hidden; }
+.has-3d .tinted i, .has-3d .hardshadow, .has-3d .chair__shadow { display: none; }
+.has-3d .model__obj, .has-3d .disc__obj { pointer-events: none; }
+html:not(.has-3d) .spots, html:not(.has-3d) .quotes, html:not(.has-3d) .endhit { display: none; }
+
+/* —— apertura: il tondo rotola sotto la parola e accende le lettere —— */
+html.is-loading { overflow: hidden; }
+.l { display: inline-block; will-change: transform; }
+.js:not(.is-in) .hero .l,
+.js:not(.is-in) .hero :is(.frame, .notch, .logo, .pills, .hero__copy, .hero__side, .turn, .down, .spots) { opacity: 0; }
+.js:not(.is-in) .hero :is(.pills, .hero__copy, .hero__side, .turn, .down) { pointer-events: none; }
+.roll { position: absolute; left: 0; top: 0; z-index: 12; width: 100px; height: 100px; display: grid; place-items: center; transform-origin: 50% 100%; will-change: transform;
+  font: 800 40px/1 var(--disp); color: var(--c); pointer-events: none; }
+.roll__disc { position: absolute; inset: 0; border-radius: 50%; background: var(--w); }
+.roll__disc i { position: absolute; left: 50%; top: 9%; width: 13%; height: 13%; margin-left: -6.5%; border-radius: 50%; background: var(--c); }
+.roll__n { position: relative; font-variant-numeric: tabular-nums; letter-spacing: -.03em; padding-top: .16em; }
+
+/* la camera va sul dettaglio: le lettere davanti e l'interfaccia si fanno da parte */
+.hero .word--front, .hero__copy, .hero__side, .hero .turn { transition: opacity .45s; }
+.hero__stage.is-focus .word--front { opacity: 0; }
+.hero__stage.is-focus :is(.hero__copy, .hero__side, .turn) { opacity: .0; pointer-events: none; }
+.has-3d .chairbox--main { z-index: 6; }
+.has-3d .chair { border-radius: 50%; }
+
+/* tinta nuova: un tondo che si allarga dal punto toccato */
+.tintwipe { position: fixed; z-index: 80; width: 300vmax; height: 300vmax; margin: -150vmax 0 0 -150vmax; border-radius: 50%; pointer-events: none; will-change: transform; }
+.tintwipe--in { position: absolute; z-index: 0; }
+.inpanel > .word, .inpanel > .chairbox, .inpanel > .endbox { z-index: 1; }
+
+/* tende tonde tra una sezione e l'altra */
+.wipe { display: block; position: relative; z-index: 0; height: 0; }
+.wipe span { position: absolute; left: 0; right: 0; bottom: 0; height: 30vh; overflow: hidden; pointer-events: none; }
+.wipe b { position: absolute; left: 50%; top: 100%; width: 180vw; height: 180vw; margin-left: -90vw; border-radius: 50%; background: var(--w); will-change: transform; }
+.wipe--c b { background: var(--c); }
+
+/* titoli che si piegano con la velocità */
+[data-skew] { will-change: transform; transform-origin: 0 100%; }
+
+/* cursore: stato "trascina" e colpo al clic */
+.cursor.is-drag { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
+.cursor.is-drag::after { content: '\2194'; position: absolute; inset: 0; display: grid; place-items: center; font: 600 26px/1 var(--text); color: #000; }
+.cursor { opacity: 0; }
+.cursor.is-on { opacity: 1; }
+
+/* misure: le quote sono numeri DOM che seguono i punti 3D */
+.quotes { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.q { position: absolute; left: 0; top: 0; font: 800 clamp(22px, 2.2vw, 34px)/1 var(--disp); color: var(--c); background: var(--w); padding: .28em .5em .12em; border-radius: 999px; will-change: transform; transform: scale(0); }
+
+/* finale: area di trascinamento sopra la poltrona */
+.endhit { position: absolute; z-index: 6; left: 50%; bottom: 0; width: min(46vw, 80svh); height: 70%; margin-left: calc(min(46vw, 80svh) / -2); cursor: grab; border-radius: 40px; }
+.endhit:active { cursor: grabbing; }
+
+/* peso al passaggio e al clic */
+.pill:active, .swatch:active::before, .turn:active svg, .down:active svg { transform: scale(.9); }
+.disc:active .disc__bg { transform: scale(.96); }
+
+@media (max-width: 760px) {
+  .endhit { width: min(96vw, 46svh); margin-left: calc(min(96vw, 46svh) / -2); bottom: auto; top: 19.5svh; height: 44svh; }
+  .q { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-property: none !important; }
+  .wipe { display: none; }
+}
+
+/* apertura: la parola è già lì in contorno, il tondo la riempie lettera per lettera */
+.word--line { color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .38); transition: opacity .4s; }
+.roll__hint { position: absolute; z-index: 11; left: 0; right: 0; bottom: calc(var(--m) + 26px); text-align: center; font: 500 15px/1.3 var(--text); color: var(--w); transition: opacity .3s; }
+.is-in .word--line, .is-in .roll__hint { opacity: 0; }
+
+.sizes__pin { grid-template-columns: minmax(0, 1fr); }
+.sizes__scene { min-width: 0; }
+.has-3d .plan { position: absolute; }
