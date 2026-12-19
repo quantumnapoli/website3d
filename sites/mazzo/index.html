@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAZZO — Dieci carte in movimento</title>
+  <meta name="description" content="MAZZO è lo studio di motion design di Ada Quadri: dieci progetti, dieci carte da girare. Concept dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="MAZZO — Dieci carte in movimento">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='14' y='6' width='36' height='52' rx='7' fill='%23e2332b'/><circle cx='32' cy='32' r='8' fill='%230c0c0c'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <div class="loader"><div class="loader__inner"><span>Mazzo</span><div class="loader__bar"><i></i></div></div></div>
+
+  <header class="nav" data-tone="ink">
+    <a class="nav__logo" href="#hero" aria-label="MAZZO, torna all'inizio">
+      <svg viewBox="0 0 22 30" aria-hidden="true"><rect x="1" y="1" width="20" height="28" rx="4"/><circle cx="11" cy="15" r="4.5"/></svg>
+      <span>Mazzo</span>
+    </a>
+    <p class="nav__count" aria-hidden="true"><span id="deckCount">01</span> / 05</p>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#progetti">Progetti</a><a href="#servizi">Cosa faccio</a><a href="#metodo">Metodo</a><a href="#contatti">Contatti</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: titolo deformato + ruota di carte -->
+    <section class="hero" id="hero" data-tone="ink" aria-label="Il mazzo">
+      <div class="hero__pin">
+        <p class="lab lab--tl" data-depth="-0.4">Studio di<br>motion design</p>
+        <p class="lab lab--tr" data-depth="-0.4">Dieci carte<br>edizione 2026</p>
+
+        <div class="title" id="title" data-depth="0.5">
+          <h1 class="sr-only">Movimento. Il mazzo di Ada Quadri, motion designer</h1>
+          <div class="title__rect" aria-hidden="true"></div>
+          <div class="title__base" aria-hidden="true"></div>
+          <div class="title__inv" aria-hidden="true"></div>
+        </div>
+
+        <p class="lab lab--ml" data-depth="-0.4">Ada Quadri</p>
+        <p class="lab lab--mr" data-depth="-0.4">Titoli, loop, identità, palchi</p>
+
+        <button class="arrow arrow--prev" type="button" aria-label="Carta precedente" data-hover><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M8 1v8L1.5 5z"/></svg></button>
+        <button class="arrow arrow--next" type="button" aria-label="Carta successiva" data-hover><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1v8l6.5-4z"/></svg></button>
+
+        <div class="wheel" id="wheel">
+          <div class="wheel__hub" aria-hidden="true">
+            <svg class="wheel__ring" viewBox="0 0 400 400">
+              <defs><path id="ringPath" d="M200,200 m-104,0 a104,104 0 1,1 208,0 a104,104 0 1,1 -208,0"/></defs>
+              <circle cx="200" cy="200" r="126" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 9"/>
+              <text><textPath href="#ringPath">Dieci carte in movimento · scorri, trascina, gira ·</textPath></text>
+            </svg>
+          </div>
+          <div class="wheel__cards" id="wheelCards"></div>
+          <div class="wheel__mark" aria-live="polite">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 9h-9z"/></svg>
+            <span id="wheelName">A · Sirena</span>
+            <small>tocca la carta in cima</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MANIFESTO -->
+    <section class="mani" id="manifesto" data-tone="paper" aria-label="Chi sono">
+      <p class="mani__kick">Chi mescola</p>
+      <p class="mani__text" id="maniText">Mi chiamo Ada Quadri e faccio muovere le cose ferme: marchi, titoli, schermi, palchi. Ogni lavoro è una carta. Sul davanti c'è quello che si vede, sul retro come ci sono arrivata.</p>
+      <div class="mani__cards" id="maniCards" aria-hidden="true"></div>
+    </section>
+
+    <!-- 3. PROGETTI: le carte a tutto schermo, una a una -->
+    <section class="deck" id="progetti" data-tone="ink" aria-label="Progetti scelti">
+      <div class="deck__pin" id="deckPin"><h2 class="sr-only">Cinque progetti scelti</h2></div>
+    </section>
+
+    <!-- 4. COSA FACCIO: le carte sparpagliate sul tavolo -->
+    <section class="table" id="servizi" data-tone="ink" aria-label="Cosa faccio">
+      <div class="table__pin">
+        <div class="table__layer table__layer--back" id="tableBack" aria-hidden="true"></div>
+        <h2 class="table__title"><span>Cosa</span><span>faccio</span></h2>
+        <ul class="table__list">
+          <li class="svc"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 9h-9z"/></svg><h3>Titoli e sigle</h3><p>Aperture per film, serie e festival. Trenta secondi che dicono il tono prima della prima battuta.</p></li>
+          <li class="svc"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.2"/></svg><h3>Loop e social</h3><p>Animazioni brevi che ripartono senza cucitura, pensate per lo schermo in verticale.</p></li>
+          <li class="svc"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8"/></svg><h3>Identità in movimento</h3><p>Un marchio fermo diventa un sistema: come entra, come esce, come respira.</p></li>
+          <li class="svc"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5.8h3v2.7h2.7v3H6.5v2.7h-3V6.5H.8v-3h2.7z"/></svg><h3>Visual per palchi</h3><p>Contenuti per ledwall e proiezioni, montati sul tempo della musica e sulle misure della sala.</p></li>
+        </ul>
+        <div class="table__layer table__layer--front" id="tableFront" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 5. METODO: le carte si ricompongono in fila e si girano -->
+    <section class="row" id="metodo" data-tone="ink" aria-label="Come lavoro">
+      <div class="row__pin">
+        <header class="row__head">
+          <p class="row__kick">Cinque mani, sempre nello stesso ordine</p>
+          <h2 class="row__title">Come lavoro</h2>
+        </header>
+        <ol class="row__track" id="rowTrack">
+          <li class="step"><b>01</b><h3>Ascolto</h3><p>Una chiacchierata e un foglio. Capisco cosa deve arrivare e in quanti secondi.</p></li>
+          <li class="step"><b>02</b><h3>Tavole</h3><p>Sei fotogrammi fermi che decidono colore, forme e ritmo. Qui si cambia idea gratis.</p></li>
+          <li class="step"><b>03</b><h3>Animatic</h3><p>Le tavole messe sul tempo, con suono provvisorio. Si vede già se regge.</p></li>
+          <li class="step"><b>04</b><h3>Animazione</h3><p>Il lavoro lungo. Curve, pesi, rimbalzi: ogni movimento ha un motivo.</p></li>
+          <li class="step"><b>05</b><h3>Consegna</h3><p>File pronti per ogni schermo, più un foglio che spiega come usarli.</p></li>
+        </ol>
+        <p class="row__bar" aria-hidden="true"><i id="rowBar"></i></p>
+      </div>
+    </section>
+
+    <!-- 6. CONTATTI: l'ultima carta -->
+    <section class="last" id="contatti" data-tone="paper" aria-label="Contatti">
+      <div class="last__pin">
+        <p class="lab lab--tl">Ultima carta</p>
+        <p class="lab lab--tr">Toccala per girarla</p>
+        <h2 class="last__title last__title--fill" aria-label="Scrivimi"><span>Scrivimi</span></h2>
+        <div class="last__card" id="lastCard">
+          <div class="flip" id="lastFlip" role="button" tabindex="0" aria-label="Gira la carta dei contatti" data-hover>
+            <div class="flip__face flip__back cback"></div>
+            <div class="flip__face flip__front contact">
+              <span class="idx"><b>J</b><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .6 6.3 3.7l3.3.3-2.5 2.2.8 3.2L5 7.7 2.1 9.4l.8-3.2L.4 4l3.3-.3z"/></svg></span>
+              <p class="contact__q">Hai qualcosa di fermo?</p>
+              <p class="contact__a">Facciamolo muovere.</p>
+              <p class="contact__mail">ciao@studiomazzo.example</p>
+              <p class="contact__note">Indirizzo dimostrativo: questa casella non esiste.</p>
+              <span class="idx idx--b"><b>J</b><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .6 6.3 3.7l3.3.3-2.5 2.2.8 3.2L5 7.7 2.1 9.4l.8-3.2L.4 4l3.3-.3z"/></svg></span>
+            </div>
+          </div>
+        </div>
+        <p class="last__title last__title--line" aria-hidden="true"><span>Scrivimi</span></p>
+        <a class="btn" href="#hero" data-hover>Rimescola il mazzo <span aria-hidden="true">↑</span></a>
+        <p class="lab lab--bl">Ada Quadri, Studio Mazzo</p>
+        <p class="lab lab--br">Fine del mazzo</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Scheda del progetto" hidden>
+    <div class="viewer__flip flip" id="viewerFlip"><div class="flip__face flip__front"></div><div class="flip__face flip__back"></div></div>
+    <div class="viewer__panel" id="viewerPanel"></div>
+    <button class="viewer__close" id="viewerClose" type="button" data-hover>Rimetti nel mazzo <span aria-hidden="true">×</span></button>
+  </div>
+
+  <footer class="concept-note">Concept dimostrativo. MAZZO è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+</body>
+</html>
