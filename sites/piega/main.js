@@ -75,9 +75,14 @@ const cfgEl = $('#cfg');
 const cfgKids = [...cfgEl.children];
 const cfgSpin = $('#cfgSpin');
 const stTitle = $('#stTitle');
+// copia bianca del titolo, ritagliata sul blu: dove c'è il blu il titolo è bianco, dove il blu se n'è andato è blu notte
+const stTitleW = stTitle.cloneNode(true);
+stTitleW.id = ''; stTitleW.classList.add('st__title--w'); stTitleW.setAttribute('aria-hidden', 'true');
+stTitleW.querySelector('h1').outerHTML = stTitleW.querySelector('h1').outerHTML.replace(/^<h1/, '<p').replace(/h1>$/, 'p>');
+stTitle.after(stTitleW);
 const hud = $('#hud');
 const ld = $('#ld');
-const ldSteps = $$('.ld__steps li');
+const navLine = $('#navLine'), navLineFill = $('#navLine i'), navCart = $('.nav__cart'), navLinks = $$('.nav__links a > span'), navLogo = $('.nav__logo');
 
 const els = ITEMS.map((it, i) => {
   const el = h('div', 'it');
@@ -89,7 +94,7 @@ const els = ITEMS.map((it, i) => {
   inner.append(flood, mark);
   panel.append(inner);
   const hit = h('button', 'it__hit');
-  hit.setAttribute('aria-label', it.cfg ? `${it.name}: apri il configuratore` : `Mostra ${it.name}`);
+  hit.setAttribute('aria-label', it.cfg ? `${it.name}: apri il configuratore` : `${it.name}: piegala`);
   hit.dataset.hover = '';
   const head = h('div', 'it__head', `<p class="it__name">${it.name}</p><p class="it__tag">${it.tag}</p>`);
   const foot = h('div', 'it__foot', `<p class="it__price"><span>${it.cfg ? 'da' : 'prezzo'}</span><b>${euro(it.price)}</b></p>`);
@@ -99,7 +104,7 @@ const els = ITEMS.map((it, i) => {
   el.append(panel, hit, head, foot);
   itemsRoot.append(el);
   if (it.cfg) panel.style.backgroundColor = COLORS[0].panel;
-  return { it, i, el, panel, inner, flood, mark, hit, head, foot, add, pose: null, c: { vis: true, z: 0, sx: 1, sy: 1, inert: false } };
+  return { it, i, el, panel, inner, flood, mark, hit, head, foot, add, pose: null, fold: 0, c: { vis: true, z: 0, sx: 1, sy: 1, inert: false } };
 });
 const markC = $('.it__markC'), markN = $('.it__markN');
 
@@ -107,7 +112,7 @@ const markC = $('.it__markC'), markN = $('.it__markN');
 const S = {
   pos: 0, c: 0, e: 0, u: -1, flood: 0, lastIdx: -1, navMode: '',
   // apertura
-  p: 0, real: 0, done: false, outro: false, intro: 0, cover: 1, row: 0, ui: 0, mark: 0, runX: 0, dip: 0, drop: 1.4, shown: false, ldOut: 0, lastStep: -1,
+  p: 0, real: 0, done: false, outro: false, intro: 0, cover: 1, row: 0, ui: 0, mark: 0, runX: 0, dip: 0, drop: 1.4, shown: false, ldOut: 0, lastLine: 0, light: true,
   dirty: 0, sum: 0,
 };
 // rotazione data dall'utente (trascinamento con inerzia), una per scena
@@ -128,7 +133,7 @@ const dimW = $('.dim--w'), dimH = $('.dim--h'), dimD = $('.dim--d');
 const carrySec = $('#porta'), carryPin = $('#carryPin'), carryHead = $('#carryHead');
 const bands = $$('[data-band]').map((el) => ({ el, scene: $('.band__scene', el), txt: $('.band__txt', el), far: $('[data-far]', el), lid: $('[data-lid]', el), c: -1 }));
 const floods = $$('.fl');
-const detSec = $('#dettagli'), detFront = $('#detFront'), detHead = $('#detHead'), detWordB = $('#detWordB'), detWordF = $('#detWordF');
+const detSec = $('#dettagli'), detFront = $('#detFront'), detHead = $('#detHead'), detWordB = $('#detWordB');
 const spots = $$('.spot'), notes = $$('.note'), detOut = $('#detOut'), detHint = $('.det__hint');
 const endSec = $('#finale'), endRoad = $('#endRoad');
 const SPOTS = [
@@ -160,7 +165,7 @@ function measure() {
   const W = stage.clientWidth, H = stage.clientHeight;
   const mob = W < 760;
   L.W = W; L.H = H; L.mob = mob;
-  L.d = mob ? W * 0.148 : clamp(W * 0.062, 72, 112);            // diametro ruota nella fila
+  L.d = mob ? Math.min(W * 0.148, H * 0.085) : clamp(W * 0.062, 72, 112);            // diametro ruota nella fila
   L.s0 = L.d / 0.5;                                              // px per metro nella fila
   L.S = mob ? W * 0.62 : clamp(W * 0.27, 300, 520);             // passo tra le bici
   L.yg = mob ? H * 0.645 : H * 0.745;                           // linea di terra
@@ -183,6 +188,7 @@ function measure() {
   L.cfgCx = mob ? W * 0.5 : W * 0.31;
   L.cfgYg = mob ? H * 0.47 : H * 0.78;
   L.extra = (L.sel - 1) * L.hw * 0.34;
+  L.tb = { x: stTitle.offsetLeft, y: stTitle.offsetTop, w: stTitle.offsetWidth, h: stTitle.offsetHeight };
   const y0 = window.scrollY;
   L.heroTop = heroSec.getBoundingClientRect().top + y0;
   L.heroH = heroSec.offsetHeight;
@@ -213,8 +219,8 @@ function measure() {
   // dettagli
   D.x = W / 2; D.gy = H * (mob ? 0.62 : 0.8);
   D.s = Math.min(W * (mob ? 0.9 : 0.5), 900, H * 0.54 * BLEN) / BLEN;
-  const wb = relBox(detWordB, detWordB.offsetParent), wf = relBox(detWordF, detFront);
-  D.wb = { x: wb.x + wb.w / 2, y: wb.y + wb.h / 2 }; D.wf = { x: wf.x + wf.w / 2, y: wf.y + wf.h / 2 };
+  const wb = relBox(detWordB, detWordB.offsetParent);
+  D.wb = { x: wb.x + wb.w / 2, y: wb.y + wb.h / 2 };
 
   // finale: tre corsie
   const lw = mob ? [W * 0.38, W * 0.5, W * 0.7] : [clamp(W * 0.17, 150, 300), clamp(W * 0.23, 190, 400), clamp(W * 0.33, 250, 580)];
@@ -223,6 +229,13 @@ function measure() {
     const l = E.lanes[i] || (E.lanes[i] = { x, hop: 0, roll: 0 });
     l.speed = speed; l.w = lw[i]; l.dy = dy;
   });
+
+  // linea di caricamento nella nav: parte dopo il logo e finisce sul pallino rosso del carrello
+  const lr = navLogo.getBoundingClientRect(), dot = $('.nav__cartDot').getBoundingClientRect(), cr = navCart.getBoundingClientRect();
+  const l0 = lr.right + 24, l1 = (dot.width ? dot.left : cr.left + 14) + 5;
+  navLine.style.left = l0 + 'px'; navLine.style.width = Math.max(40, l1 - l0) + 'px';
+  L.dotX = l1;
+  L.lgx = lr.left + lr.width * 0.5; L.lgy = lr.top + lr.height * 0.5;   // centro del logo: è bianco solo finché il pannello blu ci sta sotto
 
   if (B) B.resize(window.innerWidth, glCanvasH());
 }
@@ -281,13 +294,14 @@ function stageFrame(p, y) {
     const rel = i - S.pos, dist = Math.abs(rel), sgn = Math.sign(rel);
     const w = ease(clamp(1 - dist * 1.2));
     let cx = W / 2 + rel * L.S + sgn * Math.min(1, dist) * L.extra;
-    if (i > 0) cx += (1 - S.row) * W * 0.95;
+    const em = i > 0 && i < K ? ease(clamp(S.row * 1.25 - (i - 1) * 0.25)) : 1;   // uscita da dietro la Lampo
+    if (i > 0) cx = i < K ? lerp(W / 2 + L.pw * 0.5, cx, em) : cx + (1 - S.row) * W * 0.95;   // si staccano dal bordo della scheda
     const isK = i === K;
     if (!isK && e > 0) cx += (sgn || -1) * e * W * 0.9;
     const ee = isK ? e : 0;
     const full = isK ? e : i === 0 ? S.cover : 0;                // quanto il pannello è "aperto": mezza pagina (K) o tutto schermo (apertura)
 
-    const vis = cx > -W * 0.4 && cx < W * 1.4;
+    const vis = cx > -W * 0.4 && cx < W * 1.4 && (i === 0 || i === K || em > 0.015);
     if (vis !== o.c.vis) { o.c.vis = vis; o.el.style.visibility = vis ? '' : 'hidden'; o.hit.tabIndex = vis ? 0 : -1; o.add.tabIndex = vis ? 0 : -1; }
     if (!vis) { o.pose = HIDE; continue; }
     const z = w > 0.5 ? 2 : 1;
@@ -297,9 +311,12 @@ function stageFrame(p, y) {
     const s = lerp(L.s0 * (1 + (L.sel - 1) * w), L.cfgS, ee);
     const bx = lerp(cx, L.cfgCx, ee) + px * (mob ? 10 : 18) * w;
     const gy = lerp(L.yg, L.cfgYg, ee) - w * (mob ? 5 : 9) + py * 7 * w;
-    const rowYaw = 0.44 - 0.2 * w + rel * TAU + px * 0.32 * w + (i > 0 ? (1 - S.row) * TAU * (0.75 + 0.25 * i) : 0);
+    const rowYaw = 0.44 - 0.2 * w + rel * TAU + px * 0.32 * w + (i > 0 ? (1 - (i < K ? em : S.row)) * TAU * (0.75 + 0.25 * i) : 0);
     const cfgYaw = 0.5 + S.c * TAU * 0.75 + U.cfg.yaw;
-    let ps = pose({ x: bx, y: gy + oy, s, yaw: lerp(rowYaw, cfgYaw, ee), tilt: lerp(0.13 + 0.05 * w, 0.2, ee), steer: px * 0.3 * w * (1 - ee), z: w * 30 });
+    // piega: mentre esce (Corte, Scatto) o quando la si tocca nel carosello; i tre gesti uno dopo l'altro
+    const fold = Math.max(1 - em, o.fold);
+    const f1 = ease(span(fold, 0.45, 1)), f2 = ease(span(fold, 0.2, 0.62)), f3 = ease(span(fold, 0, 0.34));
+    let ps = pose({ x: bx, y: gy + oy, s: s * lerp(0.82, 1, em), yaw: lerp(rowYaw, cfgYaw, ee), tilt: lerp(0.13 + 0.05 * w, 0.2, ee), steer: px * 0.3 * w * (1 - ee), z: w * 30, f1, f2, f3, cx: FOLD_CX * f1 });
     if (i === 0) {
       if (S.intro < 1) ps = mix(loaderPose(oy), ps, S.intro);
       ps.x += S.runX; ps.roll = S.dip; ps.vis = S.shown;
@@ -311,6 +328,11 @@ function stageFrame(p, y) {
     const X0 = cx - L.pw / 2 - px * 7 * w, Y0 = L.pTop + (1 - w) * (L.ph + 12) - py * 4 * w;
     const TW = isK ? L.cw : W, TH = isK ? L.ch : H + 2;
     const X = lerp(X0, 0, full), Y = lerp(Y0, 0, full), PW = lerp(L.pw, TW, full), PH = lerp(L.ph, TH, full);
+    if (i === 0) { S.p0X = X; S.p0Y = Y; }
+    if (i === 0 && !S.done) {
+      const t = L.tb, cl = `inset(${Math.max(0, Y - t.y).toFixed(1)}px ${Math.max(0, t.x + t.w - X - PW).toFixed(1)}px ${Math.max(0, t.y + t.h - Y - PH).toFixed(1)}px ${Math.max(0, X - t.x).toFixed(1)}px)`;
+      if (cl !== S.clip) { S.clip = cl; stTitleW.style.clipPath = cl; }
+    }
     const sx = PW / L.pw, sy = PH / L.ph;
     o.panel.style.transform = `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
     if (sx !== o.c.sx || sy !== o.c.sy) {
@@ -338,6 +360,7 @@ function stageFrame(p, y) {
   // titolo, comandi, configuratore
   stTitle.style.transform = `translate3d(${(-px * 8).toFixed(1)}px,${(-py * 5 - e * 40).toFixed(1)}px,0)`;
   stTitle.style.opacity = (1 - span(e, 0, 0.4)).toFixed(3);
+  if (!S.done) stTitleW.style.transform = stTitle.style.transform;
   hud.style.opacity = ((1 - span(e, 0, 0.3)) * S.ui).toFixed(3);
   if (u !== S.u) {
     S.u = u;
@@ -356,7 +379,7 @@ function stageFrame(p, y) {
     $('#countNow').textContent = String(idx + 1).padStart(2, '0');
     $('#prev').disabled = idx === 0;
   }
-  const mode = y > L.showEnd - 40 ? 'bar' : e > 0.55 ? 'light' : '';
+  const mode = y > L.showEnd - 40 ? 'bar' : e > 0.55 || (S.cover > 0 && S.p0X < L.lgx && S.p0Y < L.lgy) ? 'light' : '';
   if (mode !== S.navMode) { S.navMode = mode; nav.classList.toggle('nav--bar', mode === 'bar'); nav.classList.toggle('nav--light', mode === 'light'); }
 }
 function padPx() { return clamp(L.W * 0.034, 20, 56); }
@@ -366,9 +389,11 @@ const fold = { step: -1 };
 function foldPose(q, oy, p) {
   const f1 = ease(span(q, 0.08, 0.4)), f2 = ease(span(q, 0.4, 0.6)), f3 = ease(span(q, 0.6, 0.76));
   const settle = ease(span(q, 0.7, 0.84));
-  const phi = 0.55 + (q / 0.8) * TAU, turn = phi - 0.4 * Math.sin(2 * phi);   // indugia sui tre quarti, passa svelta di taglio
+  // la bici oscilla tra i due tre quarti passando sempre dal profilo, mai di taglio: gesto 1 da davanti a dietro,
+  // gesto 2 di nuovo verso davanti (il manubrio che scende si legge di tre quarti), gesto 3 e scheda di profilo
+  const turn = lerp(0.95, -0.6, ease(span(q, 0.02, 0.38))) + 1.15 * ease(span(q, 0.38, 0.62)) - 0.55 * ease(span(q, 0.62, 0.84));
   return pose({
-    x: F.x + p.sx * 14, y: oy + F.gy + p.sy * 6, s: F.s, yaw: lerp(turn, TAU, settle) + U.fold.yaw, tilt: lerp(0.4, 0.17, settle),
+    x: F.x + p.sx * 14, y: oy + F.gy + p.sy * 6, s: F.s, yaw: turn + U.fold.yaw, tilt: lerp(0.4, 0.17, settle),
     f1, f2, f3, cx: FOLD_CX * f1,
   });
 }
@@ -488,12 +513,15 @@ function detFrame(p, y) {
   c.x += p.sx * 16; c.y -= p.sy * 10;
   const focus = st.t > 0.5 ? st.b : st.a;
   const fw = st.a >= 0 && st.b >= 0 ? 1 : st.a >= 0 ? 1 - st.t : st.b >= 0 ? st.t : 0;   // quanto siamo "vicini"
-  if (B.is3d) { wordPlane(detWordB, D.wb, -0.8 * D.s); wordPlane(detWordF, D.wf, 0.34 * D.s); }
+  if (B.is3d) wordPlane(detWordB, D.wb, -0.8 * D.s);
   detWordB.style.opacity = (1 - 0.45 * fw).toFixed(3);
-  detWordF.style.opacity = (1 - span(fw, 0, 0.5)).toFixed(3);
+  // i punti stanno solo su parti che si vedono: sul lato destro (quello verso di noi) quando la bici lo mostra
+  const face = B.is3d ? span(Math.cos(st.yaw + U.det.yaw), 0.2, 0.6) : 1;
   SPOTS.forEach((sp, i) => {
     const s = A.k.screen(sp.name);
-    spots[i].style.transform = `translate3d(${s.x.toFixed(1)}px,${(s.y - oy * 0).toFixed(1)}px,0)`;
+    spots[i].style.transform = `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0)`;
+    const o = sp.name === 'sella' ? 1 : face;
+    if (Math.abs(o - (spots[i]._o ?? -1)) > 0.01) { spots[i]._o = o; spots[i].style.opacity = o.toFixed(2); spots[i].style.visibility = o < 0.05 ? 'hidden' : ''; }
   });
   if (Math.abs(fw - det.fw) > 0.004 || focus !== det.focus) {
     det.fw = fw;
@@ -704,10 +732,21 @@ els.forEach((o) => {
   o.hit.addEventListener('click', () => {
     if (drag.moved) return;
     if (S.c > 0.02) return;
-    if (Math.round(S.pos) !== o.i) goTo(o.i); else if (o.it.cfg) goConfig();
+    if (Math.round(S.pos) !== o.i) goTo(o.i); else if (o.it.cfg) goConfig(); else foldItem(o);
   });
+  if (!o.it.cfg && finePointer && !reducedMotion) {
+    // al passaggio del mouse la bici scelta accenna la piega (la sella scende un poco): invita al clic
+    o.hit.addEventListener('pointerenter', () => { if (Math.round(S.pos) === o.i && !o.folded && S.done) gsap.to(o, { fold: 0.16, duration: 0.5, ease: 'power3.out', overwrite: true }); });
+    o.hit.addEventListener('pointerleave', () => { if (!o.folded) gsap.to(o, { fold: 0, duration: 0.6, ease: 'power3.out', overwrite: true }); });
+  }
   o.add.addEventListener('click', () => { if (o.it.cfg) goConfig(); else addToCart(o.add); });
 });
+/** Clic (o tocco) sulla bici scelta nel carosello: si piega nei tre gesti; un altro clic la riapre. */
+function foldItem(o) {
+  o.folded = !o.folded;
+  o.hit.setAttribute('aria-label', `${o.it.name}: ${o.folded ? 'riaprila' : 'piegala'}`);
+  gsap.to(o, { fold: o.folded ? 1 : 0, duration: reducedMotion ? 0 : 1.5, ease: 'power2.inOut', overwrite: true });
+}
 $('#prev').addEventListener('click', () => goTo(Math.round(S.pos) - 1));
 $('#next').addEventListener('click', () => { const i = Math.round(S.pos); if (i >= K) goConfig(); else goTo(i + 1); });
 $('#cfgBack').addEventListener('click', () => goTo(K));
@@ -805,11 +844,17 @@ function microUI() {
   if (cur) {
     cur.innerHTML = '<i></i>';
     window.addEventListener('pointermove', () => cur.classList.add('is-live'), { once: true, passive: true });
+    // stato "trascina" solo dove c'è la bici: sopra titoli, note e testi il cursore resta un punto e non li copre
+    let dz = false;
+    const texts = $$('h1, h2, .kicker, .note, .fold__steps, .band__txt, .carry__head, .end__cta, .it__head, .st__hud');
+    const overText = (x, y) => texts.some((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && x > r.left - 16 && x < r.right + 16 && y > r.top - 16 && y < r.bottom + 16 && getComputedStyle(el).opacity !== '0'; });
     document.addEventListener('pointerover', (e) => {
       const t = e.target.closest ? e.target : null;
       const dragZone = t && t.closest('[data-drag], .stage') && !t.closest('a, button, .cfg');
-      cur.classList.toggle('is-drag', !!dragZone && (t.closest('[data-drag]') ? true : S.u >= 0.9 || S.c < 0.02));
+      dz = !!dragZone && (t.closest('[data-drag]') ? true : S.u >= 0.9 || S.c < 0.02);
+      cur.classList.toggle('is-drag', dz && !overText(e.clientX, e.clientY));
     });
+    window.addEventListener('pointermove', (e) => { if (dz) cur.classList.toggle('is-drag', !overText(e.clientX, e.clientY)); }, { passive: true });
     window.addEventListener('pointerdown', () => cur.classList.add('is-down'));
     window.addEventListener('pointerup', () => cur.classList.remove('is-down'));
   }
@@ -830,12 +875,24 @@ function microUI() {
 }
 
 /* ───────────────────────── apertura ───────────────────────── */
-// Il contatore è vero (font, motore 3D, le quattro bici, shader) e guida la bici: arriva piegata come un pacco e ogni
-// terzo del caricamento è un gesto che la apre. Al 100% il fondo blu si stringe fino a diventare il suo pannello,
-// la bici scatta, frena al centro e le altre entrano girando.
+// Il loader è fatto dei pezzi della pagina, e ognuno diventa il suo pezzo della pagina:
+//  · fondo blu             -> pannello della Lampo (si stringe fino a diventare la scheda)
+//  · bici che si apre      -> la stessa bici, stessa istanza, nella scheda
+//  · contatore 00-100      -> numero «01» della scheda (rulla: il 100 sale, l'01 arriva da sotto)
+//  · linea rossa nella nav -> si ritira nel pallino del carrello; i link della nav salgono dietro di lei
+//  · titolo bianco         -> titolo della hero (resta fermo, diventa blu notte quando il blu si ritira)
+//  · «Salta l'apertura»    -> sale via e lascia il posto a suggerimento e frecce del carosello
+//  · Corte e Scatto        -> escono piegate da dietro la Lampo e si aprono andando al loro posto
 const lines = $$('.st__h1 .ln > span');
-let tl = null, t0 = performance.now(), minDone = false;
+let tl = null, t0 = performance.now();
 const add = (w) => { S.real = Math.min(1, S.real + w); };
+function revealLine(k) {
+  if (S.lastLine >= k) return;
+  S.lastLine = k;
+  const ln = lines.filter((_, j) => j % 2 === k - 1);             // la riga del titolo e della sua copia bianca
+  if (reducedMotion) { gsap.set(ln, { yPercent: 0 }); return; }
+  gsap.to(ln, { yPercent: 0, duration: 0.9, ease: 'power4.out' });
+}
 function loadTick(dt) {
   if (S.done) return;
   if (!S.outro) {
@@ -845,22 +902,44 @@ function loadTick(dt) {
     S.p = Math.min(S.real, S.p + dt * cap);
     const n = Math.round(S.p * 100);
     if (n !== S.lastN) { S.lastN = n; markC.textContent = String(n).padStart(2, '0'); }
-    const step = S.p < 0.35 ? 0 : S.p < 0.67 ? 1 : S.p < 1 ? 2 : 3;
-    if (step !== S.lastStep) { S.lastStep = step; ldSteps.forEach((li, i) => { li.classList.toggle('is-done', i < step); li.classList.toggle('is-on', i === step); }); }
+    navLineFill.style.transform = `scaleX(${S.p.toFixed(4)})`;
+    if (S.p > 0.18) revealLine(1);
+    if (S.p > 0.52) revealLine(2);
     if (S.p >= 1 && B) startOutro();
   }
+  // il contatore rulla nel numero della scheda
+  markC.style.transform = `translate(-50%,${(-S.mark * 55).toFixed(2)}%)`;
   markC.style.opacity = (1 - S.mark).toFixed(3);
+  markN.style.transform = `translate3d(0,${((1 - S.mark) * 55).toFixed(2)}%,0)`;
   markN.style.opacity = S.mark.toFixed(3);
+  ld.style.transform = `translate3d(0,${(S.ldOut * -46).toFixed(1)}px,0)`;
   ld.style.opacity = (1 - S.ldOut).toFixed(3);
 }
 function forceReady() {
   if (!B) useSprites();
   S.real = 1;
 }
+/** Uscita della nav: la linea rossa si ritira nel pallino del carrello, i link salgono quando lei passa, il carrello si apre. */
+function navOut(t, at) {
+  const W = L.W;
+  t.set(navLineFill, { transformOrigin: '100% 50%' }, at)
+    .to(navLineFill, { scaleX: 0.004, duration: 0.75, ease: 'power3.inOut' }, at);
+  const l0 = parseFloat(navLine.style.left) || 0, lw = parseFloat(navLine.style.width) || W;
+  navLinks.forEach((sp) => {
+    const r = sp.parentElement.getBoundingClientRect();
+    const k = clamp((r.left + r.width / 2 - l0) / lw);
+    t.to(sp, { yPercent: 0, duration: 0.6, ease: 'power3.out' }, at + 0.06 + k * 0.62);
+  });
+  const ox = (L.dotX || 0) - navCart.getBoundingClientRect().left;
+  t.set(navCart, { opacity: 1, scaleX: 0.2, scaleY: 0.24, transformOrigin: `${ox.toFixed(0)}px 50%` }, at + 0.72)
+    .to(navCart, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'back.out(2.2)' }, at + 0.72)
+    .set(navLine, { visibility: 'hidden' }, at + 0.8);
+}
 function startOutro() {
   if (S.outro) return;
   S.outro = true;
   const W = L.W;
+  revealLine(1); revealLine(2);
   if (reducedMotion) {
     Object.assign(S, { cover: 0, intro: 1, row: 1, ui: 1, mark: 1, ldOut: 1 });
     finish();
@@ -868,26 +947,30 @@ function startOutro() {
   }
   tl = gsap.timeline({ onComplete: finish });
   tl.to(S, { runX: -W * 0.05, duration: 0.4, ease: 'power2.out' }, 0)                 // anticipo: arretra
-    .to(S, { ldOut: 1, duration: 0.3 }, 0.05)
+    .to(S, { ldOut: 1, duration: 0.45, ease: 'power2.in' }, 0.05)
     .to(S, { cover: 0, duration: 1.05, ease: 'expo.inOut' }, 0.32)                     // colpo: il fondo diventa il pannello
     .to(S, { intro: 1, duration: 1.0, ease: 'power3.inOut' }, 0.36)
-    .to(S, { mark: 1, duration: 0.4 }, 0.62)
+    .to(S, { mark: 1, duration: 0.55, ease: 'power3.inOut' }, 0.55)                    // 100 -> 01
     .to(S, { runX: W * 0.045, duration: 0.6, ease: 'power3.in' }, 0.4)                 // scatto in avanti
     .to(S, { runX: 0, duration: 1.0, ease: 'elastic.out(1,.6)' }, 1.0)                 // frena e si assesta
     .to(S, { dip: -0.1, duration: 0.16, ease: 'power2.out' }, 1.0)
     .to(S, { dip: 0, duration: 0.8, ease: 'elastic.out(1,.38)' }, 1.16)
-    .to(lines, { yPercent: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, 1.05)
-    .to(S, { row: 1, duration: 1.7, ease: 'power3.out' }, 1.0)                         // le altre entrano girando
+    .to(S, { row: 1, duration: 1.9, ease: 'power2.out' }, 1.0)                         // Corte e Scatto escono da dietro la Lampo
     .add(() => root.classList.add('is-in'), 1.4)
-    .to(S, { ui: 1, duration: 0.7, ease: 'power2.out' }, 1.5);
+    .to(S, { ui: 1, duration: 0.7, ease: 'power2.out' }, 1.35)
+    .fromTo(hud, { y: 46 }, { y: 0, duration: 0.7, ease: 'power3.out' }, 1.3);         // dove c'era «Salta l'apertura»
+  navOut(tl, 0.5);
 }
 function finish() {
   if (S.done) return;
   S.done = true;
   S.mark = 1; S.ldOut = 1;
-  markC.style.opacity = 0; markN.style.opacity = 1; ld.style.opacity = 0;
+  markC.style.opacity = 0; markN.style.opacity = 1; markN.style.transform = 'none'; ld.style.opacity = 0;
   ld.inert = true;
   gsap.set(lines, { yPercent: 0 });
+  gsap.set(navLinks, { yPercent: 0 }); gsap.set(navCart, { opacity: 1, scale: 1 }); navLine.style.visibility = 'hidden';
+  gsap.set(hud, { y: 0 });
+  stTitleW.style.display = 'none';
   root.classList.add('is-in', 'is-ready');
   root.classList.remove('is-loading');
   if (lenis) lenis.start();
@@ -960,7 +1043,7 @@ async function load() {
     A.b = gl.addActor('corte'); wrapOne('b'); add(0.1); await raf();
     A.c = gl.addActor('scatto'); wrapOne('c'); add(0.1); await raf();
     A.k = gl.addActor('lampo', { color: COLORS[0].hex }); wrapOne('k'); add(0.1); await raf();
-    gl.warm();
+    await gl.warm();
     add(0.25);
   } catch (err) {
     console.warn('PIEGA: 3D non disponibile, uso i ritagli.', err);
@@ -988,6 +1071,7 @@ function start() {
   });
   ScrollTrigger.addEventListener('refresh', () => { measure(); });
   if (!reducedMotion) gsap.set(lines, { yPercent: 110 });
+  gsap.set(navLinks, { yPercent: 115 });
 
   const safe = (p, t) => {
     if (!B) { loadTick(0.016); stageFrame(p, window.scrollY); return; }

@@ -144,3 +144,54 @@ Con `?nowebgl`, WebGL assente o tempo scaduto le stesse pose muovono i ritagli f
 - `scripts/test-sites.mjs --only=piega`: PASS. Screenshot desktop e mobile in due giri, console pulita, nessuno scroll orizzontale.
 - Limiti noti: fluidità non misurabile nel container (GPU software); Corte e Scatto si vedono solo aperte; sul finale mobile le bici sono vicine tra loro;
   a metà del gesto 2 la bici passa quasi di taglio.
+
+## Passata «3D reale» (dicembre 2026)
+
+Richiesta del committente: «fai 3d reali anche piega e lume». La bici resta procedurale (si piega sui perni veri, cambia ruote e manubrio)
+ma non è più a toni piatti: deve sembrare una bici fotografata. Questa passata sostituisce, dove li contraddice, i punti della passata wow.
+
+### Come è diventata vera
+- **Materiali** (`bike.js`): telaio in vernice su alluminio (`MeshPhysicalMaterial` con trasparente lucido, il colore del configuratore va
+  sulla vernice e viene compensato per il tone mapping), cerniera, leve e reggisella in metallo satinato, gomme con battistrada
+  (normal map generata in codice da una mappa di altezze) e fianco, cerchi in alluminio, sella in similpelle con riflesso `sheen` e 84 punti
+  di cucitura, manopole in gomma (marroni sulla Corte), pedali, nastri catarifrangenti rossi.
+- **Geometria**: tubi estrusi lungo curve con sezione ovale e rastremata, saldature, forcella con testa e foderi rastremati; ruote piene
+  a 5 o 3 razze con mozzo oppure a 32 raggi sottili; corona dentata e pignone (pacco di 7 pignoni e deragliatore sulla Scatto);
+  **catena a maglie istanziate** che corre attorno a corona e pignone e gira con la pedalata; carter sulla Lampo; freni a V e **cavi**
+  (tubi lungo curve ricalcolati quando la bici si piega, si sterza o si cambia manubrio); parafanghi e portapacchi sulla Corte, portapacchi
+  anteriore sulla Scatto. Normali lisce, nessun poligono a vista.
+- **Luce** (`gl.js`): ambiente `RoomEnvironment` filtrato con PMREM, tone mapping ACES, uscita sRGB, sole direzionale con ombre morbide
+  (PCF soft) su un piano che riceve solo l'ombra, più tre macchie di contatto sotto le ruote. Le pagine restano piatte e grafiche: il 3D
+  è solo l'oggetto.
+- **Prestazioni**: geometrie e materiali condivisi tra le varianti, catena istanziata, un solo canvas, disegno solo quando la posa cambia,
+  mappa d'ombra aggiornata solo con il disegno e inquadrata sulle bici visibili (2048, 1024 su mobile), DPR massimo 2 (1,5 su mobile),
+  shader compilati prima della fine del caricamento. Nel container (GPU software, senza scheda video) uno scorrimento continuo nel
+  configuratore misura ~250 ms a fotogramma su desktop 1440×900 e ~190 ms su mobile: il dato dice solo che non ci sono blocchi, la fluidità
+  vera va controllata su un dispositivo con GPU.
+
+### Caricamento e interfaccia sono una cosa sola
+Ogni elemento del caricamento diventa un elemento dell'interfaccia, senza dissolvenze generiche:
+- la bici del contatore → la Lampo della prima scheda (stessa istanza, si apre gesto per gesto mentre carica);
+- il fondo blu del caricamento → il pannello della Lampo (si richiude nella scheda);
+- il contatore 00–100 → il numero «01» della scheda (le cifre scorrono via e sale l'indice);
+- la linea rossa di avanzamento nella barra in alto → il pallino rosso del carrello (la linea si ritira nel pallino, da cui esce il carrello);
+- il titolo bianco sul blu → il titolo blu sulla pagina (è lo stesso testo: la copia bianca è ritagliata sul pannello mentre si ritira);
+- «Salta l'apertura» → sale e lascia il posto ai comandi del carosello; le voci di menu salgono dalla linea in ordine di posizione;
+- Corte e Scatto escono piegate da dietro il bordo della scheda Lampo e si aprono mentre si staccano.
+Con riduzione del movimento la sequenza è corta ma i legami sono gli stessi.
+
+### Correzioni
+- **Dettagli**: la parola LAMPO sta tutta dietro la bici (niente più metà davanti e metà dietro), più chiara (`#8a90b8`, contrasto 3,11:1
+  sul bianco, testo decorativo di 27vw nascosto ai lettori di schermo); i quattro numeri stanno su parti visibili e si nascondono quando
+  la bici gira mostrando l'altro lato (la sella resta); il cursore di trascinamento non compare sopra titoli e testi.
+- **Finale**: le bici passano tutte davanti a «Piega e vai.».
+- **Gesto 2**: la bici gira di tre quarti e non passa mai di taglio.
+- Corte e Scatto ora si piegano anche loro (all'uscita e con un clic sulla bici nel carosello).
+- Logo della barra: bianco solo finché il pannello blu ci sta sotto.
+- Tablet in verticale (larghezze sotto 760 px ma alte): la bici del carosello è limitata in altezza e non sale sul nome della scheda.
+
+### Crediti e verifiche
+- **Crediti Higgsfield: 0.** `media/thumb.jpg` rifatta da screenshot (900×1125).
+- `scripts/test-sites.mjs --only=piega`: PASS.
+- Limiti: la fluidità reale non è misurabile qui; i ritagli fotografici del ripiego senza WebGL sono quelli vecchi e non hanno i nuovi
+  materiali; con riduzione del movimento il passaggio configuratore → «Si piega» mostra per un attimo la bici di fronte.

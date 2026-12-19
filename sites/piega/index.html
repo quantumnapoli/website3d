@@ -30,11 +30,12 @@
       <span>piega</span>
     </a>
     <nav class="nav__links" aria-label="Sezioni">
-      <a href="#hero">Modelli</a>
-      <a href="#configura" data-goto="config">Configura</a>
-      <a href="#piega">Si piega</a>
-      <a href="#porta">Dove la porti</a>
+      <a href="#hero"><span>Modelli</span></a>
+      <a href="#configura" data-goto="config"><span>Configura</span></a>
+      <a href="#piega"><span>Si piega</span></a>
+      <a href="#porta"><span>Dove la porti</span></a>
     </nav>
+    <span class="nav__line" id="navLine" aria-hidden="true"><i></i></span>
     <div class="nav__cart" aria-live="polite"><span class="nav__cartDot" aria-hidden="true"></span><span class="sr-only">Nel carrello: </span><b id="cartCount">0</b></div>
   </header>
 
@@ -54,7 +55,6 @@
 
         <!-- apertura: il contatore apre la bici gesto dopo gesto -->
         <div class="ld" id="ld">
-          <ol class="ld__steps" aria-hidden="true"><li>Sella</li><li>Manubrio</li><li>Telaio</li></ol>
           <p class="sr-only" role="status">Caricamento in corso</p>
           <button class="ld__skip" id="ldSkip">Salta l'apertura</button>
         </div>
@@ -203,7 +203,6 @@
           <p class="kicker">Dettagli</p>
           <h2 data-split="words">Poche parti, tutte a vista.</h2>
         </div>
-        <p class="det__word det__word--front" id="detWordF" aria-hidden="true"><span>L</span><span>A</span><span class="on">M</span><span>P</span><span>O</span></p>
         <p class="sr-only">Lampo, bici pieghevole con telaio a trave unica: gira su se stessa mentre scorri e la camera si avvicina a sella, cerniera, carter e ruote.</p>
         <div class="det__spots" id="detSpots">
           <button class="spot" data-spot="0" aria-label="Sella: avvicina la camera"><b>1</b></button>

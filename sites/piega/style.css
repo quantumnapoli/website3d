@@ -55,16 +55,19 @@ ul, ol { list-style: none; }
 .nav { position: fixed; left: 0; right: 0; top: 0; z-index: 50; height: 72px; padding: 0 var(--pad); display: flex; align-items: center; gap: 28px; color: var(--navy); pointer-events: none; }
 .nav > * { pointer-events: auto; }
 .nav { transition: opacity .6s ease; }
-html:not(.is-in) .nav { opacity: 0; }
 html:not(.is-in) .nav > * { pointer-events: none; }
 .nav::before { content: ''; position: absolute; inset: 0; background: #fff; transform: translateY(-101%); transition: transform .35s cubic-bezier(.2,.8,.2,1); z-index: -1; }
 .nav--bar::before { transform: none; }
 .nav__logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 900; font-size: 22px; letter-spacing: -.03em; text-decoration: none; transition: color .3s; }
 .nav__logo svg { width: 28px; height: 28px; }
 .nav__links { margin-left: auto; display: flex; gap: 6px; }
-.nav__links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 600; font-size: 15px; text-decoration: none; border-radius: 10px; }
+.nav__links a > span { display: block; will-change: transform; }
+.nav__links a { overflow: hidden; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 600; font-size: 15px; text-decoration: none; border-radius: 10px; }
 @media (hover: hover) { .nav__links a:hover { background: var(--paper); } }
 .nav__cart { display: inline-flex; align-items: center; gap: 8px; min-width: 56px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--navy); color: #fff; font-weight: 800; font-size: 15px; }
+.nav__line { position: absolute; left: 0; top: 50%; width: 100px; height: 3px; margin-top: -1.5px; pointer-events: none; }
+.nav__line i { display: block; width: 100%; height: 100%; border-radius: 2px; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+html.is-loading .nav__cart { opacity: 0; }
 .nav__cartDot { width: 10px; height: 10px; border-radius: 3px; background: var(--red); }
 .nav--light .nav__logo { color: #fff; }
 
@@ -79,6 +82,12 @@ html.is-boot .stage::before { content: ''; position: absolute; inset: 0; z-index
 .spacer--cfg { height: 320vh; }
 
 .st__title { position: absolute; left: var(--pad); top: clamp(96px, 13vh, 132px); z-index: 1; will-change: transform, opacity; }
+/* durante l'apertura il titolo sta sopra il blu, in bianco: quando il blu si ritira resta lì e diventa blu notte */
+.st__title--w { z-index: 4; pointer-events: none; clip-path: inset(0); }
+.st__title--w .st__h1 { color: #fff; }
+html:not(.is-loading):not(.is-boot) .st__title--w { display: none; }
+/* prima del JS e durante l'apertura: niente comandi in vista, la nav è solo logo e linea */
+html.is-boot .st__hud, html.is-boot .nav__cart, html.is-boot .nav__links { opacity: 0; }
 .st__h1 { margin-top: 14px; font-weight: 900; font-size: clamp(44px, 6.6vw, 104px); line-height: .92; letter-spacing: -.045em; }
 .st__h1 .ln { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
 .st__h1 .ln > span { display: block; will-change: transform; }
@@ -89,6 +98,7 @@ html.is-boot .stage::before { content: ''; position: absolute; inset: 0; z-index
 .it__inner { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
 .it__flood { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; transform: scale(0); }
 .it__mark { position: absolute; left: 0; top: 0; font-weight: 900; font-size: clamp(190px, 21vw, 330px); line-height: .8; letter-spacing: -.06em; color: rgba(0, 0, 0, .2); white-space: nowrap; will-change: transform; }
+.it__markN { display: inline-block; }
 .it__markC { position: absolute; left: 50%; top: 0; transform: translateX(-50%); color: #fff; font-variant-numeric: tabular-nums; }
 .it__hit { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; border-radius: 16px; cursor: pointer; will-change: transform; }
 .stage.is-grab .it__hit { cursor: grabbing; }
@@ -100,13 +110,6 @@ html.is-boot .stage::before { content: ''; position: absolute; inset: 0; z-index
 
 /* apertura */
 .ld { position: absolute; z-index: 5; left: 0; right: 0; bottom: clamp(20px, 5vh, 48px); display: grid; justify-items: center; gap: 10px; color: #fff; will-change: opacity; }
-.ld__steps { display: flex; gap: clamp(14px, 2.4vw, 34px); font-size: 15px; font-weight: 700; }
-.ld__steps li { display: inline-flex; align-items: center; gap: 9px; color: #a9afd6; transition: color .3s; }
-.ld__steps li::before { content: ''; width: 12px; height: 12px; border-radius: 4px; background: #3b4380; transition: background-color .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
-.ld__steps li.is-on { color: #fff; }
-.ld__steps li.is-on::before { background: var(--red); transform: scale(1.25); }
-.ld__steps li.is-done { color: #fff; }
-.ld__steps li.is-done::before { background: var(--yellow); }
 .ld__skip { min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #c9cdea; text-decoration: underline; text-underline-offset: 4px; }
 @media (hover: hover) { .ld__skip:hover { color: #fff; } }
 
@@ -231,9 +234,7 @@ html.is-boot .stage::before { content: ''; position: absolute; inset: 0; z-index
 .det__front.is-grab { cursor: grabbing; }
 .det__head { position: absolute; left: var(--pad); top: clamp(88px, 12vh, 128px); max-width: 900px; will-change: transform, opacity; pointer-events: none; }
 .det__head h2 { margin-top: 12px; font-weight: 900; font-size: clamp(34px, 4vw, 64px); line-height: .94; letter-spacing: -.045em; }
-.det__word { position: absolute; left: -4vw; right: -4vw; top: 61%; margin-top: -.44em; text-align: center; font-weight: 900; font-size: 27vw; line-height: .88; letter-spacing: -.05em; color: var(--navy); white-space: nowrap; will-change: transform, opacity; pointer-events: none; }
-.det__word--front { color: transparent; }
-.det__word--front .on { color: var(--navy); }
+.det__word { position: absolute; left: -4vw; right: -4vw; top: 61%; margin-top: -.44em; text-align: center; font-weight: 900; font-size: 27vw; line-height: .88; letter-spacing: -.05em; color: #8a90b8; white-space: nowrap; will-change: transform, opacity; pointer-events: none; }
 .det__spots { position: absolute; inset: 0; pointer-events: none; will-change: opacity; }
 .spot { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; pointer-events: auto; will-change: transform; }
 .spot b { position: relative; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--red); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 3px 4px 0 var(--navy); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s cubic-bezier(.2,.8,.2,1); }
@@ -258,7 +259,7 @@ html.is-boot .stage::before { content: ''; position: absolute; inset: 0; z-index
 .end { position: relative; min-height: 100vh; min-height: 100svh; background: var(--red); color: #fff; overflow: hidden; display: grid; grid-template-rows: 1fr auto; touch-action: pan-y; }
 .end__type { padding: clamp(96px, 15vh, 150px) var(--pad) 0; display: grid; font-weight: 900; font-size: clamp(88px, 23.5vw, 420px); line-height: .8; letter-spacing: -.06em; }
 .end__type span { display: block; will-change: transform; white-space: nowrap; }
-.end__l2 { position: relative; z-index: 6; justify-self: end; color: var(--navy); pointer-events: none; }   /* davanti alle bici: passano dietro questa riga */
+.end__l2 { position: relative; justify-self: end; color: var(--navy); pointer-events: none; }   /* tutta la tipografia sta dietro: le bici passano intere davanti */
 .end__road { position: absolute; left: 0; right: 0; bottom: var(--road); height: 0; --road: clamp(150px, 24vh, 230px); }
 .end__cta { position: relative; background: var(--navy); min-height: clamp(150px, 24vh, 230px); padding: 28px var(--pad); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .end__cta p { font-size: clamp(18px, 1.8vw, 26px); font-weight: 700; letter-spacing: -.01em; max-width: 22ch; line-height: 1.2; }
@@ -313,8 +314,7 @@ html.is-boot .stage::before { content: ''; position: absolute; inset: 0; z-index
   .cfg__spin span { display: none; }
   .cfg__spin svg { width: 40px; }
 
-  .ld__steps { font-size: 14px; }
-
+  
   .fold { height: 360vh; }
   .fold__pin { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 76px 20px 0; gap: 0; align-items: start; }
   .fold__h2 { font-size: clamp(34px, 10vw, 44px); margin: 10px 0 14px; }
