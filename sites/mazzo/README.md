@@ -71,7 +71,7 @@ Tutti i prompt chiudono con "no text, no letters, no logo, no brand marks, no wa
 
 ## Checklist (adattata alle deroghe Vol. 03)
 
-- [x] Nessun video, nessuna scena WebGL (`data-no-webgl`), 3D simulato con piani CSS
+- [x] Nessun video; dalla terza passata una tela WebGL nella hero (`#gl`), le altre scene in CSS 3D; `?nowebgl` torna alla ruota CSS
 - [x] Parallasse su almeno tre piani in ogni scena, un elemento che rompe la cornice
 - [x] Sezioni pinned in scrub (hero, progetti, servizi, metodo, contatti)
 - [x] Reveal tipografici (titolo hero, parole del manifesto, schede)
@@ -119,9 +119,54 @@ dove le due sezioni divergono vale questa.
   parecchi livelli compositi, da provare su un telefono vero. Ai bordi dello schermo il fianco delle carte si vede come una riga sottile
   (è lo spessore in prospettiva). Nel manifesto le carte che passano davanti coprono per un attimo qualche parola.
 
+## Terza passata: il caricamento è la hero (19/12/2026)
+
+Richiesta del committente (testuale): «nella'ltro hai fatto un casino, secondo me per le carte devi invece usare il loading anche per la hero
+e poi devi creare più interazioni con il mouse», più «Poi per tutti devi migliorare l'integrazione tra il loading e l'UI.»
+Dove diverge dalla «Passata wow», vale questa sezione.
+
+- **Una scena sola**. Via il fondo rosso a tutto schermo e il secondo ingresso. Dal primo fotogramma la pagina è la hero finale (grigio,
+  rettangolo rosso, etichette, ruota): il mazzo coperto sta al centro, fa un taglio all'americana (0,6 s) e poi si distribuisce sulla ruota
+  carta per carta. Il conteggio delle carte distribuite segue il caricamento vero (font, quattro immagini, motore 3D, texture di ogni faccia),
+  con minimo 2,6 s e massimo 6,5 s; si salta con clic, tasto o scroll. `html.is-ready` arriva circa 1,5 s dopo il 100 (entro 8 s comunque).
+- **Elemento del loader → elemento della UI**:
+  - mazzo coperto al centro (tela WebGL) → la ruota della hero: stesse dieci carte, stessa tela, ogni carta si gira mentre scende al suo posto;
+  - contatore `000%`→`100%` nello spazio del titolo, invertito dallo stesso rettangolo rosso → scende sotto la maschera e sale «MOVIMENTO»;
+  - riga sotto la nav che si riempie col caricamento → si ritira verso il logo e dalla sua linea salgono le voci della nav;
+  - etichette agli angoli («Mescolo il mazzo», «Taglio, conto e distribuisco», «Carico le facce», «Tocca per saltare») → ruotano sul testo
+    definitivo («Studio di motion design», «Dieci carte edizione 2026», «Ada Quadri», «Titoli, loop, identità, palchi»);
+  - «Carta 03 di 10 · sto contando il mazzo» sotto la ruota → il nome della carta in cima e «tocca la carta in cima»;
+  - le frecce partono dal mazzo al centro e scivolano ai lati; la carta in cima si solleva col rimbalzo alla fine del conteggio.
+  Con `prefers-reduced-motion`: niente taglio, conteggio breve, stessa sequenza quattro volte più veloce.
+- **WebGL solo nella hero** (una tela, `hero3d.js`). Motivo: il fondo della hero è la pagina stessa e le carte CSS a spessore erano decine
+  di livelli compositi (circa 20 fps in container); una tela sola fa spessore, bordo smussato, vernice lucida e ombre morbide vere con
+  un livello. Carta = `ExtrudeGeometry` di un rettangolo arrotondato con smusso (circa 4 px su 240) e bordo color carta; facce
+  `MeshPhysicalMaterial` con texture disegnate su canvas (le stesse immagini e gli stessi SVG delle carte CSS), `clearcoat` 0,8;
+  `RoomEnvironment` + `PMREMGenerator`, luce direzionale con `PCFSoftShadowMap` su un piano `ShadowMaterial` dietro la ruota, una luce
+  puntiforme che segue il puntatore e fa scorrere il riflesso; `NeutralToneMapping` per non spegnere il rosso. DPR max 2 (1,5 su mobile),
+  si ridisegna solo se qualcosa si è mosso. Senza WebGL o con `?nowebgl` resta la ruota CSS (con lo stesso contatore nel titolo).
+- **Mouse nella hero** (variante touch tra parentesi): la carta sotto il puntatore si solleva, si inclina verso di lui e mostra lo spessore;
+  il ventaglio si apre attorno al puntatore; trascinare una carta verso l'esterno la tira fuori dal mazzo e, se la si lascia con velocità,
+  vola girando su sé stessa e torna al suo posto con una molla (col dito: trascinamento orizzontale); trascinare lungo la ruota la fa girare
+  con inerzia; clic sul fondo = **mescola** (le carte tornano nel mazzo, taglio, nuovo ordine casuale, si ridistribuiscono); clic sulla carta
+  in cima = la scheda (stesso flip a tutto schermo, partendo dalla proiezione della carta 3D). Cursore con etichetta («Apri», «Tira», «Lancia»,
+  «Gira», «Mescola»). Tastiera: un pulsante per carta, invisibile finché non ha il fuoco; frecce ← →.
+- **Cursore leggibile ovunque**: niente più `mix-blend-mode: difference` (l'etichetta diventava ciano sul rosso); punto nero con bordo bianco,
+  etichetta bianca su disco nero.
+- **Carte CSS delle altre scene**: tolti i fianchi separati (erano la riga grigia staccata ai bordi dello schermo), resta una lamina;
+  ombre morbide (sfumate, non più piene); un riflesso che scorre col puntatore sulle carte attive (scheda del progetto, metodo, contatti, viewer).
+- **Manifesto**: tutte le carte passano dietro il testo e le parole hanno un alone nero, quindi restano leggibili.
+- **Contatti**: il ventaglio sta dietro «SCRIVIMI» pieno (con alone), non lo copre più.
+- **Crediti Higgsfield**: zero.
+- **Verifica**: `scripts/test-sites.mjs --only=mazzo` PASS; pellicole dell'apertura desktop e mobile, pellicola delle interazioni col mouse,
+  screenshot desktop e mobile di tutte le scene, prova `?nowebgl` e `prefers-reduced-motion`.
+- **Limiti noti**: fluidità reale non misurabile nel container (WebGL su GPU software: le pellicole sono più lente del vero); il lancio della
+  carta col dito su mobile parte solo da un gesto orizzontale, perché quello verticale resta allo scroll della pagina; le altre scene
+  restano in CSS 3D (meno livelli di prima, ma non WebGL).
+
 ## Stato e note
 
-- Stato: seconda passata fatta in locale, in attesa di revisione del coordinatore (online c'è ancora la prima versione).
+- Stato: terza passata fatta in locale, in attesa di revisione del coordinatore (online c'è ancora la prima versione).
 - Nota tecnica: `_shared/engine/base.css` in `prefers-reduced-motion` porta le transizioni a .01 ms; con `transition-property: all`
   i pin-spacer di ScrollTrigger venivano misurati a metà transizione e i pin si sovrapponevano. In `style.css` le transizioni vengono spente del tutto.
 - Autovalutazione: la ruota, il sollevamento e il flip a tutto schermo funzionano con scroll, mouse e dito; il titolo è la parte più vicina

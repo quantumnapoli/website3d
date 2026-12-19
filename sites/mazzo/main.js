@@ -53,7 +53,8 @@ const ART = {
   dots: () => svg(`${[46, 70, 94].map((y, j) => [26, 50, 74].map((x, i) => (i === 1 && j === 1 ? `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${INK}" stroke-width="1.5"/>` : `<circle cx="${x}" cy="${y}" r="8.5" fill="${INK}"/>`)).join('')).join('')}<circle cx="59" cy="60" r="8.5" fill="${RED}"/>`),
   steps: () => svg(`${[0, 1, 2, 3, 4].map((i) => `<rect x="${12 + i * 10}" y="${34 + i * 12}" width="36" height="26" rx="4" fill="${i === 4 ? WHITE : INK}" stroke="${i === 2 ? RED : WHITE}" stroke-width="2"/>`).join('')}`),
 };
-const SIDES = '<i class="slab"></i><i class="sd sd--l"></i><i class="sd sd--r"></i>';
+// spessore: una lamina sola tra fronte e retro (i fianchi separati facevano una riga staccata ai bordi dello schermo)
+const SIDES = '<i class="slab"></i>';
 const face = (p) => `<span class="face" style="--bg:${p.bg};--fg:${p.fg}">${p.img ? `<img src="media/${p.img}.webp" alt="${p.alt}" width="880" height="1168" decoding="async" draggable="false">` : ART[p.art]()}<span class="idx"><b>${p.r}</b>${SUIT[p.s]}</span><span class="idx idx--b"><b>${p.r}</b>${SUIT[p.s]}</span></span>`;
 // carta con spessore vero: fronte, retro, una lamina in mezzo e i due fianchi
 const cardHTML = (p, thick = true) => `<span class="card__shadow"></span><span class="card__body">${thick ? SIDES + '<span class="card__rear cback"></span>' : ''}${face(p)}</span>`;
@@ -79,18 +80,31 @@ const pointer = createPointer({ smooth: 0.09 });
 const hero = $('#hero'), heroPin = $('.hero__pin');
 depthLayers(hero, pointer, { strength: 14 });
 
-// cursore con stati: punto, anello sugli elementi attivi, etichetta sul gesto disponibile
+// WebGL per il mazzo della hero; senza (o con ?nowebgl) resta la ruota in CSS 3D
+const GL = !new URLSearchParams(location.search).has('nowebgl') && (() => {
+  try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
+})();
+if (GL) document.body.removeAttribute('data-no-webgl'); else document.body.setAttribute('data-no-webgl', '');
+root.classList.toggle('gl', GL);
+
+// cursore con stati: punto, anello sugli elementi attivi, etichetta sul gesto disponibile.
+// Pieno nero con bordo bianco: si legge sul grigio, sul rosso, sul bianco e sul nero (niente mix-blend-mode).
 const cursorDot = customCursor();
+let cursorLab = null;
+function setCursorLabel(txt) {
+  if (!cursorDot) return;
+  if (txt && cursorLab.textContent !== txt) cursorLab.textContent = txt;
+  cursorDot.classList.toggle('has-label', !!txt);
+}
 if (cursorDot) {
   cursorDot.innerHTML = '<span></span>';
-  const lab = cursorDot.firstChild;
+  cursorLab = cursorDot.firstChild;
   cursorDot.style.opacity = 0;
   window.addEventListener('pointermove', () => { cursorDot.style.opacity = 1; }, { once: true, passive: true });
   document.addEventListener('pointerover', (e) => {
+    if (e.target.id === 'gl') return;                         // sulla tela l'etichetta la decide la carta sotto il puntatore
     const h = e.target.closest && e.target.closest('[data-cursor]');
-    const txt = h ? h.dataset.cursor : '';
-    if (txt) lab.textContent = txt;
-    cursorDot.classList.toggle('has-label', !!txt);
+    setCursorLabel(h ? h.dataset.cursor : '');
   });
   window.addEventListener('pointerdown', () => cursorDot.classList.add('is-down'));
   window.addEventListener('pointerup', () => cursorDot.classList.remove('is-down'));
@@ -124,11 +138,11 @@ const enterState = (id, at = 'top 62%') => {
 };
 
 /* ------------------------------------------------------------------ apertura: stato condiviso con titolo e ruota */
-// load: contatore vero 0..1 · cut/swap: taglio del mazzo · spread: 0 mazzo chiuso, .2 ventaglio, 1 ruota · flip: carte scoperte
-// shift: 1 mazzo al centro, 0 ruota al suo posto · tilt: mazzo visto di tre quarti · red: 0 rosso a tutto schermo, 1 rettangolo del titolo
-const I = reducedMotion
-  ? { load: 0, press: 0, cut: 0, swap: 0, spread: 1, flip: 1, shift: 0, tilt: 0, gate: 1, red: 1, title: 1, num: 0, done: false }
-  : { load: 0, press: 0, cut: 0, swap: 0, spread: 0, flip: 0, shift: 1, tilt: 1, gate: 0, red: 0, title: 0, num: 0, done: false };
+// Il caricamento È la hero: la pagina è già quella finale, il mazzo si mescola e si distribuisce sulla ruota
+// carta per carta mentre il contatore (nello spazio del titolo) conta. A 100 il numero scende e sale "MOVIMENTO".
+// load: contatore 0..1 · title: 0 numero, 1 titolo · gate: la carta in cima si solleva
+const I = { load: 0, gate: 0, title: 0, done: false,
+  press: 0, cut: 0, swap: 0, spread: 1, flip: 1, shift: 0, tilt: 0 };
 
 /* ------------------------------------------------------------------ 1a. titolo deformato */
 const title = $('#title');
@@ -147,7 +161,17 @@ const T = { layers: [], rect: $('.title__rect'), inv: $('.title__inv'), w: 0, h:
   const l1b = mk(base, 'tl--line'), l0b = mk(base, 'tl--fill');
   const l0i = mk(T.inv, 'tl--line'), l1i = mk(T.inv, 'tl--fill');
   T.layers = [[l0b, l0i], [l1b, l1i]];
+  // il contatore dell'apertura sta nello stesso posto e nello stesso stile del titolo, e lo stesso rettangolo lo inverte
+  const mc = (parent, cls) => { const d = document.createElement('div'); d.className = 'tl tl--cnt ' + cls; d.innerHTML = '<span class="ch">0</span><span class="ch">0</span><span class="ch">0</span><span class="ch ch--pc">%</span>'; parent.appendChild(d); return $$('.ch', d); };
+  T.cnt = [mc(base, 'tl--fill'), mc(T.inv, 'tl--line')];
 })();
+let cntShown = '';
+function setCounter(n) {
+  const s = String(n).padStart(3, '0');
+  if (s === cntShown) return;
+  cntShown = s;
+  T.cnt.forEach((l) => { for (let i = 0; i < 3; i++) if (l[i].textContent !== s[i]) l[i].textContent = s[i]; });
+}
 function fitTitle() {
   const ph = heroPin.clientHeight, nav = narrow() ? 58 : 68;
   const top = nav + ph * (narrow() ? 0.105 : 0.07), h = ph * (narrow() ? 0.17 : 0.25);
@@ -169,12 +193,19 @@ function drawTitle(p, t) {
   const ph = t * 0.9 * calm + heroP * 14 + p.sx * 1.2;
   // il rettangolo attraversa il titolo: scroll, un respiro autonomo e il puntatore
   const rx = clamp(lerp(0.3, 0.74, heroP) + Math.sin(t * 0.42) * 0.07 * calm + p.sx * 0.07, 0.02, 0.98);
-  const x = rx * T.w - T.rw / 2, k = I.red, pad = 60;
-  // in apertura lo stesso rettangolo riempie lo schermo e poi si stringe fino alla sua misura
-  const bx = lerp(-T.ox - pad, x, k), by = lerp(-T.oy - pad, 0, k), bw = lerp(vw + pad * 2, T.rw, k), bh = lerp(heroPin.clientHeight + pad * 2, T.h, k);
-  T.rect.style.transform = `translate3d(${f1(bx)}px,${f1(by)}px,0) scale(${f3(bw / T.rw)},${f3(bh / T.h)})`;
-  T.inv.style.clipPath = `inset(${f1(by)}px ${f1(T.w - bx - bw)}px ${f1(T.h - by - bh)}px ${f1(bx)}px)`;
+  const bx = rx * T.w - T.rw / 2;
+  T.rect.style.transform = `translate3d(${f1(bx)}px,0,0)`;
+  T.inv.style.clipPath = `inset(0 ${f1(T.w - bx - T.rw)}px 0 ${f1(bx)}px)`;
   const swap = Math.cos(t * 0.5 * calm + heroP * 9) * 0.19 * T.fs;
+  // contatore: ondeggia come il titolo e a 100 scende sotto la maschera mentre le lettere salgono
+  if (I.title < 1) {
+    for (let L = 0; L < 2; L++) T.cnt[L].forEach((el, i) => {
+      const u = i / 3, x = clamp(I.title * 1.7 - i * 0.1);
+      const ty = swap * 0.4 + amp * 0.6 * Math.sin(ph + u * 4) + ease(x) * T.fs * 1.4;
+      el.style.transform = `translate3d(0,${f1(ty)}px,0) skewX(${f1(-9 - x * 20)}deg) scaleY(${f3(1 + 0.12 * Math.sin(ph * 0.8 + u * 3) - x * 0.5)})`;
+      el.style.opacity = f2(clamp(1 - x * 1.6));
+    });
+  } else if (!T.cntGone) { T.cntGone = true; T.cnt.forEach((l) => { l[0].parentNode.style.display = 'none'; }); }
   const mx = (p.sx * 0.5 + 0.5) * vw - T.ox;                       // il puntatore gonfia le lettere vicine
   for (let L = 0; L < 2; L++) {
     const sg = L ? -1 : 1;
@@ -196,8 +227,8 @@ function drawTitle(p, t) {
 /* ------------------------------------------------------------------ 1b. ruota di carte */
 const wheel = $('#wheel'), wheelCards = $('#wheelCards'), ring = $('.wheel__ring'), hub = $('.wheel__hub'), wheelName = $('#wheelName');
 const N = P.length, STEP = 360 / N;
-const W = { cw: 240, ch: 336, R: 420, shift0: 0, scroll: 0, drag: 0, vel: 0, om: 0, prev: 0, intro: reducedMotion ? 0 : 252, dragging: false, moved: false, active: -1, tween: null, hov: -1 };
-const cards = P.map((p, i) => {
+const W = { cw: 240, ch: 336, R: 420, cy: 0, shift0: 0, scroll: 0, drag: 0, vel: 0, om: 0, prev: 0, intro: 0, dragging: false, moved: false, active: -1, tween: null, hov: -1 };
+const cards = GL ? [] : P.map((p, i) => {
   const el = makeCard(p, { tag: 'button' });
   el.type = 'button';
   el.dataset.hover = '';
@@ -213,14 +244,15 @@ function layoutWheel() {
   W.ch = W.cw * 1.4; W.R = W.cw * 1.75;
   const top = ph * (narrow() ? 0.44 : 0.415);
   W.shift0 = ph * 0.47 - (top + W.ch / 2);
+  W.cy = top + W.ch / 2 + W.R;
   hero.style.setProperty('--cw', W.cw + 'px');
   hero.style.setProperty('--cy', (top + W.ch / 2 + W.R) + 'px');
   hero.style.setProperty('--hub', (W.R - W.ch / 2 - W.cw * 0.06) + 'px');
   wheelCards.style.transformOrigin = `0 ${-W.R}px`;
 }
 const wheelRot = () => W.intro + W.scroll + W.drag;
-function drawWheel(p, dt) {
-  // fisica: inerzia dopo il lancio, poi una molla che la ferma su una carta con un piccolo rimbalzo
+// fisica: inerzia dopo il lancio, poi una molla che la ferma su una carta con un piccolo rimbalzo
+function wheelPhysics(dt) {
   if (!W.dragging && !W.tween) {
     W.drag += W.vel * dt;
     if (Math.abs(W.vel) > 90) W.vel *= Math.exp(-dt * 1.25);
@@ -231,6 +263,18 @@ function drawWheel(p, dt) {
   }
   const rot = wheelRot();
   W.om += (clamp((rot - W.prev) / dt, -1600, 1600) - W.om) * Math.min(1, dt * 12); W.prev = rot;
+  hub.style.transform = `scale(${f3(1 - I.shift)})`;
+  ring.style.transform = `rotate(${f2(rot)}deg)`;
+  return rot;
+}
+function setTop(best) {
+  if (best === W.active) return;
+  W.active = best;
+  wheelName.textContent = `${P[best].r} · ${P[best].name}`;
+  cards.forEach((c) => c.el.classList.toggle('is-top', c.i === best));
+}
+function drawWheel(p, dt) {
+  const rot = wheelPhysics(dt);
   const om = reducedMotion ? 0 : W.om;
   const th = W.cw * 0.05, closed = 1 - clamp(I.spread / 0.2), bank = clamp(om * 0.018, -15, 15), rad = Math.min(Math.abs(om) * 0.035, W.cw * 0.11);
   const leanTo = clamp(-om * 0.032, -22, 22);
@@ -259,13 +303,7 @@ function drawWheel(p, dt) {
   }
   wheel.style.transform = `translate3d(0,${f1(I.shift * W.shift0)}px,${f1(I.shift * 230)}px)`;
   wheelCards.style.transform = `rotateX(${f2(I.tilt * 54)}deg)`;
-  hub.style.transform = `scale(${f3(1 - I.shift)})`;
-  ring.style.transform = `rotate(${f2(rot)}deg)`;
-  if (best !== W.active) {
-    W.active = best;
-    wheelName.textContent = `${P[best].r} · ${P[best].name}`;
-    cards.forEach((c) => c.el.classList.toggle('is-top', c.i === best));
-  }
+  setTop(best);
 }
 function spinBy(deg) {
   if (W.tween) W.tween.kill();
@@ -307,13 +345,244 @@ hero.addEventListener('wheel', (e) => { if (I.done && Math.abs(e.deltaX) > Math.
 cards.forEach((c) => c.el.addEventListener('click', (e) => {
   if (!I.done) return;
   if (W.moved && e.detail) { W.moved = false; return; }
-  if (Math.abs(c.a) < STEP * 0.45) openViewer(c.i, c);
-  else spinBy(-c.a);
+  if (Math.abs(c.a) < STEP * 0.45) {
+    const r = c.body.getBoundingClientRect();
+    openViewer(c.i, { cx: r.left + r.width / 2, cy: r.top + r.height / 2, a: c.a + c.lean, h: r.height,
+      hide: () => { c.el.style.visibility = 'hidden'; }, show: () => { c.el.style.visibility = ''; c.el.focus({ preventScroll: true }); } });
+  } else spinBy(-c.a);
 }));
 $('.arrow--prev').addEventListener('click', () => spinBy(STEP));
 $('.arrow--next').addEventListener('click', () => spinBy(-STEP));
 
 progress(hero, (p) => { heroP = p; W.scroll = -p * STEP * (N - 1); }, { end: '+=260%', pin: true });
+
+/* ------------------------------------------------------------------ 1c. il mazzo vero: una tela WebGL, dieci carte a spessore */
+// Il mazzo si mescola (taglio all'americana) e si distribuisce sulla ruota mentre la pagina carica: la carta che
+// occupa il posto s scende dal mazzo quando il conteggio D supera s. D segue il caricamento vero (font, immagini,
+// motore 3D, texture di ogni faccia). Lo stesso gesto torna quando si clicca sul fondo: si raccoglie, si mescola, si ridà.
+const glCanvas = $('#gl');
+const HG = { api: null, faces: 0, D: 0, rif: 0, busy: false, hover: -1, hu: 0, hv: 0, mx: -1, my: -1, moved: true,
+  slot: P.map((_, i) => i), lamp: 0, sig: '' };
+const g3 = P.map((p, i) => ({ i, a: 0, off: 0, lean: 0, lv: 0, hv: 0, sp: 0, k: 95 + (i * 37 % 5) * 16,
+  f: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, vx: 0, vy: 0, vz: 0, vrx: 0, vry: 0, vrz: 0, tx: 0, ty: 0, mode: 0, t: 0 } }));
+const DEG = Math.PI / 180;
+const easeOut3 = (t) => 1 - Math.pow(1 - t, 3);
+function glSize() {
+  if (!HG.api) return;
+  HG.api.resize(heroPin.clientWidth, heroPin.clientHeight, Math.min(window.devicePixelRatio || 1, narrow() ? 1.5 : 2));
+  HG.sig = '';
+}
+// molla smorzata su una proprietà
+const spring = (o, key, vkey, target, k, c, dt) => { o[vkey] += ((target - o[key]) * k - o[vkey] * c) * dt; o[key] += o[vkey] * dt; };
+// riporta un angolo (rad) al giro più vicino, così il ritorno non fa giri inutili
+const wrapTo = (a) => { const T2 = Math.PI * 2; return ((a % T2) + T2 + Math.PI) % T2 - Math.PI; };
+function freePhysics(c, dt, cw) {
+  const f = c.f;
+  if (f.mode === 1) {                                   // in mano: segue il puntatore, si inclina con la velocità
+    const ox = f.x, oy = f.y;
+    f.x += (f.tx - f.x) * Math.min(1, dt * 24); f.y += (f.ty - f.y) * Math.min(1, dt * 24);
+    f.vx += ((f.x - ox) / dt - f.vx) * Math.min(1, dt * 10); f.vy += ((f.y - oy) / dt - f.vy) * Math.min(1, dt * 10);
+    f.z += (cw * 0.6 - f.z) * Math.min(1, dt * 10);
+    f.rz += (clamp(-f.vx * 0.00035, -0.5, 0.5) - f.rz) * Math.min(1, dt * 9);
+    f.ry += (clamp(f.vx * 0.0006, -0.6, 0.6) - f.ry) * Math.min(1, dt * 9);
+    f.rx += (clamp(-f.vy * 0.0006, -0.6, 0.6) - f.rx) * Math.min(1, dt * 9);
+  } else if (f.mode === 2) {                            // lanciata: vola con attrito girando su sé stessa, poi torna
+    f.t += dt;
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    f.vx *= Math.exp(-dt * 1.4); f.vy *= Math.exp(-dt * 1.4);
+    f.rz += f.vrz * dt; f.ry += f.vry * dt; f.rx *= Math.exp(-dt * 3);
+    f.z += (cw * 0.9 - f.z) * Math.min(1, dt * 4);
+    if (f.t > 0.85) { f.mode = 3; f.vx *= 0.3; f.vy *= 0.3; f.vrz = 0; f.vry = 0; f.vz = 0; f.ry = wrapTo(f.ry); f.rz = wrapTo(f.rz); }
+  } else if (f.mode === 3) {                            // ritorno al suo posto con una molla e un piccolo rimbalzo
+    spring(f, 'x', 'vx', 0, 60, 10.5, dt); spring(f, 'y', 'vy', 0, 60, 10.5, dt); spring(f, 'z', 'vz', 0, 60, 11, dt);
+    spring(f, 'rz', 'vrz', 0, 70, 11, dt); spring(f, 'ry', 'vry', 0, 70, 11, dt); spring(f, 'rx', 'vrx', 0, 70, 11, dt);
+    if (Math.abs(f.x) + Math.abs(f.y) + Math.abs(f.z) < 0.6 && Math.abs(f.vx) + Math.abs(f.vy) < 6 && Math.abs(f.rz) + Math.abs(f.ry) < 0.003) {
+      Object.assign(f, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, vx: 0, vy: 0, vz: 0, vrx: 0, vry: 0, vrz: 0, mode: 0 });
+    }
+  }
+}
+
+function drawGL(p, dt) {
+  const api = HG.api;
+  if (!api) return;
+  W.intro = -HG.D * STEP;
+  const rot = wheelPhysics(dt);
+  const om = reducedMotion ? 0 : W.om;
+  const ph = heroPin.clientHeight, cw = W.cw, ch = W.ch, R = W.R, th = cw * 0.02;
+  const cyW = ph / 2 - W.cy;                                   // centro della ruota nel mondo (y in su)
+  const deckY = cyW + R + ch * 0.02, deckZ = cw * 0.55;
+  const bank = clamp(om * 0.018, -15, 15), rad = Math.min(Math.abs(om) * 0.035, cw * 0.11), leanTo = clamp(-om * 0.032, -22, 22);
+  // ventaglio che si apre verso il puntatore: le carte vicine all'angolo del puntatore si scostano
+  const pw = api.toWorld((p.sx * 0.5 + 0.5) * vw, (p.sy * 0.5 + 0.5) * ph);
+  const pa = Math.atan2(pw.x, pw.y - cyW) / DEG, pdist = Math.hypot(pw.x, pw.y - cyW);
+  const near = p.active && I.done && !reducedMotion ? Math.exp(-Math.pow((pdist - R) / (ch * 1.1), 2)) : 0;
+  let best = 0, bestD = 999;
+  for (const c of g3) {
+    const s = HG.slot[c.i];
+    const off = wrap180(s * STEP + rot), d0 = off - pa;
+    const spT = near * 10 * (d0 / 22) * Math.exp(-Math.pow(d0 / 22, 2)) * 2.33;
+    c.sp += (spT - c.sp) * Math.min(1, dt * 7);
+    const a = off + c.sp, d = Math.abs(off);
+    c.a = a; c.off = off;
+    if (d < bestD) { bestD = d; best = c.i; }
+    c.lv += ((leanTo - c.lean) * c.k - c.lv * 8.5) * dt; c.lean += c.lv * dt;
+    const hovT = HG.hover === c.i && !W.dragging && c.f.mode === 0 ? 1 : 0;
+    c.hv += (hovT - c.hv) * Math.min(1, dt * 9);
+    const lift = ease(1 - clamp(d / STEP)) * I.gate, hv = c.hv * (1 - lift * 0.6);
+    // posa sulla ruota
+    const Rr = R + rad + lift * ch * 0.1 + hv * ch * 0.06, ar = a * DEG;
+    const sx = Rr * Math.sin(ar), sy = cyW + Rr * Math.cos(ar);
+    const sz = (5 - d / STEP) * th + lift * cw * 0.42 + hv * cw * 0.22;
+    const hu = HG.hover === c.i ? HG.hu : 0, hvv = HG.hover === c.i ? HG.hv : 0;
+    const srx = (lift * (7 - p.sy * 9)) * DEG - hvv * 0.55 * hv;
+    const sry = (bank + lift * p.sx * 13) * DEG + hu * 0.75 * hv;
+    const srz = -(a + c.lean) * DEG;
+    // posa nel mazzo: coperto, inclinato all'indietro, impilato; il taglio all'americana apre due metà
+    const dk = clamp(HG.D - s), e = easeOut3(clamp(dk * 1.35)), arc = Math.sin(Math.PI * clamp(dk * 1.35));
+    const side = s % 2 ? 1 : -1, rf = Math.sin(Math.PI * HG.rif), stack = N - s;
+    const dx = side * rf * cw * 0.62, dz = deckZ + stack * th * 1.1 + rf * (s % 2 ? th * 4 : 0), dy = deckY + stack * th * 0.5 - rf * cw * 0.05;
+    const drz = side * rf * 0.24;
+    const f = c.f;
+    freePhysics(c, dt, cw);
+    const x = lerp(dx, sx, e) + f.x, y = lerp(dy, sy, e) + f.y + arc * ch * 0.12;
+    const z = lerp(dz, sz, e) + arc * cw * 0.55 + f.z;
+    const rx = lerp(-1.0, srx, e) + f.rx, ry = Math.PI * (1 - e) + sry * e + f.ry, rz = lerp(drz, srz, e) + f.rz;
+    api.setPose(c.i, x, y, z, rx, ry, rz, cw);
+  }
+  if (I.done) setTop(best);
+  // la luce del puntatore: un riflesso che scorre sulla vernice
+  const lk = (finePointer ? (p.active ? 1 : 0.3) : 0.6) * (reducedMotion ? 0.6 : 1);
+  HG.lamp += (lk - HG.lamp) * Math.min(1, dt * 4);
+  api.setLamp(pw.x, pw.y, cw * 3.2, HG.lamp * 0.7);
+  api.setCatcherZ(-cw * 0.32);
+  // si disegna solo se qualcosa si è mosso
+  const sig = [rot.toFixed(2), HG.D.toFixed(3), HG.rif.toFixed(3), I.gate.toFixed(3), p.sx.toFixed(3), p.sy.toFixed(3), HG.lamp.toFixed(2),
+    ...g3.map((c) => (c.hv + c.sp + c.lean + c.f.x + c.f.y + c.f.z + c.f.rz + c.f.ry).toFixed(2))].join();
+  if (sig !== HG.sig) { HG.sig = sig; api.render(); }
+}
+
+// puntatore sulla tela: sopra una carta la solleva e la inclina; trascinare in fuori la tira dal mazzo e la lancia;
+// trascinare lungo la ruota la fa girare; un clic sul fondo rimescola; un clic sulla carta in cima la apre
+const GP = { on: false, id: 0, x0: 0, y0: 0, hit: null, mode: 0, log: [], r: null };
+const canvasXY = (e) => { const r = GP.r || glCanvas.getBoundingClientRect(); return [(e.clientX - r.left) * heroPin.clientWidth / r.width, (e.clientY - r.top) * heroPin.clientHeight / r.height]; };
+function glHover() {
+  if (!HG.api || !HG.moved || GP.on || !I.done || V.open) return;
+  HG.moved = false;
+  if (HG.mx < 0) { HG.hover = -1; return; }
+  const h = HG.api.pick(HG.mx, HG.my);
+  HG.hover = h ? h.i : -1;
+  if (h) { HG.hu = clamp(h.u * 2, -1, 1); HG.hv = clamp(h.v * 2, -1, 1); }
+  const lab = h ? (Math.abs(g3[h.i].off) < STEP * 0.45 ? 'Apri' : 'Tira') : 'Mescola';
+  glCanvas.dataset.cursor = lab;
+  setCursorLabel(lab);
+}
+if (GL) {
+  glCanvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !GP.on) { GP.r = null; [HG.mx, HG.my] = canvasXY(e); HG.moved = true; } }, { passive: true });
+  glCanvas.addEventListener('pointerleave', () => { HG.mx = -1; HG.moved = true; HG.hover = -1; setCursorLabel(''); });
+  glCanvas.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || !I.done || !HG.api || HG.busy) return;
+    GP.r = glCanvas.getBoundingClientRect();
+    const [x, y] = canvasXY(e);
+    Object.assign(GP, { on: true, id: e.pointerId, x0: x, y0: y, mode: 0, log: [[performance.now(), x, y]], hit: HG.api.pick(x, y) });
+    if (W.tween) { W.tween.kill(); W.tween = null; }
+    W.vel = 0;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!GP.on || e.pointerId !== GP.id) return;
+    const [x, y] = canvasXY(e), dx = x - GP.x0, dy = y - GP.y0;
+    if (GP.mode === 0) {
+      if (Math.hypot(dx, dy) < 8) return;
+      // verso l'esterno della ruota = tiro fuori la carta; lungo la ruota = giro la ruota
+      const cx = heroPin.clientWidth / 2, cy = W.cy, rl = Math.hypot(GP.x0 - cx, GP.y0 - cy) || 1;
+      const ux = (GP.x0 - cx) / rl, uy = (GP.y0 - cy) / rl, radial = dx * ux + dy * uy, tang = dx * -uy + dy * ux;
+      if (GP.hit && radial > Math.abs(tang) * 0.6) {
+        GP.mode = 2; const f = g3[GP.hit.i].f; f.mode = 1; f.t = 0;
+        HG.hover = -1;
+      } else {
+        GP.mode = 1; W.dragging = true;
+        G.cx = GP.r.left + cx * GP.r.width / heroPin.clientWidth; G.cy = GP.r.top + cy * GP.r.height / heroPin.clientHeight; G.ang = angAt(e); G.log = [];
+      }
+      glCanvas.classList.add('is-drag');
+      setCursorLabel(GP.mode === 2 ? 'Lancia' : 'Gira');
+    }
+    const now = performance.now();
+    if (GP.mode === 1) {
+      const a = angAt(e), d = wrap180(a - G.ang);
+      G.ang = a; W.drag += d;
+      G.log.push([now, d]);
+      while (G.log.length && now - G.log[0][0] > 110) G.log.shift();
+    } else if (GP.mode === 2) {
+      const f = g3[GP.hit.i].f;
+      f.tx = dx; f.ty = -dy;
+      GP.log.push([now, x, y]);
+      while (GP.log.length > 2 && now - GP.log[0][0] > 100) GP.log.shift();
+    }
+  }, { passive: true });
+  const glUp = (e) => {
+    if (!GP.on || e.pointerId !== GP.id) return;
+    GP.on = false; glCanvas.classList.remove('is-drag');
+    const cancel = e.type === 'pointercancel';
+    if (GP.mode === 0 && !cancel) glClick(GP.hit);
+    else if (GP.mode === 1) {
+      W.dragging = false;
+      if (G.log.length > 1 && !reducedMotion) { const dtm = Math.max(30, performance.now() - G.log[0][0]); W.vel = clamp(G.log.reduce((s, l) => s + l[1], 0) / dtm * 1350, -1600, 1600); }
+    } else if (GP.mode === 2) {
+      const f = g3[GP.hit.i].f, L0 = GP.log[0], L1 = GP.log[GP.log.length - 1];
+      const dts = Math.max(0.016, (L1[0] - L0[0]) / 1000), vx = (L1[1] - L0[1]) / dts, vy = -(L1[2] - L0[2]) / dts, sp = Math.hypot(vx, vy);
+      if (sp > 650 && !reducedMotion && !cancel) {
+        // lancio: la carta vola nella direzione del gesto girando su sé stessa, poi torna al suo posto
+        Object.assign(f, { mode: 2, t: 0, vx: clamp(vx, -4200, 4200), vy: clamp(vy, -4200, 4200), vrz: clamp(-vx * 0.006, -16, 16), vry: Math.sign(vx || 1) * clamp(sp * 0.006, 6, 18) });
+      } else f.mode = 3;
+    }
+    GP.mode = 0; HG.moved = true;
+  };
+  window.addEventListener('pointerup', glUp);
+  window.addEventListener('pointercancel', glUp);
+  hero.addEventListener('wheel', (e) => { if (I.done && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) W.vel = clamp(W.vel - e.deltaX * 3, -1200, 1200); }, { passive: true });
+}
+function glClick(hit) {
+  if (!hit) { shuffleDeck(); return; }
+  const c = g3[hit.i];
+  if (Math.abs(c.off) < STEP * 0.45) openGLCard(c.i);
+  else spinBy(-c.off);
+}
+function openGLCard(i) {
+  const pr = HG.api.project(i), r = glCanvas.getBoundingClientRect(), k = r.width / heroPin.clientWidth;
+  openViewer(i, { cx: r.left + pr.x * k, cy: r.top + pr.y * k, a: pr.a, h: pr.h * k,
+    hide: () => { HG.api.setVisible(i, false); HG.sig = ''; },
+    show: () => { HG.api.setVisible(i, true); HG.sig = ''; if (glBtns[i] && GP.kbd) glBtns[i].focus({ preventScroll: true }); } });
+}
+// mescolare: le carte tornano nel mazzo (la ruota si riavvolge), taglio all'americana, nuovo ordine, si ridanno
+function shuffleDeck() {
+  if (HG.busy || reducedMotion) return;
+  HG.busy = true;
+  g3.forEach((c) => { if (c.f.mode) c.f.mode = 3; });
+  const order = P.map((_, i) => i);
+  for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+  const base = W.scroll + W.drag;
+  gsap.timeline({ onComplete: () => { HG.busy = false; } })
+    .to(I, { gate: 0, duration: 0.2, ease: 'power2.in' }, 0)
+    .to(HG, { D: 0, duration: 0.75, ease: 'power2.inOut' }, 0.05)
+    .add(() => { order.forEach((ci, s) => { HG.slot[ci] = s; }); W.drag -= Math.round(base / STEP) * STEP; W.vel = 0; }, 0.8)
+    .fromTo(HG, { rif: 0 }, { rif: 1, duration: 0.5, ease: 'power1.inOut' }, 0.8)
+    .to(HG, { D: N, duration: 1.25, ease: 'power1.inOut' }, 1.3)
+    .to(I, { gate: 1, duration: 0.6, ease: 'back.out(2.2)' }, 2.45);
+}
+// tastiera e lettori di schermo: un pulsante per carta, invisibile finché non ha il fuoco
+const glBtns = [];
+if (GL) {
+  const box = document.createElement('div');
+  box.className = 'glbtns';
+  P.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'glbtn';
+    b.textContent = `${p.r} · ${p.name}: apri la scheda`;
+    b.addEventListener('focus', () => { if (I.done) { const c = g3[i]; if (Math.abs(c.off) > 1) spinBy(-c.off); } });
+    b.addEventListener('click', () => { if (I.done && !V.open) { GP.kbd = true; const c = g3[i]; if (Math.abs(c.off) < STEP * 0.45) openGLCard(i); else spinBy(-c.off); } });
+    box.appendChild(b); glBtns.push(b);
+  });
+  heroPin.appendChild(box);
+}
 
 /* ------------------------------------------------------------------ viewer: un solo flip continuo, la carta cresce fino a diventare la pagina */
 const viewer = $('#viewer'), vf = $('#vf'), vfFront = $('#vfFront'), vfBack = $('#vfBack'), vClose = $('#viewerClose');
@@ -339,12 +608,13 @@ function drawViewer() {
   V.lines.forEach((el, i) => { el.style.transform = `translate3d(0,${f1((1 - ease(span(k, 0.6 + i * 0.06, 0.95))) * 108)}%,0)`; });
   vClose.style.opacity = f3(span(k, 0.85, 1));
 }
-function openViewer(i, c) {
+// src: { cx, cy, a, h, hide, show } — da dove parte la carta sullo schermo (DOM o proiezione della tela WebGL)
+function openViewer(i, src) {
   if (V.open) return;
-  V.open = true; V.src = c;
-  const p = P[i], r = c.body.getBoundingClientRect();
+  V.open = true; V.src = src;
+  const p = P[i];
   vw = window.innerWidth; vh = window.innerHeight;
-  V.cx = r.left + r.width / 2; V.cy = r.top + r.height / 2; V.a = c.a + c.lean; V.s0 = clamp(r.height / W.ch, 1, 1.4);
+  V.cx = src.cx; V.cy = src.cy; V.a = src.a; V.s0 = clamp(src.h / W.ch, 0.8, 1.5);
   viewer.hidden = false;
   viewer.style.setProperty('--cw', W.cw + 'px');
   vfFront.innerHTML = face(p);
@@ -352,7 +622,7 @@ function openViewer(i, c) {
   V.art = $('.sheet__art .card', vfBack);
   V.items = [...$$('[data-in]', vfBack), V.art];
   V.lines = $$('.sheet__name .ln > span', vfBack);
-  c.el.style.visibility = 'hidden';
+  src.hide();
   if (lenis) lenis.stop();
   root.style.overflow = 'hidden';
   V.k = 0; drawViewer();
@@ -367,7 +637,7 @@ function closeViewer() {
 }
 function closed() {
   viewer.hidden = true; vfBack.innerHTML = ''; vfFront.innerHTML = ''; V.art = null; V.items = []; V.lines = [];
-  if (V.src) { V.src.el.style.visibility = ''; V.src.el.focus({ preventScroll: true }); }
+  if (V.src) V.src.show();
   root.style.overflow = '';
   if (lenis) lenis.start();
   V.open = false; V.tw = null;
@@ -393,7 +663,7 @@ const maniWords = (() => {
 const maniCards = P.map((p, i) => {
   const el = makeCard(p);
   const front = i % (narrow() ? 5 : 3) === 0;
-  el.style.zIndex = front ? 3 : 1;
+  el.style.zIndex = 1;                          // tutte dietro al testo: il manifesto resta leggibile
   maniBox.appendChild(el);
   return { el, body: $('.card__body', el), shadow: $('.card__shadow', el), i, front, sx: ((i * 53) % 17) / 17 - 0.5, sp: (i % 2 ? 1 : -1) * (0.7 + ((i * 29) % 7) / 10), px: 0, py: 0 };
 });
@@ -431,7 +701,7 @@ const sheets = P.map((p, k) => {
   const el = document.createElement('div');
   el.className = 'deck__sheet';
   el.style.zIndex = N - k;
-  el.innerHTML = sheetHTML(p) + '<i class="deck__side"></i>';
+  el.innerHTML = sheetHTML(p);
   deckPin.appendChild(el);
   return { el, card: $('.sheet__art .card', el), body: $('.sheet__art .card__body', el), name: $('.sheet__name', el), lines: $$('.sheet__name .ln > span', el), ins: $$('[data-in]', el), vis: true };
 });
@@ -481,13 +751,20 @@ function drawDeck(p) {
     const dl = k === 0 ? 1 : ease(span(q - (k - 1), 0.5, 1.04)), out = 1 - dl;
     s.card.style.transform = `translate3d(${f1(p.sx * 20 * (1 + t * 2) + out * w * 0.42)}px,${f1(p.sy * 14 * (1 + t * 2) - out * h * 0.2)}px,${f1(out * 120)}px) rotate(${f2(7 + p.sx * 3 + out * 64)}deg)`;
     s.body.style.transform = `rotateY(${f2(p.sx * 13 - out * 180)}deg) rotateX(${f2(-p.sy * 10)}deg)`;
+    if (k === cur) gloss(s.card, p);
     s.name.style.transform = `translate3d(${f1(-p.sx * 9)}px,${f1(-p.sy * 5)}px,0) skewX(${f1(-8 - v * 0.4)}deg) scaleY(${f3(1 + Math.abs(v) * 0.006)})`;
     s.lines.forEach((el, i) => { el.style.transform = `translate3d(0,${f1((1 - ease(span(dl, 0.25 + i * 0.2, 0.85 + i * 0.15))) * 108)}%,0)`; });
     const io2 = ease(span(dl, 0.5, 1));
     s.ins.forEach((el) => { el.style.opacity = f3(io2); });
   });
 }
+// il riflesso sulla vernice va nel verso opposto all'inclinazione, come una luce ferma
+function gloss(el, p) {
+  el.style.setProperty('--gx', f1(-p.sx * 26 - 4) + '%');
+  el.style.setProperty('--gy', f1(-p.sy * 18) + '%');
+}
 function tiltArt(card, body, p) {
+  gloss(card, p);
   card.style.transform = `translate3d(${f1(p.sx * 20)}px,${f1(p.sy * 14)}px,0) rotate(${f2(7 + p.sx * 3)}deg)`;
   body.style.transform = `rotateY(${f2(p.sx * 13)}deg) rotateX(${f2(-p.sy * 10)}deg)`;
 }
@@ -588,6 +865,7 @@ function drawRow(p, t) {
     const x = x0 + tx - cam + p.sx * 8, y = -mv * 14 - s.i * mv * 2 - air * 22 - s.hv * 12 + p.sy * 6;
     s.li.style.transform = `translate3d(${f1(x)}px,${f1(y)}px,0) rotate(${f2(-mv * 7 + (1 - al) * (s.i - 2) * 1.2)}deg)`;
     s.li.style.zIndex = 5 - s.i + (air > 0.05 || s.hv > 0.05 ? 10 : 0);
+    if (s.hv > 0.02) gloss(s.flip, { sx: p.sx * s.hv, sy: p.sy * s.hv });
     s.flip.style.transform = `translate3d(0,0,${f1(air * 90 + s.hv * 30)}px) rotateX(${f2(s.hv * -p.sy * 10)}deg) rotateY(${f2(180 * (1 - f) + s.extra + s.hv * p.sx * 10)}deg)`;
     const sh = 7 + air * 20 + s.hv * 10;
     s.shadow.style.transform = `translate3d(${f1(sh * 0.8)}px,${f1(sh)}px,0)`;
@@ -622,6 +900,7 @@ function drawLast(p, t) {
     c.el.style.transform = `translate3d(${f1(p.sx * 10)}px,${f1(R * 0.8 + (1 - F) * ch * 0.4)}px,0) rotate(${f2(ang)}deg) translate3d(0,${f1(-R - c.up * ch * 0.09)}px,0) scale(${f3((m ? 0.56 : 0.62) + c.up * 0.04)})`;
   }
   const y = (1 - ease(span(L.p, 0.1, 0.5))) * vh * 0.24 - air * 24 + p.sy * 10;
+  gloss(lastFlip, p);
   lastFlip.style.transform = `translate3d(${f1(p.sx * 18)}px,${f1(y)}px,${f1(air * 120)}px) rotate(${f2(lerp(-12, -4, f))}deg) rotateX(${f2(-p.sy * 9)}deg) rotateY(${f2(180 * (1 - f) + L.extra + p.sx * 12)}deg)`;
   const sh = 12 + air * 26;
   lastShadow.style.transform = `translate3d(${f1(sh * 0.8 + p.sx * 6)}px,${f1(y + sh)}px,0) rotate(${f2(lerp(-12, -4, f))}deg)`;
@@ -679,7 +958,7 @@ pointer.onFrame((p, t) => {
   const y = window.scrollY;
   scrollVel += ((y - lastY) - scrollVel) * 0.12; lastY = y;
   if (reducedMotion) scrollVel = 0;
-  if (inView.get('hero')) { drawTitle(p, t); drawWheel(p, dt); }
+  if (inView.get('hero')) { drawTitle(p, t); if (GL) { glHover(); drawGL(p, dt); } else drawWheel(p, dt); }
   if (inView.get('manifesto')) drawMani(p, t);
   if (inView.get('progetti')) drawDeck(p);
   if (inView.get('servizi')) drawTable(p, t, dt);
@@ -688,81 +967,97 @@ pointer.onFrame((p, t) => {
   if (V.art && V.k >= 1) tiltArt(V.art, $('.card__body', V.art), p);
 });
 
-function layout() { vw = window.innerWidth; vh = window.innerHeight; fitTitle(); layoutWheel(); }
+function layout() { vw = window.innerWidth; vh = window.innerHeight; fitTitle(); layoutWheel(); glSize(); }
 let rz;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); ScrollTrigger.refresh(); }, 150); });
 layout();
 ScrollTrigger.sort();
 
-/* ------------------------------------------------------------------ apertura: contatore vero, sfoglio, taglio, ventaglio, lancio */
-const introEl = $('#intro'), numB = $$('#introNum b'), introCard = $('#introCard');
-const tasks = [document.fonts ? document.fonts.ready : Promise.resolve(), document.fonts ? document.fonts.load('900 60px Unbounded').catch(() => 0) : Promise.resolve(),
-  ...P.filter((p) => p.img).map((p) => preload(`media/${p.img}.webp`))];
-const LD = { done: 0, real: 0, t0: performance.now(), min: reducedMotion ? 500 : 1700, skip: false, went: false, tl: null };
-tasks.forEach((pr) => Promise.resolve(pr).finally(() => { LD.done++; LD.real = LD.done / tasks.length; }));
-setTimeout(() => { LD.real = 1; LD.skip = true; }, 6000);
-let shown = -1;
+
+/* ------------------------------------------------------------------ apertura: il caricamento è la hero */
+// Nessuna schermata a parte. Dal primo fotogramma la pagina è quella finale:
+//  · il mazzo (stessa tela, stesse carte) si mescola e si distribuisce sulla ruota mentre si carica → è la ruota della hero
+//  · il contatore sta nello spazio del titolo, invertito dallo stesso rettangolo rosso → scende e lascia salire "MOVIMENTO"
+//  · la riga sotto la nav si riempie col caricamento → si ritira nel logo e da lì salgono le voci della nav
+//  · le etichette agli angoli dicono cosa sta facendo il mazzo → ruotano sul loro testo definitivo
+//  · "Carta 03 di 10" sotto la ruota → diventa il nome della carta in cima; le frecce si staccano dal mazzo
+const navLine = $('.nav__line'), wheelSmall = $('.wheel__mark small');
+const fontsReady = document.fonts ? Promise.all([document.fonts.ready, document.fonts.load('900 60px Unbounded').catch(() => 0)]) : Promise.resolve();
+const imgs = P.filter((p) => p.img).map((p) => preload(`media/${p.img}.webp`));
+const LD = { done: 0, total: 2 + imgs.length + (GL ? 1 + N : 0), t0: performance.now(), min: reducedMotion ? 450 : 2600, skip: false, went: false, tl: null, last: performance.now() };
+const bump = () => { LD.done++; };
+fontsReady.finally(bump); fontsReady.finally(bump);
+imgs.forEach((pr) => pr.finally(bump));
+if (GL) {
+  import('./hero3d.js').then(async (m) => {
+    const api = m.createHero3D(glCanvas, { mobile: narrow() });
+    P.forEach((_, i) => api.addCard(i));
+    HG.api = api; glSize(); bump();
+    await fontsReady; await Promise.all(imgs);
+    for (let i = 0; i < N; i++) {                 // una faccia per volta, nell'ordine in cui le carte scendono
+      const p = P[i];
+      await api.buildFace(i, p, p.art && p.art !== 'num' ? ART[p.art]() : null, 'Unbounded');
+      HG.faces++; bump();
+    }
+  }).catch((err) => { console.warn('WebGL non disponibile, uso la ruota CSS', err); location.replace('?nowebgl'); });
+}
+setTimeout(() => { LD.skip = true; LD.done = LD.total; HG.faces = N; }, 6500);
 function tickLoad() {
   if (LD.went) return;
-  const el = performance.now() - LD.t0;
-  // il numero segue il caricamento vero ma non corre più del tempo minimo: lo sfoglio deve potersi vedere
-  const target = Math.min(LD.real, LD.skip ? 1 : el / LD.min);
-  I.load += (target - I.load) * 0.2;
-  if (target >= 1 && I.load > 0.985) I.load = 1;
-  const n = Math.round(I.load * 100);
-  if (n !== shown) {
-    shown = n;
-    const s = String(n).padStart(3, '0');
-    numB.forEach((b, i) => { if (b.textContent !== s[i]) b.textContent = s[i]; });
-    introCard.textContent = String(Math.min(10, Math.floor(I.load * 10.01))).padStart(2, '0');
+  const now = performance.now(), el = (now - LD.t0) / 1000, dt = Math.min(0.05, (now - LD.last) / 1000);
+  LD.last = now;
+  const real = LD.done / LD.total;
+  let shown;
+  if (GL) {
+    // prima mezzo secondo di taglio all'americana, poi la distribuzione segue il caricamento vero
+    HG.rif = reducedMotion || LD.skip ? 0 : clamp(el / 0.6);
+    const timeT = LD.skip ? 1 : clamp((el - 0.6) / (LD.min / 1000 - 0.6));
+    const Dt = N * Math.min(timeT, real, HG.faces / N);
+    HG.D = reducedMotion ? Dt : HG.D + (Dt - HG.D) * Math.min(1, dt * (LD.skip ? 14 : 7));
+    if (Dt >= N && HG.D > N - 0.004) HG.D = N;
+    shown = HG.D / N;
+  } else {
+    const target = Math.min(real, LD.skip ? 1 : el * 1000 / LD.min);
+    I.load += (target - I.load) * 0.2;
+    if (target >= 1 && I.load > 0.985) I.load = 1;
+    shown = I.load;
   }
-  if (I.load >= 1) { LD.went = true; gsap.ticker.remove(tickLoad); go(); }
+  setCounter(Math.round(shown * 100));
+  navLine.style.transform = `scaleX(${shown.toFixed(4)})`;
+  const k = Math.min(N, Math.floor(shown * N + 0.02));
+  const txt = `Carta ${String(k).padStart(2, '0')} di 10`;
+  if (wheelName.textContent !== txt) wheelName.textContent = txt;
+  if (shown >= 1) { LD.went = true; gsap.ticker.remove(tickLoad); go(); }
 }
 gsap.ticker.add(tickLoad);
 function finish() {
   if (I.done) return;
-  I.done = true;
-  Object.assign(I, { cut: 0, swap: 0, press: 0, spread: 1, flip: 1, shift: 0, tilt: 0, gate: 1, red: 1, title: 1 });
-  W.intro = 0;
+  I.done = true; I.title = 1; I.gate = 1;
   root.classList.remove('is-intro'); root.classList.add('is-ready');
-  introEl.remove();
+  wheelSmall.textContent = 'tocca la carta in cima';
+  $('.wheel__mark').setAttribute('aria-live', 'polite');
   ScrollTrigger.refresh();
 }
 function go() {
   layout();
-  if (reducedMotion) { finish(); return; }
-  root.classList.add('is-dealing');
+  W.active = -1;
   const tl = LD.tl = gsap.timeline({ onComplete: finish });
-  // anticipo: il mazzo si schiaccia, il numero esce
-  tl.to(I, { press: 1, duration: 0.22, ease: 'power2.in' }, 0)
-    .to(I, { press: 0, duration: 0.3, ease: 'back.out(3)' }, 0.22)
-    .to(numB, { yPercent: 115, duration: 0.45, ease: 'power3.in', stagger: 0.05 }, 0.05)
-    .to('.intro__lab', { opacity: 0, duration: 0.3 }, 0.05)
-    // taglio doppio: le due metà si scambiano e tornano
-    .to(I, { cut: 1, duration: 0.2, ease: 'power2.out' }, 0.3)
-    .to(I, { swap: 1, duration: 0.14, ease: 'none' }, 0.42)
-    .to(I, { cut: 0, duration: 0.18, ease: 'power2.in' }, 0.54)
-    .to(I, { cut: -1, duration: 0.18, ease: 'power2.out' }, 0.74)
-    .to(I, { swap: 0, duration: 0.14, ease: 'none' }, 0.84)
-    .to(I, { cut: 0, duration: 0.18, ease: 'power2.in' }, 0.96)
-    // ventaglio: le carte si aprono e si scoprono una a una
-    .to(I, { spread: 0.2, duration: 0.6, ease: 'back.out(1.7)' }, 1.16)
-    .to(I, { flip: 1, duration: 0.7, ease: 'none' }, 1.2)
-    .to(I, { tilt: 0.38, duration: 0.6, ease: 'power2.out' }, 1.16)
-    // colpo: il ventaglio si richiude un filo e viene lanciato a formare la ruota; il rosso si stringe nel rettangolo del titolo
-    .to(I, { spread: 0.16, duration: 0.16, ease: 'power2.in' }, 1.84)
-    .to(I, { spread: 1, duration: 1.0, ease: 'expo.out' }, 2.0)
-    .to(W, { intro: 0, duration: 1.5, ease: 'power3.out' }, 2.0)
-    .to(I, { shift: 0, duration: 0.95, ease: 'power3.inOut' }, 1.92)
-    .to(I, { tilt: 0, duration: 0.8, ease: 'power2.inOut' }, 1.92)
-    .to(I, { red: 1, duration: 0.95, ease: 'expo.inOut' }, 1.7)
-    .to(I, { title: 1, duration: 1.5, ease: 'none' }, 2.05)
-    // assestamento: la carta in cima si solleva, entrano barra ed etichette
-    .add(() => root.classList.remove('is-intro'), 2.75)
-    .to(I, { gate: 1, duration: 0.7, ease: 'back.out(2)' }, 2.8);
+  // colpo: il numero scende, "MOVIMENTO" sale con le stesse lettere deformate; la carta in cima si solleva
+  tl.to(I, { title: 1, duration: 1.4, ease: 'none' }, 0)
+    .to(I, { gate: 1, duration: 0.75, ease: 'back.out(2.4)' }, 0.25)
+    .add(() => { root.classList.remove('is-intro'); setTopNow(); wheelSmall.textContent = 'tocca la carta in cima'; }, 0.3)
+    .add(() => {}, 1.6);
+  if (reducedMotion) tl.timeScale(4);
+  if (LD.skip) tl.timeScale(2.5);
+}
+function setTopNow() {
+  const list = GL ? g3 : cards;
+  let best = 0, bd = 999;
+  list.forEach((c) => { const d = Math.abs(GL ? c.off : c.a); if (d < bd) { bd = d; best = c.i; } });
+  W.active = -1; setTop(best);
 }
 // l'apertura si può saltare: clic, tasto o scroll la portano subito alla fine
-const skip = () => { LD.skip = true; if (LD.tl) LD.tl.timeScale(6); };
+const skip = () => { LD.skip = true; if (LD.tl) LD.tl.timeScale(5); };
 ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((ev) => window.addEventListener(ev, () => { if (!I.done) skip(); }, { passive: true }));
 window.addEventListener('scroll', () => { if (!I.done && window.scrollY > 4) skip(); }, { passive: true });
-setTimeout(() => { if (!I.done) { if (LD.tl) LD.tl.progress(1); else { LD.went = true; gsap.ticker.remove(tickLoad); finish(); } } }, 7600);
+setTimeout(() => { if (!I.done) { if (LD.tl) LD.tl.progress(1); else { LD.went = true; gsap.ticker.remove(tickLoad); HG.D = N; I.load = 1; setCounter(100); finish(); } } }, 8000);
