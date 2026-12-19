@@ -18,9 +18,11 @@
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <link rel="modulepreload" href="scene3d.js">
   <script type="module" src="main.js"></script>
 </head>
-<body data-no-webgl>
+<body>
   <a class="skip" href="#studio">Salta la pila</a>
 
   <header class="nav" data-in>
@@ -32,6 +34,8 @@
       <a href="#pila">Lavori</a><a href="#studio">Studio</a><a href="#formati">Formati</a><a href="#metodo">Metodo</a><a href="#chiusura">Contatti</a>
     </nav>
     <a class="nav__cta" href="#chiusura" data-magnet>Parliamone</a>
+    <!-- la linea dell'intestazione: nell'apertura è la percentuale di caricamento srotolata, poi segna quanto hai letto -->
+    <i class="nav__rule" aria-hidden="true"></i>
   </header>
 
   <main id="top">
@@ -40,9 +44,9 @@
     <section class="hero" id="pila" aria-label="Lavori: dieci siti impilati">
       <i class="hero__table" aria-hidden="true"></i>
       <div class="hero__word" aria-hidden="true" data-in><span>P</span><span>I</span><span>L</span><span>A</span></div>
-      <!-- apertura: il contatore dei fogli caricati, su cui cade la pila -->
+      <!-- apertura: il contatore dei fogli caricati; a 100 le due cifre ruotano e diventano la P e la A di PILA -->
       <div class="hero__counter" aria-hidden="true"><b>0</b><b>0</b></div>
-      <p class="hero__load mono" role="status"><span>Impilo i lavori</span><span class="hero__pct">0%</span></p>
+      <p class="hero__load mono" role="status"><span class="hero__loadtxt">Impilo i lavori</span><span class="hero__pct">0%</span></p>
       <p class="hero__skip mono" aria-hidden="true"><span class="only-fine">Clic per saltare</span><span class="only-touch">Tocca per saltare</span></p>
 
       <div class="hero__intro">

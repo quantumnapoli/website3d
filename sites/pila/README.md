@@ -29,7 +29,7 @@ nero, chiusura a fasce di colore). Il riferimento è servito solo per studio: no
 - **Idea portante**: lo studio si presenta come la sua pila di lavori. Dieci schermate stanno in piedi inclinate, una dietro
   l'altra come schede di un classificatore; scorrendo, una alla volta si raddrizza verso chi guarda, poi cade in avanti fuori
   dallo schermo e lascia il posto alla successiva. Il motivo della pila torna in ogni scena (strati, moneta a fette, fasce).
-- **Oggetto protagonista**: la pila di schermate (`.deck`), `perspective` + `rotateX` + `translateZ`, nessun canvas.
+- **Oggetto protagonista**: la pila di schermate. Dalla terza passata è una pila di lastre vere in Three.js (vedi sotto); il CSS 3D (`.deck`) resta come versione senza WebGL e come livello del foglio vivo.
 - **Processo raccontato dallo scroll**: lavori → chi siamo e cosa facciamo → formati e prezzi → metodo in quattro passi →
   promessa → orari → contatti.
 - **Palette**: bianco `#ffffff`, nero `#0b0b0b`, grigio carta `#f1f1ee`, cinque pastelli pieni (lilla `#c9b8ff`, menta `#a8f0c6`,
@@ -51,7 +51,9 @@ Nessuno (deroga Vol. 03).
 
 ## Immagini generate
 
-Nessuna: 0 immagini, 0 crediti. `media/thumb.jpg` è un ritaglio 4:5 di uno screenshot desktop della hero.
+Nessuna immagine generata: 0 crediti. `media/sheets/d01–d10.webp` (1440×900) e `m01–m10.webp` (1024×640) sono catture
+dei dieci mini-siti HTML del sito stesso (script Playwright, ~610 KB in tutto), usate come stampa sulle lastre 3D.
+`media/thumb.jpg` è un ritaglio 4:5 di uno screenshot desktop della hero.
 
 ## Storyboard
 
@@ -67,7 +69,7 @@ Nessuna: 0 immagini, 0 crediti. `media/thumb.jpg` è un ritaglio 4:5 di uno scre
 
 ## Checklist (adattata alle deroghe Vol. 03)
 
-- [x] Nessun video, nessun WebGL (`<body data-no-webgl>`), profondità con piani CSS
+- [x] Nessun video. WebGL (Three.js) per pila, moneta e orologio; senza WebGL, con `?nowebgl` o con reduced-motion resta il CSS 3D e `<body data-no-webgl>` viene messo da `main.js`
 - [x] Flat: colori pieni, nessun gradiente decorativo, ombre solo piene e solo dove c'è distacco
 - [x] In ogni scena un elemento rompe la cornice e almeno tre piani a velocità diverse
 - [x] Sezione pinned in scrub (pila, formati, metodo, chiusura)
@@ -82,7 +84,7 @@ Nessuna: 0 immagini, 0 crediti. `media/thumb.jpg` è un ritaglio 4:5 di uno scre
 
 ## Stato e note
 
-- Stato: seconda passata ("wow") fatta in locale, in attesa di revisione del coordinatore; la versione online è ancora la prima
+- Stato: terza passata (3D reale, apertura che diventa interfaccia) fatta in locale, in attesa di revisione del coordinatore; la versione online è ancora la prima
 - URL: nessuno
 - Autovalutazione: la hero è la parte più riuscita, legge subito come pila fisica e il ribaltamento in avanti dà davvero
   l'idea del foglio che esce. Moneta e chiusura reggono. Più deboli: la scena `ora` (corretta ma meno sorprendente delle
@@ -137,3 +139,66 @@ a zero (prima finivano a fine pila). Corretto anche uno sbordo orizzontale su mo
 - mentre un foglio sfuma (opacità sotto 1) il browser lo appiattisce e lo spessore sparisce per quel tratto;
 - le animazioni dei mini-siti usano le proprietà CSS `translate` / `rotate` / `scale` (browser dal 2022);
 - l'assestamento sul progetto parte 170 ms dopo l'ultimo scroll: chi scorre molto piano può sentirlo come una spinta.
+
+## Terza passata: 3D reale e loader che diventa interfaccia (19/12/2026)
+
+Richieste del committente, testuali: «fai 3d reali anche pila e orbita» e «Poi per tutti devi migliorare l'integrazione tra il
+loading e l'UI.»
+
+**Come è reso reale l'oggetto.** Ogni foglio è una lastra di forex stampato (cartoncino espanso spesso), non vetro: la stampa
+del mini-sito deve restare leggibile e piatta, e il forex ha un'anima bianca che sul bordo dichiara lo spessore senza il costo
+della `transmission` (undici lastre trasparenti sarebbero troppo pesanti su telefono). `RoundedBoxGeometry` (spessore 12 px,
+7 su mobile, spigoli smussati), faccia `MeshPhysicalMaterial` con la cattura del mini-site come `map`, clearcoat 0,55 (stampa
+laminata), bordo bianco caldo ruvido con sheen, retro scuro con nome del progetto disegnato su canvas. Luce: `RoomEnvironment`
++ PMREM, una direzionale con `PCFSoftShadowMap` (ombre di contatto tra un foglio e quello dietro e, nell'apertura, sul tavolo
+tramite un piano `ShadowMaterial`), `ACESFilmicToneMapping`, `SRGBColorSpace`, DPR max 2 (1,5 su mobile).
+
+**Un solo mondo per DOM e canvas.** La camera riproduce esattamente la prospettiva CSS del `.deck` (distanza 1500/1000 px,
+punto di fuga 50% 42%) e il mondo è in pixel CSS: le stesse stringhe di trasformazione calcolate per ogni foglio guidano la
+lastra (convertite con `DOMMatrix`) e il foglio HTML. Così il mini-sito vivo (titolo che si scrive, forme animate, freccia
+finta) si posa sopra la sua lastra solo quando è a tutto schermo e quasi di faccia, nello stesso punto al pixel: il passaggio
+canvas → DOM non scatta. I clic sulla pila usano un raycaster. Il foglio bianco finale accende la sua faccia fino al bianco
+pieno della pagina di Studio (emissive, senza tone mapping).
+
+**Moneta (Metodo)**: cinque strati pastello in `RoundedBoxGeometry` tra due piastre nere stampate (numero e nome del passo
+ridisegnati su canvas a ogni giro), quattro cubetti colorati su piani diversi, ombra vera su un piano sotto. Canvas grande
+quanto la scena con la camera nel centro della moneta: cresce fino a coprire lo schermo con la faccia bianca come prima.
+**Orologio (Ora)**: disco tornito (`LatheGeometry`) con smusso, 60 tacche in rilievo (due `InstancedMesh`), anello lilla,
+lancette a tre altezze che proiettano ombra sul quadrante, ombra del disco sulla pagina; si inclina verso il puntatore.
+Prima di crescere si rimette di faccia e passa il testimone al disco piatto del DOM, che diventa il fondo nero della chiusura.
+Studio e Formati restano in CSS 3D. Rendering solo quando cambia qualcosa (confronto delle trasformazioni) e solo in vista.
+
+**Apertura: ogni pezzo del caricamento diventa un pezzo dell'interfaccia** (pellicola `intro3-*.jpg`, un fotogramma ogni 250 ms):
+
+| Elemento del caricamento | Diventa |
+|---|---|
+| contatore gigante «1 0» | le cifre girano come un contachilometri (1→P, 0→A) e volano al posto della P e della A di PILA; I e L escono da dietro la pila |
+| «Impilo i lavori» | si sposta al posto della riga sotto il titolo e si rimescola lettera per lettera nel suo testo; il titolo sale da lei e il fondo bianco del riquadro si alza da sotto |
+| percentuale «100%» | si schiaccia in una linea, sale all'intestazione e si srotola: è la linea sotto la nav, che poi si riavvolge a 1/10 e da lì segna quanto della pagina hai letto |
+| foglio in cima alla pila di carico | dal suo bordo superiore si staccano logo, voci e «Parliamone» (piegati in prospettiva, poi a piatto) |
+| spessore del foglio davanti | da lì escono i comandi su/giù, prima come una fettina poi a grandezza piena |
+| pila di lastre sul tavolo | è la stessa istanza che scatta in prospettiva e diventa la hero |
+| fondo bianco | è già il fondo della hero |
+
+La caduta dei fogli è legata al caricamento vero: un foglio cade quando la sua texture è arrivata e il decimo corrispondente di
+font, modulo 3D e pagina è pronto. Reduced-motion: niente coreografia, ma la linea dell'intestazione si riempie con il
+caricamento e poi segna l'avanzamento (stesso legame, versione breve).
+
+**Limiti dichiarati della passata wow, risolti o no**
+- spessore che spariva mentre un foglio sfumava: risolto, i fogli non usano più l'opacità (chi esce si infila dietro al foglio
+  davanti o cade fuori schermo, poi `display:none`);
+- hero mobile: il foglio a tutto schermo ora si regola sul 42% dell'altezza (prima 96% della larghezza) e la camera lo percorre
+  da sinistra a destra con una carrellata lenta; il prezzo è che il foglio è più largo dello schermo e i bordi entrano a turno;
+- Parole → Ora: le pillole, quando arriva Ora, si dispongono in cerchio sul bordo del quadrante che sale e si rimpiccioliscono
+  fino a sparire nelle sue tacche;
+- livelli compositi: in 3D i fogli HTML sono `display:none` tranne quello vivo; nel CSS 3D di riserva retro e bordi laterali
+  esistono solo sul foglio che può girare (due piani invece di cinque) e `will-change` è stato tolto dai fogli.
+
+**Limiti ancora aperti**
+- fps misurati solo nel Chromium senza GPU del container (swiftshader, valori indicativi): desktop hero ferma 60, pila in scorrimento
+  circa 4, moneta circa 7, orologio circa 25; mobile hero 15, pila 11, moneta 17, orologio 10. Su hardware vero non sono stati misurati;
+- nell'apertura, verso 2,7 s, le lettere I/L e i due pulsanti di controllo compaiono per un attimo come frammenti piccoli prima di
+  prendere posto;
+- Studio e Formati restano in CSS 3D (sono carte piatte, il 3D reale è sulla pila, sulla moneta e sull'orologio).
+
+**Crediti Higgsfield**: 0 (nessuna immagine né modello generato).

@@ -50,12 +50,18 @@ a { text-decoration: none; }
 .nav__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .nav__cta { justify-self: end; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--nero); color: var(--bianco); font: 400 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .02em; will-change: transform; }
 .nav__cta:hover { background: var(--arancio); color: var(--nero); }
+/* linea dell'intestazione: nasce dalla percentuale del caricamento, poi segna l'avanzamento della pagina */
+.nav__rule { position: absolute; left: var(--m); right: var(--m); bottom: 0; height: 2px; background: var(--nero); transform-origin: 0 50%; transform: scaleX(.1); pointer-events: none; }
+.js:not(.is-ready) .nav__rule { transform: scaleX(0); }
 
 /* ---------- 1. la pila ---------- */
 .hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--bianco); }
 .hero__word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .02em; font-weight: 800; font-stretch: 62%; font-size: min(60vw, 96vh); line-height: .8; letter-spacing: -.01em; color: var(--nero); will-change: transform, opacity; user-select: none; }
-.hero__word span { display: block; will-change: transform; }
-.hero__intro { position: absolute; left: var(--m); bottom: clamp(20px, 4vh, 44px); z-index: 4; max-width: 26ch; padding: 14px 16px 16px; background: var(--bianco); will-change: transform, opacity; }
+.hero__word span { display: block; padding: .04em 0; }
+.hero__intro { position: absolute; left: var(--m); bottom: clamp(20px, 4vh, 44px); z-index: 4; max-width: 26ch; padding: 14px 16px 16px; }
+/* il fondo bianco del titolo si alza da sotto la riga quando il titolo nasce (durante il caricamento non copre le cifre) */
+.hero__intro::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bianco); transform-origin: 50% 100%; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.is-opening .hero__intro::before { transform: scaleY(0); }
 .hero__title { font-weight: 500; font-stretch: 74%; font-size: clamp(28px, 3vw, 48px); line-height: .98; letter-spacing: -.02em; }
 .hero__lead { margin-top: 10px; font: 400 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .02em; color: var(--testo2); }
 .hero__meta { position: absolute; bottom: 20px; z-index: 4; display: grid; gap: 4px; opacity: 0; will-change: opacity, transform; }
@@ -68,7 +74,11 @@ a { text-decoration: none; }
 .hero__table { position: absolute; inset: 0; z-index: 0; background: var(--grigio); opacity: 0; will-change: opacity; pointer-events: none; }
 .hero__word { z-index: 1; }
 .hero__counter { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: calc(var(--sw) * .74); font-weight: 800; font-stretch: 62%; font-size: min(60vw, 96vh); line-height: .8; color: var(--nero); font-variant-numeric: tabular-nums; pointer-events: none; user-select: none; visibility: hidden; }
-.hero__counter b { display: block; font-weight: 800; will-change: transform; }
+.hero__counter b { display: block; box-sizing: border-box; height: .88em; font-weight: 800; padding: .04em 0; overflow-x: visible; overflow-y: clip; }
+/* rullo del contatore: la cifra sale e lascia il posto alla lettera */
+.hero__counter .roll { display: block; }
+.hero__counter .roll > span { display: flex; justify-content: center; }
+.hero__morph { position: absolute; z-index: 5; left: 0; top: 0; margin: 0; font: 400 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .02em; color: var(--testo2); pointer-events: none; }
 .hero__load, .hero__skip { position: absolute; z-index: 4; bottom: 26px; color: var(--testo2); visibility: hidden; }
 .hero__load { left: var(--m); right: var(--m); display: flex; justify-content: space-between; }
 .hero__pct { color: var(--nero); font-variant-numeric: tabular-nums; }
@@ -86,7 +96,9 @@ a { text-decoration: none; }
 .deck.is-grab { cursor: grabbing; }
 .deck__rig { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; pointer-events: none; }
 /* il foglio è un solido: faccia (.ms), retro, tre bordi di spessore */
-.sheet { pointer-events: auto; position: absolute; left: 50%; top: 0; width: var(--sw); margin-left: calc(var(--sw) / -2); aspect-ratio: 16 / 10; transform-origin: 50% 100%; transform-style: preserve-3d; will-change: transform; cursor: pointer; }
+.sheet { pointer-events: auto; position: absolute; left: 50%; top: 0; width: var(--sw); margin-left: calc(var(--sw) / -2); aspect-ratio: 16 / 10; transform-origin: 50% 100%; transform-style: preserve-3d; cursor: pointer; }
+/* retro e bordi laterali servono solo al foglio che può girare: gli altri restano a due piani (faccia + bordo sotto) */
+.sheet:not(.is-turn) > .sheet__back, .sheet:not(.is-turn) > .sheet__edge--l, .sheet:not(.is-turn) > .sheet__edge--r { display: none; }
 .ms::after { content: ''; position: absolute; z-index: 6; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
 .ms::before { content: ''; position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 34%; background: #000; opacity: var(--cast, 0); pointer-events: none; }
 .sheet__back { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--sw) * .05); background: var(--fg); color: var(--bg); transform: translateZ(calc(var(--th) * -1)) rotateY(180deg); backface-visibility: hidden; }
@@ -100,6 +112,11 @@ a { text-decoration: none; }
 .sheet--blank { --bg: #ffffff; --fg: #0b0b0b; cursor: default; }
 .deck__shadow { position: absolute; left: 50%; top: 0; width: var(--sw); margin-left: calc(var(--sw) / -2); aspect-ratio: 16 / 10; transform-origin: 50% 100%; background: var(--nero); opacity: 0; will-change: transform, opacity; pointer-events: none; }
 .deck.is-drag { cursor: grabbing; }
+/* 3D reale: le lastre stanno nel canvas; il foglio HTML compare solo quando è a tutto schermo, sopra la sua lastra */
+.deck__gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; cursor: pointer; }
+.d3 .sheet { display: none; }
+.d3 .sheet__back, .d3 .sheet__edge { display: none; }
+.d3 .deck__shadow { visibility: hidden; }   /* resta nel layout: da lei si misurano i fogli */
 
 /* ---------- mini-siti dentro le schermate (unità cqw: scalano con il foglio) ---------- */
 .ms { position: absolute; inset: 0; overflow: hidden; font-size: calc(var(--sw) * .015); line-height: 1.25; background: var(--bg); color: var(--fg); font-family: var(--f); outline: 1px solid rgba(11, 11, 11, .16); outline-offset: -1px; backface-visibility: hidden; }
@@ -401,10 +418,12 @@ a { text-decoration: none; }
 .coin__corner.c2 { right: -6.5%; top: -6.5%; background: var(--rosa); transform: translateZ(54px); }
 .coin__corner.c3 { left: -6.5%; bottom: -6.5%; background: var(--lilla); transform: translateZ(-54px); }
 .coin__corner.c4 { right: -6.5%; bottom: -6.5%; background: var(--arancio); transform: translateZ(-54px); }
+.metodo__gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.d3 .coin, .d3 .coin__floor { visibility: hidden; }
 .coin__floor { position: absolute; left: 0; right: 0; bottom: -17%; height: 5%; background: var(--nero); opacity: .16; will-change: transform; }
 
 /* ---------- 5. parole ---------- */
-.parole { position: relative; z-index: 3; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 120px var(--m); overflow: hidden; background: var(--bianco); }
+.parole { position: relative; z-index: 4; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 120px var(--m); overflow-x: clip; overflow-y: visible; background: var(--bianco); }
 .parole__text { position: relative; z-index: 1; display: grid; justify-items: center; gap: 22px; text-align: center; }
 .parole__h { max-width: 17ch; font-weight: 500; font-stretch: 72%; font-size: clamp(38px, 6.4vw, 108px); line-height: .94; letter-spacing: -.028em; text-wrap: balance; }
 .parole__hint { color: var(--testo2); }
@@ -437,6 +456,9 @@ a { text-decoration: none; }
 .hand--h { width: 8px; height: 17%; margin-left: -4px; }
 .hand--m { width: 5px; height: 30%; margin-left: -2.5px; background: var(--bianco); }
 .hand--s { width: 2px; height: 38%; margin-left: -1px; background: var(--arancio); }
+.disc-wrap > .disc__gl { left: -52%; top: -52%; width: 204%; height: 204%; max-width: none; pointer-events: none; will-change: auto; }
+.d3 .disc__shadow, .d3 .disc__ring, .d3 .disc__hands, .d3 .disc__cap, .d3 .disc__ticks { visibility: hidden; }
+.d3 .disc { opacity: 0; }
 .disc__cap { inset: 45.5%; border-radius: 50%; background: var(--bianco); }
 
 /* ---------- 7. chiusura ---------- */
@@ -469,13 +491,14 @@ a { text-decoration: none; }
 
 /* ---------- mobile ---------- */
 @media (max-width: 760px) {
-  :root { --sw: 86vw; }
+  :root { --sw: 90vw; }
   .nav { grid-template-columns: 1fr auto; }
   .nav__links { display: none; }
   .grid { grid-template-columns: repeat(2, 1fr); }
 
   .hero__word { font-size: 66vw; align-items: flex-start; padding-top: 15svh; }
-  .hero__intro { left: var(--m); right: var(--m); bottom: 78px; max-width: none; padding: 12px 0 0; background: none; }
+  .hero__intro { left: var(--m); right: var(--m); bottom: 78px; max-width: none; padding: 12px 0 0; }
+  .hero__intro::before { display: none; }
   .hero__title { font-size: 34px; }
   :root { --th: 6px; }
   .hero__meta { bottom: 92px; }
@@ -526,6 +549,7 @@ a { text-decoration: none; }
 .rm .hero__word, .rm .hero__hint, .rm .hero__ctrl, .rm .hero__meta, .rm .deck__shadow, .rm .hero__counter, .rm .hero__load, .rm .hero__skip, .rm .hero__table, .rm .sheet--blank, .rm .ms__cur, .rm .ms__caret { display: none; }
 .rm .ms { font-size: 1.5cqw; }
 .rm .hero__intro { position: static; padding: 0; max-width: none; }
+.rm .hero__intro::before { display: none; }
 .rm .deck, .rm .deck__rig { position: static; perspective: none; }
 .rm .deck__rig { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap); margin-top: 32px; }
 .rm .sheet { position: relative; left: auto; margin: 0; width: auto; cursor: default; container-type: inline-size; }
