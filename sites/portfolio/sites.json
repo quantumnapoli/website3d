@@ -465,6 +465,24 @@
         "accent": "#f39a1e"
       },
       "thumb": "brina.jpg"
+    },
+    {
+      "slug": "minima",
+      "name": "MINIMA",
+      "sector": "automotive",
+      "netlify": "minima-flat-depth-concept",
+      "siteId": "09db59b7-3509-4f7c-ad33-5a9c686f199a",
+      "url": "https://minima-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "microcar d’epoca · brand di fantasia",
+      "concept": "Quattro microcar sfilano davanti al proprio nome, cambiano il colore della sala e si aprono in 3D.",
+      "colors": {
+        "bg": "#b99c7b",
+        "fg": "#221e19",
+        "accent": "#f3ead8"
+      },
+      "thumb": "minima.jpg"
     }
   ]
 }

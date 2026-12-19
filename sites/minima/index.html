@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it" class="is-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MINIMA — Piccola collezione di microcar</title>
+  <meta name="description" content="MINIMA, concept dimostrativo: quattro microcar di fantasia sfilano davanti al proprio nome, cambiano il colore della sala e aprono la scheda venendo verso chi guarda.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="MINIMA — Piccola collezione di microcar">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23b99c7b'/><circle cx='32' cy='32' r='22' fill='%23221e19'/><circle cx='32' cy='32' r='14' fill='%23f3ead8'/><circle cx='32' cy='32' r='4' fill='%23221e19'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400;600&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/nocciola-lato.webp">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="skip" href="#collezione">Vai alla collezione</a>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#collezione" aria-label="Minima, torna alla collezione">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="currentColor"/><circle cx="14" cy="14" r="8" fill="var(--cream)"/><circle cx="14" cy="14" r="2.4" fill="currentColor"/></svg>
+      <span>Minima</span>
+    </a>
+    <p class="nav__title">Piccola collezione di microcar</p>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#garage">Garage</a>
+      <a href="#anni">Anni</a>
+      <a href="#misure">Misure</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 1. COLLEZIONE: slider pinned, l'auto passa tra le lettere del nome, il colore parte dall'auto -->
+    <section class="show" id="collezione" aria-roledescription="carosello" aria-label="La collezione: quattro microcar">
+      <h1 class="sr-only">Minima, piccola collezione di microcar</h1>
+      <div class="show__bg" aria-hidden="true"></div>
+      <div class="show__stage" id="stage">
+        <div class="show__names show__names--back" aria-hidden="true"></div>
+        <div class="show__shadows" aria-hidden="true"></div>
+        <div class="show__gl" id="heroGl" aria-hidden="true"></div>
+        <div class="show__cars"></div>
+        <div class="show__names show__names--front" aria-hidden="true"></div>
+      </div>
+      <div class="show__ui">
+        <div class="rail" role="group" aria-label="Scegli il modello">
+          <span class="rail__line" aria-hidden="true"></span>
+          <span class="rail__ring" aria-hidden="true"></span>
+        </div>
+        <div class="blurbs" aria-live="polite"></div>
+        <div class="show__actions">
+          <button class="arrow" id="prev" type="button" aria-label="Modello precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button class="btn" id="openSheet" type="button"><span>Apri la scheda</span><i class="btn__alt" aria-hidden="true">Salta</i></button>
+          <button class="arrow" id="next" type="button" aria-label="Modello successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+      </div>
+      <p class="show__num" id="showNum" aria-hidden="true"><small>Modello</small><b><span>2</span><span>5</span><span>0</span></b></p>
+      <p class="sr-only" id="loadNote" role="status">Caricamento della collezione: <span id="loadPct">0</span> %</p>
+      <p class="show__hint" aria-hidden="true"><span class="hint--mouse">Scorri o trascina</span><span class="hint--touch">Scorri o trascina col dito</span></p>
+    </section>
+
+    <!-- 2. GIRO: la Bolha in 3D vero gira di 360 gradi tra due livelli di cifre, poi la camera si avvicina e la scocca si apre -->
+    <section class="giro" id="giro" aria-label="Giro completo della Bolha 350 in tre dimensioni">
+      <div class="giro__word giro__word--back" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>°</span></div>
+      <span class="giro__shd" aria-hidden="true"></span>
+      <div class="giro__gl" id="giroGl"><img class="giro__still" src="media/bolha-34.webp" alt="Bolha 350 vista di tre quarti" width="1151" height="626" loading="lazy" decoding="async"></div>
+      <div class="giro__word giro__word--front" aria-hidden="true"><span>0</span><span>0</span><span class="is-front">0</span><span class="is-front">°</span></div>
+      <div class="giro__head">
+        <p class="kicker">Bolha 350 · giro completo</p>
+        <h2 class="h2" data-vel>Girala<br>tutta</h2>
+      </div>
+      <ol class="giro__notes">
+        <li><b>360°</b><span>Trecentosessanta gradi senza un angolo vivo. Scorri, oppure prendila e girala tu.</span></li>
+        <li><b>Ruote</b><span>Dieci pollici e fascia bianca. Girano davvero, anche qui.</span></li>
+        <li><b>Fari</b><span>Due fari tondi e nessuna griglia: il motore sta dietro.</span></li>
+        <li><b>Scocca</b><span>Due gusci, un pianale, quattro ruote. Si apre come una scatola di latta.</span></li>
+      </ol>
+      <p class="giro__hint" aria-hidden="true"><span class="hint--mouse">Trascina per girarla</span><span class="hint--touch">Trascina col dito per girarla</span></p>
+    </section>
+
+    <!-- 3. MANIFESTO: il testo si accende parola per parola, una microcar attraversa il foglio e sborda sotto -->
+    <section class="manifesto" id="manifesto">
+      <p class="kicker" data-reveal>Che cos'è Minima</p>
+      <p class="manifesto__text" id="manifestoText" data-vel>Quattro automobili che stanno tutte in una stanza. Le abbiamo messe in fila, lucidate e misurate al millimetro. Niente corde, niente teche: qui le piccole stanno davanti.</p>
+    </section>
+
+    <!-- 4. GARAGE: le quattro auto viste dal soffitto, disegnate in SVG, entrano nei posti -->
+    <section class="garage" id="garage">
+      <div class="garage__lane" aria-hidden="true"></div>
+      <div class="garage__copy">
+        <p class="kicker" data-reveal>Il garage</p>
+        <h2 class="h2" data-vel data-split="words">Viste dal soffitto</h2>
+        <p class="lead" data-reveal>Quattro posti dipinti a mano e nessuna manovra: ognuna entra dritta nel suo. Passa sopra a un'auto per accenderle i fari.</p>
+      </div>
+      <div class="garage__scene">
+        <div class="floor" id="floor"></div>
+      </div>
+    </section>
+
+    <!-- 5. ANNI: linea del tempo pinned, l'auto la percorre e cambia modello dietro le fasce di colore -->
+    <section class="anni" id="anni" aria-label="Linea del tempo dal 1955 al 1966">
+      <div class="anni__head">
+        <p class="kicker">Gli anni</p>
+        <h2 class="h2" data-vel>Dodici anni<br>su una riga</h2>
+      </div>
+      <p class="anni__year" aria-hidden="true"><span id="yearNow">1955</span></p>
+      <div class="anni__back" aria-hidden="true"></div>
+      <div class="anni__road"></div>
+      <div class="anni__car" aria-hidden="true"></div>
+      <div class="anni__front" aria-hidden="true"></div>
+      <ol class="sr-only" id="anniList"></ol>
+    </section>
+
+    <!-- 6. MISURE: sagome piene sulla stessa linea di terra -->
+    <section class="misure" id="misure">
+      <div class="misure__copy">
+        <p class="kicker" data-reveal>Le misure</p>
+        <h2 class="h2" data-vel data-split="words">Quanto è piccola una piccola</h2>
+        <p class="lead" data-reveal>Stessa scala, stessa linea di terra. Dietro, la sagoma di una berlina di oggi. Scegli un modello per staccarlo dal mucchio.</p>
+        <div class="chips" role="group" aria-label="Modello da confrontare"></div>
+      </div>
+      <div class="misure__scene">
+        <div class="ruler" aria-hidden="true"></div>
+        <div class="sagome"></div>
+        <p class="misure__read" aria-live="polite"><b id="readName">Bolha 350</b><span id="readLen">2,84 m</span><span id="readNote">1,76 m in meno della berlina</span></p>
+      </div>
+    </section>
+
+    <!-- 7. FINALE: il convoglio attraversa il nome e frena -->
+    <section class="finale" id="finale">
+      <div class="finale__word" id="finaleWord">
+        <div class="half" data-word="MIN"></div>
+        <div class="half" data-word="IMA"></div>
+      </div>
+      <div class="finale__copy">
+        <h2 class="finale__title" data-split="words">Quattro auto, una stanza sola</h2>
+        <p class="lead" data-reveal>La collezione finisce qui, in fila davanti al proprio nome. Per rivederle una alla volta si torna all'inizio.</p>
+        <a class="btn btn--ink" href="#collezione"><span>Torna alla Nocciola</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. MINIMA è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+
+  <!-- SCHEDA: si apre dall'auto, che viene avanti e passa dal profilo ai tre quarti -->
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+    <div class="sheet__frame" aria-hidden="true"></div>
+    <div class="sheet__card">
+      <button class="sheet__close" id="sheetClose" type="button" aria-label="Chiudi la scheda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div class="sheet__media">
+        <div class="sheet__box" aria-hidden="true"></div>
+        <div class="sheet__gl" id="sheetGl" aria-hidden="true"></div>
+        <div class="sheet__slide sheet__slide--car is-on"><span class="sheet__shadow" aria-hidden="true"></span><img id="sheetImg" src="media/nocciola-34.webp" alt="" width="1143" height="690" decoding="async"></div>
+        <div class="sheet__slide sheet__slide--draw" id="sheetDraw"></div>
+        <p class="sheet__drag" aria-hidden="true">Trascina per girarla</p>
+        <div class="sheet__views" role="group" aria-label="Viste del modello">
+          <button type="button" class="is-on" data-view="giro" aria-pressed="true">Giro</button>
+          <button type="button" data-view="ruota" data-gl aria-pressed="false">Ruota</button>
+          <button type="button" data-view="fari" data-gl aria-pressed="false">Fari</button>
+          <button type="button" data-view="smonta" data-gl aria-pressed="false">Smonta</button>
+          <button type="button" data-view="disegno" aria-pressed="false">Disegno</button>
+        </div>
+      </div>
+      <div class="sheet__info">
+        <p class="sheet__kicker" id="sheetKicker"></p>
+        <h2 class="sheet__name" id="sheetName"></h2>
+        <p class="sheet__text" id="sheetText"></p>
+        <dl class="sheet__specs" id="sheetSpecs"></dl>
+      </div>
+    </div>
+    <div class="sheet__fly" aria-hidden="true"></div>
+  </div>
+</body>
+</html>
