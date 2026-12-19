@@ -14,16 +14,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Unbounded:wght@500..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('is-in')},9000);</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body data-no-webgl>
-  <div class="loader"><div class="loader__inner"><span>PILA</span><div class="loader__bar"><i></i></div></div></div>
   <a class="skip" href="#studio">Salta la pila</a>
 
-  <header class="nav">
+  <header class="nav" data-in>
     <a class="nav__logo" href="#pila" aria-label="PILA, torna in cima">
       <svg viewBox="0 0 26 20" aria-hidden="true"><rect x="0" y="12" width="26" height="8"/><rect x="0" y="6" width="26" height="3"/><rect x="0" y="0" width="26" height="3"/></svg>
       <span>PILA</span>
@@ -38,11 +38,16 @@
 
     <!-- 1. LA PILA: dieci schermate impilate, una alla volta si ribalta verso chi guarda -->
     <section class="hero" id="pila" aria-label="Lavori: dieci siti impilati">
-      <div class="hero__word" aria-hidden="true"><span>P</span><span>I</span><span>L</span><span>A</span></div>
+      <i class="hero__table" aria-hidden="true"></i>
+      <div class="hero__word" aria-hidden="true" data-in><span>P</span><span>I</span><span>L</span><span>A</span></div>
+      <!-- apertura: il contatore dei fogli caricati, su cui cade la pila -->
+      <div class="hero__counter" aria-hidden="true"><b>0</b><b>0</b></div>
+      <p class="hero__load mono" role="status"><span>Impilo i lavori</span><span class="hero__pct">0%</span></p>
+      <p class="hero__skip mono" aria-hidden="true"><span class="only-fine">Clic per saltare</span><span class="only-touch">Tocca per saltare</span></p>
 
       <div class="hero__intro">
-        <h1 class="hero__title">Dieci siti,<br>un foglio alla volta.</h1>
-        <p class="hero__lead">Studio di web design. Scorri: la pila si sfoglia da sola.</p>
+        <h1 class="hero__title"><span class="ln"><span>Dieci siti,</span></span> <span class="ln"><span>un foglio alla volta.</span></span></h1>
+        <p class="hero__lead ln"><span>Studio di web design. Scorri, trascina, lancia: la pila si sfoglia.</span></p>
       </div>
 
       <div class="hero__meta hero__meta--l" aria-live="polite">
@@ -149,11 +154,14 @@
               <p class="ms__p">Lezioni singole e di gruppo, dai quattro anni in su.</p>
             </div>
           </article>
+
+          <!-- undicesimo foglio, bianco: cresce fino a diventare la pagina della scena dopo -->
+          <div class="sheet sheet--blank" aria-hidden="true"><div class="ms"></div></div>
         </div>
       </div>
 
-      <p class="hero__hint mono"><span class="only-fine">Scorri o trascina la pila</span><span class="only-touch">Scorri col dito per sfogliare</span></p>
-      <div class="hero__ctrl">
+      <p class="hero__hint mono"><span class="only-fine">Scorri o lancia la pila · trascina di lato il foglio per girarlo</span><span class="only-touch">Scorri per sfogliare · striscia di lato per girare</span></p>
+      <div class="hero__ctrl" data-in>
         <button type="button" class="ctrl" data-dir="-1" aria-label="Progetto precedente">↑</button>
         <button type="button" class="ctrl" data-dir="1" aria-label="Progetto successivo">↓</button>
       </div>
@@ -254,7 +262,7 @@
         <div class="metodo__l">
           <span class="tag tag--dark">Metodo</span>
           <p class="metodo__num mono"><b>01</b> / 04</p>
-          <h2 class="metodo__title">Ascolto</h2>
+          <h2 class="metodo__title" data-vel>Ascolto</h2>
         </div>
         <div class="coin-wrap">
           <i class="coin__floor" aria-hidden="true"></i>
@@ -290,7 +298,7 @@
       </div>
       <div class="parole__text">
         <span class="tag">Cosa promettiamo</span>
-        <h2 class="parole__h" data-split="words">Un sito che si capisce al primo sguardo e si apre prima che tu perda la pazienza.</h2>
+        <h2 class="parole__h" data-split="words" data-vel>Un sito che si capisce al primo sguardo e si apre prima che tu perda la pazienza.</h2>
         <p class="mono parole__hint"><span class="only-fine">Muovi il puntatore: le parole ti seguono</span><span class="only-touch">Tocca lo schermo: le parole ti seguono</span></p>
       </div>
     </section>
@@ -318,7 +326,7 @@
     <section class="chiusura" id="chiusura">
       <div class="chiusura__pin">
         <div class="fascia fascia--bianca">
-          <p class="chiusura__lead" data-split="words">Hai un sito da fare, o uno da rifare?</p>
+          <p class="chiusura__lead">Hai un sito da fare, o uno da rifare?</p>
         </div>
         <div class="fascia fascia--menta">
           <i class="fascia__sh" aria-hidden="true"></i>

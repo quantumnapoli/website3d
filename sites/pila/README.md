@@ -82,7 +82,7 @@ Nessuna: 0 immagini, 0 crediti. `media/thumb.jpg` è un ritaglio 4:5 di uno scre
 
 ## Stato e note
 
-- Stato: wip (in attesa di revisione del coordinatore), non pubblicato
+- Stato: seconda passata ("wow") fatta in locale, in attesa di revisione del coordinatore; la versione online è ancora la prima
 - URL: nessuno
 - Autovalutazione: la hero è la parte più riuscita, legge subito come pila fisica e il ribaltamento in avanti dà davvero
   l'idea del foglio che esce. Moneta e chiusura reggono. Più deboli: la scena `ora` (corretta ma meno sorprendente delle
@@ -93,3 +93,47 @@ Nessuna: 0 immagini, 0 crediti. `media/thumb.jpg` è un ritaglio 4:5 di uno scre
   - nel passaggio tra due fogli l'ombra del foglio attivo sfuma a zero e ricompare, non segue il foglio che cade;
   - il fermo "a gradini" non è uno snap: se ci si ferma a metà tratto il foglio resta a metà ribaltamento;
   - l'ora mostrata è quella vera del fuso di Roma; orari e stato "aperto/chiuso" sono di fantasia.
+
+## Passata wow (seconda passata, 19/12/2026)
+
+Richiesta del committente: "molto carini, ma devono essere migliorati drasticamente per avere l'effetto wow […] sono progetti
+molto statici". UI, palette, font e testi sono rimasti; è cambiato ciò che succede.
+
+**3D**: PILA non ha un prodotto fisico, quindi niente modello WebGL (`<body data-no-webgl>` resta). Il 3D è CSS spinto: ogni
+foglio è un solido (`.sheet` in `preserve-3d` con faccia `.ms`, retro `.sheet__back` e tre bordi `.sheet__edge` di spessore
+`--th`), costruito da `main.js`. Nessun file 3D, 0 KB di asset in più.
+
+**Apertura** (il loader è la prima scena, niente barra): contatore gigante `00 → 10` ai lati della pila; cade un foglio per
+ogni decimo davvero caricato (font Archivo, DM Mono, Instrument Serif, Unbounded, `fonts.ready`, `load`), con rimbalzo e la
+pila che si schiaccia a ogni atterraggio. Al 100%: la pila si comprime e risucchia le cifre, scatta in prospettiva e diventa
+la pila della hero, le lettere P-I-L-A escono da dietro di lei, poi scendono intestazione, titolo riga per riga e comandi.
+Circa 2,2 s di caduta + 2 s di ingresso; tetto 6 s (poi i fogli cadono comunque), `is-ready` entro 8 s. Clic, tasto, rotella
+o tocco accelerano tutto di cinque volte; uno scroll vero porta subito alla hero. Con `prefers-reduced-motion` nessuna apertura.
+
+**Scena per scena**
+
+| Scena | Evento guidato dallo scroll | Risposta a puntatore / tocco | Passaggio alla scena dopo |
+|---|---|---|---|
+| `pila` | il foglio si alza dalla pila e, da fermo, cresce fino a riempire lo schermo; lì il mini-sito si anima (titolo che si scrive, forme che si muovono, freccia finta che clicca). Lo scroll si assesta da solo sul progetto verso cui si andava | trascinamento verticale con lancio (mouse); trascinamento di lato = il foglio gira in 3D con inerzia e si ferma di faccia o di retro (su touch: striscio di lato); clic sul foglio in primo piano = si volta; clic su uno della pila = viene avanti | un undicesimo foglio bianco sale sul tavolo grigio e cresce oltre lo schermo: è la pagina di Studio |
+| `studio` | i cinque blocchi salgono dal basso aperti a ventaglio come carte in mano, si posano in colonna, si staccano dal foglio | il blocco sotto il puntatore si inclina in 3D e si alza di più; premuto si schiaccia e torna con una molla | uscendo, i blocchi volano via ribaltandosi mentre le schede di Formati vengono distribuite da destra |
+| `formati` | fila pinned; la scheda al centro si alza | la scheda sotto il puntatore si inclina; la fila si trascina e si lancia di lato (anche col dito) | l'ultima scheda cresce fino a coprire lo schermo: il suo grigio è il fondo di Metodo |
+| `metodo` | moneta a quattro giri | la moneta si afferra e si fa girare, torna con una molla | quinto mezzo giro: la faccia è bianca, cresce e diventa la pagina di Parole |
+| `parole` | la frase arriva ingrandita e si assesta; le pillole piovono dall'alto | pillole con molla che seguono puntatore o dito; clic o tocco = schizzano via e tornano | — |
+| `ora` | pinned: il disco entra crescendo, lo scroll ricarica le lancette fino all'ora vera | la corona di tacche si afferra e si fa girare con inerzia | il disco nero cresce fino a coprire tutto: è il fondo nero della chiusura |
+| `chiusura` | sul nero le fasce cadono dall'alto una alla volta (lilla, arancio, menta, bianca) con rimbalzo e scossa di quelle già posate; le lettere P-I-L-A arrivano come timbri, ognuna con il suo colpo; tornando indietro tutto risale | la parola segue il puntatore, i testi delle fasce scattano di lato al passaggio | — |
+
+In più: cursore con etichetta di stato (Trascina / Gira / Premi / Clic), pulsanti che si schiacciano al clic, titoli che si
+inclinano con la velocità di scroll. "Contatti" e "Parliamone" portano alla chiusura già costruita; i link "torna in cima" vanno
+a zero (prima finivano a fine pila). Corretto anche uno sbordo orizzontale su mobile (`overflow-x: clip`).
+
+**Crediti Higgsfield spesi in questa passata**: 0 (nessuna immagine, nessun modello).
+
+**Limiti noti della passata**
+- fluidità non misurabile nel container (GPU software); mai provato su telefono vero. Ogni foglio ora ha cinque piani 3D: su
+  telefoni deboli la pila potrebbe pesare;
+- lo scorrimento col dito non è simulabile qui (i gesti touch sintetici non scorrono nemmeno una pagina vuota): su mobile sono
+  verificati scroll programmato, striscio laterale del foglio e pulsanti, non il gesto reale né l'assestamento dopo l'inerzia;
+- su mobile il foglio "a tutto schermo" riempie la larghezza (96vw), non l'altezza: le schermate sono orizzontali;
+- mentre un foglio sfuma (opacità sotto 1) il browser lo appiattisce e lo spessore sparisce per quel tratto;
+- le animazioni dei mini-siti usano le proprietà CSS `translate` / `rotate` / `scale` (browser dal 2022);
+- l'assestamento sul progetto parte 170 ms dopo l'ultimo scroll: chi scorre molto piano può sentirlo come una spinta.

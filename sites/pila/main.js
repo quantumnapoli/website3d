@@ -1,27 +1,56 @@
-// PILA — studio di web design (brand di fantasia). Flat Depth Collection Vol. 03.
-// Cuore del sito: una pila di schermate in prospettiva CSS che si ribaltano una a una verso chi guarda.
+// PILA — studio di web design (brand di fantasia). Flat Depth Collection Vol. 03, passata "wow".
+// Cuore del sito: una pila di fogli solidi (faccia, retro, spessore) in prospettiva CSS.
+// Apertura: i fogli cadono uno a uno sul contatore di caricamento, poi la pila si apre e diventa la hero.
 import {
-  gsap, ScrollTrigger, smoothScroll, createPointer, depthLayers, autoReveal, progress, boot, customCursor,
+  gsap, ScrollTrigger, smoothScroll, createPointer, autoReveal, splitText,
   clamp, lerp, span, ease, isMobile, finePointer, reducedMotion,
 } from './_shared/engine/flat/index.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const rm = reducedMotion;
-document.documentElement.classList.toggle('rm', rm);
+const root = document.documentElement;
+const pad2 = (n) => String(n).padStart(2, '0');
+root.classList.toggle('rm', rm);
 
 const lenis = smoothScroll();
 const pointer = createPointer({ smooth: 0.09 });
-customCursor();
 
-const scrollToY = (y, immediate = false) => {
-  if (lenis) lenis.scrollTo(y, { immediate, duration: immediate ? 0 : 1.1 });
+const scrollToY = (y, immediate = false, duration = 1.1) => {
+  if (lenis) lenis.scrollTo(y, { immediate, duration: immediate ? 0 : duration, force: true });
   else window.scrollTo({ top: y, behavior: immediate || rm ? 'auto' : 'smooth' });
 };
 /** Avanzamento "a gradini": resta fermo su ogni intero per una parte del tratto, poi passa al successivo. */
 const stepped = (raw, a = 0.25, b = 0.75) => { const f = Math.floor(raw); return f + ease(span(raw - f, a, b)); };
 /** Tiene traccia di quando una sezione è a schermo, per non calcolare scene fuori vista. */
 const watch = (el) => { const s = { on: false }; new IntersectionObserver((es) => { s.on = es[es.length - 1].isIntersecting; }, { rootMargin: '20% 0px' }).observe(typeof el === 'string' ? $(el) : el); return s; };
+
+/* =========================================================
+   Cursore con stati (etichetta, pressione) e velocità di scroll
+   ========================================================= */
+let cursorLabel = () => {};
+if (finePointer && !rm) {
+  const dot = document.createElement('div');
+  dot.className = 'cursor'; dot.setAttribute('aria-hidden', 'true');
+  const lab = document.createElement('b'); dot.appendChild(lab);
+  document.body.appendChild(dot);
+  const xTo = gsap.quickTo(dot, 'x', { duration: 0.3, ease: 'power3' }), yTo = gsap.quickTo(dot, 'y', { duration: 0.3, ease: 'power3' });
+  let last = null;
+  cursorLabel = (target = last) => {
+    last = target;
+    const el = target && target.closest ? target.closest('[data-cursor]') : null;
+    const txt = el ? el.dataset.cursor : '';
+    if (lab.textContent !== txt) lab.textContent = txt;
+    dot.classList.toggle('is-label', !!txt);
+    dot.classList.toggle('is-hover', !txt && !!(target && target.closest && target.closest('a, button')));
+  };
+  window.addEventListener('pointermove', (e) => { xTo(e.clientX); yTo(e.clientY); cursorLabel(e.target); }, { passive: true });
+  window.addEventListener('pointerdown', () => dot.classList.add('is-down'));
+  window.addEventListener('pointerup', () => dot.classList.remove('is-down'));
+}
+// inclinazione dei titoli in base alla velocità di scroll
+const V = { s: 0 };
+if (lenis) gsap.ticker.add(() => { V.s += (clamp((lenis.velocity || 0) * 0.07, -4, 4) - V.s) * 0.12; });
 
 /* =========================================================
    1. LA PILA
@@ -31,27 +60,83 @@ const deck = $('.deck');
 const rig = $('.deck__rig');
 const sheets = $$('.sheet');
 const shadow = $('.deck__shadow');
-const N = sheets.length;
+const N = 10;                       // progetti
+const NS = sheets.length;           // + il foglio bianco che diventa la pagina dopo
+const EXTRA = 1.4;                  // tratto di scroll in più per il foglio bianco
 const word = $('.hero__word');
 const introBox = $('.hero__intro');
 const metas = $$('.hero__meta');
 const hint = $('.hero__hint');
+const table = $('.hero__table');
 const elCat = $('.hero__cat'), elName = $('.hero__name'), elNum = $('.hero__count b');
 
-const S = { t: -1, target: -1, intro: rm ? 1 : 0, active: -1 };
+const S = { r: -1, rT: -1, active: -1, pile: rm ? 0 : 1, press: 0, hit: 0, landed: 0, live: -1 };
+const D = sheets.map((_, i) => ({ on: false, k: 0, kr: 0, jx: (Math.sin(i * 12.9) * 0.5) * (isMobile ? 16 : 34), jr: Math.sin(i * 7.3 + 1) * 8, spin: (i % 2 ? -1 : 1) * (14 + (i * 5) % 12) }));
+const R = { ry: 0, rx: 0, v: 0, hold: false, idx: -1, tween: null };   // giro libero del foglio in primo piano
 let G = null;
 let heroST = null;
+let introOn = false;
+
+// ogni foglio diventa un solido: retro con il nome del progetto e tre bordi di spessore
+if (!rm) {
+  sheets.forEach((el, i) => {
+    const back = document.createElement('div');
+    back.className = 'sheet__back'; back.setAttribute('aria-hidden', 'true');
+    if (i < N) {
+      const a = document.createElement('span'); a.className = 'mono'; a.textContent = `PILA · foglio ${pad2(i + 1)} di 10`;
+      const b = document.createElement('strong'); b.textContent = el.dataset.name;
+      const c = document.createElement('span'); c.className = 'mono'; c.textContent = el.dataset.cat;
+      back.append(a, b, c);
+    }
+    el.appendChild(back);
+    for (const side of ['b', 'l', 'r']) { const e = document.createElement('i'); e.className = `sheet__edge sheet__edge--${side}`; el.appendChild(e); }
+    if (i >= N) return;
+    // titolo che si scrive: ogni carattere in uno span, più il cursore di testo e la freccia finta
+    const h = $('.ms__h', el), chars = [];
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          for (const ch of n.textContent) { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; frag.appendChild(s); chars.push(s); }
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+    };
+    walk(h);
+    const caret = document.createElement('span'); caret.className = 'ms__caret'; h.appendChild(caret);
+    const arrow = document.createElement('i'); arrow.className = 'ms__cur'; $('.ms', el).appendChild(arrow);
+    el._chars = chars;
+  });
+}
+
+function setLive(i) {
+  if (i === S.live) return;
+  const prev = sheets[S.live];
+  if (prev) { prev.classList.remove('is-live'); gsap.killTweensOf(prev._chars); gsap.set(prev._chars, { opacity: 1 }); }
+  S.live = i;
+  const el = sheets[i];
+  if (!el) return;
+  el.classList.add('is-live');
+  gsap.fromTo(el._chars, { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.032, delay: 0.12 });
+}
 
 function measureDeck() {
-  const vh = hero.offsetHeight, H = sheets[0].offsetHeight, W = sheets[0].offsetWidth;
+  const vh = hero.offsetHeight, vw = hero.offsetWidth, H = sheets[0].offsetHeight, W = sheets[0].offsetWidth;
   const yA = vh * 0.5 + H * 0.5 + (isMobile ? vh * 0.02 : vh * 0.05);   // bordo inferiore del foglio attivo
+  const m = parseFloat(getComputedStyle(root).getPropertyValue('--m')) || 24;
+  // il foglio in primo piano sta più vicino alla camera: la prospettiva lo ingrandisce, quindi si compensa
+  const zA = isMobile ? 50 : 90, P = isMobile ? 1000 : 1500, pf = P / (P - zA - 20), oy = vh * 0.42;
+  const sFull = (isMobile ? (vw * 0.96) / W : Math.min((vw - m * 2) / W, (vh - 62 - 96) / H)) / pf;
   G = {
-    vh, H, W, yA,
+    vh, vw, H, W, yA, sFull,
+    yFull: isMobile ? yA + H * (sFull - 1) * 0.5 : oy + (vh - 96 - oy) / pf,
+    sCover: Math.max(vw / W, vh / H) * 1.03,
     yS: yA - H + H * 0.12,                    // base del primo foglio della pila, dietro a quello attivo
     gap: Math.min(Math.max(H * 0.115, vh * 0.04), (isMobile ? 70 : 110) * 0.56),      // passo verticale tra le basi
     zgap: isMobile ? 70 : 110,                // passo in profondità
-    tilt: 58, zA: isMobile ? 50 : 90,
+    tilt: 58, zA,
     yF: vh + H * 0.3, zF: isMobile ? 150 : 240, rF: -74,
+    pileY: vh * (isMobile ? 0.56 : 0.76), rise: isMobile ? 8 : 13, pileR: 66,
   };
 }
 
@@ -62,161 +147,308 @@ function setActive(i) {
   const el = sheets[i];
   elCat.textContent = el.dataset.cat;
   elName.textContent = el.dataset.name;
-  elNum.textContent = String(i + 1).padStart(2, '0');
+  elNum.textContent = pad2(i + 1);
   gsap.fromTo([elName, elNum], { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: 'power3.out', overwrite: true });
 }
 
 function renderDeck(p) {
   if (!G) return;
-  S.t += (S.target - S.t) * 0.16;
-  if (Math.abs(S.target - S.t) < 0.0005) S.t = S.target;
-  const t = S.t, { vh, H, yA, yS, tilt, zA, yF, zF, rF } = G;
+  S.r += (S.rT - S.r) * 0.16;
+  if (Math.abs(S.rT - S.r) < 0.0004) S.r = S.rT;
+  const r = S.r, t = stepped(Math.min(r, N));
+  const { vh, H, yA, yS, tilt, zA, yF, zF, rF } = G;
   const u = clamp(-t);                         // 1 = pila chiusa (inizio), 0 = primo foglio in piedi
+  const near = Math.round(clamp(r, 0, N - 1)), dn = Math.abs(r - near);
+  // il foglio fermo in primo piano cresce fino a riempire lo schermo
+  const grow = r > -0.5 && r < N - 0.5 ? ease(span(0.27 - dn, 0, 0.15)) : 0;
+  // l'undicesimo foglio, bianco, cresce oltre lo schermo e diventa la pagina dopo
+  const cover = ease(span(r, N - 0.06, N + EXTRA - 1.03));
+  const pile = S.pile;
   // il passo in profondità cresce insieme a quello verticale: così i fogli dietro restano dietro
   const gap = G.gap * (1 + u * 0.4), zgap = G.zgap * (1 + u * 0.4);
   const maxD = (isMobile ? 4.6 : 5.2) + u * (isMobile ? 4.5 : 2.6);
 
-  for (let i = 0; i < N; i++) {
+  // giro libero: inerzia, poi il foglio si ferma di faccia o di retro
+  if (R.idx !== near || grow < 0.25) { R.idx = near; R.v = 0; R.hold = false; if (R.tween) { R.tween.kill(); R.tween = null; } R.ry += (0 - R.ry) * 0.25; if (Math.abs(R.ry) < 0.1) R.ry = 0; R.rx *= 0.8; }
+  else if (!R.hold && !R.tween) {
+    R.ry += R.v; R.v *= 0.95; R.rx *= 0.86;
+    if (Math.abs(R.v) < 0.9) { const goal = Math.round(R.ry / 180) * 180; R.ry += (goal - R.ry) * 0.13; R.v *= 0.7; if (Math.abs(goal - R.ry) < 0.05 && goal % 360 === 0) R.ry = 0; }
+  }
+
+  // mentre il foglio gira, si stringe un po' e la pila dietro arretra per fargli spazio
+  const turn = Math.min(1, Math.abs(Math.sin(R.ry * Math.PI / 180)) * 1.3) * grow;
+  let live = -1, actS = 1, actY = yA;
+  for (let i = 0; i < NS; i++) {
     const d = i - t;
-    let y, z, r, o = 1, shade = 0;
+    let x = 0, y, z, rx, ry = 0, rz = 0, sc = 1, o = 1, shade = 0;
     const cast = clamp(1 - Math.abs(d - 1) * 1.4) * clamp(1 - u * 1.5);   // ombra del foglio in piedi su quello subito dietro
     if (d >= 1) {
-      y = yS - (d - 1) * gap; z = -40 - (d - 1) * zgap; r = tilt;
+      y = yS - (d - 1) * gap; z = -40 - (d - 1) * zgap - turn * 520; rx = tilt;
       o = clamp(maxD + 1 - d); shade = clamp((d - 1) * 0.05, 0, 0.34);
     } else if (d >= 0) {
       const e = ease(1 - d);
-      y = lerp(yS, yA, e); z = lerp(-40, zA, e); r = lerp(tilt, 0, e);
+      y = lerp(yS, yA, e); z = lerp(-40, zA, e); rx = lerp(tilt, 0, e);
     } else if (d >= -1) {
       const e = -d * -d * (0.6 + 0.4 * -d);    // parte piano, poi cade
-      y = lerp(yA, yF, e); z = lerp(zA, zF, e); r = lerp(0, rF, ease(-d));
+      y = lerp(yA, yF, e); z = lerp(zA, zF, e); rx = lerp(0, rF, ease(-d));
     } else {
-      y = yF + (-d - 1) * vh * 0.5; z = zF; r = rF; o = clamp(2 + d);
+      y = yF + (-d - 1) * vh * 0.5; z = zF; rx = rF; o = clamp(2 + d);
     }
-    // ingresso al caricamento: i fogli salgono dal basso uno dopo l'altro
-    const k = 1 - Math.pow(1 - clamp(S.intro * 1.9 - i * 0.09), 3);
-    y += (1 - k) * vh * 1.05;
+    if (i === near && i < N && grow > 0) {
+      sc = lerp(1, G.sFull, grow) * (1 - turn * 0.3); y = lerp(y, G.yFull, grow); z += grow * 20;
+      ry = (R.ry + p.sx * 7) * grow; rx += (R.rx - p.sy * 4) * grow;
+      actS = sc; actY = y;
+      if (grow > 0.7 && pile === 0) live = i;
+    }
+    if (i === N) {
+      if (cover > 0) { sc = lerp(1, G.sCover, cover); y = lerp(y, vh + 6, cover); z += cover * 30; }
+      if (pile > 0) o *= clamp(1 - pile * 3);
+    } else if (pile > 0.001) {
+      // apertura: posa "pila sul tavolo" (fogli distesi, un po' storti), con la caduta dall'alto
+      const dd = D[i];
+      const q = pile >= 1 ? 1 : 1 - ease(clamp((1 - pile) * 1.4 - i * 0.04));
+      const py = G.pileY - i * G.rise + S.press * i * 1.3 + (i < S.landed ? S.hit * 7 : 0) - (1 - dd.k) * vh * 1.15;
+      x = dd.jx * q; y = lerp(y, py, q); z = lerp(z, 0, q);
+      rx = lerp(rx, lerp(24, G.pileR, dd.kr), q); rz = (dd.jr + (1 - dd.kr) * dd.spin) * q;
+      o = lerp(o, dd.on ? 1 : 0, q); shade *= 1 - q;
+    }
     const el = sheets[i];
     if (o <= 0.01) { if (el._vis !== 0) { el.style.visibility = 'hidden'; el._vis = 0; } continue; }
     if (el._vis !== 1) { el.style.visibility = 'visible'; el._vis = 1; }
-    el.style.transform = `translate3d(0,${(y - H).toFixed(1)}px,${z.toFixed(1)}px) rotateX(${r.toFixed(2)}deg)`;
-    el.style.opacity = o.toFixed(3);
+    let tf = `translate3d(${x.toFixed(1)}px,${(y - H).toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg)`;
+    if (rz) tf += ` translateY(${(-H / 2).toFixed(1)}px) rotateZ(${rz.toFixed(2)}deg) translateY(${(H / 2).toFixed(1)}px)`;
+    if (ry) tf += ` rotateY(${ry.toFixed(2)}deg)`;
+    if (sc !== 1) tf += ` scale(${sc.toFixed(4)})`;
+    el.style.transform = tf;
+    el.style.opacity = o >= 0.999 ? '' : o.toFixed(3);      // sotto 1 il foglio si appiattisce: solo mentre sfuma
     el.style.setProperty('--shade', shade.toFixed(3));
     el.style.setProperty('--cast', (cast * 0.3).toFixed(3));
   }
+  setLive(live);
 
-  // ombra piena del foglio in piedi sulla pila e sulla pagina: si sposta al contrario del puntatore
-  const near = Math.round(t), dn = Math.abs(t - near);
-  const lift = near >= 0 && near < N ? ease(clamp(1 - dn * 2.4)) : 0;
-  const ox = (isMobile ? 12 : 26) - p.sx * 16, oy = (isMobile ? 12 : 26) - p.sy * 12;
-  shadow.style.transform = `translate3d(${(ox * lift).toFixed(1)}px,${(yA - H + oy * lift).toFixed(1)}px,${(zA - 60).toFixed(1)}px)`;
-  shadow.style.opacity = (lift * 0.2).toFixed(3);
+  // ombra piena: a terra sotto la pila durante l'apertura, poi dietro al foglio in piedi (opposta al puntatore)
+  if (pile > 0.5) {
+    shadow.style.transform = `translate3d(${isMobile ? 12 : 26}px,${(G.pileY - H + (isMobile ? 10 : 18)).toFixed(1)}px,-4px) rotateX(${G.pileR}deg)`;
+    shadow.style.opacity = (0.16 * clamp(S.landed) * clamp(pile * 2 - 1)).toFixed(3);
+  } else {
+    const lift = r > -0.5 && r < N - 0.4 ? ease(clamp(1 - dn * 2.4)) : 0;
+    const ox = (isMobile ? 12 : 26) - p.sx * 16, oy = (isMobile ? 12 : 26) - p.sy * 12;
+    shadow.style.transform = `translate3d(${(ox * lift).toFixed(1)}px,${(actY - H + oy * lift).toFixed(1)}px,${(zA - 60).toFixed(1)}px) scale(${actS.toFixed(4)})`;
+    shadow.style.opacity = (lift * 0.2 * (1 - Math.min(1, Math.abs(R.ry) / 40))).toFixed(3);
+  }
 
   // tutta la pila si inclina verso il puntatore
-  const s = 1 + u * (isMobile ? 0.06 : 0.12);
-  rig.style.transform = `translate3d(0,${(u * vh * (isMobile ? 0.1 : 0.2)).toFixed(1)}px,0) rotateX(${(-p.sy * 4).toFixed(2)}deg) rotateY(${(p.sx * 9).toFixed(2)}deg) scale(${s.toFixed(3)})`;
+  const k = 1 - pile, flat = 1 - cover;
+  const s = 1 + u * (isMobile ? 0.06 : 0.12) * k;
+  rig.style.transform = `translate3d(0,${(u * vh * (isMobile ? 0.1 : 0.2) * k).toFixed(1)}px,0) rotateX(${(-p.sy * 4 * flat).toFixed(2)}deg) rotateY(${(p.sx * 9 * flat).toFixed(2)}deg) scale(${s.toFixed(3)})`;
 
   // piano dietro: la parola gigante si muove al contrario e sparisce quando si comincia a sfogliare
-  const wo = clamp(u * 1.5 - 0.15) * clamp(S.intro * 2);
+  const wo = clamp(u * 1.5 - 0.15);
   word.style.opacity = wo.toFixed(3);
   word.style.transform = `translate3d(${(-p.sx * 22).toFixed(1)}px,${(-p.sy * 12 - (1 - u) * vh * 0.1).toFixed(1)}px,0) scale(${(0.9 + u * 0.1).toFixed(3)})`;
   word.style.visibility = wo < 0.01 ? 'hidden' : 'visible';
   introBox.style.opacity = clamp(u * 2.4 - 1.2).toFixed(3);
   introBox.style.visibility = u < 0.52 ? 'hidden' : 'visible';
-  const mo = clamp(1.6 - u * 3).toFixed(3);
+  const mo = (clamp(1.6 - u * 3) * (1 - span(r, N - 0.8, N - 0.5))).toFixed(3);
   metas[0].style.opacity = mo; metas[1].style.opacity = mo; hint.style.opacity = mo;
+  table.style.opacity = ease(span(r, N - 0.88, N - 0.4)).toFixed(3);
 
   setActive(t > -0.55 ? clamp(Math.round(t), 0, N - 1) : -1);
+  const cl = grow > 0.5 ? 'Gira' : 'Trascina';
+  if (deck.dataset.cursor !== cl) { deck.dataset.cursor = cl; cursorLabel(); }
 }
 
-function goTo(i) {
-  if (!heroST) return;
-  i = clamp(i, 0, N - 1);
-  scrollToY(heroST.start + ((i + 1) / N) * (heroST.end - heroST.start));
-}
+const yOfR = (r) => heroST.start + ((r + 1) / (N + EXTRA)) * (heroST.end - heroST.start);
+function goTo(i) { if (heroST) { restR = clamp(i, -1, N - 1); scrollToY(yOfR(restR), false, 0.9); } }
+let restR = -1;
 
 if (!rm) {
   measureDeck();
   const heroOn = { on: true };
+  const rOf = (st) => -1 + st.progress * (N + EXTRA);
   heroST = ScrollTrigger.create({
-    trigger: hero, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 0.5 : 0.56) * N),
+    trigger: hero, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 0.5 : 0.62) * (N + EXTRA)),
     pin: true, scrub: true, anticipatePin: 1,
-    onUpdate: (st) => { S.target = stepped(-1 + st.progress * N); },
-    onRefresh: (st) => { measureDeck(); S.target = stepped(-1 + st.progress * N); },
+    onUpdate: (st) => { S.rT = rOf(st); },
+    onRefresh: (st) => { measureDeck(); S.rT = rOf(st); },
     onToggle: (st) => { heroOn.on = st.isActive || st.progress === 0; },
   });
   pointer.onFrame((p) => { if (heroOn.on || window.scrollY < window.innerHeight) renderDeck(p); });
 
-  // clic su un foglio: va a quel progetto
-  let moved = 0;
-  sheets.forEach((el, i) => el.addEventListener('click', () => { if (moved < 6) goTo(i); }));
+  // fermo sul foglio: quando lo scroll si ferma, la pila si assesta sul progetto verso cui si stava andando
+  let idle = 0, touching = false, drag = null;
+  const settle = () => {
+    if (!heroST.isActive || touching || drag || introOn || (lenis && Math.abs(lenis.velocity || 0) > 1)) return;
+    const r = S.rT;
+    if (r > N - 1 + 0.14) { restR = N - 1; return; }
+    const dlt = r - restR;
+    const tr = clamp(Math.abs(dlt) < 0.002 ? restR : dlt > 0 ? Math.ceil(r - 0.14) : Math.floor(r + 0.14), -1, N - 1);
+    restR = tr;
+    if (Math.abs(tr - r) > 0.004) scrollToY(yOfR(tr), false, 0.6);
+  };
+  const arm = () => { clearTimeout(idle); idle = setTimeout(settle, 170); };
+  window.addEventListener('scroll', arm, { passive: true });
+  window.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  window.addEventListener('touchend', () => { touching = false; arm(); }, { passive: true });
+
+  // i link "torna in cima" puntano a una sezione fissata: si va a zero, non dove la sezione si trova in quel momento
+  $$('a[href="#pila"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); restR = -1; scrollToY(0, false, 1.6); }, true));
   $$('.ctrl').forEach((b) => b.addEventListener('click', () => goTo((S.active < 0 ? -1 : S.active) + Number(b.dataset.dir))));
 
-  // trascinamento col mouse: la pila si sfoglia tirandola in su o in giù (su touch basta lo scorrimento del dito)
-  let drag = null;
+  // trascinamento: in verticale si sfoglia la pila (con lancio), in orizzontale si gira in 3D il foglio in primo piano
+  const isFront = () => S.live >= 0;
   deck.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    drag = { y: e.clientY, s: window.scrollY }; moved = 0;
+    if (introOn || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag = { x: e.clientX, y: e.clientY, s: window.scrollY, mode: '', moved: 0, t: performance.now(), lx: e.clientX, ly: e.clientY, vx: 0, vy: 0, mouse: e.pointerType === 'mouse', ry: R.ry, sheet: sheets.indexOf(e.target.closest('.sheet')) };
   });
   window.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    const dy = e.clientY - drag.y; moved = Math.max(moved, Math.abs(dy));
-    if (moved > 6) { deck.classList.add('is-drag'); scrollToY(clamp(drag.s - dy * 3, heroST.start, heroST.end), true); }
-  });
-  window.addEventListener('pointerup', () => { drag = null; deck.classList.remove('is-drag'); });
-}
-
-/* =========================================================
-   2. STUDIO — blocchi pastello che si sollevano dal foglio
-   ========================================================= */
-if (!rm) {
-  const strati = $$('.strato').map((el) => ({ el, body: $('.strato__body', el), chip: $('.strato__chip', el), l: 0 }));
-  strati.forEach((s, i) => progress(s.el, (p) => { s.l = ease(p); }, { start: `top ${92 - i * 3}%`, end: `top ${50 - i * 3}%` }));
-  const on = watch('.strati');
-  pointer.onFrame((p) => {
-    if (!on.on) return;
-    const L = isMobile ? 10 : 18;
-    // la luce segue il puntatore: i blocchi si staccano dalla parte opposta all'ombra
-    const dx = -(0.85 + p.sx * 0.75), dy = -(0.85 + p.sy * 0.75);
-    for (const s of strati) {
-      const x = dx * L * s.l, y = dy * L * s.l;
-      s.body.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-      s.chip.style.transform = `translate3d(${(x * 0.75).toFixed(1)}px,${(y * 0.75).toFixed(1)}px,0)`;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved = Math.max(drag.moved, Math.abs(dx), Math.abs(dy));
+    const now = performance.now(), dt = Math.max(1, now - drag.t);
+    drag.vx = lerp(drag.vx, (e.clientX - drag.lx) / dt, 0.5); drag.vy = lerp(drag.vy, (e.clientY - drag.ly) / dt, 0.5);
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.t = now;
+    if (!drag.mode && drag.moved > 6) {
+      if (isFront() && Math.abs(dx) > Math.abs(dy)) { drag.mode = 'spin'; R.hold = true; if (R.tween) { R.tween.kill(); R.tween = null; } }
+      else if (drag.mouse) drag.mode = 'page';
+      else { drag = null; return; }             // su touch il verticale resta allo scorrimento del dito
+      deck.classList.add('is-grab');
     }
+    if (drag.mode === 'spin') { R.ry = drag.ry + dx * (isMobile ? 0.7 : 0.32); R.rx = clamp(-dy * 0.06, -14, 14); }
+    else if (drag.mode === 'page') scrollToY(clamp(drag.s - dy * 3, heroST.start, heroST.end), true);
   });
-}
-
-/* =========================================================
-   3. FORMATI — schede in fila, quella al centro si alza
-   ========================================================= */
-if (!rm) {
-  const track = $('.formati__track');
-  const cards = $$('.card').map((el) => ({ el, body: $('.card__body', el), thumb: $('.card__thumb', el), sh: $('.card__sh', el) }));
-  let x0 = 0, x1 = 0;
-  const measure = () => {
-    const vw = window.innerWidth, tw = track.scrollWidth, cw = cards[0].el.offsetWidth;
-    x0 = isMobile ? vw * 0.13 - cards[0].el.offsetLeft : vw * 0.5 - cw * 0.5 - cards[0].el.offsetLeft;
-    x1 = Math.min(vw - tw, vw * 0.5 - cw * 0.5 - cards[cards.length - 1].el.offsetLeft);
-    cards.forEach((c) => { c.cx = c.el.offsetLeft + cw / 2; });
+  const release = () => {
+    if (!drag) return;
+    const d = drag; drag = null; deck.classList.remove('is-grab');
+    if (d.mode === 'spin') { R.hold = false; R.v = clamp(d.vx * 16 * (isMobile ? 0.7 : 0.32), -42, 42); }
+    else if (d.mode === 'page') { const v = clamp(-d.vy * 3 * 260, -heroST.end, heroST.end); if (Math.abs(v) > 30) scrollToY(clamp(window.scrollY + v, heroST.start, heroST.end), false, 0.8); else arm(); }
+    else if (d.moved < 6 && d.sheet >= 0 && d.sheet < N) {
+      // clic: un foglio della pila viene avanti; quello già in primo piano si volta e mostra il retro
+      if (d.sheet === S.live) { if (R.tween) R.tween.kill(); R.v = 0; R.tween = gsap.to(R, { ry: Math.round(R.ry / 180) * 180 + 180, duration: 0.9, ease: 'back.out(1.3)', onComplete: () => { R.tween = null; if (Math.round(R.ry) % 360 === 0) R.ry = 0; } }); }
+      else goTo(d.sheet);
+    }
   };
-  const draw = (p) => {
-    const vw = window.innerWidth, x = lerp(x0, x1, p);
-    track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-    for (const c of cards) {
-      const k = ease(1 - clamp(Math.abs(c.cx + x - vw / 2) / (vw * (isMobile ? 0.5 : 0.3))));
-      c.body.style.transform = `translate3d(${(-k * 12).toFixed(1)}px,${(-k * 22).toFixed(1)}px,0)`;
-      c.thumb.style.transform = `translate3d(${(-k * 14).toFixed(1)}px,${(-k * 54).toFixed(1)}px,0) rotate(${(-k * 5).toFixed(2)}deg) scale(${(1 + k * 0.1).toFixed(3)})`;
-      c.sh.style.opacity = (k > 0.02 ? 1 : 0);
-    }
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+}
+
+/* =========================================================
+   2. STUDIO — i blocchi arrivano a ventaglio come carte in mano, si posano, si staccano dal foglio, poi volano via
+   ========================================================= */
+if (!rm) {
+  const wrap = $('.strati');
+  const strati = $$('.strato').map((el) => ({ el, body: $('.strato__body', el), chip: $('.strato__chip', el), ox: 0, oy: 0, h: 0, tx: 0, ty: 0, rx: 0, ry: 0, hov: 0, hv: 0, pr: 0 }));
+  const P = { a: 0, b: 0 };
+  const measure = () => {
+    const ww = wrap.offsetWidth, wh = wrap.offsetHeight;
+    strati.forEach((s) => {
+      s.h = s.el.offsetHeight;
+      s.ox = ww / 2 - (s.el.offsetLeft - wrap.offsetLeft + s.el.offsetWidth / 2);
+      s.oy = wh - (s.el.offsetTop - wrap.offsetTop + s.h);
+    });
   };
   measure();
-  ScrollTrigger.create({
-    trigger: '.formati', start: 'top top', end: () => '+=' + Math.round(Math.abs(x1 - x0) * 1.15), pin: '.formati__pin', scrub: true,
-    onUpdate: (st) => draw(st.progress), onRefresh: (st) => { measure(); draw(st.progress); },
+  ScrollTrigger.create({ trigger: wrap, start: 'top 96%', end: isMobile ? 'top 30%' : 'top 34%', scrub: true, onUpdate: (st) => { P.a = st.progress; }, onRefresh: (st) => { measure(); P.a = st.progress; } });
+  ScrollTrigger.create({ trigger: wrap, start: 'bottom 62%', end: 'bottom 2%', scrub: true, onUpdate: (st) => { P.b = st.progress; }, onRefresh: (st) => { P.b = st.progress; } });
+  strati.forEach((s) => {
+    s.el.addEventListener('pointermove', (e) => { const r = s.el.getBoundingClientRect(); s.tx = clamp((e.clientX - r.left) / r.width) * 2 - 1; s.ty = clamp((e.clientY - r.top) / r.height) * 2 - 1; s.hov = 1; });
+    s.el.addEventListener('pointerleave', () => { s.tx = 0; s.ty = 0; s.hov = 0; });
+    s.el.addEventListener('pointerdown', () => { gsap.to(s, { pr: 1, duration: 0.1, overwrite: true }); });
+    const up = () => { gsap.to(s, { pr: 0, duration: 0.8, ease: 'elastic.out(1, 0.32)', overwrite: true }); if (!finePointer) { s.tx = 0; s.ty = 0; s.hov = 0; } };
+    s.el.addEventListener('pointerup', up); s.el.addEventListener('pointercancel', up);
+  });
+  const on = watch('.studio');
+  pointer.onFrame((p) => {
+    if (!on.on) return;
+    const vh = window.innerHeight, L = isMobile ? 10 : 18;
+    // la luce segue il puntatore: i blocchi si staccano dalla parte opposta all'ombra
+    const dx = -(0.85 + p.sx * 0.75), dy = -(0.85 + p.sy * 0.75);
+    const rise = 1 - ease(span(P.a, 0, 0.36)), open = ease(span(P.a, 0.04, 0.5)), place = ease(span(P.a, 0.46, 0.94)), lift = ease(span(P.a, 0.86, 1));
+    strati.forEach((s, i) => {
+      const out = ease(span(P.b, i * 0.09, 0.6 + i * 0.09)), side = i - 2;
+      const rot = side * 13 * open * (1 - place);
+      const rad = rot * Math.PI / 180, piv = s.h * 0.9;
+      const x = s.ox * (1 - place) + Math.sin(rad) * piv + out * side * vh * 0.09;
+      const y = s.oy * (1 - place) + (1 - Math.cos(rad)) * piv + rise * vh * 0.6 - out * vh * 1.05;
+      s.rx += (-s.ty * 9 - s.rx) * 0.14; s.ry += (s.tx * 9 - s.ry) * 0.14; s.hv += (s.hov - s.hv) * 0.14;
+      s.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(out * 120).toFixed(1)}px) rotateZ(${(rot + out * side * 11 + out * (i % 2 ? 9 : -9)).toFixed(2)}deg) rotateX(${(s.rx * lift + out * 62).toFixed(2)}deg) rotateY(${(s.ry * lift).toFixed(2)}deg)`;
+      s.el.style.zIndex = out > 0.01 || place < 0.99 ? 3 + i : '';
+      const l = L * lift * (1 - out) * (1 + s.hv * 0.9) * (1 - s.pr);
+      s.body.style.transform = `translate3d(${(dx * l).toFixed(1)}px,${(dy * l).toFixed(1)}px,0)`;
+      s.chip.style.transform = `translate3d(${(dx * l * 0.75).toFixed(1)}px,${(dy * l * 0.75).toFixed(1)}px,0)`;
+    });
   });
 }
 
 /* =========================================================
-   4. METODO — il quadrato nero gira come una moneta
+   3. FORMATI — le schede vengono distribuite, scorrono in fila (anche trascinandole), l'ultima cresce e diventa il fondo del Metodo
+   ========================================================= */
+if (!rm) {
+  const sec = $('.formati'), pin = $('.formati__pin'), track = $('.formati__track'), head = $('.formati__head');
+  const cards = $$('.card').map((el) => ({ el, body: $('.card__body', el), thumb: $('.card__thumb', el), sh: $('.card__sh', el), kids: [...$('.card__body', el).children], tx: 0, ty: 0, rx: 0, ry: 0 }));
+  const last = cards[cards.length - 1];
+  const F = { p: 0, d: 0, x0: 0, x1: 0, ft: 0.6, sc: 3, cy: 0, travel: 0 };
+  const measure = () => {
+    cards.forEach((c) => { c.el.style.transform = ''; });
+    const vw = window.innerWidth, vh = window.innerHeight, tw = track.scrollWidth, cw = cards[0].el.offsetWidth, ch = cards[0].el.offsetHeight;
+    F.x0 = isMobile ? vw * 0.13 - cards[0].el.offsetLeft : vw * 0.5 - cw * 0.5 - cards[0].el.offsetLeft;
+    F.x1 = Math.min(vw - tw, vw * 0.5 - cw * 0.5 - last.el.offsetLeft);
+    cards.forEach((c) => { c.cx = c.el.offsetLeft + cw / 2; });
+    F.travel = Math.abs(F.x1 - F.x0) * 1.15;
+    F.ft = F.travel / (F.travel + vh * 0.9);
+    F.sc = Math.max(vw / cw, vh / ch) * 1.08;
+    F.cy = vh / 2 - (last.el.getBoundingClientRect().top - pin.getBoundingClientRect().top + ch / 2);
+  };
+  const draw = () => {
+    const vw = window.innerWidth, pt = span(F.p, 0, F.ft), pc = span(F.p, F.ft, 1);
+    const x = lerp(F.x0, F.x1, pt), cov = ease(span(pc, 0.1, 1));
+    track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    head.style.opacity = (1 - span(pc, 0, 0.35)).toFixed(3);
+    cards.forEach((c, i) => {
+      const k = ease(1 - clamp(Math.abs(c.cx + x - vw / 2) / (vw * (isMobile ? 0.5 : 0.3)))) * (c === last ? 1 - cov : 1);
+      const e = 1 - ease(span(F.d, i * 0.08, 0.56 + i * 0.09));       // distribuzione: arrivano da destra, ruotate
+      c.el.style.transform = e > 0.001 ? `translate3d(${(e * (vw * 0.8 + i * 60)).toFixed(1)}px,${(e * (i % 2 ? 50 : -50)).toFixed(1)}px,0) rotate(${(e * (12 + i * 5)).toFixed(2)}deg)` : '';
+      c.rx += (-c.ty * 10 - c.rx) * 0.14; c.ry += (c.tx * 12 - c.ry) * 0.14;
+      if (c === last && cov > 0) {
+        c.body.style.transform = `translate3d(${((vw / 2 - (c.cx + x)) * cov).toFixed(1)}px,${(F.cy * cov).toFixed(1)}px,0) scale(${lerp(1, F.sc, cov).toFixed(4)})`;
+      } else {
+        c.body.style.transform = `translate3d(${(-k * 12).toFixed(1)}px,${(-k * 22).toFixed(1)}px,0) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg)`;
+      }
+      c.thumb.style.transform = `translate3d(${(-k * 14 + c.ry * 1.2).toFixed(1)}px,${(-k * 54 - c.rx * 1.2).toFixed(1)}px,0) rotate(${(-k * 5).toFixed(2)}deg) scale(${(1 + k * 0.1).toFixed(3)})`;
+      c.sh.style.opacity = (k > 0.02 ? 1 : 0);
+    });
+    const ko = (1 - span(pc, 0, 0.3)).toFixed(3);
+    if (last._ko !== ko) { last._ko = ko; last.kids.forEach((n) => { n.style.opacity = ko; }); last.el.classList.toggle('is-top', pc > 0); }
+  };
+  measure();
+  ScrollTrigger.create({ trigger: sec, start: 'top 96%', end: 'top top', scrub: true, onUpdate: (st) => { F.d = st.progress; }, onRefresh: (st) => { F.d = st.progress; } });
+  const st = ScrollTrigger.create({
+    trigger: sec, start: 'top top', end: () => '+=' + Math.round(F.travel + window.innerHeight * 0.9), pin, scrub: true,
+    onUpdate: (s) => { F.p = s.progress; }, onRefresh: (s) => { measure(); F.p = s.progress; },
+  });
+  const on = watch(sec);
+  pointer.onFrame(() => { if (on.on) draw(); });
+  cards.forEach((c) => {
+    c.el.addEventListener('pointermove', (e) => { const r = c.el.getBoundingClientRect(); c.tx = clamp((e.clientX - r.left) / r.width) * 2 - 1; c.ty = clamp((e.clientY - r.top) / r.height) * 2 - 1; });
+    const off = () => { c.tx = 0; c.ty = 0; };
+    c.el.addEventListener('pointerleave', off); c.el.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') off(); });
+  });
+  // la fila si trascina di lato e si lancia: il gesto guida lo scroll
+  let drag = null;
+  track.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; drag = { x: e.clientX, s: window.scrollY, lx: e.clientX, t: performance.now(), v: 0, on: false }; });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || !st.isActive) return;
+    const dx = e.clientX - drag.x, now = performance.now();
+    drag.v = lerp(drag.v, (e.clientX - drag.lx) / Math.max(1, now - drag.t), 0.5); drag.lx = e.clientX; drag.t = now;
+    if (!drag.on && Math.abs(dx) > 8) drag.on = true;
+    if (drag.on) scrollToY(clamp(drag.s - dx * 1.15, st.start, st.start + F.travel), true);
+  });
+  const up = () => { if (drag && drag.on && Math.abs(drag.v) > 0.15) scrollToY(clamp(window.scrollY - drag.v * 1.15 * 320, st.start, st.start + F.travel), false, 0.9); drag = null; };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+
+/* =========================================================
+   4. METODO — il quadrato nero gira come una moneta; all'ultimo giro mostra una faccia bianca che diventa la pagina dopo
    ========================================================= */
 const STEPS = [
   ['Ascolto', 'Una settimana di domande: a chi parli, cosa vendi, cosa non ha funzionato finora.'],
@@ -225,47 +457,73 @@ const STEPS = [
   ['Codice', 'Costruzione, prove, messa online. Poi le chiavi sono tue.'],
 ];
 if (!rm) {
-  const coin = $('.coin'), floor = $('.coin__floor');
-  const fa = $('.coin__face--a'), fb = $('.coin__face--b');
+  const pin = $('.metodo__pin'), wrap = $('.coin-wrap'), coin = $('.coin'), floor = $('.coin__floor'), right = $('.metodo__r');
+  const fa = $('.coin__face--a'), fb = $('.coin__face--b'), corners = $$('.coin__corner');
   const title = $('.metodo__title'), desc = $('.metodo__desc'), num = $('.metodo__num b'), ticks = $$('.metodo__ticks i');
-  const C = { p: 0, step: -1, fa: -1, fb: -1 };
-  const setFace = (el, i) => { el.firstElementChild.textContent = String(i + 1).padStart(2, '0'); el.lastElementChild.textContent = STEPS[i][0]; };
+  const C = { p: 0, step: -1, fa: -1, fb: -1, off: 0, sc: 4, fm: 0.74, blank: false };
+  const setFace = (el, i) => { el.firstElementChild.textContent = pad2(i + 1); el.lastElementChild.textContent = STEPS[i][0]; };
+  const measure = () => {
+    const vw = window.innerWidth, vh = window.innerHeight, cs = wrap.offsetWidth;
+    const a = wrap.getBoundingClientRect(), b = pin.getBoundingClientRect();
+    const cx = a.left - b.left + cs / 2, cy = a.top - b.top + cs / 2;
+    C.sc = 2 * Math.max(cx, vw - cx, cy, vh - cy) / cs * 1.12;
+  };
   const on = watch('.metodo');
-  ScrollTrigger.create({ trigger: '.metodo', start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 2.6), pin: '.metodo__pin', scrub: true, onUpdate: (st) => { C.p = st.progress; }, onRefresh: (st) => { C.p = st.progress; } });
+  ScrollTrigger.create({ trigger: '.metodo', start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 3.5), pin, scrub: true, onUpdate: (st) => { C.p = st.progress; }, onRefresh: (st) => { measure(); C.p = st.progress; } });
+  // la moneta si afferra e si fa girare: al rilascio torna con una molla
+  let drag = null;
+  wrap.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, o: C.off }; gsap.killTweensOf(C, 'off'); });
+  window.addEventListener('pointermove', (e) => { if (drag) C.off = drag.o + (e.clientX - drag.x) * 0.55; });
+  const up = () => { if (!drag) return; drag = null; gsap.to(C, { off: Math.round(C.off / 360) * 360, duration: 1.3, ease: 'elastic.out(1, 0.35)', onComplete: () => { C.off = 0; } }); };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   let ang = 0;
   pointer.onFrame((p) => {
     if (!on.on) return;
-    const target = stepped(C.p * 3, 0.2, 0.8) * 180;
+    const p4 = span(C.p, 0, C.fm), pc = span(C.p, C.fm, 1);
+    const target = stepped(p4 * 3, 0.2, 0.8) * 180 + ease(span(pc, 0, 0.6)) * 180;
     ang += (target - ang) * 0.14;
+    const cov = ease(span(pc, 0.3, 1)), keep = 1 - cov;
     // la faccia nascosta cambia testo mentre non si vede
     const a = ang < 180 ? 0 : 2, b = ang < 360 ? 1 : 3;
     if (a !== C.fa) { C.fa = a; setFace(fa, a); }
     if (b !== C.fb) { C.fb = b; setFace(fb, b); }
-    coin.style.transform = `rotateX(${(-p.sy * 12).toFixed(2)}deg) rotateY(${(ang + p.sx * 14).toFixed(2)}deg)`;
-    floor.style.transform = `scaleX(${(Math.abs(Math.cos((ang + p.sx * 14) * Math.PI / 180)) * 0.9 + 0.1).toFixed(3)})`;
-    title.style.transform = `translate3d(${(-C.p * 1.2 - p.sx * 0.8 + 1).toFixed(2)}vw,0,0)`;
-    const step = clamp(Math.round(ang / 180), 0, 3);
+    const blank = ang > 630;
+    if (blank !== C.blank) { C.blank = blank; fa.classList.toggle('is-blank', blank); }
+    const ry = ang + (p.sx * 14 + C.off) * keep;
+    coin.style.transform = `scale(${lerp(1, C.sc, cov).toFixed(4)}) rotateX(${(-p.sy * 12 * keep).toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    floor.style.transform = `scaleX(${(Math.abs(Math.cos(ry * Math.PI / 180)) * 0.9 + 0.1).toFixed(3)})`;
+    const fade = (1 - span(pc, 0.05, 0.3)).toFixed(3);
+    if (C.fade !== fade) { C.fade = fade; floor.style.opacity = (0.16 * fade).toFixed(3); right.style.opacity = fade; corners.forEach((c) => { c.style.opacity = fade; }); }
+    title.style.transform = `translate3d(${(-C.p * 1.2 - p.sx * 0.8 + 1).toFixed(2)}vw,0,0) skewX(${(-V.s * 2.2).toFixed(2)}deg)`;
+    const step = clamp(Math.round(Math.min(ang, 540) / 180), 0, 3);
     if (step !== C.step) {
       C.step = step;
-      title.textContent = STEPS[step][0]; desc.textContent = STEPS[step][1]; num.textContent = String(step + 1).padStart(2, '0');
+      title.textContent = STEPS[step][0]; desc.textContent = STEPS[step][1]; num.textContent = pad2(step + 1);
       ticks.forEach((t, i) => t.classList.toggle('is-on', i <= step));
       gsap.fromTo(desc, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: 'power3.out', overwrite: true });
+      gsap.fromTo(title, { yPercent: 18 }, { yPercent: 0, duration: 0.5, ease: 'back.out(2)', overwrite: true });
     }
   });
 }
 
 /* =========================================================
-   5. PAROLE — pillole che seguono il puntatore (o il dito; a riposo girano da sole)
+   5. PAROLE — pillole con molla: piovono dall'alto, seguono il puntatore (o il dito), al clic schizzano via e tornano
    ========================================================= */
 if (!rm) {
-  const sec = $('#parole');
-  const pills = $$('.pill').reverse().map((el) => ({ el, x: 0, y: 0, w: 0 }));   // la prima è la testa ("tuo")
+  const sec = $('#parole'), h = $('.parole__h');
+  const pills = $$('.pill').reverse().map((el) => ({ el, x: 0, y: 0, vx: 0, vy: 0, w: 0 }));   // la prima è la testa ("tuo")
   let rect = null, init = false;
+  const Q = { e: 0 };
   const on = watch(sec);
   const size = () => { pills.forEach((q) => { q.w = q.el.offsetWidth; }); };
   size(); window.addEventListener('resize', size);
+  ScrollTrigger.create({ trigger: sec, start: 'top 85%', end: 'top 5%', scrub: true, onUpdate: (st) => { Q.e = st.progress; }, onRefresh: (st) => { Q.e = st.progress; } });
+  sec.addEventListener('pointerdown', (e) => {
+    const r = sec.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+    pills.forEach((q) => { const dx = q.x + q.w / 2 - cx, dy = q.y - cy, d = Math.hypot(dx, dy) || 1, f = isMobile ? 34 : 60; q.vx += (dx / d) * f + (Math.random() - 0.5) * 20; q.vy += (dy / d) * f - 14; });
+  });
   pointer.onFrame((p, t) => {
-    if (!on.on) return;
+    if (!on.on) { init = false; return; }
     rect = sec.getBoundingClientRect();
     const cx = (p.x + 1) / 2 * window.innerWidth, cy = (p.y + 1) / 2 * window.innerHeight;
     const inside = p.active && cy > rect.top && cy < rect.bottom;
@@ -273,19 +531,21 @@ if (!rm) {
     if (inside) { tx = cx - rect.left + 16; ty = cy - rect.top + 20; }
     else { tx = rect.width * (0.5 + Math.sin(t * 0.55) * (isMobile ? 0.2 : 0.3)) - pills[0].w / 2; ty = rect.height * (0.5 + Math.cos(t * 0.8) * 0.3); }
     tx = clamp(tx, 8, rect.width - pills[0].w - 12);
-    if (!init) { pills.forEach((q) => { q.x = tx; q.y = ty; }); init = true; }
+    if (!init) { pills.forEach((q, i) => { q.x = rect.width * (0.2 + 0.12 * i); q.y = -80 - i * 90; q.vx = 0; q.vy = 0; }); init = true; }
     pills.forEach((q, i) => {
       const lead = pills[i - 1];
       const gx = i ? lead.x - q.w * 0.42 : tx, gy = i ? lead.y - 26 : ty;
-      const k = i ? 0.17 : 0.2;
-      q.x += (gx - q.x) * k; q.y += (gy - q.y) * k;
-      q.el.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0) rotate(${((q.x - gx) * 0.06).toFixed(2)}deg)`;
+      q.vx = (q.vx + (gx - q.x) * 0.075) * 0.8; q.vy = (q.vy + (gy - q.y) * 0.075) * 0.8;
+      q.x += q.vx; q.y += q.vy;
+      q.el.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0) rotate(${clamp(q.vx * 1.4, -28, 28).toFixed(2)}deg)`;
     });
+    // la frase arriva grande, come vista attraverso il foglio bianco appena voltato, e si inclina con la velocità
+    h.style.transform = `scale(${lerp(1.45, 1, ease(Q.e)).toFixed(4)}) skewX(${(-V.s * 1.6).toFixed(2)}deg)`;
   });
 }
 
 /* =========================================================
-   6. ORA — il disco nero segna l'ora vera (fuso di Roma)
+   6. ORA — il disco nero segna l'ora vera (fuso di Roma); lo scroll carica le lancette, poi il disco cresce e diventa il fondo nero
    ========================================================= */
 {
   const ticks = $('.disc__ticks');
@@ -300,7 +560,7 @@ if (!rm) {
   const tick = () => {
     const parts = Object.fromEntries(fmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
     const h = Number(parts.hour) % 24, m = Number(parts.minute), s = Number(parts.second);
-    out.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    out.textContent = `${pad2(h)}:${pad2(m)}`;
     hh.style.transform = `rotate(${(h % 12) * 30 + m * 0.5}deg)`;
     hm.style.transform = `rotate(${m * 6 + s * 0.1}deg)`;
     hs.style.transform = `rotate(${s * 6}deg)`;
@@ -310,56 +570,233 @@ if (!rm) {
   };
   tick(); setInterval(tick, 1000);
   if (!rm) {
-    depthLayers($('.disc-wrap'), pointer, { strength: isMobile ? 9 : 12 });
-    progress('#ora', (p) => { ticks.style.transform = `rotate(${(p * 90 - 45).toFixed(2)}deg)`; }, { start: 'top bottom', end: 'bottom top' });
+    const sec = $('#ora'), wrap = $('.disc-wrap'), sides = $$('.ora__side');
+    const layers = $$('[data-depth]', wrap).map((el) => ({ el, d: parseFloat(el.dataset.depth) }));
+    const hands = $('.disc__hands');
+    const O = { p: 0, e: 0, spin: 0, v: 0, cov: 3.4, fade: -1 };
+    const measure = () => {
+      const tf = wrap.style.transform; wrap.style.transform = '';
+      const a = wrap.getBoundingClientRect(), b = sec.getBoundingClientRect();
+      wrap.style.transform = tf;
+      const cx = a.left - b.left + a.width / 2, cy = a.top - b.top + a.height / 2, vw = window.innerWidth, vh = window.innerHeight;
+      O.cov = 2 * Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) / a.width * 1.06;
+    };
+    ScrollTrigger.create({ trigger: sec, start: 'top 92%', end: 'top top', scrub: true, onUpdate: (st) => { O.e = st.progress; }, onRefresh: (st) => { O.e = st.progress; } });
+    ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 1.5), pin: true, scrub: true, onUpdate: (st) => { O.p = st.progress; }, onRefresh: (st) => { measure(); O.p = st.progress; } });
+    // la corona di tacche si afferra e si fa girare, con inerzia
+    let drag = null;
+    const angle = (e) => { const r = wrap.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+    wrap.addEventListener('pointerdown', (e) => { drag = { a: angle(e) }; O.v = 0; });
+    window.addEventListener('pointermove', (e) => { if (!drag) return; const a = angle(e); let d = a - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360; drag.a = a; O.spin += d; O.v = lerp(O.v, d, 0.5); });
+    const up = () => { drag = null; };
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    const on = watch(sec);
+    pointer.onFrame((p) => {
+      if (!on.on) return;
+      if (!drag) { O.spin += O.v; O.v *= 0.96; }
+      const str = isMobile ? 6 : 12, wind = 1 - ease(span(O.p, 0, 0.5)), cov = ease(span(O.p, 0.55, 1));
+      for (const { el, d } of layers) {
+        let tf = `translate3d(${(p.sx * d * str).toFixed(2)}px,${(p.sy * d * str).toFixed(2)}px,0)`;
+        if (el === hands) tf += ` rotate(${(-wind * 540 + O.spin * 0.5).toFixed(2)}deg)`;
+        el.style.transform = tf;
+      }
+      ticks.style.transform = `rotate(${(O.e * 60 + O.p * 120 + O.spin - 45).toFixed(2)}deg)`;
+      wrap.style.transform = `scale(${(lerp(0.25, 1, ease(O.e)) * lerp(1, O.cov, cov)).toFixed(4)})`;
+      const fade = (1 - span(O.p, 0.52, 0.66)).toFixed(3);
+      if (fade !== O.fade) {
+        O.fade = fade;
+        layers.forEach(({ el }) => { if (!el.classList.contains('disc')) el.style.opacity = el.classList.contains('disc__shadow') ? (0.14 * fade).toFixed(3) : fade; });
+        ticks.style.opacity = fade;
+      }
+      const so = (1 - span(O.p, 0.5, 0.68)).toFixed(3), sx = ease(span(O.p, 0.45, 0.75)) * window.innerWidth * 0.2;
+      sides[0].style.opacity = so; sides[1].style.opacity = so;
+      sides[0].style.transform = `translate3d(${(-sx).toFixed(1)}px,0,0)`; sides[1].style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
+    });
   }
 }
 
 /* =========================================================
-   7. CHIUSURA — le fasce arrivano come fogli sovrapposti
+   7. CHIUSURA — sul fondo nero le fasce cadono dall'alto e si impilano con rimbalzo; le lettere PILA arrivano come timbri
    ========================================================= */
 if (!rm) {
   const pin = $('.chiusura__pin');
-  const bands = $$('.fascia').slice(1).map((el) => ({ el, sh: $('.fascia__sh', el) }));
-  const letters = $$('.fascia__word span');
-  const starts = [0.0, 0.17, 0.34, 0.51];
-  const Z = { p: 0 };
-  const on = watch('.chiusura');
-  ScrollTrigger.create({ trigger: '.chiusura', start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 2.4), pin, scrub: true, onUpdate: (st) => { Z.p = st.progress; }, onRefresh: (st) => { Z.p = st.progress; } });
-  pointer.onFrame((p) => {
-    if (!on.on) return;
-    const h = pin.offsetHeight;
-    bands.forEach((b, i) => {
-      const q = ease(span(Z.p, starts[i], starts[i] + 0.3));
-      const dist = h - b.el.offsetTop + 30;
-      b.el.style.transform = `translate3d(0,${((1 - q) * dist).toFixed(1)}px,0) rotateX(${((1 - q) * -32).toFixed(2)}deg)`;
-      b.sh.style.transform = `scaleY(${Math.min(4, (1 - q) * 9).toFixed(3)})`;
+  const order = ['.fascia--lilla', '.fascia--arancio', '.fascia--menta', '.fascia--bianca'].map((s) => $(s));
+  const letters = $$('.fascia__word span'), wordEl = $('.fascia__word'), end = $('.fascia__end');
+  const lead = splitText($('.chiusura__lead'), 'words');
+  // il colpo usa yPercent: non tocca la y con cui le fasce cadono (e risalgono se si torna indietro)
+  const shake = (amt) => gsap.fromTo([...order.filter((b) => b._down), wordEl], { yPercent: (i, el) => (amt / Math.max(60, el.offsetHeight)) * 100 }, { yPercent: 0, duration: 0.55, ease: 'elastic.out(1, 0.35)' });
+  const stages = [];
+  const build = () => {
+    stages.forEach((s) => s.tl.kill()); stages.length = 0;
+    const H = pin.offsetHeight;
+    order.forEach((b, i) => {
+      b._down = false;
+      const from = -(b.offsetTop + b.offsetHeight + 60);
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(b, { y: from, rotation: i % 2 ? 2.4 : -2.4 }, { y: 0, rotation: 0, duration: 0.8, ease: 'bounce.out' }, 0)
+        .call(() => { b._down = !tl.reversed(); if (b._down) shake(9); }, null, 0.3);
+      if (i === 3) tl.fromTo(lead, { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: 'power4.out', stagger: 0.05 }, 0.32);
+      stages.push({ th: 0.05 + i * 0.12, tl, on: false });
     });
+    gsap.set(wordEl, { y: 0 });
     letters.forEach((l, i) => {
-      const q = 1 - Math.pow(1 - span(Z.p, 0.66 + i * 0.05, 0.86 + i * 0.05), 3);
-      l.style.transform = `translate3d(${(p.sx * (6 + i * 5) * q).toFixed(1)}px,${((1 - q) * 105).toFixed(1)}%,0)`;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(l, { scale: 2.6, yPercent: -18, autoAlpha: 0, transformOrigin: '50% 80%' }, { scale: 1, yPercent: 0, autoAlpha: 1, duration: 0.24, ease: 'power4.in' }, 0)
+        .call(() => { if (!tl.reversed()) shake(i === 3 ? 16 : 10); }, null, 0.24);
+      stages.push({ th: 0.56 + i * 0.075, tl, on: false });
     });
-  });
+    const tlEnd = gsap.timeline({ paused: true }).fromTo(end, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out' });
+    stages.push({ th: 0.87, tl: tlEnd, on: false });
+    stages.forEach((s) => s.tl.progress(0));
+    void H;
+  };
+  const update = (p) => { for (const s of stages) { const want = p >= s.th; if (want !== s.on) { s.on = want; if (want) s.tl.timeScale(1).play(); else s.tl.timeScale(2.2).reverse(); } } };
+  build();
+  const endST = ScrollTrigger.create({ trigger: '.chiusura', start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 2.3), pin, scrub: true, onUpdate: (st) => update(st.progress), onRefresh: (st) => update(st.progress) });
+  // "Contatti" e "Parliamone" portano dove i contatti sono già costruiti, non all'inizio della caduta
+  $$('a[href="#chiusura"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); scrollToY(endST.end, false, 1.6); }, true));
+  let lw = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth !== lw) { lw = window.innerWidth; build(); } });
+  const on = watch('.chiusura');
+  const xTo = gsap.quickTo(wordEl, 'x', { duration: 0.6, ease: 'power3' });
+  pointer.onFrame((p) => { if (on.on) xTo(p.sx * (isMobile ? 6 : 18)); });
 }
 
 /* =========================================================
-   Microinterazioni e avvio
+   Microinterazioni
    ========================================================= */
-if (finePointer && !rm) {
-  $$('[data-magnet]').forEach((el) => {
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3' }), yTo = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3' });
-    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * 0.3); yTo((e.clientY - r.top - r.height / 2) * 0.4); });
-    el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
-  });
+if (!rm) {
+  if (finePointer) {
+    $$('[data-magnet]').forEach((el) => {
+      const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3' }), yTo = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3' });
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * 0.3); yTo((e.clientY - r.top - r.height / 2) * 0.4); });
+      el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+    });
+  }
+  // risposta al clic: il pulsante si schiaccia e torna con una molla
+  $$('.ctrl, .btn, .nav__cta').forEach((el) => el.addEventListener('pointerdown', () => gsap.fromTo(el, { scale: 0.86 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' })));
+  $('.strati').querySelectorAll('.strato').forEach((el) => { el.dataset.cursor = 'Premi'; });
+  $('.formati__track').dataset.cursor = 'Trascina';
+  $('.coin-wrap').dataset.cursor = 'Gira';
+  $('.disc-wrap').dataset.cursor = 'Gira';
+  $('#parole').dataset.cursor = 'Clic';
 }
 
 autoReveal();
+ScrollTrigger.sort();
 
-boot([], {
-  onReady: () => {
-    if (rm) return;
-    gsap.to(S, { intro: 1, duration: 1.5, ease: 'power2.out', delay: 0.1 });
-    gsap.from('.hero__word span', { yPercent: 40, autoAlpha: 0, duration: 0.9, ease: 'power4.out', stagger: 0.07, delay: 0.1 });
-    gsap.from('.hero__intro > *', { y: 24, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, delay: 0.7 });
-  },
-});
+/* =========================================================
+   APERTURA — il caricamento è la prima scena: un foglio cade per ogni decimo caricato, poi la pila diventa la hero
+   ========================================================= */
+function ready() {
+  introOn = false;
+  root.classList.add('is-in', 'is-ready');
+  deck.classList.add('is-clip');
+  gsap.globalTimeline.timeScale(1);
+  if (lenis) lenis.start();
+  ScrollTrigger.refresh();
+}
+
+if (rm) {
+  root.classList.add('is-in');
+  (document.fonts ? document.fonts.ready : Promise.resolve()).finally(() => { ScrollTrigger.refresh(); root.classList.add('is-ready'); });
+  setTimeout(() => root.classList.add('is-ready'), 1500);
+} else {
+  const counter = $('.hero__counter'), digits = $$('b', counter), load = $('.hero__load'), pct = $('.hero__pct'), skip = $('.hero__skip');
+  const nav = $('.nav'), ctrl = $('.hero__ctrl'), lines = $$('.ln > span', introBox), letters = $$('span', word);
+  const L = { frac: 0, force: false, next: 0, done: false };
+
+  // stato iniziale, poi si toglie il velo
+  gsap.set(nav, { yPercent: -110 });
+  gsap.set(ctrl, { autoAlpha: 0, y: 16 });
+  gsap.set(lines, { yPercent: 115 });
+  gsap.set(letters, { autoAlpha: 0 });
+  gsap.set([counter, load], { visibility: 'visible' });
+  root.classList.add('is-in');
+
+  const out = gsap.timeline({ paused: true, onComplete: ready });
+  const buildOut = () => {
+    const vw = window.innerWidth;
+    const half = (digits[1].getBoundingClientRect().left - digits[0].getBoundingClientRect().right) / 2 + digits[0].offsetWidth / 2;
+    out
+      // anticipo: la pila si schiaccia, il contatore viene risucchiato dietro di lei
+      .to(S, { press: 2.4, duration: 0.34, ease: 'power2.in' }, 0)
+      .to(digits, { x: (i) => (i ? -half : half), scale: 0.22, duration: 0.34, ease: 'power3.in' }, 0)
+      .to([load, skip], { autoAlpha: 0, duration: 0.2 }, 0)
+      .set(counter, { autoAlpha: 0 }, 0.34)
+      // colpo: la pila scatta in prospettiva e le lettere escono da dietro
+      .to(S, { press: 0, duration: 0.2 }, 0.34)
+      .to(S, { pile: 0, duration: 1.2, ease: 'expo.out' }, 0.34)
+      .fromTo(deck, { y: isMobile ? 10 : 18 }, { y: 0, duration: 0.8, ease: 'elastic.out(1, 0.38)' }, 0.34)
+      .fromTo(letters, { x: (i, el) => { const r = el.getBoundingClientRect(); return vw / 2 - (r.left + r.width / 2); }, scale: 0.2, autoAlpha: 1 },
+        { x: 0, scale: 1, duration: 0.95, ease: 'back.out(1.5)', stagger: { each: 0.07, from: "center" } }, 0.36)
+      // assestamento: intestazione, titolo riga per riga, comandi
+      .to(nav, { yPercent: 0, duration: 0.7, ease: 'power3.out' }, 1.0)
+      .to(lines, { yPercent: 0, duration: 0.8, ease: 'power4.out', stagger: 0.09 }, 1.05)
+      .to(ctrl, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 1.35)
+      .to({}, { duration: 0.1 }, 1.9);
+  };
+
+  const land = (i) => {
+    S.landed = i + 1;
+    const n = pad2(i + 1);
+    digits[0].textContent = n[0]; digits[1].textContent = n[1];
+    pct.textContent = `${(i + 1) * 10}%`;
+    gsap.fromTo(digits[1], { yPercent: -7 }, { yPercent: 0, duration: 0.3, ease: 'back.out(3)', overwrite: true });
+    if (n[1] === '0') gsap.fromTo(digits[0], { yPercent: -7 }, { yPercent: 0, duration: 0.3, ease: 'back.out(3)', overwrite: true });
+    gsap.fromTo(S, { hit: 1 }, { hit: 0, duration: 0.32, ease: 'power2.out', overwrite: 'auto' });
+  };
+  const dropNext = () => {
+    if (L.done) return;
+    if (L.next >= N) { gsap.delayedCall(0.62, () => { if (!L.done) { L.done = true; buildOut(); out.play(); } }); return; }
+    // un foglio cade solo se quel decimo è davvero caricato (font, pagina), o allo scadere dei sei secondi
+    if (L.force || L.frac * N >= L.next + 1 - 0.001) {
+      const i = L.next++, d = D[i];
+      d.on = true;
+      gsap.to(d, { k: 1, duration: 0.6, ease: 'bounce.out' });
+      gsap.to(d, { kr: 1, duration: 0.5, ease: 'power2.out' });
+      gsap.delayedCall(0.6 * 0.364, land, [i]);
+      gsap.delayedCall(0.15, dropNext);
+    } else gsap.delayedCall(0.05, dropNext);
+  };
+  const finish = () => {                           // salto immediato: tutto al suo posto
+    if (!introOn) return;
+    L.done = true;
+    gsap.killTweensOf(D); gsap.killTweensOf(dropNext); gsap.killTweensOf(land);
+    D.forEach((d) => { d.on = true; d.k = 1; d.kr = 1; });
+    S.landed = N;
+    if (!out.getChildren().length) buildOut();
+    out.progress(1);
+  };
+
+  if (window.scrollY > 8) {
+    // pagina riaperta a metà: niente apertura
+    D.forEach((d) => { d.on = true; d.k = 1; d.kr = 1; });
+    S.pile = 0;
+    gsap.set([counter, load, skip], { autoAlpha: 0 });
+    gsap.set(nav, { yPercent: 0 }); gsap.set(ctrl, { autoAlpha: 1, y: 0 }); gsap.set(lines, { yPercent: 0 }); gsap.set(letters, { autoAlpha: 1 });
+    ready();
+  } else {
+    introOn = true;
+    if (lenis) lenis.stop();
+    const fonts = document.fonts;
+    const tasks = [
+      fonts ? fonts.ready : null,
+      fonts ? fonts.load('800 80px Archivo') : null,
+      fonts ? fonts.load('400 12px "DM Mono"') : null,
+      fonts ? fonts.load('400 40px "Instrument Serif"') : null,
+      fonts ? fonts.load('800 40px Unbounded') : null,
+      new Promise((res) => { if (document.readyState === 'complete') res(); else window.addEventListener('load', res, { once: true }); }),
+    ];
+    let done = 0;
+    tasks.forEach((t) => Promise.resolve(t).catch(() => {}).then(() => { done++; L.frac = done / tasks.length; }));
+    setTimeout(() => { L.force = true; }, 6000);
+    setTimeout(() => { if (introOn) finish(); }, 8000);
+    gsap.delayedCall(0.15, dropNext);
+    gsap.delayedCall(2.6, () => { if (introOn && !L.done) gsap.set(skip, { visibility: 'visible' }); });
+    // saltabile: un clic, un tasto o la rotella accelerano tutto; uno scroll vero porta subito alla hero
+    const fast = () => { if (introOn) gsap.globalTimeline.timeScale(5); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, fast, { passive: true }));
+    window.addEventListener('scroll', () => { if (introOn && window.scrollY > 4) finish(); }, { passive: true });
+  }
+}
