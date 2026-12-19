@@ -18,7 +18,7 @@ chiara con telefono e solidi; una schermata nera con le carte viste da un altro 
 - **Brand**: Lume (di fantasia). Nessun circuito, nessun logo esistente, nessun tasso, canone o promessa finanziaria.
 - **Settore** (`sector` in `sites.json`): `finance`
 - **Sito ufficiale**: non esiste. Nessun link esterno.
-- **Pubblico / obiettivo**: dimostrare la meccanica "file di carte in piedi" in CSS 3D.
+- **Pubblico / obiettivo**: dimostrare la meccanica "file di carte in piedi" (in origine CSS 3D, dalla passata wow WebGL).
 - **Materiali forniti**: solo il riferimento visivo (non entra nella repo).
 - **Informazioni verificate**: nessuna, tutto è dichiarato di fantasia nella `concept-note`. Sulla carta: numero `0000 0000 0000 0000`,
   `NOME COGNOME`, scadenza `00/00`, e sul retro "Carta dimostrativa, non valida per i pagamenti".
@@ -86,6 +86,65 @@ Conversione: ritaglio del bordo trasparente, lato lungo 760 px, WebP con alfa `q
 - [x] Nessun video, nessun WebGL, nessuna CDN oltre a Google Fonts
 - [x] `noindex`, `concept-note`, nessun link esterno, nessun form
 - [x] `scripts/test-sites.mjs` PASS, screenshot desktop e mobile guardati (tre giri)
+
+## Passata wow (19/12/2026)
+
+Richiesta del committente: "carini ma senza effetto wow… progetti molto statici". UI, palette, font e testi sono rimasti;
+è cambiato ciò che succede. Le voci qui sotto sostituiscono, dove in conflitto, concept e storyboard scritti sopra
+(in particolare: il sito ora **usa WebGL**, `data-no-webgl` è stato tolto).
+
+**File**: `main.js` (regia, apertura, scene DOM, trascinamento), `world.js` (scena Three.js, caricata con `import()` così il
+contatore conta anche lei), `style.css`, `index.html`. Nessuna immagine nuova, nessun GLB.
+
+**Piani**: fondi e scritte "dietro" (z 0) · canvas 3D fisso (z 1) · testi e oggetti "davanti" (z 2). Le sezioni non creano
+contesti di impilamento e le scene bloccate usano `position: sticky` (due fogli sovrapposti, uno sotto e uno sopra il canvas)
+invece di `pin: true`: così la stessa carta 3D passa davanti a una scritta e dietro a un'altra, al telefono, ai solidi.
+Il campo di carte si disegna solo nella fascia di schermo dove la pagina è nera (scissor), la carta protagonista dappertutto.
+
+**Apertura** (loader e ingresso sono una sequenza sola): una carta in piedi disegnata in CSS si riempie di colore dal basso
+con il contatore vero (font, 4 immagini, modulo Three.js, scena costruita; minimo 1,7 s, massimo 6 s). Al 100% nello stesso
+fotogramma diventa la carta 3D (stessa posa al pixel, numero inciso su texture): si tira indietro, cade in avanti, e dal punto
+in cui cade parte l'onda che mette in piedi le file (ogni carta entra inclinata e oscilla su una molla) mentre la camera sale
+dalla vista frontale a quella dell'hero e "Lume" sale lettera per lettera dietro le carte. Saltabile con clic, tasto, rotella
+o tocco. Con `prefers-reduced-motion` o senza WebGL: carta che si ritira e ingresso semplice.
+
+**Campo** (`InstancedMesh`, 420 carte con spessore su desktop, 220 su mobile, shader piatto con buio in lontananza):
+- domino fisico: ogni carta ha angolo e velocità; quella toccata dal puntatore (o dal dito) cade nel verso del passaggio,
+  il vincolo di contatto `tan a₂ ≥ tan a₁ − passo/altezza` spinge la successiva, la caduta si propaga lungo la fila e le carte
+  si rialzano con una molla smorzata. A riposo parte un domino da solo ogni 2-4 s.
+- camera vera: vista dell'hero → picchiata → volo lungo il corridoio tra due file (le carte cadono davanti alla camera) →
+  campo lontano e scuro quando la carta è in mano.
+- scena finale: le stesse carte in elica ad anello; l'anello si compone con lo scroll, gira da solo, si lancia trascinando
+  (inerzia) e le carte vicine al puntatore si sfilano. Su mobile l'anello è una ruota verticale intorno al titolo.
+
+**Carta protagonista** (strada a, procedurale in codice, ~36 KB di JS in tutto per `world.js`): corpo estruso, bordo chiaro
+estruso ad anello, foglio delle incisioni (texture canvas), chip estruso con scanalature nello shader, retro (texture canvas),
+ombra piatta. È sempre lo stesso oggetto: vive nello spazio della camera, ogni scena le dà una posa (centro e larghezza in
+pixel, rotazione) e ai confini tra le sezioni le pose si fondono.
+- `scelta`: esce dalla fila, gira con lo scroll e con il trascinamento (inerzia, poi torna di faccia); primi piani su chip,
+  incisione e bordo (quasi di taglio); retro.
+- `chiaro` (ora bloccata): arriva girando, passa dietro telefono e cubo, tocca; "Pagato", i solidi sobbalzano.
+- `manifesto`: attraversa la sezione ruotando, dietro una riga e davanti all'altra, con ombra piatta sul fondo.
+- `colori`: in piedi, un giro intero per colore; il colore cambia **sul materiale** con una passata diagonale quando la carta
+  mostra il retro. Il ventaglio di sei pulsanti è diventato una fila di sei carte piccole (tutte a schermo anche su mobile).
+- `strati`: esploso reale dei quattro strati lungo la normale, ruota su se stessa, si gira trascinando.
+- `fine`: dalla posa degli strati vola al suo posto nell'anello, un po' sfilata.
+
+**Altro**: titoli grandi che si piegano con la velocità dello scroll; cursore con etichetta ("Gira", "Lancia") sulle zone
+trascinabili e stato premuto; pulsanti magnetici con feedback al clic; su mobile la nav si ritira scendendo.
+Limiti segnalati nella prima versione e sistemati: titolo della scena chiara sotto il logo della nav (scena bloccata + nav
+che si ritira), ultima carta del ventaglio fuori schermo (fila di sei).
+
+**Senza WebGL** (`?nowebgl` per provarlo): niente campo; al posto della carta 3D resta una carta disegnata e ferma in ogni
+scena, testi e scelta del colore completi.
+
+**Effetti dal catalogo `docs/gsap`** riscritti: 039 `3d_card_mouse_follow`, 028 `draggable_carousel_rotate` (lancio con inerzia
+di carta e anello, senza plugin), 010 `horizontal_text_scroll`, 007 `rotating_circle_scroll` (anello).
+
+**Crediti Higgsfield spesi in questa passata: 0** (nessuna immagine nuova, nessun 3D generato).
+
+**Verifiche**: `test-sites.mjs` PASS; screenshot desktop e mobile, pellicola dell'apertura e dell'interazione guardati.
+**Non verificato**: fluidità reale (nel container WebGL gira su GPU software), Safari e Firefox, telefoni veri.
 
 ## Stato e note
 
