@@ -345,25 +345,40 @@ function splitOpen(half) {
   const i = halves.indexOf(half), p = halfParts[i], o = halfParts[1 - i];
   const dir = i === 0 ? 1 : -1;
   const d = reducedMotion ? 0.01 : 1;
+  // la bottiglia cresce fino al posto e alla misura esatti che avrà nella scheda (colonna sinistra, 78vh;
+  // su mobile in alto, 50vh): quando la scheda compare in dissolvenza le due bottiglie coincidono
+  const bot = p.h.querySelector('.half__bottle');
+  const r = bot.getBoundingClientRect(), or = p.obj.getBoundingClientRect();
+  const tx = isMobile ? innerWidth * 0.5 : innerWidth * 0.25;
+  const ty = isMobile ? innerHeight * 0.31 : innerHeight * 0.5;
+  const th = isMobile ? innerHeight * 0.5 : Math.min(innerHeight * 0.78, 780);
+  const k = th / Math.max(1, r.height);
+  const cx = r.left + r.width / 2 - or.left, cy = r.top + r.height / 2 - or.top;
   gsap.timeline()
     .to(rangePin, { '--split': i === 0 ? 112 : -12, '--shift': 0, duration: 1 * d, ease: 'expo.inOut' }, 0)
     .to(o.obj, { x: dir * innerWidth * 0.3, opacity: 0, duration: 0.7 * d, ease: 'power3.in' }, 0)
-    .to(p.obj, { x: dir * (isMobile ? innerWidth * 0.25 : innerWidth * 0.16), scale: 1.1, duration: 1 * d, ease: 'expo.inOut' }, 0)
+    .to(p.h.querySelectorAll('.half__mirror'), { opacity: 0, duration: 0.4 * d }, 0)
+    .to(p.obj, { x: tx - or.left - cx * k, y: ty - or.top - cy * k, scale: k, duration: 1.15 * d, ease: 'expo.inOut' }, 0)
     .to([...p.text, ...o.text], { opacity: 0, duration: 0.35 * d }, 0)
     .to('.range__badge', { scale: 0, duration: 0.4 * d }, 0)
-    .add(() => openWin(half.dataset.open, p.h.querySelector('.half__bottle'), () => splitClose(half)), 0.8 * d);
+    .add(() => openWin(half.dataset.open, bot, () => splitClose(half), true), 1.05 * d)
+    .set(p.obj, { opacity: 0 }, 1.7 * d);
 }
 function splitClose(half) {
   const d = reducedMotion ? 0.01 : 1;
   const objs = halfParts.map((p) => p.obj);
   gsap.killTweensOf(objs);
-  // sotto la scheda che svanisce: le bottiglie sono già nascoste e tornano al loro posto
-  gsap.set(objs, { opacity: 0 });
+  // la bottiglia scelta resta grande al suo posto e torna nella metà mentre lo split si ricompone
+  const me = halfParts.find((p) => p.h === half);
+  const others = objs.filter((o) => !me || o !== me.obj);
+  gsap.set(others, { opacity: 0, x: 0, y: 0, scale: 1 });
+  if (me) gsap.set(me.obj, { opacity: 1 });
   gsap.timeline({ onComplete: () => { splitBusy = false; if (!pwOpen) half.focus({ preventScroll: true }); } })
     .to(rangePin, { '--split': 50, '--shift': 0, duration: 0.9 * d, ease: 'expo.inOut' }, 0)
-    .set(objs, { x: 0, scale: 1 }, 0)
+    .to(me ? me.obj : [], { x: 0, y: 0, scale: 1, duration: 0.9 * d, ease: 'expo.inOut' }, 0)
+    .to(halfParts.flatMap((p) => [...p.h.querySelectorAll('.half__mirror')]), { opacity: 1, duration: 0.4 * d }, 0.6 * d)
     .set(halfParts.map((p) => p.bob), { scale: 1, opacity: 1 }, 0)
-    .fromTo(objs, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 * d, ease: 'power3.out', stagger: 0.12 * d }, 0.35 * d)
+    .fromTo(others, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 * d, ease: 'power3.out' }, 0.35 * d)
     .to(halfParts.flatMap((p) => [...p.text]), { opacity: 1, duration: 0.6 * d }, 0.5 * d)
     .to('.range__badge', { scale: 1, duration: 0.5 * d, ease: 'back.out(2)' }, 0.6 * d);
 }
@@ -440,7 +455,7 @@ const pwRect = (el) => {
   return `inset(${t.toFixed(0)}px ${rr.toFixed(0)}px ${b.toFixed(0)}px ${l.toFixed(0)}px round 14px)`;
 };
 const PW_FULL = 'inset(0px 0px 0px 0px round 0px)';
-function openWin(id, from, onClosed) {
+function openWin(id, from, onClosed, fade) {
   const dlg = document.getElementById(id);
   if (!dlg || pwOpen) return;
   pwOpen = dlg; pwFrom = from || null; pwOnClosed = onClosed || null;
@@ -452,11 +467,20 @@ function openWin(id, from, onClosed) {
   const d = reducedMotion ? 0 : 1;
   const vis = dlg.querySelector('.pw__bottle, .pw__arch');
   // gli <img> dentro .pw__bots non sono figli diretti: entrano con il loro blocco
-  gsap.timeline()
-    .fromTo(dlg, { clipPath: pwRect(pwFrom) }, { clipPath: PW_FULL, duration: 0.95 * d, ease: 'expo.inOut' }, 0)
-    .fromTo(vis, { y: 140, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 1.2 * d, ease: 'expo.out' }, 0.45 * d)
-    .fromTo(dlg.querySelectorAll('.pw__body > *:not(.pw__close)'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 * d, stagger: 0.06 * d, ease: 'power3.out' }, 0.55 * d)
-    .fromTo(dlg.querySelectorAll('.pw__ring, .pw__float'), { opacity: 0 }, { opacity: 1, duration: 0.8 * d }, 0.9 * d);
+  const tl = gsap.timeline();
+  if (fade) {
+    // dallo schermo diviso: la bottiglia è già arrivata grande al suo posto, cambia solo lo sfondo
+    // (dissolvenza della scheda intera, niente rettangolo che si allarga)
+    tl.fromTo(dlg, { opacity: 0 }, { opacity: 1, duration: 0.55 * d, ease: 'power2.out' }, 0)
+      .set(vis, { y: 0, opacity: 1, scale: 1 }, 0)
+      .fromTo(dlg.querySelectorAll('.pw__body > *:not(.pw__close)'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 * d, stagger: 0.06 * d, ease: 'power3.out' }, 0.2 * d)
+      .fromTo(dlg.querySelectorAll('.pw__ring, .pw__float'), { opacity: 0 }, { opacity: 1, duration: 0.8 * d }, 0.4 * d);
+  } else {
+    tl.fromTo(dlg, { clipPath: pwRect(pwFrom) }, { clipPath: PW_FULL, duration: 0.95 * d, ease: 'expo.inOut' }, 0)
+      .fromTo(vis, { y: 140, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 1.2 * d, ease: 'expo.out' }, 0.45 * d)
+      .fromTo(dlg.querySelectorAll('.pw__body > *:not(.pw__close)'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 * d, stagger: 0.06 * d, ease: 'power3.out' }, 0.55 * d)
+      .fromTo(dlg.querySelectorAll('.pw__ring, .pw__float'), { opacity: 0 }, { opacity: 1, duration: 0.8 * d }, 0.9 * d);
+  }
   dlg.querySelector('.pw__close').focus({ preventScroll: true });
 }
 function closeWin(after) {
