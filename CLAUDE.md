@@ -38,7 +38,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
 - `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
   picking, DEMO PLAY, qualità adattiva). Usato solo dai siti Vol. 02; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
-- `docs/COLLECTION-VOL3.md`: **Flat Depth Collection Vol. 03** (VANO, PILA, TONDO, ECO, NUVOLA, MAZZO, FUCINA, ORBITA, LUME, PIEGA):
+- `docs/COLLECTION-VOL3.md`: **Flat Depth Collection Vol. 03** (VANO, PILA, TONDO, ECO, NUVOLA, MAZZO, FUCINA, ORBITA, LUME, PIEGA, BRINA, MINIMA):
   siti piatti con profondità simulata a partire da riferimenti del committente. Deroghe: niente video, 3D simulato (WebGL solo dove
   serve), brand di fantasia, immagini generate con Higgsfield quando servono.
 - `shared/engine/flat/`: motore della collezione Vol. 03 (puntatore con variante touch, piani `[data-depth]`, inclinazione,
