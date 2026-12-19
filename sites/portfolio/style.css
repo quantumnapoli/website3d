@@ -62,7 +62,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--sans); }
 .foot { padding: 40px clamp(16px, 6vw, 96px) 60px; background: var(--bg); border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; line-height: 1.6; }
 
 @media (max-width: 760px) {
-  .top__nav { gap: 14px; }
+  .top__nav { gap: 12px; font-size: 13px; }
+  .top__nav a { white-space: nowrap; }
   .tunnel { height: 700vh; }
   .tunnel__hud { flex-wrap: wrap; gap: 6px 14px; }
   .tunnel__idx { font-size: 40px; }
