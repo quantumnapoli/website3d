@@ -184,7 +184,7 @@ em { font-style: italic; }
 .strati { height: 400vh; background: var(--bianco); color: var(--nero); }
 .strati__pin { padding: 96px var(--pad) 48px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
 .strati__title { margin: 18px 0 30px; font: 400 clamp(44px, 5.2vw, 84px)/.98 var(--serif); letter-spacing: -.01em; }
-.strati__list li { display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid #cfc9bb; opacity: .6; transition: opacity .35s; }
+.strati__list li { display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid #cfc9bb; opacity: .74; transition: opacity .35s; }
 .strati__list li.is-on { opacity: 1; }
 .strati__list span { padding-top: 5px; font: 500 12px/1 var(--mono); letter-spacing: .08em; }
 .strati__list b { font: 400 26px/1.1 var(--serif); }
