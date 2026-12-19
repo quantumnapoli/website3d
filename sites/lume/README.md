@@ -1,0 +1,97 @@
+# Lume — La carta che sta in fila
+
+> Sito n. 9 della **Flat Depth Collection Vol. 03**. Regole e deroghe della collezione: `docs/COLLECTION-VOL3.md`.
+
+## Prompt del progetto
+
+Testuale, dal committente (19/12/2026), come riportato in `docs/COLLECTION-VOL3.md`:
+
+> Per ognuno di questi devi ripropormi un'alternativa con lo stesso stile, ma con effetti che simulino il 3D. Se serve, crea delle immagini che poi puoi girare. Non so se generare video, ma non credo.
+>
+> Deve essere tutto molto flat, con effetti che sembrano uscire dallo schermo. Questi sono i riferimenti. Creami una decina di nuovi siti.
+
+Riferimento assegnato a questo sito: fondo nero, serif grande, file di carte di pagamento in piedi in prospettiva; una schermata
+chiara con telefono e solidi; una schermata nera con le carte viste da un altro angolo e un titolo centrato.
+
+## Dati del progetto
+
+- **Brand**: Lume (di fantasia). Nessun circuito, nessun logo esistente, nessun tasso, canone o promessa finanziaria.
+- **Settore** (`sector` in `sites.json`): `finance`
+- **Sito ufficiale**: non esiste. Nessun link esterno.
+- **Pubblico / obiettivo**: dimostrare la meccanica "file di carte in piedi" in CSS 3D.
+- **Materiali forniti**: solo il riferimento visivo (non entra nella repo).
+- **Informazioni verificate**: nessuna, tutto è dichiarato di fantasia nella `concept-note`. Sulla carta: numero `0000 0000 0000 0000`,
+  `NOME COGNOME`, scadenza `00/00`, e sul retro "Carta dimostrativa, non valida per i pagamenti".
+
+## Concept
+
+- **Idea portante**: la carta come scheda d'archivio. Sta in fila, in piedi, con le altre; la riconosci dal colore e la sfili.
+- **Protagonista**: il campo di 72 carte in piedi (34 su mobile), più la carta scelta a due facce.
+- **Meccanica pseudo-3D**: **CSS 3D, niente WebGL** (`<body data-no-webgl>`). Un contenitore con `perspective`, un "mondo"
+  `preserve-3d` mosso da una matrice di camera calcolata con `DOMMatrix` (distanza, inclinazione, imbardata, bersaglio); ogni carta
+  è un `div` con `translate3d + rotateY`. Il buio in lontananza è un velo nero piatto per carta, proporzionale alla profondità
+  nello spazio della camera. La carta scelta esce dalla fila interpolando la sua posa nello spazio della camera (posizione,
+  inclinazione, scala) fino a mettersi di faccia; la matrice finale è `camera⁻¹ · posa`, così resta nello stesso contesto 3D
+  delle altre e l'ordinamento in profondità lo fa il browser.
+- **Processo raccontato dallo scroll**: file → camera che scorre lungo le file → una carta esce → fronte → retro → uso quotidiano →
+  manifesto → colori → strati → anello finale.
+- **Palette e font**: nero `#0a0a09`, bianco caldo `#f3efe6`, perla `#e6e2d9`; sei colori opachi (sabbia, bronzo, petrolio, mattone,
+  salvia, antracite) più una tinta chiara per il bordo, che dice lo spessore. Instrument Serif per i titoli, Geist e Geist Mono per il resto.
+- **Call to action**: sì, interna. "Scegli il colore" (nav e finale) porta a `#colori`; "Torna alle file" porta a `#hero`. Nessun form.
+- **Effetti dal catalogo `docs/gsap`**: 003 `fan_scroll` (ventaglio dei colori, riscritto con perno basso e carta attiva che avanza),
+  010 `horizontal_text_scroll` (le due righe del manifesto), 039 `3d_card_mouse_follow` (la carta scelta segue il puntatore),
+  031 `3d_slide_scroll` (flip fronte/retro in scrub). Tutti riscritti in `main.js`.
+
+## Video
+
+Nessuno (deroga Vol. 03).
+
+## Immagini generate (Higgsfield, `gpt_image_2_6_flare`, quality high, 1k, 1:1, sfondo trasparente)
+
+Servono solo alla scena chiara. Le carte sono tutte HTML/CSS/SVG. Quattro immagini, un solo invio, nessuna rigenerazione.
+Crediti: circa 10 in tutto (stima dal costo indicato nel brief, il saldo non è stato letto).
+
+| file | soggetto | prompt (sintesi) |
+|---|---|---|
+| `media/monete.webp` | pila di dischi sabbia | "A neat stack of nine thick plain blank discs like oversized coins, slightly offset, solid matte sand beige, unglazed ceramic finish, isolated, three-quarter view from slightly above, soft even studio light, no engraving, no text, no letters, no logo, no brand marks, no watermark" |
+| `media/cubo.webp` | cubo petrolio | "A single solid cube with softly rounded edges, uniform matte deep petrol blue, balanced on one corner and tilted, isolated, three-quarter view, soft even studio light, no text…" |
+| `media/anello.webp` | anello salvia | "A single thick torus ring standing upright and slightly turned, uniform matte sage green, isolated, three-quarter front view, soft even studio light, no text…" |
+| `media/colonna.webp` | cilindro scanalato mattone | "A single short fluted cylinder with deep vertical ridges, lying tilted on its side, uniform matte brick red terracotta, isolated, three-quarter view, soft even studio light, no text…" |
+
+Conversione: ritaglio del bordo trasparente, lato lungo 760 px, WebP con alfa `quality 82` (41–54 KB l'una).
+`media/thumb.jpg`: screenshot della hero a 900×1125.
+
+## Storyboard
+
+| # | Scena (`id`) | Scroll | Profondità | Tipografia | Transizione |
+|---|---|---|---|---|---|
+| 1 | `hero` | le file restano fisse mentre il nome scorre via | nome dietro, file davanti: le carte alzate passano davanti alle lettere; onda al passaggio del puntatore, sul dito su touch, da sola a riposo | "Lume" a tutta larghezza, reveal per lettera | le carte salgono dal buio dalla più lontana |
+| 2 | `scelta` (pinned, 340%) | la camera scorre lungo le file e si alza; una carta esce, viene avanti, si gira | camera, file che si spengono dietro, carta in primo piano che segue il puntatore | tre didascalie che si danno il cambio | la scena chiara sale e copre il campo |
+| 3 | `chiaro` | telefono che ruota, carta che esce da dietro, "Pagato" | riquadro dietro, telefono con ombra piatta, quattro solidi a velocità diverse che sbordano dal riquadro | titolo serif, reveal a parole | cambio di colore pieno |
+| 4 | `manifesto` | la carta attraversa la sezione ruotando | riga 1 dietro la carta, riga 2 davanti; ombra piatta sul fondo | due righe giganti che scorrono in versi opposti | cambio di colore pieno |
+| 5 | `colori` (pinned, 300%) | il mazzo si apre a ventaglio, poi un colore per volta | nome gigante dietro, ventaglio inclinato, carta attiva che avanza | nome del colore che cambia | la sezione chiara copre |
+| 6 | `strati` (pinned, 260%) | corpo, bordo, incisione e chip si staccano e si ricompongono | pila isometrica, ombra piatta che si allontana | elenco che si accende strato per strato | scopre il campo sotto |
+| 7 | `fine` | le stesse carte disposte a elica girano intorno al titolo | anello che gira con scroll, tempo e puntatore; le carte vicine sbordano | titolo centrato nel vuoto dell'anello | chiusura con due pulsanti interni |
+
+## Checklist (adattata alle deroghe Vol. 03)
+
+- [x] Flat: colori pieni, nessun gradiente, nessun vetro, ombre piatte solo dove dicono una distanza
+- [x] Almeno un elemento per scena rompe la cornice e si muove più del resto
+- [x] Almeno tre piani a velocità diverse (nome / testo / file; riquadro / telefono / solidi; riga / carta / riga)
+- [x] Meccanica pseudo-3D in scrub (sezione pinned) e sul puntatore, con variante touch e movimento a riposo
+- [x] Tre sezioni pinned (`scelta`, `colori`, `strati`)
+- [x] Reveal tipografici, cursore, pulsanti magnetici
+- [x] Solo `transform` e `opacity` animati; niente `backdrop-filter`; `filter` statico solo sulle ombre di due immagini
+- [x] `prefers-reduced-motion`: niente Lenis, niente onda a riposo, niente ingresso; lo scrub resta perché segue il dito
+- [x] Nessun video, nessun WebGL, nessuna CDN oltre a Google Fonts
+- [x] `noindex`, `concept-note`, nessun link esterno, nessun form
+- [x] `scripts/test-sites.mjs` PASS, screenshot desktop e mobile guardati (tre giri)
+
+## Stato e note
+
+- Stato: wip (non pubblicato).
+- URL: nessuno.
+- Autovalutazione: la hero e la scelta della carta sono le scene più riuscite e più vicine al riferimento; l'anello finale funziona
+  bene su desktop. Punti deboli: su mobile l'anello finale è piccolo e sta sopra il titolo invece che intorno; nel ventaglio su
+  mobile la carta attiva all'estremità destra esce in parte dallo schermo; la fluidità è stata verificata solo in Chromium headless
+  (72 livelli compositi in `preserve-3d`: su telefoni lenti va provata dal vivo); Safari e Firefox non provati.

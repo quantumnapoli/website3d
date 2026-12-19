@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lume — La carta che sta in fila</title>
+  <meta name="description" content="Lume è una carta di pagamento di fantasia: sei colori opachi, file di carte in piedi che si alzano al passaggio, una scelta che viene in primo piano.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Lume — La carta che sta in fila">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a0a09'/><circle cx='28' cy='36' r='17' fill='none' stroke='%23f3efe6' stroke-width='5'/><circle cx='42' cy='22' r='9' fill='%23f3efe6'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="lume-mark" viewBox="0 0 32 32">
+      <circle cx="14" cy="18" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <circle cx="21.5" cy="10.5" r="5" fill="currentColor"/>
+    </symbol>
+    <symbol id="lume-chip" viewBox="0 0 46 34">
+      <rect x="1" y="1" width="44" height="32" rx="6" fill="currentColor"/>
+      <path d="M1 12h14M1 22h14M31 12h14M31 22h14M15 1v32M31 1v32" fill="none" stroke="var(--chip-line, #0a0a09)" stroke-width="1.4"/>
+    </symbol>
+  </svg>
+
+  <div class="loader"><div class="loader__inner"><span>Lume</span><div class="loader__bar"><i></i></div></div></div>
+
+  <!-- Campo di carte in piedi: CSS 3D, generato da main.js. Decorativo. -->
+  <div class="field" aria-hidden="true">
+    <div class="field__cam"><div class="field__world"></div></div>
+  </div>
+
+  <header class="nav" data-theme="dark">
+    <a class="nav__logo" href="#hero" aria-label="Lume, torna all'inizio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#lume-mark"/></svg><span>Lume</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#scelta">La carta</a>
+      <a href="#chiaro">Ogni giorno</a>
+      <a href="#colori">Colori</a>
+      <a href="#strati">Strati</a>
+    </nav>
+    <a class="btn btn--small nav__cta" href="#colori" data-magnet>Scegli il colore</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: nome enorme, file di carte in piedi che riempiono la metà bassa -->
+    <section class="hero" id="hero">
+      <h1 class="hero__word" aria-label="Lume" data-depth="-0.7"><span class="hero__word-in" data-split>Lume</span></h1>
+      <div class="hero__row" data-depth="0.5">
+        <p class="hero__lead" data-reveal>Una carta di pagamento che sta al suo posto: in fila, in piedi, pronta quando la sfili.</p>
+        <p class="hero__hint" data-reveal><span class="only-fine">Passa sulle file</span><span class="only-touch">Sfiora le file</span><i aria-hidden="true"></i>poi scorri</p>
+      </div>
+    </section>
+
+    <!-- 2. SCELTA: pinned. La camera scorre lungo le file, una carta esce, si gira, mostra fronte e retro -->
+    <section class="scelta" id="scelta">
+      <div class="scelta__pin">
+        <div class="scelta__steps">
+          <article class="step" data-step="0">
+            <p class="kicker">01 · L'archivio</p>
+            <h2 class="step__title">Sei colori,<br><em>una fila</em> per ciascuno.</h2>
+            <p class="step__text">Scorri: la camera passa sopra le file come un dito sui dorsi dei libri. Quella giusta la riconosci dal colore.</p>
+          </article>
+          <article class="step" data-step="1">
+            <p class="kicker">02 · Fronte</p>
+            <h2 class="step__title">Davanti,<br>quasi <em>niente</em>.</h2>
+            <p class="step__text">Il chip, il tuo nome, il nostro segno. Nessun numero in vista, nessuna scritta in più.</p>
+          </article>
+          <article class="step" data-step="2">
+            <p class="kicker">03 · Retro</p>
+            <h2 class="step__title">Dietro,<br>quello che <em>serve</em>.</h2>
+            <p class="step__text">Numero, scadenza e codice stanno sul retro, in una riga sola. Li leggi tu, non chi ti sta accanto.</p>
+          </article>
+        </div>
+        <div class="scelta__gauge" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 3. CHIARO: scena perla. Telefono piatto, solidi opachi che sbordano dal riquadro -->
+    <section class="chiaro" id="chiaro" data-theme="light">
+      <div class="chiaro__copy">
+        <p class="kicker" data-reveal>Ogni giorno</p>
+        <h2 class="chiaro__title" data-split="words">Paghi, e torni a quello che stavi facendo.</h2>
+        <p class="chiaro__text" data-reveal>Avvicini la carta, il telefono segna la spesa, fine. L'app di Lume ha una schermata sola: quello che è uscito oggi.</p>
+        <a class="btn btn--dark" href="#colori" data-magnet data-reveal>Guarda i sei colori</a>
+      </div>
+      <div class="chiaro__stage">
+        <div class="chiaro__panel" data-depth="-0.5"></div>
+        <div class="obj obj--colonna" data-speed="-90"><img data-depth="-1.2" src="media/colonna.webp" width="760" height="609" alt="Cilindro scanalato color mattone" decoding="async"></div>
+        <div class="obj obj--anello" data-speed="-150"><img data-depth="-0.8" src="media/anello.webp" width="688" height="760" alt="Anello opaco verde salvia" decoding="async"></div>
+        <div class="tap" data-speed="60"><div class="tap__card" data-depth="0.6">
+          <svg class="tap__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#lume-mark"/></svg>
+          <svg class="tap__chip" viewBox="0 0 46 34" aria-hidden="true"><use href="#lume-chip"/></svg>
+        </div></div>
+        <div class="phone-wrap">
+          <div class="phone" data-depth="1">
+            <div class="phone__screen">
+              <p class="phone__top"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#lume-mark"/></svg>Oggi</p>
+              <p class="phone__sum">24,10 <span>€ usciti</span></p>
+              <ul class="phone__list">
+                <li><span>Forno Aurelia</span><b>4,20</b></li>
+                <li><span>Libreria Tre Soldi</span><b>18,00</b></li>
+                <li class="is-new"><span>Tram, linea 9</span><b>1,90</b></li>
+              </ul>
+              <p class="phone__ok"><i aria-hidden="true"></i>Pagato</p>
+            </div>
+          </div>
+        </div>
+        <div class="obj obj--cubo" data-speed="130"><img data-depth="2.2" src="media/cubo.webp" width="722" height="760" alt="Cubo opaco blu petrolio in bilico su uno spigolo" decoding="async"></div>
+        <div class="obj obj--monete" data-speed="210"><img data-depth="3" src="media/monete.webp" width="615" height="760" alt="Pila di dischi opachi color sabbia" decoding="async"></div>
+      </div>
+    </section>
+
+    <!-- 4. MANIFESTO: la carta passa davanti a una riga e dietro all'altra -->
+    <section class="manifesto" id="manifesto" data-theme="light">
+      <p class="manifesto__line manifesto__line--a" aria-hidden="true">Si fa notare</p>
+      <div class="manifesto__card-wrap" aria-hidden="true">
+        <div class="manifesto__shadow"></div>
+        <div class="manifesto__card">
+          <svg class="tap__mark" viewBox="0 0 32 32"><use href="#lume-mark"/></svg>
+          <svg class="tap__chip" viewBox="0 0 46 34"><use href="#lume-chip"/></svg>
+          <span>NOME COGNOME</span>
+        </div>
+      </div>
+      <p class="manifesto__line manifesto__line--b" aria-hidden="true">il meno possibile.</p>
+      <h2 class="sr-only">Si fa notare il meno possibile.</h2>
+      <p class="manifesto__text" data-reveal>Niente rilievi, niente lucido, niente arcobaleni. Una superficie opaca, un colore pieno e il bordo appena più chiaro che ne dice lo spessore.</p>
+    </section>
+
+    <!-- 5. COLORI: pinned. Le sei carte si aprono a ventaglio, il nome del colore sta dietro -->
+    <section class="colori" id="colori">
+      <div class="colori__pin">
+        <p class="kicker colori__kicker">Sei colori opachi</p>
+        <p class="colori__name" aria-hidden="true"><span>Sabbia</span></p>
+        <div class="colori__fan" role="group" aria-label="Scegli il colore della carta">
+          <button class="fan-card" type="button" data-color="sabbia" aria-pressed="false"><span class="sr-only">Sabbia</span></button>
+          <button class="fan-card" type="button" data-color="bronzo" aria-pressed="false"><span class="sr-only">Bronzo</span></button>
+          <button class="fan-card" type="button" data-color="petrolio" aria-pressed="false"><span class="sr-only">Petrolio</span></button>
+          <button class="fan-card" type="button" data-color="mattone" aria-pressed="false"><span class="sr-only">Mattone</span></button>
+          <button class="fan-card" type="button" data-color="salvia" aria-pressed="false"><span class="sr-only">Salvia</span></button>
+          <button class="fan-card" type="button" data-color="antracite" aria-pressed="false"><span class="sr-only">Antracite</span></button>
+        </div>
+        <div class="colori__foot">
+          <p class="colori__note" aria-live="polite"><b>Sabbia</b><span>Chiaro e caldo, come la carta da pacchi.</span></p>
+          <p class="colori__count" aria-hidden="true"><span>01</span> / 06</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. STRATI: pinned. La carta scelta si apre in quattro strati -->
+    <section class="strati" id="strati" data-theme="light">
+      <div class="strati__pin">
+        <div class="strati__copy">
+          <p class="kicker">Com'è fatta</p>
+          <h2 class="strati__title">Quattro strati,<br><em>uno</em> spessore.</h2>
+          <ol class="strati__list">
+            <li data-layer="3"><span>04</span><div><b>Chip</b><p>A filo della superficie: lo senti solo se lo cerchi.</p></div></li>
+            <li data-layer="2"><span>03</span><div><b>Incisione</b><p>Nome e segno scavati nel colore, senza inchiostro.</p></div></li>
+            <li data-layer="1"><span>02</span><div><b>Bordo</b><p>Un filo più chiaro tutto intorno: è lì che la riconosci in fila.</p></div></li>
+            <li data-layer="0"><span>01</span><div><b>Corpo</b><p>Colore pieno e opaco, lo stesso davanti e dietro.</p></div></li>
+          </ol>
+        </div>
+        <div class="strati__stage" aria-hidden="true">
+          <div class="stack">
+            <div class="stack__floor"></div>
+            <div class="layer layer--corpo"><i class="layer__tag">01</i></div>
+            <div class="layer layer--bordo"><i class="layer__tag">02</i></div>
+            <div class="layer layer--incisione"><i class="layer__tag">03</i>
+              <svg class="layer__mark" viewBox="0 0 32 32"><use href="#lume-mark"/></svg>
+              <span class="layer__name">NOME COGNOME</span>
+            </div>
+            <div class="layer layer--chip"><i class="layer__tag">04</i>
+              <svg class="layer__chip" viewBox="0 0 46 34"><use href="#lume-chip"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FINE: le carte tornano, disposte ad anello intorno al titolo -->
+    <section class="fine" id="fine">
+      <div class="fine__in">
+        <p class="kicker" data-reveal>La tua è qui in mezzo</p>
+        <h2 class="fine__title" data-split="words">Sfilala. Poi dimenticala.</h2>
+        <div class="fine__actions" data-reveal>
+          <a class="btn btn--light" href="#colori" data-magnet>Scegli il colore</a>
+          <a class="btn btn--ghost" href="#hero" data-magnet>Torna alle file</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. Lume è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+</body>
+</html>
