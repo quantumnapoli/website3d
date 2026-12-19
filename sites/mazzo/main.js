@@ -1,9 +1,10 @@
 // MAZZO — portfolio di un motion designer (Flat Depth Collection Vol. 03).
-// Cuore: una ruota di carte con spessore che gira con scroll e trascinamento; la carta in cima si solleva,
-// si gira sul retro e viene a tutto schermo. Il titolo ha due livelli (pieno e contorno) che ondeggiano
-// e un rettangolo rosso che lo attraversa e lo inverte con clip-path.
+// Cuore: una ruota di carte con spessore vero (CSS 3D) che gira con scroll e lancio; la carta in cima si solleva,
+// si gira e cresce fino a diventare la pagina del progetto. Il titolo ha due livelli (pieno e contorno) che ondeggiano
+// e un rettangolo rosso che lo attraversa e lo inverte con clip-path. L'apertura è il mazzo stesso: sfoglio,
+// taglio, ventaglio e lancio. Ogni scena ha un gesto di carte: cascata, lancio, castello, stesa, ventaglio.
 import {
-  gsap, ScrollTrigger, smoothScroll, createPointer, depthLayers, progress, preload, boot, customCursor,
+  gsap, ScrollTrigger, smoothScroll, createPointer, depthLayers, progress, preload, customCursor,
   clamp, lerp, span, ease, finePointer, reducedMotion,
 } from './_shared/engine/flat/index.js';
 
@@ -36,7 +37,6 @@ const P = [
   { r: '10', s: 'dot', name: 'Passo Uno', kind: 'Loop', year: '2024', bg: INK, fg: WHITE, sb: GREY, sf: INK, art: 'steps',
     what: 'Una serie di loop che mostrano il fotogramma prima e quello dopo. Fatti per spiegare il mestiere a chi non lo conosce.', role: 'Idea e animazione', out: 'Otto loop verticali' },
 ];
-const DECK = [0, 1, 2, 4, 8];
 
 const SUIT = {
   tri: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 9h-9z"/></svg>',
@@ -53,40 +53,87 @@ const ART = {
   dots: () => svg(`${[46, 70, 94].map((y, j) => [26, 50, 74].map((x, i) => (i === 1 && j === 1 ? `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${INK}" stroke-width="1.5"/>` : `<circle cx="${x}" cy="${y}" r="8.5" fill="${INK}"/>`)).join('')).join('')}<circle cx="59" cy="60" r="8.5" fill="${RED}"/>`),
   steps: () => svg(`${[0, 1, 2, 3, 4].map((i) => `<rect x="${12 + i * 10}" y="${34 + i * 12}" width="36" height="26" rx="4" fill="${i === 4 ? WHITE : INK}" stroke="${i === 2 ? RED : WHITE}" stroke-width="2"/>`).join('')}`),
 };
-const BACK = svg(`<g fill="${WHITE}" opacity=".5">${Array.from({ length: 77 }, (_, k) => { const x = 20 + (k % 7) * 10, y = 20 + Math.floor(k / 7) * 10; return `<path d="M${x} ${y - 2.6} ${x + 2.6} ${y} ${x} ${y + 2.6} ${x - 2.6} ${y}z"/>`; }).join('')}</g><rect x="33" y="50" width="34" height="40" rx="6" fill="${INK}" stroke="${WHITE}" stroke-width="1.2"/><circle cx="50" cy="70" r="7.5" fill="${RED}"/>`);
-
+const SIDES = '<i class="slab"></i><i class="sd sd--l"></i><i class="sd sd--r"></i>';
 const face = (p) => `<span class="face" style="--bg:${p.bg};--fg:${p.fg}">${p.img ? `<img src="media/${p.img}.webp" alt="${p.alt}" width="880" height="1168" decoding="async" draggable="false">` : ART[p.art]()}<span class="idx"><b>${p.r}</b>${SUIT[p.s]}</span><span class="idx idx--b"><b>${p.r}</b>${SUIT[p.s]}</span></span>`;
-function makeCard(p, tag = 'div') {
+// carta con spessore vero: fronte, retro, una lamina in mezzo e i due fianchi
+const cardHTML = (p, thick = true) => `<span class="card__shadow"></span><span class="card__body">${thick ? SIDES + '<span class="card__rear cback"></span>' : ''}${face(p)}</span>`;
+function makeCard(p, { tag = 'div', thick = true } = {}) {
   const el = document.createElement(tag);
-  el.className = 'card';
-  el.innerHTML = `<span class="card__shadow"></span><span class="card__body">${face(p)}</span>`;
+  el.className = 'card' + (thick ? ' card--3d' : '');
+  el.innerHTML = cardHTML(p, thick);
   return el;
 }
-const sheetHTML = (p, n) => `<article class="sheet" style="--bg:${p.sb};--fg:${p.sf}">
-  <div class="sheet__top" data-in><span class="sheet__rank">${p.r}${SUIT[p.s]}</span><span>${n || 'Carta ' + p.r + ' di 10'}</span></div>
-  <div class="sheet__main"><p class="sheet__kind" data-in>${p.kind} · ${p.year}</p><h3 class="sheet__name" data-in>${p.name.split(' ').map((w) => `<span>${w}</span>`).join('')}</h3><p class="sheet__what" data-in>${p.what}</p></div>
+const sheetHTML = (p) => `<article class="sheet" style="--bg:${p.sb};--fg:${p.sf}">
+  <div class="sheet__top" data-in><span class="sheet__rank">${p.r}${SUIT[p.s]}</span><span>Carta ${p.r} di 10</span></div>
+  <div class="sheet__main"><p class="sheet__kind" data-in>${p.kind} · ${p.year}</p><h3 class="sheet__name" aria-label="${p.name}">${p.name.split(' ').map((w) => `<span class="ln" aria-hidden="true"><span>${w}</span></span>`).join('')}</h3><p class="sheet__what" data-in>${p.what}</p></div>
   <dl class="sheet__meta" data-in><div><dt>Ruolo</dt><dd>${p.role}</dd></div><div><dt>Consegna</dt><dd>${p.out}</dd></div><div><dt>Anno</dt><dd>${p.year}</dd></div></dl>
-  <div class="sheet__art" data-in><div class="card"><span class="card__shadow"></span><span class="card__body">${face(p)}</span></div></div>
+  <div class="sheet__art"><div class="card card--3d">${cardHTML(p)}</div></div>
 </article>`;
+const elastic = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + Math.pow(2, -9 * t) * Math.sin((t * 9 - 0.75) * 2.0944));
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
 
 /* ------------------------------------------------------------------ base */
+const root = document.documentElement;
 const lenis = smoothScroll();
 const pointer = createPointer({ smooth: 0.09 });
-const cursorDot = customCursor();
-if (cursorDot) { cursorDot.style.opacity = 0; window.addEventListener('pointermove', () => { cursorDot.style.opacity = 1; }, { once: true, passive: true }); }
-const hero = $('#hero');
+const hero = $('#hero'), heroPin = $('.hero__pin');
 depthLayers(hero, pointer, { strength: 14 });
 
+// cursore con stati: punto, anello sugli elementi attivi, etichetta sul gesto disponibile
+const cursorDot = customCursor();
+if (cursorDot) {
+  cursorDot.innerHTML = '<span></span>';
+  const lab = cursorDot.firstChild;
+  cursorDot.style.opacity = 0;
+  window.addEventListener('pointermove', () => { cursorDot.style.opacity = 1; }, { once: true, passive: true });
+  document.addEventListener('pointerover', (e) => {
+    const h = e.target.closest && e.target.closest('[data-cursor]');
+    const txt = h ? h.dataset.cursor : '';
+    if (txt) lab.textContent = txt;
+    cursorDot.classList.toggle('has-label', !!txt);
+  });
+  window.addEventListener('pointerdown', () => cursorDot.classList.add('is-down'));
+  window.addEventListener('pointerup', () => cursorDot.classList.remove('is-down'));
+}
+
 const inView = new Map();
-const io = new IntersectionObserver((es) => es.forEach((e) => inView.set(e.target.id, e.isIntersecting)), { rootMargin: '10% 0px' });
+const io = new IntersectionObserver((es) => es.forEach((e) => { inView.set(e.target.id, e.isIntersecting); e.target.classList.toggle('is-off', !e.isIntersecting); }), { rootMargin: '12% 0px' });
 $$('main section[id]').forEach((s) => { inView.set(s.id, true); io.observe(s); });
 
-let scrollVel = 0, lastY = window.scrollY;
+let scrollVel = 0, lastY = window.scrollY, vh = window.innerHeight, vw = window.innerWidth;
+const RR = () => parseFloat(getComputedStyle(root).getPropertyValue('--rr')) || 28;
+
+// titoli a lettere: entrano da sotto una maschera e si deformano con la velocità di scroll
+function splitChars(el) {
+  const txt = el.textContent.trim();
+  el.innerHTML = txt.split(' ').map((w) => `<span class="kw">${[...w].map((ch) => `<i class="k">${ch}</i>`).join('')}</span>`).join(' ');
+  return $$('.k', el);
+}
+function drawChars(chs, v, t, enter, dir = 1) {
+  const av = Math.min(Math.abs(v), 60);
+  for (let i = 0; i < chs.length; i++) {
+    const e = elastic(span(enter * 1.5 - i * 0.05, 0, 1));
+    const sy = 1 + av * 0.011 * (0.55 + 0.45 * Math.sin(t * 7 + i * 0.9));
+    chs[i].style.transform = `translate3d(0,${f1((1 - e) * 112 * dir)}%,0) skewX(${f1(-v * 0.42)}deg) scaleY(${f3(sy)})`;
+  }
+}
+const enterState = (id, at = 'top 62%') => {
+  const s = { k: reducedMotion ? 1 : 0 };
+  if (!reducedMotion) ScrollTrigger.create({ trigger: id, start: at, onEnter: () => gsap.to(s, { k: 1, duration: 1.3, ease: 'none', overwrite: true }), onLeaveBack: () => gsap.to(s, { k: 0, duration: 0.4, ease: 'none', overwrite: true }) });
+  return s;
+};
+
+/* ------------------------------------------------------------------ apertura: stato condiviso con titolo e ruota */
+// load: contatore vero 0..1 · cut/swap: taglio del mazzo · spread: 0 mazzo chiuso, .2 ventaglio, 1 ruota · flip: carte scoperte
+// shift: 1 mazzo al centro, 0 ruota al suo posto · tilt: mazzo visto di tre quarti · red: 0 rosso a tutto schermo, 1 rettangolo del titolo
+const I = reducedMotion
+  ? { load: 0, press: 0, cut: 0, swap: 0, spread: 1, flip: 1, shift: 0, tilt: 0, gate: 1, red: 1, title: 1, num: 0, done: false }
+  : { load: 0, press: 0, cut: 0, swap: 0, spread: 0, flip: 0, shift: 1, tilt: 1, gate: 0, red: 0, title: 0, num: 0, done: false };
 
 /* ------------------------------------------------------------------ 1a. titolo deformato */
 const title = $('#title');
 const WORD = 'Movimento';
-const T = { layers: [], rect: $('.title__rect'), inv: $('.title__inv'), w: 0, h: 0, fs: 100, rw: 0, n: WORD.length };
+const T = { layers: [], rect: $('.title__rect'), inv: $('.title__inv'), w: 0, h: 0, fs: 100, rw: 0, n: WORD.length, ox: 0, oy: 0 };
 (function buildTitle() {
   const mk = (parent, cls) => {
     const d = document.createElement('div');
@@ -102,92 +149,118 @@ const T = { layers: [], rect: $('.title__rect'), inv: $('.title__inv'), w: 0, h:
   T.layers = [[l0b, l0i], [l1b, l1i]];
 })();
 function fitTitle() {
-  const vh = hero.querySelector('.hero__pin').clientHeight, nav = narrow() ? 58 : 68;
-  const top = nav + vh * (narrow() ? 0.105 : 0.07), h = vh * (narrow() ? 0.17 : 0.25);
+  const ph = heroPin.clientHeight, nav = narrow() ? 58 : 68;
+  const top = nav + ph * (narrow() ? 0.105 : 0.07), h = ph * (narrow() ? 0.17 : 0.25);
   hero.style.setProperty('--title-top', top + 'px');
   hero.style.setProperty('--title-h', h + 'px');
   title.style.fontSize = '100px';
   const natural = $('.tl', title).getBoundingClientRect().width || 760;
-  T.w = title.clientWidth; T.h = h;
+  T.w = title.clientWidth; T.h = h; T.ox = title.offsetLeft; T.oy = top;
   T.fs = Math.min(100 * (T.w * 0.96) / natural, h * 0.62);
   title.style.fontSize = T.fs + 'px';
   T.rw = T.fs * 1.5;
   T.rect.style.width = T.rw + 'px';
 }
-let heroP = 0, introK = reducedMotion ? 1 : 0;
+let heroP = 0;
 function drawTitle(p, t) {
-  const v = clamp(scrollVel, -60, 60);
+  const v = clamp(scrollVel, -70, 70), av = Math.abs(v);
   const calm = reducedMotion ? 0 : 1;
-  const amp = (0.085 + Math.min(Math.abs(v) * 0.004, 0.2) + Math.abs(p.sy) * 0.05) * T.fs * (0.25 + 0.75 * calm);
+  const amp = (0.085 + Math.min(av * 0.006, 0.3) + Math.abs(p.sy) * 0.05) * T.fs * (0.25 + 0.75 * calm);
   const ph = t * 0.9 * calm + heroP * 14 + p.sx * 1.2;
   // il rettangolo attraversa il titolo: scroll, un respiro autonomo e il puntatore
   const rx = clamp(lerp(0.3, 0.74, heroP) + Math.sin(t * 0.42) * 0.07 * calm + p.sx * 0.07, 0.02, 0.98);
-  const x = rx * T.w - T.rw / 2;
-  T.rect.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scaleY(${introK.toFixed(3)})`;
-  T.inv.style.clipPath = `inset(0 ${(T.w - x - T.rw).toFixed(1)}px ${((1 - introK) * T.h).toFixed(1)}px ${x.toFixed(1)}px)`;
+  const x = rx * T.w - T.rw / 2, k = I.red, pad = 60;
+  // in apertura lo stesso rettangolo riempie lo schermo e poi si stringe fino alla sua misura
+  const bx = lerp(-T.ox - pad, x, k), by = lerp(-T.oy - pad, 0, k), bw = lerp(vw + pad * 2, T.rw, k), bh = lerp(heroPin.clientHeight + pad * 2, T.h, k);
+  T.rect.style.transform = `translate3d(${f1(bx)}px,${f1(by)}px,0) scale(${f3(bw / T.rw)},${f3(bh / T.h)})`;
+  T.inv.style.clipPath = `inset(${f1(by)}px ${f1(T.w - bx - bw)}px ${f1(T.h - by - bh)}px ${f1(bx)}px)`;
   const swap = Math.cos(t * 0.5 * calm + heroP * 9) * 0.19 * T.fs;
+  const mx = (p.sx * 0.5 + 0.5) * vw - T.ox;                       // il puntatore gonfia le lettere vicine
   for (let L = 0; L < 2; L++) {
     const sg = L ? -1 : 1;
     const [a, b] = T.layers[L];
     for (let i = 0; i < T.n; i++) {
       const u = i / (T.n - 1);
       const d = (u - (rx - 0.02)) / 0.17, near = Math.exp(-d * d);     // la lettera si piega dove passa il rettangolo
-      const ty = sg * (swap + amp * Math.sin(ph + u * 4.4)) + (1 - introK) * T.fs * 0.9 * (L ? 1 : -1);
-      const sy = 1 + sg * 0.2 * Math.sin(ph * 0.8 + u * 3.1) + near * 0.22;
-      const sk = -9 - v * 0.28 + sg * near * 9;
-      const tr = `translate3d(0,${ty.toFixed(1)}px,0) skewX(${sk.toFixed(1)}deg) scaleY(${sy.toFixed(3)})`;
+      const dm = (u * T.w * 0.9 + T.w * 0.05 - mx) / (T.w * 0.14), bulge = p.active ? Math.exp(-dm * dm) * (0.5 - p.sy * 0.5) : 0;
+      const e = I.title >= 1 ? 1 : elastic(span(I.title * 1.45 - i * 0.05, 0, 1));
+      const ty = sg * (swap + amp * Math.sin(ph + u * 4.4)) + (1 - e) * T.fs * 1.5 * (L ? 1 : -1);
+      const sy = (1 + sg * 0.2 * Math.sin(ph * 0.8 + u * 3.1) + near * 0.22 + bulge * 0.3 + av * 0.012 * (0.5 + 0.5 * Math.sin(u * 9 + t * 5))) * (1 + (1 - e) * 1.4) * Math.min(1, Math.max(0, e) * 5);
+      const sk = -9 - v * 0.5 + sg * near * 9 - (1 - e) * 38;
+      const tr = `translate3d(0,${f1(ty)}px,0) skewX(${f1(sk)}deg) scale(${f3(1 - Math.min(av * 0.0025, 0.12))},${f3(sy)})`;
       a[i].style.transform = tr; b[i].style.transform = tr;
     }
   }
 }
 
 /* ------------------------------------------------------------------ 1b. ruota di carte */
-const wheel = $('#wheel'), wheelCards = $('#wheelCards'), ring = $('.wheel__ring'), wheelName = $('#wheelName');
+const wheel = $('#wheel'), wheelCards = $('#wheelCards'), ring = $('.wheel__ring'), hub = $('.wheel__hub'), wheelName = $('#wheelName');
 const N = P.length, STEP = 360 / N;
-const W = { cw: 240, ch: 336, R: 420, scroll: 0, drag: 0, vel: 0, intro: reducedMotion ? 0 : 150, gate: reducedMotion ? 1 : 0, dragging: false, moved: false, active: -1, tween: null };
+const W = { cw: 240, ch: 336, R: 420, shift0: 0, scroll: 0, drag: 0, vel: 0, om: 0, prev: 0, intro: reducedMotion ? 0 : 252, dragging: false, moved: false, active: -1, tween: null, hov: -1 };
 const cards = P.map((p, i) => {
-  const el = makeCard(p, 'button');
+  const el = makeCard(p, { tag: 'button' });
   el.type = 'button';
   el.dataset.hover = '';
   el.setAttribute('aria-label', `${p.name}, ${p.kind.toLowerCase()}. Apri la scheda`);
+  el.addEventListener('pointerenter', () => { W.hov = i; });
+  el.addEventListener('pointerleave', () => { if (W.hov === i) W.hov = -1; });
   wheelCards.appendChild(el);
-  return { el, body: $('.card__body', el), shadow: $('.card__shadow', el), i, z: -1, a: 0 };
+  return { el, body: $('.card__body', el), shadow: $('.card__shadow', el), i, a: 0, lean: 0, lv: 0, hv: 0, k: 95 + (i * 37 % 5) * 16 };
 });
 function layoutWheel() {
-  const vw = window.innerWidth, vh = hero.querySelector('.hero__pin').clientHeight;
-  W.cw = clamp(narrow() ? vw * 0.44 : Math.min(vw * 0.17, vh * 0.27), 130, 290);
+  const ph = heroPin.clientHeight;
+  W.cw = clamp(narrow() ? vw * 0.44 : Math.min(vw * 0.17, ph * 0.27), 130, 290);
   W.ch = W.cw * 1.4; W.R = W.cw * 1.75;
-  const top = vh * (narrow() ? 0.44 : 0.415);
+  const top = ph * (narrow() ? 0.44 : 0.415);
+  W.shift0 = ph * 0.47 - (top + W.ch / 2);
   hero.style.setProperty('--cw', W.cw + 'px');
   hero.style.setProperty('--cy', (top + W.ch / 2 + W.R) + 'px');
   hero.style.setProperty('--hub', (W.R - W.ch / 2 - W.cw * 0.06) + 'px');
+  wheelCards.style.transformOrigin = `0 ${-W.R}px`;
 }
 const wheelRot = () => W.intro + W.scroll + W.drag;
-function drawWheel(p) {
-  if (!W.dragging) {
-    W.drag += W.vel; W.vel *= 0.93;
-    if (Math.abs(W.vel) < 0.06 && Math.abs(scrollVel) < 0.6 && !W.tween && W.intro === 0) {
-      const rot = W.scroll + W.drag;                       // a riposo la ruota si ferma su una carta
-      W.drag += (Math.round(rot / STEP) * STEP - rot) * 0.09;
-    }
+function drawWheel(p, dt) {
+  // fisica: inerzia dopo il lancio, poi una molla che la ferma su una carta con un piccolo rimbalzo
+  if (!W.dragging && !W.tween) {
+    W.drag += W.vel * dt;
+    if (Math.abs(W.vel) > 90) W.vel *= Math.exp(-dt * 1.25);
+    else if (I.done && Math.abs(scrollVel) < 0.6) {
+      const r = W.scroll + W.drag, target = Math.round(r / STEP) * STEP;
+      W.vel += ((target - r) * 90 - W.vel * 11) * dt;
+    } else W.vel *= Math.exp(-dt * 5);
   }
   const rot = wheelRot();
+  W.om += (clamp((rot - W.prev) / dt, -1600, 1600) - W.om) * Math.min(1, dt * 12); W.prev = rot;
+  const om = reducedMotion ? 0 : W.om;
+  const th = W.cw * 0.05, closed = 1 - clamp(I.spread / 0.2), bank = clamp(om * 0.018, -15, 15), rad = Math.min(Math.abs(om) * 0.035, W.cw * 0.11);
+  const leanTo = clamp(-om * 0.032, -22, 22);
   let best = 0, bestD = 999;
   for (const c of cards) {
-    const a = wrap180(c.i * STEP + rot), d = Math.abs(a);
+    const off = wrap180(c.i * STEP + rot), d = Math.abs(off), a = off * I.spread;
     c.a = a;
     if (d < bestD) { bestD = d; best = c.i; }
-    const lift = ease(1 - clamp(d / STEP)) * W.gate;
-    c.el.style.transform = `rotate(${a.toFixed(2)}deg) translate3d(0,${(-W.R).toFixed(1)}px,0)`;
-    c.body.style.transform = `translate3d(0,${(-lift * W.ch * 0.13).toFixed(1)}px,0) rotateX(${(lift * (7 - p.sy * 9)).toFixed(2)}deg) rotateY(${(lift * p.sx * 13).toFixed(2)}deg) scale(${(1 + lift * 0.12).toFixed(3)})`;
+    // ogni carta ha la sua molla: in curva resta indietro e oscilla quando la ruota si ferma
+    c.lv += ((leanTo - c.lean) * c.k - c.lv * 8.5) * dt; c.lean += c.lv * dt;
+    c.hv += ((W.hov === c.i && !W.dragging ? 1 : 0) - c.hv) * Math.min(1, dt * 10);
+    const lift = ease(1 - clamp(d / STEP)) * I.gate;
+    // ordine nel mazzo chiuso (0 = in cima), usato da sfoglio, taglio e ventaglio
+    const o = clamp(Math.round(d / STEP) * 2 - (off > 0 ? 1 : 0), 0, 10), top = o < 5;
+    const oz = top ? o + 5 * I.swap : o - 5 * I.swap;
+    const z = lerp((5 - d / STEP) * th, (10 - oz) * th * (1.25 - I.press * 0.5), closed);
+    const xr = I.load * 13.5 - (10 - o) - 1, rf = xr > 0 && xr < 2 && closed > 0.5 ? Math.sin(Math.PI * xr / 2) : 0;
+    const cut = (top ? 1 : -1) * I.cut;
+    const fk = ease(span(I.flip * 1.5 - o * 0.05, 0, 1));
+    c.el.style.transform = `rotate(${f2(a)}deg) translate3d(${f1(cut * W.cw * 0.6)}px,${f1(-W.R - rad - rf * W.ch * 0.34 + I.press * 6)}px,${f1(z + rf * W.ch * 0.5 + Math.abs(cut) * (top ? 30 : 0))}px) rotate(${f2(c.lean * I.spread + cut * 7)}deg)`;
+    c.body.style.transform = `translate3d(0,${f1(-lift * W.ch * 0.1 - c.hv * (1 - lift) * W.ch * 0.05)}px,${f1(lift * W.cw * 0.42 + c.hv * W.cw * 0.07)}px) rotateX(${f2(lift * (7 - p.sy * 9) + rf * 62)}deg) rotateY(${f2(180 * (1 - fk) + bank * (1 - closed) + lift * p.sx * 13)}deg)`;
     // ombra: sempre verso il basso a destra sullo schermo, più lunga quando la carta si stacca
-    const ox = W.cw * 0.035 + lift * (W.cw * 0.09 - p.sx * 14), oy = W.cw * 0.045 + lift * (W.cw * 0.12 - p.sy * 10);
-    const ar = -a * Math.PI / 180, cs = Math.cos(ar), sn = Math.sin(ar);
-    c.shadow.style.transform = `translate3d(${(ox * cs - oy * sn).toFixed(1)}px,${(ox * sn + oy * cs - lift * W.ch * 0.05).toFixed(1)}px,0) scale(${(1 + lift * 0.05).toFixed(3)})`;
-    const z = 200 - Math.round(d);
-    if (z !== c.z) { c.z = z; c.el.style.zIndex = z; }
+    const ox = W.cw * 0.035 + lift * (W.cw * 0.09 - p.sx * 14), oy = W.cw * 0.045 + lift * (W.cw * 0.12 - p.sy * 10) + rf * W.cw * 0.2;
+    const ar = -(a + c.lean) * Math.PI / 180, cs = Math.cos(ar), sn = Math.sin(ar);
+    c.shadow.style.transform = `translate3d(${f1(ox * cs - oy * sn)}px,${f1(ox * sn + oy * cs)}px,0) scale(${f3(1 + lift * 0.05)})`;
   }
-  ring.style.transform = `rotate(${rot.toFixed(2)}deg)`;
+  wheel.style.transform = `translate3d(0,${f1(I.shift * W.shift0)}px,${f1(I.shift * 230)}px)`;
+  wheelCards.style.transform = `rotateX(${f2(I.tilt * 54)}deg)`;
+  hub.style.transform = `scale(${f3(1 - I.shift)})`;
+  ring.style.transform = `rotate(${f2(rot)}deg)`;
   if (best !== W.active) {
     W.active = best;
     wheelName.textContent = `${P[best].r} · ${P[best].name}`;
@@ -198,31 +271,41 @@ function spinBy(deg) {
   if (W.tween) W.tween.kill();
   W.vel = 0;
   const to = Math.round((W.scroll + W.drag + deg) / STEP) * STEP - W.scroll;
-  W.tween = gsap.to(W, { drag: to, duration: reducedMotion ? 0.01 : 0.7, ease: 'power3.out', onComplete: () => { W.tween = null; } });
+  W.tween = gsap.to(W, { drag: to, duration: reducedMotion ? 0.01 : 0.85, ease: 'back.out(1.5)', onComplete: () => { W.tween = null; } });
 }
-// trascinamento orizzontale con inerzia (mouse e dito)
-let px = 0, py = 0, lastDx = 0;
+// trascinamento rotatorio attorno al centro della ruota, con lancio (mouse e dito)
+const G = { cx: 0, cy: 0, ang: 0, x: 0, y: 0, log: [] };
+const angAt = (e) => Math.atan2(e.clientY - G.cy, e.clientX - G.cx) * 57.2958;
 wheel.addEventListener('pointerdown', (e) => {
-  if (e.button > 0) return;
-  W.dragging = true; W.moved = false; W.vel = 0; lastDx = 0; px = e.clientX; py = e.clientY;
+  if (e.button > 0 || !I.done) return;
+  const r = wheel.getBoundingClientRect();
+  G.cx = r.left; G.cy = r.top; G.ang = angAt(e); G.x = e.clientX; G.y = e.clientY; G.log = [];
+  W.dragging = true; W.moved = false; W.vel = 0;
   if (W.tween) { W.tween.kill(); W.tween = null; }
 });
 window.addEventListener('pointermove', (e) => {
   if (!W.dragging) return;
-  const dx = e.clientX - px;
-  if (!W.moved && Math.abs(dx) < 7) return;
-  if (!W.moved) { W.moved = true; wheel.classList.add('is-drag'); }
-  const d = dx / W.R * 57.3;
-  W.drag += d; lastDx = lerp(lastDx, d, 0.5); px = e.clientX;
+  if (!W.moved && Math.hypot(e.clientX - G.x, e.clientY - G.y) < 7) return;
+  if (!W.moved) { W.moved = true; wheel.classList.add('is-drag'); G.ang = angAt(e); }
+  const a = angAt(e), d = wrap180(a - G.ang);
+  G.ang = a; W.drag += d;
+  const now = performance.now();
+  G.log.push([now, d]);
+  while (G.log.length && now - G.log[0][0] > 110) G.log.shift();
 }, { passive: true });
 const endDrag = () => {
   if (!W.dragging) return;
   W.dragging = false; wheel.classList.remove('is-drag');
-  if (W.moved) W.vel = clamp(lastDx, -9, 9);
+  if (W.moved && G.log.length > 1 && !reducedMotion) {
+    const dtm = Math.max(30, performance.now() - G.log[0][0]);
+    W.vel = clamp(G.log.reduce((s, l) => s + l[1], 0) / dtm * 1350, -1600, 1600);
+  }
 };
 window.addEventListener('pointerup', endDrag);
 window.addEventListener('pointercancel', endDrag);
+hero.addEventListener('wheel', (e) => { if (I.done && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) W.vel = clamp(W.vel - e.deltaX * 3, -1200, 1200); }, { passive: true });
 cards.forEach((c) => c.el.addEventListener('click', (e) => {
+  if (!I.done) return;
   if (W.moved && e.detail) { W.moved = false; return; }
   if (Math.abs(c.a) < STEP * 0.45) openViewer(c.i, c);
   else spinBy(-c.a);
@@ -232,205 +315,337 @@ $('.arrow--next').addEventListener('click', () => spinBy(-STEP));
 
 progress(hero, (p) => { heroP = p; W.scroll = -p * STEP * (N - 1); }, { end: '+=260%', pin: true });
 
-/* ------------------------------------------------------------------ viewer: la carta si gira e viene a tutto schermo */
-const viewer = $('#viewer'), vFlip = $('#viewerFlip'), vPanel = $('#viewerPanel'), vClose = $('#viewerClose');
-const V = { open: false, tl: null, src: null, art: null };
+/* ------------------------------------------------------------------ viewer: un solo flip continuo, la carta cresce fino a diventare la pagina */
+const viewer = $('#viewer'), vf = $('#vf'), vfFront = $('#vfFront'), vfBack = $('#vfBack'), vClose = $('#viewerClose');
+const V = { open: false, k: 0, tw: null, src: null, art: null, items: [], lines: [], cx: 0, cy: 0, a: 0, s0: 1 };
+function drawViewer() {
+  const k = V.k, e = ease(k), g = ease(span(k, 0.34, 1));
+  const px = lerp(V.cx, vw / 2, e), py = lerp(V.cy, vh / 2, e);
+  const sc = lerp(V.s0, 1.5, ease(span(k, 0, 0.5)));
+  const w = lerp(W.cw * sc, vw, g), h = lerp(W.ch * sc, vh, g), r = lerp(W.cw * 0.08 * sc, 0, g);
+  if (k >= 1) { vf.style.transform = 'none'; vfBack.style.transform = 'none'; vfBack.style.clipPath = 'none'; vfFront.style.visibility = 'hidden'; }
+  else {
+    vfFront.style.visibility = '';
+    vfBack.style.transform = '';
+    vf.style.transform = `translate3d(${f1(px)}px,${f1(py)}px,${f1(Math.sin(k * Math.PI) * 90)}px) rotate(${f2(V.a * (1 - e))}deg) rotateY(${f2(180 * e)}deg) translate3d(${f1(-px)}px,${f1(-py)}px,0)`;
+    vfFront.style.transform = `translate3d(${f1(px - W.cw / 2)}px,${f1(py - W.ch / 2)}px,1px) scale(${f3(w / W.cw)},${f3(h / W.ch)})`;
+    const lx = vw - px;                                   // il retro è specchiato: la finestra resta centrata sul perno
+    vfBack.style.clipPath = `inset(${f1(py - h / 2)}px ${f1(vw - lx - w / 2)}px ${f1(vh - py - h / 2)}px ${f1(lx - w / 2)}px round ${f1(r)}px)`;
+  }
+  V.items.forEach((el, i) => {
+    const q = ease(span(k, 0.66 + i * 0.03, 0.9 + i * 0.03));
+    el.style.opacity = f3(q); el.style.transform = `translate3d(0,${f1((1 - q) * 30)}px,0)`;
+  });
+  V.lines.forEach((el, i) => { el.style.transform = `translate3d(0,${f1((1 - ease(span(k, 0.6 + i * 0.06, 0.95))) * 108)}%,0)`; });
+  vClose.style.opacity = f3(span(k, 0.85, 1));
+}
 function openViewer(i, c) {
   if (V.open) return;
   V.open = true; V.src = c;
   const p = P[i], r = c.body.getBoundingClientRect();
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, vw = window.innerWidth, vh = window.innerHeight;
+  vw = window.innerWidth; vh = window.innerHeight;
+  V.cx = r.left + r.width / 2; V.cy = r.top + r.height / 2; V.a = c.a + c.lean; V.s0 = clamp(r.height / W.ch, 1, 1.4);
   viewer.hidden = false;
   viewer.style.setProperty('--cw', W.cw + 'px');
-  Object.assign(vFlip.style, { width: W.cw + 'px', height: W.ch + 'px', left: cx - W.cw / 2 + 'px', top: cy - W.ch / 2 + 'px' });
-  $('.flip__front', vFlip).innerHTML = face(p);
-  $('.flip__back', vFlip).innerHTML = `<span class="vback" style="--bg:${p.sb};--fg:${p.sf}"><b>${p.r}</b></span>`;
-  vPanel.innerHTML = sheetHTML(p);
-  V.art = $('.sheet__art .card', vPanel);
+  vfFront.innerHTML = face(p);
+  vfBack.innerHTML = sheetHTML(p);
+  V.art = $('.sheet__art .card', vfBack);
+  V.items = [...$$('[data-in]', vfBack), V.art];
+  V.lines = $$('.sheet__name .ln > span', vfBack);
   c.el.style.visibility = 'hidden';
   if (lenis) lenis.stop();
-  document.documentElement.style.overflow = 'hidden';
-  const S = Math.min(vh * 0.66 / W.ch, vw * 0.8 / W.cw);
-  const items = $$('[data-in]', vPanel);
-  gsap.set(vFlip, { x: 0, y: 0, rotation: c.a, rotationY: 0, scale: 1.12 });
-  gsap.set(vPanel, { visibility: 'hidden', scaleX: 1, scaleY: 1 });
-  gsap.set(items, { autoAlpha: 0 });
-  V.tl = gsap.timeline({ paused: true, onReverseComplete: closed })
-    .to(vFlip, { x: vw / 2 - cx, y: vh / 2 - cy, rotation: 0, rotationY: 180, scale: S, duration: 0.85, ease: 'power3.inOut' })
-    .set(vPanel, { visibility: 'visible' })
-    .fromTo(vPanel, { scaleX: W.cw * S / vw, scaleY: W.ch * S / vh }, { scaleX: 1, scaleY: 1, duration: 0.55, ease: 'power3.inOut' })
-    .fromTo(items, { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.5, ease: 'power3.out' }, '-=0.12')
-    .to(vClose, { opacity: 1, duration: 0.3 }, '<');
-  if (reducedMotion) V.tl.progress(1); else V.tl.play();
+  root.style.overflow = 'hidden';
+  V.k = 0; drawViewer();
+  if (V.tw) V.tw.kill();
+  V.tw = gsap.to(V, { k: 1, duration: reducedMotion ? 0.01 : 1.15, ease: 'power1.inOut', onUpdate: drawViewer });
   vClose.focus({ preventScroll: true });
 }
 function closeViewer() {
-  if (!V.open || !V.tl) return;
-  if (reducedMotion) { V.tl.progress(0); closed(); } else V.tl.timeScale(1.5).reverse();
+  if (!V.open) return;
+  if (V.tw) V.tw.kill();
+  V.tw = gsap.to(V, { k: 0, duration: reducedMotion ? 0.01 : 0.95, ease: 'power1.inOut', onUpdate: drawViewer, onComplete: closed });
 }
 function closed() {
-  viewer.hidden = true; vPanel.innerHTML = ''; V.art = null;
+  viewer.hidden = true; vfBack.innerHTML = ''; vfFront.innerHTML = ''; V.art = null; V.items = []; V.lines = [];
   if (V.src) { V.src.el.style.visibility = ''; V.src.el.focus({ preventScroll: true }); }
-  document.documentElement.style.overflow = '';
+  root.style.overflow = '';
   if (lenis) lenis.start();
-  V.open = false; V.tl = null;
+  V.open = false; V.tw = null;
 }
 vClose.addEventListener('click', closeViewer);
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeViewer(); });
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeViewer();
+  if (V.open || !I.done || !/^Arrow(Left|Right)$/.test(e.key)) return;
+  const dir = e.key === 'ArrowRight' ? 1 : -1;
+  if (heroP < 0.999 && window.scrollY < heroPin.clientHeight * 2.6) spinBy(-dir * STEP);
+  else if (inView.get('progetti') && deckP > 0 && deckP < 1) deckGo(deckCur + dir);
+});
 
-/* ------------------------------------------------------------------ 2. manifesto */
-const maniText = $('#maniText');
+/* ------------------------------------------------------------------ 2. manifesto: la cascata */
+const mani = $('#manifesto'), maniText = $('#maniText'), maniBox = $('#maniCards');
 const maniWords = (() => {
   const words = maniText.textContent.trim().split(/\s+/);
   maniText.setAttribute('aria-label', words.join(' '));
   maniText.innerHTML = words.map((w) => `<span class="mw" aria-hidden="true">${w}</span>`).join(' ');
   return $$('.mw', maniText);
 })();
-const maniCards = [[3, 1.5, -14], [6, 0.7, 10], [7, 1.9, 18]].map(([i, k, rot]) => {
-  const el = makeCard(P[i]);
-  $('#maniCards').appendChild(el);
-  return { el, k, rot };
+// dieci carte versate da una mano all'altra: metà passano dietro il testo, metà davanti
+const maniCards = P.map((p, i) => {
+  const el = makeCard(p);
+  const front = i % (narrow() ? 5 : 3) === 0;
+  el.style.zIndex = front ? 3 : 1;
+  maniBox.appendChild(el);
+  return { el, body: $('.card__body', el), shadow: $('.card__shadow', el), i, front, sx: ((i * 53) % 17) / 17 - 0.5, sp: (i % 2 ? 1 : -1) * (0.7 + ((i * 29) % 7) / 10), px: 0, py: 0 };
 });
 let maniP = 0;
-progress('#manifesto', (p) => {
+progress(mani, (p) => {
   maniP = p;
   if (reducedMotion) return;
-  const f = span(p, 0.16, 0.62) * (maniWords.length + 3);
-  maniWords.forEach((w, i) => { w.style.opacity = (0.2 + 0.8 * clamp(f - i)).toFixed(2); });
+  const f = span(p, 0.2, 0.62) * (maniWords.length + 3);
+  maniWords.forEach((w, i) => { w.style.opacity = f2(0.2 + 0.8 * clamp(f - i)); });
 }, { start: 'top bottom', end: 'bottom top' });
-function drawMani(p) {
-  const vh = window.innerHeight;
+function drawMani(p, t) {
+  const r = mani.getBoundingClientRect(), m = narrow(), cw = m ? 104 : clamp(vw * 0.13, 120, 210);
+  if (maniBox._cw !== cw) { maniBox._cw = cw; maniBox.style.setProperty('--cw', cw + 'px'); }
+  const mx = (p.x * 0.5 + 0.5) * vw, my = (p.y * 0.5 + 0.5) * vh;
   for (const c of maniCards) {
-    const y = (0.5 - maniP) * vh * 0.55 * c.k;
-    c.el.style.transform = `translate3d(${(p.sx * 16 * c.k).toFixed(1)}px,${(y + p.sy * 10 * c.k).toFixed(1)}px,0) rotate(${(c.rot + (maniP - 0.5) * 30 * c.k).toFixed(2)}deg)`;
+    const u = span(maniP, 0.08 + c.i * 0.046, 0.5 + c.i * 0.046), g = u * (0.45 + 0.55 * u);
+    // traiettoria: esce in alto a destra, cade accelerando in un arco verso sinistra
+    let x = vw * (c.front ? lerp(0.9, 0.55, u) : lerp(0.84, m ? 0.2 : 0.3, u)) + c.sx * vw * 0.16 + Math.sin(u * 5 + c.i) * vw * 0.03;
+    let y = lerp(-cw * 1.6, vh + cw * 1.7, g) + Math.sin(t * 1.3 + c.i) * 6;
+    // il puntatore sposta le carte che gli passano vicino
+    const dx = x - mx, dy = y - my, dd = Math.hypot(dx, dy), push = p.active && !reducedMotion ? Math.max(0, 1 - dd / (cw * 2.2)) : 0;
+    c.px += (dx / (dd || 1) * push * cw * 0.9 - c.px) * 0.12; c.py += (dy / (dd || 1) * push * cw * 0.9 - c.py) * 0.12;
+    x += c.px; y += c.py;
+    const spin = u * 300 * c.sp;
+    c.el.style.transform = `translate3d(${f1(x - cw / 2)}px,${f1(y - r.top - cw * 0.7)}px,0) rotate(${f2(c.sp * 24 + spin * 0.22)}deg)`;
+    c.body.style.transform = `rotateX(${f2(Math.sin(u * 5 + c.i) * 30)}deg) rotateY(${f2(Math.sin(u * 7 + c.i * 2) * 46 + scrollVel * 0.8 + (c.i % 2 ? 360 * ease(span(u, 0.25, 0.75)) : 0))}deg)`;
+    c.shadow.style.transform = `translate3d(${f1(10 + (c.front ? 16 : 4))}px,${f1(12 + (c.front ? 20 : 5))}px,0)`;
   }
+  maniText.style.transform = `skewX(${f2(clamp(-scrollVel * 0.22, -9, 9))}deg)`;
 }
 
-/* ------------------------------------------------------------------ 3. progetti: una carta a tutto schermo alla volta */
-const deckPin = $('#deckPin'), nav = $('.nav'), deckCount = $('#deckCount');
-const sheets = DECK.map((i, k) => {
+/* ------------------------------------------------------------------ 3. progetti: dieci schede lanciate una dopo l'altra */
+const deckPin = $('#deckPin'), nav = $('.nav'), deckCount = $('#deckCount'), deckPips = $('#deckPips');
+const sheets = P.map((p, k) => {
   const el = document.createElement('div');
   el.className = 'deck__sheet';
-  el.style.zIndex = DECK.length - k;
-  el.innerHTML = sheetHTML(P[i], `Scelta ${String(k + 1).padStart(2, '0')} di 05`);
+  el.style.zIndex = N - k;
+  el.innerHTML = sheetHTML(p) + '<i class="deck__side"></i>';
   deckPin.appendChild(el);
-  return { el, card: $('.sheet__art .card', el), body: $('.sheet__art .card__body', el), name: $('.sheet__name', el), vis: true };
+  return { el, card: $('.sheet__art .card', el), body: $('.sheet__art .card__body', el), name: $('.sheet__name', el), lines: $$('.sheet__name .ln > span', el), ins: $$('[data-in]', el), vis: true };
 });
+deckPips.innerHTML = P.map((p) => `<li>${p.r}</li>`).join('');
+const pips = $$('li', deckPips);
 let deckP = 0, deckCur = -1;
-progress('#progetti', (p) => { deckP = p; }, { end: '+=' + (DECK.length - 1) * 95 + '%', pin: true });
+const D = { drag: 0, on: false, x: 0, y: 0, lock: 0, tw: null };
+const deckST = progress('#progetti', (p) => { deckP = p; }, { start: () => `top top-=${RR()}px`, end: '+=' + (N - 1) * 64 + '%', pin: true });
+function deckGo(n) {
+  n = clamp(n, 0, N - 1);
+  const y = deckST.start + (deckST.end - deckST.start) * n / (N - 1) + 1;
+  if (lenis) lenis.scrollTo(y, { duration: 0.9 }); else window.scrollTo(0, y);
+}
+$('.deck__go--prev').addEventListener('click', () => deckGo(deckCur - 1));
+$('.deck__go--next').addEventListener('click', () => deckGo(deckCur + 1));
+// lancio col trascinamento: la scheda segue il dito e, oltre una soglia, vola via
+deckPin.addEventListener('pointerdown', (e) => { if (e.button > 0 || e.target.closest('button')) return; D.on = true; D.lock = 0; D.x = e.clientX; D.y = e.clientY; if (D.tw) D.tw.kill(); });
+window.addEventListener('pointermove', (e) => {
+  if (!D.on) return;
+  const dx = e.clientX - D.x, dy = e.clientY - D.y;
+  if (!D.lock) { if (Math.hypot(dx, dy) < 8) return; D.lock = Math.abs(dx) > Math.abs(dy) ? 1 : 2; if (D.lock === 1) deckPin.classList.add('is-drag'); }
+  if (D.lock === 1) D.drag = clamp(-dx / (vw * 0.45), -1, 1);
+}, { passive: true });
+const deckEnd = () => {
+  if (!D.on) return;
+  D.on = false; deckPin.classList.remove('is-drag');
+  if (D.lock !== 1) return;
+  const base = Math.round(deckP * (N - 1));
+  if (Math.abs(D.drag) > 0.22) deckGo(base + Math.sign(D.drag));
+  D.tw = gsap.to(D, { drag: 0, duration: reducedMotion ? 0.01 : 0.7, ease: 'power2.out' });
+};
+window.addEventListener('pointerup', deckEnd);
+window.addEventListener('pointercancel', deckEnd);
 function drawDeck(p) {
-  const q = deckP * (DECK.length - 1), w = deckPin.clientWidth;
-  const cur = Math.min(DECK.length - 1, Math.floor(q + 0.3));
-  if (cur !== deckCur) { deckCur = cur; deckCount.textContent = String(cur + 1).padStart(2, '0'); }
+  const q = clamp(deckP * (N - 1) + D.drag * 0.62, 0, N - 1), w = deckPin.clientWidth, h = deckPin.clientHeight;
+  const cur = Math.min(N - 1, Math.floor(q + 0.3)), v = clamp(scrollVel, -50, 50);
+  if (cur !== deckCur) { deckCur = cur; deckCount.textContent = String(cur + 1).padStart(2, '0'); pips.forEach((el, i) => el.classList.toggle('is-on', i === cur)); }
   sheets.forEach((s, k) => {
     const t = ease(span(q - k, 0.42, 0.96)), j = Math.min(3, Math.max(0, k - q));
     const vis = t < 1 && j < 2.5;
     if (vis !== s.vis) { s.vis = vis; s.el.style.visibility = vis ? '' : 'hidden'; }
     if (!vis) return;
-    if (t > 0) s.el.style.transform = `translate3d(${(-t * 112).toFixed(2)}%,${(-t * 26).toFixed(2)}%,0) rotate(${(-t * 15).toFixed(2)}deg)`;
-    else { const sc = 1 - j * 0.024; s.el.style.transform = `translate3d(${(w * (1 - sc) / 2).toFixed(1)}px,${(j * 10).toFixed(1)}px,0) scale(${sc.toFixed(4)})`; }
-    if (k === cur || k === cur + 1) tiltArt(s.card, s.body, p, 1 + t * 2);
-    s.name.style.transform = `translate3d(${(-p.sx * 9).toFixed(1)}px,${(-p.sy * 5).toFixed(1)}px,0) skewX(-8deg)`;
+    // la scheda in cima viene lanciata: ruota su tre assi e mostra lo spessore
+    if (t > 0) s.el.style.transform = `translate3d(${f2(-t * 118)}%,${f2(-t * 30)}%,${f1(t * 140)}px) rotate(${f2(-t * 19)}deg) rotateY(${f2(-t * 58)}deg) rotateX(${f2(t * 12)}deg)`;
+    else { const sc = 1 - j * 0.024, tl = Math.max(0, 1 - j); s.el.style.transform = `translate3d(${f1(w * (1 - sc) / 2)}px,${f1(j * 10)}px,0) scale(${f3(sc)}) rotateY(${f2(p.sx * 1.4 * tl)}deg) rotateX(${f2(-p.sy * 1.1 * tl)}deg)`; }
+    // la scheda sotto riceve la sua carta come una carta distribuita: arriva girando e si scopre
+    const dl = k === 0 ? 1 : ease(span(q - (k - 1), 0.5, 1.04)), out = 1 - dl;
+    s.card.style.transform = `translate3d(${f1(p.sx * 20 * (1 + t * 2) + out * w * 0.42)}px,${f1(p.sy * 14 * (1 + t * 2) - out * h * 0.2)}px,${f1(out * 120)}px) rotate(${f2(7 + p.sx * 3 + out * 64)}deg)`;
+    s.body.style.transform = `rotateY(${f2(p.sx * 13 - out * 180)}deg) rotateX(${f2(-p.sy * 10)}deg)`;
+    s.name.style.transform = `translate3d(${f1(-p.sx * 9)}px,${f1(-p.sy * 5)}px,0) skewX(${f1(-8 - v * 0.4)}deg) scaleY(${f3(1 + Math.abs(v) * 0.006)})`;
+    s.lines.forEach((el, i) => { el.style.transform = `translate3d(0,${f1((1 - ease(span(dl, 0.25 + i * 0.2, 0.85 + i * 0.15))) * 108)}%,0)`; });
+    const io2 = ease(span(dl, 0.5, 1));
+    s.ins.forEach((el) => { el.style.opacity = f3(io2); });
   });
 }
-function tiltArt(card, body, p, k = 1) {
-  card.style.transform = `translate3d(${(p.sx * 20 * k).toFixed(1)}px,${(p.sy * 14 * k).toFixed(1)}px,0) rotate(${(7 + p.sx * 3).toFixed(2)}deg)`;
-  body.style.transform = `rotateY(${(p.sx * 13).toFixed(2)}deg) rotateX(${(-p.sy * 10).toFixed(2)}deg)`;
+function tiltArt(card, body, p) {
+  card.style.transform = `translate3d(${f1(p.sx * 20)}px,${f1(p.sy * 14)}px,0) rotate(${f2(7 + p.sx * 3)}deg)`;
+  body.style.transform = `rotateY(${f2(p.sx * 13)}deg) rotateX(${f2(-p.sy * 10)}deg)`;
 }
 
-/* ------------------------------------------------------------------ 4. cosa faccio: carte sparpagliate sul tavolo a strati */
-const tableBack = $('#tableBack'), tableFront = $('#tableFront'), tablePin = $('.table__pin');
+/* ------------------------------------------------------------------ 4. cosa faccio: il castello di carte che crolla sul tavolo */
+const castle = $('#tableCastle'), tablePin = $('.table__pin'), ground = $('.table__ground'), tablePush = $('#tablePush');
 const SPOTS_D = [[-0.08, -0.32, -14, 'f', 1.7], [0.13, -0.36, 8, 'b', 0.5], [0.4, 0.0, 12, 'f', 1.5], [-0.45, 0.05, 18, 'b', 0.6], [-0.33, 0.19, -8, 'b', 0.7],
   [-0.03, 0.03, 5, 'b', 0.4], [0.13, 0.18, -18, 'f', 1.9], [0.27, -0.13, -12, 'b', 0.7], [-0.16, 0.36, 10, 'b', 0.6], [-0.02, 0.39, -6, 'f', 1.4]];
 const SPOTS_M = [[-0.4, -0.4, -14, 'f', 1.6], [-0.02, -0.42, 6, 'b', 0.5], [0.4, -0.39, 12, 'f', 1.5], [-0.46, -0.24, 18, 'b', 0.6], [-0.3, -0.115, -8, 'f', 1.3],
   [0.04, -0.27, 5, 'b', 0.4], [0.44, -0.2, -20, 'f', 1.8], [-0.06, -0.12, -12, 'b', 0.7], [0.18, -0.105, 10, 'b', 0.6], [0.4, -0.08, -6, 'b', 0.5]];
-const tableCards = P.map((p, i) => {
-  const el = makeCard(p);
-  (SPOTS_D[i][3] === 'f' ? tableFront : tableBack).appendChild(el);
-  return { el, shadow: $('.card__shadow', el), i, r0: ((i * 37) % 13) - 6 };
+const SPOTS_X = [[-0.56, -0.5, 30], [0.57, -0.52, -24], [0.58, 0.5, 40], [-0.57, 0.52, -36], [0.1, -0.66, 12]];   // le cinque in più escono dal tavolo
+// quindici carte: tre capanne, due solai, due capanne, un solaio, una capanna in cima
+const CAST = [];
+[[0, -2], [0, 0], [0, 2], [1, -1], [1, 1]].forEach(([l, x]) => CAST.push({ l, x, k: 'L' }, { l, x, k: 'R' }));
+CAST.push({ l: 0, x: -1, k: 'F' }, { l: 0, x: 1, k: 'F' }, { l: 1, x: 0, k: 'F' }, { l: 2, x: 0, k: 'L' }, { l: 2, x: 0, k: 'R' });
+const tableCards = CAST.map((c, n) => {
+  const spot = n < 10 ? n : -1, pi = n < 10 ? n : (n * 3 + 1) % 10;
+  const el = makeCard(P[pi]);
+  castle.appendChild(el);
+  return { ...c, el, shadow: $('.card__shadow', el), n, spot, turn: (n % 2 ? 1 : -1) * (1 + (n % 3)) };
 });
-const svcs = $$('.svc'), tTitle = $$('.table__title span');
+const svcs = $$('.svc'), tSpans = $$('.table__title span'), tChars = tSpans.map(splitChars), tEnter = enterState('#servizi', 'top 55%');
+$('.table__title').setAttribute('aria-label', 'Cosa faccio');
+tSpans.forEach((s) => s.setAttribute('aria-hidden', 'true'));
 let tableP = 0;
-progress('#servizi', (p) => { tableP = p; }, { end: '+=190%', pin: true });
-function drawTable(p) {
-  const vw = tablePin.clientWidth, vh = tablePin.clientHeight, m = narrow();
-  const cw = m ? Math.min(vw * 0.215, vh * 0.105) : Math.min(vw * 0.118, vh * 0.22);
+const TB = { push: 0, pv: 0 };
+progress('#servizi', (p) => { tableP = p; }, { start: () => `top top-=${RR()}px`, end: '+=210%', pin: true });
+tablePush.addEventListener('click', () => { TB.pv += (TB.pv >= 0 ? 1 : -1) * 11; });
+function drawTable(p, t, dt) {
+  const w = tablePin.clientWidth, h = tablePin.clientHeight, m = narrow();
+  const cw = m ? Math.min(w * 0.215, h * 0.105) : Math.min(w * 0.118, h * 0.22), ch = cw * 1.4;
   if (tablePin._cw !== cw) { tablePin._cw = cw; tablePin.style.setProperty('--cw', cw + 'px'); }
-  const spots = m ? SPOTS_M : SPOTS_D, py0 = m ? -0.27 : 0;
+  TB.pv += (-TB.push * 70 - TB.pv * 4.5) * dt; TB.push += TB.pv * dt;
+  const spots = m ? SPOTS_M : SPOTS_D, s = m ? 0.92 : 0.8, AL = 20, al = AL * Math.PI / 180;
+  const chs = ch * s, dx = chs * Math.sin(al), hy = chs * Math.cos(al), H = 3 * hy;
+  const E = ease(span(tableP, 0.1, 0.5)), up = 1 - E, calm = reducedMotion ? 0 : 1;
+  // il castello si guarda di tre quarti e segue il puntatore; mentre crolla la vista torna frontale
+  castle.style.transform = `translate3d(0,${f1((m ? -0.2 : 0.035) * h * up)}px,${f1(cw * 1.1 * up)}px) rotateX(${f2(up * (-13 - p.sy * 8))}deg) rotateY(${f2(up * (-31 + p.sx * 24 + TB.push * 7 + Math.sin(t * 0.5) * 3 * calm))}deg)`;
+  ground.style.transform = `translate3d(-50%,${f1(H / 2)}px,0) rotateX(90deg) scale(${f3(dx * 6.6 / 100)},${f3(cw * s * 1.5 / 100)})`;
+  ground.style.opacity = f3(up);
   for (const c of tableCards) {
-    const s = spots[c.i], e = ease(span(tableP, 0.04 + c.i * 0.035, 0.42 + c.i * 0.035));
-    const air = Math.sin(e * Math.PI), d = s[4];
-    const x = lerp(0, s[0] * vw, e) + p.sx * d * 16 * e, y = lerp(py0 * vh - c.i * 1.5, s[1] * vh, e) + p.sy * d * 12 * e - air * 30;
-    const rot = lerp(c.r0, s[2], e) + (tableP - 0.5) * d * 5;
-    c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${(1 + air * 0.14 + (d > 1 ? 0.06 * e : 0)).toFixed(3)})`;
-    const sh = (d > 1 ? 12 : 5) * e + air * 22 + 2;
-    c.shadow.style.transform = `translate3d(${(sh * 0.8).toFixed(1)}px,${sh.toFixed(1)}px,0)`;
+    const st = 0.1 + (2 - c.l) * 0.055 + (c.n % 5) * 0.012, e = ease(span(tableP, st, st + 0.36)), air = Math.sin(e * Math.PI);
+    const yb = H / 2 - c.l * hy, wob = TB.push * 4 * (1 + c.l * 0.6);
+    let x0, y0, c10 = 0, a0 = 0, b0 = 0, c20 = 0;
+    if (c.k === 'F') { x0 = c.x * dx; y0 = yb - hy - 2; c10 = 90; a0 = 90; }
+    else { const sg = c.k === 'L' ? -1 : 1; x0 = c.x * dx + sg * dx / 2 + wob; y0 = yb - hy / 2; b0 = sg * 90; c20 = -sg * (AL + wob * 0.2); }
+    let x1, y1, z1, r1, b1 = 0, d = 1;
+    if (c.spot >= 0) { const sp = spots[c.spot]; d = sp[4]; x1 = sp[0] * w + p.sx * d * 16; y1 = sp[1] * h + p.sy * d * 12; z1 = d > 1 ? 140 : -140; r1 = sp[2] + (tableP - 0.5) * d * 5; }
+    else { const sp = SPOTS_X[c.n - 10]; x1 = sp[0] * w; y1 = sp[1] * h; z1 = 220; r1 = sp[2]; b1 = 180; }
+    const x = lerp(x0, x1, e), y = lerp(y0, y1, e) - air * 30, z = lerp(0, z1, e) + air * 110;
+    c.el.style.transform = `translate3d(${f1(x)}px,${f1(y)}px,${f1(z)}px) rotateZ(${f2(lerp(c20, 0, e))}deg) rotateX(${f2(lerp(a0, 0, e) + air * 40 * c.turn)}deg) rotateY(${f2(lerp(b0, b1, e) + air * 25 * c.turn)}deg) rotateZ(${f2(lerp(c10, r1, e))}deg) scale(${f3(lerp(s, 1, e))})`;
+    const sh = (d > 1 ? 14 : 5) * e + air * 18 + 2;
+    c.shadow.style.transform = `translate3d(${f1(sh * 0.8)}px,${f1(sh)}px,0)`;
+    c.shadow.style.opacity = f3(span(e, 0.55, 1));
   }
   svcs.forEach((el, i) => {
-    const e = ease(span(tableP, 0.4 + i * 0.09, 0.62 + i * 0.09));
-    el.style.opacity = e.toFixed(3);
-    el.style.transform = `translate3d(${(p.sx * 6).toFixed(1)}px,${((1 - e) * 46 + p.sy * 5).toFixed(1)}px,0) rotate(${((1 - e) * (i % 2 ? 5 : -5)).toFixed(2)}deg)`;
+    const e = ease(span(tableP, 0.46 + i * 0.09, 0.66 + i * 0.09));
+    el.style.opacity = f3(e);
+    el.style.transform = `translate3d(${f1(p.sx * 6)}px,${f1((1 - e) * 46 + p.sy * 5)}px,0) rotate(${f2((1 - e) * (i % 2 ? 5 : -5))}deg)`;
   });
+  const pk = 1 - span(tableP, 0.04, 0.1);
+  tablePush.style.opacity = f3(pk); tablePush.style.visibility = pk > 0.02 ? '' : 'hidden';
   const sp = (m ? 0 : 4) + tableP * (m ? 1.5 : 4);
-  tTitle[0].style.transform = `translate3d(${(-sp - p.sx * 0.5).toFixed(2)}vw,0,0) skewX(-8deg)`;
-  tTitle[1].style.transform = `translate3d(${(sp - p.sx * 0.5).toFixed(2)}vw,0,0) skewX(-8deg)`;
+  tSpans[0].style.transform = `translate3d(${f2(-sp - p.sx * 0.5)}vw,0,0) skewX(-8deg)`;
+  tSpans[1].style.transform = `translate3d(${f2(sp - p.sx * 0.5)}vw,0,0) skewX(-8deg)`;
+  drawChars(tChars[0], scrollVel, t, tEnter.k, 1); drawChars(tChars[1], scrollVel, t, tEnter.k, -1);
 }
 
-/* ------------------------------------------------------------------ 5. metodo: le carte tornano in fila e si girano */
-const rowPin = $('.row__pin'), rowBar = $('#rowBar');
-const START = [[-0.36, -0.12, -24], [-0.15, 0.13, 15], [0.03, -0.16, -8], [0.2, 0.1, 21], [0.39, -0.08, -15]];
+/* ------------------------------------------------------------------ 5. metodo: il mazzo steso a nastro, poi le carte si girano */
+const rowPin = $('.row__pin'), rowBar = $('#rowBar'), rowTitle = $('.row__title');
+const rowChars = (() => { const txt = rowTitle.textContent; rowTitle.setAttribute('aria-label', txt); const c = splitChars(rowTitle); c.forEach((k) => k.setAttribute('aria-hidden', 'true')); return c; })();
+const rowEnter = enterState('#metodo', 'top 55%');
 const steps = $$('.step').map((li, i) => {
   const inner = li.innerHTML;
-  li.innerHTML = `<span class="card__shadow"></span><div class="flip"><div class="flip__face flip__back cback">${BACK}</div><div class="flip__face flip__front step__front">${inner}</div></div>`;
-  return { li, flip: $('.flip', li), shadow: $('.card__shadow', li), i };
+  li.innerHTML = `<span class="card__shadow"></span><div class="flip">${SIDES}<div class="flip__face flip__back cback"></div><div class="flip__face flip__front step__front">${inner}</div></div>`;
+  li.dataset.cursor = 'Gira';
+  const s = { li, flip: $('.flip', li), shadow: $('.card__shadow', li), i, hv: 0, hov: false, extra: 0, turned: false };
+  li.addEventListener('pointerenter', () => { s.hov = true; });
+  li.addEventListener('pointerleave', () => { s.hov = false; });
+  li.addEventListener('click', () => { s.turned = !s.turned; gsap.to(s, { extra: s.turned ? 180 : 0, duration: reducedMotion ? 0.01 : 0.7, ease: 'back.out(1.4)' }); });
+  return s;
 });
 let rowP = 0;
-progress('#metodo', (p) => { rowP = p; }, { end: '+=270%', pin: true });
-function drawRow(p) {
-  const vw = rowPin.clientWidth, vh = rowPin.clientHeight, m = narrow();
-  const cw = m ? Math.min(vw * 0.62, vh * 0.35) : Math.min(vw * 0.158, vh * 0.34, 260);
+progress('#metodo', (p) => { rowP = p; }, { start: () => `top top-=${RR()}px`, end: '+=270%', pin: true });
+function drawRow(p, t) {
+  const w = rowPin.clientWidth, h = rowPin.clientHeight, m = narrow();
+  const cw = m ? Math.min(w * 0.62, h * 0.35) : Math.min(w * 0.158, h * 0.34, 260);
   if (rowPin._cw !== cw) { rowPin._cw = cw; rowPin.style.setProperty('--cw', cw + 'px'); }
-  const gap = cw * (m ? 0.12 : 0.1), F0 = 0.3, FS = 0.112, FD = 0.15;
-  const al = ease(span(rowP, 0.04, 0.3));
+  const gap = cw * (m ? 0.12 : 0.1), pitch = cw + gap, F0 = 0.3, FS = 0.112, FD = 0.15;
+  const al = ease(span(rowP, 0.03, 0.27)), travel = al * pitch * 4.2;
   // su mobile la fila è più larga dello schermo: la "camera" segue la carta che si sta girando
-  const cam = m ? clamp((rowP - F0 - FD * 0.3) / FS, 0, 4) * (cw + gap) : 0;
+  const cam = m ? clamp((rowP - F0 - FD * 0.3) / FS, 0, 4) * pitch : 0, x0 = m ? 0 : -2 * pitch;
   for (const s of steps) {
-    const f = ease(span(rowP, F0 + s.i * FS, F0 + s.i * FS + FD)), air = Math.sin(f * Math.PI) + Math.sin(al * Math.PI) * 0.5;
-    const st = START[s.i];
-    const x = lerp(st[0] * vw * (m ? 1.5 : 1), (s.i - 2) * (cw + gap) + (m ? 2 * (cw + gap) : 0), al) - cam * al + p.sx * 8;
-    const y = lerp(st[1] * vh, 0, al) - air * 18 + p.sy * 6;
-    const rot = lerp(st[2], 0, al);
-    s.li.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg)`;
-    s.flip.style.transform = `rotateY(${(180 * (1 - f)).toFixed(2)}deg) scale(${(1 + air * 0.09).toFixed(3)})`;
-    const sh = 7 + air * 20;
-    s.shadow.style.transform = `translate3d(${(sh * 0.8).toFixed(1)}px,${sh.toFixed(1)}px,0)`;
+    const f = ease(span(rowP, F0 + s.i * FS, F0 + s.i * FS + FD)), air = Math.sin(f * Math.PI);
+    // stesa: la mano scorre verso destra e lascia cadere una carta per posto
+    const tx = Math.min(travel, s.i * pitch), mv = clamp((s.i * pitch - travel) / pitch);
+    s.hv += ((s.hov ? 1 : 0) - s.hv) * 0.14;
+    const x = x0 + tx - cam + p.sx * 8, y = -mv * 14 - s.i * mv * 2 - air * 22 - s.hv * 12 + p.sy * 6;
+    s.li.style.transform = `translate3d(${f1(x)}px,${f1(y)}px,0) rotate(${f2(-mv * 7 + (1 - al) * (s.i - 2) * 1.2)}deg)`;
+    s.li.style.zIndex = 5 - s.i + (air > 0.05 || s.hv > 0.05 ? 10 : 0);
+    s.flip.style.transform = `translate3d(0,0,${f1(air * 90 + s.hv * 30)}px) rotateX(${f2(s.hv * -p.sy * 10)}deg) rotateY(${f2(180 * (1 - f) + s.extra + s.hv * p.sx * 10)}deg)`;
+    const sh = 7 + air * 20 + s.hv * 10;
+    s.shadow.style.transform = `translate3d(${f1(sh * 0.8)}px,${f1(sh)}px,0)`;
   }
   rowBar.style.transform = `scaleX(${rowP.toFixed(4)})`;
+  drawChars(rowChars, scrollVel, t, rowEnter.k);
 }
 
-/* ------------------------------------------------------------------ 6. contatti: l'ultima carta girata */
-const lastFlip = $('#lastFlip'), lastCard = $('#lastCard'), lastT = $$('.last__title span');
-$('.cback', lastFlip).innerHTML = BACK;
+/* ------------------------------------------------------------------ 6. contatti: il ventaglio e l'ultima carta */
+const lastFlip = $('#lastFlip'), lastCard = $('#lastCard'), lastFan = $('#lastFan'), lastT = $$('.last__title span');
+const lastChars = lastT.map(splitChars), lastEnter = enterState('#contatti', 'top 55%');
 const lastShadow = document.createElement('span');
 lastShadow.className = 'card__shadow';
 lastCard.prepend(lastShadow);
+const fan = P.slice(0, 9).map((p, i) => { const el = makeCard(p, { thick: false }); lastFan.appendChild(el); return { el, i, up: 0 }; });
 const L = { p: 0, extra: 0, turned: false };
-progress('#contatti', (p) => { L.p = p; }, { end: '+=110%', pin: true });
+progress('#contatti', (p) => { L.p = p; }, { start: () => `top top-=${RR()}px`, end: '+=130%', pin: true });
 function toggleLast() {
   L.turned = !L.turned;
-  gsap.to(L, { extra: L.turned ? 180 : 0, duration: reducedMotion ? 0.01 : 0.8, ease: 'power3.inOut' });
+  gsap.to(L, { extra: L.turned ? 180 : 0, duration: reducedMotion ? 0.01 : 0.8, ease: 'back.out(1.3)' });
 }
 lastFlip.addEventListener('click', toggleLast);
 lastFlip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleLast(); } });
-function drawLast(p) {
-  const f = ease(span(L.p, 0.12, 0.62)), air = Math.sin(f * Math.PI), vh = window.innerHeight;
-  const y = (1 - ease(span(L.p, 0, 0.4))) * vh * 0.2 - air * 24 + p.sy * 10;
-  lastFlip.style.transform = `translate3d(${(p.sx * 18).toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${lerp(-12, -4, f).toFixed(2)}deg) rotateX(${(-p.sy * 9).toFixed(2)}deg) rotateY(${(180 * (1 - f) + L.extra + p.sx * 12).toFixed(2)}deg) scale(${(1 + air * 0.08).toFixed(3)})`;
+function drawLast(p, t) {
+  const f = ease(span(L.p, 0.3, 0.72)), air = Math.sin(f * Math.PI), m = narrow();
+  const cw = lastCard.offsetWidth, ch = cw * 1.4;
+  // il ventaglio si apre dietro l'ultima carta e segue il puntatore
+  const F = ease(span(L.p, 0.02, 0.5)), sweep = m ? 10 : 12.5, R = ch * 0.95;
+  for (const c of fan) {
+    const ang = (c.i - 4) * sweep * F + p.sx * 7 * F, near = Math.exp(-Math.pow((ang - p.sx * 55) / 14, 2)) * F;
+    c.up += (near - c.up) * 0.12;
+    c.el.style.transform = `translate3d(${f1(p.sx * 10)}px,${f1(R * 0.8 + (1 - F) * ch * 0.4)}px,0) rotate(${f2(ang)}deg) translate3d(0,${f1(-R - c.up * ch * 0.09)}px,0) scale(${f3((m ? 0.56 : 0.62) + c.up * 0.04)})`;
+  }
+  const y = (1 - ease(span(L.p, 0.1, 0.5))) * vh * 0.24 - air * 24 + p.sy * 10;
+  lastFlip.style.transform = `translate3d(${f1(p.sx * 18)}px,${f1(y)}px,${f1(air * 120)}px) rotate(${f2(lerp(-12, -4, f))}deg) rotateX(${f2(-p.sy * 9)}deg) rotateY(${f2(180 * (1 - f) + L.extra + p.sx * 12)}deg)`;
   const sh = 12 + air * 26;
-  lastShadow.style.transform = `translate3d(${(sh * 0.8 + p.sx * 6).toFixed(1)}px,${(y + sh).toFixed(1)}px,0) rotate(${lerp(-12, -4, f).toFixed(2)}deg)`;
-  lastT[0].style.transform = `translate3d(${(-p.sx * 10 - (1 - f) * 30).toFixed(1)}px,0,0) skewX(-9deg)`;
-  lastT[1].style.transform = `translate3d(${(p.sx * 7 + (1 - f) * 30).toFixed(1)}px,${(p.sy * 4).toFixed(1)}px,0) skewX(-9deg)`;
+  lastShadow.style.transform = `translate3d(${f1(sh * 0.8 + p.sx * 6)}px,${f1(y + sh)}px,0) rotate(${f2(lerp(-12, -4, f))}deg)`;
+  lastT[0].style.transform = `translate3d(${f1(-p.sx * 10 - (1 - f) * 30)}px,0,0) skewX(-9deg)`;
+  lastT[1].style.transform = `translate3d(${f1(p.sx * 7 + (1 - f) * 30)}px,${f1(p.sy * 4)}px,0) skewX(-9deg)`;
+  drawChars(lastChars[0], scrollVel, t, lastEnter.k); drawChars(lastChars[1], scrollVel, t, lastEnter.k);
 }
+
+/* ------------------------------------------------------------------ ogni scena è una carta posata sulla precedente */
+const scenes = $$('main section[id]').map((s) => ({ s, el: s.id === 'hero' ? heroPin : $('.sc', s), dim: $('.sc__dim', s), i: 0, o: 0 }));
+function drawScene(sc) {
+  const el = sc.el;
+  if (sc.o > 0.001) el.style.transform = `translate3d(0,${f1(sc.o * vh * 0.82)}px,0) scale(${f3(1 - sc.o * 0.075)})`;
+  else if (sc.i > 0.001) el.style.transform = `rotate(${f2(sc.i * 2.4)}deg)`;
+  else el.style.transform = '';
+  sc.dim.style.opacity = f3(sc.o * 0.5);
+}
+if (!reducedMotion) scenes.forEach((b, n) => {
+  if (!n) return;
+  const a = scenes[n - 1];
+  ScrollTrigger.create({ trigger: b.s, start: 'top bottom', end: () => `top top-=${RR()}px`, scrub: true,
+    onUpdate: (st) => { a.o = st.progress; b.i = 1 - st.progress; drawScene(a); drawScene(b); },
+    onRefresh: (st) => { a.o = st.progress; b.i = 1 - st.progress; drawScene(a); drawScene(b); } });
+});
 
 /* ------------------------------------------------------------------ nav: tono in base alla sezione sotto la barra */
 const tones = $$('main section[data-tone]');
@@ -450,7 +665,7 @@ ScrollTrigger.create({ start: 0, end: 'max', onUpdate: updateNav, onRefresh: upd
 
 /* microinterazione: pulsanti magnetici (solo mouse) */
 if (finePointer && !reducedMotion) {
-  $$('.arrow, .nav__logo').forEach((el) => {
+  $$('.arrow, .nav__logo, .deck__go, .nav__links a, .viewer__close, .table__push').forEach((el) => {
     const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3' }), yTo = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3' });
     el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * 0.35); yTo((e.clientY - r.top - r.height / 2) * 0.35); });
     el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
@@ -458,31 +673,96 @@ if (finePointer && !reducedMotion) {
 }
 
 /* ------------------------------------------------------------------ ciclo di disegno */
+let lastT0 = 0;
 pointer.onFrame((p, t) => {
+  const dt = clamp(t - lastT0, 0.001, 0.05); lastT0 = t;
   const y = window.scrollY;
   scrollVel += ((y - lastY) - scrollVel) * 0.12; lastY = y;
-  if (inView.get('hero')) { drawTitle(p, t); drawWheel(p); }
-  if (inView.get('manifesto')) drawMani(p);
+  if (reducedMotion) scrollVel = 0;
+  if (inView.get('hero')) { drawTitle(p, t); drawWheel(p, dt); }
+  if (inView.get('manifesto')) drawMani(p, t);
   if (inView.get('progetti')) drawDeck(p);
-  if (inView.get('servizi')) drawTable(p);
-  if (inView.get('metodo')) drawRow(p);
-  if (inView.get('contatti')) drawLast(p);
-  if (V.art) tiltArt(V.art, $('.card__body', V.art), p, 1);
+  if (inView.get('servizi')) drawTable(p, t, dt);
+  if (inView.get('metodo')) drawRow(p, t);
+  if (inView.get('contatti')) drawLast(p, t);
+  if (V.art && V.k >= 1) tiltArt(V.art, $('.card__body', V.art), p);
 });
 
-function layout() { fitTitle(); layoutWheel(); }
+function layout() { vw = window.innerWidth; vh = window.innerHeight; fitTitle(); layoutWheel(); }
 let rz;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); ScrollTrigger.refresh(); }, 150); });
 layout();
+ScrollTrigger.sort();
 
-boot(P.filter((p) => p.img).map((p) => preload(`media/${p.img}.webp`)), {
-  onReady() {
-    layout();
-    ScrollTrigger.refresh();
-    if (reducedMotion) return;
-    // ingresso: la ruota arriva girando, le carte si posano, il rettangolo cala e il titolo si apre
-    gsap.to(W, { intro: 0, duration: 1.7, ease: 'power3.out', delay: 0.1 });
-    gsap.to(W, { gate: 1, duration: 0.9, ease: 'power2.out', delay: 0.9 });
-    gsap.to({ k: 0 }, { k: 1, duration: 1.1, ease: 'power3.out', delay: 0.15, onUpdate() { introK = this.targets()[0].k; } });
-  },
-});
+/* ------------------------------------------------------------------ apertura: contatore vero, sfoglio, taglio, ventaglio, lancio */
+const introEl = $('#intro'), numB = $$('#introNum b'), introCard = $('#introCard');
+const tasks = [document.fonts ? document.fonts.ready : Promise.resolve(), document.fonts ? document.fonts.load('900 60px Unbounded').catch(() => 0) : Promise.resolve(),
+  ...P.filter((p) => p.img).map((p) => preload(`media/${p.img}.webp`))];
+const LD = { done: 0, real: 0, t0: performance.now(), min: reducedMotion ? 500 : 1700, skip: false, went: false, tl: null };
+tasks.forEach((pr) => Promise.resolve(pr).finally(() => { LD.done++; LD.real = LD.done / tasks.length; }));
+setTimeout(() => { LD.real = 1; LD.skip = true; }, 6000);
+let shown = -1;
+function tickLoad() {
+  if (LD.went) return;
+  const el = performance.now() - LD.t0;
+  // il numero segue il caricamento vero ma non corre più del tempo minimo: lo sfoglio deve potersi vedere
+  const target = Math.min(LD.real, LD.skip ? 1 : el / LD.min);
+  I.load += (target - I.load) * 0.2;
+  if (target >= 1 && I.load > 0.985) I.load = 1;
+  const n = Math.round(I.load * 100);
+  if (n !== shown) {
+    shown = n;
+    const s = String(n).padStart(3, '0');
+    numB.forEach((b, i) => { if (b.textContent !== s[i]) b.textContent = s[i]; });
+    introCard.textContent = String(Math.min(10, Math.floor(I.load * 10.01))).padStart(2, '0');
+  }
+  if (I.load >= 1) { LD.went = true; gsap.ticker.remove(tickLoad); go(); }
+}
+gsap.ticker.add(tickLoad);
+function finish() {
+  if (I.done) return;
+  I.done = true;
+  Object.assign(I, { cut: 0, swap: 0, press: 0, spread: 1, flip: 1, shift: 0, tilt: 0, gate: 1, red: 1, title: 1 });
+  W.intro = 0;
+  root.classList.remove('is-intro'); root.classList.add('is-ready');
+  introEl.remove();
+  ScrollTrigger.refresh();
+}
+function go() {
+  layout();
+  if (reducedMotion) { finish(); return; }
+  root.classList.add('is-dealing');
+  const tl = LD.tl = gsap.timeline({ onComplete: finish });
+  // anticipo: il mazzo si schiaccia, il numero esce
+  tl.to(I, { press: 1, duration: 0.22, ease: 'power2.in' }, 0)
+    .to(I, { press: 0, duration: 0.3, ease: 'back.out(3)' }, 0.22)
+    .to(numB, { yPercent: 115, duration: 0.45, ease: 'power3.in', stagger: 0.05 }, 0.05)
+    .to('.intro__lab', { opacity: 0, duration: 0.3 }, 0.05)
+    // taglio doppio: le due metà si scambiano e tornano
+    .to(I, { cut: 1, duration: 0.2, ease: 'power2.out' }, 0.3)
+    .to(I, { swap: 1, duration: 0.14, ease: 'none' }, 0.42)
+    .to(I, { cut: 0, duration: 0.18, ease: 'power2.in' }, 0.54)
+    .to(I, { cut: -1, duration: 0.18, ease: 'power2.out' }, 0.74)
+    .to(I, { swap: 0, duration: 0.14, ease: 'none' }, 0.84)
+    .to(I, { cut: 0, duration: 0.18, ease: 'power2.in' }, 0.96)
+    // ventaglio: le carte si aprono e si scoprono una a una
+    .to(I, { spread: 0.2, duration: 0.6, ease: 'back.out(1.7)' }, 1.16)
+    .to(I, { flip: 1, duration: 0.7, ease: 'none' }, 1.2)
+    .to(I, { tilt: 0.38, duration: 0.6, ease: 'power2.out' }, 1.16)
+    // colpo: il ventaglio si richiude un filo e viene lanciato a formare la ruota; il rosso si stringe nel rettangolo del titolo
+    .to(I, { spread: 0.16, duration: 0.16, ease: 'power2.in' }, 1.84)
+    .to(I, { spread: 1, duration: 1.0, ease: 'expo.out' }, 2.0)
+    .to(W, { intro: 0, duration: 1.5, ease: 'power3.out' }, 2.0)
+    .to(I, { shift: 0, duration: 0.95, ease: 'power3.inOut' }, 1.92)
+    .to(I, { tilt: 0, duration: 0.8, ease: 'power2.inOut' }, 1.92)
+    .to(I, { red: 1, duration: 0.95, ease: 'expo.inOut' }, 1.7)
+    .to(I, { title: 1, duration: 1.5, ease: 'none' }, 2.05)
+    // assestamento: la carta in cima si solleva, entrano barra ed etichette
+    .add(() => root.classList.remove('is-intro'), 2.75)
+    .to(I, { gate: 1, duration: 0.7, ease: 'back.out(2)' }, 2.8);
+}
+// l'apertura si può saltare: clic, tasto o scroll la portano subito alla fine
+const skip = () => { LD.skip = true; if (LD.tl) LD.tl.timeScale(6); };
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((ev) => window.addEventListener(ev, () => { if (!I.done) skip(); }, { passive: true }));
+window.addEventListener('scroll', () => { if (!I.done && window.scrollY > 4) skip(); }, { passive: true });
+setTimeout(() => { if (!I.done) { if (LD.tl) LD.tl.progress(1); else { LD.went = true; gsap.ticker.remove(tickLoad); finish(); } } }, 7600);

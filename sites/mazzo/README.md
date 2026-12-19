@@ -82,9 +82,46 @@ Tutti i prompt chiudono con "no text, no letters, no logo, no brand marks, no wa
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
 - [x] Screenshot desktop e mobile guardati (`scripts/shots.mjs`), tre giri
 
+## Passata wow (seconda passata, 19/12/2026)
+
+Richiesta del committente: "molto carini, ma devono essere migliorati drasticamente per avere l'effetto wow […] sono progetti molto statici".
+Palette, font, testi e ordine delle scene sono rimasti; è cambiato ciò che succede. Lo storyboard qui sopra descrive la prima versione:
+dove le due sezioni divergono vale questa.
+
+- **3D**: il sito non ha un prodotto, quindi niente WebGL (`data-no-webgl` resta). Le carte però ora hanno **spessore vero in CSS 3D**:
+  fronte, retro, una lamina in mezzo e i fianchi (`.card--3d`, `.slab`, `.sd`), dentro contesti `preserve-3d` con una prospettiva comune
+  per scena. Il retro è disegnato in CSS (trama, cornice, stemma), senza SVG ripetuti. Nessun modello, nessun file in più.
+- **Apertura** (loader e ingresso sono una sequenza sola, niente barra): il rettangolo rosso del titolo riempie lo schermo, il mazzo chiuso
+  sta al centro visto di tre quarti; il contatore vero (font + quattro immagini, minimo 1,7 s, massimo 6 s) sfoglia le carte una a una.
+  Al 100%: il mazzo si schiaccia, taglio doppio, ventaglio con le carte che si scoprono, lancio a formare la ruota mentre il rosso si
+  stringe fino a diventare il rettangolo del titolo e "MOVIMENTO" entra lettera per lettera deformandosi (elastico). Si salta con clic, tasto o scroll.
+  `html.is-ready` arriva a fine sequenza (circa 5,5 s, comunque entro 7,6 s). Con `prefers-reduced-motion`: contatore per mezzo secondo e stato finale.
+- **Ruota**: trascinamento rotatorio attorno al centro con lancio (velocità degli ultimi 110 ms, attrito, poi una molla che la ferma su una
+  carta con un piccolo rimbalzo); ogni carta ha la sua molla e in curva resta indietro, si inclina e oscilla all'arresto; la carta in cima
+  si solleva davvero in Z; hover con peso; frecce, tasti ← →, scroll orizzontale del trackpad.
+- **Scheda del progetto**: un solo flip continuo. La carta ruota di 180° attorno a un perno che va dalla carta al centro dello schermo;
+  il retro è già la pagina a misura piena, ritagliata con `clip-path: inset(... round ...)` che cresce da carta a schermo. Ritorno identico al contrario.
+- **Scene come carte**: ogni sezione ha gli angoli tondi in alto e si posa sulla precedente, che resta ferma, rimpicciolisce e si scurisce.
+- **Manifesto**: cascata, dieci carte versate dall'alto che cadono ruotando dietro e davanti al testo; il puntatore le sposta.
+- **Progetti**: tutte e dieci le carte (prima cinque). Ogni scheda viene lanciata via ruotando su tre assi; la carta della scheda sotto
+  arriva girando e si scopre, il nome sale da una maschera. Lancio col trascinamento orizzontale, frecce, tasti, dieci segnaposto in basso.
+- **Cosa faccio**: castello di quindici carte su tre piani, visto di tre quarti, che segue il puntatore e si può spingere; con lo scroll
+  crolla e dieci carte finiscono sul tavolo davanti e dietro al titolo (stesso contesto 3D), cinque escono dal tavolo.
+- **Metodo**: il mazzo viene steso a nastro, poi le cinque carte si girano con lo scroll; al passaggio si sollevano, al clic si rigirano.
+- **Contatti**: ventaglio di nove carte che si apre dietro l'ultima e segue il puntatore; l'ultima carta sale, si gira, al tocco si rigira.
+- **Titoli**: "Cosa faccio", "Come lavoro", "Scrivimi" entrano a lettere da una maschera e si deformano (skew, allungamento) con la velocità
+  di scroll; "MOVIMENTO" reagisce di più e si gonfia sotto il puntatore.
+- **Microinterazioni**: cursore con etichetta del gesto (Lancia, Gira, Spingi), pulsanti magnetici, pressione al clic.
+- **Effetti dal catalogo `docs/gsap`** in più: 028 (trascinamento rotatorio con inerzia, riscritto senza plugin), 001 card_stack esteso al lancio in 3D.
+- **Crediti Higgsfield**: zero. Nessuna immagine nuova, nessun modello generato.
+- **Verifica**: `scripts/test-sites.mjs --only=mazzo` PASS; pellicola dell'apertura, del lancio e del flip, screenshot desktop e mobile, prova con `prefers-reduced-motion`.
+- **Limiti noti**: fluidità non misurabile nel container (Chromium headless con rendering software, circa 20 fps): le carte a spessore sono
+  parecchi livelli compositi, da provare su un telefono vero. Ai bordi dello schermo il fianco delle carte si vede come una riga sottile
+  (è lo spessore in prospettiva). Nel manifesto le carte che passano davanti coprono per un attimo qualche parola.
+
 ## Stato e note
 
-- Stato: wip (in attesa di revisione del coordinatore). Non pubblicato.
+- Stato: seconda passata fatta in locale, in attesa di revisione del coordinatore (online c'è ancora la prima versione).
 - Nota tecnica: `_shared/engine/base.css` in `prefers-reduced-motion` porta le transizioni a .01 ms; con `transition-property: all`
   i pin-spacer di ScrollTrigger venivano misurati a metà transizione e i pin si sovrapponevano. In `style.css` le transizioni vengono spente del tutto.
 - Autovalutazione: la ruota, il sollevamento e il flip a tutto schermo funzionano con scroll, mouse e dito; il titolo è la parte più vicina
