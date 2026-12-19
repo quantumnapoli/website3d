@@ -40,7 +40,7 @@ const cursor = customCursor();
    STATO CONDIVISO CON LA SCENA 3D
    ========================================================================================= */
 const S = {
-  hero: 0, sp: 0, chiaro: 0, manifesto: 0, colU: 0, strati: 0, fine: 0, manH: 1, drag: 0, ring: 0,
+  load: 0, hero: 0, sp: 0, chiaro: 0, manifesto: 0, colU: 0, strati: 0, fine: 0, manH: 1, drag: 0, ring: 0,
   top: { chiaro: 1e5, manifesto: 1e5, colori: 1e5, strati: 1e5, fine: 1e5 },
   phone: { x: 0, y: 0, w: 260 }, stage: { x: 0, y: 0, w: 400 },
   ptr: { x: innerWidth / 2, y: innerHeight / 2, sx: 0, sy: 0, on: false }, ptrAge: 9, moved: true,
@@ -60,8 +60,19 @@ function setChosen(id) {
    ========================================================================================= */
 const wordIn = qs('.hero__word-in');
 const heroChars = splitText(wordIn);
-const heroBits = qsa('.hero__lead, .hero__hint');
-if (!reducedMotion) { gsap.set(heroChars, { yPercent: 112 }); gsap.set(heroBits, { y: 28, autoAlpha: 0 }); }
+const heroLead = qs('.hero__lead');
+heroLead.innerHTML = `<span class="mask-in">${heroLead.innerHTML}</span>`;
+const heroLeadIn = qs('.mask-in', heroLead);
+const heroHintBits = qsa('.hero__hint > *');
+const navBits = qsa('.nav > :not(.nav__rule)');
+const navRule = qs('.nav__rule');
+// stati iniziali: tutto quello che nascerà dal loader sta nascosto nella sua maschera
+gsap.set(heroChars, { yPercent: 112 });
+gsap.set(heroLeadIn, { yPercent: 105 });
+gsap.set(heroHintBits, { y: 26 });
+gsap.set(navBits, { yPercent: 190 });
+gsap.set(navRule, { scaleX: 0 });
+qs('.loader').classList.add('is-live');   // da qui il fondo del loader è già il fondo della hero
 
 progress('#hero', (p) => { S.hero = p; }, { start: 'top top', end: 'bottom top' });
 
@@ -321,20 +332,34 @@ gsap.ticker.add(() => {
 window.addEventListener('resize', () => { if (world) { world.resize(); world.kick(1); } });
 
 /* =========================================================================================
-   APERTURA: il contatore riempie una carta; al 100% quella carta è la carta 3D, che cade e mette in piedi le file
+   APERTURA: una sequenza sola, niente schermata che sparisce.
+   - la carta che si riempie è già la carta 3D della hero (stesso canvas, stessa istanza): cade e mette in piedi le file;
+   - il contatore vola al posto del titolo e lì le sue cifre lasciano il posto alle lettere di «Lume»;
+   - la linea di caricamento è la linea della nav: logo, voci e pulsante salgono da lì;
+   - la frase del loader vola al posto dell'indicazione della hero e si srotola nella nuova frase.
    ========================================================================================= */
 const loader = qs('.loader');
 const numEl = qs('.loader__num');
+const digitsEl = qs('.loader__digits');
 const fillEl = qs('.loader__fill');
+const hintEl = qs('.loader__hint');
+const hintIn = qs('.loader__hint span');
+const heroHint = qs('.hero__hint');
 const intro = { running: false, done: false, tl: null, wtl: null, skip() {} };
+gsap.set(numEl, { scale: (innerHeight * 0.34 * 0.26) / parseFloat(getComputedStyle(numEl).fontSize) });
 
 const fontTask = (document.fonts ? Promise.all([
   document.fonts.load('400 66px "Instrument Serif"'), document.fonts.load('500 31px "Geist Mono"'), document.fonts.load('400 23px "Geist"'),
 ]).then(() => document.fonts.ready) : Promise.resolve()).catch(() => {});
+// la scena conta solo quando è costruita e i suoi shader sono compilati: dopo, nessuno scatto al primo fotogramma
 const worldTask = glOK
-  ? import('./world.js').then((m) => { world = m.createWorld({ canvas: qs('#gl'), isMobile, reduced: reducedMotion, COLORS, chosen }); return world; })
-    .catch((e) => { console.warn('Scena 3D non disponibile:', e && e.message); html.classList.add('no-webgl'); world = null; return null; })
+  ? import('./world.js').then((m) => {
+    const w = m.createWorld({ canvas: qs('#gl'), isMobile, reduced: reducedMotion, COLORS, chosen });
+    return w.ready.then(() => { world = w; if (location.search.includes('stats')) window.__lume = w; return w; });
+  }).catch((e) => { console.warn('Scena 3D non disponibile:', e && e.message); html.classList.add('no-webgl'); world = null; return null; })
   : Promise.resolve(null);
+// appena la carta 3D è pronta prende il posto della carta disegnata (stessa posa, stesso riempimento, stesso chip)
+worldTask.then((w) => { if (w && !intro.done) { w.frame(S, 0); loader.classList.add('is-gl'); } });
 Promise.all([fontTask, worldTask]).then(() => { if (world) world.redraw(); ScrollTrigger.refresh(); });
 const tasks = [fontTask, worldTask, ...['media/colonna.webp', 'media/anello.webp', 'media/cubo.webp', 'media/monete.webp'].map(preload)];
 let done = 0;
@@ -346,8 +371,10 @@ function count() {
   const el = performance.now() - T0;
   shown = Math.max(shown, Math.min((done / tasks.length) * 100, (el / MIN) * 100, 100));
   if (el > MAX) shown = 100;
-  numEl.textContent = String(Math.floor(shown));
+  S.load = shown / 100;
+  digitsEl.textContent = String(Math.floor(shown));
   fillEl.style.transform = `scaleY(${(shown / 100).toFixed(3)})`;
+  gsap.set(navRule, { scaleX: shown / 100 });
   if (shown >= 100) enter(); else requestAnimationFrame(count);
 }
 requestAnimationFrame(count);
@@ -360,29 +387,36 @@ function ready() {
   if (loader.parentNode) loader.remove();
   ScrollTrigger.refresh();
 }
+/** Spostamento tra i centri di due elementi (per far volare un pezzo del loader al suo posto nella pagina) */
+function centerShift(a, b) {
+  const r = a.getBoundingClientRect(), t = b.getBoundingClientRect();
+  return { x: t.left + t.width / 2 - (r.left + r.width / 2), y: t.top + t.height / 2 - (r.top + r.height / 2) };
+}
 function enter() {
   intro.running = true;
+  S.load = 1;
   const tl = intro.tl = gsap.timeline({ onComplete: ready });
   const full = world && !reducedMotion;
-  if (full) {
-    // stesso fotogramma: la carta disegnata in CSS sparisce, sotto c'è già la carta 3D nella stessa identica posa
-    intro.wtl = world.intro(100);
-    world.frame(S, 0);
-    loader.classList.add('is-swapped');
-    tl.to('.loader__hint', { autoAlpha: 0, duration: 0.3 }, 0)
-      .to(heroChars, { yPercent: 0, duration: 1.15, ease: 'power4.out', stagger: 0.09 }, 1.3)
-      .to(nav, { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 2.2)
-      .to(heroBits, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 2.25);
-  } else {
-    // senza scena 3D o con movimento ridotto: la carta si ritira e la pagina entra in modo semplice
+  const R = reducedMotion ? 0.35 : 1;
+  if (full) intro.wtl = world.intro();           // la carta si tira indietro, cade, l'onda mette in piedi le file
+  else {
     if (world) world.showAll();
-    tl.to(loader, { autoAlpha: 0, duration: reducedMotion ? 0.25 : 0.6, ease: 'power2.inOut' }, 0)
-      .to('.loader__card', { yPercent: reducedMotion ? 0 : -18, duration: 0.6, ease: 'power2.in' }, 0)
-      .to(heroChars, { yPercent: 0, duration: reducedMotion ? 0.01 : 1, ease: 'power4.out', stagger: reducedMotion ? 0 : 0.07 }, 0.25)
-      .to(nav, { autoAlpha: 1, duration: 0.5 }, 0.4)
-      .to(heroBits, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.1 }, 0.5);
+    tl.to('.loader__card', { yPercent: reducedMotion ? 0 : -14, autoAlpha: 0, duration: 0.5 * R, ease: 'power2.in' }, 0);
     worldTask.then((w) => { if (w) w.showAll(); });   // se il motore arriva tardi, le file compaiono già in piedi
   }
+  // il numero lascia la carta, sale al posto del titolo e diventa «Lume»
+  const n = centerShift(numEl, wordIn);
+  const k = parseFloat(getComputedStyle(wordIn).fontSize) / parseFloat(getComputedStyle(numEl).fontSize);
+  // la frase del loader va dove sta l'indicazione della hero (allineata a sinistra) e lì cambia frase
+  const a = hintIn.getBoundingClientRect(), b = heroHint.getBoundingClientRect();
+  tl.to(numEl, { x: n.x, y: n.y, scale: k, duration: 0.95 * R, ease: 'power3.inOut' }, 0.05 * R)
+    .to(digitsEl, { yPercent: -112, duration: 0.45 * R, ease: 'power3.in' }, 0.8 * R)
+    .to(heroChars, { yPercent: 0, duration: 1.1 * R, ease: 'power4.out', stagger: 0.08 * R }, 0.98 * R)
+    .to(hintEl, { x: b.left - a.left, y: b.top + b.height / 2 - (a.top + a.height / 2), color: '#f3efe6', duration: 0.9 * R, ease: 'power3.inOut' }, 0.25 * R)
+    .to(hintIn, { yPercent: -120, duration: 0.4 * R, ease: 'power2.in' }, 1.1 * R)
+    .to(heroHintBits, { y: 0, duration: 0.6 * R, ease: 'power3.out', stagger: 0.06 * R }, 1.38 * R)
+    .to(navBits, { yPercent: 0, duration: 0.8 * R, ease: 'power3.out', stagger: 0.07 * R }, 1.6 * R)
+    .to(heroLeadIn, { yPercent: 0, duration: 0.9 * R, ease: 'power3.out' }, 1.95 * R);
   intro.skip = () => {
     if (intro.done) return;
     if (intro.wtl) intro.wtl.progress(1);

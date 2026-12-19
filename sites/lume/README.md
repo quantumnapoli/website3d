@@ -146,6 +146,54 @@ di carta e anello, senza plugin), 010 `horizontal_text_scroll`, 007 `rotating_ci
 **Verifiche**: `test-sites.mjs` PASS; screenshot desktop e mobile, pellicola dell'apertura e dell'interazione guardati.
 **Non verificato**: fluidità reale (nel container WebGL gira su GPU software), Safari e Firefox, telefoni veri.
 
+## Passata 3D reale e loader → UI (19/12/2026)
+
+Richieste del committente (testuali): «fai 3d reali anche piega e lume» e «Poi per tutti devi migliorare l'integrazione tra
+il loading e l'UI.» Le voci qui sotto sostituiscono, dove in conflitto, quelle della passata wow (in particolare: la carta
+**non** è più a tinte piene). Pagine, palette, font, testi e coreografia delle scene restano quelli della passata wow.
+
+**Carta vera** (`world.js`, procedurale, nessun modello generato):
+- geometria: lastra 86 × 54 × **0,76 mm** con bordo smussato (`ExtrudeGeometry` con bevel, normali del bordo lisciate con
+  `toCreasedNormals`), tre gruppi di materiale: fronte, retro e **filo del bordo** (materiale a parte, il colore chiaro del bordo);
+- materiale: `MeshPhysicalMaterial` PVC opaco soft-touch (roughness 0,56, sheen 0,22, clearcoat 0,14, specular ridotto), con un
+  innesto di shader per colore, passata di colore diagonale, riempimento del caricamento e occlusione vicino al pavimento;
+- incisioni **scavate**: nome, segno, "Lume", numero, scadenza e codice disegnati su canvas come altezza, sfocati e convertiti in
+  normal map (i solchi sono anche più scuri e più ruvidi); banda magnetica meno ruvida; avvertenza del retro stampata;
+- chip: pezzo a parte, metallo dorato (metalness 1, roughness 0,3, anisotropia 0,55) con i contatti incisi in normal map;
+- esploso in quattro strati: corpo, anello del bordo, foglio delle incisioni (pellicola semitrasparente), chip; le ombre tra
+  gli strati sono vere (direzionale con `PCFSoftShadowMap`, mappa 1024, 512 su mobile, aggiornata solo per la protagonista).
+
+**Luce**: `RoomEnvironment` + `PMREMGenerator` (intensità 0,4), `ACESFilmicToneMapping` (esposizione 0,95), `SRGBColorSpace`.
+Campo: chiave alta in spazio mondo, così una carta che cade si accende mentre si sdraia; controluce freddo; una **luce che segue il
+puntatore** (o il dito) sul pavimento delle file. Protagonista: luci di studio solidali alla camera (chiave con ombra, controluce sul
+bordo) più un **riflesso che segue il puntatore** (la luce è messa in modo che il punto lucido cada sotto il cursore); quando la
+carta sta in fila prende invece la stessa luce delle vicine (le due serie di luci si scambiano in dissolvenza di intensità).
+L'ombra piatta nera è sostituita da un'**ombra di contatto morbida** (sagoma sfocata su canvas, doppia sfocatura) sulle pagine chiare.
+
+**Campo a domino**: `InstancedMesh` con la stessa geometria smussata e lo stesso innesto di shader (colore e filo per istanza,
+chip dipinto in metallo, incisioni in normal map, occlusione finta alla base, buio in lontananza). Per il costo per pixel il campo
+usa `MeshStandardMaterial` (stessa ruvidezza e luce, senza sheen né clearcoat) e le istanze sono scritte dalla più vicina alla più
+lontana (meno frammenti coperti). Nessuna ombra per istanza. 420 carte su desktop, 220 su mobile.
+
+**Apertura: loader e UI sono la stessa cosa** (`main.js`):
+- la carta che si riempie è già la carta 3D della hero: appena la scena è compilata (dentro il contatore) la carta 3D prende il
+  posto di quella disegnata in CSS, nella stessa posa al pixel (la camera arretra di metà spessore: il fronte misura esattamente il
+  34% dello schermo) e con lo stesso riempimento dal basso; al 100% si tira indietro, cade e mette in piedi le file;
+- il **contatore** lascia la carta, vola al posto del titolo crescendo fino alla sua misura (è disegnato già a quella misura e
+  rimpicciolito, così resta nitido) e lì le cifre salgono via mentre entrano le lettere di «Lume»;
+- la **linea di caricamento** è la linea della nav: cresce col contatore e da lì salgono logo, voci e pulsante;
+- la **frase del loader** vola al posto dell'indicazione della hero e lì si srotola nella nuova frase; il testo della hero sale
+  dalla sua maschera; il fondo del loader è già il fondo della hero (trasparente sopra la pagina nera).
+- `prefers-reduced-motion`: stesso legame in versione breve (circa un terzo dei tempi, niente caduta né onda).
+
+**Prestazioni**: un solo canvas, render solo quando qualcosa cambia, DPR max 1,75 desktop / 1,5 mobile, shader compilati durante
+il caricamento. Misura nel container (Chromium headless, GPU software SwiftShader, DPR 1): desktop 1440×900 circa **3,3 fps a riposo
+sulla hero e 2,3 fps scorrendo** (CPU 9–10 ms per fotogramma); mobile 390×844 circa **10 fps e 9 fps**. La versione piatta precedente,
+misurata allo stesso modo: 8,2 / 4,4 fps desktop, 22 / 13 mobile. Su GPU software la resa fisica costa circa il doppio; su una GPU
+vera non è misurabile qui.
+
+**Crediti Higgsfield spesi in questa passata: 0.**
+
 ## Stato e note
 
 - Stato: wip (non pubblicato).

@@ -56,14 +56,22 @@ em { font-style: italic; }
 
 /* ---------- apertura ---------- */
 .loader { background: var(--nero); color: var(--bianco); display: block; }
-.loader__card { position: absolute; left: 50%; top: 50%; height: var(--lh); aspect-ratio: 54 / 86; transform: translate(-50%, -50%); border: calc(var(--lh) * .0151) solid #5d7f93; border-radius: 6.3% / 3.95%; overflow: hidden; display: grid; place-items: center; }
+.loader.is-live { background: none; pointer-events: none; }   /* il fondo del loader è già il fondo della hero */
+.loader__card { position: absolute; left: 50%; top: 50%; height: var(--lh); aspect-ratio: 54 / 86; transform: translate(-50%, -50%); border: calc(var(--lh) * .0151) solid #5d7f93; border-radius: 6.3% / 3.95%; overflow: hidden; background: var(--nero); transition: opacity .4s ease-out; }
+.loader.is-gl .loader__card { opacity: 0; }   /* sotto c'è già la carta 3D, nella stessa posa */
 .loader__fill { position: absolute; inset: -1px; background: var(--petrolio); transform: scaleY(0); transform-origin: 50% 100%; }
-.loader__chip { position: absolute; left: 38.3%; top: 80.2%; width: 15.9%; height: 13.5%; border-radius: 17% / 13%; background: #5d7f93; }
-.loader__num { position: relative; font: 400 calc(var(--lh) * .26)/1 var(--serif); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.loader__hint { position: absolute; left: 0; right: 0; bottom: max(28px, 6vh); text-align: center; font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--grigio); }
-.loader.is-swapped { background: none; pointer-events: none; }
-.loader.is-swapped .loader__card { visibility: hidden; }
-.is-intro .nav { opacity: 0; visibility: hidden; }
+.loader__chip { position: absolute; left: 38.3%; top: 80.2%; width: 15.9%; height: 13.5%; border-radius: 17% / 13%; background: linear-gradient(135deg, #e6cb8f, #b38a45 55%, #d9bb7c); }
+.loader__num { position: absolute; inset: 0; display: grid; place-items: center; font: 400 min(33vw, 56vh)/1 var(--serif); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }   /* disegnato alla misura del titolo e rimpicciolito: vola nitido */
+.loader__mask { display: block; overflow: hidden; padding: .06em .04em .1em; }
+.loader__digits { display: inline-block; }
+.loader__hint { position: absolute; left: 0; right: 0; bottom: max(28px, 6vh); overflow: hidden; text-align: center; font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--grigio); }
+.loader__hint span { display: inline-block; }
+.is-intro .nav { overflow: hidden; }
+.is-intro .fb-card--hero { opacity: 0; }
+.fb-card--hero { transition: opacity .6s ease-out; }
+.nav__rule { position: absolute; left: var(--pad); right: var(--pad); bottom: 0; height: 1px; background: currentColor; opacity: .26; transform-origin: 0 50%; pointer-events: none !important; }
+.hero__lead { overflow: hidden; }
+.mask-in { display: block; }
 
 /* ---------- pulsanti ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 6px; font: 500 15px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: background-color .25s, color .25s, scale .2s; }
@@ -103,7 +111,7 @@ em { font-style: italic; }
 .hero__word .w { padding-bottom: .12em; margin-bottom: -.12em; padding-inline: .04em; }
 .hero__row { position: relative; z-index: 2; width: 100%; max-width: 1180px; margin-top: clamp(8px, 2vh, 22px); display: flex; flex-direction: column; align-items: flex-end; gap: 16px; pointer-events: none; }
 .hero__lead { width: 30ch; max-width: 100%; font-size: 16px; line-height: 1.45; }
-.hero__hint { width: calc(16px * 30 * .53); max-width: 100%; white-space: nowrap; display: flex; align-items: center; gap: 12px; font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bianco); }
+.hero__hint { overflow: hidden; width: calc(16px * 30 * .53); max-width: 100%; white-space: nowrap; display: flex; align-items: center; gap: 12px; font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bianco); }
 .hero__hint i { width: 44px; height: 1px; background: currentColor; }
 
 /* ---------- 2. scelta ---------- */
