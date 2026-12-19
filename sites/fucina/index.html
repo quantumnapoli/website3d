@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FUCINA — Sei forme, sei mestieri</title>
+  <meta name="description" content="FUCINA, piattaforma online di fantasia per creativi: un bento neo-brutalista da cui sei forme gonfie escono dallo schermo.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="FUCINA — Sei forme, sei mestieri">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%230d0d0d'/><circle cx='32' cy='32' r='15' fill='%23ff5a1f'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <div class="loader"><div class="loader__inner"><span>Fucina</span><div class="loader__bar"><i></i></div></div></div>
+
+  <nav class="dock" aria-label="Sezioni">
+    <a href="#top" class="dock__logo" aria-label="Fucina, torna in cima"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg></a>
+    <a href="#categorie">Mestieri</a>
+    <a href="#strumenti">Attrezzi</a>
+    <a href="#passi">Mosse</a>
+    <a href="#creativi">Creativi</a>
+  </nav>
+
+  <!-- simboli SVG riusati -->
+  <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ico-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.9 6.6 4.5 10.2 12 12-7.5 1.8-11.1 5.4-12 12-.9-6.600-4.5-10.2-12-12C7.5 10.200 11.1 6.600 12 0Z"/></symbol>
+      <symbol id="ico-arrow" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h16v16h-5V11.500L6.500 21 3 17.500 12.500 8H5V3Z"/></symbol>
+      <symbol id="ico-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13Zm5-1.500L21 21"/></symbol>
+    </defs>
+  </svg>
+
+  <main id="top">
+
+    <!-- 1. HERO: bento che si inclina, forme che escono, FLIP verso la seconda disposizione -->
+    <section class="hero scene" id="hero">
+      <div class="stage">
+        <div class="liquid liquid--back" data-depth="-1.4" aria-hidden="true">
+          <svg class="liq liq--a" viewBox="0 0 400 400"><path d="M70 150C40 60 150 10 230 40s150 40 140 150-60 190-170 180S110 300 60 260s30-60 10-110Z"/><circle cx="330" cy="330" r="26"/><circle cx="372" cy="282" r="12"/></svg>
+          <svg class="liq liq--b" viewBox="0 0 400 400"><path d="M60 210C20 110 120 30 220 50s170 70 150 180-110 150-210 130S90 290 60 210Z"/><circle cx="52" cy="70" r="22"/><circle cx="98" cy="30" r="10"/></svg>
+          <svg class="liq liq--c" viewBox="0 0 400 400"><path d="M90 120c50-90 180-80 230-10s40 190-50 220-190-10-220-80 10-80 40-130Z"/></svg>
+        </div>
+
+        <div class="frame" id="heroFrame">
+          <div class="bento" id="heroBento">
+
+            <div class="cell cell--top" data-cell="top">
+              <div class="cell__bg"></div>
+              <div class="cell__a topbar">
+                <div class="topbar__brand">
+                  <p class="micro">Piattaforma online per creativi</p>
+                  <p class="logo">Fucina<span class="logo__dot"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg></span></p>
+                </div>
+                <p class="topbar__warn"><b>Attenzione:</b><span>contenuto gonfio</span></p>
+                <a class="pill pill--menu" href="#categorie">Menu <i aria-hidden="true"></i></a>
+                <p class="pill pill--count" aria-live="polite">Forme spostate <b class="js-count">00</b></p>
+                <div class="topbar__lib" aria-hidden="true">
+                  <div class="swatches"><i></i><i></i><i></i><i></i><i></i><span>Magenta</span><span>Campione</span></div>
+                  <div class="barcode"></div>
+                  <p class="lib"><span>Colori</span><b>a banco</b></p>
+                </div>
+              </div>
+              <div class="cell__b strip">
+                <p class="logo logo--s">Fucina<span class="logo__dot"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg></span></p>
+                <p class="strip__list">Illustrazione <i></i> Identità <i></i> Fotografia <i></i> Suono <i></i> 3D <i></i> Motion</p>
+                <p class="pill pill--count">Forme spostate <b class="js-count">00</b></p>
+              </div>
+            </div>
+
+            <div class="cell cell--side" data-cell="side">
+              <div class="cell__bg"></div>
+              <div class="cell__a side">
+                <ul class="side__list"><li>Illustrazione</li><li>Identità</li><li>Fotografia</li><li>Suono</li><li>Modelli 3D</li><li>Motion</li></ul>
+                <svg class="side__arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.200" d="M6 18 18 6M8 6h10v10"/></svg>
+                <p class="side__tag">N.07<br>Forme gonfie</p>
+              </div>
+              <div class="cell__b sideb">
+                <p class="sideb__n">06</p>
+                <p class="sideb__t">forme sul banco, tutte da spostare</p>
+              </div>
+            </div>
+
+            <div class="cell cell--tools" data-cell="tools">
+              <div class="cell__bg"></div>
+              <div class="cell__in toolsbar">
+                <span class="disc">Vt</span><span class="disc">Px</span><span class="disc">Mo</span><span class="disc disc--on">3D</span>
+                <a class="search" href="#creativi"><span>Cerca un creativo</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-search"/></svg></a>
+              </div>
+            </div>
+
+            <div class="cell cell--main" data-cell="main">
+              <div class="cell__bg"></div>
+              <div class="cell__a main">
+                <h1 class="main__word" id="heroWord">Accesa</h1>
+                <p class="main__sub">La bottega online dove chi disegna, modella e anima trova un banco</p>
+                <div class="main__list">
+                  <p class="main__list-t">Sul banco oggi</p>
+                  <ul>
+                    <li><span>Stella · illustrazione</span><span>01</span></li>
+                    <li><span>Fiore · identità</span><span>02</span></li>
+                    <li><span>Sfera · fotografia</span><span>03</span></li>
+                    <li><span>Disco · suono</span><span>04</span></li>
+                  </ul>
+                </div>
+                <a class="main__go" href="#categorie" aria-label="Vai ai mestieri"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-arrow"/></svg></a>
+              </div>
+              <div class="cell__b mainb">
+                <p class="tag tag--dark">Il banco si riordina</p>
+                <h2 class="mainb__t">Sei forme.<br>Sei mestieri.</h2>
+                <p class="mainb__p">Ogni forma sta per un mestiere. Spostale, scuotile, lasciale cadere: tornano sempre al loro posto, come gli attrezzi a fine giornata.</p>
+                <a class="btn" href="#categorie">Vedi i mestieri <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-arrow"/></svg></a>
+              </div>
+            </div>
+
+            <div class="cell cell--sw" data-cell="sw">
+              <div class="cell__bg"></div>
+              <div class="cell__in sw" aria-hidden="true">
+                <div class="sw__row"><i></i><i></i><i></i><i></i></div>
+                <p>Campionario</p>
+              </div>
+            </div>
+
+            <a class="cell cell--arrow" data-cell="arrow" href="#creativi">
+              <div class="cell__bg"></div>
+              <div class="cell__in arrowc">
+                <p>Sei mestieri pronti per il tuo progetto</p>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-arrow"/></svg>
+              </div>
+            </a>
+
+            <div class="cell cell--seal" data-cell="seal">
+              <div class="cell__bg"></div>
+              <div class="cell__in">
+                <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Bollino Fucina, forme gonfie">
+                  <defs><path id="sealPath" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs>
+                  <circle cx="60" cy="60" r="58" fill="#0d0d0d"/>
+                  <g class="seal__spin"><text fill="#fffdf8"><textPath href="#sealPath" textLength="270">FUCINA · FORME GONFIE · FUCINA · BANCO ·</textPath></text></g>
+                  <circle cx="60" cy="60" r="26" fill="#fffdf8"/>
+                  <path d="M60 34a26 26 0 0 1 26 26H60ZM60 86a26 26 0 0 1-26-26h26Z" fill="#0d0d0d"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="cell cell--mini" data-cell="mini">
+              <div class="cell__bg"></div>
+              <div class="cell__in mini"><p>Trascina una forma.<br>Torna da sola.</p></div>
+            </div>
+
+            <div class="cell cell--shake" data-cell="shake">
+              <div class="cell__bg"></div>
+              <div class="cell__in shake">
+                <button class="shake__btn" id="shakeBtn" type="button"><span>Scuoti</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg></button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="blobs" id="heroBlobs">
+          <div class="blob" data-shape="sfera" data-depth="1.1" data-k="sfera"></div>
+          <div class="blob" data-shape="cubo" data-depth="1.7" data-k="cubo"></div>
+          <div class="blob" data-shape="fiore" data-depth="2.1" data-k="fiore"></div>
+          <div class="blob" data-shape="disco" data-depth="2.5" data-k="disco"></div>
+          <div class="blob" data-shape="stella" data-depth="3" data-k="stella"></div>
+          <div class="blob" data-shape="anello" data-depth="3.6" data-k="anello"></div>
+        </div>
+
+        <div class="liquid liquid--front" data-depth="4.4" aria-hidden="true">
+          <svg class="drop drop--a" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg>
+          <svg class="drop drop--b" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg>
+          <svg class="drop drop--c" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CATEGORIE: sei tessere che diventano un elenco; la riga attiva esce dalla cornice -->
+    <section class="cats scene" id="categorie">
+      <div class="stage">
+        <header class="head">
+          <p class="tag">02 · Mestieri</p>
+          <h2 class="head__t" data-split>Le tessere si mettono in fila.</h2>
+        </header>
+        <div class="frame cats__frame">
+          <div class="bento cats__grid" id="catsGrid">
+            <article class="cell cat" style="--c:#ffc21a" data-shape="stella">
+              <div class="cell__bg"><i class="cell__hi"></i></div>
+              <div class="cell__a cat__a"><span class="cat__n">01</span><h3>Illustrazione</h3></div>
+              <div class="cell__b cat__b"><span class="cat__n">01</span><h3>Illustrazione</h3><p>Copertine, mascotte, mappe disegnate a mano.</p></div>
+            </article>
+            <article class="cell cat" style="--c:#7d8bff" data-shape="fiore">
+              <div class="cell__bg"><i class="cell__hi"></i></div>
+              <div class="cell__a cat__a"><span class="cat__n">02</span><h3>Identità</h3></div>
+              <div class="cell__b cat__b"><span class="cat__n">02</span><h3>Identità</h3><p>Marchi, caratteri, regole che reggono nel tempo.</p></div>
+            </article>
+            <article class="cell cat" style="--c:#d8d2e6" data-shape="sfera">
+              <div class="cell__bg"><i class="cell__hi"></i></div>
+              <div class="cell__a cat__a"><span class="cat__n">03</span><h3>Fotografia</h3></div>
+              <div class="cell__b cat__b"><span class="cat__n">03</span><h3>Fotografia</h3><p>Prodotto, ritratto, luce che racconta la materia.</p></div>
+            </article>
+            <article class="cell cat" style="--c:#2ec4ad" data-shape="disco">
+              <div class="cell__bg"><i class="cell__hi"></i></div>
+              <div class="cell__a cat__a"><span class="cat__n">04</span><h3>Suono</h3></div>
+              <div class="cell__b cat__b"><span class="cat__n">04</span><h3>Suono</h3><p>Sigle, voci, rumori giusti al momento giusto.</p></div>
+            </article>
+            <article class="cell cat" style="--c:#bda8ff" data-shape="cubo">
+              <div class="cell__bg"><i class="cell__hi"></i></div>
+              <div class="cell__a cat__a"><span class="cat__n">05</span><h3>Modelli 3D</h3></div>
+              <div class="cell__b cat__b"><span class="cat__n">05</span><h3>Modelli 3D</h3><p>Oggetti, ambienti, materiali da toccare con gli occhi.</p></div>
+            </article>
+            <article class="cell cat" style="--c:#ff7a3d" data-shape="anello">
+              <div class="cell__bg"><i class="cell__hi"></i></div>
+              <div class="cell__a cat__a"><span class="cat__n">06</span><h3>Motion</h3></div>
+              <div class="cell__b cat__b"><span class="cat__n">06</span><h3>Motion</h3><p>Titoli, transizioni, loghi che prendono vita.</p></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. STRUMENTI: la sfera rotola sui tondi e li accende -->
+    <section class="tools scene" id="strumenti">
+      <header class="head">
+        <p class="tag">03 · Attrezzi</p>
+        <h2 class="head__t" data-split>Un banco solo, sei attrezzi.</h2>
+        <p class="head__p" data-reveal>La sfera passa e li accende uno alla volta. Puoi anche prenderla e lanciarla.</p>
+      </header>
+      <div class="frame tools__frame" id="toolsFrame">
+        <div class="tools__rail">
+          <div class="tools__strip" id="toolsStrip">
+            <div class="tool"><span class="tool__disc"><i></i><b>Vt</b></span><span class="tool__name">Vettori</span></div>
+            <div class="tool"><span class="tool__disc"><i></i><b>Px</b></span><span class="tool__name">Pixel</span></div>
+            <div class="tool"><span class="tool__disc"><i></i><b>Tp</b></span><span class="tool__name">Caratteri</span></div>
+            <div class="tool"><span class="tool__disc"><i></i><b>3D</b></span><span class="tool__name">Volumi</span></div>
+            <div class="tool"><span class="tool__disc"><i></i><b>Mo</b></span><span class="tool__name">Movimento</span></div>
+            <div class="tool"><span class="tool__disc"><i></i><b>Au</b></span><span class="tool__name">Audio</span></div>
+          </div>
+        </div>
+        <div class="tools__row">
+          <div class="tools__search">
+            <p class="micro">Barra di ricerca</p>
+            <p class="typer"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-search"/></svg><span id="typer" aria-hidden="true"></span><span class="sr-only">Esempi di ricerca: una copertina illustrata, un logo che si anima, un suono di tre secondi.</span></p>
+          </div>
+          <div class="tools__note">
+            <p>Ogni attrezzo apre lo stesso file. Niente esportazioni, niente «definitivo_2».</p>
+            <span class="tools__lit" aria-live="polite"><b id="litCount">0</b>/6 accesi</span>
+          </div>
+        </div>
+        <div class="blob blob--roll" data-shape="sfera" data-depth="2.6" id="rollBlob"></div>
+      </div>
+    </section>
+
+    <!-- 4. PASSI: tre celle che si impilano in profondità -->
+    <section class="steps scene" id="passi">
+      <div class="stage">
+        <div class="steps__copy">
+          <p class="tag">04 · Come funziona</p>
+          <h2 class="head__t" data-split>Tre mosse, una sopra l'altra.</h2>
+          <ol class="steps__dots" aria-hidden="true"><li>01</li><li>02</li><li>03</li></ol>
+        </div>
+        <div class="steps__deck" id="deck">
+          <article class="step" style="--c:#ffcf9e">
+            <div class="step__card">
+              <p class="step__n">01</p>
+              <h3>Apri il tuo banco</h3>
+              <p>Scegli una forma, carichi sei lavori, scrivi cosa sai fare in una riga. Basta così.</p>
+            </div>
+            <div class="blob" data-shape="stella" data-depth="2.4"></div>
+          </article>
+          <article class="step" style="--c:#ff5a1f">
+            <div class="step__card">
+              <p class="step__n">02</p>
+              <h3>Fatti trovare</h3>
+              <p>Chi cerca un mestiere vede prima i lavori, poi il nome. Il banco parla per te.</p>
+            </div>
+            <div class="blob" data-shape="cubo" data-depth="2.8"></div>
+          </article>
+          <article class="step" style="--c:#fffdf8">
+            <div class="step__card">
+              <p class="step__n">03</p>
+              <h3>Consegna e chiudi</h3>
+              <p>Brief, revisioni e file finali stanno nella stessa cella. Quando è fatto, si spegne la luce.</p>
+            </div>
+            <div class="blob" data-shape="anello" data-depth="3.2"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CREATIVI: celle che si girano -->
+    <section class="makers scene" id="creativi">
+      <header class="head head--row">
+        <div>
+          <p class="tag">05 · Scegli il tuo creativo</p>
+          <h2 class="head__t" data-split>Gira la cella, guarda chi c'è dietro.</h2>
+        </div>
+        <p class="pill pill--count pill--big" aria-live="polite">Celle girate <b id="flipCount">0/6</b></p>
+      </header>
+      <div class="frame makers__frame">
+        <div class="makers__grid" id="makers">
+          <button class="maker" type="button" aria-pressed="false" style="--c:#ffc21a">
+            <span class="maker__card">
+              <span class="maker__face maker__front"><span class="maker__role">Illustrazione</span><span class="maker__hint">Gira</span></span>
+              <span class="maker__face maker__back"><b>Studio Stella</b><span>Copertine e mascotte, inchiostro e tavoletta.</span><em>da 240 € a tavola</em></span>
+            </span>
+            <span class="blob" data-shape="stella" data-depth="2.2"></span>
+          </button>
+          <button class="maker" type="button" aria-pressed="false" style="--c:#7d8bff">
+            <span class="maker__card">
+              <span class="maker__face maker__front"><span class="maker__role">Identità</span><span class="maker__hint">Gira</span></span>
+              <span class="maker__face maker__back"><b>Casa Fiore</b><span>Marchi morbidi, palette decise, manuali corti.</span><em>da 1.200 € a marchio</em></span>
+            </span>
+            <span class="blob" data-shape="fiore" data-depth="2.6"></span>
+          </button>
+          <button class="maker" type="button" aria-pressed="false" style="--c:#d8d2e6">
+            <span class="maker__card">
+              <span class="maker__face maker__front"><span class="maker__role">Fotografia</span><span class="maker__hint">Gira</span></span>
+              <span class="maker__face maker__back"><b>Officina Sfera</b><span>Still life lucidi, riflessi sotto controllo.</span><em>da 90 € a scatto</em></span>
+            </span>
+            <span class="blob" data-shape="sfera" data-depth="2"></span>
+          </button>
+          <button class="maker" type="button" aria-pressed="false" style="--c:#2ec4ad">
+            <span class="maker__card">
+              <span class="maker__face maker__front"><span class="maker__role">Suono</span><span class="maker__hint">Gira</span></span>
+              <span class="maker__face maker__back"><b>Sala Disco</b><span>Sigle di tre secondi che restano in testa.</span><em>da 150 € a sigla</em></span>
+            </span>
+            <span class="blob" data-shape="disco" data-depth="2.4"></span>
+          </button>
+          <button class="maker" type="button" aria-pressed="false" style="--c:#bda8ff">
+            <span class="maker__card">
+              <span class="maker__face maker__front"><span class="maker__role">Modelli 3D</span><span class="maker__hint">Gira</span></span>
+              <span class="maker__face maker__back"><b>Atelier Cubo</b><span>Vetro, gomma, metallo: materiali che sembrano veri.</span><em>da 320 € a oggetto</em></span>
+            </span>
+            <span class="blob" data-shape="cubo" data-depth="2.8"></span>
+          </button>
+          <button class="maker" type="button" aria-pressed="false" style="--c:#ff7a3d">
+            <span class="maker__card">
+              <span class="maker__face maker__front"><span class="maker__role">Motion</span><span class="maker__hint">Gira</span></span>
+              <span class="maker__face maker__back"><b>Giro Anello</b><span>Titoli che rimbalzano, loghi che respirano.</span><em>da 400 € a sequenza</em></span>
+            </span>
+            <span class="blob" data-shape="anello" data-depth="3"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINALE: la cornice si chiude, le forme si ammucchiano davanti -->
+    <section class="end scene" id="fine">
+      <div class="stage">
+        <div class="frame end__frame" id="endFrame">
+          <div class="end__cells">
+            <div style="--c:#ffcf9e"><span>Disegna</span></div>
+            <div style="--c:#ff5a1f"><span>Modella</span></div>
+            <div style="--c:#fffdf8"><span>Anima</span></div>
+            <div style="--c:#bda8ff"><span>Consegna</span></div>
+          </div>
+          <i class="shutter shutter--t" aria-hidden="true"></i>
+          <i class="shutter shutter--b" aria-hidden="true"></i>
+          <p class="end__logo">Fucina<span class="logo__dot"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg></span></p>
+        </div>
+        <div class="blobs end__blobs" id="endBlobs">
+          <div class="blob" data-shape="fiore" data-depth="1.6" data-k="fiore"></div>
+          <div class="blob" data-shape="cubo" data-depth="2" data-k="cubo"></div>
+          <div class="blob" data-shape="disco" data-depth="2.4" data-k="disco"></div>
+          <div class="blob" data-shape="sfera" data-depth="2.8" data-k="sfera"></div>
+          <div class="blob" data-shape="anello" data-depth="3.2" data-k="anello"></div>
+          <div class="blob" data-shape="stella" data-depth="3.6" data-k="stella"></div>
+        </div>
+        <div class="end__copy" id="endCopy">
+          <h2 class="end__t">La cornice si chiude.<br>Le forme restano fuori.</h2>
+          <a class="btn btn--light" href="#top">Riaccendi il banco <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. FUCINA è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+</body>
+</html>
