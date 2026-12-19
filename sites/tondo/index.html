@@ -32,8 +32,14 @@
       <symbol id="tacca" viewBox="0 0 340 56" preserveAspectRatio="none">
         <path d="M0 0C40 0 26 56 66 56H274C314 56 300 0 340 0Z"/>
       </symbol>
+      <symbol id="tacca-su" viewBox="0 0 340 56" preserveAspectRatio="none">
+        <path d="M0 56C40 56 26 0 66 0H274C314 0 300 56 340 56Z"/>
+      </symbol>
       <symbol id="tacca-lato" viewBox="0 0 40 150" preserveAspectRatio="none">
         <path d="M0 0C0 30 40 28 40 56V94C40 122 0 120 0 150Z"/>
+      </symbol>
+      <symbol id="tacca-lato-dx" viewBox="0 0 40 150" preserveAspectRatio="none">
+        <path d="M40 0C40 30 0 28 0 56V94C0 122 40 120 40 150Z"/>
       </symbol>
     </defs>
   </svg>
@@ -51,11 +57,14 @@
           <div class="chairbox chairbox--shadow" aria-hidden="true"><i class="chair__shadow" id="chairShadow"></i></div>
         </div>
 
+        <!-- apertura: la linea che fa da barra di caricamento e poi diventa la cornice -->
+        <svg class="trace js-only" id="trace" aria-hidden="true"><path id="traceA"/><path id="traceB"/></svg>
+
         <!-- tacche della cornice -->
         <svg class="notch notch--top" aria-hidden="true"><use href="#tacca"/></svg>
-        <svg class="notch notch--bottom" aria-hidden="true"><use href="#tacca"/></svg>
+        <svg class="notch notch--bottom" aria-hidden="true"><use href="#tacca-su"/></svg>
         <svg class="notch notch--left" aria-hidden="true"><use href="#tacca-lato"/></svg>
-        <svg class="notch notch--right" aria-hidden="true"><use href="#tacca-lato"/></svg>
+        <svg class="notch notch--right" aria-hidden="true"><use href="#tacca-lato-dx"/></svg>
 
         <!-- piano della poltrona: la tela 3D sta tra le lettere dietro e quelle davanti, ed esce dal pannello -->
         <div class="slot3d" id="slot-hero"><canvas id="gl" class="gl" aria-hidden="true"></canvas></div>
@@ -308,7 +317,7 @@
           <div class="endbox" aria-hidden="true"><i class="hardshadow" id="endShadow" style="--img:url(media/v0.webp)"></i></div>
         </div>
         <svg class="notch notch--top" aria-hidden="true"><use href="#tacca"/></svg>
-        <svg class="notch notch--bottom" aria-hidden="true"><use href="#tacca"/></svg>
+        <svg class="notch notch--bottom" aria-hidden="true"><use href="#tacca-su"/></svg>
         <div class="slot3d" id="slot-finale"></div>
         <div class="endhit js-only" id="endHit" data-drag aria-hidden="true"></div>
         <div class="endbox endbox--main" id="endChair">

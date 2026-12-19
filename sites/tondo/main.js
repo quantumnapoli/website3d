@@ -1,6 +1,7 @@
-// TONDO — la poltrona dentro la parola (passata wow).
-// La poltrona, il divano e il pouf sono modelli 3D veri, costruiti in codice (tondo3d.js) e disegnati su UNA tela
-// che si sposta nel DOM da una scena all'altra: nella hero e nel finale sta tra le lettere dietro e quelle davanti.
+// TONDO — la poltrona dentro la parola (passata wow + 3D reale).
+// La poltrona, il divano e il pouf sono modelli 3D costruiti in codice (tondo3d.js) con materiali fisici (velluto,
+// ovatta, schiuma, acciaio) e disegnati su UNA tela che si sposta nel DOM da una scena all'altra: nella hero e nel
+// finale sta tra le lettere dietro e quelle davanti. Il loader non sparisce: ogni suo pezzo diventa un pezzo della hero.
 // Senza WebGL (o con ?nowebgl) restano le immagini della prima versione.
 import {
   gsap, ScrollTrigger, smoothScroll, createPointer, depthLayers, tilt, autoReveal, progress, preload, customCursor,
@@ -8,6 +9,7 @@ import {
 } from './_shared/engine/flat/index.js';
 
 const $ = (s, r = document) => r.querySelector(s);
+const rectOf = (el) => el.getBoundingClientRect();
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const html = document.documentElement;
 const TAU = Math.PI * 2;
@@ -110,12 +112,13 @@ $$('[data-set]').forEach((b) => b.addEventListener('click', () => setColor(b.dat
 class Spin {
   constructor(el, { k = 0.008, onTap = null, onDown = null } = {}) {
     this.angle = 0; this.vel = 0; this.tilt = 0; this.drag = false;
+    this.onDown = onDown; this.onMove = null; this.onUp = null;
     if (!el) return;
     let x0 = 0, y0 = 0, lx = 0, moved = 0, id = null;
     el.addEventListener('pointerdown', (e) => {
       if (e.target.closest('a, button, .tip')) return;
       this.drag = true; id = e.pointerId; x0 = lx = e.clientX; y0 = e.clientY; moved = 0; this.vel = 0;
-      if (onDown) onDown(e);
+      if (this.onDown) this.onDown(e);
       try { el.setPointerCapture(id); } catch (err) { /* niente */ }
     });
     el.addEventListener('pointermove', (e) => {
@@ -124,10 +127,12 @@ class Spin {
       moved = Math.max(moved, Math.abs(e.clientX - x0), Math.abs(e.clientY - y0));
       this.angle += dx * k; this.vel = this.vel * 0.5 + dx * k * 0.5;
       this.tilt = clamp((e.clientY - y0) * 0.0012, -0.22, 0.22);
+      if (this.onMove) this.onMove(moved);
     });
     const up = (e) => {
       if (!this.drag || e.pointerId !== id) return;
       this.drag = false;
+      if (this.onUp) this.onUp(e);
       if (moved < 7 && onTap && e.type === 'pointerup') onTap(e);
     };
     el.addEventListener('pointerup', up);
@@ -141,8 +146,6 @@ class Spin {
 // ———————————————————————————— apertura: il tondo che rotola ————————————————————————————
 const roll = $('#roll'), rollDisc = $('#rollDisc'), rollN = $('#rollN');
 const letters = $$('.hero .l');
-const heroUI = $$('.hero .pill, .hero__copy > *, .swatches, .card, .turn, .down');
-const heroFrame = $$('.hero .frame, .hero .notch, .hero .logo');
 const rs = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, D: 100, x0: 0, x1: 0, lx: [] };
 function measureRoll() {
   const w = $('.hero .word--back .word__in').getBoundingClientRect();
@@ -158,8 +161,31 @@ function applyRoll() {
   roll.style.transform = `translate3d(${(rs.x - rs.D / 2).toFixed(1)}px, ${(rs.y - rs.D / 2).toFixed(1)}px, 0) scale(${rs.sx.toFixed(3)}, ${rs.sy.toFixed(3)})`;
   rollDisc.style.transform = `rotate(${rs.rot.toFixed(4)}rad)`;
 }
+// la linea di caricamento: due metà che partono dalla tacca in alto e si chiudono in basso, sulla cornice
+const trace = $('#trace'), traceA = $('#traceA'), traceB = $('#traceB');
+const tr = { len: 1, b: 12, v: 0 };
+function measureTrace() {
+  if (!trace) return;
+  const st = rectOf($('.hero__stage')), fr = rectOf($('.hero .frame')), nt = rectOf($('.hero .notch--top'));
+  const W = st.width, H = st.height, m = fr.left - st.left, b = Math.max(2, nt.top - fr.top + 1);
+  const r = parseFloat(getComputedStyle($('.hero .frame')).borderTopLeftRadius) || 40;
+  const x0 = m + b / 2, y0 = m + b / 2, x1 = W - x0, y1 = H - y0, rr = Math.max(1, r - b / 2), cx = W / 2;
+  trace.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  traceA.setAttribute('d', `M${cx} ${y0}H${x1 - rr}A${rr} ${rr} 0 0 1 ${x1} ${y0 + rr}V${y1 - rr}A${rr} ${rr} 0 0 1 ${x1 - rr} ${y1}H${cx}`);
+  traceB.setAttribute('d', `M${cx} ${y0}H${x0 + rr}A${rr} ${rr} 0 0 0 ${x0} ${y0 + rr}V${y1 - rr}A${rr} ${rr} 0 0 0 ${x0 + rr} ${y1}H${cx}`);
+  tr.len = traceA.getTotalLength(); tr.b = b;
+  for (const p of [traceA, traceB]) p.style.strokeDasharray = `${tr.len} ${tr.len + 2}`;
+  drawTrace(tr.v);
+}
+function drawTrace(v) {
+  tr.v = v;
+  if (!trace) return;
+  const off = (tr.len * (1 - v)).toFixed(1);
+  traceA.style.strokeDashoffset = off; traceB.style.strokeDashoffset = off;
+}
 const popped = new Set();
 function drawRoll(v) {
+  drawTrace(v);
   rs.x = lerp(rs.x0, rs.x1, v); rs.y = rs.base;
   rs.rot = (rs.x - rs.x0) / (rs.D / 2);
   applyRoll();
@@ -178,7 +204,9 @@ function drawRoll(v) {
 const load = { parts: { fonts: 0, code: 0, build: 0 }, w: { fonts: 0.2, code: 0.55, build: 0.25 }, shown: 0, t0: performance.now(), finished: false, skip: false };
 const realLoad = () => Object.keys(load.parts).reduce((s, k) => s + load.parts[k] * load.w[k], 0);
 measureRoll();
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { load.parts.fonts = 1; if (!load.finished) measureRoll(); });
+drawRoll(0);
+measureTrace();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { load.parts.fonts = 1; if (!load.finished) { measureRoll(); measureTrace(); } });
 
 function loaderTick() {
   const el = (performance.now() - load.t0) / 1000;
@@ -211,48 +239,39 @@ async function fetchCode() {
 }
 
 function build3d() {
-  const tn = T3.tonesFor(theme);
   stage = T3.createStage(canvas, { mobile: isMobile });
-  mats.body = T3.toon(tn.body); mats.seat = T3.toon(tn.seat, { radius: 0.398 }); mats.dark = T3.toon(tn.dark, { radius: 0.36, edge: 0 });
-  mats.sofa = T3.toon(tn.body, { center: [0, 0.38, 0], radius: 0.52 }); mats.sofaDark = T3.toon(tn.dark, { center: [0, 0.38, 0], radius: 0.46, edge: 0 });
-  mats.pouf = T3.toon(tn.body, { center: [0, 0.187, 0], radius: 0.3, h: [0, 0.38] }); mats.poufDark = T3.toon(tn.dark, { center: [0, 0.187, 0], radius: 0.27, h: [0, 0.38], edge: 0 });
-  mats.wad = T3.toon(tn.wad, { radius: 0.37 }); mats.foam = T3.toon(tn.foam, { radius: 0.34 }); mats.steel = T3.toon(tn.steel, { radius: 0.3 });
-  mats.pBody = T3.toon(tn.body); mats.pSeat = T3.toon(tn.seat, { radius: 0.398 });
-  M.chair = T3.makeChair({ body: mats.body, seat: mats.seat, dark: mats.dark });
-  M.sofa = T3.makeSofa({ body: mats.sofa, dark: mats.sofaDark });
-  M.pouf = T3.makePouf({ body: mats.pouf, dark: mats.poufDark });
-  M.peel = T3.makePeel({ body: mats.pBody, seat: mats.pSeat, wad: mats.wad, foam: mats.foam, steel: mats.steel });
+  M.chair = T3.makeChair(theme);
+  M.sofa = T3.makeSofa(theme);
+  M.pouf = T3.makePouf(theme);
+  M.peel = T3.makePeel(theme);
   M.plan = T3.makePlan();
-  M.discs = ['blu', 'rosso', 'verde'].map((n) => {
-    const t = T3.tonesFor(n), m = { body: T3.toon(t.body), seat: T3.toon(t.seat, { radius: 0.398 }), dark: T3.toon(t.dark, { radius: 0.36, edge: 0 }) };
-    return T3.makeChair(m);
-  });
+  M.discs = ['blu', 'rosso', 'verde'].map((n) => T3.makeChair(n));
+  // ombre sfocate: sulla pagina ('wall', sagoma spostata) o a terra ('floor', proiettata dalla luce)
   M.aChair = stage.add(M.chair.root, { mode: 'wall', color: COLORS[theme].deep, dx: 26, dy: 20 });
-  M.aSofa = stage.add(M.sofa.root, { mode: 'floor', color: COLORS[theme].pale });
-  M.aPouf = stage.add(M.pouf.root, { mode: 'wall', color: COLORS[theme].pale, dx: 26, dy: 22 });
-  M.aPeel = stage.add(M.peel.root, { mode: 'floor', color: COLORS[theme].pale });
+  M.aSofa = stage.add(M.sofa.root, { mode: 'floor', color: COLORS[theme].deep });
+  M.aPouf = stage.add(M.pouf.root, { mode: 'wall', color: COLORS[theme].deep, dx: 26, dy: 22 });
+  M.aPeel = stage.add(M.peel.root, { mode: 'floor', color: COLORS[theme].deep });
   M.aPlan = stage.add(M.plan.root, null);
+  M.aPlan.noLight = true;
   M.aDiscs = M.discs.map((d) => stage.add(d.root, null));
-  // compila gli shader e carica le geometrie adesso, dentro il loader, non al primo scroll
+  // compila shader, ombre e sagome adesso, dentro il loader, non al primo scroll
   stage.actors.forEach((a) => { a.obj.visible = true; });
   stage.cam({ u: 60 });
   stage.render();
   stage.hideAll();
   stage.renderer.clear();
 
-  const keyOf = [[mats.body, 'body'], [mats.dark, 'dark'], [mats.sofa, 'body'], [mats.sofaDark, 'dark'], [mats.pouf, 'body'], [mats.poufDark, 'dark'],
-    [mats.wad, 'wad'], [mats.foam, 'foam'], [mats.steel, 'steel'], [mats.pBody, 'body'], [mats.seat, 'seat'], [mats.pSeat, 'seat']];
+  const painted = [M.chair, M.sofa, M.pouf, M.peel];
   const wp = { v: 0 };
   paint3d = (name, anim) => {
-    const t = T3.tonesFor(name);
     gsap.killTweensOf(wp);
-    if (!anim) { keyOf.forEach(([m, k]) => T3.setTones(m, t[k])); stage.dirty = true; return; }
-    keyOf.forEach(([m, k]) => T3.aimTones(m, t[k]));
+    if (!anim) { painted.forEach((m) => m.paint(name)); stage.dirty = true; return; }
+    painted.forEach((m) => m.aim(name));
     wp.v = 0;
     gsap.to(wp, {
       v: 1, duration: 0.95, ease: 'power2.inOut',
-      onUpdate: () => { keyOf.forEach(([m]) => { m.uniforms.uWipe.value = wp.v; }); stage.dirty = true; },
-      onComplete: () => { keyOf.forEach(([m, k]) => T3.setTones(m, t[k])); stage.dirty = true; },
+      onUpdate: () => { painted.forEach((m) => m.wipe(wp.v)); stage.dirty = true; },
+      onComplete: () => { painted.forEach((m) => m.paint(name)); stage.dirty = true; },
     });
   };
   has3d = true;
@@ -262,11 +281,15 @@ function build3d() {
 const sig = [];           // firma del fotogramma: si ridisegna solo se cambia
 let prevSig = [];
 const K = (...v) => { for (const x of v) sig.push(x); };
-const setBall = (m, b) => { m.body.uniforms.uBall.value = b; m.dark.uniforms.uBall.value = b; if (m.seat) m.seat.uniforms.uBall.value = b; };
-const rectOf = (el) => el.getBoundingClientRect();
 
 // —— 1. hero ——
-const hero = { p: 0, yaw0: -0.5, drop: 0, ball: 1, sq: { x: 1, y: 1 }, introYaw: 0, live: false, focus: 0, anchor: null, fyaw: 0, turn: 0 };
+const hero = {
+  p: 0, yaw0: -0.5, drop: 0, ball: 1, sq: { x: 1, y: 1 }, introYaw: 0, live: false, focus: 0, anchor: null, fyaw: 0, turn: 0,
+  // apertura: la palla 3D prende il posto del tondo del loader (stessa posizione e misura), poi vola nella parola
+  intro: false, show: false, ix: 0, iy: 0, is: 1, shk: 1,
+};
+// pressione sul cuscino: il mouse sopra la seduta la fa cedere un poco, il clic fino in fondo; poi torna su da sola
+const press = { x: 0, z: 0.12, k: 0, tk: 0, land: 0 };
 const heroStage = $('.hero__stage'), chairHit = $('#chair'), degEl = $('#deg');
 const wBack = $('.hero .word--back'), wFront = $('.hero .word--front');
 const heroSpin = new Spin(chairHit, { k: 0.009 });
@@ -316,18 +339,38 @@ function frameHero(S) {
   const p = hero.p, orb = Math.sin(p * TAU) * (1 - f);
   const ballOut = ease(span(S.outP, 0, 0.3)), fall = span(S.outP, 0.04, 0.5);
   const ball = Math.max(hero.ball, ballOut);
-  let yaw = hero.yaw0 + p * TAU + heroSpin.angle + hero.turn + hero.introYaw + pointer.sx * 0.22;
+  let yaw = hero.yaw0 + p * TAU + heroSpin.angle + hero.turn + hero.introYaw + pv.sx * 0.22;
   if (f > 0) yaw = lerpAngle(yaw, hero.fyaw, ease(f));
-  c.root.position.set(-orb * L.A + pointer.sx * 0.04, 0, orb * L.Z);
+  const el = 0.23 + pv.sy * 0.05;
+  const ce = Math.cos(el);
+  // cuscino: schiacciato dall'atterraggio o dal puntatore
+  press.k += (press.tk - press.k) * (press.tk > press.k ? 0.22 : 0.05);
+  if (Math.abs(press.tk - press.k) < 0.002) press.k = press.tk;
+  const land = clamp((1 - hero.sq.y) * 3.2);
+  if (land > press.k) c.press(0, 0.12, land, 0.22, 0.06); else c.press(press.x, press.z, press.k * (1 - ball), 0.13, 0.07);
+  let u = L.u, cx = W / 2, cy = L.ground - 0.39 * L.u * ce, tx = 0, ty = 0.39, tz = 0;
+  const sh = M.aChair.shadow;
+  if (hero.intro) {
+    // apertura: la palla sta dove stava il tondo del loader e vola verso il suo posto
+    c.root.position.set(0, 0, 0);
+    c.root.rotation.set(0, yaw, 0);
+    c.root.scale.set(hero.is * hero.sq.x, hero.is * hero.sq.y, hero.is * hero.sq.x);
+    c.setBall(ball);
+    c.root.visible = hero.show;
+    tmp.x = 0; tmp.y = 0.39 * hero.is; tmp.z = 0;
+    stage.cam({ az: 0, el, u, target: tmp, cx: hero.ix, cy: hero.iy });
+    const lift = 26 * (isMobile ? 0.6 : 1) + Math.max(0, cy - hero.iy) * 0.22;
+    sh.mode = 'wall'; sh.color = COLORS[theme].deep; sh.dx = lift; sh.dy = lift * 0.8; sh.k = hero.shk; sh.off = false; sh.opacity = 0.6; sh.blur = 13;
+    sh.clip = { x: panelInset, y: panelInset, w: W - panelInset * 2, h: H - panelInset * 2 };
+    K(hero.ix, hero.iy, hero.is, hero.sq.x, hero.sq.y, ball, yaw, el, hero.shk, hero.show ? 1 : 0, c.mats.seat.userData.U.uPress.value);
+    return;
+  }
+  c.root.position.set(-orb * L.A + pv.sx * 0.04, 0, orb * L.Z);
   c.root.rotation.set(heroSpin.tilt * (1 - f), yaw, 0);
   const s = 1 - 0.4 * ballOut;
   c.root.scale.set(s * hero.sq.x, s * hero.sq.y, s * hero.sq.x);
-  c.seat.scale.y = 1 - (1 - hero.sq.y) * 1.6; c.seat.position.y = 0.19 * (1 - c.seat.scale.y);
-  setBall(c.mats, ball);
+  c.setBall(ball);
   c.root.visible = true;
-  const el = 0.23 + pointer.sy * 0.05;
-  const ce = Math.cos(el);
-  let u = L.u, cx = W / 2, cy = L.ground - 0.39 * L.u * ce, tx = 0, ty = 0.39, tz = 0;
   cy -= (1 - hero.drop) * (L.ground + 0.6 * L.u);
   cy += fall * fall * H * 1.3;
   if (f > 0 && hero.anchor) {
@@ -338,11 +381,11 @@ function frameHero(S) {
   }
   tmp.x = tx; tmp.y = ty; tmp.z = tz;
   stage.cam({ az: 0, el, u, target: tmp, cx, cy });
-  const sh = M.aChair.shadow, lift = (1 - hero.drop) * 160 + Math.max(0, orb) * 34 + 26 * (isMobile ? 0.6 : 1);
-  sh.mode = 'wall'; sh.color = COLORS[theme].deep; sh.dx = lift; sh.dy = lift * 0.8;
+  const lift = (1 - hero.drop) * 160 + Math.max(0, orb) * 34 + 26 * (isMobile ? 0.6 : 1);
+  sh.mode = 'wall'; sh.color = COLORS[theme].deep; sh.dx = lift; sh.dy = lift * 0.8; sh.k = 1 - f * 0.6; sh.opacity = 0.6; sh.blur = 13;
   sh.clip = { x: panelInset, y: panelInset, w: W - panelInset * 2, h: H - panelInset * 2 };
   sh.off = ball > 0.98 && hero.drop < 0.05;
-  K(c.root.position.x, c.root.position.z, yaw, s, hero.sq.x, hero.sq.y, ball, el, u, cx, cy, tx, ty, heroSpin.tilt, hero.drop);
+  K(c.root.position.x, c.root.position.z, yaw, s, hero.sq.x, hero.sq.y, ball, el, u, cx, cy, tx, ty, heroSpin.tilt, hero.drop, c.mats.seat.userData.U.uPress.value, press.x, press.z);
 
   // parola: i due piani si separano mentre la poltrona passa in mezzo
   const sp = Math.sin(Math.PI * clamp(p));
@@ -361,13 +404,32 @@ function frameHero(S) {
   }
   stage.project(v.set(0, 0.39, 0).applyMatrix4(c.root.matrixWorld), o);
   chairHit.style.transform = `translate3d(${(o.x - W / 2).toFixed(1)}px, ${(o.y - (L.ground - 0.39 * L.u)).toFixed(1)}px, 0)`;
-  const deg = Math.round((((yaw - hero.yaw0 - pointer.sx * 0.22) % TAU) + TAU) % TAU * 180 / Math.PI) % 360;
+  const deg = Math.round((((yaw - hero.yaw0 - pv.sx * 0.22) % TAU) + TAU) % TAU * 180 / Math.PI) % 360;
   if (deg !== hero.deg) {
     hero.deg = deg;
-    if (degEl) degEl.textContent = String(deg).padStart(3, '0');
+    if (degEl && !hero.holdDeg) degEl.textContent = String(deg).padStart(3, '0');
     chairHit.setAttribute('aria-valuenow', deg); chairHit.setAttribute('aria-valuetext', deg + ' gradi');
   }
 }
+
+// il cuscino sente il puntatore: raggio dalla camera sulla seduta (mouse: cede al passaggio; tocco e clic: fino in fondo)
+const seatHit = (e) => {
+  if (!has3d || !hero.live || hero.focus > 0.3 || active !== SCENES[0]) return null;
+  const r = rectOf(canvas), hit = stage.pick(e.clientX - r.left, e.clientY - r.top, M.chair.seat);
+  if (!hit) return null;
+  const pt = M.chair.root.worldToLocal(hit.point.clone());
+  return pt.y > M.chair.seatTop - 0.06 ? pt : null;
+};
+chairHit.addEventListener('pointermove', (e) => {
+  if (heroSpin.drag) return;
+  const pt = e.pointerType === 'mouse' ? seatHit(e) : null;
+  if (pt) { press.x = pt.x; press.z = pt.z; press.tk = 0.4; } else if (press.tk < 0.9) press.tk = 0;
+  if (cursor) cursor.classList.toggle('is-press', !!pt);
+});
+chairHit.addEventListener('pointerleave', () => { if (press.tk < 0.9) press.tk = 0; if (cursor) cursor.classList.remove('is-press'); });
+heroSpin.onDown = (e) => { const pt = seatHit(e); if (pt) { press.x = pt.x; press.z = pt.z; press.tk = 1; } };
+heroSpin.onMove = (moved) => { if (moved > 7 && press.tk > 0.9) press.tk = 0; };
+heroSpin.onUp = () => { if (press.tk > 0.9) press.tk = 0; };
 
 // —— 2. idea: il pouf rotola come una ruota tra le righe, poi si corica ——
 const idea = { hop: 0, extra: 0 };
@@ -390,18 +452,19 @@ function frameIdea(S) {
   const ground = r.top + r.height * (isMobile ? 0.6 : 0.64);
   const xRest = isMobile ? W * 0.52 : W * 0.45;
   const roll = ease(span(q, 0, 0.5)), tip = ease(span(q, 0.42, 0.62)), out = span(q, 0.8, 1);
-  const x = lerp(W + rad * 1.2, xRest, roll) + pointer.sx * 14;
+  const x = lerp(W + rad * 1.2, xRest, roll) + pv.sx * 14;
   const hop = Math.sin(Math.PI * idea.hop) * rad * 0.9 + Math.sin(Math.PI * span(q, 0.42, 0.62)) * rad * 0.35;
   const yC = ground - rad * lerp(1, 0.52, tip) - hop + out * out * (H - ground + rad * 2.4);
   pf.root.position.set(0, 0, 0);
-  pf.tilt.rotation.x = lerp(Math.PI / 2, 0.42 + pointer.sy * 0.1, tip);
-  pf.spin.rotation.y = (W + rad * 1.2 - x) / rad + ideaSpin.angle + idea.extra + pointer.sx * 0.3;
+  pf.tilt.rotation.x = lerp(Math.PI / 2, 0.42 + pv.sy * 0.1, tip);
+  pf.spin.rotation.y = (W + rad * 1.2 - x) / rad + ideaSpin.angle + idea.extra + pv.sx * 0.3;
   const sq = 1 - Math.sin(Math.PI * clamp(idea.hop * 1.15)) * 0.0;
   pf.root.scale.setScalar(sq);
-  setBall(pf.mats, 0);
+  pf.setBall(0);
   pf.root.visible = q > 0 && q < 1;
   stage.cam({ az: 0, el: 0, u, cx: x, cy: yC });
-  const sh = M.aPouf.shadow; sh.color = COLORS[theme].pale; sh.dx = 26 + hop * 0.25; sh.dy = 22 + hop * 0.25; sh.clip = null; sh.off = false;
+  const sh = M.aPouf.shadow; sh.mode = 'wall'; sh.color = COLORS[theme].deep; sh.opacity = 0.32; sh.k = 1; sh.blur = 16;
+  sh.dx = 26 + hop * 0.25; sh.dy = 22 + hop * 0.25; sh.clip = null; sh.off = false;
   K(x, yC, pf.tilt.rotation.x, pf.spin.rotation.y, q > 0 && q < 1 ? 1 : 0);
 }
 
@@ -442,12 +505,12 @@ function frameModelli(S) {
     const pop = mod.pops[i].v;
     it.root.position.set(dx, dy * upY - it.center * s, dy * upZ);
     it.root.scale.set(s * (2 - pop), s * pop, s * (2 - pop));
-    const yaw = yaw0[i] + c * 1.5 + modSpins[i].angle + pointer.sx * 0.12;
+    const yaw = yaw0[i] + c * 1.5 + modSpins[i].angle + pv.sx * 0.12;
     if (it.tilt) { it.root.rotation.set(0, 0, 0); it.tilt.rotation.x = 0; it.spin.rotation.y = yaw; } else it.root.rotation.set(0, yaw, 0);
-    if (it.seat) { it.seat.scale.y = 1; it.seat.position.y = 0; }
-    setBall(it.mats, 1 - vis);
+    if (it.press) it.press(0, 0, 0);
+    it.setBall(1 - vis);
     const sh = acts[i].shadow;
-    sh.mode = 'floor'; sh.color = COLORS[theme].pale; sh.l = [0.55, -1, 0.25]; sh.fy = 0; sh.off = vis < 0.6;
+    sh.mode = 'floor'; sh.color = COLORS[theme].deep; sh.opacity = 0.34; sh.k = 1; sh.blur = 9; sh.dx = sh.dy = 0; sh.l = [0.55, -1, 0.25]; sh.fy = 0; sh.off = vis < 0.6;
     sh.clip = { x: sr.left, y: sr.top - top, w: sr.width, h: sr.height };
     K(dx, dy, s, yaw, pop, vis);
   });
@@ -464,18 +527,18 @@ function frameMateriali(S) {
   pe.set(0, 0.64 * g0); pe.set(1, 0.47 * g0 * 0.25 + 0.47 * g1 * 0.75); pe.set(2, 0.3 * g1 * 0.2 + 0.3 * g2 * 0.8); pe.set(3, 0);
   pe.seat.position.y = 0.3 * g0;
   const u = Math.min(r.width * 0.72, r.height * 0.8) * (isMobile ? 1.05 : 1);
-  const yaw = 0.95 - p * 1.3 + laySpin.angle + pointer.sx * 0.15;
+  const yaw = 0.95 - p * 1.3 + laySpin.angle + pv.sx * 0.15;
   pe.root.rotation.set(0, yaw, 0);
   pe.root.scale.setScalar(0.3 + 0.7 * vis);
   pe.root.position.set(0, 0, 0);
-  [mats.pBody, mats.pSeat, mats.wad, mats.foam, mats.steel].forEach((m) => { m.uniforms.uBall.value = 1 - vis; });
+  pe.setBall(1 - vis);
   pe.root.visible = vis > 0.001;
   tmp.x = 0; tmp.y = 0.42 + 0.06 * g0; tmp.z = 0;
-  stage.cam({ az: 0, el: 0.3 + pointer.sy * 0.05 + laySpin.tilt, u, target: tmp, cx: r.left + r.width / 2, cy: r.top - top + r.height * 0.5 });
-  const sh = M.aPeel.shadow; sh.mode = 'floor'; sh.color = COLORS[theme].pale; sh.l = [0.6, -1, 0.3]; sh.clip = null; sh.off = vis < 0.6;
+  stage.cam({ az: 0, el: 0.3 + pv.sy * 0.05 + laySpin.tilt, u, target: tmp, cx: r.left + r.width / 2, cy: r.top - top + r.height * 0.5 });
+  const sh = M.aPeel.shadow; sh.mode = 'floor'; sh.color = COLORS[theme].deep; sh.opacity = 0.3; sh.k = 1; sh.blur = 10; sh.l = [0.6, -1, 0.3]; sh.clip = null; sh.off = vis < 0.6;
   const k = p < 0.3 ? 0 : p < 0.55 ? 1 : p < 0.82 ? 2 : 3;
   if (k !== lay.k) { lay.k = k; layItems.forEach((li, i) => li.classList.toggle('is-on', i === k)); }
-  K(g0, g1, g2, yaw, vis, u, r.left, r.top, laySpin.tilt, pointer.sy);
+  K(g0, g1, g2, yaw, vis, u, r.left, r.top, laySpin.tilt, pv.sy);
 }
 
 // —— 5. misure: la camera scende dalla pianta, le quote si disegnano attorno al modello ——
@@ -488,19 +551,19 @@ function frameMisure(S) {
   const down = ease(span(p, 0.2, 0.72));
   const rw = Math.min(r.width, W);
   const u = Math.min(rw / (isMobile ? 2.0 : 2.7), r.height / 1.75) * lerp(1, 1.4, down);
-  const el = lerp(1.44, 0.26, down) + pointer.sy * 0.04;
-  const az = ease(span(p, 0.2, 1)) * 5.6 + sizSpin.angle + pointer.sx * 0.1;
+  const el = lerp(1.44, 0.26, down) + pv.sy * 0.04;
+  const az = ease(span(p, 0.2, 1)) * 5.6 + sizSpin.angle + pv.sx * 0.1;
   const sc = 0.25 + 0.75 * vis;
   c.root.position.set(0, 0, 0); c.root.rotation.set(0, 0, 0); c.root.scale.setScalar(sc);
-  c.seat.scale.y = 1; c.seat.position.y = 0;
-  setBall(c.mats, 1 - vis);
+  c.press(0, 0, 0);
+  c.setBall(1 - vis);
   c.root.visible = pl.root.visible = vis > 0.001;
   pl.root.scale.setScalar(sc);
   const ds = [span(p, 0.02, 0.15), span(p, 0.09, 0.22), span(p, 0.46, 0.62), span(p, 0.58, 0.74)].map((d) => ease(d) * (vis > 0.9 ? 1 : 0));
   ds.forEach((d, i) => pl.draw(i, d));
   tmp.x = 0; tmp.y = lerp(0.0, 0.3, ease(span(p, 0.2, 0.72))); tmp.z = 0;
   stage.cam({ az, el, u, target: tmp, cx: isMobile ? W / 2 : r.left + r.width / 2, cy: r.top - top + r.height * (isMobile ? 0.5 : 0.52) });
-  const sh = M.aChair.shadow; sh.mode = 'floor'; sh.color = COLORS[theme].deep; sh.l = [0.5, -1, 0.3]; sh.fy = 0; sh.clip = null; sh.off = vis < 0.6;
+  const sh = M.aChair.shadow; sh.mode = 'floor'; sh.color = COLORS[theme].deep; sh.opacity = 0.55; sh.k = 1; sh.blur = 8; sh.dx = sh.dy = 0; sh.l = [0.5, -1, 0.3]; sh.fy = 0; sh.clip = null; sh.off = vis < 0.6;
   pl.root.updateMatrixWorld(true);
   const o = {}, v = new T3.THREE.Vector3();
   qEls.forEach((q, i) => {
@@ -541,9 +604,9 @@ function frameColori(S) {
     it.root.scale.setScalar(s);
     const follow = col.hover === i ? clamp((pointer.x * W / 2 + W / 2 - (r.left + r.width / 2)) / r.width, -1, 1) * 0.7 : 0;
     col.f = col.f || [0, 0, 0]; col.f[i] += (follow - col.f[i]) * 0.1;
-    const yaw = yaw0[i] + col.f[i] + j.r + (1 - vin) * 3 + pointer.sx * 0.1;
+    const yaw = yaw0[i] + col.f[i] + j.r + (1 - vin) * 3 + pv.sx * 0.1;
     it.root.rotation.set(0, yaw, 0);
-    setBall(it.mats, 1 - vis);
+    it.setBall(1 - vis);
     K(dx, dy, s, yaw, vis);
   });
 }
@@ -577,21 +640,21 @@ function frameFinale(S) {
   if (S.inP > 0.8 && fin.armed) { fin.armed = false; landFinale(true); }
   if (S.inP < 0.3 && !fin.armed) { fin.armed = true; gsap.killTweensOf([fin, fin.sq]); fin.drop = 0; fin.ball = 1; }
   const cw = isMobile ? Math.min(W * 0.96, H * 0.46) : Math.min(W * 0.46, H * 0.8);
-  const u = cw * (isMobile ? 0.8 : 0.86), el = 0.23 + pointer.sy * 0.05, ground = isMobile ? H * 0.195 + cw * 0.84 : H - 8;
-  const yaw = 0.35 + finSpin.angle + fin.yawI + pointer.sx * 0.22;
-  c.root.position.set(pointer.sx * 0.04, 0, 0);
+  const u = cw * (isMobile ? 0.8 : 0.86), el = 0.23 + pv.sy * 0.05, ground = isMobile ? H * 0.195 + cw * 0.84 : H - 8;
+  const yaw = 0.35 + finSpin.angle + fin.yawI + pv.sx * 0.22;
+  c.root.position.set(pv.sx * 0.04, 0, 0);
   c.root.rotation.set(finSpin.tilt, yaw, 0);
   c.root.scale.set(fin.sq.x, fin.sq.y, fin.sq.x);
-  c.seat.scale.y = 1 - (1 - fin.sq.y) * 1.6; c.seat.position.y = 0.19 * (1 - c.seat.scale.y);
-  setBall(c.mats, fin.ball);
+  c.press(0, 0.12, clamp((1 - fin.sq.y) * 3.2), 0.22, 0.06);
+  c.setBall(fin.ball);
   c.root.visible = fin.drop > 0.001;
   tmp.x = 0; tmp.y = 0.39; tmp.z = 0;
   const cy = ground - 0.39 * u * Math.cos(el) - (1 - fin.drop) * (ground + 0.6 * u) - fin.hop * H * 0.2;
   stage.cam({ az: 0, el, u, target: tmp, cx: W / 2, cy });
   const sh = M.aChair.shadow, lift = (1 - fin.drop) * 160 + fin.hop * 60 + 26 * (isMobile ? 0.6 : 1);
-  sh.mode = 'wall'; sh.color = COLORS[theme].deep; sh.dx = lift; sh.dy = lift * 0.8; sh.off = false;
+  sh.mode = 'wall'; sh.color = COLORS[theme].deep; sh.dx = lift; sh.dy = lift * 0.8; sh.off = false; sh.opacity = 0.6; sh.k = 1; sh.blur = 12;
   sh.clip = { x: endInset, y: endInset, w: W - endInset * 2, h: H - endInset * 2 };
-  K(yaw, fin.sq.x, fin.sq.y, fin.ball, fin.drop, fin.hop, el, finSpin.tilt, c.root.position.x);
+  K(yaw, fin.sq.x, fin.sq.y, fin.ball, fin.drop, fin.hop, el, finSpin.tilt, c.root.position.x, theme === 'blu' ? 0 : theme === 'rosso' ? 1 : 2);
 }
 
 // —— regia: quale scena possiede la tela ——
@@ -605,8 +668,14 @@ const SCENES = [
   { id: 'finale', el: $('#finale'), slot: $('#slot-finale'), frame: frameFinale },
 ];
 let active = null;
+// puntatore per il 3D: sui touch il motore fa ondeggiare i piani DOM a riposo; il 3D invece segue solo il dito
+// (o il mouse) e poi si ferma, così a riposo la tela non si ridisegna
+const pv = { sx: 0, sy: 0 };
 function direct() {
   if (!has3d || document.hidden) return;
+  const live = finePointer || pointer.active;
+  pv.sx += ((live ? pointer.sx : 0) - pv.sx) * 0.12; pv.sy += ((live ? pointer.sy : 0) - pv.sy) * 0.12;
+  if (!live && Math.abs(pv.sx) < 2e-3 && Math.abs(pv.sy) < 2e-3) { pv.sx = 0; pv.sy = 0; }
   const H = innerHeight;
   let cur = SCENES[SCENES.length - 1];
   for (const sc of SCENES) {
@@ -621,7 +690,7 @@ function direct() {
     cur.slot.appendChild(canvas);
     stage.resize();
     stage.dirty = true;
-    M.chair.seat.scale.y = 1; M.chair.seat.position.y = 0;
+    M.chair.press(0, 0, 0);
   }
   stage.resize();
   stage.hideAll();
@@ -773,55 +842,181 @@ function fallback() {
   return Promise.all(['v0', 'v45', 'v90', 'v135', 'v180'].map((n) => preload(`media/${n}.webp`)));
 }
 
-// ———————————————————————————— ingresso ————————————————————————————
+// ———————————————————————————— ingresso: ogni pezzo del loader diventa un pezzo della hero ————————————————————————————
+// tondo del loader → palla 3D (stessa posizione e misura) → poltrona; linea di caricamento → cornice; la cornice fa
+// nascere le tacche, le tacche spingono fuori logo, frecce e "scendi"; le voci di menu si srotolano dalla linea;
+// la scritta del loader viene inghiottita dalla tacca in basso; il contatore vola a diventare i gradi della scheda
+// (su mobile il punto del logo); la palla in volo semina i tre tondi del colore; l'atterraggio spinge fuori i testi.
 let introTl = null, ready = false;
+const notchT = $('.hero .notch--top'), notchB = $('.hero .notch--bottom'), notchL = $('.hero .notch--left'), notchR = $('.hero .notch--right');
+const heroLogo = $('.hero .logo'), heroPills = $$('.hero .pill'), heroCopyP = $('.hero__copy p'), heroBtn = $('.hero__copy .btn');
+const swatchEls = $$('.hero .swatch'), swLabel = $('.swatches__label'), card = $('.hero .card'), turns = $$('.hero .turn'), downEl = $('.hero .down');
+const hint = $('.roll__hint'), heroFrameEl = $('.hero .frame');
+let flyEl = null;
+const showCard = () => card && getComputedStyle(card).display !== 'none';
 function finish() {
   if (ready) return;
   ready = true;
   hero.live = true; hero.drop = 1; hero.ball = 0; hero.introYaw = 0; hero.sq.x = hero.sq.y = 1;
+  hero.intro = false; hero.show = true; hero.is = 1; hero.shk = 1; hero.holdDeg = false; hero.deg = -1;
   html.classList.remove('is-loading');
   html.classList.add('is-in', 'is-ready');
   roll.remove();
+  if (flyEl) { flyEl.remove(); flyEl = null; }
+  gsap.set([heroFrameEl, notchT, notchB, notchL, notchR, heroLogo, ...heroPills, heroCopyP, heroBtn, ...swatchEls, swLabel, ...turns, downEl, hint].filter(Boolean),
+    { clearProps: 'transform,transformOrigin,opacity,visibility,clipPath' });
+  if (card) { card.style.setProperty('--cs', '1'); card.style.transformOrigin = ''; }
   if (lenis) lenis.start();
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
 }
+/** Stato iniziale dei pezzi della hero: tutti "dentro" il pezzo del loader da cui nasceranno. */
+function hideHeroParts() {
+  const b = tr.b;
+  gsap.set(heroFrameEl, { autoAlpha: 0 });
+  gsap.set(notchT, { x: 0, xPercent: -50, scaleY: 0, transformOrigin: '50% 0%' });
+  gsap.set(notchB, { x: 0, xPercent: -50, scaleY: 0, transformOrigin: '50% 100%' });
+  gsap.set(notchL, { y: 0, yPercent: -50, scaleX: 0, transformOrigin: '0% 50%' });
+  gsap.set(notchR, { y: 0, yPercent: -50, scaleX: 0, transformOrigin: '100% 50%' });
+  gsap.set(heroLogo, { x: 0, xPercent: -50, yPercent: -120 });
+  gsap.set(heroPills, { y: -(12 + b * 0.5), scaleY: 0, transformOrigin: '50% 0%' });
+  // desktop: le frecce escono dalle tacche laterali; mobile (niente tacche laterali): crescono con i tondi del colore
+  if (isMobile) gsap.set(turns, { scale: 0 }); else { gsap.set(turns[0], { x: -30 }); gsap.set(turns[1], { x: 30 }); }
+  gsap.set(downEl, { y: 30 });
+  gsap.set(heroCopyP, { x: 70, clipPath: 'inset(0% 0% 0% 100%)' });
+  gsap.set(heroBtn, { scale: 0, transformOrigin: '100% 50%' });
+  gsap.set(swatchEls, { scale: 0 });
+  if (swLabel) gsap.set(swLabel, { x: 30, clipPath: 'inset(0% 0% 0% 100%)' });
+  // la scheda ha già un transform (parallasse del puntatore): la sua scala passa da una variabile CSS.
+  // Si misura prima di chiuderla: i gradi sono il punto da cui si riapre.
+  if (card && showCard()) {
+    const cr = rectOf(card), d = rectOf($('.card__deg'));
+    cardGeo = { x: d.left + d.width / 2, y: d.top + d.height / 2 };
+    card.style.transformOrigin = `${(cardGeo.x - cr.left).toFixed(1)}px ${(cardGeo.y - cr.top).toFixed(1)}px`;
+  }
+  if (card) card.style.setProperty('--cs', '0');
+}
+let cardGeo = null;
+/** La linea diventa cornice; la cornice fa uscire tacche, logo, frecce, menu; la scritta finisce nella tacca in basso. */
+function frameFromLine(tl, t) {
+  const b = tr.b;
+  tl.to([traceA, traceB], { attr: { 'stroke-width': b }, duration: 0.34, ease: 'power3.inOut' }, t)
+    .set(heroFrameEl, { autoAlpha: 1 }, t + 0.34)
+    .set(trace, { autoAlpha: 0 }, t + 0.34)
+    .to(hint, { y: () => rectOf(notchB).bottom - rectOf(hint).top, scaleY: 0, transformOrigin: '50% 100%', duration: 0.32, ease: 'power2.in' }, t)
+    .to([notchT, notchB], { scaleY: 1, duration: 0.5, ease: 'back.out(2.2)' }, t + 0.28)
+    .to([notchL, notchR], { scaleX: 1, duration: 0.5, ease: 'back.out(2.2)' }, t + 0.34)
+    .to(heroLogo, { yPercent: 0, duration: 0.5, ease: 'back.out(1.8)' }, t + 0.4)
+    .to(turns, isMobile ? { scale: 1, duration: 0.55, ease: 'back.out(2)', delay: 0.5 } : { x: 0, duration: 0.5, ease: 'back.out(1.8)' }, t + 0.46)
+    .to(downEl, { y: 0, duration: 0.5, ease: 'back.out(1.8)' }, t + 0.42)
+    .to(heroPills, { y: 0, scaleY: 1, duration: 0.55, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'center' } }, t + 0.5);
+}
+/** Il contatore si stacca dal tondo dentro un pezzetto di bianco e vola a fare da gradi della scheda (o da punto del logo). */
+function counterFlight(tl, t, from) {
+  const stage0 = rectOf($('.hero__stage'));
+  flyEl = document.createElement('span');
+  flyEl.className = 'flyn'; flyEl.setAttribute('aria-hidden', 'true'); flyEl.textContent = '100';
+  $('.hero__stage').appendChild(flyEl);
+  const fr = flyEl.getBoundingClientRect(), s0 = (rs.D * 0.4) / 40;
+  const x0 = from.x - fr.width / 2, y0 = from.y - fr.height / 2;
+  let tx, ty, s1;
+  const toCard = !!cardGeo;
+  if (toCard) {
+    tx = cardGeo.x - stage0.left - fr.width / 2; ty = cardGeo.y - stage0.top - fr.height / 2; s1 = 44 / 40;
+  } else {
+    const l = rectOf(heroLogo);
+    tx = l.left - stage0.left + l.width / 2 - fr.width / 2; ty = l.top - stage0.top + l.height / 2 - fr.height / 2; s1 = 0.5;
+  }
+  const n = { v: 100 };
+  hero.holdDeg = true;
+  gsap.set(flyEl, { x: x0, y: y0, scale: s0 });
+  tl.to(flyEl, { x: tx, duration: 0.8, ease: 'power2.inOut' }, t)
+    .to(flyEl, { y: ty, duration: 0.8, ease: toCard ? 'back.in(1.2)' : 'power3.out' }, t)
+    .to(flyEl, { scale: s1, duration: 0.8, ease: 'power2.inOut' }, t)
+    .to(n, { v: 0, duration: 0.8, ease: 'power2.in', onUpdate: () => { if (flyEl) flyEl.textContent = String(Math.round(n.v)).padStart(3, '0'); } }, t);
+  if (toCard) {
+    tl.to(card, { '--cs': 1, duration: 0.55, ease: 'back.out(1.5)' }, t + 0.72)
+      .add(() => { if (degEl) degEl.textContent = '000'; }, t + 0.72)
+      .to(flyEl, { autoAlpha: 0, duration: 0.12 }, t + 0.84);
+  } else {
+    tl.to(flyEl, { scale: 0.12, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, t + 0.8);
+  }
+  tl.add(() => { hero.holdDeg = false; hero.deg = -1; if (flyEl) { flyEl.remove(); flyEl = null; } }, t + 1.1);
+}
+/** I tre tondi del colore partono dalla palla in volo e vanno al loro posto. */
+function swatchesFromBall(tl, t, from) {
+  const st0 = rectOf($('.hero__stage'));
+  swatchEls.forEach((sw, i) => {
+    const r = rectOf(sw);
+    const dx = from.x - (r.left - st0.left + r.width / 2), dy = from.y - (r.top - st0.top + r.height / 2);
+    tl.fromTo(sw, { x: dx, scale: 0.4 }, { x: 0, scale: 1, duration: 0.85, ease: 'power3.out', immediateRender: false }, t + i * 0.07)
+      .fromTo(sw, { y: dy }, { y: 0, duration: 0.85, ease: 'back.out(1.4)', immediateRender: false }, t + i * 0.07);
+  });
+  if (swLabel) tl.to(swLabel, { x: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'power3.out' }, t + 0.55);
+}
+/** L'atterraggio della poltrona spinge fuori dal centro il testo e il pulsante. */
+function pushFromLanding(tl, t) {
+  tl.to(letters, { y: -innerHeight * 0.028, duration: 0.13, ease: 'power2.out', stagger: { each: 0.03, from: 'center' }, yoyo: true, repeat: 1 }, t)
+    .to(heroCopyP, { x: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'power3.out' }, t + 0.04)
+    .to(heroBtn, { scale: 1, duration: 0.6, ease: 'back.out(1.7)' }, t + 0.16);
+}
 function enter() {
   scenes();
   if (has3d) gsap.ticker.add(direct);
-  const white = has3d ? T3.tonesFor(theme).white : null;
+  measureTrace();
   if (reducedMotion) {
+    // versione breve: stessi legami, senza volo
     gsap.set(letters, { opacity: 1 });
-    gsap.to(roll, { autoAlpha: 0, duration: 0.3 });
+    gsap.set(roll, { autoAlpha: 0 });
     finish();
     return;
   }
-  gsap.set(heroUI, { autoAlpha: 0, y: 18 });
-  gsap.set(heroFrame, { autoAlpha: 0 });
+  hideHeroParts();
   html.classList.add('is-in');
   const W = innerWidth, H = innerHeight;
-  if (has3d) { T3.setTones(mats.body, white); T3.setTones(mats.seat, white); T3.setTones(mats.dark, white); }
   const tl = introTl = gsap.timeline({ onComplete: finish });
-  // anticipo: il tondo si schiaccia; colpo: salta via in alto; assestamento: ricade poltrona dentro la parola
-  tl.to(rs, { sy: 0.68, sx: 1.22, duration: 0.18, ease: 'power2.out', onUpdate: applyRoll }, 0)
-    .to(rollN, { autoAlpha: 0, duration: 0.14 }, 0.1)
-    .to(rs, { x: W / 2, rot: rs.rot - TAU, duration: 0.5, ease: 'power1.inOut', onUpdate: applyRoll }, 0.18)
-    .to(rs, { y: -rs.D * 1.6, sy: 1.3, sx: 0.88, duration: 0.5, ease: 'power2.out' }, 0.18)
-    .to(heroFrame, { autoAlpha: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity,visibility' }, 0.25);
+  const T0 = 0.16; // passaggio di consegne: il tondo piatto diventa la palla 3D
+  const from = { x: rs.x, y: rs.y - rs.D * 0.12 };
+  // anticipo: il tondo si schiaccia sul pavimento
+  tl.to(rs, { sy: 0.72, sx: 1.18, duration: T0, ease: 'power2.out', onUpdate: applyRoll }, 0);
+  frameFromLine(tl, 0.02);
+  counterFlight(tl, T0, { x: rs.x, y: rs.y });
+  swatchesFromBall(tl, T0 + 0.1, from);
   if (has3d) {
-    tl.to(hero, { drop: 1, duration: 0.6, ease: 'power2.in' }, 0.4)
-      .to(hero, { ball: 0, duration: 0.75, ease: 'power2.inOut' }, 0.67)
-      .fromTo(hero, { introYaw: -TAU }, { introYaw: 0, duration: 2.4, ease: 'power3.out' }, 0.4)
-      .to(hero.sq, { y: 0.74, x: 1.16, duration: 0.11, ease: 'power1.out' }, 1.0)
-      .to(hero.sq, { y: 1, x: 1, duration: 1.0, ease: 'elastic.out(1, 0.32)' }, 1.11)
-      .add(() => paint3d(theme, true), 1.2);
+    M.chair.paint('bianco');
+    const L = heroLay(), el = 0.23, landY = L.ground - 0.39 * L.u * Math.cos(el);
+    const is0 = (rs.D / 2) / (0.4 * L.u);
+    Object.assign(hero, { intro: true, show: false, ball: 1, drop: 1, ix: rs.x, iy: rs.y - rs.D * 0.5 * 0.72 + 0.39 * is0 * L.u * 0, is: is0, shk: 0 });
+    hero.sq.x = 1.18; hero.sq.y = 0.72;
+    // il centro della palla schiacciata dal basso cade dove cadeva il centro del tondo schiacciato
+    hero.iy = rs.y + rs.D / 2 - rs.D / 2 * 0.72;
+    const apex = Math.min(rs.y - rs.D * 1.2, H * 0.3);
+    tl.add(() => { hero.show = true; gsap.set(roll, { autoAlpha: 0 }); }, T0)
+      // colpo: si allunga e salta
+      .to(hero.sq, { x: 0.9, y: 1.14, duration: 0.2, ease: 'power2.out' }, T0)
+      .to(hero.sq, { x: 1, y: 1, duration: 0.4, ease: 'power2.inOut' }, T0 + 0.2)
+      .to(hero, { shk: 1, duration: 0.4, ease: 'power1.out' }, T0)
+      .to(hero, { ix: W / 2, duration: 0.92, ease: 'power1.inOut' }, T0)
+      .to(hero, { iy: apex, duration: 0.4, ease: 'power2.out' }, T0)
+      .to(hero, { iy: landY, duration: 0.52, ease: 'power2.in' }, T0 + 0.4)
+      .to(hero, { is: 1, duration: 0.92, ease: 'power1.in' }, T0)
+      .to(hero, { ball: 0, duration: 0.75, ease: 'power2.inOut' }, T0 + 0.5)
+      .fromTo(hero, { introYaw: -TAU * 1.15 }, { introYaw: 0, duration: 2.4, ease: 'power3.out' }, T0)
+      // assestamento: atterra, il cuscino si schiaccia, poi il colore cola dall'alto
+      .to(hero.sq, { y: 0.76, x: 1.13, duration: 0.11, ease: 'power1.out' }, T0 + 0.92)
+      .to(hero.sq, { y: 1, x: 1, duration: 1.0, ease: 'elastic.out(1, 0.32)' }, T0 + 1.03)
+      .add(() => paint3d(theme, true), T0 + 1.15);
+    pushFromLanding(tl, T0 + 0.92);
+    tl.to({}, { duration: 0.01 }, 2.7);
   } else {
+    // senza 3D: il tondo salta via e la poltrona disegnata cade dentro la parola
     hero.drop = 1;
-    tl.from('.chairbox--main, .chairbox--shadow', { y: -H, duration: 0.6, ease: 'power2.in' }, 0.55)
+    tl.to(rs, { x: W / 2, rot: rs.rot - TAU, duration: 0.5, ease: 'power1.inOut', onUpdate: applyRoll }, T0)
+      .to(rs, { y: -rs.D * 1.6, sy: 1.3, sx: 0.88, duration: 0.5, ease: 'power2.out' }, T0)
+      .from('.chairbox--main, .chairbox--shadow', { y: -H, duration: 0.6, ease: 'power2.in' }, 0.55)
       .fromTo('.chair__frames', { scaleY: 0.8, scaleX: 1.12 }, { scaleY: 1, scaleX: 1, duration: 1, ease: 'elastic.out(1, 0.32)' }, 1.15);
+    pushFromLanding(tl, 1.15);
   }
-  tl.to(letters, { y: -H * 0.028, duration: 0.13, ease: 'power2.out', stagger: { each: 0.03, from: 'center' }, yoyo: true, repeat: 1 }, 1.0)
-    .to(heroUI, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, 1.7);
   if (load.skip) tl.progress(1);
 }
 // l'apertura si può saltare: clic o tasto

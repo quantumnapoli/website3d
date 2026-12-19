@@ -111,3 +111,73 @@ Riserva: senza WebGL, con `?nowebgl` o se i moduli non arrivano entro 6 s, resta
 Crediti Higgsfield spesi in questa passata: **0** (nessuna immagine nuova, nessun 3D generato).
 
 Limiti noti: il GLB generato non è stato provato (scelta dichiarata sopra); la fluidità reale non è misurabile nel container (GPU software); il divano è il modello più semplice dei tre; i punti caldi non hanno un equivalente nella riserva a immagini.
+
+
+## Passata «3D reale» e apertura che diventa interfaccia (19/12/2026)
+
+Richiesta del committente: "fai 3d reali anche tondo e fucina. Poi per tutti devi migliorare l'integrazione tra il loading e l'UI." Pagine, testi, palette e coreografia della passata wow restano; cambiano il materiale, la luce, la geometria e l'apertura.
+
+### Come la poltrona è diventata "vera"
+
+Il velluto è un `MeshPhysicalMaterial` con sheen, illuminato da un ambiente PBR e da una luce con ombre morbide. La geometria ha pieghe, cordoncini e cuscino che cede. Niente più tre toni e contorno nero.
+
+- **Materiale** (`fabric()` in `tondo3d.js`): velluto con roughness 0,82, sheen 1 e sheenRoughness 0,4. Lo sheenColor è più chiaro della base (Blu Piscina `#3053e3`/`#adc0ff`, Rosso Pomodoro `#d43a20`/`#ffb09a`, Verde Prato `#0e8a52`/`#94e8bd`). Il pelo fine è un rumore simplex in spazio oggetto che perturba la normale, senza texture. Gli altri materiali:
+  - ovatta bianca fibrosa;
+  - schiuma porosa `#ecdfae`;
+  - acciaio cromato (metalness 1);
+  - feltro scuro per i piedini.
+- **AO** calcolata sui vertici con una SDF del modello e moltiplicata nella luce diretta, nella luce indiretta e nello sheen: l'interno del ferro di cavallo e il sotto del cuscino scuriscono come in un render.
+- **Geometria**:
+  - tubo di 15,5 cm lungo il percorso analitico, con pieghe morbide solo sul lato interno delle curve strette e leggere irregolarità dell'imbottitura;
+  - cordoncino di cucitura lungo il lato esterno;
+  - cuscino superellissoide bombato, con cordoncino sopra e sotto;
+  - piedini in feltro sotto le quattro estremità, che sollevano il modello di 1,2 cm;
+  - normali lisciate per posizione, così le giunture non si vedono.
+- **Cuscino che cede**: deformazione nel vertex shader (`uPress`): un avvallamento gaussiano con le normali inclinate di conseguenza. Il cuscino si abbassa quando la poltrona atterra. Col mouse sopra si accenna, al clic si schiaccia del tutto e torna su piano.
+- **Tondone e Tondino** allo stesso livello:
+  - divano: base, due cuscini con cordoncino, braccioli a rullo, tre rulli di schienale con pieghe radiali e bottoni, piedini in feltro;
+  - pouf: tamburo al tornio con pieghe radiali, fossetta, bottoni e cordoncini.
+- **Strati dei materiali**: quattro gusci reali che si ritirano (velluto con grinze, ovatta, schiuma, telaio in acciaio), ciascuno col suo materiale.
+- **Luce**: `RoomEnvironment` attraverso `PMREMGenerator` (intensità 0,6), ACES Filmic, uscita sRGB. Una luce chiave direzionale con `PCFSoftShadowMap` per le ombre proprie (mappa 2048, 1024 su mobile), aggiornata solo quando si ridisegna, più un controluce. Le ombre portate sul fondo piatto restano grafiche: sagoma sfocata con due passate gaussiane, a muro nella hero e nel finale, a terra su fogli e pianta.
+- **Colore che cola**: `uWipe` cambia base e sheenColor insieme, con un bordo ondulato. Il riflesso del velluto cambia tinta mentre il colore scende.
+
+### Apertura: ogni elemento del loader diventa un pezzo dell'interfaccia
+
+Non c'è più il fotogramma con solo la parola e la cornice tra il salto del tondo e l'arrivo della palla.
+
+| Loader | Interfaccia |
+|---|---|
+| linea di avanzamento (due metà dal centro in alto al centro in basso) | cornice della hero (il tratto si ingrossa fino allo spessore del bordo) |
+| cornice | tacche (crescono dal bordo), poi logo, frecce laterali e freccia giù che escono dalle tacche |
+| testo di aiuto in basso | inghiottito dalla tacca in basso, da cui esce la freccia giù |
+| linea in alto | pillole di navigazione che si srotolano |
+| contatore nel tondo | pillola che si stacca, conta alla rovescia fino a 000 e vola nel lettore dei gradi della card, che si apre da lì (su mobile vola nel logo) |
+| tondo bianco | palla di velluto bianco 3D nello stesso punto e alla stessa scala, che vola nella parola e si apre in poltrona |
+| palla | tre campioni di colore che ne escono |
+| atterraggio | lettere che saltano, testo e pulsante spinti fuori |
+| parola in contorno | parola piena |
+| sfondo del loader | sfondo della hero (nessuna dissolvenza) |
+
+La poltrona arriva bianca e si tinge di Blu Piscina dopo l'atterraggio. Con riduzione del movimento o `?nowebgl` resta la pagina completa senza questa sequenza.
+
+### Fluidità
+
+Una sola tela, ridisegno solo quando cambia la firma del fotogramma, DPR massimo 2 (1,5 su mobile). Quando la poltrona è palla le ombre proprie si spengono. Sui touch il 3D segue il dito e poi si ferma: l'ondeggiamento automatico del motore resta sui piani DOM, e a riposo la tela fa 0 ridisegni sia su desktop che su mobile.
+
+Misure nel container, con GPU software SwiftShader (non dicono nulla di un telefono vero):
+
+| Vista | Momento | fps |
+|---|---|---|
+| desktop | hero a riposo | 60 |
+| desktop | trascinamento | 3–4 |
+| desktop | scroll | 4–6 |
+| mobile | hero a riposo | 8 (0 draw call: il costo è la composizione del DOM a 3×) |
+| mobile | scroll | 5 |
+
+Crediti Higgsfield spesi: **0**. Non sono stati usati: un GLB generato non potrebbe diventare palla né perdere gli strati.
+
+Limiti noti:
+- il velluto non ha peli veri (né fur shell né texture fotografiche), solo una normale perturbata più lo sheen: da vicinissimo è un velluto corto e liscio;
+- il divano resta il più semplice dei tre;
+- la riserva `?nowebgl` usa ancora le immagini della prima versione;
+- l'avvallamento del cuscino si vede bene solo di tre quarti.
