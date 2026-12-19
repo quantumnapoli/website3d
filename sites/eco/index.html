@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECO — Il suono che torna</title>
+  <meta name="description" content="ECO, cuffie sopra-orecchio di fantasia. Un foglio piatto fatto di piani: lettere, disco, figura. Concept dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="ECO — Il suono che torna">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23eae3d2'/><circle cx='32' cy='32' r='22' fill='%231e4fcc'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/figura.webp" fetchpriority="high">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <div class="loader"><div class="loader__inner"><span>ECO</span><div class="loader__bar"><i></i></div></div></div>
+  <a class="skip" href="#onda">Salta l'apertura</a>
+
+  <header class="nav" data-tone="ink">
+    <a class="nav__logo" href="#hero" aria-label="ECO, torna all'inizio">
+      <svg viewBox="0 0 82 32" aria-hidden="true"><path d="M0 0h21v7H7v5.5h11v7H7V25h14v7H0z"/><use href="#glyph-c" x="24"/><circle cx="66" cy="16" r="16" class="nav__o"/></svg>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#onda">Suono</a><a href="#giro">Forma</a><a href="#colori">Colori</a><a href="#strati">Strati</a>
+    </nav>
+  </header>
+
+  <!-- glifi condivisi: la C è un anello tagliato, la O è un disco -->
+  <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="clip-c"><rect x="0" y="0" width="21.5" height="32"/></clipPath>
+      <clipPath id="clip-c-low"><rect x="0" y="23" width="21.5" height="9"/></clipPath>
+      <g id="glyph-c"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="7" clip-path="url(#clip-c)"/></g>
+      <g id="glyph-c-low"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="7" clip-path="url(#clip-c-low)"/></g>
+      <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="#111"/></pattern>
+    </defs>
+  </svg>
+
+  <main id="top">
+    <!-- 1. HERO: sandwich di piani. Fondo, lettere, ombra, figura, arco della C, disco, dettaglio -->
+    <section class="hero" id="hero" data-tone="ink">
+      <div class="hero__stage">
+        <div class="sheet">
+          <h1 class="sr-only">ECO. Il suono che torna.</h1>
+
+          <p class="hero__line pl" data-k="-0.5" aria-hidden="true"><span class="pl__in">Il suono che torna</span></p>
+          <p class="hero__side pl" data-k="-0.3" aria-hidden="true"><span class="pl__in">Modello Uno · sopra-orecchio · tre colori</span></p>
+
+          <div class="glyph glyph--e pl" data-k="0.3" aria-hidden="true"><svg class="pl__in" viewBox="0 0 21 32"><path d="M0 0h21v7H7v5.5h11v7H7V25h14v7H0z"/></svg></div>
+          <div class="glyph glyph--c pl" data-k="0.3" aria-hidden="true"><svg class="pl__in" viewBox="0 0 32 32"><use href="#glyph-c"/></svg></div>
+
+          <div class="figure figure--shadow pl" aria-hidden="true"><img class="pl__in" src="media/figura-ombra.webp" alt="" width="719" height="800" decoding="async"></div>
+          <div class="figure figure--main pl"><img class="pl__in" src="media/figura.webp" alt="Persona di tre quarti con cuffie Eco Uno color cobalto e giacca a blocchi cobalto, avorio e nero" width="1438" height="1600" fetchpriority="high"></div>
+
+          <div class="glyph glyph--c glyph--front pl" data-k="0.6" aria-hidden="true"><svg class="pl__in" viewBox="0 0 32 32"><use href="#glyph-c-low"/></svg></div>
+          <div class="glyph glyph--o pl" data-k="0.9" aria-hidden="true"><i class="pl__in"></i></div>
+
+          <div class="hero__copy">
+            <p>Eco Uno è una cuffia chiusa, morbida, con un tasto solo. La metti e il resto si allontana.</p>
+            <a class="btn" href="#giro" data-magnet><span>Guardala da ogni lato</span></a>
+          </div>
+
+          <a class="badge pl" href="#onda" data-k="2.4" aria-label="Scorri alla scena successiva">
+            <span class="pl__in">
+              <svg class="badge__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 6"/></svg>
+              <img class="badge__img" src="media/cuffia-trequarti.webp" alt="" width="884" height="900" decoding="async">
+              <span class="badge__txt">Scorri</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ONDA: il suono come cerchi concentrici piatti che escono dal foglio -->
+    <section class="onda" id="onda" data-tone="paper">
+      <div class="onda__stage">
+        <div class="onda__cone" aria-hidden="true">
+          <i class="ring" style="--d:150;--c:var(--ink)"></i>
+          <i class="ring" style="--d:118;--c:var(--paper)"></i>
+          <i class="ring" style="--d:90;--c:var(--ink)"></i>
+          <i class="ring" style="--d:64;--c:var(--paper)"></i>
+          <i class="ring" style="--d:42;--c:var(--ink)"></i>
+          <div class="onda__hp"><img src="media/cuffia-profilo.webp" alt="" width="480" height="900" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="onda__copy">
+          <p class="kicker">01 · Suono</p>
+          <div class="echo">
+            <h2 class="echo__main">Torna da te.</h2>
+            <span class="echo__rep" aria-hidden="true">Torna da te.</span>
+            <span class="echo__rep" aria-hidden="true">Torna da te.</span>
+            <span class="echo__rep" aria-hidden="true">Torna da te.</span>
+          </div>
+          <ul class="onda__list">
+            <li><b>Bassi pieni,</b> mai gonfi.</li>
+            <li><b>Voci davanti,</b> dove stanno le persone.</li>
+            <li><b>Silenzio intorno,</b> quando lo vuoi.</li>
+          </ul>
+        </div>
+        <i class="onda__wipe" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <!-- 3. VOCE: manifesto che si accende parola per parola -->
+    <section class="voce" id="voce" data-tone="paper">
+      <div class="voce__rings" aria-hidden="true">
+        <i data-depth="-0.6"></i><i data-depth="0.6"></i><i data-depth="1.8"></i>
+      </div>
+      <p class="kicker">02 · Idea</p>
+      <p class="voce__text">Non aggiungiamo niente al suono. Togliamo quello che sta in mezzo: il rumore della strada, il peso sulla testa, i tasti che non servono. Resta la musica, e torna intera.</p>
+    </section>
+
+    <!-- 4. GIRO: la cuffia da sola ruota per viste (scroll, trascinamento, frecce) -->
+    <section class="giro" id="giro" data-tone="ink">
+      <div class="giro__stage">
+        <p class="giro__deg" aria-hidden="true" data-depth="-0.8"><span>000°</span></p>
+        <div class="giro__head">
+          <p class="kicker">03 · Forma</p>
+          <h2 class="giro__title" data-split>Girala.</h2>
+          <p class="giro__hint">Scorri, trascina o usa le frecce.</p>
+        </div>
+        <div class="giro__obj" tabindex="0" role="group" aria-label="Eco Uno, vista a rotazione. Usa le frecce sinistra e destra per cambiare lato." data-hover>
+          <i class="giro__floor" aria-hidden="true"></i>
+          <div class="giro__turn" data-depth="1.6">
+            <img class="is-on" src="media/cuffia-fronte.webp" alt="Eco Uno vista di fronte" width="864" height="900" loading="lazy" decoding="async" draggable="false">
+            <img src="media/cuffia-trequarti.webp" alt="Eco Uno vista di tre quarti" width="884" height="900" loading="lazy" decoding="async" draggable="false">
+            <img src="media/cuffia-profilo.webp" alt="Eco Uno vista di profilo" width="480" height="900" loading="lazy" decoding="async" draggable="false">
+            <img src="media/cuffia-retro.webp" alt="Eco Uno vista dal lato opposto" width="896" height="900" loading="lazy" decoding="async" draggable="false">
+          </div>
+        </div>
+        <ol class="giro__notes">
+          <li class="is-on"><span>Fronte</span><p>Un archetto in un pezzo solo. Niente cerniere a vista, niente scricchiolii.</p></li>
+          <li><span>Tre quarti</span><p>I padiglioni ruotano di piatto e la cuffia sta distesa nello zaino.</p></li>
+          <li><span>Profilo</span><p>Un disco liscio. Lo tocchi per fermare la musica, lo sfiori per il volume.</p></li>
+          <li><span>Dietro</span><p>I cuscinetti si staccano a mano. Si lavano, si cambiano, durano.</p></li>
+        </ol>
+        <div class="giro__ctrl">
+          <button type="button" class="arrow" data-dir="-1" aria-label="Vista precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+          <div class="giro__dial" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+          <button type="button" class="arrow" data-dir="1" aria-label="Vista successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. COLORI: tre fogli di colore pieno, la cuffia sborda dal riquadro -->
+    <section class="colori" id="colori" data-tone="ink" data-color="0">
+      <i class="colori__bg" aria-hidden="true"></i>
+      <i class="colori__wipe" aria-hidden="true"></i>
+      <div class="colori__in">
+        <div class="colori__copy">
+          <p class="kicker">04 · Colori</p>
+          <h2 class="colori__name" aria-live="polite"><span>Cobalto</span></h2>
+          <p class="colori__desc">Il blu della cuffia in copertina. Si vede da lontano.</p>
+          <div class="colori__pick" role="group" aria-label="Scegli il colore">
+            <button type="button" class="sw is-on" data-i="0" aria-pressed="true" style="--sw:#1e4fcc" aria-label="Cobalto"></button>
+            <button type="button" class="sw" data-i="1" aria-pressed="false" style="--sw:#f4efe4" aria-label="Gesso"></button>
+            <button type="button" class="sw" data-i="2" aria-pressed="false" style="--sw:#26262a" aria-label="Lavagna"></button>
+          </div>
+          <p class="colori__price"><b>249 €</b> prezzo di fantasia, come il resto</p>
+        </div>
+        <div class="colori__frame">
+          <i class="colori__disc" data-depth="-0.5" aria-hidden="true"></i>
+          <div class="colori__obj" data-depth="1.8">
+            <img class="is-on" src="media/cuffia-trequarti.webp" alt="Eco Uno color Cobalto" width="884" height="900" loading="lazy" decoding="async">
+            <img src="media/cuffia-gesso.webp" alt="Eco Uno color Gesso" width="888" height="900" loading="lazy" decoding="async">
+            <img src="media/cuffia-lavagna.webp" alt="Eco Uno color Lavagna" width="882" height="900" loading="lazy" decoding="async">
+          </div>
+          <span class="colori__tag" data-depth="0.6" aria-hidden="true">01 / 03</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. STRATI: il padiglione aperto a strati piatti in prospettiva -->
+    <section class="strati" id="strati" data-tone="paper">
+      <div class="strati__stage">
+        <div class="strati__head">
+          <p class="kicker">05 · Strati</p>
+          <h2 class="strati__title" data-split>Cinque dischi e un arco.</h2>
+        </div>
+        <div class="strati__scene" aria-hidden="true">
+          <div class="strati__rig">
+            <svg class="layer layer--arc" viewBox="0 0 200 200"><path d="M22 150V96a78 78 0 0 1 156 0v54" fill="none" stroke="#1e4fcc" stroke-width="20" stroke-linecap="butt"/><path d="M22 150v-22M178 150v-22" stroke="#eae3d2" stroke-width="8"/></svg>
+            <svg class="layer" viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#1e4fcc"/><circle cx="100" cy="100" r="70" fill="none" stroke="#111" stroke-width="2"/><circle cx="100" cy="150" r="7" fill="#111"/></svg>
+            <svg class="layer" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#eae3d2" stroke-width="20"/></svg>
+            <svg class="layer" viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="#1e4fcc"/><circle cx="100" cy="100" r="62" fill="none" stroke="#eae3d2" stroke-width="3"/><circle cx="100" cy="100" r="44" fill="none" stroke="#eae3d2" stroke-width="3"/><circle cx="100" cy="100" r="22" fill="#eae3d2"/></svg>
+            <svg class="layer" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#eae3d2"/><circle cx="100" cy="100" r="74" fill="url(#dots)"/></svg>
+            <svg class="layer" viewBox="0 0 200 200"><circle cx="100" cy="100" r="76" fill="none" stroke="#3a3a40" stroke-width="44"/><circle cx="100" cy="100" r="98" fill="none" stroke="#eae3d2" stroke-width="1.5"/></svg>
+          </div>
+        </div>
+        <ol class="strati__list">
+          <li><span>A</span>Archetto. Un arco d'acciaio rivestito, senza cerniere.</li>
+          <li><span>1</span>Piatto esterno. È il tasto: tutta la superficie.</li>
+          <li><span>2</span>Scocca. Tiene insieme il resto e non risuona.</li>
+          <li><span>3</span>Driver. Una membrana larga, mossa con calma.</li>
+          <li><span>4</span>Griglia. Protegge e lascia passare l'aria.</li>
+          <li><span>5</span>Cuscinetto. Si stacca, si lava, si cambia.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 7. FINE: la parola torna, la cuffia le passa davanti -->
+    <section class="fine" id="fine" data-tone="paper">
+      <div class="fine__word" aria-hidden="true">
+        <svg class="fine__e" data-depth="-0.4" viewBox="0 0 21 32"><path d="M0 0h21v7H7v5.5h11v7H7V25h14v7H0z"/></svg>
+        <svg class="fine__c" data-depth="-0.4" viewBox="0 0 32 32"><use href="#glyph-c"/></svg>
+        <i class="fine__o" data-depth="0.5"></i>
+      </div>
+      <div class="fine__shadow" data-depth="0.9" aria-hidden="true"><img src="media/cuffia-gesso.webp" alt="" width="888" height="900" loading="lazy" decoding="async"></div>
+      <div class="fine__hp" data-depth="2.4"><img src="media/cuffia-gesso.webp" alt="Eco Uno color Gesso, vista di tre quarti" width="888" height="900" loading="lazy" decoding="async"></div>
+      <div class="fine__copy">
+        <div class="echo echo--fine">
+          <h2 class="echo__main">Ancora.</h2>
+          <span class="echo__rep" aria-hidden="true">Ancora.</span>
+          <span class="echo__rep" aria-hidden="true">Ancora.</span>
+          <span class="echo__rep" aria-hidden="true">Ancora.</span>
+        </div>
+        <p>La canzone finisce e tu la rimetti da capo. Una cuffia serve a questo.</p>
+        <a class="btn btn--paper" href="#hero" data-magnet><span>Riparti dall'inizio</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. ECO è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+</body>
+</html>
