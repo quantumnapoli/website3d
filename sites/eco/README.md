@@ -73,7 +73,7 @@ Effetti dal catalogo `docs/gsap/`: 002 mouse_move_parallax (piani sul puntatore,
 
 ## Checklist (adattata alle deroghe Vol. 03)
 
-- [x] Nessun video, nessuna scena WebGL (`data-no-webgl`)
+- [x] Nessun video; dalla passata wow un canvas WebGL (`#gl`) con la cuffia 3D, immagini come ripiego
 - [x] Almeno tre piani a velocità diverse in ogni scena con oggetti; un elemento che rompe la cornice
 - [x] Sezioni ferme in scrub: `hero`, `onda`, `giro`, `strati` (con `position: sticky`, progresso da ScrollTrigger)
 - [x] Reveal tipografici, eco tipografica, parole che si accendono
@@ -84,9 +84,51 @@ Effetti dal catalogo `docs/gsap/`: 002 mouse_move_parallax (piani sul puntatore,
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
 - [x] Screenshot desktop e mobile guardati, tre giri
 
+## Passata wow (19/12/2026)
+
+Il committente ha giudicato la collezione "carina ma senza effetto wow": loader generici, scene statiche, oggetti che non
+girano davvero. Questa passata lascia palette, font, testi e struttura e cambia ciò che succede.
+
+**Apertura.** Niente barra. In pagina c'è solo il disco cobalto (è già la O dell'hero) al centro, con il contatore dentro e
+quattro anelli attorno. Il contatore è vero (font, due immagini dell'hero, modulo 3D e modello) con durata minima 1,6 s e
+massima 6 s; a ogni 20 % gli anelli pulsano in fuori e tornano (l'eco). Al 100 %: gli anelli rientrano nel disco che si
+stringe, il disco scatta al suo posto e diventa la O mentre un'onda attraversa il foglio, la E e la C arrivano come timbri
+e il foglio trema, la figura sale da sotto, poi titolo, testi, tondo con la cuffia 3D e nav. Circa 3 s dopo il 100 %.
+Si salta con clic, tasto, rotella o scroll. Con `prefers-reduced-motion`: contatore breve e ingresso diretto.
+
+**Cuffia 3D.** Procedurale, in `eco3d.js` (Three.js r170 dal motore condiviso, nessun GLB, nessun file in più): archetto a
+mezzo anello con imbottitura, collari, quattro astine, due padiglioni fatti di cinque strati (piatto con scanalatura e
+punto, scocca tornita, driver con anelli, griglia a puntini, cuscinetto). Materiali `MeshToonMaterial` a tre toni netti,
+niente riflessi, niente postprocessing. Un solo canvas fisso e trasparente (`#gl`, z-index 3): le scene sticky stanno sotto,
+i blocchi `.front` (titoli, liste, comandi) sopra, quindi la cuffia passa davanti ai fondi e dietro ai titoli. Ogni scena
+fornisce una posa in pixel; al cambio di scena la cuffia vola dalla posa vecchia alla nuova (0,85 s) ed è sempre lo stesso
+oggetto dall'hero al finale. Disegna solo quando la posa cambia; DPR massimo 2 (1,5 su mobile).
+Senza WebGL (o con `?nowebgl`) restano le immagini di prima (classe `.fb`) e la pagina è completa.
+
+**Scene.**
+- `hero`: onde sonore ad anelli dal padiglione della figura (ogni ~3 s e a ogni clic/tocco) che spostano E, C, O, tondo e le
+  lettere del titolo; le lettere del titolo si scostano dal puntatore; la O batte a ogni onda. La cuffia 3D sta nel tondo
+  tratteggiato e con lo scroll lo lascia, diventa Gesso e va al centro del cono della scena dopo. Mobile: layout rifatto
+  (niente vuoto tra titolo e lettere), il banco nero scende via mentre la figura cresce fino al bordo.
+- `onda`: cuffia 3D al centro dei dischi, sobbalza a ogni disco che nasce; il tocco lancia un'onda.
+- `voce`: ora è una scena ferma; la cuffia gira dentro i tre dischi d'angolo, il disco di carta si allarga e diventa il
+  fondo di `giro`.
+- `giro`: rotazione continua a 360° con scroll, trascinamento a inerzia, frecce e tastiera; due punti caldi in cui la
+  camera si avvicina (piatto-tasto di profilo, cuscinetti); i gradi giganti stanno dietro, il titolo davanti.
+- `colori`: scena ferma; lo scroll (o il campione) cambia colore: la cuffia fa un giro e a metà il materiale prende la
+  tinta nuova, il fondo entra a cerchio dal campione. Finisce sul nero, che è il fondo di `strati`.
+- `strati`: esploso vero del padiglione destro lungo il suo asse (l'archetto si alza, i cinque strati si separano uno alla
+  volta), ruota col puntatore, si ricompone; un disco cobalto si allarga e diventa il fondo di `fine`.
+- `fine`: la cuffia arriva Gesso, gira davanti alle lettere e dietro ad "Ancora.".
+- Ovunque: titoli che si inclinano con la velocità di scroll, cursore con stato "trascina", cerchio al clic/tocco.
+
+**Crediti Higgsfield spesi in questa passata: 0** (nessuna immagine nuova, nessun 3D generato).
+
 ## Stato e note
 
-- Stato: wip, non pubblicato.
+- Stato: passata wow fatta in locale, non ripubblicata.
+- Limiti della passata wow: fluidità non misurata su dispositivi reali (qui WebGL gira su GPU software); il cambio di
+  scena fa volare la cuffia anche sopra il testo della scena che esce; `hero__side` non reagisce alle onde.
 - Autovalutazione: l'hero funziona e ha un'idea sua (la testa infilata nella C); `onda`, `giro` e `strati` reggono.
   Punti deboli: `voce` è la scena più semplice; in `colori` la cuffia Lavagna su fondo nero si stacca poco;
   su mobile tra titolo e lettere dell'hero resta un vuoto ampio; le quattro viste di `giro` sono fotogrammi, non una
