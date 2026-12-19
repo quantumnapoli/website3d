@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuvola · Bevande vegetali soffici</title>
+  <meta name="description" content="Nuvola, bevande vegetali di avena e mandorla. Concept dimostrativo di un brand di fantasia: una bottiglia che gira tra le parole e si rovescia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1b3bff">
+  <meta property="og:title" content="Nuvola · Bevande vegetali soffici">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231b3bff'/><path d='M18 44a9 9 0 0 1 1-18 13 13 0 0 1 25-2 10 10 0 0 1 2 20z' fill='%23fff7e6'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/b0.webp">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <div class="loader"><div class="loader__inner"><span>Nuvola</span><div class="loader__bar"><i></i></div></div></div>
+
+  <!-- forme piatte riusate in tutta la pagina -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="s-goccia" viewBox="0 0 40 56"><path d="M20 0C24 14 40 24 40 37a20 19 0 0 1-40 0C0 24 16 14 20 0Z"/></symbol>
+      <symbol id="s-tondo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20"/></symbol>
+      <symbol id="s-schizzo" viewBox="0 0 80 60"><path d="M12 34c-9-3-14-13-7-19 6-5 14 0 17 6 0-10 4-21 14-21s13 11 12 20c5-7 15-11 21-5 7 7 0 17-8 20 8 1 15 8 11 16-4 9-16 9-23 5-7 6-22 6-29 0-8 4-18 1-19-8-1-7 4-13 11-14Z"/></symbol>
+      <symbol id="s-colata" viewBox="0 0 24 100"><path d="M0 0c5 7 7 15 7 30v44c-2 3-4 6-4 10a9 9 0 0 0 18 0c0-4-2-7-4-10V30c0-15 2-23 7-30Z"/></symbol>
+      <symbol id="s-chicco" viewBox="0 0 30 56"><path d="M15 0c9 8 15 18 15 29S24 50 15 56C6 50 0 40 0 29S6 8 15 0Z"/><path d="M15 9v38" fill="none" stroke="var(--riga, #0a1466)" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="s-mandorla" viewBox="0 0 40 60"><path d="M20 0c12 9 20 22 20 35 0 14-9 25-20 25S0 49 0 35C0 22 8 9 20 0Z"/><path d="M13 22c-3 6-4 13-2 20M21 16c-2 9-2 20 0 31M29 24c2 6 2 12 0 18" fill="none" stroke="var(--riga, #0a1466)" stroke-width="2" stroke-linecap="round" opacity=".45"/></symbol>
+      <symbol id="s-nuvola" viewBox="0 0 96 60"><path d="M22 60a19 19 0 0 1-2-38A26 26 0 0 1 70 16a22 22 0 0 1 4 44Z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top" aria-label="Nuvola, torna all'inizio">
+      <svg viewBox="0 0 96 60" aria-hidden="true"><use href="#s-nuvola"/></svg><span>nuvola</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#gamma">Gamma</a><a href="#ingredienti">Ingredienti</a><a href="#uso">Come si usa</a>
+    </nav>
+    <a class="pill pill--line nav__cta" href="#rovescio">Rovesciala</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: la bottiglia sta davanti a "Bevi" e dietro a "nuvole" -->
+    <section class="hero" id="hero" data-nav="light">
+      <div class="plane plane--back" aria-hidden="true" data-plane="back"></div>
+
+      <h1 class="hero__title" aria-label="Bevi nuvole">
+        <span class="word word--a" data-word="Bevi" aria-hidden="true"></span>
+        <span class="word word--b" data-word="nuvole" aria-hidden="true"></span>
+      </h1>
+
+      <div class="hero__bottle" id="heroBottle">
+        <div class="hero__bottle-depth" data-depth="2">
+          <button class="hero__bottle-btn" type="button" aria-label="Fai girare la bottiglia">
+            <span class="bottle" data-bottle="full"></span>
+          </button>
+        </div>
+        <span class="bollino" data-depth="3.4" aria-hidden="true"><b>100%</b><i>vegetale</i></span>
+      </div>
+
+      <div class="plane plane--mid" aria-hidden="true" data-plane="mid"></div>
+
+      <div class="hero__foot">
+        <p class="hero__lead">Bevande di avena e mandorla, soffici come il nome. Per il caffè, per i cereali, per i giorni storti.</p>
+        <a class="pill pill--sun hero__cta" href="#gamma" data-magnet>Assaggia la gamma</a>
+        <p class="hero__hint"><span class="hint-touch">Tocca la bottiglia: gira.</span><span class="hint-mouse">Muovi il mouse: la bottiglia ti segue. Clic: gira.</span></p>
+      </div>
+
+      <div class="plane plane--front" aria-hidden="true" data-plane="front"></div>
+    </section>
+
+    <!-- 2. ROVESCIAMENTO: pinned, la bottiglia gira su sé stessa e poi si rovescia -->
+    <section class="rovescio" id="rovescio" data-nav="light">
+      <div class="rovescio__stage">
+        <p class="rovescio__back" aria-hidden="true"><span>gira gira gira gira gira</span></p>
+        <div class="plane plane--back" aria-hidden="true" data-plane="back"></div>
+
+        <p class="rovescio__deg" aria-hidden="true"><b id="deg">0</b><span>gradi</span></p>
+
+        <div class="rovescio__bottle" id="pourBottle">
+          <span class="bottle" data-bottle="split" role="img" aria-label="La bottiglia Nuvola Avena: color avena, tappo giallo, una nuvola bianca sul davanti e tre gocce gialle sul retro"></span>
+        </div>
+
+        <ol class="claims">
+          <li class="claim claim--l"><span class="claim__n">01</span><h2>Avena, acqua, sale. Fine.</h2><p>L'elenco degli ingredienti sta in una riga. Il resto della bottiglia lo lasciamo libero.</p></li>
+          <li class="claim claim--r"><span class="claim__n">02</span><h2>Dolce di suo.</h2><p>La dolcezza è quella dell'avena. Non aggiungiamo zucchero, né altro che finisca in "osio".</p></li>
+          <li class="claim claim--l"><span class="claim__n">03</span><h2>Fa la schiuma.</h2><p>Si monta con il vapore come si deve. Il cappuccino resta un cappuccino.</p></li>
+        </ol>
+
+        <p class="rovescio__go">Adesso rovesciala.</p>
+
+        <span class="stream" id="stream" aria-hidden="true"></span>
+        <div class="plane plane--front" aria-hidden="true" data-plane="front"></div>
+        <span class="pool" id="pool" aria-hidden="true"></span>
+        <p class="rovescio__end" id="poolText">Buona fino all'ultima goccia.</p>
+      </div>
+    </section>
+
+    <!-- 3. GAMMA: card con il prodotto che sborda e si solleva -->
+    <section class="gamma" id="gamma" data-nav="dark">
+      <div class="gamma__head">
+        <p class="kicker" data-reveal>La gamma</p>
+        <h2 class="display" data-split="words">Quattro nuvole, una per ogni voglia.</h2>
+        <p class="gamma__lead" data-reveal>Stessa avena, stesse mandorle. Cambia solo quanto cucchiaio serve.</p>
+      </div>
+      <div class="cards">
+        <button class="card card--blu" type="button" aria-pressed="false">
+          <span class="card__obj"><span class="card__shadow"></span><img src="media/b0.webp" alt="Bottiglia color avena con tappo giallo" width="480" height="1238" loading="lazy"></span>
+          <span class="card__txt"><span class="card__name">Avena</span><span class="card__desc">Bevanda d'avena, 1 litro</span><span class="card__price">da 2,40 €</span></span>
+        </button>
+        <button class="card card--sole" type="button" aria-pressed="false">
+          <span class="card__obj"><span class="card__shadow"></span><img src="media/carton.webp" alt="Cartone blu con una mandorla chiara stampata" width="406" height="900" loading="lazy"></span>
+          <span class="card__txt"><span class="card__name">Mandorla</span><span class="card__desc">Bevanda di mandorla, 1 litro</span><span class="card__price">da 2,90 €</span></span>
+        </button>
+        <button class="card card--notte" type="button" aria-pressed="false">
+          <span class="card__obj card__obj--wide"><span class="card__shadow"></span><img src="media/yogurt.webp" alt="Vasetto giallo di yogurt vegetale con tre mirtilli" width="688" height="760" loading="lazy"></span>
+          <span class="card__txt"><span class="card__name">Cucchiaio</span><span class="card__desc">Yogurt vegetale d'avena, 150 g</span><span class="card__price">da 1,20 €</span></span>
+        </button>
+        <button class="card card--cielo" type="button" aria-pressed="false">
+          <span class="card__obj"><span class="card__shadow"></span><img src="media/cone.webp" alt="Cono con due palline di gelato chiaro" width="364" height="940" loading="lazy"></span>
+          <span class="card__txt"><span class="card__name">Fredda</span><span class="card__desc">Gelato d'avena e mandorla</span><span class="card__price">da 3,50 €</span></span>
+        </button>
+      </div>
+      <p class="gamma__hint"><span class="hint-touch">Tocca una card: il prodotto si alza.</span><span class="hint-mouse">Passa sopra una card: il prodotto si alza.</span></p>
+    </section>
+
+    <!-- 4. INGREDIENTI: chicchi e mandorle piovono su tre piani -->
+    <section class="ingredienti" id="ingredienti" data-nav="light">
+      <div class="rain rain--back" aria-hidden="true" data-rain="back"></div>
+      <div class="rain rain--mid" aria-hidden="true" data-rain="mid"></div>
+      <div class="ingredienti__in">
+        <p class="kicker" data-reveal>Dentro c'è</p>
+        <ul class="lista">
+          <li><span class="lista__w" data-split>avena</span><span class="lista__n" data-reveal>il chicco intero, macinato piano</span></li>
+          <li><span class="lista__w" data-split>mandorle</span><span class="lista__n" data-reveal>tostate quel tanto che basta</span></li>
+          <li><span class="lista__w" data-split>acqua</span><span class="lista__n" data-reveal>tanta, e buona</span></li>
+          <li><span class="lista__w" data-split>sale</span><span class="lista__n" data-reveal>un pizzico, per svegliare tutto</span></li>
+        </ul>
+        <p class="ingredienti__fine" data-reveal>E basta. Se una parola non la capiresti a colazione, qui non c'è.</p>
+      </div>
+      <div class="rain rain--front" aria-hidden="true" data-rain="front"></div>
+    </section>
+
+    <!-- 5. COME SI USA: la bottiglia segue i tre gesti -->
+    <section class="uso" id="uso" data-nav="dark">
+      <div class="uso__steps">
+        <p class="kicker" data-reveal>Come si usa</p>
+        <article class="step" data-step="0"><span class="step__n">01</span><h2 class="step__v" data-split>Agita.</h2><p data-reveal>Il buono si posa sul fondo. Tre scosse e torna su.</p></article>
+        <article class="step" data-step="1"><span class="step__n">02</span><h2 class="step__v" data-split>Versa.</h2><p data-reveal>Nel caffè, sui cereali, nel bicchiere. Fredda o calda, non fa storie.</p></article>
+        <article class="step" data-step="2"><span class="step__n">03</span><h2 class="step__v" data-split>Monta.</h2><p data-reveal>Un colpo di vapore e la schiuma viene fitta. Regge il cucchiaino, e pure lo zucchero se proprio ci tieni.</p></article>
+      </div>
+      <div class="uso__stage" aria-hidden="true">
+        <div class="uso__scene">
+          <span class="uso__disc" data-depth="-1"></span>
+          <div class="uso__bottle" id="usoBottle"><img src="media/b60.webp" alt="" width="480" height="1238" loading="lazy"></div>
+          <span class="uso__stream" id="usoStream"></span>
+          <svg class="uso__foam" id="usoFoam" viewBox="0 0 96 60"><use href="#s-nuvola"/></svg>
+          <svg class="uso__cup" viewBox="0 0 200 150"><path d="M10 10h150v70a60 60 0 0 1-60 60H70A60 60 0 0 1 10 80Z"/><path d="M160 30h8a26 26 0 0 1 0 52h-10" fill="none" stroke-width="14" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINALE: i prodotti salgono dal bordo e coprono la parola -->
+    <section class="finale" id="finale" data-nav="light">
+      <div class="plane plane--back" aria-hidden="true" data-plane="back"></div>
+      <p class="finale__k" data-reveal>Tutto qui. Una bottiglia, quattro ingredienti, una nuvola.</p>
+      <h2 class="finale__word" aria-label="nuvola"><span class="word word--f" data-word="nuvola" aria-hidden="true"></span></h2>
+      <div class="finale__shelf">
+        <img class="shelf shelf--1" data-depth="1.2" src="media/carton.webp" alt="" width="406" height="900" loading="lazy">
+        <img class="shelf shelf--2" data-depth="2.4" src="media/b180.webp" alt="" width="480" height="1238" loading="lazy">
+        <img class="shelf shelf--3" data-depth="1.6" src="media/yogurt.webp" alt="" width="688" height="760" loading="lazy">
+        <img class="shelf shelf--4" data-depth="3" src="media/cone.webp" alt="" width="364" height="940" loading="lazy">
+      </div>
+      <a class="pill pill--sun finale__cta" href="#rovescio" data-magnet>Rovesciala di nuovo</a>
+      <div class="plane plane--front" aria-hidden="true" data-plane="front"></div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. NUVOLA è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+</body>
+</html>
