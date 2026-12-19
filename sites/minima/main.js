@@ -213,7 +213,7 @@ const show = (() => {
   const setNum = (v) => { const t = String(Math.round(v)).padStart(3, '0'); if (t === numV.shown) return; numV.shown = t; numD.forEach((d, i) => { d.textContent = t[i]; }); };
   const lineEl = q('.rail__line', sec);
   const m = { vw: 0, vh: 0, ground: 0, gapCar: 0, gapName: 0, D: 0, railW: 0, step: 1 };
-  const st = { pos: 0, target: 0, intro: reducedMotion ? 1 : -0.3, burst: reducedMotion ? 1 : 0, cur: -1, open: false, entered: false, gl: false, ringP: 0, ringOn: true, glGo: false };
+  const st = { pos: 0, target: 0, intro: reducedMotion ? 1 : -0.3, burst: reducedMotion ? 1 : 0, cur: -1, open: false, entered: false, gl: false, ringP: 0, ringOn: true, glGo: false, glA: 0 };
 
   function layout() {
     m.vw = sec.clientWidth; m.vh = sec.clientHeight;
@@ -270,7 +270,8 @@ const show = (() => {
       s.nb.style.transform = nt; s.nf.style.transform = nt;
       s.nb.style.visibility = s.nf.style.visibility = far ? 'hidden' : 'visible';
       // il colore entra come cerchio pieno centrato sull'auto in arrivo (il primo lo fa esplodere l'apertura)
-      const e = j === 0 ? st.burst : Math.pow(ease(clamp(P - (j - 1))), 1.5);
+      // parte solo quando l'auto in arrivo è entrata bene nella sala: prima non c'è nessun cerchio a metà dietro di lei
+      const e = j === 0 ? st.burst : ease(span(P - (j - 1), 0.4, 1));
       s.disc.style.transform = `translate3d(${(m.vw / 2 + cx).toFixed(1)}px, ${(m.ground - s.h * 0.45).toFixed(1)}px, 0) scale(${Math.max(e, 0.0001).toFixed(4)})`;
       const bd = j - st.pos, o = 1 - clamp(Math.abs(bd) * 2.4);
       s.blurb.style.opacity = o.toFixed(3); s.blurb.style.visibility = o < 0.01 ? 'hidden' : 'visible';
@@ -278,7 +279,8 @@ const show = (() => {
       // l'auto al centro è il modello 3D: di lato combacia con l'immagine, col puntatore si gira davvero
       const model = G.models[s.car.key];
       const on = G.ok && model && st.glGo && G.want === 'hero' && !hide && Math.abs(d) < 0.14 && window.scrollY < trig.end + m.vh * 0.5;
-      s.rig.el.style.opacity = on ? '0' : '';
+      // passaggio foto → modello: il modello (stessa sagoma) è già sotto, la foto si dissolve sopra di lui
+      s.rig.el.style.opacity = on ? (1 - (1 - span(Math.abs(d), 0.05, 0.13)) * st.glA).toFixed(3) : '';
       if (on) {
         use3d = true;
         const ky = 1 - ease(clamp(Math.abs(d) / 0.12));
@@ -313,6 +315,7 @@ const show = (() => {
   const go = (i, smooth = true) => scrollToY(trig.start + clamp(i, 0, N - 1) * m.step, smooth);
 
   pointer.onFrame((p) => {
+    st.glA = st.glGo ? (reducedMotion ? 1 : Math.min(1, st.glA + 0.07)) : 0;
     st.pos = reducedMotion ? st.target : lerp(st.pos, st.target, 0.16);
     if (Math.abs(st.pos - st.target) < 0.0004) st.pos = st.target;
     render(p);
@@ -1022,7 +1025,7 @@ show.track([
   document.fonts ? document.fonts.ready : null,
   ...CARS.map((c) => preload(`media/${c.key}-lato.webp`)),
   ...CARS[0].wheels.map((_, i) => preload(`media/nocciola-ruota${i + 1}.webp`)),
-  preload('media/nocciola-scocca.webp'), preload('media/nocciola-rilievo.png'),
+  preload('media/nocciola-maschere.png'),
   gl3d,
 ]);
 if (document.fonts) document.fonts.ready.then(relayout);

@@ -73,7 +73,7 @@ no watermark». Le viste di tre quarti usano il profilo come immagine di riferim
 
 | file sorgente | uso | derivati in `media/` |
 |---|---|---|
-| profilo Nocciola (3:2) | slider, linea del tempo, misure, finale, texture 3D | `nocciola-lato.webp`, `-ruota1/2.webp`, `-scocca.webp`, `-tinta.webp`, `-rilievo.png`, `-vetri.png` |
+| profilo Nocciola (3:2) | slider, linea del tempo, misure, finale, sagoma di riferimento del 3D | `nocciola-lato.webp`, `-ruota1/2.webp`, `-maschere.png` |
 | profilo Pfiff (3:2) | come sopra | `pfiff-*` |
 | profilo Knop (3:2) | come sopra | `knop-*` |
 | profilo Bolha (3:2) | come sopra | `bolha-*` |
@@ -82,9 +82,9 @@ no watermark». Le viste di tre quarti usano il profilo come immagine di riferim
 8 immagini, circa 20 crediti in tutto (stima: il saldo non è stato riletto). Guardate una per una: nessuna scritta, stemma
 o targa. Nessuna generazione 3D: il preventivo di `generate_3d` era 30 crediti, oltre il tetto del sito.
 
-Derivati (script nello scratchpad del lavoro, solo numpy e PIL): rilevamento e ritaglio delle ruote; scocca senza ruote
-con i passaruota riempiti; mappa di rilievo dal profilo (distanza dal bordo, finestrini chiusi, abitacolo più stretto,
-passaruota incassati); tinta a campiture; maschera dei vetri. Peso massimo di un file: 101 KB.
+Derivati (script nello scratchpad del lavoro, solo numpy e PIL): rilevamento e ritaglio delle ruote per lo slider;
+`*-maschere.png`, disegnate a mano sul profilo e non ricavate dai pixel della foto: finestrini, cromature, secondo colore,
+fessure delle porte, guarnizioni (vedi «Quarta passata»). Le vecchie mappe di rilievo, scocche e tinte sono state tolte.
 
 ## Storyboard
 
@@ -104,11 +104,8 @@ passaruota incassati); tinta a campiture; maschera dei vetri. Peso massimo di un
 
 - **Apertura**: nessuna schermata di caricamento separata. Il contatore conta cose vere (font, profili, ruote, Three.js,
   primo modello 3D con shader già compilati); durata minima 1,6 s, massima 6 s, si salta con clic, tasto o pulsante.
-- **3D vero**: `js/auto3d.js`. Via procedurale, nessun GLB. La scocca è il profilo fotografato «gonfiato»: due gusci
-  speculari, ciascuno una griglia (196 colonne su desktop, 156 su mobile) spostata in profondità dalla mappa di rilievo,
-  con la foto proiettata di lato; sulle superfici di taglio (tetto, muso, coda) la foto si stirerebbe, quindi lì lo shader
-  passa alla tinta a campiture. Ruote tornite con la ruota fotografata sul disco, fari, lastre dei vetri, pianale, assi,
-  sedili, volante e motore sono geometrie vere. Un solo renderer e un solo canvas trasparente, spostato tra palco, giro
+- **3D vero**: `js/auto3d.js`. Via procedurale, nessun GLB; dalla quarta passata le auto sono modellate davvero (vedi
+  sotto). Un solo renderer e un solo canvas trasparente, spostato tra palco, giro
   e scheda; camera ortografica in pixel, così di lato il modello combacia con l'immagine. Render solo quando cambia
   qualcosa, DPR massimo 2 (1,5 su mobile), nessun post-processing.
 - **Niente scene statiche**: giro pinned con trascinamento e inerzia, colline di colore tra le sezioni, titoli che si
@@ -117,11 +114,11 @@ passaruota incassati); tinta a campiture; maschera dei vetri. Peso massimo di un
 
 ## Passata 3D reale e legame tra caricamento e interfaccia
 
-- **Come le auto sono rese reali**: vernice `MeshPhysicalMaterial` con trasparente lucido (clearcoat 1, roughness 0,42),
+- **Come le auto sono rese reali**: vernice `MeshPhysicalMaterial` con trasparente lucido (clearcoat 1, roughness 0,36),
   vetri come lastre quasi trasparenti che riflettono, gomma opaca, cromature metalliche su anelli dei fari, assi e motore,
   interni con spigoli arrotondati (`RoundedBoxGeometry`); luce d'ambiente da `RoomEnvironment` prefiltrata con
   `PMREMGenerator` più una luce chiave; `NeutralToneMapping` al posto di ACES per non spostare le tinte pastello
-  (di lato il modello deve restare vicino all'immagine: lì il trasparente è quasi spento e cresce con l'angolo); ombra di contatto morbida, un piano a terra con sfumatura radiale
+  (le tinte restano vicine a quelle del profilo); ombra di contatto morbida, un piano a terra con sfumatura radiale
   che gira e si schiaccia con l'auto. La pagina resta piatta.
 - **Elemento del caricamento → elemento dell'interfaccia**:
   - auto che entra con l'avanzamento → auto al centro dello slider (stessa posizione; allo scatto diventa il modello 3D che resta);
@@ -135,6 +132,36 @@ passaruota incassati); tinta a campiture; maschera dei vetri. Peso massimo di un
   - barra dei modelli → descrizione, che si srotola da sotto la barra.
 - **Movimento riduttivo**: caricamento breve, stessi elementi negli stessi posti, senza volo.
 - **Senza WebGL** (`?nowebgl` o contesto assente): immagini di profilo e di tre quarti ovunque, pagina completa.
+
+## Quarta passata: auto modellate
+
+Richiesta del committente: «ha un po' di problemi» (scocca strappata ai bordi, buchi nei vetri, colore sbavato, muso
+gonfio; cerchio scuro del cursore sopra il finestrino; cerchio lilla dietro l'auto gialla in arrivo).
+
+- **Scocca**: niente più profilo gonfiato né foto proiettata. Ogni auto è un *loft* di sezioni superellittiche lungo la
+  lunghezza (150 stazioni su desktop, 96 su mobile, più fitte a muso, coda e bordi dei passaruota). Per ogni auto
+  (`SHAPES` in `js/auto3d.js`): sagoma di lato presa dal profilo (curva del tetto e del fondo, in percentuale
+  dell'immagine), pianta a superellisse con esponenti propri per muso e coda, rientro della fiancata sopra la cintura,
+  tetto bombato, passaruota ritagliati nella geometria con il loro bordo. Il confronto con `media/*-lato.webp`
+  sovrapposto di lato combacia su tutte e quattro.
+- **Forme riconoscibili**: Nocciola tonda a due volumi con tetto in tela e portapacchi con valigia; Pfiff squadrata e
+  alta con cerniere e feritoie; Knop bassa e aperta, parafanghi anteriori a parte, parabrezza con cornice cromata e
+  capote ripiegata; Bolha a goccia con cupola chiara e striscia cromata.
+- **Dettagli in geometria**: finestrini come vetro scuro riflettente rientrato nella scocca, cornici e guarnizioni,
+  paraurti a tubo cromato (`TubeGeometry` appoggiata alla scocca), fari tondi torniti con lente e carenatura in tinta,
+  fanali, maniglie, linee delle porte incise, sedili, volante, cruscotto, pianale, assi, motore, alloggi ruota scuri.
+  Le maschere `*-maschere.png` dicono allo shader dove stanno vetri, cromature, secondo colore e fessure.
+- **Vernice**: tinte piene (salvia, giallo, azzurro, corallo con tetto chiaro), `MeshPhysicalMaterial` con clearcoat,
+  luce d'ambiente `RoomEnvironment` + PMREM, ombra di contatto morbida. Nessuna foto sulla carrozzeria, nessun logo,
+  targa o scritta.
+- **Scocca aperta**: i due gusci sono le due metà del loft tagliate in mezzeria; dentro, rivestimento chiaro in alto e
+  lamiera scura in basso.
+- **Cursore**: era un disco pieno; ora è un anello sottile senza riempimento (`mix-blend-mode: difference`), più largo
+  solo sui comandi, con le frecce «trascina» spostate di fianco all'anello: non copre più auto né titoli.
+- **Cerchio lilla**: il disco di colore dell'auto successiva partiva già a inizio passaggio; ora cresce solo
+  nell'ultima parte del passo verso quell'auto, quindi a riposo non si vede.
+- **Tablet**: tra 761 e 1099 px il titolo centrale della nav finiva sopra i link; lì ora è nascosto.
+- `media/thumb.jpg` rifatta con il nuovo modello. Nessun credito Higgsfield usato in questa passata.
 
 ## Checklist (adattata alle deroghe Vol. 03)
 
@@ -155,7 +182,7 @@ passaruota incassati); tinta a campiture; maschera dei vetri. Peso massimo di un
 
 - Stato: in lavorazione, non pubblicato.
 - URL: nessuno.
-- Autovalutazione: lo slider, l'apertura e la scheda sono la parte più riuscita. Il modello 3D è un profilo gonfiato,
-  non un'auto modellata: di tre quarti regge, ma muso e coda sono generici (campiture al posto di cofano, parabrezza e
-  lunotto veri) e in mezzeria si vede una giunzione; di lato la vernice resta quasi opaca per combaciare con
-  l'immagine e prende lucido e riflessi solo girando, ma il passaggio da immagine a modello resta percepibile da vicino. Fluidità reale non verificata su GPU.
+- Autovalutazione: lo slider, l'apertura e la scheda sono la parte più riuscita. Dalla quarta passata le auto sono modellate:
+  reggono a 360°, nei primi piani di ruota e fari e da aperte, senza strappi né buchi. Restano auto stilizzate, un po'
+  da modellino: niente pannelli separati, cofano del Knop a «V» più morbido che nel disegno, vetri senza spessore.
+  Il passaggio da immagine di profilo a modello all'apertura è una dissolvenza breve. Fluidità reale non verificata su GPU.
