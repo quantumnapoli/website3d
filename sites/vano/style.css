@@ -9,12 +9,15 @@
   --mono: "DM Mono", ui-monospace, monospace;
   --pad: clamp(18px, 3vw, 40px);
   --loader-bg: #0a0a0b; --loader-fg: #efece4; --cursor: #fff;
+  /* alone dietro i testi piccoli che passano sopra il portale arancio */
+  --halo: 0 1px 2px rgba(10, 10, 11, .7), 0 0 18px rgba(10, 10, 11, .55);
 }
 html[data-theme="light"] {
   --bg: #f2efe8;
   --fg: #131313;
   --mute: #5c5952;
   --rule: rgba(19, 19, 19, .3);
+  --halo: 0 0 14px rgba(242, 239, 232, .75);
 }
 html { background: var(--bg); }
 body { background: var(--bg); color: var(--fg); font-family: var(--display); transition: background-color .9s, color .9s; }
@@ -29,7 +32,7 @@ body.is-grabbing { cursor: grabbing; }
 .nav__logo { display: grid; grid-template-columns: 28px auto; column-gap: 12px; align-items: center; text-decoration: none; min-height: 44px; }
 .nav__logo svg { width: 28px; height: 28px; grid-row: span 2; }
 .nav__name { font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: .01em; }
-.nav__sub { font: 400 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.nav__sub { font: 400 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); text-shadow: var(--halo); }
 .nav__tools { display: flex; gap: 8px; }
 .tool { min-height: 44px; min-width: 44px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--rule); border-radius: 999px; font: 500 13px/1 var(--mono); letter-spacing: .04em; background: var(--bg); transition: background-color .25s, color .25s, border-color .25s; }
 .tool sup { font-size: 10px; color: inherit; transition: color .25s; }
@@ -67,7 +70,7 @@ main { pointer-events: none; }
 .is-intro .intro__title [data-line], .is-intro .hud { opacity: 0; }
 .is-intro, .is-intro body { overflow: hidden; }
 .no-webgl .intro__count { display: none; }
-.intro__text { margin: 20px 0 0; max-width: 38ch; font: 500 clamp(15px, 1.25vw, 18px)/1.45 var(--display); color: var(--mute); }
+.intro__text { margin: 20px 0 0; max-width: 38ch; font: 500 clamp(15px, 1.25vw, 18px)/1.45 var(--display); color: var(--fg); text-shadow: var(--halo); }
 .intro__hint { margin: 26px 0 0; display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .intro__line { width: 44px; height: 2px; background: var(--signal); transform-origin: left; }
 .intro__hmask { display: block; overflow: hidden; }
