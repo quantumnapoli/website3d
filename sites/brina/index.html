@@ -13,7 +13,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="media/b0.webp">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
@@ -23,24 +22,18 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- APERTURA: l'etichetta vista da vicinissimo. Il sole sale con il caricamento, poi la camera arretra e si scopre la bottiglia. -->
-  <div class="ld" id="ld">
-    <div class="ld__art" id="ldArt" aria-hidden="true">
-      <div class="ld__sun"><i id="ldFill"></i></div>
-      <div class="ld__lines"><i></i><i></i><i></i></div>
-    </div>
-    <p class="ld__brand" aria-hidden="true"><span>Brina</span> tè frizzante, si tiene sdraiata</p>
-    <p class="ld__count" aria-hidden="true"><span id="ldNum">000</span></p>
-    <p class="sr-only" role="status">Caricamento di Brina</p>
-    <button class="ld__skip" id="ldSkip" type="button">Salta</button>
-  </div>
+  <!-- APERTURA: la pagina è già l'hero. L'etichetta (disegno, poi la stessa etichetta sul modello 3D) si stampa mentre carica;
+       il contatore è il timbro della hero, la linea di caricamento è la linea della nav, "Salta" è il pulsante della hero. -->
+  <div class="ld" id="ld" aria-hidden="true"><canvas class="ld__label" id="ldLabel"></canvas></div>
+  <p class="sr-only" role="status" id="ldStatus">Caricamento di Brina</p>
 
   <header class="nav" id="nav">
+    <i class="nav__rule" id="navRule" aria-hidden="true"></i>
     <a class="nav__logo" href="#top" aria-label="Brina, torna all'inizio">Brina</a>
     <nav class="nav__links" aria-label="Sezioni">
       <a href="#bolle">Bolle</a><a href="#terra">Dentro</a><a href="#giro">Etichetta</a><a href="#servila">Come si beve</a>
     </nav>
-    <a class="pill nav__cta" href="#finale">La cassa</a>
+    <span class="nav__ctaw"><a class="pill nav__cta" href="#finale">La cassa</a></span>
   </header>
 
   <main id="top">
@@ -50,14 +43,14 @@
     <div class="paper" aria-hidden="true"><i id="paper"></i></div>
 
     <div class="rig" id="rig">
-      <canvas id="gl" role="img" aria-label="Bottiglia di Brina in 3D: vetro ambrato, etichetta color carta con un sole arancione e tre righe nere, tappo a corona"></canvas>
+      <canvas id="gl" role="img" aria-label="Bottiglia di Brina in 3D: vetro trasparente appannato dal freddo, tè ambrato con le bollicine, etichetta di carta con il nome e un sole arancione, tappo a corona in metallo"></canvas>
       <div class="rig__shadow" id="rigShadow" aria-hidden="true"><img src="media/ombra.webp" alt="" width="800" height="198"></div>
       <div class="rig__bottle" id="rigBottle">
         <div class="rig__body" id="rigBody">
-          <img class="fr" src="media/b0.webp" width="1600" height="396" alt="Bottiglia di Brina sdraiata: vetro chiaro, tè ambrato, etichetta color carta con un sole arancione e tre righe nere">
-          <img class="fr" src="media/b1.webp" width="1600" height="396" alt="" aria-hidden="true">
-          <img class="fr" src="media/b2.webp" width="1600" height="396" alt="" aria-hidden="true">
-          <img class="fr" src="media/b3.webp" width="1600" height="396" alt="" aria-hidden="true">
+          <img class="fr" loading="lazy" src="media/b0.webp" width="1600" height="396" alt="Bottiglia di Brina sdraiata: vetro chiaro, tè ambrato, etichetta color carta con un sole arancione e tre righe nere">
+          <img class="fr" loading="lazy" src="media/b1.webp" width="1600" height="396" alt="" aria-hidden="true">
+          <img class="fr" loading="lazy" src="media/b2.webp" width="1600" height="396" alt="" aria-hidden="true">
+          <img class="fr" loading="lazy" src="media/b3.webp" width="1600" height="396" alt="" aria-hidden="true">
         </div>
       </div>
       <button class="rig__hit" id="rigHit" type="button" aria-label="Fai fare un giro alla bottiglia"></button>
@@ -74,10 +67,10 @@
       <h1 class="hero__word" aria-label="Brina">
         <span class="hw hw--a" aria-hidden="true"><i class="l">B</i><i class="l">R</i><i class="l">I</i></span><span class="hw hw--b" aria-hidden="true"><i class="l">N</i><i class="l l--front">A</i></span>
       </h1>
-      <div class="hero__stamp front" aria-hidden="true" data-depth="1.6"><div class="stamp"><span>0,0%</span><small>alcol</small></div></div>
+      <div class="hero__stamp front" aria-hidden="true" data-depth="1.6"><div class="stamp" id="stamp"><i class="stamp__disc"></i><span class="stamp__num"><b id="ldNum">000</b><b>0,0%</b></span><small>alcol</small></div></div>
       <div class="hero__copy">
-        <p class="lead" data-in>Tè nero in infusione a freddo, arancia amara, ginepro. Frizzante, senza alcol. Si tiene sdraiata in frigo.</p>
-        <a class="pill pill--full" href="#giro" data-in data-hover>Falla girare</a>
+        <p class="lead">Tè nero in infusione a freddo, arancia amara, ginepro. Frizzante, senza alcol. Si tiene sdraiata in frigo.</p>
+        <a class="pill pill--full hero__cta" id="heroCta" href="#giro" data-hover><span class="roll"><span class="roll__a">Falla girare</span><span class="roll__b" aria-hidden="true">Salta</span></span></a>
       </div>
       <p class="hero__hint" data-in><span class="tag">Trascinala</span> gira davvero. Poi scorri.</p>
     </section>
@@ -132,10 +125,10 @@
       <div class="giro__row" id="rowBack" aria-hidden="true"><span>Gira · gira · gira · gira · gira · gira ·</span></div>
       <p class="giro__head"><span class="tag">Da vicino</span> Scorri: la camera le gira intorno.</p>
       <ol class="facts">
-        <li class="fact" data-face="0"><span class="tag">01 · L'etichetta</span><h3>Un sole e tre righe</h3><p>Da vicino si vede meglio: non c'è scritto niente. Un sole arancione, tre righe nere, carta color brina.</p></li>
-        <li class="fact" data-face="1"><span class="tag">02 · Il tappo</span><h3>Ventuno denti</h3><p>A corona, color carta, con lo stesso sole sopra. Serve l'apribottiglie, ed è giusto così.</p></li>
+        <li class="fact" data-face="0"><span class="tag">01 · L'etichetta</span><h3>Si legge sdraiata</h3><p>Il nome corre lungo la bottiglia, non attorno: in frigo la leggi senza girarla. Il sole è una lamina, prende la luce.</p></li>
+        <li class="fact" data-face="1"><span class="tag">02 · Il tappo</span><h3>Ventuno denti</h3><p>A corona, in metallo, con il sole stampato sopra. Serve l'apribottiglie, ed è giusto così.</p></li>
         <li class="fact" data-face="2"><span class="tag">03 · Il retro</span><h3>La lista corta</h3><p>Tè nero, arancia amara, ginepro. Sta tutta in tre righe, e avanza posto.</p></li>
-        <li class="fact" data-face="3"><span class="tag">04 · Di nuovo davanti</span><h3>Il sole risale</h3><p>Ancora mezzo giro e torna su. È il motivo per cui la teniamo sdraiata.</p></li>
+        <li class="fact" data-face="3"><span class="tag">04 · Di nuovo davanti</span><h3>Il livello resta su</h3><p>Gira quanto vuoi: il tè sta in basso, le bolle salgono, il sole torna davanti. Sdraiata il tappo resta bagnato.</p></li>
       </ol>
       <div class="giro__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </section>

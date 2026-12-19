@@ -50,12 +50,21 @@ i { font-style: normal; }
   position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
   padding: 14px var(--pad); color: var(--fg); pointer-events: none;
 }
-.nav > * { pointer-events: auto; }
+.nav > * { pointer-events: auto; position: relative; }
 .nav__logo { font: 900 30px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; text-decoration: none; color: var(--acc); min-height: 44px; display: inline-flex; align-items: center; }
 .nav__links { display: flex; gap: clamp(14px, 2.4vw, 40px); }
 .nav__links a { font: 700 16px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .nav__links a:hover { color: var(--acc); }
 .nav__cta { min-height: 44px; font-size: 15px; padding-inline: 18px; }
+.nav__links, .nav__ctaw { overflow: clip; overflow-clip-margin: 6px; display: flex; }
+/* il fondo della nav scende quando si lascia l'hero: i titoli le passano sotto e non si sovrappongono più al logo */
+.nav::before { content: ''; position: absolute; inset: 0; background: var(--bg); transform: translate3d(0, -101%, 0); transition: transform .55s cubic-bezier(.2, .8, .2, 1), background-color .3s; pointer-events: none; }
+.scrolled .nav::before { transform: none; }
+.on-paper .nav::before { background: var(--fg); }
+/* la linea della nav è la barra di caricamento dell'apertura */
+.nav .nav__rule { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+.is-ready .nav__rule { opacity: .55; }
+.on-paper .nav__rule { background: var(--ink); }
 .on-paper .nav, .on-paper .nav__logo { color: var(--ink); }
 .on-paper .nav__links a:hover { color: var(--ink); text-decoration: underline; }
 
@@ -102,10 +111,20 @@ i { font-style: normal; }
 .hw { display: inline-block; overflow: hidden; vertical-align: top; padding-top: .05em; }
 .l { display: inline-block; will-change: transform; }
 .hero__stamp { position: absolute; right: 13vw; top: 17vh; will-change: transform; }
-.stamp { width: clamp(84px, 8.4vw, 132px); aspect-ratio: 1; border-radius: 50%; background: var(--fg); color: var(--ink); display: grid; place-content: center; text-align: center; transform: rotate(-12deg); font-family: var(--display); }
-.stamp span { font-weight: 900; font-size: clamp(26px, 2.6vw, 42px); line-height: .9; }
+.stamp { position: relative; width: clamp(84px, 8.4vw, 132px); aspect-ratio: 1; color: var(--ink); display: grid; place-content: center; justify-items: center; text-align: center; transform: rotate(-12deg); font-family: var(--display); will-change: transform; }
+.stamp__disc { position: absolute; inset: 0; border-radius: 50%; background: var(--fg); will-change: transform; }
+.stamp__num { position: relative; display: grid; height: .9em; overflow: hidden; font-size: clamp(26px, 2.6vw, 42px); line-height: .9; }
+.stamp__num b { display: block; font-weight: 900; height: .9em; font-variant-numeric: tabular-nums; will-change: transform; }
+.stamp small { position: relative; }
+/* durante l'apertura il timbro è il contatore: niente disco, cifre color carta */
+.is-loading .stamp__num { color: var(--fg); }
+.rm.is-loading .stamp__num { color: var(--ink); }
 .stamp small { font-weight: 700; font-size: clamp(13px, 1.1vw, 17px); letter-spacing: .14em; text-transform: uppercase; }
 .hero__copy { position: absolute; left: var(--pad); bottom: 6vh; display: grid; gap: 20px; justify-items: start; }
+.hero__cta .roll { display: grid; height: 1em; overflow: hidden; line-height: 1; }
+.hero__cta .roll > span { display: block; height: 1em; will-change: transform; }
+.is-loading .hero__cta { background: transparent; color: var(--fg); border-color: var(--line); }
+.hero__cta { transition: background-color .45s, color .45s, border-color .45s; }
 .hero__hint { position: absolute; right: var(--pad); bottom: 6vh; display: flex; align-items: center; gap: 12px; font-size: 18px; color: var(--line); }
 
 /* ---------- 2-3. sezioni a due livelli ---------- */
@@ -177,9 +196,9 @@ i { font-style: normal; }
 .way__n { font: 900 clamp(64px, 7vw, 116px)/.8 var(--display); color: transparent; -webkit-text-stroke: 2px var(--ink); padding-left: 4px; }
 .way h3 { font: 900 clamp(30px, 3.2vw, 52px)/.95 var(--display); text-transform: uppercase; margin-bottom: 6px; }
 .way p { max-width: 34ch; }
-.way:hover::before, .way:focus-visible::before, .way.is-on::before { opacity: 1; }
-.way:hover .way__card, .way:focus-visible .way__card, .way.is-on .way__card { transform: translate(-10px, -10px); }
-.way:hover .way__n, .way:focus-visible .way__n, .way.is-on .way__n { color: var(--acc); }
+.way:hover::before, .way:focus-visible::before, .way.is-on::before, .way.is-scroll::before { opacity: 1; }
+.way:hover .way__card, .way:focus-visible .way__card, .way.is-on .way__card, .way.is-scroll .way__card { transform: translate(-10px, -10px); }
+.way:hover .way__n, .way:focus-visible .way__n, .way.is-on .way__n, .way.is-scroll .way__n { color: var(--acc); }
 
 /* ---------- 7. finale ---------- */
 .fin { position: relative; height: 100vh; height: 100svh; min-height: 600px; display: grid; place-items: center; }
@@ -191,7 +210,8 @@ i { font-style: normal; }
 
 /* ---------- 3D e ripiego ---------- */
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: auto; }
-.gl .rig__bottle, .gl .rig__shadow { display: none; }
+.rig__bottle, .rig__shadow { display: none; }
+.no-gl .rig__bottle, .no-gl .rig__shadow { display: block; }
 .cursor.is-drag { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
 .is-dragging .rig__hit { cursor: grabbing; }
 .on-paper .cursor { mix-blend-mode: normal; background: var(--ink); }
@@ -201,20 +221,10 @@ i { font-style: normal; }
 .bub.front { position: absolute; }
 .bub--line { background: none; border: 2px solid var(--acc); }
 
-/* ---------- apertura ---------- */
-.ld { position: fixed; inset: 0; z-index: 100; background: var(--fg); color: var(--ink); overflow: hidden; --sunw: 60vh; --sunh: 54vh; --gap: 5vh; --lw: 1.6vh; }
-.ld__art { position: absolute; inset: 0; will-change: transform; }
-.ld__sun { position: absolute; left: 50%; top: 50%; width: var(--sunw); height: var(--sunh); margin: calc(var(--sunh) * -.5) 0 0 calc(var(--sunw) * -.5); border-radius: 50%; overflow: hidden; background: #e3d7c2; }
-.ld__sun i { position: absolute; inset: 0; background: var(--acc); transform: translate3d(0, 100%, 0); will-change: transform; }
-.ld__lines i { position: absolute; left: 0; right: 0; top: 50%; height: var(--lw); margin-top: calc(var(--lw) * -.5); background: var(--ink); }
-.ld__lines i:nth-child(1) { transform: translateY(calc(var(--gap) * -1)); }
-.ld__lines i:nth-child(3) { transform: translateY(var(--gap)); }
-.ld__brand { position: absolute; left: var(--pad); top: 22px; font-size: 19px; display: flex; align-items: baseline; gap: 12px; }
-.ld__brand span { font: 900 30px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
-.ld__count { position: absolute; left: var(--pad); bottom: 2vh; font: 900 clamp(110px, 21vw, 330px)/.8 var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ld__skip { position: absolute; right: var(--pad); bottom: 4vh; min-height: 46px; padding: 2px 24px 0; border: 1.5px solid var(--ink); border-radius: 99px; font: 700 17px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity .3s; }
-.ld.can-skip .ld__skip { opacity: 1; pointer-events: auto; }
-.ld :focus-visible { outline-color: var(--ink); }
+/* ---------- apertura: nessuno schermo sopra la pagina, solo il disegno dell'etichetta finché il 3D non c'è ---------- */
+.ld { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
+.ld__label { position: absolute; inset: 0; width: 100%; height: 100%; }
+.is-loading { cursor: progress; }
 html:not(.is-ready) body { overflow: hidden; }
 
 /* ---------- mobile ---------- */
@@ -241,8 +251,6 @@ html:not(.is-ready) body { overflow: hidden; }
   .duo .shot--b { margin-left: auto; }
   .duo .shot figcaption { left: -8px; white-space: normal; }
   .duo--terra .crepe { width: 120vw; top: 4vh; }
-  .ld__count { bottom: 9vh; }
-  .ld__brand { flex-direction: column; gap: 4px; }
   .duo--terra .notes { gap: 26px; }
 
   .giro__row { font-size: 46vw; margin-top: -21vw; }

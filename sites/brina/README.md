@@ -131,12 +131,63 @@ velocità dello scroll, pulsanti magnetici con peso al clic, cursore che cambia 
 l'apertura mostra il sole così da vicino che riempie quasi tutto lo schermo. La fluidità reale non è misurata (qui WebGL gira
 su GPU software). Con le sezioni a regia (`giro`, in piedi, finale) i giri dati a mano tornano al giro intero dopo il rilascio.
 
+## Passata 3D reale (richiesta del committente: «il latte e la bottiglia fanno cagare, li devi fare 3d reali»)
+
+La bottiglia toon della passata precedente è sostituita da un modello fisico in un solo canvas WebGL
+(`js/bottiglia.js` 37 KB + `js/etichetta.js` 7 KB, procedurale, nessun GLB, zero crediti Higgsfield).
+Le parti della passata wow che descrivono materiali toon, bollicine piatte e limiti del look piatto non valgono più.
+
+**Come è reso reale.**
+- Geometria: vetro tornito (`LatheGeometry`, profilo esterno e interno, spessore vero sul fondo e sul collo), anello della
+  bocca, tappo a corona con 21 denti e bordo arrotolato, etichetta come fascia di carta con spessore e bordi, retro e collarino.
+- Materiali: `MeshPhysicalMaterial` con `transmission`, `thickness` e `ior` 1,5; il tè è il vetro stesso sotto un piano di
+  taglio al livello del liquido, con `attenuationColor` ambra e `attenuationDistance` scalata sulla dimensione a schermo; sopra
+  il livello resta vetro sottile trasparente con riflesso di Fresnel. Livello calcolato sul volume interno (campionamento e
+  tabella per inclinazione) con oscillazione a molla quando la bottiglia gira, si alza o viene toccata. Tappo metallico
+  (metalness 1, rugosità media, clearcoat) con il sole stampato. Carta con mappa di rugosità (inchiostro più lucido della carta).
+- Condensa: normal map e rugosità procedurali (gocce e velo) che crescono con la scena `terra`; nel finale brina a chiazze che
+  si pulisce col puntatore (col dito trascinando sulla bottiglia) e si riforma piano.
+- Luce: `RoomEnvironment` + PMREM, `ACESFilmic`, ambiente che ruota col puntatore; ombra di contatto morbida (sagoma sfocata)
+  più un bagliore ambra dove la luce attraversa il tè.
+- Bollicine 3D che salgono nel tè in verticale reale; allo stappo schiuma e gocce escono dalla bocca e il livello scende.
+- Ghiaccio: cubetti 3D smussati e deformati (guscio trasparente + nucleo opaco) nello stesso canvas, si scostano dal puntatore;
+  la foto del cubetto resta solo nel ripiego senza WebGL.
+- Perché non image→3D di Higgsfield: darebbe una mesh unica opaca con la texture cotta; tappo, liquido e vetro trasparente
+  devono essere separati e animabili, quindi procedurale. Crediti usati: 0.
+
+**Apertura: loading e UI sono la stessa cosa.**
+
+| Elemento del loader | Diventa |
+|---|---|
+| Fondo scuro del loader | Fondo della hero (è lo stesso, nessuna dissolvenza) |
+| Etichetta disegnata a tutto schermo | La stessa etichetta sul modello 3D, stessa inquadratura (scambio senza stacco), poi il vetro si costruisce intorno e la camera arretra fino alla bottiglia della hero |
+| Sole che sale con il caricamento | Il sole stampato sull'etichetta |
+| Contatore 000→100 | Le cifre rotolano nel timbro «0,0% alcol» della hero, che si rimpicciolisce al suo posto |
+| Linea di caricamento | La riga arancio della nav; le voci della nav salgono da quella riga; allo scroll la nav prende il fondo pieno |
+| Pulsante «Salta» | Rotola e diventa la CTA «Falla girare» (si riempie d'arancio) |
+| Fine del caricamento | Due giri della bottiglia, atterraggio con oscillazione del tè, lettere della hero che salgono dietro, ghiaccio che entra, suggerimento che appare all'atterraggio |
+
+Con movimento ridotto il collegamento è lo stesso ma corto (niente giri). Senza WebGL l'etichetta disegnata si stringe
+sull'etichetta della foto.
+
+**Altre correzioni.** Nav con fondo pieno da metà schermo di scroll in poi (crema sulle scene di carta), riga arancio sotto.
+Scene `servila` e finale schiarite. Il sole dell'apertura su mobile non riempie più lo schermo (non sembra più una livella):
+l'etichetta è inquadrata intera.
+
+**Prestazioni.** Un solo canvas; si ridisegna solo se la posa cambia (le bollicine a 30 fps). DPR base 2 desktop / 1,35 mobile
+con regolazione adattiva tra 0,5× e 1× sul tempo di fotogramma (`?hq` la spegne). FPS misurati qui, con GPU software
+(SwiftShader, quindi molto sotto un dispositivo reale): desktop 1440×900 4,0 fps (DPR scesa a 0,75×), desktop `?hq` 3,5 fps,
+mobile 390×844 32 fps (DPR 0,5). Sui dispositivi reali non è misurato.
+
+**Limiti.** La trasmissione rifrange solo un fondale interno che imita la scena, non i titoli del DOM dietro; il ghiaccio
+sopra il DOM non lo rifrange. Su GPU lente la regolazione adattiva abbassa la risoluzione. La brina del finale resta un
+velo chiaro uniforme a distanza.
+
 ## Stato e note
 
 - Stato: wip, non pubblicato.
 - URL: nessuno.
-- Autovalutazione: la meccanica del riferimento c'è tutta e regge su desktop e mobile; la scena `alzata` è la più forte.
-  Limiti: le quattro viste sono a 90° l'una dall'altra, quindi il giro è uno scambio con dissolvenza, non una rotazione continua;
-  il testo piccolo che passa nella fascia centrale resta coperto dalla bottiglia per un tratto (succede anche nel riferimento);
-  la nav non ha fondo e sulle scene dense il logo si sovrappone ai titoli che scorrono; con movimento ridotto la bottiglia resta
-  fissa e sdraiata al centro senza ombra. Fluidità non misurata su dispositivi reali, solo in Chromium headless.
+- Autovalutazione: dopo la passata 3D reale la bottiglia è vetro con tè dentro, tappo di metallo e carta, e l'apertura nasce
+  dal caricamento senza stacchi; `alzata` (stappo) resta la scena più forte. Limiti nella sezione sopra; il testo piccolo nella
+  fascia centrale resta coperto dalla bottiglia per un tratto (succede anche nel riferimento); con movimento ridotto la
+  bottiglia resta ferma e sdraiata. Fluidità non misurata su dispositivi reali, solo in Chromium headless con GPU software.
