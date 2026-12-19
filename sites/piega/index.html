@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PIEGA — Bici pieghevoli che si staccano dal foglio</title>
+  <meta name="description" content="PIEGA, concept dimostrativo: un carosello di bici pieghevoli in cui il modello scelto si alza su un pannello pieno e diventa configuratore.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="PIEGA — Bici pieghevoli">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d2452'/><path d='M16 46V18h18l14 14-14 14z' fill='%23f0443c'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/lampo-lato.webp">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <div class="loader"><div class="loader__inner"><span>Piega</span><div class="loader__bar"><i></i></div></div></div>
+  <a class="skip" href="#hero">Vai ai modelli</a>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#hero" aria-label="Piega, torna ai modelli">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="currentColor"/><path d="M7 20.5V7.5h8l6 6.5-6 6.5z" fill="var(--red)"/></svg>
+      <span>piega</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#hero">Modelli</a>
+      <a href="#configura" data-goto="config">Configura</a>
+      <a href="#piega">Si piega</a>
+      <a href="#porta">Dove la porti</a>
+    </nav>
+    <div class="nav__cart" aria-live="polite"><span class="nav__cartDot" aria-hidden="true"></span><span class="sr-only">Nel carrello: </span><b id="cartCount">0</b></div>
+  </header>
+
+  <main id="top">
+    <!-- 1 + 2. SHOWROOM: un solo palco fisso per carosello (hero) e configuratore -->
+    <div class="showroom" id="showroom">
+      <div class="stage" id="stage">
+        <div class="st__title" id="stTitle">
+          <p class="kicker">Bici pieghevoli</p>
+          <h1 class="st__h1"><span class="ln"><span>Fatta per</span></span><span class="ln"><span>piegarsi.</span></span></h1>
+        </div>
+
+        <div class="st__items" id="items"></div>
+
+        <div class="st__hud" id="hud">
+          <p class="st__hint"><svg viewBox="0 0 40 14" aria-hidden="true"><path d="M1 7h38M33 1l6 6-6 6M7 1 1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trascina o scorri</span></p>
+          <div class="st__pager">
+            <button class="rbtn" id="prev" aria-label="Modello precedente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <span class="st__count"><b id="countNow">01</b><i></i>04</span>
+            <button class="rbtn" id="next" aria-label="Modello successivo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+
+        <!-- configuratore: compare quando il pannello è diventato mezza pagina -->
+        <div class="cfg" id="cfg" inert>
+          <button class="cfg__back" id="cfgBack"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Modelli</button>
+          <h2 class="cfg__title">Configura la tua Lampo</h2>
+
+          <div class="cfg__group" role="group" aria-labelledby="gTelaio">
+            <p class="cfg__label" id="gTelaio">Telaio <b id="lblTelaio">Sole</b></p>
+            <div class="cfg__opts" id="optTelaio"></div>
+          </div>
+          <div class="cfg__group" role="group" aria-labelledby="gRuote">
+            <p class="cfg__label" id="gRuote">Ruote <b id="lblRuote">Cinque razze</b></p>
+            <div class="cfg__opts" id="optRuote"></div>
+          </div>
+          <div class="cfg__group" role="group" aria-labelledby="gManubrio">
+            <p class="cfg__label" id="gManubrio">Manubrio <b id="lblManubrio">Dritto</b></p>
+            <div class="cfg__opts" id="optManubrio"></div>
+          </div>
+
+          <div class="cfg__detail" id="detail" aria-live="polite">
+            <div class="cfg__detailArt" id="detailArt" aria-hidden="true"></div>
+            <div class="cfg__detailTxt">
+              <p class="cfg__detailName" id="detailName"></p>
+              <p class="cfg__detailDesc" id="detailDesc"></p>
+              <p class="cfg__detailPrice" id="detailPrice"></p>
+            </div>
+          </div>
+
+          <div class="cfg__total">
+            <p><span>Totale</span><b id="cfgTotal">1.290 €</b></p>
+            <button class="btn btn--red" id="cfgAdd"><span>Aggiungi</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+        <p class="cfg__spin" id="cfgSpin" aria-hidden="true"><svg viewBox="0 0 40 14"><path d="M1 7h38M33 1l6 6-6 6M7 1 1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trascina la bici per girarla</span></p>
+      </div>
+
+      <section class="spacer spacer--hero" id="hero" aria-label="Modelli"></section>
+      <section class="spacer spacer--cfg" id="configura" aria-label="Configuratore"></section>
+    </div>
+
+    <!-- 3. SI PIEGA -->
+    <section class="fold" id="piega">
+      <div class="fold__pin">
+        <div class="fold__copy">
+          <p class="kicker kicker--light">Si piega</p>
+          <h2 class="fold__h2" data-split="words">Tre gesti. Poi è un bagaglio.</h2>
+          <ol class="fold__steps" id="foldSteps">
+            <li class="is-on"><b>01</b><span><strong>Sgancia la leva</strong>La cerniera al centro del telaio si apre con una mano.</span></li>
+            <li><b>02</b><span><strong>Chiudi il telaio</strong>La ruota davanti gira accanto a quella dietro, il manubrio scende.</span></li>
+            <li><b>03</b><span><strong>Abbassa la sella</strong>Il reggisella fa da piede: sta in piedi da sola.</span></li>
+          </ol>
+        </div>
+        <div class="fold__rig" id="foldRig">
+          <div class="fold__floor" aria-hidden="true"></div>
+          <div class="fold__sheet" id="foldSheet" aria-hidden="true">
+            <svg viewBox="0 0 600 600" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 0h600v600H0z" stroke-width="3"/><path d="M100 0v600M200 0v600M300 0v600M400 0v600M500 0v600M0 100h600M0 200h600M0 300h600M0 400h600M0 500h600" opacity=".35"/></g></svg>
+          </div>
+          <div class="fold__bike" id="foldBike">
+            <img src="media/lampo-lato.webp" alt="Lampo aperta, vista di lato" data-f="0">
+            <img src="media/lampo-mezza.webp" alt="Lampo con il telaio chiuso a metà" data-f="1" loading="lazy">
+            <img src="media/lampo-piegata.webp" alt="Lampo piegata, compatta come un bagaglio" data-f="2" loading="lazy">
+          </div>
+          <div class="fold__dims" id="foldDims" aria-hidden="true">
+            <div class="dim dim--w"><i></i><span>59 cm</span></div>
+            <div class="dim dim--h"><i></i><span>62 cm</span></div>
+            <div class="dim dim--d"><span>34 cm di spessore</span></div>
+          </div>
+          <p class="sr-only">Piegata misura 59 per 62 per 34 centimetri.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DOVE LA PORTI -->
+    <section class="carry" id="porta">
+      <header class="carry__head">
+        <p class="kicker">Dove la porti</p>
+        <h2 data-split="words">Entra dove una bici non entra.</h2>
+      </header>
+
+      <article class="band band--train" data-band>
+        <div class="band__txt"><span class="band__n">01</span><h3>In treno</h3><p>Sale con te, sta tra i sedili e non chiede il supplemento bici.</p></div>
+        <div class="band__scene">
+          <svg viewBox="0 0 800 520" aria-hidden="true">
+            <rect x="0" y="0" width="800" height="520" rx="36" fill="var(--navy)"/>
+            <g class="band__far" data-far><rect x="60" y="64" width="680" height="190" rx="28" fill="#fff"/><path d="M60 254v-40c60-50 130-70 200-30 60 34 120 20 170-22 70-58 170-40 310 40v52z" fill="#a9dcc4"/><circle cx="610" cy="118" r="26" fill="#f6b90f"/></g>
+            <rect x="48" y="52" width="704" height="214" rx="34" fill="none" stroke="var(--navy)" stroke-width="26"/>
+            <path d="M400 52v214" stroke="var(--navy)" stroke-width="18"/>
+            <path d="M0 470h800v50H36a36 36 0 0 1-36-36z" fill="#11163a"/>
+            <path d="M60 470V330a34 34 0 0 1 34-34h40a34 34 0 0 1 34 34v70h70a26 26 0 0 1 26 26v44z" fill="#f0443c"/>
+            <path d="M740 470V330a34 34 0 0 0-34-34h-40a34 34 0 0 0-34 34v70h-70a26 26 0 0 0-26 26v44z" fill="#f0443c"/>
+          </svg>
+          <img class="band__bike" data-bike src="media/lampo-piegata.webp" alt="La Lampo piegata tra due sedili del treno" loading="lazy">
+        </div>
+      </article>
+
+      <article class="band band--desk" data-band>
+        <div class="band__txt"><span class="band__n">02</span><h3>Sotto la scrivania</h3><p>Niente rastrelliera, niente lucchetto: la tieni accanto ai piedi.</p></div>
+        <div class="band__scene">
+          <svg viewBox="0 0 800 520" aria-hidden="true">
+            <rect x="0" y="0" width="800" height="520" rx="36" fill="#fff"/>
+            <g data-far><rect x="96" y="60" width="150" height="110" rx="14" fill="#a9dcc4"/><rect x="560" y="70" width="170" height="16" rx="8" fill="var(--navy)"/><rect x="580" y="38" width="22" height="32" rx="4" fill="#f0443c"/><rect x="608" y="26" width="18" height="44" rx="4" fill="#f6b90f"/><rect x="632" y="44" width="26" height="26" rx="4" fill="var(--navy)"/></g>
+            <rect x="330" y="96" width="210" height="134" rx="14" fill="var(--navy)"/><rect x="422" y="230" width="26" height="34" fill="var(--navy)"/><rect x="386" y="258" width="98" height="12" rx="6" fill="var(--navy)"/>
+            <rect x="150" y="270" width="560" height="26" rx="13" fill="var(--navy)"/>
+            <rect x="176" y="296" width="20" height="176" fill="var(--navy)"/><rect x="664" y="296" width="20" height="176" fill="var(--navy)"/>
+            <path d="M0 472h800v12a36 36 0 0 1-36 36H36a36 36 0 0 1-36-36z" fill="#e7eaf4"/>
+            <path d="M40 472V330a22 22 0 0 1 22-22h20a22 22 0 0 1 22 22v64h40a20 20 0 0 1 20 20v8h-52v50z" fill="#f0443c"/>
+          </svg>
+          <img class="band__bike" data-bike src="media/lampo-piegata.webp" alt="La Lampo piegata sotto una scrivania" loading="lazy">
+        </div>
+      </article>
+
+      <article class="band band--car" data-band>
+        <div class="band__txt"><span class="band__n">03</span><h3>Nel bagagliaio</h3><p>Entra anche in quello di un'utilitaria, senza abbattere i sedili.</p></div>
+        <div class="band__scene">
+          <svg viewBox="0 0 800 520" aria-hidden="true">
+            <rect x="0" y="0" width="800" height="520" rx="36" fill="#bcdcf2"/>
+            <g data-far><circle cx="96" cy="86" r="38" fill="#fff"/><path d="M60 330a26 26 0 0 1 26-26h70a26 26 0 0 1 0 52H86a26 26 0 0 1-26-26z" fill="#fff"/></g>
+            <path d="M0 440h800v44a36 36 0 0 1-36 36H36a36 36 0 0 1-36-36z" fill="#11163a"/>
+            <path d="M800 150H330c-40 0-62 22-70 60l-30 120v80c0 18 12 30 30 30h540z" fill="var(--navy)"/>
+            <rect x="262" y="215" width="226" height="180" rx="14" fill="#fff"/>
+            <path d="M540 184h260v110H540a16 16 0 0 1-16-16v-78a16 16 0 0 1 16-16z" fill="#a9dcc4"/>
+            <g class="band__lid" data-lid><rect x="140" y="140" width="196" height="24" rx="12" fill="#f0443c"/></g>
+            <circle cx="370" cy="446" r="54" fill="#11163a"/><circle cx="370" cy="446" r="22" fill="#fff"/>
+            <circle cx="700" cy="446" r="54" fill="#11163a"/><circle cx="700" cy="446" r="22" fill="#fff"/>
+          </svg>
+          <img class="band__bike" data-bike src="media/lampo-piegata.webp" alt="La Lampo piegata che entra in un bagagliaio" loading="lazy">
+        </div>
+      </article>
+    </section>
+
+    <!-- 5. DETTAGLI -->
+    <section class="det" id="dettagli">
+      <div class="det__rig" id="detRig">
+        <p class="det__word det__word--back" aria-hidden="true" data-depth="-1.2"><span>L</span><span>A</span><span>M</span><span>P</span><span>O</span></p>
+        <div class="det__bikeWrap" data-depth="1.4">
+          <img class="det__shadow" src="media/lampo-lato.webp" alt="" aria-hidden="true" loading="lazy">
+          <img class="det__bike" src="media/lampo-lato.webp" alt="Lampo, bici pieghevole gialla con telaio a trave unica e ruote a cinque razze" loading="lazy">
+        </div>
+        <p class="det__word det__word--front" aria-hidden="true" data-depth="-1.2"><span>L</span><span>A</span><span class="on">M</span><span>P</span><span>O</span></p>
+        <ul class="det__notes">
+          <li class="note note--a" data-depth="2.6"><b>1</b><span><strong>Sella</strong>Il reggisella scorre dentro il telaio e si blocca con una leva.</span></li>
+          <li class="note note--b" data-depth="3.2"><b>2</b><span><strong>Cerniera</strong>Un solo snodo al centro della trave. Si sente quando è chiusa.</span></li>
+          <li class="note note--c" data-depth="2.2"><b>3</b><span><strong>Carter</strong>La catena è coperta: i pantaloni restano puliti.</span></li>
+          <li class="note note--d" data-depth="3.6"><b>4</b><span><strong>Ruote</strong>Cinque razze piene, niente raggi da centrare.</span></li>
+        </ul>
+      </div>
+      <div class="det__head">
+        <p class="kicker">Dettagli</p>
+        <h2 data-split="words">Poche parti, tutte a vista.</h2>
+      </div>
+    </section>
+
+    <!-- 6. FINALE -->
+    <section class="end" id="finale">
+      <div class="end__type" aria-hidden="true">
+        <span class="end__l1" data-end="1">Piega</span>
+        <span class="end__l2" data-end="2">e vai.</span>
+      </div>
+      <h2 class="sr-only">Piega e vai.</h2>
+      <div class="end__road" id="endRoad" aria-hidden="true">
+        <div class="end__lane end__lane--a"><img src="media/corte-lato.webp" alt="" loading="lazy"></div>
+        <div class="end__lane end__lane--b"><img src="media/scatto-lato.webp" alt="" loading="lazy"></div>
+        <div class="end__lane end__lane--c"><img src="media/lampo-lato.webp" alt="" loading="lazy"></div>
+      </div>
+      <div class="end__cta">
+        <p>Tre modelli, quattro colori, una piega sola.</p>
+        <a class="btn btn--white" href="#hero"><span>Scegli la tua</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. PIEGA è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+</body>
+</html>
