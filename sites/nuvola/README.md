@@ -23,7 +23,7 @@ Riferimento assegnato (solo studio, non è nella repo): hero blu elettrico, due 
 ## Concept
 
 - **Idea portante**: la bottiglia sta *dentro* il titolo, davanti a "Bevi" e dietro a "nuvole"; gira su sé stessa e alla fine si rovescia: il latte che cade diventa il fondo della scena dopo.
-- **Prodotto eroe**: bottiglia color avena, tappo giallo, nuvola bianca sul davanti e tre gocce gialle sul retro (servono a far leggere la rotazione). Nessuna scritta.
+- **Prodotto eroe**: dalla terza passata, bottiglia di vetro con latte vero dentro, tappo zigrinato colorato ed etichetta a manica (nuvola del marchio, nome del gusto). La prima versione (bottiglia color avena a tinte piene) resta solo nel ripiego senza WebGL del hero e del rovesciamento.
 - **Meccanica pseudo-3D**: 4 viste generate (0, 60, 120, 180 gradi) + 2 specchiate (240, 300) = giro completo in 6 passi, scambiati in dissolvenza con una piccola compressione orizzontale a metà passo. Nel hero l'angolo segue il puntatore, il clic fa un giro, il trascinamento la ruota; su touch oscilla da sola e risponde a tocco e trascinamento. Nella sezione pinned l'angolo segue lo scroll.
 - **Piani**: dietro (forme un tono sotto il fondo), foglio (testo e bottiglia), davanti (gocce grandi che passano sopra le lettere). Velocità diverse su puntatore e scroll.
 - **Lettering che cola**: colature SVG agganciate alle lettere via misura del layout, `scaleY` dall'alto, goccia che si stacca.
@@ -118,3 +118,63 @@ Richiesta del committente: apertura memorabile, oggetto che gira davvero in 3D, 
 - `media/carton.webp`, `yogurt.webp`, `cone.webp` non sono più usati.
 - Limiti: su touch la tela fissa segue lo scroll nativo con un fotogramma di ritardo possibile (bottiglie nelle card); fluidità
   verificata solo in Chromium headless con GPU software.
+
+## Terza passata: 3D reale e loader che diventa la hero (19/12/2026)
+
+Il committente, testuale: «il latte e la bottiglia fanno cagare, li devi fare 3d reali» e «per tutti devi migliorare l'integrazione
+tra il loading e l'UI». Le pagine restano piatte e grafiche: è l'oggetto che diventa vero.
+
+### Perché procedurale e non un modello generato
+Nessun credito Higgsfield speso (non ho chiesto nemmeno il costo): un modello image→3D è una maglia unica, opaca e con la
+texture cotta. Qui servono parti separate e vuote: vetro con spessore e trasparenza vera, latte *dentro* che resta orizzontale e
+cala quando si versa, tappo che si svita e vola, etichetta che cambia per gusto. Tutto questo si ottiene solo costruendo la
+bottiglia in codice (`bottle3d.js`, nessun file modello).
+
+### Come è reso reale
+- **Geometria**: profilo misurato sulla prima bottiglia, rifatto come vetro *chiuso con spessore* (parete 1,2%, spalla, collo,
+  cordolo sotto il tappo, labbro arrotondato, fondo spesso con concavità) e filettatura a elica sul collo. Tappo con 60 creste di
+  zigrinatura vere in geometria, anello di garanzia che resta sul collo, etichetta a manica con spessore e bordo arrotondato
+  (retro in carta chiara, visibile da dentro quando il latte cala).
+- **Materiali**: vetro `MeshPhysicalMaterial` (transmission 1, thickness, ior 1.5, roughness 0.035, clearcoat, leggera
+  attenuazione verde, condensa come normal map a goccioline). La tela è trasparente sopra la pagina: lo shader del vetro è
+  ritoccato perché dove dietro non c'è nulla la luce trasmessa diventi trasparenza vera (si vede la pagina) e restino solo
+  riflessi, Fresnel e la rifrazione del latte. Latte: ior 1.33, roughness 0.26, sheen e un bordo che emette luce (sottosuperficie
+  simulata). Tappo e tazza in plastica/ceramica con clearcoat. Su mobile il vetro è una versione leggera (trasparenza con Fresnel,
+  senza il secondo passaggio della transmission).
+- **Luce**: `RoomEnvironment` + PMREM, una luce chiave calda e un controluce freddo, `NeutralToneMapping` (ACES virava il blu del
+  marchio al viola), sRGB, ombra di contatto morbida (piano con gradiente radiale che sparisce quando la bottiglia si inclina).
+- **Latte dentro**: volume chiuso tagliato da un piano. Il livello è calcolato sul volume vero: 1400 punti campionati
+  dentro la bottiglia, a ogni fotogramma si prende l'altezza che lascia sotto di sé la frazione «fill» nella direzione verticale,
+  qualunque sia l'inclinazione. Il piano ondeggia con una molla smorzata spinta da accelerazione e rotazione della bottiglia;
+  le facce interne del volume fanno da pelo (con la normale del piano). Il livello scende quando si versa.
+- **Versata**: `MarchingCubes` (metaball, risoluzione 46, 34 su mobile): gocce emesse dalla bocca vera lungo l'asse, con gravità;
+  il getto si assottiglia accelerando, si spezza in gocce che si staccano e si fondono. Pozza: superficie con onde in shader
+  (onde ambiente, anelli dai punti d'impatto, cratere dove entra il getto) e fianco del colore esatto della pagina, così quando
+  copre lo schermo passa al fondo latte senza salti. In «Come si usa» tazza 3D che si riempie e schiuma a metaball che cresce.
+- **Quattro gusti**: stesso modello, latte (avena crema, mandorla nocciola, tostata ambrata, barista bianco latte), tappo ed
+  etichetta diversi. Immagini ferme `media/v0-3.webp` rifatte dal nuovo modello (matting per differenza nero/bianco).
+
+### Loader → UI (un pezzo per volta)
+| Elemento del loader | Diventa |
+|---|---|
+| bottiglia 3D che galleggia sul latte e si riempie col contatore | la stessa istanza vola al suo posto tra «Bevi» e «nuvole» e sgocciola |
+| latte che sale (riempimento) | copre tutto, ritirandosi lascia il titolo «Bevi nuvole» fatto di latte (colature) |
+| contatore «100» | vola, si rimpicciolisce e diventa il «100%» del bollino «100% vegetale» |
+| nuvola dipinta sul latte | è il logo della nav: parte lì, grande, e va al suo posto; nome e voci della nav si srotolano dal logo |
+| «Stiamo versando» | scende al posto del testo della hero e si srotola in esso |
+| «Salta» | va al posto del suggerimento «Trascina la bottiglia» e si srotola in esso |
+| superficie del latte | da essa esce il bottone «Assaggia la gamma» (salta su a molla) |
+
+Con `prefers-reduced-motion`: niente latte, contatore breve, stessi legami in versione rapida (contatore → bollino, testi →
+testi della hero). `?lento=N` rallenta l'apertura N volte: serve solo per fotografarla su macchine lente.
+
+### Note e limiti
+- Crediti Higgsfield in questa passata: 0.
+- r170 non ha `transmissionResolutionScale`: il passaggio della transmission è a piena risoluzione della tela (pixel ratio max 2,
+  1,5 su mobile, dove comunque il vetro è nella versione leggera). Una sola tela, rendering solo con oggetti a schermo.
+- Fluidità misurata solo nel container (GPU software SwiftShader su 4 CPU, nessuna GPU): con la bottiglia a schermo 2–5 fps su
+  desktop 1440×900 e 1,5–2 fps su mobile 390×844; nelle sezioni senza oggetti 3D 60 fps (la tela non disegna); con `?nowebgl`
+  48–60 fps. Il profilo JS mostra che il tempo è quasi tutto nel rasterizzatore software: la logica (latte, getto, metaball, GSAP)
+  costa circa 6 ms al secondo. Su GPU vera non è stata misurata: è il primo controllo da fare sul dispositivo.
+- Il ripiego senza WebGL usa 6 viste (`media/b0…b300.webp`, più corpo e tappo separati) renderizzate dallo stesso modello 3D,
+  così la bottiglia è la stessa anche senza WebGL; il latte del ripiego resta quello 2D.

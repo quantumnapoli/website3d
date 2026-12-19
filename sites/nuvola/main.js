@@ -1,6 +1,7 @@
 // NUVOLA — Flat Depth Collection Vol. 03, passata "wow"
-// Una bottiglia 3D vera (bottle3d.js) che viaggia per tutta la pagina su una tela fissa, tra "Bevi" e "nuvole";
-// il latte è un fluido 2D (milk.js) che apre il sito, esce dalla bottiglia rovesciata e diventa la scena dopo.
+// Terza passata: bottiglia di vetro e latte 3D reali (bottle3d.js) su una tela fissa, tra "Bevi" e "nuvole".
+// Il latte del caricamento (fluido 2D, milk.js) è il colpo di colore dell'apertura; il latte che esce dalla bottiglia,
+// la pozza e la tazza sono 3D (metaball e superfici con onde). Il loader non sparisce: diventa la hero.
 // Senza WebGL (o con ?nowebgl) restano le viste generate della prima versione e la pagina è completa.
 import {
   gsap, ScrollTrigger, smoothScroll, createPointer, tilt, autoReveal, progress, preload, customCursor,
@@ -15,6 +16,9 @@ const root = document.documentElement;
 const rm = reducedMotion;
 if (rm) root.classList.add('rm');
 const view = { w: window.innerWidth, h: window.innerHeight };
+// ?lento=N rallenta tutto N volte: serve solo a fotografare l'apertura su macchine lente (GPU software)
+const LENTO = Math.max(1, +new URLSearchParams(location.search).get('lento') || 1);
+if (LENTO > 1) gsap.globalTimeline.timeScale(1 / LENTO);
 
 /* ------------------------------------------------------------------ */
 /* Apertura, prima parte: il latte sale con il contatore di caricamento */
@@ -23,6 +27,7 @@ const view = { w: window.innerWidth, h: window.innerHeight };
 const lenis = smoothScroll();
 if (lenis) lenis.stop();
 root.classList.add('is-lock');
+if (!rm) root.classList.add('is-intro');            // durante l'apertura la bottiglia 3D e la nav stanno sopra al latte
 window.scrollTo(0, 0);
 
 const milkCanvas = $('#milk');
@@ -44,18 +49,24 @@ if (!rm) {
   milk.snap(0.07);
 }
 /** Marchio a nuvola dipinto sul latte (si vede solo dove c'è latte: la superficie lo taglia quando scende). */
+/** Dove compare la nuvola sul latte (lontano dalla strada della bottiglia): da lì vola nel logo della nav. */
+const markPos = () => (isMobile ? { x: view.w * 0.5, y: view.h * 0.84 } : { x: view.w * 0.2, y: view.h * 0.5 });
 function drawMark() {
   if (ap.mark <= 0.01) return;
   const c = milk.ctx, s = (Math.min(view.w, view.h) * 0.3 * ap.mark) / 96;
   c.save();
   c.globalCompositeOperation = 'source-atop';
-  c.translate(view.w / 2 - 48 * s, view.h * 0.45 - 30 * s); c.scale(s, s);
+  const mp = markPos();
+  c.translate(mp.x - 48 * s, mp.y - 30 * s); c.scale(s, s);
   c.fillStyle = '#0a1466'; c.fill(cloudPath);
   c.restore();
 }
+let GLready = false;
+/** Dove sta la bottiglia durante il caricamento (frazioni dello schermo) e dove va il contatore. */
+const LD = () => (isMobile ? { x: 0.3, h: 0.36, nx: 0.68 } : { x: 0.37, h: 0.52, nx: 0.63 });
 function tickApertura(dt) {
   if (ap.phase !== 'load') return;
-  const elapsed = (performance.now() - load.t0) / 1000;
+  const elapsed = (performance.now() - load.t0) / 1000 / LENTO;
   const real = elapsed > 6 || load.forced ? 1 : load.total ? load.done / load.total : 0;
   const minTime = rm ? 0.5 : 1.55;
   load.shown = Math.min(real * 100, load.shown + dt * (100 / minTime) * (load.forced ? 4 : 1));
@@ -65,13 +76,14 @@ function tickApertura(dt) {
     milk.level = 0.07 + 0.9 * (load.shown / 100);
     const x = view.w / 2, s = milk.surfaceAt(x), slope = (milk.surfaceAt(x + 60) - milk.surfaceAt(x - 60)) / 120;
     const y = Math.max(s, ap.n.offsetHeight * 1.2);
+    if (GLready) ap.n.style.left = (LD().nx * 100).toFixed(1) + '%';
     ap.n.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0) translateY(-80%) rotate(${(Math.atan(slope) * 57.3 * 0.8).toFixed(2)}deg)`;
   }
   if (load.shown >= 100 && ap.built && (load.done >= load.total || elapsed > 6 || load.forced)) reveal();
 }
 let lastTick = performance.now();
 gsap.ticker.add(() => {
-  const now = performance.now(), dt = Math.min(0.05, (now - lastTick) / 1000);
+  const now = performance.now(), dt = Math.min(0.05, (now - lastTick) / 1000) / LENTO;
   lastTick = now;
   milk.ptr.x = raw.x; milk.ptr.y = raw.y; milk.ptr.vx = raw.vx; milk.ptr.vy = raw.vy;
   raw.vx *= 0.8; raw.vy *= 0.8;
@@ -102,9 +114,10 @@ if (webglOK()) {
     const m = await track(import('./bottle3d.js'));
     stage = m.createStage($('#gl'), { mobile: isMobile });
     await track(new Promise((res) => { stage.warm(); requestAnimationFrame(res); }));
-  } catch (e) { stage = null; }
+  } catch (e) { console.warn(e); stage = null; }
 }
 const GL = !!stage;
+GLready = GL;
 root.classList.add(GL ? 'has-gl' : 'no-gl');
 if (!GL) $('#gl').remove();
 
@@ -163,7 +176,7 @@ const PLANES = {
   hero: {
     back: [['tondo', 3, 56, 34, C.blud, -1.2], ['goccia', 80, 8, 13, C.blud, -1.6, 18], ['schizzo', 78, 60, 26, C.blud, -1, -10], ['tondo', 29, 10, 9, C.blud, -1.8], ['goccia', 13, 20, 8, C.blud, -1.4, -20]],
     mid: [['goccia', 40.5, 74, 3.2, C.sole, 1.4, 24], ['goccia', 43, 81, 2.2, C.sole, 1.8, 10], ['goccia', 62, 17, 2.8, C.sole, 1.2, -16, true], ['goccia', 22, 72, 3, C.latte, 1.6, -12, true], ['goccia', 73, 73, 3.6, C.latte, 1.3, 14, true], ['tondo', 91, 36, 2.4, C.latte, 1.9]],
-    front: [['goccia', 5, 23, 12, C.latte, 3.6, -14], ['goccia', 87, 55, 9.5, C.sole, 4.2, 16], ['schizzo', -7, 58, 17, C.latte, 3, 12, true]],
+    front: [['goccia', 5, 23, 12, C.latte, 3.6, -14], ['goccia', 88, 63, 9.5, C.sole, 4.2, 16], ['schizzo', -7, 58, 17, C.latte, 3, 12, true]],
   },
   rovescio: {
     back: [['tondo', 70, 60, 30, C.blud, -1.4], ['goccia', 8, 10, 14, C.blud, -1.8, -14], ['schizzo', 16, 66, 22, C.blud, -1.1, 8, true]],
@@ -270,9 +283,9 @@ function layoutEdges() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Ripiego senza WebGL: bottiglia a viste (4 immagini + 2 specchiate)   */
+/* Ripiego senza WebGL: bottiglia a 6 viste renderizzate dal modello 3D */
 /* ------------------------------------------------------------------ */
-const VIEWS = [['b0', false], ['b60', false], ['b120', false], ['b180', false], ['b120', true], ['b60', true]];
+const VIEWS = [['b0', false], ['b60', false], ['b120', false], ['b180', false], ['b240', false], ['b300', false]];
 function makeBottle(host) {
   const split = host.dataset.bottle === 'split';
   let cap = null;
@@ -300,7 +313,7 @@ function makeBottle(host) {
   return b;
 }
 const sprite = GL ? null : { hero: makeBottle($('#heroBottle [data-bottle]')), pour: makeBottle($('#pourBottle [data-bottle]')) };
-if (!GL) ['b0', 'b60', 'b120', 'b180', 'b0-body', 'b0-cap'].forEach((n) => track(preload(`media/${n}.webp`)));
+if (!GL) ['b0', 'b60', 'b120', 'b180', 'b240', 'b300', 'b0-body', 'b0-cap'].forEach((n) => track(preload(`media/${n}.webp`)));
 
 /* ------------------------------------------------------------------ */
 /* Stato delle quattro bottiglie e trascinamento con inerzia            */
@@ -346,7 +359,7 @@ const rectOf = (el) => { const r = el.getBoundingClientRect(); return { cx: r.le
 const hero = { p: 0, btn: $('.hero__bottle-btn') };
 progress('#hero', (p) => { hero.p = p; }, { start: 'top top', end: 'bottom top' });
 dragOn(hero.btn, B[0], { onTap: () => kick(B[0], 1, 1.5) });
-const intro = { on: false, spin: 0, swing: 0, sink: 0, landed: false };
+const intro = { on: false, spin: 0, swing: 0, sink: 0, k: 0 };
 
 /* ------------------------------------------------------------------ */
 /* 2. ROVESCIAMENTO (pinned, scrub)                                    */
@@ -383,11 +396,23 @@ function renderPourDom() {
   pour.back.style.transform = `translate3d(${(-P * vw * 0.7).toFixed(1)}px, 0, 0)`;
   pour.planeB.style.transform = `translate3d(0, ${(P * 50).toFixed(1)}px, 0)`;
   pour.planeF.style.transform = `translate3d(0, ${((0.4 - P) * vh * 0.5).toFixed(1)}px, 0)`;
-  const e = span(P, 0.94, 0.975);
+  const e = span(P, stage ? 0.905 : 0.94, stage ? 0.94 : 0.975);
   pour.end.style.opacity = pour.covered ? e.toFixed(3) : 0;
   pour.end.style.transform = `translate3d(0, ${((1 - ease(e)) * 40).toFixed(1)}px, 0)`;
 }
-/** Il latte della scena: esce dalla bocca (x, y) lungo la direzione (dx, dy), la pozza sale e copre lo schermo. */
+/** Versione 3D: getto a metaball dalla bocca vera della bottiglia, pozza con onde che sale e copre lo schermo;
+ *  quando copre tutto lascia il posto al fondo latte della pagina (stesso colore esatto). */
+function pourGL() {
+  // coperto appena il bordo della pozza supera la cima dello schermo: niente fotogrammi vuoti prima della scritta
+  const P = pour.p, covered = P > 0.72 && 0.05 + levelOf(P) * 1.02 > 1.1;
+  if (covered !== pour.covered) { pour.covered = covered; pour.cover.style.opacity = covered ? 1 : 0; }
+  if (covered || P < 0.72) return;
+  stage.pool.level = 0.05 + levelOf(P) * 1.02;
+  stage.stream.bottle = stage.bottles[0];
+  stage.stream.target = 'pool';
+  stage.stream.flow = span(P, 0.735, 0.775) * (1 - span(P, 0.91, 0.93));
+}
+/** Il latte della scena (ripiego 2D): esce dalla bocca (x, y) lungo la direzione (dx, dy), la pozza sale e copre lo schermo. */
 let milkWant = false;
 function pourMilk(mouth, dir) {
   const P = pour.p, lvl = levelOf(P);
@@ -512,6 +537,18 @@ function usoState(t) {
     foam: f <= 0 ? 0 : Math.max(0, 1 + Math.sin(f * Math.PI) * 0.22 * (1 - f) - (1 - f) * (1 - f) + (rm ? 0 : Math.sin(t * 2) * 0.02 * f)),
   };
 }
+/** Versione 3D: tazza vera, il getto la riempie, la schiuma (metaball) cresce a nuvola. */
+function usoGL(s) {
+  const c = uso.cup.getBoundingClientRect();
+  const on = c.bottom > -50 && c.top < view.h + 50;
+  stage.cup.on = on;
+  if (!on) return;
+  stage.cup.rect = { cx: c.left + c.width * 0.2, cy: c.top + c.height * 0.5, h: c.height * 0.87 };
+  const p = rm ? 0 : uso.p;
+  stage.cup.fill = rm ? 0.7 : span(p, 0.52, 0.68) * 0.72 + span(p, 0.74, 0.9) * 0.08;
+  stage.cup.foam = rm ? 0.8 : clamp(s.foam, 0, 1.15);
+  if (s.flow > 0.02) { stage.stream.bottle = stage.bottles[0]; stage.stream.flow = s.flow; stage.stream.target = 'cup'; }
+}
 function usoMilk(s, mouth, dir) {
   if (s.flow <= 0.02 && !(milk.on && milk.drops.length && visible.has('uso'))) return;
   milkWant = true;
@@ -555,9 +592,18 @@ function renderFinale() {
 /* (centro e altezza letti dal DOM), tra una stazione e l'altra viaggia */
 /* ------------------------------------------------------------------ */
 const Z = { aEnd: 0, ingMid: 0 };
-const mix = (a, b, f) => { const o = {}; for (const k of ['cx', 'cy', 'h', 'roll', 'pitch', 'spin', 'cap', 'scale']) o[k] = lerp(a[k] || (k === 'scale' ? 1 : 0), b[k] || (k === 'scale' ? 1 : 0), f); return o; };
+const mix = (a, b, f) => { const o = {}; for (const k of ['cx', 'cy', 'h', 'roll', 'pitch', 'spin', 'cap', 'scale', 'fill', 'shadow']) o[k] = lerp(a[k] || (k === 'scale' ? 1 : 0), b[k] || (k === 'scale' ? 1 : 0), f); return o; };
 const cam = { x: 0, y: 0, z: 10 };
 
+/** Caricamento: la bottiglia galleggia sul latte che sale e si riempie insieme al contatore. */
+function poseLoader(t) {
+  const L = LD(), h = view.h * L.h, cx = view.w * L.x + (rm ? 0 : Math.sin(t * 0.9) * 6);
+  const sf = milk.on ? milk.surfaceAt(cx) : view.h * 0.6, slope = milk.on ? (milk.surfaceAt(cx + 40) - milk.surfaceAt(cx - 40)) / 80 : 0;
+  return {
+    cx, cy: Math.max(sf - h * 0.3 + Math.sin(t * 2.3) * 5, h * 0.62), h, spin: -30 + t * 38, pitch: 4,
+    roll: Math.atan(slope) * 57.3 * 0.9 + Math.sin(t * 1.7) * 4, fill: 0.06 + 0.82 * (load.shown / 100), shadow: 0,
+  };
+}
 function poseHeroPour(t) {
   const b = B[0], P = pour.p, vh = view.h;
   const a = rectOf(hero.btn), c = rectOf(pour.box), w = ease(hero.p);
@@ -569,18 +615,16 @@ function poseHeroPour(t) {
   o.pitch = -pointer.sy * 9 * (1 - fl) + Math.sin(fl * Math.PI) * 30 + fl * 14;
   o.cx += -fl * o.h * 0.26; o.cy += -fl * vh * (isMobile ? 0.07 : 0.2);
   o.cap = capOf(P);
+  o.fill = 0.88 - 0.84 * span(P, 0.745, 0.925);
+  o.shadow = 0.7 * (1 - w);
   if (intro.on) {
-    // apertura: galleggia sul latte che scende, poi resta al suo posto e sgocciola
-    const float = milk.surfaceAt(o.cx) - o.h * 0.06 + Math.sin(t * 4.2) * 5;
-    if (float < o.cy) o.cy = float;
-    else if (!intro.landed) {
-      intro.landed = true;
-      gsap.fromTo(intro, { sink: 1 }, { sink: 0, duration: 1.2, ease: 'elastic.out(1, 0.38)' });
-      gsap.to(intro, { swing: 0, duration: 1.1, ease: 'power2.out' });
-      const base = stage ? stage.project(stage.bottles[0], 0, -0.5, 0) : { x: o.cx, y: o.cy + o.h / 2 };
-      for (let i = 0; i < 9; i++) gsap.delayedCall(0.05 + i * 0.11, () => milk.emit(base.x + (Math.random() - 0.5) * o.h * 0.22, base.y - Math.random() * o.h * 0.2, (Math.random() - 0.5) * 60, 40, 5 + Math.random() * 6, true));
-    }
+    // apertura: la stessa bottiglia del caricamento vola dal latte al suo posto tra le parole, poi si assesta
     o.cy += intro.sink * o.h * 0.05;
+    if (intro.k < 1) {
+      const L = poseLoader(t), k = intro.k, m = mix(L, o, k);
+      m.fill = lerp(L.fill, o.fill, k); m.shadow = o.shadow * k;
+      return m;
+    }
   }
   // camera: si avvicina al tappo (frase 1) e all'etichetta (frase 2), poi torna
   const wc = rm ? 0 : ease(span(P, 0.045, 0.1)) * (1 - ease(span(P, 0.16, 0.215)));
@@ -605,7 +649,7 @@ function poseCard(i, t) {
   o.spin = -24 + i * 62 + gam.p * 260 + (1 - b.e) * 720 + b.kick + b.drag + pointer.sx * 28 * (0.4 + b.hover);
   o.roll = sign * 6 * (1 - 2.3 * b.hover) + (1 - b.e) * sign * 40;
   o.pitch = -pointer.sy * (5 + b.hover * 12) + (rm ? 0 : Math.sin(t * 1.4 + i) * 2);
-  o.squash = 1;
+  o.squash = 1; o.fill = 0.88;
   return o;
 }
 function poseUso(t, s) {
@@ -615,6 +659,8 @@ function poseUso(t, s) {
   o.pitch = s.tip * 16 - pointer.sy * 7 * (1 - s.tip);
   o.spin = 58 + uso.p * 220 + s.shake * 3 + pointer.sx * 30 * (1 - s.tip) + b.drag + b.kick;
   o.cap = s.cap;
+  o.fill = 0.88 - 0.4 * span(rm ? 0 : uso.p, 0.5, 0.67);
+  o.shadow = 0.8 * (1 - s.tip);
   return o;
 }
 function poseSlot(i, t) {
@@ -622,17 +668,19 @@ function poseSlot(i, t) {
   const k = el._k || 0;
   return {
     cx: r.cx, cy: r.cy, h: r.h, roll: rr + pointer.sx * 4 + (rm ? 0 : Math.sin(t * 1.1 + i * 2) * 1.5),
-    pitch: -pointer.sy * 8, spin: i * 84 - 30 + fin.p * 300 + k * 420 + pointer.sx * 46 + b.drag + b.kick,
+    pitch: -pointer.sy * 8, spin: i * 84 - 30 + fin.p * 300 + k * 420 + pointer.sx * 46 + b.drag + b.kick, fill: 0.88, shadow: 0.8,
   };
 }
 const onScreen = (o) => o && o.cy + o.h * 0.75 > 0 && o.cy - o.h * 0.75 < view.h && o.cx + o.h * 0.6 > 0 && o.cx - o.h * 0.6 < view.w;
 let glShown = false;
-function renderGL(t) {
+function renderGL(t, dt) {
   const y = window.scrollY, vh = view.h;
   const poses = [null, null, null, null];
   let camOn = false;
-  if (y < Z.aEnd) {
-    if (!(pour.p > 0.94 && pour.covered) && !root.classList.contains('is-loading')) { poses[0] = poseHeroPour(t); camOn = true; }
+  stage.stream.bottle = null; stage.stream.flow = 0; stage.pool.level = 0; stage.cup.on = false;
+  if (ap.phase === 'load') poses[0] = poseLoader(t);
+  else if (y < Z.aEnd) {
+    if (!pour.covered) { poses[0] = poseHeroPour(t); camOn = true; }
   } else if (y < Z.ingMid) poses[0] = poseCard(0, t);
   else {
     const s = usoState(t), ft = sec.fin.getBoundingClientRect().top, f = ease(span(ft, vh * 0.8, vh * 0.15));
@@ -646,7 +694,9 @@ function renderGL(t) {
     const o = poses[i];
     if (onScreen(o) || (o && camOn && i === 0)) { stage.place(b3, o); any = true; } else b3.group.visible = false;
   });
-  if (any) { stage.render(); glShown = true; } else if (glShown) { stage.clear(); glShown = false; }
+  if (visible.has('rovescio') && !rm && y < Z.aEnd) pourGL();
+  if (visible.has('uso')) usoGL(usoState(t));
+  if (any || stage.busy()) { stage.render(dt); glShown = true; } else if (glShown) { stage.clear(); glShown = false; }
   return poses;
 }
 
@@ -741,23 +791,8 @@ function mainFrame(dt) {
     updateDrips(e.list, e.G, adv, vel, dt, t);
   }
 
-  if (GL) {
-    const poses = renderGL(t);
-    if (visible.has('rovescio') && !rm && poses[0] && window.scrollY < Z.aEnd) {
-      const b3 = stage.bottles[0], m = stage.project(b3, 0, 0.48, 0), m2 = stage.project(b3, 0, 0.6, 0);
-      const l = Math.hypot(m2.x - m.x, m2.y - m.y) || 1;
-      pourMilk(m, { x: (m2.x - m.x) / l, y: (m2.y - m.y) / l });
-    } else if (visible.has('rovescio') && !rm) pourMilk(null, null);
-    if (visible.has('uso')) {
-      const s = usoState(t);
-      uso.foam.style.transform = `scale(${s.foam.toFixed(3)})`;
-      if (poses[0] && window.scrollY >= Z.ingMid) {
-        const b3 = stage.bottles[0], m = stage.project(b3, 0, 0.48, 0), m2 = stage.project(b3, 0, 0.6, 0);
-        const l = Math.hypot(m2.x - m.x, m2.y - m.y) || 1;
-        usoMilk(s, m, { x: (m2.x - m.x) / l, y: (m2.y - m.y) / l });
-      }
-    }
-  } else renderFallback(t);
+  if (GL) renderGL(t, dt);
+  else renderFallback(t);
 
   if (ap.phase === 'done') milk.enable(milkWant);
 }
@@ -792,43 +827,112 @@ window.addEventListener('resize', () => { milk.resize(); if (GL) stage.resize();
 autoReveal();
 
 /* ------------------------------------------------------------------ */
-/* Apertura, seconda parte: il latte copre tutto, si ritira e lascia    */
-/* il titolo (fatto di latte) e la bottiglia che galleggia e sgocciola  */
+/* Apertura, seconda parte: il loader diventa la hero, pezzo per pezzo  */
+/* - la bottiglia del caricamento (già piena) vola al suo posto          */
+/* - il latte copre, la nuvola dipinta sul latte vola e diventa il logo  */
+/* - il contatore "100" vola nel bollino e diventa "100% vegetale"       */
+/* - "Stiamo versando" si srotola nel testo della hero, "Salta" nel suggerimento */
+/* - il latte che si ritira lascia il titolo, fatto di latte             */
 /* ------------------------------------------------------------------ */
-const heroIn = ['.hero__lead', '.hero__cta', '.hero__hint'];
+const heroIn = ['.hero__cta'];
+const navRest = $$('.nav__links a, .nav__cta');
 function popWord(w, r) {
   w.popped = true;
   gsap.fromTo(w.chars, { scaleY: 1.28, scaleX: 0.9, y: -14 }, { scaleY: 1, scaleX: 1, y: 0, duration: 1, ease: 'elastic.out(1, 0.42)', stagger: 0.035, transformOrigin: '50% 100%' });
   gsap.to(w, { G: 1, duration: 1.5, ease: 'elastic.out(1, 0.5)', delay: 0.1 });
-  // qualche goccia di latte resta attaccata alle lettere e cade
+  // la bottiglia torna dietro a "nuvole" proprio mentre la parola scatta (lo scatto copre il cambio di livello)
+  if (w === words.nuvole) root.classList.remove('is-intro');
   w.chars.forEach((c, i) => {
     const cr = c.getBoundingClientRect();
     for (let k = 0; k < 2; k++) gsap.delayedCall(0.1 + i * 0.06 + k * 0.28 + Math.random() * 0.1, () => { if (ap.phase !== 'done') milk.emit(cr.left + cr.width * (0.2 + Math.random() * 0.6), r.bottom - r.height * 0.18, 0, 30, 4 + Math.random() * 5, true); });
   });
 }
+/** Un elemento fisso (fuori dal flusso) vola sul bersaglio: posizione e scala, come un FLIP. */
+function flyTo(el, target, { duration = 1, ease: e = 'power3.inOut', onComplete } = {}) {
+  const a = el.getBoundingClientRect();
+  el.style.left = '0px'; el.style.top = '0px'; el.style.transformOrigin = '0 0'; el.style.margin = '0';
+  const st = { x: a.left, y: a.top, s: 1 };
+  const T = target();
+  const s1 = T.h / a.height;
+  const set = () => { el.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) scale(${st.s.toFixed(4)})`; };
+  set();
+  return gsap.to(st, {
+    x: T.cx - (a.width * s1) / 2, y: T.cy - (a.height * s1) / 2, s: s1, duration: rm ? 0.35 : duration, ease: e,
+    onUpdate: set, onComplete,
+  });
+}
+const centerOf = (el, hEl = el) => { const r = el.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: hEl.offsetHeight }; };
 function showHero() {
   measure();
   gsap.set('.bollino', { scale: 0 });
-  gsap.set(heroIn, { autoAlpha: 0, y: 26 });
+  gsap.set(heroIn, { autoAlpha: 0, y: 40, scale: 0.7 });
   gsap.set('#hero .plane--mid .fx, #hero .plane--front .fx', { autoAlpha: 0, scale: 0.4 });
-  gsap.set(nav, { yPercent: -130 });
-  gsap.set(ap.n, { autoAlpha: 0 }); gsap.set('.apertura__c', { autoAlpha: 0 });
+  gsap.set(['.hero__lead', '.hero__hint'], { clipPath: 'inset(0 100% 0 0)' });
+  const logo = $('.nav__logo svg'), logoTxt = $('.nav__logo span');
+  gsap.set(logoTxt, { clipPath: 'inset(0 100% 0 0)' });
+  gsap.set(navRest, { autoAlpha: 0 });
   root.classList.remove('is-loading');
-  intro.on = true; intro.landed = false; intro.spin = -620; intro.swing = 1;
-  gsap.to(intro, { spin: 0, duration: 2.6, ease: 'power3.out' });
+  intro.on = true; intro.spin = -400; intro.sink = 0;
+  if (!rm) gsap.to(intro, { spin: 0, duration: 2.2, ease: 'power3.out' }); else intro.spin = 0;
   if (!GL) gsap.from('#heroBottle', { y: -view.h, rotation: -50, duration: 1.2, ease: 'back.out(1.2)', delay: 0.7 });
+  // la nuvola dipinta sul latte e il logo della nav sono la stessa cosa: il logo parte da lì, grande, e va al suo posto
+  if (!rm) {
+    const r = logo.getBoundingClientRect(), mw = Math.min(view.w, view.h) * 0.3;
+    const { x: cx, y: cy } = markPos(), s0 = mw / r.width;
+    gsap.set(logo, { x: cx - (r.left + r.width / 2), y: cy - (r.top + r.height / 2), scale: s0, color: '#0a1466', transformOrigin: '50% 50%' });
+    ap.mark = 0;
+  }
 }
 function settle(tl, at) {
-  tl.to('.bollino', { scale: 1, duration: 0.7, ease: 'back.out(2.4)', clearProps: 'transform' }, at)
-    .to('#hero .plane--mid .fx, #hero .plane--front .fx', { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.05, clearProps: 'transform' }, at)
-    .to(heroIn, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.09 }, at + 0.1)
-    .to(nav, { yPercent: 0, duration: 0.7, ease: 'power3.out', clearProps: 'transform' }, at + 0.15);
+  tl.to('#hero .plane--mid .fx, #hero .plane--front .fx', { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.05, clearProps: 'transform' }, at)
+    .to(heroIn, { autoAlpha: 1, y: 0, scale: 1, duration: 0.8, ease: 'back.out(2.2)', clearProps: 'transform' }, Math.max(0, at - 0.15));
+  // "Stiamo versando" scende al posto del testo della hero e si srotola in esso; "Salta" fa lo stesso col suggerimento
+  const cap = $('.apertura__c span'), skipB = $('#salta');
+  tl.add(() => {
+    const lead = $('.hero__lead'), hint = $('.hero__hint');
+    const lr = lead.getBoundingClientRect(), hr = hint.getBoundingClientRect(), cr = cap.getBoundingClientRect(), sr = skipB.getBoundingClientRect();
+    gsap.to(cap, { x: lr.left - cr.left, y: lr.top - cr.top, color: '#fff7e6', duration: rm ? 0.2 : 0.55, ease: 'power3.inOut' });
+    gsap.to(skipB, { x: hr.right - sr.right, y: hr.top - sr.top, color: '#fff7e6', duration: rm ? 0.2 : 0.55, ease: 'power3.inOut' });
+    gsap.to([cap, skipB], { autoAlpha: 0, duration: 0.15, delay: rm ? 0.1 : 0.32 });
+    gsap.to(lead, { clipPath: 'inset(0 0% 0 0)', duration: rm ? 0.3 : 0.9, ease: 'power3.out', delay: rm ? 0.15 : 0.45, clearProps: 'clipPath' });
+    gsap.to(hint, { clipPath: 'inset(0 0% 0 0)', duration: rm ? 0.3 : 0.8, ease: 'power3.out', delay: rm ? 0.15 : 0.5, clearProps: 'clipPath' });
+  }, Math.max(0, at - 0.35));
+}
+/** Il contatore (fermo a 100) vola nel bollino e diventa il suo "100%". */
+function counterToBadge(tl, at) {
+  tl.add(() => {
+    ap.conta.textContent = '100%';
+    const n = ap.n, bEl = $('.bollino b');
+    gsap.to(n, { color: '#0a1466', duration: 0.25 });
+    flyTo(n, () => centerOf($('.bollino'), bEl), {
+      duration: 1.05,
+      onComplete: () => {
+        gsap.set(n, { autoAlpha: 0 });
+        gsap.fromTo('.bollino', { scale: 0.35 }, { scale: 1, duration: rm ? 0.2 : 0.7, ease: 'back.out(2.6)', clearProps: 'transform' });
+      },
+    });
+    gsap.to(n, { color: '#fff7e6', duration: 0.3, delay: rm ? 0.1 : 0.75 });
+  }, at);
+}
+/** Il logo (partito dalla nuvola sul latte) va al suo posto; il nome e le voci della nav si srotolano dal logo. */
+function logoToNav(tl, at) {
+  const logo = $('.nav__logo svg'), logoTxt = $('.nav__logo span');
+  tl.to(logo, { x: 0, y: 0, scale: 1, duration: rm ? 0.01 : 1.1, ease: 'power3.inOut', clearProps: 'transform' }, at)
+    .to(logo, { color: '#fff7e6', duration: 0.4, clearProps: 'color' }, at + (rm ? 0 : 0.55))
+    .to(logoTxt, { clipPath: 'inset(0 0% 0 0)', duration: rm ? 0.3 : 0.6, ease: 'power3.out', clearProps: 'clipPath' }, at + (rm ? 0 : 0.95))
+    .add(() => {
+      const lr = logo.getBoundingClientRect();
+      navRest.forEach((el, i) => { const r = el.getBoundingClientRect(); gsap.fromTo(el, { x: rm ? 0 : lr.right - r.left, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: rm ? 0.3 : 0.8, ease: 'power3.out', delay: i * 0.06, clearProps: 'transform' }); });
+    }, at + (rm ? 0 : 1.05));
 }
 function finish() {
   if (ap.phase === 'done') return;
   ap.phase = 'done';
-  intro.on = false; intro.spin = 0; intro.swing = 0; intro.sink = 0;
+  intro.on = false; intro.spin = 0; intro.swing = 0; intro.sink = 0; intro.k = 1;
   for (const w of [words.Bevi, words.nuvole]) if (!w.popped) { w.popped = true; w.G = 1; }
+  root.classList.remove('is-intro');
+  gsap.set(['.hero__lead', '.hero__hint', '.nav__logo span'], { clearProps: 'clipPath' });
+  gsap.set(['.nav__logo svg', ...navRest, ...$$(heroIn.join(','))], { clearProps: 'transform,opacity,visibility,color' });
   ap.el.remove();
   milkCanvas.classList.remove('is-top');
   milk.enable(false); milk.snap(-0.1);
@@ -837,28 +941,50 @@ function finish() {
   if (lenis) { lenis.start(); if (location.hash) lenis.scrollTo(location.hash, { immediate: true }); }
   ScrollTrigger.refresh();
 }
+function land() {
+  gsap.fromTo(intro, { sink: 1 }, { sink: 0, duration: 1.2, ease: 'elastic.out(1, 0.38)' });
+  if (!GL) return;
+  // il latte rimasto sul fondo della bottiglia gocciola (gocce 3D)
+  const b3 = stage.bottles[0];
+  for (let i = 0; i < 6; i++) {
+    gsap.delayedCall(0.05 + i * 0.16, () => {
+      b3.group.updateMatrixWorld();
+      const p = stage.toWorld(0, 0, 0).set(0, -0.47, 0).applyMatrix4(b3.group.matrixWorld);
+      p.x += (Math.random() - 0.5) * b3.s * 0.2;
+      stage.drip(p, b3.s * (0.018 + Math.random() * 0.012));
+    });
+  }
+}
 function reveal() {
   if (ap.phase !== 'load') return;
   ap.phase = 'out';
   ScrollTrigger.refresh();
   if (rm) {
-    measure();
-    root.classList.remove('is-loading');
-    ap.el.style.opacity = 0;
-    setTimeout(finish, 350);
+    // versione breve con lo stesso legame: il contatore va nel bollino, il testo del loader in quello della hero
+    showHero();
+    intro.k = 1;
+    const tl = gsap.timeline({ onComplete: finish });
+    ap.tl = tl;
+    logoToNav(tl, 0);
+    counterToBadge(tl, 0);
+    settle(tl, 0.4);
+    tl.to({}, { duration: 0.6 });
     return;
   }
   const st = { level: milk.level };
   const tl = gsap.timeline({ onUpdate: () => { milk.level = st.level; }, onComplete: finish });
   ap.tl = tl;
-  tl.to(st, { level: 0.9, duration: 0.2, ease: 'power2.out' })                    // anticipo: il latte prende fiato
-    .to(st, { level: 1.16, duration: 0.42, ease: 'power3.in' })                   // colpo: copre tutto
-    .to(ap, { mark: 1, duration: 0.45, ease: 'back.out(2.2)' }, '<0.12')          // sul latte compare la nuvola
-    .add(showHero, '>-0.02')
-    .to(st, { level: -0.1, duration: 1.75, ease: 'power2.inOut' }, '+=0.2')       // si ritira e lascia titolo e bottiglia
-    .add(() => { milk.poke(view.w * 0.3, -5, 160); milk.poke(view.w * 0.72, 4, 160); }, '<0.35');
-  settle(tl, tl.duration() - 0.45);
-  tl.to({}, { duration: 0.25 });
+  tl.to(st, { level: 0.9, duration: 0.2, ease: 'power2.out' })                       // anticipo: il latte prende fiato
+    .to(st, { level: 1.16, duration: 0.42, ease: 'power3.in' })                      // colpo: copre tutto
+    .to(ap, { mark: 1, duration: 0.45, ease: 'back.out(2.2)' }, '<0.12')             // sul latte compare la nuvola del marchio
+    .to(intro, { k: 1, duration: 1.7, ease: 'power3.inOut', onComplete: land }, 0.3)  // la bottiglia piena va al suo posto
+    .add(showHero, 0.84);
+  logoToNav(tl, 0.86);                                                                // la nuvola sul latte diventa il logo
+  tl.to(st, { level: -0.1, duration: 1.75, ease: 'power2.inOut' }, 1.0)              // il latte si ritira e lascia il titolo
+    .add(() => { milk.poke(view.w * 0.3, -5, 160); milk.poke(view.w * 0.72, 4, 160); }, 1.35);
+  counterToBadge(tl, 1.0);
+  settle(tl, 2.45);
+  tl.to({}, { duration: 0.35 });
 }
 
 updateNav();

@@ -35,6 +35,11 @@ main { z-index: auto; }
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 #milk { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; display: none; }
 #milk.is-top { z-index: 100; }
+/* apertura: la bottiglia 3D del caricamento e la nav (il logo nasce dalla nuvola sul latte) stanno sopra al latte */
+.is-intro #gl { z-index: 102; }
+.is-intro .nav { z-index: 103; }
+/* con il 3D la tazza e la schiuma sono nella tela: i loro segnaposto restano solo per la misura */
+.has-gl .uso__cup, .has-gl .uso__foam { visibility: hidden; }
 .has-gl .still, .has-gl .uso__bottle img { display: none; }
 
 /* ---------- apertura ---------- */
