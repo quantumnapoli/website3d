@@ -50,12 +50,14 @@ sections.forEach((sec) => {
 });
 
 let current = 'intro';
+document.body.classList.add('is-intro');
 const navNum = $('.nav__num');
 const navName = $('.nav__name');
 const ticks = $$('.nav__setlist i');
 function setCurrent(sec) {
   if (current === sec.id) return;
   current = sec.id;
+  document.body.classList.toggle('is-intro', current === 'intro');
   const track = +sec.dataset.track;
   const name = sec.dataset.name;
   if (navName.textContent !== name) {
@@ -118,18 +120,18 @@ const vEncore = scrubber($('.encore__video'));
 const introTL = gsap.timeline({ scrollTrigger: { trigger: '#intro', start: 'top top', end: 'bottom bottom', scrub: 0.8 } });
 introTL
   .to('.scrollcue', { autoAlpha: 0, duration: 0.04 }, 0)
-  .to('.intro__copy', { yPercent: -26, scale: 0.82, autoAlpha: 0, ease: 'power2.in', duration: 0.2 }, 0.03);
+  .to('.intro__copy', { yPercent: -26, scale: 0.82, autoAlpha: 0, ease: 'power2.in', duration: 0.05 }, 0);
 // fluidità: un velo nero in opacity al posto di filter: brightness() scrubbato sul video a tutto schermo
-if (!reducedMotion) introTL.fromTo('.intro__dim', { opacity: 0.6 }, { opacity: 0, ease: 'power1.out', duration: 0.08 }, 0);
+// niente velo né ombre sul video mentre esplode; l'ombra torna solo per le scritte finali
+introTL.fromTo('.intro__dim', { opacity: 0.4 }, { opacity: 0, duration: 0.04, immediateRender: false }, 0).fromTo('.intro__shade', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.76);
 introTL
   .fromTo('.intro__video', { scale: 1.08 }, { scale: 1, ease: 'none', duration: 0.9 }, 0)
-  .fromTo('.live--l', { xPercent: -70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 0.18 }, 0.26)
-  .fromTo('.live--r', { xPercent: 70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 0.18 }, 0.32)
-  .to('.live--l', { xPercent: -18, ease: 'none', duration: 0.36 }, 0.44)
-  .to('.live--r', { xPercent: 18, ease: 'none', duration: 0.36 }, 0.5)
-  .to('.intro__live', { autoAlpha: 0, duration: 0.08 }, 0.8)
-  .fromTo('.intro__line', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'back.out(2)' }, 0.66)
-  .to('.intro__line', { autoAlpha: 0, duration: 0.05 }, 0.86)
+  // effetti testuali dopo l'esplosione
+  .fromTo('.live--l', { xPercent: -70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 0.07 }, 0.77)
+  .fromTo('.live--r', { xPercent: 70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 0.07 }, 0.79)
+  .to('.intro__live', { autoAlpha: 0, duration: 0.05 }, 0.93)
+  .fromTo('.intro__line', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: 'back.out(2)' }, 0.83)
+  .to('.intro__line', { autoAlpha: 0, duration: 0.04 }, 0.94)
   // niente sipario nero: l'esplosione passa dritta al blocco successivo
   .to({}, { duration: 0.01 }, 0.99);
 
@@ -773,8 +775,9 @@ function buildStage() {
     T.gx = narrow ? 0 : 1.9;
     switch (current) {
       case 'intro': {
-        const out = 1 - range(p.intro, 0.86, 0.96);
-        T.beams = S.boot * out; T.haze = 0.7 * out; T.embers = 0.5 * out;
+        // il video dell'esplosione resta pulito al 100%: luci, fumo e braci entrano solo dopo, a video finito
+        const fx = range(p.intro, 0.76, 0.84) * (1 - range(p.intro, 0.9, 0.98));
+        T.beams = S.boot * fx; T.haze = 0.7 * fx; T.embers = 0.5 * fx;
         T.camZ = 10; T.camY = 0;
         break;
       }
@@ -975,7 +978,7 @@ gsap.ticker.add((time, deltaMS) => {
   const pulse = reducedMotion ? 0.3 : Math.exp(-(beat % 1) * 4);
 
   // fluidità: seek solo sul video della sezione attiva (gli altri restano fermi e non decodificano)
-  if (current === 'intro') vHero.to(range(prog.intro, 0, 0.9));
+  if (current === 'intro') vHero.to(range(prog.intro, 0.04, 0.76));
   else if (current === 'headliner') vExplode.to(range(prog.headliner, 0, 0.6));
   else if (current === 'backstage') vFire.to(prog.backstage);
   else if (current === 'encore') vEncore.to(range(prog.encore, 0.5, 1));
@@ -1024,6 +1027,6 @@ boot([mediaReady(heroVideo)], {
       .to('.intro__dim', { opacity: 0.5, duration: 0.06 })
       .to('.intro__dim', { opacity: 0.95, duration: 0.18 })
       .to('.intro__dim', { opacity: 0.68, duration: 0.05 }, '+=0.1')
-      .to('.intro__dim', { opacity: 0.95, duration: 0.5 });
+      .to('.intro__dim', { opacity: 0.4, duration: 0.5 }); // velo leggero solo sul fotogramma fermo, sotto al logo
   },
 });

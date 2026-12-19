@@ -78,12 +78,12 @@ main { z-index: auto; }
 .tag { display: inline-block; background: var(--red); color: #fff; padding: 4px 8px 3px; margin-right: 8px; letter-spacing: .2em; }
 
 /* ---------- 01 intro ---------- */
-.s-intro { position: relative; height: 240vh; }
+.s-intro { position: relative; height: 300vh; }
 .intro__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
 .intro__stage { position: absolute; inset: 0; }
-.intro__dim { position: absolute; inset: 0; background: #000; opacity: .95; pointer-events: none; }
+.intro__dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
 .intro__video { transform-origin: 50% 45%; }
-.intro__shade { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 40%, rgba(0,0,0,.75) 100%), linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 62%, rgba(0,0,0,.85) 100%); }
+.intro__shade { position: absolute; inset: 0; opacity: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 40%, rgba(0,0,0,.75) 100%), linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 62%, rgba(0,0,0,.85) 100%); }
 .intro__copy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 var(--gutter); z-index: 3; }
 .intro__logo { margin: 0; width: clamp(230px, 31vw, 470px); line-height: 0; filter: drop-shadow(0 0 40px rgba(225, 9, 22, .45)); }
 .intro__logo img { width: 100%; height: auto; }
@@ -406,3 +406,6 @@ main { z-index: auto; }
 @media (max-width: 420px) {
   .nav__name { display: none; }
 }
+
+/* la grana non sporca il video d'apertura */
+body.is-intro .grain { opacity: 0; }
