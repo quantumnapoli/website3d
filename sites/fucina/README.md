@@ -107,7 +107,8 @@ UI, palette, font e testi sono rimasti; è cambiato ciò che succede.
 
 - Strada scelta: **procedurale in codice**, nessun GLB e nessuna immagine nuova. `forme.js` pesa 10 KB; Three.js r170 è in
   `_shared/vendor/` (import map `three` e `three/addons/`, serve solo `BufferGeometryUtils`).
-- Geometrie (raggio circa 1, colori nei vertici, un solo `MeshStandardMaterial` opaco per tutte):
+- Geometrie (raggio circa 1, colori nei vertici, un solo `MeshStandardMaterial` opaco per tutte; **superato**: materiali, dettagli
+  e ombre sono stati rifatti nella passata «3D reale», più sotto):
   stella e fiore sono «cuscini» costruiti da un contorno polare sfumato con sezione ellittica (due metà che condividono il bordo);
   la sfera ha fasce colorate (senza un disegno non si vedrebbe rotolare); il disco è tornito con 40 costole sul fianco;
   il cubo è un box con spigoli arrotondati e un riquadro chiaro per faccia; l'anello è un toro.
@@ -151,7 +152,7 @@ In più: titoli che si piegano con la velocità dello scroll, pulsanti magnetici
 
 Zero: nessuna immagine e nessun modello generati in questa passata.
 
-### Limiti noti
+### Limiti noti (della passata wow: il primo e il terzo sono stati affrontati nella passata «3D reale», più sotto)
 
 - Tra una scena e l'altra non c'è una vera trasformazione (restano blocchi che si succedono).
 - Su touch lo scroll nativo non passa da Lenis: nelle scene non pinned (`creativi`) le forme possono seguire le celle con un
@@ -161,3 +162,84 @@ Zero: nessuna immagine e nessun modello generati in questa passata.
 - Durante il FLIP resta il ricalcolo di `border-radius` sullo sfondo delle celle (come prima).
 - Maniglie non raggiungibili da tastiera (come prima); il contenuto resta tutto leggibile senza interagire con le forme.
 - Fluidità verificata solo in Chromium headless con GPU software: su dispositivi reali non è stata misurata.
+
+## Passata «3D reale» e loading → UI (19/12/2026)
+
+Richiesta del committente (testuale): «fai 3d reali anche tondo e fucina. Poi per tutti devi migliorare l'integrazione tra il
+loading e l'UI.» Le forme dovevano sembrare oggetti veri (vinile morbido, gomma, ceramica smaltata), con un solo linguaggio.
+
+### Come sono diventate «vere» (`forme.js`)
+
+- Materiali: `MeshPhysicalMaterial` per tutte, vinile lucido con clearcoat (1, ruvidità 0,12), un filo di sheen e ruvidità
+  0,42 sotto; il fiore è floccato (ruvidità 0,92, sheen pieno lilla, quasi niente clearcoat) col bottone lucido; la sfera è
+  ceramica smaltata.
+- Luce: `RoomEnvironment` filtrato con `PMREMGenerator` (riflessi veri sul clearcoat, intensità 0,5), una luce chiave calda in
+  alto a sinistra, tone mapping ACES Filmic, uscita sRGB. La pagina resta piatta e grafica: la luce vale solo per le forme.
+- Dettagli in geometria, normali lisce (`mergeVertices` + `computeVertexNormals`):
+  - stella e fiore: cuscini con la linea di stampo sul bordo (un tubo lungo il contorno) e la valvola sulla faccia;
+  - sfera: palla a fasce, calotte viola larghe un terzo, fascia arancio e due filetti neri in rilievo (torniti);
+  - disco: tornito con incasso dell'etichetta, gradino, tre scanalature concentriche, 40 costole di zigrinatura vere, foro e tacca;
+  - cubo: `RoundedBoxGeometry` (raggio 0,24) con sei pastiglie in rilievo, una per faccia;
+  - anello: toro con due linee di stampo e la valvola.
+- Ombre: niente più sagoma nera spostata; ogni forma ha un'ombra di contatto morbida (piano con gradiente radiale viola scuro)
+  che si allarga e si schiarisce quando la forma si alza.
+- Mai di taglio: l'orientamento è una molla angolare che tira la normale della faccia verso un cono che precede attorno alla
+  camera (apertura minima), quindi le forme non si presentano mai come un'icona vista di profilo.
+- Davanti e dietro al testo: i titoli dell'hero («ACCESA») e del finale vengono ridisegnati lettera per lettera nella tela
+  (texture da `Range.getClientRects`) a una profondità tra le forme: alcune passano davanti, altre dietro. Il testo DOM resta
+  per accessibilità e ricerca, trasparente.
+- Correzione trovata in questa passata: le fasce in rilievo della sfera erano tornite col profilo rovesciato e non si vedevano
+  (facce verso l'interno); ora si vedono.
+
+### Loading → UI: ogni pezzo del loader diventa un pezzo dell'interfaccia
+
+| Elemento del loader | Elemento della UI in cui si trasforma |
+|---|---|
+| contatore `000→100 %` | vola nella pillola «Forme spostate» della barra in alto e ci arriva rullando fino a `00` |
+| logo «Fucina» del banco | vola nel logo della barra in alto |
+| stato «Banco spento / Si accende» | vola nel sottotitolo del logo |
+| «N/6 forme sul banco» | vola nella cella mini (su mobile nel sottotitolo dell'hero) |
+| barra di avanzamento arancio | si allunga e diventa il dock in basso (prima arancio, poi nero, poi entrano le voci) |
+| saracinesca unica del banco | si spezza in una saracinesca per cella: si alza prima la cella principale, poi quella in alto, poi le altre per distanza |
+| forme che cadono durante il caricamento | restano: sono le forme dell'hero, già al loro posto |
+| insegna al neon «ACCESA» (si accende una lettera per forma) | diventa il titolo dell'hero, nello stesso punto; il neon si spegne in inchiostro |
+
+Contatore: parte subito con l'avanzamento vero (uno script in linea conta le risorse fino al 6 %, poi i pesi: pagina 6, font 10,
+Three.js 38 misurato a byte con `fetch` in streaming, moduli 5, stanza PMREM 7, sei forme costruite e compilate 40). Il
+numero mostrato avanza nel tempo verso il valore vero (mai indietro), durata minima 1,6 s, tetto 6 s.
+
+Accensione, secondo per secondo dal 100 % (timeline `ignite`): 0–0,34 s il banco si schiaccia e l'insegna sfarfalla;
+0,26–1,1 s volano contatore, logo, stato e conteggio forme; 0,3 s il fondo del banco sparisce; 0,32–1,2 s la barra diventa
+il dock; 0,34 s il lampo lilla si allarga; 0,38–1,0 s si alzano le saracinesche delle celle a cascata; 0,4 s le forme
+prendono un colpo e girano; 0,8–1,0 s il titolo passa da neon a inchiostro; 0,8–1,9 s liquidi, testi e voci del dock.
+
+### Passaggi di scena veri
+
+Tre passaggi guidati dallo scroll (`XF` in `main.js`), tutti con lo stesso gesto: le saracinesche della scena che finisce si
+abbassano, la cornice nera diventa un pannello che si deforma fino alla cornice della scena dopo (con il numero e il nome del
+capitolo), poi le saracinesche della nuova scena si alzano. `hero → categorie` («02 Mestieri»), `categorie → strumenti`
+(«03 Attrezzi»), `creativi → fine` («06 Si chiude»). Le forme della scena chiusa si ritirano con lei.
+
+### Fluidità
+
+Una sola tela, si disegna solo se una forma è in vista o qualcosa è cambiato; DPR massimo 2 (1,5 su mobile: la tela mobile
+misura 585×1266 px per 390×844). Misure nel container (Chromium headless, GPU software SwiftShader, macchina carica):
+desktop 1440×900 hero ferma 9 fps, scroll 11 fps, mucchio del finale 11 fps; mobile 390×844 9 / 14 / 10,5 fps. Sono numeri
+di una GPU emulata sulla CPU, utili solo per il confronto; su una GPU vera non sono stati misurati.
+
+### Parametri di debug
+
+`?lento=3` rallenta l'apertura di 3 volte (per filmarla) ed espone `window.__intro`; `?pellicola` ferma l'accensione per
+osservarla a passi; `?nowebgl` forza la versione senza tela.
+
+### Crediti Higgsfield
+
+Zero: nessuna immagine generata.
+
+### Limiti
+
+- Senza WebGL (`?nowebgl`) le forme restano i ritagli WebP della prima versione: lo stile non coincide con le forme 3D.
+- Testo davanti e dietro le forme solo per i titoli dell'hero e del finale; nelle altre scene le forme stanno davanti al DOM.
+- Passaggi veri solo tra hero, categorie, strumenti e tra creativi e finale; strumenti → passi e passi → creativi restano
+  scene che si susseguono.
+- Gli urti restano tra cerchi; la fluidità su dispositivi reali non è stata misurata.

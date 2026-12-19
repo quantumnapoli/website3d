@@ -20,7 +20,8 @@
       var d = document.documentElement;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       d.classList.add('js-intro');
-      setTimeout(function () { if (!d.classList.contains('is-ready')) { d.classList.remove('js-intro'); d.classList.add('is-ready'); } }, 9000);
+      var k = Math.max(1, parseFloat((location.search.match(/lento=([\d.]+)/) || [])[1]) || 1);
+      setTimeout(function () { if (!d.classList.contains('is-ready')) { d.classList.remove('js-intro'); d.classList.add('is-ready'); } }, 9000 * k);
     })();
   </script>
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
@@ -189,6 +190,19 @@
               <i class="gate__bar" id="gateBar"></i>
             </div>
           </div>
+          <script>
+            // primi istanti, prima che arrivi main.js: il contatore conta le risorse della pagina già scaricate (fino al 6%)
+            (function () {
+              if (!document.documentElement.classList.contains('js-intro') || !window.performance || !performance.getEntriesByType) return;
+              var pct = document.getElementById('gatePct'), bar = document.getElementById('gateBar'), n = 0;
+              (function tick() {
+                if (window.__fucinaGo) return;
+                var got = performance.getEntriesByType('resource').length, v = Math.min(6, Math.round(got * 0.75));
+                if (v > n) { n = v; pct.textContent = '00' + n; bar.style.transform = 'scaleX(' + (n / 100) + ')'; }
+                requestAnimationFrame(tick);
+              })();
+            })();
+          </script>
         </div>
 
         <div class="blobs" id="heroBlobs">

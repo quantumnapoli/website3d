@@ -35,7 +35,7 @@ const wantGL = !new URLSearchParams(location.search).has('nowebgl') && (() => {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 })();
 let forge = null, T = null; // motore 3D e THREE, caricati durante l'apertura
-let _dq, _ax, _up, _Y, _Z, _qz, ROLL_BASE;
+let _dq, _ax, _n, _t, _s, _Z, _qz, ROLL_BASE;
 
 /* ------------------------------------------------------------------ forme */
 let moved = 0;
@@ -113,10 +113,17 @@ function makeBlob(el) {
 }
 
 function attachGL(b) {
+  if (b.gl) return;
   b.gl = forge.add(b.shape);
-  b.q = new T.Quaternion().setFromEuler(new T.Euler(-0.3, reducedMotion ? 0.45 * b.dir : b.seed, 0)); // con movimento ridotto restano di tre quarti
-  b.w = new T.Vector3(0, 0, 0);
-  b.wBase = new T.Vector3(0, reducedMotion ? 0 : b.dir * (0.6 + (b.seed % 1) * 0.5), 0);
+  const vol = b.shape === 'sfera' || b.shape === 'cubo';
+  // la normale della faccia descrive un cono attorno alla direzione di vista: la forma gira sempre in tre quarti,
+  // non si presenta mai di taglio (prima sembrava un'icona piatta a ogni mezzo giro)
+  b.cone = vol ? 0.62 : 0.5;
+  b.ph = b.seed * 2;
+  b.prec = reducedMotion ? 0 : (0.42 + (b.seed % 1) * 0.3) * b.dir;
+  b.spinR = reducedMotion ? 0 : (vol ? 0.5 : 0.26) * -b.dir;
+  b.q = new T.Quaternion().setFromEuler(new T.Euler(-0.35, 0.45 * b.dir, 0));
+  b.w = new T.Vector3();
 }
 function attachImages(b) {
   const meta = SHAPES[b.shape];
@@ -201,9 +208,10 @@ function writeHandles(p, t) {
   }
 }
 
-/* la tela segue le maniglie: posizione e misura dal DOM, orientamento dalla velocità angolare di ogni forma */
-let scrollV = 0;
+/* la tela segue le maniglie: posizione e misura dal DOM, orientamento da una molla angolare per forma */
+let scrollV = 0, glDirty = true;
 function syncForms(dt) {
+  let any = false;
   for (const b of blobs) {
     let vis = b.live && !b.hidden;
     if (vis) {
@@ -212,29 +220,34 @@ function syncForms(dt) {
       else {
         b.sx = r.left + r.width / 2; b.sy = r.top + r.height / 2;
         b.size = b.base * b.sc * b.ext;
-        if (r.bottom < -260 || r.top > VH + 260 || r.right < -260 || r.left > VW + 260) vis = false;
+        if (b.size < 2 || r.bottom < -260 || r.top > VH + 260 || r.right < -260 || r.left > VW + 260) vis = false;
       }
     }
     const g = b.gl;
     if (!g) continue;
-    g.root.visible = g.shRoot.visible = vis;
+    g.root.visible = g.sh.visible = vis;
     if (!vis) continue;
+    any = true;
     const w = b.w;
     if (b.fixedQ) {
       _qz.setFromAxisAngle(_Z, -(b.rollA + b.drag.x / Math.max(1, b.size * 0.44)));
       b.q.copy(_qz).multiply(ROLL_BASE);
       g.mesh.quaternion.copy(b.q);
     } else {
-      if (!b.phys) {
-        // richiamo: l'asse verticale della forma torna dritto, così la faccia si rivede a ogni giro
-        _up.set(0, 1, 0).applyQuaternion(b.q); _ax.crossVectors(_up, _Y);
-        w.addScaledVector(_ax, 7 * dt);
-        if (!reducedMotion) w.x += clamp(scrollV, -4000, 4000) * 0.0042 * dt * b.dir;
-      }
-      // di taglio gira più svelta, di faccia rallenta: la sagoma resta leggibile più a lungo
-      const face = b.phys ? 1 : Math.abs(_up.set(0, 0, 1).applyQuaternion(b.q).z);
-      const k = 1 - Math.exp(-dt * (b.dragging ? 7 : b.phys ? 0.7 : 1.3)), m = (1 + b.boost * 5) * (2.7 - 2.1 * face);
-      w.x += (b.wBase.x * m - w.x) * k; w.y += (b.wBase.y * m - w.y) * k; w.z += (b.wBase.z - w.z) * k;
+      // molla angolare: tira la normale della faccia verso un bersaglio che gira sul cono (precessione),
+      // più una rotazione lenta attorno alla normale. Tocchi, lanci e scroll danno impulsi che la molla riassorbe.
+      const n = _n.set(0, 0, 1).applyQuaternion(b.q);
+      b.ph += dt * b.prec * (1 + b.boost * 3);
+      const A = b.cone;
+      _t.set(Math.sin(A) * Math.cos(b.ph), Math.sin(A) * Math.sin(b.ph) * 0.7 + 0.16, Math.cos(A)).normalize();
+      const K = b.zoom > 0.5 ? 6 : b.phys ? 9 : 16, D = b.phys ? 2.2 : 5.5;
+      _ax.crossVectors(n, _t);
+      const sp = b.phys ? w.dot(n) : b.spinR * (1 + b.boost * 5);
+      _s.copy(n).multiplyScalar(sp);
+      w.x += (K * _ax.x - D * (w.x - _s.x)) * dt;
+      w.y += (K * _ax.y - D * (w.y - _s.y)) * dt;
+      w.z += (K * _ax.z - D * (w.z - _s.z)) * dt;
+      if (!reducedMotion && !b.phys) w.x += clamp(scrollV, -4000, 4000) * 0.01 * dt * b.dir;
       let len = w.length();
       if (len > 26) { w.multiplyScalar(26 / len); len = 26; }
       if (len > 1e-4) { _ax.copy(w).multiplyScalar(1 / len); _dq.setFromAxisAngle(_ax, len * dt); b.q.premultiply(_dq).normalize(); }
@@ -244,12 +257,113 @@ function syncForms(dt) {
     const R = (b.size / 2) * b.fit;
     g.root.position.set(b.sx, -b.sy, b.z);
     g.root.scale.setScalar(R);
-    g.shRoot.position.set(b.sx + b.shx, -(b.sy + b.shy), b.z - 500);
-    g.shRoot.scale.set(R, R, R * 0.001);
-    g.sh.quaternion.copy(g.mesh.quaternion);
+    // ombra di contatto morbida: più la forma è sollevata, più l'ombra si allarga, si sposta e schiarisce
+    const lift = Math.min(1.6, b.lift + b.hov * 0.4);
+    const sk = 1 + lift * 0.32;
+    g.sh.position.set(b.sx + b.shx, -(b.sy + b.shy), b.z - 900);
+    g.sh.scale.set(R * 2.25 * sk, R * 1.85 * sk, 1);
+    g.sh.material.opacity = (b.phys ? 0.36 : 0.44) / (1 + lift * 0.75) * Math.min(1, b.ext);
   }
-  if (forge && !document.hidden) forge.render();
+  if (labelsTick()) any = true;
+  if (!forge || document.hidden) return;
+  // si disegna solo se c'è qualcosa in vista (più un fotogramma per pulire la tela)
+  if (any || glDirty) { forge.render(); glDirty = any; }
 }
+
+/* ------------------------------------------------------------------ testi dentro la tela */
+// Alcuni testi (l'insegna «ACCESA» e il titolo del finale) vengono ridisegnati nella tela, a una profondità tra le
+// forme: alcune passano dietro, altre davanti. Il DOM resta (accessibile) ma trasparente mentre il gemello GL è attivo.
+// Ogni carattere è disegnato nella posizione misurata nel DOM (Range), con colore, contorno e opacità calcolati.
+const labels = [];
+function makeLabel(el, z, { live, alpha = () => 1, always = () => false }) {
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  const tex = new T.CanvasTexture(cv);
+  tex.colorSpace = T.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = T.LinearFilter;
+  const mesh = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  mesh.visible = false;
+  forge.scene.add(mesh);
+  const L = { el, z, cv, ctx, tex, mesh, live, alpha, always, on: false, dirty: true, rw: 0, rh: 0, w: 1, h: 1 };
+  labels.push(L);
+  return L;
+}
+const _range = document.createRange();
+function drawLabel(L, r) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pad = Math.ceil(r.height * 0.3);
+  L.w = r.width + pad * 2; L.h = r.height + pad * 2;
+  const cw = Math.ceil(L.w * dpr), ch = Math.ceil(L.h * dpr);
+  if (L.cv.width !== cw || L.cv.height !== ch) { L.cv.width = cw; L.cv.height = ch; L.tex.dispose(); }
+  const x = L.ctx;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, L.w, L.h);
+  const walker = document.createTreeWalker(L.el, NodeFilter.SHOW_TEXT);
+  const cache = new Map();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const par = node.parentElement;
+    let cs = cache.get(par);
+    if (!cs) { cs = getComputedStyle(par); cache.set(par, cs); }
+    const op = par === L.el ? 1 : parseFloat(cs.opacity);
+    if (op <= 0.002) continue;
+    x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const up = cs.textTransform === 'uppercase';
+    const fill = cs.color, sw = parseFloat(cs.webkitTextStrokeWidth) || 0;
+    const hasFill = !/rgba\(.*,\s*0\)$/.test(fill) && fill !== 'transparent';
+    x.globalAlpha = op;
+    const txt = node.data;
+    for (let i = 0; i < txt.length; i++) {
+      if (/\s/.test(txt[i])) continue;
+      _range.setStart(node, i); _range.setEnd(node, i + 1);
+      const cr = _range.getBoundingClientRect();
+      if (!cr.width) continue;
+      const gch = up ? txt[i].toUpperCase() : txt[i];
+      const asc = x.measureText(gch).fontBoundingBoxAscent;
+      const px = cr.left - r.left + pad, py = cr.top - r.top + pad + asc;
+      if (hasFill) { x.fillStyle = fill; x.fillText(gch, px, py); }
+      if (sw > 0) { x.lineWidth = sw; x.strokeStyle = cs.webkitTextStrokeColor; x.strokeText(gch, px, py); }
+    }
+  }
+  x.globalAlpha = 1;
+  L.tex.needsUpdate = true;
+}
+function labelsTick() {
+  let any = false;
+  for (const L of labels) {
+    const want = L.live();
+    if (want !== L.on) { L.on = want; L.el.classList.toggle('is-gl', want); L.mesh.visible = want; L.dirty = true; glDirty = true; }
+    if (!want) continue;
+    any = true;
+    const r = L.el.getBoundingClientRect();
+    if (L.dirty || L.always() || Math.abs(r.width - L.rw) > 0.5 || Math.abs(r.height - L.rh) > 0.5) {
+      drawLabel(L, r); L.rw = r.width; L.rh = r.height; L.dirty = false;
+    }
+    L.mesh.position.set(r.left + r.width / 2, -(r.top + r.height / 2), L.z);
+    L.mesh.scale.set(L.w, L.h, 1);
+    L.mesh.material.opacity = L.alpha();
+  }
+  return any;
+}
+
+/* ------------------------------------------------------------------ saracinesche */
+// Ogni cella ha la sua saracinesca (nera, col bordo arancio della barra del loader). Si alzano all'apertura e si
+// abbassano/rialzano nei passaggi tra le scene: la cornice chiusa diventa un pannello che diventa la scena dopo.
+function addShut(el) {
+  const s = document.createElement('span'); s.className = 'shut'; s.setAttribute('aria-hidden', 'true');
+  const d = document.createElement('span'); d.className = 'shut__d';
+  s.appendChild(d); el.appendChild(s);
+  d._c = -1;
+  return d;
+}
+function shutSet(d, c) {
+  if (Math.abs(d._c - c) < 0.0005) return;
+  d._c = c;
+  d.parentElement.style.visibility = c > 0.001 ? 'visible' : 'hidden';
+  d.style.transform = `translate3d(0,calc(${(-(1 - c) * 100).toFixed(2)}% - ${((1 - c) * 9).toFixed(1)}px),0)`;
+}
+function shutGroup(doors, c, spread = 0.45) {
+  const n = doors.length;
+  doors.forEach((d, i) => { const a = n > 1 ? (i / (n - 1)) * spread : 0; shutSet(d, easeIO(span(c, a, a + 1 - spread))); });
+}
+const visibleDoors = (doors) => doors.filter((d) => d.parentElement.parentElement.offsetParent !== null);
 
 /* ------------------------------------------------------------------ FLIP */
 // Misura le celle nelle due disposizioni (classe is-b sulla griglia) e interpola con sole transform:
@@ -258,6 +372,7 @@ function syncForms(dt) {
 function makeFlip(grid, { stagger = 0.25, onCell = null } = {}) {
   const items = $$('.cell', grid).map((el) => ({
     el, bg: $('.cell__bg', el), a: $('.cell__a', el), b: $('.cell__b', el), inn: $('.cell__in', el), hi: $('.cell__hi', el),
+    door: addShut(el),
     wide: 0, act: 0, cur: null,
   }));
   const rect = (el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
@@ -285,6 +400,9 @@ function makeFlip(grid, { stagger = 0.25, onCell = null } = {}) {
     const sx = (c.w + extra) / it.A.w, sy = c.h / it.A.h;
     it.bg.style.transform = `translate3d(${(-extra / 2).toFixed(2)}px,0,0) scale(${sx.toFixed(5)},${sy.toFixed(5)})`;
     it.bg.style.borderRadius = `${(R / sx).toFixed(2)}px / ${(R / sy).toFixed(2)}px`;
+    // la saracinesca della cella segue la sagoma visibile (lo sfondo), non la scatola della cella
+    const sh = it.door.parentElement;
+    sh.style.transform = it.bg.style.transform; sh.style.borderRadius = it.bg.style.borderRadius;
     if (it.hi) it.hi.style.opacity = lerp(1, it.act, c.t).toFixed(3);
   }
   function apply(t) {
@@ -324,7 +442,7 @@ const HERO_POS = isMobile ? {
   fiore: { A: [0.17, 0.6, 0.4, -6], B: [0.15, 0.575, 0.3, 14] },
   disco: { A: [0.37, 0.75, 0.3, 0], B: [0.03, 0.8, 0.18, -20] },
   stella: { A: [0.68, 0.62, 0.56, -8], B: [0.78, 0.545, 0.4, 14] },
-  anello: { A: [0.62, 0.765, 0.42, 4], B: [0.9, 0.035, 0.27, -6] },
+  anello: { A: [0.79, 0.712, 0.34, 4], B: [0.9, 0.035, 0.27, -6] },
 } : {
   sfera: { A: [0.535, 0.6, 0.115, 0], B: [0.7, 0.468, 0.11, 30] },
   cubo: { A: [0.612, 0.53, 0.2, 6], B: [0.085, 0.69, 0.17, -10] },
@@ -502,6 +620,7 @@ catsFlip.items.forEach((it, i) => {
 /* ------------------------------------------------------------------ 3. strumenti */
 const toolsFrame = $('#toolsFrame'), strip = $('#toolsStrip'), rail = $('.tools__rail');
 const toolEls = $$('.tool', strip);
+const toolDoors = [rail, $('.tools__search'), $('.tools__note')].map(addShut);
 const roll = makeBlob($('#rollBlob'));
 roll.still = true; roll.fixedQ = true;
 const tl = { centers: [], D: 0, SW: 0, RW: 0, y: 0, p: 0 };
@@ -590,6 +709,7 @@ function stepsApply(p) {
 
 /* ------------------------------------------------------------------ 5. creativi */
 const makers = $$('#makers .maker');
+const makerDoors = makers.map(addShut);
 const flipCount = $('#flipCount');
 makers.forEach((m) => {
   const b = makeBlob($('.blob', m));
@@ -615,11 +735,13 @@ const makerBlobs = makers.map((m) => $('.blob', m)._blob);
 const endStage = $('.end .stage'), endFrame = $('#endFrame'), endLogo = $('.end__logo'), endCopy = $('#endCopy');
 const shutT = $('.shutter--t'), shutB = $('.shutter--b');
 const endBlobs = $$('#endBlobs .blob').map(makeBlob);
+const endDoors = $$('.end__cells > div').map(addShut);
 const END_SIZE = isMobile
   ? { stella: 0.4, anello: 0.34, fiore: 0.34, cubo: 0.28, disco: 0.28, sfera: 0.22 }
   : { stella: 0.29, anello: 0.25, fiore: 0.26, cubo: 0.215, disco: 0.21, sfera: 0.16 };
 const END_K = isMobile ? 0.62 : 0.38;
-const end = { W: 0, H: 0, U: 0, p: 0, ty: 0 };
+const end = { W: 0, H: 0, U: 0, p: 0, ty: 0, co: 0 };
+const endScene = $('#fine');
 const pile = { on: false, t: 0, F: 0, ped: { l: 0, r: 0, t: 0, b: 0 }, rect: null };
 endBlobs.forEach((b) => { b.el.style.visibility = 'hidden'; b.phys = true; b.hidden = true; b.px = 0; b.py = 0; b.vx = 0; b.vy = 0; b.r = 10; b.act = false; b.onTap = (x) => { x.vy -= 900; x.vx += rnd(-300, 300); spin(x, rnd(-14, 14), rnd(-14, 14)); }; });
 function endMeasure() {
@@ -716,11 +838,56 @@ function endApply(p) {
   endFrame.style.transform = `translate3d(0,${(sh * end.ty).toFixed(1)}px,0) scale(${lerp(1, END_K, sh).toFixed(4)})`;
   endLogo.style.opacity = span(p, 0.3, 0.42).toFixed(3);
   const c = span(p, 0.6, 0.78);
+  end.co = c;
   endCopy.style.opacity = c.toFixed(3);
   endCopy.style.transform = `translate3d(0,${((1 - ease(c)) * -30).toFixed(1)}px,0)`;
   endCopy.style.pointerEvents = c > 0.5 ? 'auto' : 'none';
   if (p > 0.56 && !pile.on) pileStart();
   else if (p < 0.5 && pile.on) pileStop();
+}
+
+/* ------------------------------------------------------------------ passaggi tra le scene */
+// La scena che esce abbassa le saracinesche: la sua cornice diventa un pannello nero pieno. Il pannello viaggia e
+// cambia misura fino a coincidere con la cornice della scena dopo (chiusa), che poi rialza le sue saracinesche.
+// Tutto è legato allo scroll (si può tornare indietro) e mosso con sole transform.
+const xpanel = document.createElement('div');
+xpanel.className = 'xpanel'; xpanel.setAttribute('aria-hidden', 'true');
+document.body.appendChild(xpanel);
+// sul pannello in viaggio compare il capitolo che sta arrivando (in avanti di un passo rispetto allo scroll)
+const xlabel = document.createElement('p');
+xlabel.className = 'xlabel'; xlabel.setAttribute('aria-hidden', 'true');
+document.body.appendChild(xlabel);
+const XF = [
+  { a: heroFrame, b: $('.cats__frame'), A: () => visibleDoors(heroFlip.items.map((it) => it.door)), B: () => catsFlip.items.map((it) => it.door), trig: '#categorie', label: '02<i></i>Mestieri' },
+  { a: $('.cats__frame'), b: toolsFrame, A: () => catsFlip.items.map((it) => it.door), B: () => toolDoors, trig: '#strumenti', label: '03<i></i>Attrezzi' },
+  { a: $('.makers__frame'), b: endFrame, A: () => makerDoors, B: () => endDoors, trig: '#fine', label: '06<i></i>Si chiude' },
+];
+let xpOn = null;
+function xferApply(X, t) {
+  if (intro.phase !== 'done' || reducedMotion) return;
+  shutGroup(X.A(), span(t, 0, 0.3));
+  shutGroup(X.B(), t >= 0.999 ? 0 : 1 - span(t, 0.8, 1));
+  const m = span(t, 0.26, 0.82);
+  X.a.classList.toggle('is-gone', m > 0);
+  X.b.classList.toggle('is-wait', m < 1);
+  X.close = span(t, 0, 0.3);
+  const on = m > 0 && m < 1;
+  if (on) {
+    const ra = X.a.getBoundingClientRect(), rb = X.b.getBoundingClientRect();
+    const e = easeIO(m);
+    const w = lerp(ra.width, rb.width, e), h = lerp(ra.height, rb.height, e);
+    const cx = lerp(ra.left + ra.width / 2, rb.left + rb.width / 2, e), cy = lerp(ra.top + ra.height / 2, rb.top + rb.height / 2, e);
+    const sx = w / 1000, sy = h / 1000, R = parseFloat(getComputedStyle(X.a).borderTopLeftRadius) || 40;
+    const rot = Math.sin(e * Math.PI) * (X.trig === '#strumenti' ? 2.5 : -2.5);
+    xpanel.style.transform = `translate3d(${(cx - 500).toFixed(1)}px,${(cy - 500).toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    xpanel.style.borderRadius = `${(R / sx).toFixed(1)}px / ${(R / sy).toFixed(1)}px`;
+    if (xpOn !== X) xlabel.innerHTML = X.label;
+    const k = Math.sin(m * Math.PI);
+    xlabel.style.transform = `translate3d(${(cx - VW / 2).toFixed(1)}px,${(cy - VH / 2 + (0.5 - m) * 60).toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${(0.85 + k * 0.15).toFixed(3)})`;
+    xlabel.style.opacity = clamp(k * 1.8).toFixed(3);
+    xpOn = X;
+  } else if (xpOn === X) xpOn = null;
+  xpanel.style.visibility = xlabel.style.visibility = xpOn ? 'visible' : 'hidden';
 }
 
 /* ------------------------------------------------------------------ fotogramma */
@@ -750,6 +917,15 @@ function frame() {
     pileStep(dt);
   }
   physics(dt);
+  // le forme delle celle chiuse da una saracinesca si ritirano con lei
+  // la forma sparisce quando la saracinesca è giù al 70 %: niente puntini sulle celle nere
+  const doorExt = (c) => Math.max(0, (0.7 - Math.max(0, c)) / 0.7);
+  catBlobs.forEach((b, i) => { b.ext = doorExt(catsFlip.items[i].door._c); });
+  roll.ext = doorExt(toolDoors[0]._c);
+  // le forme dell'hero si ritirano mentre la cornice dell'hero si chiude
+  const hc = intro.phase === 'done' && !reducedMotion ? XF[0].close || 0 : 0;
+  heroBlobs.forEach((b) => { b.ext = doorExt(easeIO(hc)); });
+  makerBlobs.forEach((b, i) => { b.ext = doorExt(makerDoors[i]._c); });
   writeHandles(pointer, now / 1000);
   syncForms(dt);
   // i titoli si piegano con la velocità dello scroll
@@ -787,6 +963,7 @@ function setupScroll() {
   ScrollTrigger.create({ trigger: '#passi', start: 'top top', end: '+=220%', pin: true, scrub: true, onUpdate: (st) => stepsApply(st.progress), onRefresh: (st) => stepsApply(st.progress) });
   gsap.from(makers, { y: 70, autoAlpha: 0, rotation: (i) => (i % 2 ? 4 : -4), duration: 0.9, ease: 'back.out(1.4)', stagger: 0.07, scrollTrigger: { trigger: '#makers', start: 'top 82%' } });
   ScrollTrigger.create({ trigger: '#fine', start: 'top top', end: '+=230%', pin: true, scrub: true, onUpdate: (st) => endApply(st.progress), onRefresh: (st) => endApply(st.progress) });
+  XF.forEach((X) => ScrollTrigger.create({ trigger: X.trig, start: 'top bottom', end: 'top top', onUpdate: (st) => xferApply(X, st.progress), onRefresh: (st) => xferApply(X, st.progress) }));
   // voce attiva nel dock
   $$('.dock a[href^="#"]').forEach((a) => {
     const id = a.getAttribute('href');
@@ -815,21 +992,41 @@ function microSetup() {
 }
 
 /* ------------------------------------------------------------------ apertura */
-// Il loader è il banco spento: cornice nera con la saracinesca abbassata. Il contatore è vero (font, modulo 3D,
-// sei geometrie, compilazione degli shader; senza WebGL le dodici immagini). A ogni sesto di avanzamento cade una forma
-// e accende una lettera di «ACCESA»; alla sesta la saracinesca sale, la luce si allarga e il bento si accende.
+// Il loader è il banco spento: cornice nera con la saracinesca abbassata, logo, stato, contatore, barra arancio.
+// Il contatore è vero e parte subito: byte di Three.js scaricati (flusso), font, moduli, stanza riflessa, sei forme
+// costruite e compilate una per una (senza WebGL: le dodici immagini). A ogni settimo cade una forma e accende una
+// lettera di «ACCESA». Poi ogni pezzo del loader DIVENTA un pezzo della UI, senza dissolvenze tra due mondi:
+//   saracinesca → nove saracinesche di cella che si alzano in cascata (la cornice nera è la stessa)
+//   insegna ACCESA → titolo dell'hero (stesso elemento, disegnato nella tela tra le forme)
+//   sei forme → le stesse istanze 3D dell'hero
+//   contatore 100% → numero della pillola «Forme spostate» (vola al suo posto e scende a 00)
+//   barra arancio → dock di navigazione (si stringe nella pillola, le voci si srotolano)
+//   logo e stato del loader → logo e sopratitolo della barra in alto
+//   «6/6 forme sul banco» → istruzione «Tocca una forma» (o il sottotitolo su mobile)
+//   fondo spento → luce lilla che si allarga dal centro (fondo della hero)
+// ?lento=N rallenta l'apertura di N volte (solo per fotografarla in GPU software, dove ogni schermata costa mezzo secondo)
+const SLOW = Math.max(1, parseFloat(new URLSearchParams(location.search).get('lento')) || 1);
+if (SLOW > 1) gsap.globalTimeline.timeScale(1 / SLOW);
+const DBG = {}; const FILM = new URLSearchParams(location.search).has('pellicola');
+if (SLOW > 1 || FILM) window.__intro = DBG;
 const T0 = performance.now();
-const tasks = { total: 0, done: 0, glTotal: 0, glDone: 0 };
-const intro = { phase: reducedMotion ? 'done' : 'load', shown: 0, dropped: 0, landed: 0, lastDrop: 0, skip: window.scrollY > 60, forms: false, fonts: false, tl: null, pct: -1 };
+const prog = {};
+const part = (name, weight) => { prog[name] = { weight, f: 0 }; return (f) => { prog[name].f = Math.max(prog[name].f, clamp(f)); }; };
+const realProgress = () => { let s = 0, t = 0; for (const k in prog) { s += prog[k].f * prog[k].weight; t += prog[k].weight; } return t ? s / t : 0; };
+const intro = DBG.i = { phase: reducedMotion ? 'done' : 'load', shown: 0, dropped: 0, landed: 0, lastDrop: 0, skip: window.scrollY > 60, fonts: false, tl: null, pct: -1 };
 const gatePct = $('#gatePct'), gateN = $('#gateN'), gateBar = $('#gateBar'), gateState = $('#gateState');
+intro.shown = (parseInt(gatePct.textContent, 10) || 0) / 100; // riparte da dove l'ha portato lo script nel loader
 const heroWord = $('#heroWord');
 const letters = splitText(heroWord);
+const heroDoors = () => visibleDoors(heroFlip.items.map((it) => it.door));
 if (intro.phase === 'load') {
   heroWord.classList.add('is-neon');
   hero.drop.forEach((d) => { d.v = -window.innerHeight * 1.3; });
+  heroDoors().forEach((d) => shutSet(d, 1));
   const skip = () => { intro.skip = true; if (intro.tl) intro.tl.timeScale(3.5); };
   ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((ev) => window.addEventListener(ev, skip, { passive: true }));
 }
+const formReady = (b) => !!(b.gl || b.img);
 function dropForm(i) {
   const fast = intro.phase !== 'load' || intro.skip;
   if (heroBlobs[i].w) heroBlobs[i].w.set(rnd(-10, 10), rnd(-12, 12), rnd(-6, 6));
@@ -848,19 +1045,22 @@ function introTick(now) {
   if (intro.phase === 'done' && intro.dropped >= 6) return;
   const el = now - T0;
   if (intro.phase === 'load') {
-    const real = (tasks.done + tasks.glDone) / Math.max(1, tasks.total + tasks.glTotal);
-    const target = Math.min(real, intro.skip ? 1 : el / 1600, intro.forms ? 1 : 0.12);
-    intro.shown = Math.max(intro.shown, Math.min(target, intro.shown + (intro.skip ? 0.2 : 0.03)));
+    // il numero segue l'avanzamento vero, con un passo massimo per fotogramma e una durata minima di 1,6 s
+    const target = Math.min(realProgress(), intro.skip ? 1 : el / (1600 * SLOW));
+    const step = clamp((now - (intro.tPrev || now)) / 1000, 0, 0.1) * (intro.skip ? 4 : 0.9) / SLOW; // passo legato al tempo, non ai fotogrammi
+    intro.tPrev = now;
+    intro.shown = Math.max(intro.shown, Math.min(target, intro.shown + step));
     const pct = Math.round(intro.shown * 100);
     if (pct !== intro.pct) { intro.pct = pct; gatePct.textContent = String(pct).padStart(3, '0'); gateBar.style.transform = `scaleX(${intro.shown.toFixed(3)})`; }
   }
-  // le forme cadono una alla volta, al passo del contatore
-  if (intro.forms && intro.dropped < 6 && now - intro.lastDrop > (intro.skip || intro.phase !== 'load' ? 70 : 150)
+  // le forme cadono una alla volta, al passo del contatore, appena la loro geometria è pronta
+  const nb = heroBlobs[intro.dropped];
+  if (nb && formReady(nb) && now - intro.lastDrop > (intro.skip || intro.phase !== 'load' ? 70 : 150) * SLOW
     && (intro.phase !== 'load' || intro.shown >= (intro.dropped + 1) / 7)) {
     intro.lastDrop = now;
     dropForm(intro.dropped++);
   }
-  if (intro.phase === 'load' && ((intro.shown >= 0.999 && intro.landed >= 6 && intro.fonts) || el > 6000)) ignite();
+  if (intro.phase === 'load' && ((intro.shown >= 0.999 && intro.landed >= 6 && intro.fonts) || el > 6000 * SLOW)) ignite();
 }
 function ready() {
   html.classList.remove('js-intro');
@@ -868,51 +1068,128 @@ function ready() {
   const dark = $('.hero__dark'); if (dark) dark.remove();
   const gate = $('#gate'); if (gate) gate.remove();
   heroWord.classList.remove('is-neon');
+  heroDoors().forEach((d) => shutSet(d, 0));
   intro.phase = 'done';
+  labels.forEach((L) => { L.dirty = true; });
   ScrollTrigger.refresh();
 }
+
+/* un pezzo del loader vola al posto di un pezzo della UI (stesso centro, scala dall'altezza, colore che cambia) */
+const flyLayer = document.createElement('div');
+flyLayer.className = 'fly'; flyLayer.setAttribute('aria-hidden', 'true');
+document.body.appendChild(flyLayer);
+const firstVisible = (sels) => sels.map((q) => $(q)).find((e) => e && e.offsetParent !== null && e.getBoundingClientRect().width > 0);
+function fly(tl, at, src, dst, { dur = 0.8, ease: ez = 'expo.inOut', onFly = null } = {}) {
+  if (!src || !dst) return;
+  tl.add(() => {
+    const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+    const cl = src.cloneNode(true);
+    cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+    Object.assign(cl.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, margin: '0', color: getComputedStyle(src).color, transformOrigin: '50% 50%' });
+    flyLayer.appendChild(cl);
+    src.style.visibility = 'hidden'; dst.style.visibility = 'hidden';
+    const s = Math.min(b.height / a.height, b.width / a.width);
+    const p = { k: 0 };
+    gsap.timeline({ onComplete: () => { cl.remove(); dst.style.visibility = ''; gsap.fromTo(dst, { scale: 1.25 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'transform' }); } })
+      .to(cl, { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: s, duration: dur, ease: ez }, 0)
+      .to(cl, { color: getComputedStyle(dst).color, duration: dur * 0.35, ease: 'none' }, dur * 0.6)
+      .to(p, { k: 1, duration: dur, ease: 'power2.inOut', onUpdate: () => onFly && onFly(cl, p.k) }, 0)
+      .timeScale(intro.skip ? 3.5 : 1);
+  }, at);
+}
+
 function ignite() {
   intro.phase = 'ignite';
   gatePct.textContent = '100'; gateBar.style.transform = 'scaleX(1)';
   gateState.textContent = 'Si accende';
   letters.forEach((l) => l.classList.add('is-lit'));
-  const cells = heroFlip.items.filter((it) => it.on && !it.el.classList.contains('cell--main')).map((it) => it.el);
+  const gl = !!forge;
   const mainBg = $('.cell--main .cell__bg'), mainRest = $$('.main > :not(.main__word)');
-  const dock = $('.dock');
-  gsap.set(cells, { opacity: 0, scale: 0.6 });
-  gsap.set([mainBg, ...mainRest], { opacity: 0 });
+  const dock = $('.dock'), dockLinks = $$('.dock a');
+  const doors = heroDoors();
+  const mainDoor = heroFlip.items.find((it) => it.el.classList.contains('cell--main')).door;
+  // ordine delle saracinesche: dalla cella del titolo verso l'esterno
+  const mr = mainDoor.parentElement.getBoundingClientRect();
+  const dist = (d) => { const r = d.parentElement.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - mr.left - mr.width / 2, r.top + r.height / 2 - mr.top - mr.height / 2); };
+  // la cella del titolo per prima, poi la barra in alto (dove atterrano logo e contatore), poi le altre per distanza
+  const topDoor = heroFlip.items.find((it) => it.el.classList.contains('cell--top')).door;
+  const order = doors.slice().sort((a, b) => (a === topDoor ? 1 : dist(a)) - (b === topDoor ? 1 : dist(b)));
+  if (!gl) shutSet(mainDoor, 0); // senza tela il titolo è DOM: la sua cella si accende in dissolvenza come prima
   gsap.set($$('.hero .liquid'), { opacity: 1 });
   gsap.set($$('.hero .liq, .hero .drop'), { scale: 0, transformOrigin: '50% 50%' });
-  gsap.set(dock, { y: 0, yPercent: 180 });
-  const tlm = gsap.timeline({ onComplete: () => { gsap.set(cells, { clearProps: 'opacity' }); gsap.set([mainBg, ...mainRest, dock, ...letters], { clearProps: 'opacity,transform' }); heroApply(hero.p); ready(); } });
+  const tlm = gsap.timeline({
+    onComplete: () => {
+      gsap.set([mainBg, ...mainRest, ...letters, dock, ...dockLinks], { clearProps: 'opacity,transform,color,backgroundColor,visibility' });
+      heroApply(hero.p); ready();
+    },
+  });
   intro.tl = tlm;
   if (intro.skip) tlm.timeScale(3.5);
+  if (FILM) gsap.globalTimeline.pause(); // ?pellicola: l'accensione si ferma e la fotografa lo script, passo per passo
   // anticipo: la cornice si carica, l'insegna sfarfalla
   tlm.to(hero, { sq: 1, duration: 0.34, ease: 'power2.in', onUpdate: heroFrameWrite }, 0)
-    .to(letters, { opacity: 0.25, duration: 0.05, repeat: 5, yoyo: true, stagger: { each: 0.02, from: 'random' } }, 0)
-    // colpo: la saracinesca sale, la luce si allarga, le forme saltano
+    .to(letters, { opacity: 0.25, duration: 0.05, repeat: 5, yoyo: true, stagger: { each: 0.02, from: 'random' } }, 0);
+  // i pezzi del loader partono verso la UI prima che la saracinesca sparisca
+  const pill = firstVisible(['.topbar .pill--count b']);
+  fly(tlm, 0.26, $('.gate__count'), pill, {
+    dur: 0.95,
+    onFly: (cl, k) => {
+      const n = Math.round(100 * (1 - k));
+      const b = cl.querySelector('b'), sp = cl.querySelector('span');
+      if (b) b.textContent = String(n).padStart(n > 9 ? 2 : 2, '0');
+      if (sp) sp.style.opacity = String(1 - clamp(k * 3));
+    },
+  });
+  fly(tlm, 0.26, $('.logo--gate'), firstVisible(['.topbar__brand .logo']), { dur: 0.8 });
+  fly(tlm, 0.3, gateState, firstVisible(['.topbar__brand .micro']), { dur: 0.75 });
+  fly(tlm, 0.34, $('.gate__forms'), firstVisible(['.cell--mini .mini p', '.main__sub']), { dur: 0.85 });
+  // la barra arancio diventa il dock: stessa posizione, poi si stringe nella pillola e le voci si srotolano
+  tlm.add(() => {
+    const br = gateBar.getBoundingClientRect();
+    gsap.set(dock, { visibility: 'visible', x: 0, y: 0, scaleX: 1, scaleY: 1 });
+    const dr = dock.getBoundingClientRect();
+    gsap.set(dock, {
+      x: br.left + br.width / 2 - (dr.left + dr.width / 2), y: br.top + br.height / 2 - (dr.top + dr.height / 2),
+      scaleX: br.width / dr.width, scaleY: br.height / dr.height, backgroundColor: '#ff5a1f',
+    });
+    gsap.set(dockLinks, { opacity: 0, y: 12 });
+    // la saracinesca del loader sparisce: sotto ci sono le saracinesche chiuse delle celle, nere come lei
+    $('#gate').style.visibility = 'hidden';
+  }, 0.3)
+    .to(dock, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.85, ease: 'expo.inOut' }, 0.32)
+    .to(dock, { backgroundColor: '#0d0d0d', duration: 0.3, ease: 'none' }, 0.72)
+    .to(dockLinks, { opacity: 1, y: 0, duration: 0.45, ease: 'back.out(2)', stagger: 0.045 }, 0.9)
+    // colpo: le celle si accendono alzando la saracinesca, la luce si allarga, le forme saltano
     .to(hero, { sq: 0, duration: 0.95, ease: 'elastic.out(1.1, 0.38)', onUpdate: heroFrameWrite }, 0.36)
     .to('.hero__lamp', { scale: 13, duration: 0.9, ease: 'power3.inOut' }, 0.34)
-    .to('#gateDoor', { yPercent: -103, duration: 0.8, ease: 'power4.inOut' }, 0.36)
     .add(() => {
       heroBlobs.forEach((b, i) => {
         gsap.to(hero.drop[i], { v: -(hero.H * 0.07 + i * 9), duration: 0.2, ease: 'power2.out', delay: i * 0.025, onComplete: () => gsap.to(hero.drop[i], { v: 0, duration: 0.7, ease: 'bounce.out' }) });
         spin(b, 15 * b.dir, rnd(-6, 6));
       });
-    }, 0.4)
-    .to(mainBg, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.62)
-    .add(() => heroWord.classList.remove('is-neon'), 0.7)
-    .to(cells, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.8)', stagger: 0.05 }, 0.66)
-    // assestamento: liquidi, testi, dock
-    .to($$('.hero .liq, .hero .drop'), { scale: 1, duration: 1.05, ease: 'back.out(1.6)', stagger: 0.06 }, 0.8)
-    .fromTo(mainRest, { y: 22 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.07 }, 1.05)
-    .to(dock, { yPercent: 0, duration: 0.75, ease: 'back.out(1.6)' }, 1.3);
+    }, 0.4);
+  if (gl) gsap.set([mainBg, ...mainRest], { opacity: 1 });
+  order.forEach((d, i) => {
+    const pr = { c: 1 };
+    tlm.to(pr, { c: 0, duration: 0.62, ease: 'power3.inOut', onUpdate: () => shutSet(d, pr.c) }, 0.38 + i * 0.065);
+  });
+  // l'insegna passa da luce (chiaro sul nero) a inchiostro sul pesca mentre la sua saracinesca le scorre sopra
+  tlm.to(letters, { color: '#0d0d0d', duration: 0.14, ease: 'none', stagger: 0.012 }, 0.8)
+    .add(() => heroWord.classList.remove('is-neon'), 1.0);
+  if (!gl) {
+    tlm.to(mainBg, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.62)
+      .fromTo(mainRest, { y: 22 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.07 }, 1.05);
+  }
+  // assestamento: i liquidi escono dalla luce
+  tlm.to($$('.hero .liq, .hero .drop'), { scale: 1, duration: 1.05, ease: 'back.out(1.6)', stagger: 0.06 }, 0.8);
 }
 
 /* ------------------------------------------------------------------ avvio */
 let rz;
 window.addEventListener('resize', () => {
   if (forge) forge.resize();
+  glDirty = true;
+  labels.forEach((L) => { L.dirty = true; });
   clearTimeout(rz);
   rz = setTimeout(() => {
     if (isMobile && Math.abs(window.innerWidth - VW) <= 2) return; // la barra degli indirizzi non deve rimisurare tutto
@@ -920,30 +1197,76 @@ window.addEventListener('resize', () => {
   }, 180);
 });
 
-const tick = (p) => { tasks.total++; return Promise.resolve(p).catch(() => null).then((v) => { tasks.done++; return v; }); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const frameWait = () => new Promise((r) => requestAnimationFrame(() => r()));
+/** scarica un file contando i byte che arrivano (la cache HTTP lo rende poi istantaneo per import()) */
+async function fetchProgress(url, onP, approx) {
+  try {
+    const res = await fetch(url);
+    const total = +res.headers.get('content-length') || approx;
+    if (!res.body || !res.body.getReader) { await res.arrayBuffer(); onP(1); return; }
+    const rd = res.body.getReader();
+    let got = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      got += value.length;
+      onP((got / total) * 0.98);
+    }
+  } catch { /* rete assente: l'import dirà la sua */ }
+  onP(1);
+}
 
 async function load() {
-  const fonts = tick(document.fonts ? document.fonts.ready : null).then(() => { intro.fonts = true; });
+  const FACES = ['900 1em Unbounded', '700 1em Unbounded', '500 1em Unbounded', '400 1em "Instrument Sans"', '600 1em "Instrument Sans"', '700 1em "Instrument Sans"'];
+  // la pagina (fogli di stile, GSAP, motore) è già arrivata: è il primo pezzo, contato dallo script nel loader
+  part('pagina', 6)(1);
+  window.__fucinaGo = true;
+  const pFonts = part('font', 10);
+  const pThree = wantGL ? part('three', 38) : null;
+  const pMods = wantGL ? part('moduli', 5) : null;
+  const pEnv = wantGL ? part('stanza', 7) : null;
+  const pForms = part('forme', wantGL ? 40 : 60);
+  let nf = 0;
+  const fonts = document.fonts
+    ? Promise.all(FACES.map((f) => document.fonts.load(f).catch(() => null).then(() => pFonts(++nf / FACES.length)))).then(() => document.fonts.ready)
+    : Promise.resolve();
+  fonts.then(() => { pFonts(1); intro.fonts = true; labels.forEach((L) => { L.dirty = true; }); });
   let ok = false;
   if (wantGL) {
-    tasks.glTotal = 8; // modulo, sei geometrie, compilazione
     try {
+      await fetchProgress('./_shared/vendor/three.module.min.js', pThree, 691648);
       const mod = await import('./forme.js');
-      tasks.glDone++;
+      pMods(1);
       forge = mod.createForge(canvas, { mobile: isMobile });
       T = mod.THREE;
-      _dq = new T.Quaternion(); _qz = new T.Quaternion(); _ax = new T.Vector3(); _up = new T.Vector3();
-      _Y = new T.Vector3(0, 1, 0); _Z = new T.Vector3(0, 0, 1);
+      _dq = new T.Quaternion(); _qz = new T.Quaternion(); _ax = new T.Vector3(); _n = new T.Vector3(); _t = new T.Vector3(); _s = new T.Vector3();
+      _Z = new T.Vector3(0, 0, 1);
       ROLL_BASE = new T.Quaternion().setFromEuler(new T.Euler(0.4, 0.3, 0));
-      for (const k of KEYS) { forge.build(k); tasks.glDone++; await wait(12); }
-      blobs.forEach(attachGL);
-      forge.resize(); forge.compile();
-      tasks.glDone++;
       html.classList.add('has-gl');
+      forge.resize();
+      measureAll();
+      await frameWait();
+      forge.env();
+      pEnv(1);
+      // l'insegna e il titolo del finale stanno nella tela, a metà profondità tra le forme
+      makeLabel(heroWord, 2500, { live: () => live.get(scenes[0]) && hero.p < 0.004, always: () => intro.phase !== 'done' || letters.some((l) => gsap.isTweening(l)) });
+      makeLabel($('.end__t'), 3500, { live: () => live.get(endScene) && end.co > 0.01, alpha: () => end.co });
+      const order = [...new Set([...heroBlobs.map((b) => b.shape), ...KEYS])];
+      let k = 0;
+      for (const name of order) {
+        await frameWait();
+        forge.build(name);
+        forge.compile(name);
+        blobs.filter((b) => b.shape === name).forEach(attachGL);
+        pForms(++k / order.length);
+      }
       ok = true;
     } catch (err) {
-      forge = null; tasks.glTotal = tasks.glDone = 0;
+      console.warn('3D non disponibile, si usano le immagini', err);
+      forge = null;
+      html.classList.remove('has-gl');
+      blobs.forEach((b) => { if (b.gl) b.gl = null; });
     }
   }
   if (!ok) {
@@ -951,21 +1274,22 @@ async function load() {
     canvas.style.display = 'none';
     html.classList.add('no-webgl');
     blobs.forEach(attachImages);
-    await Promise.all(KEYS.flatMap((k) => [`media/${k}.webp`, `media/${k}-ombra.webp`]).map((u) => tick(preload(u))));
+    const urls = KEYS.flatMap((k) => [`media/${k}.webp`, `media/${k}-ombra.webp`]);
+    let n = 0;
+    await Promise.all(urls.map((u) => preload(u).then(() => pForms(++n / urls.length))));
   }
-  assignZ();
   measureAll();
-  intro.forms = true;
   await fonts;
   measureAll();
   ScrollTrigger.refresh();
   if (intro.phase === 'done') ready();
 }
 
+assignZ();
 measureAll();
 setupScroll();
 microSetup();
 ScrollTrigger.refresh();
 load();
 // rete lenta o intoppi: entro 7,5 s la pagina è comunque aperta
-setTimeout(() => { if (!html.classList.contains('is-ready') && intro.phase !== 'ignite') { if (intro.phase === 'load') ignite(); } }, 7500);
+setTimeout(() => { if (intro.phase === 'load') ignite(); }, 7500 * SLOW);
