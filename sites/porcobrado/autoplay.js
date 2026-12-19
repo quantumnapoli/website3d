@@ -23,7 +23,7 @@
 .ap-btn::after{content:attr(data-tip);position:absolute;left:62px;white-space:nowrap;font:600 12px/1 system-ui,sans-serif;
  letter-spacing:.04em;background:rgba(10,10,10,.8);color:#fff;padding:7px 10px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
 .ap-btn:hover::after,.ap-btn:focus-visible::after{opacity:1}
-@media (max-width:700px){.ap-btn{left:12px;bottom:68px;width:46px;height:46px}}`;
+@media (max-width:700px){.ap-btn{left:auto;right:12px;bottom:84px;width:40px;height:40px;opacity:.7}.ap-btn svg{width:16px;height:16px}.ap-btn::after{display:none}}`;
   const st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
