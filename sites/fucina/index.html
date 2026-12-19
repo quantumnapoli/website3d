@@ -14,13 +14,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // stato di apertura prima del primo fotogramma: banco spento (senza JS o con movimento ridotto la pagina resta com'è)
+    (function () {
+      var d = document.documentElement;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('js-intro');
+      setTimeout(function () { if (!d.classList.contains('is-ready')) { d.classList.remove('js-intro'); d.classList.add('is-ready'); } }, 9000);
+    })();
+  </script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body data-no-webgl>
-  <div class="loader"><div class="loader__inner"><span>Fucina</span><div class="loader__bar"><i></i></div></div></div>
+<body>
+  <!-- tela trasparente sopra la pagina: le sei forme in 3D vero -->
+  <canvas id="gl" aria-hidden="true"></canvas>
 
   <nav class="dock" aria-label="Sezioni">
     <a href="#top" class="dock__logo" aria-label="Fucina, torna in cima"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg></a>
@@ -44,6 +55,7 @@
     <!-- 1. HERO: bento che si inclina, forme che escono, FLIP verso la seconda disposizione -->
     <section class="hero scene" id="hero">
       <div class="stage">
+        <div class="hero__dark" aria-hidden="true"><i class="hero__lamp"></i></div>
         <div class="liquid liquid--back" data-depth="-1.4" aria-hidden="true">
           <svg class="liq liq--a" viewBox="0 0 400 400"><path d="M70 150C40 60 150 10 230 40s150 40 140 150-60 190-170 180S110 300 60 260s30-60 10-110Z"/><circle cx="330" cy="330" r="26"/><circle cx="372" cy="282" r="12"/></svg>
           <svg class="liq liq--b" viewBox="0 0 400 400"><path d="M60 210C20 110 120 30 220 50s170 70 150 180-110 150-210 130S90 290 60 210Z"/><circle cx="52" cy="70" r="22"/><circle cx="98" cy="30" r="10"/></svg>
@@ -152,7 +164,7 @@
 
             <div class="cell cell--mini" data-cell="mini">
               <div class="cell__bg"></div>
-              <div class="cell__in mini"><p>Trascina una forma.<br>Torna da sola.</p></div>
+              <div class="cell__in mini"><p>Tocca una forma: viene avanti.<br>Lanciala: torna.</p></div>
             </div>
 
             <div class="cell cell--shake" data-cell="shake">
@@ -162,6 +174,20 @@
               </div>
             </div>
 
+          </div>
+          <!-- saracinesca: è il loader. Il banco è spento finché le sei forme non sono cadute -->
+          <div class="gate" id="gate" role="status" aria-label="Caricamento del banco">
+            <div class="gate__door" id="gateDoor">
+              <div class="gate__top">
+                <div>
+                  <p class="logo logo--gate" aria-hidden="true">Fucina<span class="logo__dot"><svg viewBox="0 0 24 24"><use href="#ico-spark"/></svg></span></p>
+                  <p class="gate__state" id="gateState">Banco spento</p>
+                  <p class="gate__forms"><b id="gateN">0</b>/6 forme sul banco</p>
+                </div>
+                <p class="gate__count" aria-hidden="true"><b id="gatePct">000</b><span>%</span></p>
+              </div>
+              <i class="gate__bar" id="gateBar"></i>
+            </div>
           </div>
         </div>
 
@@ -179,6 +205,7 @@
           <svg class="drop drop--b" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg>
           <svg class="drop drop--c" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg>
         </div>
+        <p class="zoomtag" id="zoomTag" aria-live="polite"></p>
       </div>
     </section>
 
@@ -231,7 +258,7 @@
       <header class="head">
         <p class="tag">03 · Attrezzi</p>
         <h2 class="head__t" data-split>Un banco solo, sei attrezzi.</h2>
-        <p class="head__p" data-reveal>La sfera passa e li accende uno alla volta. Puoi anche prenderla e lanciarla.</p>
+        <p class="head__p" data-reveal>La sfera rotola e li accende uno alla volta. Puoi anche prenderla e lanciarla.</p>
       </header>
       <div class="frame tools__frame" id="toolsFrame">
         <div class="tools__rail">
@@ -376,6 +403,7 @@
         </div>
         <div class="end__copy" id="endCopy">
           <h2 class="end__t">La cornice si chiude.<br>Le forme restano fuori.</h2>
+          <p class="end__hint">Prendile e lanciale.</p>
           <a class="btn btn--light" href="#top">Riaccendi il banco <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-arrow"/></svg></a>
         </div>
       </div>

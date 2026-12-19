@@ -1,7 +1,8 @@
 # FUCINA — Sei forme, sei mestieri
 
 Sito 7 della **Flat Depth Collection Vol. 03** (`docs/COLLECTION-VOL3.md`). Valgono le deroghe della collezione:
-nessun video, 3D simulato con piani CSS, brand di fantasia, nessun link esterno.
+nessun video, brand di fantasia, nessun link esterno. Dalla «passata wow» (vedi in fondo) le sei forme sono **3D vero** in
+Three.js; il layout resta piatto.
 
 ## Prompt del progetto
 
@@ -92,7 +93,71 @@ desktop dell'hero. Codice a barre, bollino con testo sul bordo, frecce, campioni
   cornice che si inclina, FLIP) è leggibile su desktop e mobile. Limiti:
   - durante il FLIP lo sfondo delle celle scala e il raggio viene ricalcolato a ogni passo (`border-radius`, una proprietà di
     paint su 6-9 elementi): non è solo transform/opacity in senso stretto;
-  - le forme sono una vista sola per oggetto: ruotano sul piano, non cambiano faccia;
   - su touch il trascinamento parte solo con un gesto orizzontale (`touch-action: pan-y`), altrimenti la pagina scorre;
-  - a metà del FLIP dell'hero le celle sono vuote per un tratto (i contenuti A e B si danno il cambio);
   - fluidità misurata solo in Chromium headless, non su dispositivi reali.
+
+## Passata wow (19/12/2026)
+
+Richiesta del committente dopo la prima consegna (testuale): «Molto carini, ma devono essere migliorati drasticamente per avere
+l'effetto wow. […] Devi migliorare drasticamente tutti i loading, proprio per avere un effetto strategico, e incredibile
+l'apertura del sito. […] sono progetti molto statici. Carini come UI, ma a livello di UX non spaccano».
+UI, palette, font e testi sono rimasti; è cambiato ciò che succede.
+
+### Le sei forme in 3D vero (`forme.js`)
+
+- Strada scelta: **procedurale in codice**, nessun GLB e nessuna immagine nuova. `forme.js` pesa 10 KB; Three.js r170 è in
+  `_shared/vendor/` (import map `three` e `three/addons/`, serve solo `BufferGeometryUtils`).
+- Geometrie (raggio circa 1, colori nei vertici, un solo `MeshStandardMaterial` opaco per tutte):
+  stella e fiore sono «cuscini» costruiti da un contorno polare sfumato con sezione ellittica (due metà che condividono il bordo);
+  la sfera ha fasce colorate (senza un disegno non si vedrebbe rotolare); il disco è tornito con 40 costole sul fianco;
+  il cubo è un box con spigoli arrotondati e un riquadro chiaro per faccia; l'anello è un toro.
+- Scena ortografica misurata in pixel CSS su una tela trasparente fissa (`#gl`, sopra la pagina e sotto il dock). Ogni forma ha
+  una maniglia DOM invisibile (`.blob`) che ne decide posto e misura e riceve puntatore e tocco: la tela la legge a ogni
+  fotogramma (`getBoundingClientRect`), quindi le forme seguono pin, celle inclinate e carte ruotate senza altra logica.
+- Ombra piena: la stessa geometria, nera, schiacciata su un piano dietro la forma e spostata in basso a destra.
+- Movimento: velocità angolare per forma. Girano in continuo sull'asse verticale (più svelte di taglio, più lente di faccia),
+  una coppia di richiamo le raddrizza, lo scroll le fa ribaltare, la sfiorata col mouse e il trascinamento le girano nel verso
+  del gesto, con inerzia.
+- Fisica leggera (tutte le scene tranne il finale): ogni forma è legata al suo posto da una molla; si lancia, rimbalza sui bordi
+  dello schermo e sulle altre forme della scena (urti tra cerchi, solo impulso) e torna a posto.
+- Primo piano (hero): un tocco su una forma la porta al centro, grande; lì il trascinamento la gira soltanto. Tocco, `Esc`,
+  clic altrove o scroll la rimettono a posto.
+- Prestazioni: `devicePixelRatio` massimo 2 (1,5 su mobile), nessun postprocessing, si disegnano solo le forme delle scene in vista.
+- Senza WebGL o con `?nowebgl`: tornano i ritagli WebP della prima versione, con la stessa apertura e la stessa fisica.
+
+### Apertura
+
+Il loader è il banco spento: fondo scuro, cornice nera con la saracinesca abbassata, logo, stato e contatore. Il contatore è
+vero (font, modulo 3D, sei geometrie, compilazione degli shader; senza WebGL le dodici immagini) con durata minima di 1,6 s e
+tetto a 6 s. A ogni settimo di avanzamento cade una forma dall'alto, rimbalza e accende una lettera di «ACCESA» (sei forme, sei
+lettere: la parola è già il titolo dell'hero, nello stesso punto). Alla sesta: la cornice si comprime e l'insegna sfarfalla
+(anticipo), la saracinesca sale, un disco di luce lilla si allarga dal centro e le forme saltano (colpo), poi celle, liquidi,
+testi e dock entrano a cascata (assestamento). Clic, tasto, rotella o tocco saltano l'apertura. Con movimento ridotto non c'è.
+
+### Scene
+
+| Scena | Cosa è cambiato |
+|---|---|
+| `hero` | forme 3D, primo piano al tocco, «Scuoti» ora dà impulsi veri; nel FLIP i contenuti A e B si scalano l'uno nell'altro in dissolvenza incrociata: niente più celle vuote a metà |
+| `categorie` | stesso FLIP senza buco; la forma della riga attiva cresce e gira più svelta |
+| `strumenti` | ora è pinned (200%): la sfera percorre tutti e sei i tondi e rotola davvero (angolo = spazio / raggio) |
+| `passi` | forme 3D agganciate alle carte; quando una carta atterra la sua forma prende un colpo e gira |
+| `creativi` | forme 3D; girando la cella la forma salta sull'angolo con un giro |
+| `fine` | la cornice chiusa diventa un piedistallo; le forme piovono e si ammucchiano con fisica vera (gravità, urti tra cerchi con correzione di posizione, pavimento, pareti, piedistallo) e si prendono e si lanciano |
+
+In più: titoli che si piegano con la velocità dello scroll, pulsanti magnetici, cursore con stato «afferra».
+
+### Crediti Higgsfield
+
+Zero: nessuna immagine e nessun modello generati in questa passata.
+
+### Limiti noti
+
+- Tra una scena e l'altra non c'è una vera trasformazione (restano blocchi che si succedono).
+- Su touch lo scroll nativo non passa da Lenis: nelle scene non pinned (`creativi`) le forme possono seguire le celle con un
+  fotogramma di ritardo.
+- Le forme stanno sempre davanti al DOM (una sola tela sopra la pagina): non passano dietro al testo.
+- Gli urti sono tra cerchi: stella, fiore e cubo si toccano con la sagoma approssimata.
+- Durante il FLIP resta il ricalcolo di `border-radius` sullo sfondo delle celle (come prima).
+- Maniglie non raggiungibili da tastiera (come prima); il contenuto resta tutto leggibile senza interagire con le forme.
+- Fluidità verificata solo in Chromium headless con GPU software: su dispositivi reali non è stata misurata.
