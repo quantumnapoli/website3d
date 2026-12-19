@@ -333,6 +333,156 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "vano",
+      "name": "VANO",
+      "sector": "art",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "galleria di arte digitale · brand di fantasia",
+      "concept": "Un corridoio a fil di ferro: otto opere su pareti, soffitto e pavimento che si staccano dal muro e vengono incontro a chi cammina.",
+      "colors": {
+        "bg": "#0a0a0b",
+        "fg": "#efece4",
+        "accent": "#ff4a1c"
+      }
+    },
+    {
+      "slug": "pila",
+      "name": "PILA",
+      "sector": "design",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "studio di web design · brand di fantasia",
+      "concept": "Una pila di dieci schermate in prospettiva che si ribaltano una a una verso chi guarda, tra blocchi pastello che si staccano dal foglio.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0b0b0b",
+        "accent": "#c9b8ff"
+      }
+    },
+    {
+      "slug": "tondo",
+      "name": "TONDO",
+      "sector": "home",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "sedute imbottite · brand di fantasia",
+      "concept": "La poltrona sta dentro la parola: dietro una lettera, davanti a un'altra, gira per viste e cambia colore.",
+      "colors": {
+        "bg": "#1c43de",
+        "fg": "#ffffff",
+        "accent": "#d4351c"
+      }
+    },
+    {
+      "slug": "eco",
+      "name": "ECO",
+      "sector": "audio",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "cuffie · brand di fantasia",
+      "concept": "Tre lettere enormi fatte di dischi: la figura infila la testa nella C, esce dal foglio e il disco O diventa la scena dopo.",
+      "colors": {
+        "bg": "#eae3d2",
+        "fg": "#111112",
+        "accent": "#1e4fcc"
+      }
+    },
+    {
+      "slug": "nuvola",
+      "name": "NUVOLA",
+      "sector": "beverage",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "bevande vegetali · brand di fantasia",
+      "concept": "La bottiglia sta tra le due parole del titolo che cola, gira per viste con scroll e puntatore e si rovescia: il latte riempie lo schermo e diventa la scena dopo.",
+      "colors": {
+        "bg": "#1b3bff",
+        "fg": "#fff7e6",
+        "accent": "#ffd21f"
+      }
+    },
+    {
+      "slug": "mazzo",
+      "name": "MAZZO",
+      "sector": "portfolio",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "portfolio di un motion designer · brand di fantasia",
+      "concept": "Dieci progetti come carte da gioco: una ruota con spessore che gira con scroll e trascinamento, la carta in cima si solleva, si gira e viene a tutto schermo.",
+      "colors": {
+        "bg": "#d7d7d4",
+        "fg": "#0c0c0c",
+        "accent": "#f5140c"
+      }
+    },
+    {
+      "slug": "fucina",
+      "name": "FUCINA",
+      "sector": "creative-platform",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "piattaforma per creativi · brand di fantasia",
+      "concept": "Bento neo-brutalista che si inclina e si riassetta mentre sei forme gonfie escono dalla cornice e proiettano ombra sul layout.",
+      "colors": {
+        "bg": "#cdbdf2",
+        "fg": "#0d0d0d",
+        "accent": "#ff5a1f"
+      }
+    },
+    {
+      "slug": "orbita",
+      "name": "ORBITA",
+      "sector": "design",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "collezione di oggetti · brand di fantasia",
+      "concept": "Cinque oggetti su un nastro curvo che si piega a clessidra ai bordi, si apre in scheda a tutto schermo e visto dall'alto diventa un anello piatto.",
+      "colors": {
+        "bg": "#efeff1",
+        "fg": "#111112",
+        "accent": "#ef320e"
+      }
+    },
+    {
+      "slug": "lume",
+      "name": "LUME",
+      "sector": "finance",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "carta di pagamento · brand di fantasia",
+      "concept": "File di carte in piedi in CSS 3D: si alzano al passaggio, la camera le percorre, quella scelta viene in primo piano e si gira.",
+      "colors": {
+        "bg": "#0a0a09",
+        "fg": "#f3efe6",
+        "accent": "#24506b"
+      }
+    },
+    {
+      "slug": "piega",
+      "name": "PIEGA",
+      "sector": "bike",
+      "collection": "vol-03",
+      "status": "wip",
+      "lab": false,
+      "category": "bici pieghevoli · brand di fantasia",
+      "concept": "Carosello su bianco: la bici scelta si stacca dal foglio su un pannello pieno che si allarga a configuratore.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1d2452",
+        "accent": "#f0443c"
+      }
     }
   ]
 }
