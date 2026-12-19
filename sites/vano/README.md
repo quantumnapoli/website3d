@@ -45,10 +45,10 @@ E, per tutta la collezione:
 
 | # | Scena (`id`) | Scroll | Cosa succede | Tipografia |
 |---|---|---|---|---|
-| 1 | `ingresso` | 0-100vh | Le quattro lettere arrivano dal fondo; la camera parte e le attraversa | Titolo in basso a sinistra, reveal per riga |
-| 2 | `corridoio` | 800vh | Otto opere: destra, sinistra, soffitto, sinistra, destra, pavimento, destra, sinistra. A metà la sala diventa chiara | Titolo dell'opera che cambia, conteggio, tacche a destra |
+| 1 | `ingresso` | 0-100vh | Apertura tracciata dal contatore, lettere che si accendono, scatto della camera; poi la camera le attraversa | Titolo in basso a sinistra, reveal per riga |
+| 2 | `corridoio` | 900vh | Vuoto sotto i piedi, mezzo giro di avvitamento. Otto opere: destra, sinistra, soffitto, sinistra, destra, pavimento, destra, sinistra. A metà la sala diventa chiara | Titolo dell'opera che cambia, conteggio, tacche a destra |
 | 3 | scheda | al tocco | L'opera vola in primo piano piegandosi; il resto si attenua; scheda con tecnica, formato, posizione | Titolo grande, righe di specifiche |
-| 4 | `indice` | 170vh | Parete di fondo con le otto opere in miniatura, toccabili | "Tutte insieme, per una volta." |
+| 4 | `indice` | 260vh | Parete di fondo con le otto opere in miniatura, toccabili; poi la parete si frantuma e la camera passa oltre | "Tutte insieme, per una volta." |
 | 5 | `uscita` | 100vh | Un foglio di colore pieno copre il corridoio | Titolo a parole, elenco delle opere |
 
 Indice a tutto schermo dal pulsante in alto: porta alla campata dell'opera scelta.
@@ -84,11 +84,39 @@ Peso totale di `media/`: meno di 1 MB.
 - [x] Screenshot desktop e mobile guardati (ingresso, cinque opere, apertura, indice, cambio luce, parete di fondo)
 - [ ] Video: non previsto (deroga)
 
+## Passata wow (19/12/2026)
+
+Il committente ha giudicato la prima versione "carina ma statica". UI, palette, font e testi sono rimasti; è cambiato ciò che succede.
+
+- **Apertura** (loader e ingresso sono la stessa scena WebGL, senza tagli): schermo nero, un contatore vero (font + otto immagini,
+  durata minima 1,6 s, massimo 6 s) traccia il corridoio dal punto di fuga verso chi guarda; al 100 le lettere V-A-N-O si
+  accendono una alla volta in fondo, la camera arretra, poi scatta dentro il corridoio (campo che si allarga, scie), supera di
+  poco il punto d'arrivo e si assesta. Il contatore esce verso l'alto e al suo posto sale il titolo. Si salta con clic, tasto o
+  rotella (la sequenza corre a 4×). Con `prefers-reduced-motion`: circa mezzo secondo, niente scatto.
+- **Corridoio con eventi**: curve più decise; tra la seconda e la quarta opera il pavimento sparisce (resta una passerella sopra
+  un pozzo, linee in colore di segnale); tra la quarta e la sesta il corridoio si avvita di mezzo giro e la camera con lui;
+  la velocità di scroll allarga il campo visivo, stira scie lungo le pareti, piega le opere e inclina il titolo.
+- **Opere**: sono scatole, tre a spessore (Alveare, Erbario, Vetro acceso) con fianchi e retro pieni. Al passaggio si staccano
+  dal muro, si girano verso chi passa e lasciano sul muro un'ombra piena in colore di segnale. All'apertura l'opera vola al
+  centro piegandosi, la camera le fa un giro completo attorno, poi l'opera si accosta alla scheda.
+- **Finale**: i 40 pannelli della parete di fondo si riempiono, si staccano insieme alle otto miniature e la camera li attraversa;
+  lo spazio oltre la parete è del colore dell'uscita, che così arriva senza stacco.
+- **Puntatore**: sguardo con più escursione, trascinamento per girare la testa (su touch trascinamento orizzontale), etichetta
+  del cursore con stati ("Apri", "Gira"), pulsanti magnetici, anello di conferma al clic, titolo dell'opera che entra per lettera.
+- **3D**: nessun modello generato né nuovo file: non c'è un prodotto, l'oggetto è lo spazio. Tutto procedurale in `main.js`
+  (linee con shader proprio per tracciamento, nebbia e scie; scatole con shader di piega). Nessun postprocessing.
+- **Crediti Higgsfield spesi in questa passata**: 0. Nessuna immagine nuova.
+- **Struttura**: `corridoio` 900vh, `indice` 260vh (arrivo alla parete, sosta, frantumazione). `window.__vano` conservato
+  (in più: `panels`, `intro`, `head`, `goTo`, `scrollForZ`).
+
 ## Stato e note
 
 - Stato: completo in locale, non pubblicato.
 - Limiti: gli screenshot sono fatti con GPU software, la fluidità su hardware reale non è stata misurata. Su telefono in verticale
   le miniature della parete di fondo sono piccole (restano toccabili e si aprono grandi). Le linee sono a 1 px: su schermi molto
   densi risultano sottili.
+- Limiti della passata wow: nel tratto avvitato la camera ruota con il corridoio, a scroll molto veloce può dare fastidio (con
+  reduced motion lo scroll non ha inerzia ma la rotazione resta). Chiudendo una scheda a metà giro la camera torna di colpo al suo posto.
+  Senza WebGL la griglia di ripiego compare dopo il foglio d'uscita (comportamento precedente, non toccato).
 - Autovalutazione: impatto visivo 9, originalità 7 (la struttura segue da vicino il riferimento, come richiesto), animazioni 9,
   qualità media 8, fluidità scroll non misurata su hardware reale, mobile 8, storytelling 8, complessivo 8,5.

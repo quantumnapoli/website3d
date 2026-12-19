@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="is-intro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +22,6 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>VANO</span><div class="loader__bar"><i></i></div></div></div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
@@ -50,13 +49,15 @@
     <ol class="ticks" id="ticks" aria-hidden="true"></ol>
   </div>
 
-  <div class="tag" id="tag" aria-hidden="true"><i></i>Apri</div>
+  <div class="tag" id="tag" aria-hidden="true"><i></i><span id="tagText">Apri</span></div>
+  <div class="ping" id="ping" aria-hidden="true"></div>
 
   <main id="top">
     <section class="s-ingresso" id="ingresso">
       <div class="intro">
-        <h1 class="intro__title" aria-label="VANO"><span data-in>Un corridoio,</span> <span data-in>otto opere.</span></h1>
-        <p class="intro__text" data-in>VANO è una galleria di arte digitale dove non si sfoglia: si cammina. Scorri per avanzare, tocca un'opera per staccarla dal muro.</p>
+        <p class="intro__count" id="count" aria-hidden="true"><span class="intro__mask"><span id="countNum">000</span></span><span class="intro__load">Traccio il corridoio</span></p>
+        <h1 class="intro__title" aria-label="VANO. Un corridoio, otto opere."><span class="ln"><span data-line>Un corridoio,</span></span> <span class="ln"><span data-line>otto opere.</span></span></h1>
+        <p class="intro__text" data-in>VANO è una galleria di arte digitale dove non si sfoglia: si cammina. Scorri per avanzare, trascina per guardarti intorno, tocca un'opera per staccarla dal muro.</p>
         <p class="intro__hint" data-in><span class="intro__line"></span>Scorri per entrare</p>
       </div>
     </section>

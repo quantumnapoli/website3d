@@ -19,6 +19,7 @@ html[data-theme="light"] {
 html { background: var(--bg); }
 body { background: var(--bg); color: var(--fg); font-family: var(--display); transition: background-color .9s, color .9s; }
 body.is-pointing { cursor: pointer; }
+body.is-grabbing { cursor: grabbing; }
 ::selection { background: var(--signal); color: #0a0a0b; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 
@@ -43,13 +44,24 @@ body.is-pointing { cursor: pointer; }
 /* ---------- sezioni: sono lo spazio che lo scroll percorre ---------- */
 main { pointer-events: none; }
 .s-ingresso { height: 100vh; height: 100svh; }
-.s-corridoio { height: 800vh; }
-.s-indice { height: 170vh; }
+.s-corridoio { height: 900vh; }
+.s-indice { height: 260vh; }
 
 /* testo d'ingresso, fisso in basso a sinistra finché la camera non parte */
 .intro { position: fixed; left: var(--pad); bottom: var(--pad); z-index: 5; max-width: min(560px, calc(100vw - 2 * var(--pad))); will-change: transform, opacity; }
 .intro__title { margin: 0; font-weight: 800; font-size: clamp(40px, 6.4vw, 104px); line-height: .92; letter-spacing: -.035em; }
 .intro__title span { display: block; }
+.intro__title .ln { overflow: hidden; padding: .06em 0 .1em; margin: -.06em 0 -.1em; }
+
+/* apertura: il contatore occupa il posto del titolo e gli lascia il passo */
+.intro__count { position: absolute; left: 0; bottom: 0; margin: 0; display: grid; gap: 14px; }
+.intro__mask { display: block; overflow: hidden; font-weight: 800; font-size: clamp(72px, 11vw, 176px); line-height: .86; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.intro__mask span { display: block; will-change: transform; }
+.intro__load { display: flex; align-items: center; gap: 10px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.intro__load::before { content: ""; width: 8px; height: 8px; background: var(--signal); }
+.is-intro .intro__title [data-line], .is-intro .intro [data-in], .is-intro .nav, .is-intro .hud { opacity: 0; }
+.is-intro, .is-intro body { overflow: hidden; }
+.no-webgl .intro__count { display: none; }
 .intro__text { margin: 20px 0 0; max-width: 38ch; font: 500 clamp(15px, 1.25vw, 18px)/1.45 var(--display); color: var(--mute); }
 .intro__hint { margin: 26px 0 0; display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .intro__line { width: 44px; height: 1px; background: var(--signal); transform-origin: left; animation: pull 2.2s cubic-bezier(.6, 0, .2, 1) infinite; }
@@ -61,7 +73,8 @@ main { pointer-events: none; }
 .hud__work.is-on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 .hud__count { margin: 0 0 10px; font: 500 12px/1 var(--mono); letter-spacing: .14em; color: var(--mute); }
 .hud__count span { color: var(--fg); }
-.hud__title { margin: 0; font-weight: 800; font-size: clamp(44px, 7vw, 112px); line-height: .9; letter-spacing: -.04em; text-wrap: balance; }
+.hud__title .w { padding-top: .14em; margin-top: -.14em; }
+.hud__title { transform-origin: 0 100%; will-change: transform; margin: 0; font-weight: 800; font-size: clamp(44px, 7vw, 112px); line-height: .9; letter-spacing: -.04em; text-wrap: balance; }
 .hud__meta { margin: 16px 0 0; display: flex; align-items: center; gap: 10px; font: 500 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
 .hud__meta i, .sheet__kicker i, .tag i { width: 8px; height: 8px; flex: none; background: var(--signal); }
 .hud__open { pointer-events: auto; margin-top: 20px; min-height: 44px; padding: 0 18px; border: 1px solid var(--rule); border-radius: 999px; font: 500 13px/1 var(--mono); letter-spacing: .04em; background: var(--bg); transition: background-color .25s, color .25s, border-color .25s; }
@@ -80,6 +93,8 @@ main { pointer-events: none; }
 .tag { position: fixed; left: 0; top: 0; z-index: 30; margin: 14px 0 0 14px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; border-radius: 999px; background: var(--fg); color: var(--bg); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .tag.is-on { opacity: 1; }
 @media (hover: none) { .tag { display: none; } }
+/* anello di conferma al clic su un'opera */
+.ping { position: fixed; left: 0; top: 0; z-index: 30; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 2px solid var(--signal); border-radius: 50%; pointer-events: none; opacity: 0; visibility: hidden; }
 
 /* parete di fondo */
 .wall { position: fixed; left: var(--pad); top: calc(var(--pad) + 76px); z-index: 5; max-width: 420px; opacity: 0; visibility: hidden; }
@@ -122,7 +137,7 @@ main { pointer-events: none; }
 .exit { padding: clamp(90px, 14vh, 160px) var(--pad) 40px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; row-gap: 28px; }
 .exit__title { grid-column: 1 / span 10; margin: 0; font-weight: 800; font-size: clamp(44px, 8.4vw, 150px); line-height: .9; letter-spacing: -.045em; }
 .exit__text { grid-column: 1 / span 5; margin: 0; max-width: 40ch; font: 500 clamp(16px, 1.4vw, 20px)/1.45 var(--display); }
-.exit__btn { grid-column: 1 / span 5; justify-self: start; display: inline-flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 26px; border-radius: 999px; background: #0a0a0b; color: #efece4; text-decoration: none; font: 500 15px/1 var(--mono); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.exit__btn { grid-column: 1 / span 5; justify-self: start; display: inline-flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 26px; border-radius: 999px; background: #0a0a0b; color: #efece4; text-decoration: none; font: 500 15px/1 var(--mono); }
 .exit__btn svg { width: 20px; height: 20px; transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
 @media (hover: hover) { .exit__btn:hover svg { transform: translateY(-4px); } }
 .exit__list { grid-column: 8 / -1; grid-row: 3 / span 2; margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 24px; font: 500 15px/1 var(--display); }
