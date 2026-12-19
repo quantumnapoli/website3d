@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TONDO · Sedute imbottite senza uno spigolo</title>
+  <meta name="description" content="Tondo, concept dimostrativo: sedute imbottite disegnate come una lettera. La poltrona sta dentro la parola, gira per viste e cambia colore.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="TONDO · Sedute imbottite senza uno spigolo">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%231c43de'/><circle cx='32' cy='32' r='11' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/v0.webp">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl data-color="blu">
+  <div class="loader"><div class="loader__inner"><span>tondo</span><div class="loader__bar"><i></i></div></div></div>
+  <a class="skip" href="#modelli">Salta ai modelli</a>
+
+  <!-- tacca: stessa curva per tutte le cornici del sito -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <symbol id="tacca" viewBox="0 0 340 56" preserveAspectRatio="none">
+        <path d="M0 0C40 0 26 56 66 56H274C314 56 300 0 340 0Z"/>
+      </symbol>
+      <symbol id="tacca-lato" viewBox="0 0 40 150" preserveAspectRatio="none">
+        <path d="M0 0C0 30 40 28 40 56V94C40 122 0 120 0 150Z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main id="top">
+
+    <!-- 1. HERO: la poltrona dentro la parola. Pinned: lo scroll la fa girare per viste -->
+    <section class="hero" id="hero">
+      <div class="hero__stage">
+        <div class="frame" aria-hidden="true"></div>
+
+        <!-- piano dietro: pannello pieno, lettere dietro, ombra della poltrona (tutto ritagliato dal pannello) -->
+        <div class="inpanel">
+          <h1 class="word word--back" aria-label="tondo"><span class="word__in" data-depth="-0.7" aria-hidden="true">ton<span class="ghost">do</span></span></h1>
+          <div class="chairbox chairbox--shadow" aria-hidden="true"><i class="chair__shadow" id="chairShadow"></i></div>
+        </div>
+
+        <!-- tacche della cornice -->
+        <svg class="notch notch--top" aria-hidden="true"><use href="#tacca"/></svg>
+        <svg class="notch notch--bottom" aria-hidden="true"><use href="#tacca"/></svg>
+        <svg class="notch notch--left" aria-hidden="true"><use href="#tacca-lato"/></svg>
+        <svg class="notch notch--right" aria-hidden="true"><use href="#tacca-lato"/></svg>
+
+        <!-- piano della poltrona: esce dal pannello -->
+        <div class="chairbox chairbox--main">
+          <div class="chair" id="chair" data-depth-chair tabindex="0" role="slider" aria-label="Poltrona Tondo: gira la vista" aria-valuemin="0" aria-valuemax="315" aria-valuenow="0" aria-valuetext="vista frontale">
+            <div class="chair__frames" id="chairFrames"></div>
+            <div class="spots" id="spots">
+              <button class="spot" style="--x:24%;--y:26%" aria-expanded="false" aria-controls="tip1" aria-label="Rivestimento"><i></i></button>
+              <p class="tip" id="tip1" style="--x:24%;--y:26%">Velluto a pelo corto, sfoderabile con una sola cerniera.</p>
+              <button class="spot" style="--x:63%;--y:55%" aria-expanded="false" aria-controls="tip2" aria-label="Seduta"><i></i></button>
+              <p class="tip tip--r" id="tip2" style="--x:63%;--y:55%">Schiuma a tre densità: cede piano, torna su da sola.</p>
+              <button class="spot" style="--x:13%;--y:84%" aria-expanded="false" aria-controls="tip3" aria-label="Appoggio"><i></i></button>
+              <p class="tip" id="tip3" style="--x:13%;--y:84%">Niente piedi. Il tubo arriva fino a terra.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- piano davanti: le lettere che coprono la poltrona -->
+        <div class="word word--front" aria-hidden="true"><span class="word__in" data-depth="0.9"><span class="ghost">ton</span>do</span></div>
+
+        <!-- interfaccia -->
+        <a class="logo" href="#top" aria-label="Tondo, torna all'inizio">tondo<i>.</i></a>
+        <nav class="pills pills--l" aria-label="Sezioni">
+          <a class="pill" href="#modelli">Modelli</a>
+          <a class="pill" href="#materiali">Materiali</a>
+        </nav>
+        <nav class="pills pills--r" aria-label="Altre sezioni">
+          <a class="pill" href="#misure">Misure</a>
+          <a class="pill" href="#colori">Colori</a>
+        </nav>
+
+        <div class="hero__copy">
+          <p>Sedute imbottite senza uno spigolo. Le disegniamo come si disegna una lettera: un tratto solo, pieno, tondo.</p>
+          <a class="btn" href="#modelli" data-magnet><span>Guarda i modelli</span></a>
+        </div>
+
+        <div class="hero__side">
+          <div class="swatches" role="group" aria-label="Scegli il colore">
+            <span class="swatches__label">Scegli il colore</span>
+            <button class="swatch" data-set="blu" aria-pressed="true" aria-label="Blu Piscina" style="--s:#1c43de"></button>
+            <button class="swatch" data-set="rosso" aria-pressed="false" aria-label="Rosso Pomodoro" style="--s:#d4351c"></button>
+            <button class="swatch" data-set="verde" aria-pressed="false" aria-label="Verde Prato" style="--s:#0b7a48"></button>
+          </div>
+          <div class="card" data-depth="1.6">
+            <p class="card__deg"><span id="deg">000</span>°</p>
+            <p class="card__txt"><strong>Girala.</strong> Scorri oppure trascina la poltrona: fa un giro completo.</p>
+          </div>
+        </div>
+
+        <button class="turn turn--prev" data-turn="-1" aria-label="Vista precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button class="turn turn--next" data-turn="1" aria-label="Vista successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+        <a class="down" href="#idea" aria-label="Scendi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 13 12 19.5 18.5 13"/></svg></a>
+      </div>
+    </section>
+
+    <!-- 2. IDEA: il pouf rotola tra le righe, davanti a una e dietro all'altra -->
+    <section class="idea" id="idea">
+      <p class="eyebrow" data-reveal>L'idea</p>
+      <div class="idea__lines">
+        <p class="idea__line idea__line--1" data-split>Niente spigoli.</p>
+        <div class="idea__obj" aria-hidden="true">
+          <i class="hardshadow" style="--img:url(media/pouf.webp)"></i>
+          <span class="tinted" style="--img:url(media/pouf.webp)"><img src="media/pouf.webp" alt="" width="942" height="619" decoding="async"><i></i></span>
+        </div>
+        <p class="idea__line idea__line--2" data-split>Niente gambe.</p>
+        <p class="idea__line idea__line--3" data-split>Solo curve.</p>
+      </div>
+      <p class="idea__txt" data-reveal>Una seduta Tondo è un tubo imbottito piegato una volta sola. Non ha un davanti severo né un dietro da nascondere: sta bene in mezzo alla stanza, da qualunque lato la guardi.</p>
+    </section>
+
+    <!-- 3. MODELLI: tre fogli che scorrono di lato, le sedute sbordano e corrono più dei fogli -->
+    <section class="models" id="modelli">
+      <div class="models__pin">
+        <header class="models__head">
+          <p class="eyebrow">I modelli</p>
+          <h2 data-split>Tre taglie di tondo.</h2>
+        </header>
+        <div class="models__track" id="track">
+          <article class="model">
+            <div class="model__sheet">
+              <span class="model__no">01</span>
+              <h3 class="model__name">Tondo</h3>
+              <p class="model__txt">La poltrona. Un arco solo fa da schienale, braccioli e gambe.</p>
+              <dl class="model__specs"><div><dt>Misure</dt><dd>96 × 84 × 78 cm</dd></div><div><dt>Prezzo</dt><dd>890 €</dd></div></dl>
+            </div>
+            <div class="model__obj" data-speed="1">
+              <i class="hardshadow" style="--img:url(media/v45.webp)"></i>
+              <span class="tinted" style="--img:url(media/v45.webp)"><img src="media/v45.webp" alt="Poltrona Tondo vista di tre quarti" width="1040" height="900" loading="lazy" decoding="async"><i></i></span>
+            </div>
+          </article>
+          <article class="model">
+            <div class="model__sheet">
+              <span class="model__no">02</span>
+              <h3 class="model__name">Tondone</h3>
+              <p class="model__txt">Il divano a due posti. Tre rotoli per la schiena, due per le braccia.</p>
+              <dl class="model__specs"><div><dt>Misure</dt><dd>178 × 92 × 76 cm</dd></div><div><dt>Prezzo</dt><dd>1.640 €</dd></div></dl>
+            </div>
+            <div class="model__obj model__obj--wide" data-speed="1.25">
+              <i class="hardshadow" style="--img:url(media/sofa.webp)"></i>
+              <span class="tinted" style="--img:url(media/sofa.webp)"><img src="media/sofa.webp" alt="Divano Tondone a due posti" width="1052" height="587" loading="lazy" decoding="async"><i></i></span>
+            </div>
+          </article>
+          <article class="model">
+            <div class="model__sheet">
+              <span class="model__no">03</span>
+              <h3 class="model__name">Tondino</h3>
+              <p class="model__txt">Il pouf. Poggiapiedi, sgabello, posto in più quando arriva gente.</p>
+              <dl class="model__specs"><div><dt>Misure</dt><dd>Ø 72 × 38 cm</dd></div><div><dt>Prezzo</dt><dd>290 €</dd></div></dl>
+            </div>
+            <div class="model__obj model__obj--low" data-speed="1.5">
+              <i class="hardshadow" style="--img:url(media/pouf.webp)"></i>
+              <span class="tinted" style="--img:url(media/pouf.webp)"><img src="media/pouf.webp" alt="Pouf Tondino" width="942" height="619" loading="lazy" decoding="async"><i></i></span>
+            </div>
+          </article>
+        </div>
+        <div class="models__bar" aria-hidden="true"><i id="trackBar"></i></div>
+      </div>
+    </section>
+
+    <!-- 4. MATERIALI: il cuscino visto dall'alto si inclina e gli strati si staccano dal foglio -->
+    <section class="layers" id="materiali">
+      <div class="layers__pin">
+        <div class="layers__copy">
+          <p class="eyebrow">I materiali</p>
+          <h2 data-split>Sotto il velluto.</h2>
+          <ol class="layers__list" id="layerList">
+            <li><b>Velluto</b><span>Pelo corto, tinto in filo. Si sfodera e va in lavatrice a 30°.</span></li>
+            <li><b>Ovatta</b><span>Uno strato morbido che arrotonda ogni bordo.</span></li>
+            <li><b>Schiuma</b><span>Tre densità incollate a freddo: soffice sopra, ferma sotto.</span></li>
+            <li><b>Telaio</b><span>Tubo d'acciaio curvato in un pezzo solo, senza saldature a vista.</span></li>
+          </ol>
+        </div>
+        <div class="layers__scene" aria-hidden="true">
+          <div class="stack" id="stack">
+            <div class="sheet sheet--4"><svg viewBox="0 0 300 220"><rect x="14" y="14" width="272" height="192" rx="96" fill="none" stroke="currentColor" stroke-width="14"/><path d="M110 16v188M190 16v188" stroke="currentColor" stroke-width="8" fill="none"/></svg></div>
+            <div class="sheet sheet--3"></div>
+            <div class="sheet sheet--2"></div>
+            <div class="sheet sheet--1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MISURE: il disegno tecnico si corica e la poltrona si alza dal foglio -->
+    <section class="sizes" id="misure">
+      <div class="sizes__pin">
+        <header class="sizes__head">
+          <p class="eyebrow">Le misure</p>
+          <h2 data-split>Sta in 96 centimetri.</h2>
+          <p class="sizes__txt">Passa da una porta da 80 messa di taglio. La seduta è a 42 cm da terra: ci si alza senza spingere.</p>
+        </header>
+        <div class="sizes__scene">
+          <div class="plan" id="plan">
+            <svg class="plan__svg" viewBox="0 0 900 520" role="img" aria-label="Disegno tecnico della poltrona Tondo: pianta 96 per 84 centimetri, fianco alto 78 centimetri, seduta a 42 centimetri">
+              <g class="grid" stroke="currentColor" stroke-width="1" opacity=".22">
+                <path d="M0 65h900M0 130h900M0 195h900M0 260h900M0 325h900M0 390h900M0 455h900M75 0v520M150 0v520M225 0v520M300 0v520M375 0v520M450 0v520M525 0v520M600 0v520M675 0v520M750 0v520M825 0v520"/>
+              </g>
+              <!-- pianta -->
+              <g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+                <path d="M92 400V190a100 100 0 0 1 100-100h96a100 100 0 0 1 100 100v210h-78V196a22 22 0 0 0-22-22h-96a22 22 0 0 0-22 22v204Z"/>
+                <rect x="176" y="200" width="128" height="176" rx="40"/>
+              </g>
+              <g class="dim" stroke="currentColor" stroke-width="2" fill="none">
+                <path class="dimline" d="M92 446h296M92 436v20M388 436v20"/>
+                <path class="dimline" d="M46 90v310M36 90h20M36 400h20"/>
+              </g>
+              <text x="240" y="484" text-anchor="middle">96</text>
+              <text x="26" y="251" text-anchor="middle" transform="rotate(-90 26 245)">84</text>
+              <text class="lab" x="92" y="60">Pianta</text>
+              <!-- fianco: solo quote, il profilo lo fa la poltrona vera -->
+              <g class="dim" stroke="currentColor" stroke-width="2" fill="none">
+                <path class="dimline" d="M520 446h280M520 436v20M800 436v20"/>
+                <path class="dimline" d="M848 90v310M838 90h20M838 400h20"/>
+                <path class="dimline" d="M520 400h280" stroke-dasharray="8 8"/>
+              </g>
+              <text x="660" y="484" text-anchor="middle">84</text>
+              <text x="878" y="251" text-anchor="middle" transform="rotate(90 878 245)">78</text>
+              <text class="lab" x="520" y="60">Fianco</text>
+            </svg>
+            <div class="plan__chair" id="planChair">
+              <i class="hardshadow" style="--img:url(media/v90.webp)"></i>
+              <span class="tinted" style="--img:url(media/v90.webp)"><img src="media/v90.webp" alt="Poltrona Tondo vista di fianco" width="1040" height="900" loading="lazy" decoding="async"><i></i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. COLORI: tre tondi, la poltrona esce dal cerchio. Il tocco ridipinge tutto il sito -->
+    <section class="colors" id="colori">
+      <header class="colors__head">
+        <p class="eyebrow" data-reveal>I colori</p>
+        <h2 data-split>Tre colori. Uno alla volta.</h2>
+        <p class="colors__txt" data-reveal>Tocca un tondo: cambia la poltrona e cambia tutta la pagina.</p>
+      </header>
+      <div class="colors__row">
+        <button class="disc" data-set="blu" aria-pressed="true" style="--c:#1c43de;--lite:#5b7dff;--deep:#10248c">
+          <span class="disc__bg"></span>
+          <span class="disc__obj"><span class="tinted" style="--img:url(media/v45.webp)"><img src="media/v45.webp" alt="" width="1040" height="900" loading="lazy" decoding="async"><i></i></span></span>
+          <span class="disc__name">Blu Piscina</span>
+        </button>
+        <button class="disc" data-set="rosso" aria-pressed="false" style="--c:#d4351c;--lite:#ff6a4f;--deep:#8c1c0b">
+          <span class="disc__bg"></span>
+          <span class="disc__obj"><span class="tinted" style="--img:url(media/v0.webp)"><img src="media/v0.webp" alt="" width="1040" height="900" loading="lazy" decoding="async"><i></i></span></span>
+          <span class="disc__name">Rosso Pomodoro</span>
+        </button>
+        <button class="disc" data-set="verde" aria-pressed="false" style="--c:#0b7a48;--lite:#2fb878;--deep:#064a2b">
+          <span class="disc__bg"></span>
+          <span class="disc__obj disc__obj--flip"><span class="tinted" style="--img:url(media/v45.webp)"><img src="media/v45.webp" alt="" width="1040" height="900" loading="lazy" decoding="async"><i></i></span></span>
+          <span class="disc__name">Verde Prato</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. FINALE: la poltrona cade dentro l'ultima parola -->
+    <section class="end" id="finale">
+      <div class="end__stage">
+        <div class="frame" aria-hidden="true"></div>
+        <div class="inpanel">
+          <h2 class="word word--back word--end" aria-label="siediti"><span class="word__in" data-depth="-0.7" aria-hidden="true">sied<span class="ghost">iti</span></span></h2>
+          <div class="endbox" aria-hidden="true"><i class="hardshadow" id="endShadow" style="--img:url(media/v0.webp)"></i></div>
+        </div>
+        <svg class="notch notch--top" aria-hidden="true"><use href="#tacca"/></svg>
+        <svg class="notch notch--bottom" aria-hidden="true"><use href="#tacca"/></svg>
+        <div class="endbox endbox--main" id="endChair">
+          <span class="tinted" style="--img:url(media/v0.webp)"><img src="media/v0.webp" alt="Poltrona Tondo vista di fronte" width="1040" height="900" loading="lazy" decoding="async"><i></i></span>
+        </div>
+        <div class="word word--front word--end" aria-hidden="true"><span class="word__in" data-depth="0.9"><span class="ghost">sied</span>iti</span></div>
+        <span class="logo logo--end" aria-hidden="true">tondo<i>.</i></span>
+        <p class="end__txt">Nessuno showroom, nessun carrello: Tondo è un esercizio di stile. La poltrona però puoi girarla quanto vuoi.</p>
+        <a class="btn end__btn" href="#hero" data-magnet><span>Fai un altro giro</span></a>
+        <a class="down down--up" href="#top" aria-label="Torna in cima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11 12 4.5 18.5 11"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. TONDO è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+</body>
+</html>
