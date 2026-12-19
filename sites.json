@@ -503,6 +503,23 @@
         "fg": "#1d2452",
         "accent": "#f0443c"
       }
+    },
+    {
+      "slug": "brina",
+      "name": "BRINA",
+      "sector": "beverage",
+      "netlify": "brina-flat-depth-concept",
+      "siteId": "d2e9a574-7e4c-41d7-ae63-be94c7d627a1",
+      "url": "https://brina-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "tè frizzante · brand di fantasia",
+      "concept": "Una bottiglia 3D sdraiata al centro che gira davvero, si rialza e si stappa mentre i titoli le passano dietro e davanti.",
+      "colors": {
+        "bg": "#14110f",
+        "fg": "#efe6d6",
+        "accent": "#f39a1e"
+      }
     }
   ]
 }
