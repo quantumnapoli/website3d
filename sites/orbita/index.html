@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbita · Cinque oggetti in orbita</title>
+  <meta name="description" content="Orbita pubblica una collezione l'anno: cinque oggetti per la casa su un nastro che gira. Concept dimostrativo, brand di fantasia.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Orbita · Cinque oggetti in orbita">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23efeff1'/><ellipse cx='32' cy='32' rx='24' ry='12' fill='none' stroke='%23111' stroke-width='4'/><circle cx='50' cy='24' r='6' fill='%23ef320e'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span>Orbita</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Orbita, torna all'inizio">
+      <svg viewBox="0 0 44 24" width="44" height="24" aria-hidden="true"><ellipse cx="22" cy="12" rx="19" ry="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle class="nav__dot" cx="36" cy="6.4" r="3.6"/></svg>
+      <span>Orbita</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#nastro">Nastro</a><a href="#scheda">Scheda</a><a href="#anello">Anello</a>
+    </nav>
+    <span class="nav__edition">Collezione 01</span>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: il nastro curvo entra e gira da solo -->
+    <section class="hero drag-zone" id="hero">
+      <h1 class="hero__title inkline" data-ink>Cinque oggetti in orbita</h1>
+      <ul class="flat-row" aria-label="La collezione"></ul>
+      <div class="hero__foot">
+        <p class="hero__lead">Orbita pubblica una collezione l'anno. Cinque oggetti per la casa, in serie piccole, su un nastro che non smette di girare.</p>
+        <p class="label hero__hint"><span class="hint-arrow" aria-hidden="true">↔</span> Trascina il nastro, oppure scorri</p>
+      </div>
+    </section>
+
+    <!-- 2. NASTRO: sezione pinnata, il nastro rallenta su ogni oggetto -->
+    <section class="nastro" id="nastro" aria-label="Il nastro della collezione">
+      <div class="nastro__pin drag-zone">
+        <p class="nastro__name inkline" aria-live="polite"></p>
+        <div class="nastro__foot">
+          <p class="label nastro__caption"><span class="cap-n">01 / 05</span><span class="cap-mat"></span><span class="cap-price"></span></p>
+          <div class="nastro__ctrl">
+            <button class="round" type="button" data-step="-1" aria-label="Oggetto precedente">←</button>
+            <button class="pill" type="button" data-open>Apri la scheda</button>
+            <button class="round" type="button" data-step="1" aria-label="Oggetto successivo">→</button>
+          </div>
+          <ol class="nastro__ticks" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCHEDA: testo a sinistra, fotografia che sborda dalla sezione -->
+    <section class="scheda" id="scheda" aria-label="Scheda dell'oggetto">
+      <div class="sheet sheet--inline" data-sheet></div>
+      <div class="chips" role="group" aria-label="Scegli un oggetto"></div>
+    </section>
+
+    <!-- 4. ANELLO: il nastro visto dall'alto, piatto -->
+    <section class="anello" id="anello">
+      <div class="anello__pin">
+        <div class="anello__copy">
+          <p class="label" data-reveal>Vista dall'alto</p>
+          <h2 class="anello__title" data-split="words">Un anello, cinque fermate.</h2>
+          <p class="anello__lead" data-reveal>Visto da sopra il nastro è un cerchio chiuso. Ogni oggetto ci passa due volte per giro: scegline uno e l'anello te lo porta davanti.</p>
+          <ul class="anello__list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FINALE: l'anello si riapre in nastro e riparte -->
+    <section class="fine drag-zone" id="fine">
+      <p class="label" data-reveal>Collezione 01 · cinque oggetti</p>
+      <h2 class="fine__title" data-split>Il giro ricomincia.</h2>
+      <p class="fine__lead" data-reveal>Quando l'ultimo pezzo di una serie trova casa, quel posto sul nastro resta vuoto fino alla collezione dopo.</p>
+      <a class="pill pill--dark" href="#nastro" data-reveal>Torna al nastro</a>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo. ORBITA è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+
+  <!-- etichette che viaggiano con i pannelli (piano davanti) -->
+  <div class="tags" aria-hidden="true"></div>
+
+  <!-- scheda a tutto schermo aperta dal pannello centrale -->
+  <div class="overlay" role="dialog" aria-modal="true" aria-label="Scheda dell'oggetto" hidden data-lenis-prevent>
+    <div class="overlay__bg"></div>
+    <div class="sheet sheet--overlay" data-sheet></div>
+    <button class="pill pill--dark overlay__close" type="button">Chiudi la scheda</button>
+  </div>
+</body>
+</html>
