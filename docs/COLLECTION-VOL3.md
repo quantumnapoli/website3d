@@ -18,13 +18,13 @@ Sugli altri nove:
 
 ## Come questo prompt si concilia con le regole della repo
 
-Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF. Questo è il prompt di progetto dei dieci siti, quindi vince
+Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF. Questo è il prompt di progetto dei siti della collezione, quindi vince
 dove contraddice le regole generali.
 
 | Regola generale | Decisione per Vol. 03 | Motivo |
 |---|---|---|
 | Video Higgsfield MAGI-2 obbligatorio, scroll-driven (PROMPT-BASE, BRIEF §4-5) | **Nessun video** | "Non so se generare video, ma non credo" |
-| Scena Three.js narrativa obbligatoria | **3D simulato**: piani CSS in prospettiva, parallasse, inclinazioni, ritagli che escono dalla cornice. WebGL solo dove serve davvero (corridoio, nastro curvo) | "effetti che simulino il 3D", "tutto molto flat" |
+| Scena Three.js narrativa obbligatoria | **Pagina piatta, oggetto 3D reale**: impaginazione flat a piani; il prodotto eroe di ogni sito è un modello Three.js procedurale con materiali fisici (vedi «Terza passata») | prima "effetti che simulino il 3D", poi "li devi fare 3d reali" |
 | Foto e logo ufficiali del brand (BRIEF §2) | Brand **di fantasia**, logo originale in SVG/tipografia. Immagini generate con Higgsfield (`gpt_image_2_6_flare`) quando servono | "Se serve, crea delle immagini che poi puoi girare" |
 | Link al sito ufficiale, CTA (BRIEF §2, §12.2) | Nessun link esterno. La CTA, se c'è, porta a una sezione della pagina | Brand di fantasia senza sito |
 | Nessun dato inventato | Vale: niente premi, clienti reali, indirizzi, numeri commerciali spacciati per veri. Nomi di prodotto e prezzi di fantasia sono ammessi solo se il sito dichiara in `concept-note` che il brand è di fantasia | CLAUDE.md |
@@ -33,6 +33,21 @@ dove contraddice le regole generali.
 Restano obbligatori: nessun build step, testi in italiano, GSAP + ScrollTrigger, almeno una sezione pinned in scrub, reveal
 tipografici, microinterazioni con variante touch, desktop e mobile verificati con screenshot guardati uno per uno,
 `prefers-reduced-motion`, zero errori in console e zero 404, `<meta name="robots" content="noindex">`, nessun link al portfolio.
+
+## Terza passata: 3D reale e loader che diventa la UI (19/12/2026)
+
+Richieste del committente dopo la revisione: «li devi fare 3d reali» (bottiglie, poi tutti i prodotti) e «migliorare
+l'integrazione tra il loading e l'UI». Da qui valgono per tutti i siti della collezione:
+
+- **Oggetto eroe in Three.js**, costruito in codice (niente GLB): `MeshPhysicalMaterial` (trasmissione, clearcoat, sheen dove
+  servono), `RoomEnvironment` + PMREM, tone mapping ACES o Neutral, ombre morbide o di contatto. Un solo canvas, render solo
+  quando cambia qualcosa, DPR massimo 2 (1,5 su mobile). La pagina intorno resta piatta e grafica.
+- **Fallback** `?nowebgl` / senza WebGL: pagina completa con immagini; in quel caso `main.js` mette `data-no-webgl` su `<body>`.
+- **Loader → UI**: ogni elemento del caricamento diventa un elemento dell'interfaccia (contatore, barra, oggetto, testo),
+  senza dissolvenze tra due mondi né fotogrammi vuoti. Il README di ogni sito riporta la tabella «elemento del loader → elemento della UI».
+- Addon condivisi in `shared/vendor/three-addons/`: `RoomEnvironment`, `RoundedBoxGeometry`, `MarchingCubes`,
+  `BufferGeometryUtils`, `GLTFLoader`, `meshopt_decoder`.
+- Crediti Higgsfield: tetto 25 per sito; `generate_3d` (30 crediti) quindi non si usa.
 
 ## Cosa vuol dire "flat con profondità"
 
@@ -62,7 +77,7 @@ tipografici, microinterazioni con variante touch, desktop e mobile verificati co
 
 I siti senza canvas WebGL mettono `data-no-webgl` su `<body>` (lo riconosce `scripts/test-sites.mjs`).
 
-## I dieci siti
+## I dodici siti
 
 Riferimenti: i pin sono stati scaricati solo per studio (non entrano nella repo). Nomi dei brand, testi, loghi e immagini sono originali.
 
@@ -78,6 +93,8 @@ Riferimenti: i pin sono stati scaricati solo per studio (non entrano nella repo)
 | 8 | ORBITA | `sites/orbita` | collezione di oggetti | nastro di pannelli alti che si curva a clessidra | nastro curvo: i pannelli si piegano ai bordi come su un cilindro visto da dentro |
 | 9 | LUME | `sites/lume` | carta di pagamento | fondo nero, serif grande, file di carte in piedi in prospettiva | file di carte in piedi che si alzano al passaggio, la scelta viene in primo piano |
 | 10 | PIEGA | `sites/piega` | bici pieghevoli | carosello di prodotti su bianco, la scheda si alza e diventa configuratore | il prodotto scelto si stacca dal foglio su un pannello pieno che si allarga a configuratore |
+| 11 | BRINA | `sites/brina` | tè frizzante | bottiglia sdraiata al centro tra i titoli | bottiglia 3D in vetro che gira, si rialza e si stappa |
+| 12 | MINIMA | `sites/minima` | microcar d'epoca | slider di auto davanti al proprio nome | auto 3D che sfilano tra le lettere, cambiano il colore della sala e si aprono |
 
 Ogni sito ha il proprio `README.md` con concept, storyboard, immagini generate (prompt, crediti) e autovalutazione.
 In `sites.json` hanno `"collection": "vol-03"`.
