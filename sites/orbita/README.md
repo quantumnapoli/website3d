@@ -100,3 +100,61 @@ uno screenshot del sito (scena del nastro).
   fino a circa 1,4 volte) e la scheda a tutto schermo su monitor grandi sono un po' morbidi; il titolo passa sopra
   l'oggetto in alcuni pannelli (il tondino della coperta) e lì si legge meno; nell'anello le fotografie sono deformate a
   spicchio (voluto, ma è una lettura grafica più che fotografica); il finale riusa il nastro senza un'idea nuova forte.
+
+## Passata wow e 3D reale (dicembre 2026)
+
+Richieste del committente: apertura memorabile, scene meno statiche, loader e interfaccia come un'unica cosa, oggetti 3D
+che sembrino veri. Crediti Higgsfield spesi in questa passata: **0** (scontorni fatti in locale, 3D in codice).
+
+### Apertura (loader → hero, un'unica sequenza)
+
+Il nastro è già nel canvas mentre il sito carica: è schiacciato fino a diventare una linea (l'orbita), e un punto rosso la
+percorre colorandola con le tinte dei pannelli man mano che sale il contatore (font, cinque scontorni, tre dettagli, WebGL).
+A 100% la linea si stringe, poi si srotola in altezza e diventa il nastro, che parte a tutta velocità mentre la camera vola
+da fuori fin dentro l'anello e frena sull'hero. Ogni elemento del loader diventa un elemento della pagina:
+
+| Elemento del loader | Elemento dell'interfaccia |
+|---|---|
+| linea dell'orbita (WebGL) | nastro dell'hero: stessa geometria, stesso canvas |
+| punto rosso sull'orbita | punto rosso del logo nella nav (vola con un arco e si posa) |
+| contatore `100` | numero «05 oggetti sul nastro» in basso a sinistra (vola, si stringe, le cifre ruotano) |
+| «Collezione 01 · cinque oggetti» | «Collezione 01» a destra nella nav (il resto si stacca) |
+| «Tocca per saltare» | «Trascina il nastro, oppure scorri» sotto il nastro |
+| fondo del loader | fondo dell'hero (lo stesso, mai coperto) |
+
+Il logo si apre attorno al punto appena arrivato, le voci della nav si staccano dal logo, il titolo sale da dietro il nastro
+e il testo esce dal suo bordo inferiore. Si salta con un tocco, un tasto o uno scroll; tetto 6 s sul caricamento, `is-ready`
+al termine (failsafe a 8 s). Con `prefers-reduced-motion` restano gli stessi legami in 0,45 s senza la corsa del nastro;
+senza WebGL l'orbita disegnata in SVG si stringe fino a diventare il logo.
+
+### Scene
+
+- **Nastro**: non più una striscia piatta deformata ma dieci pannelli veri su un cilindro, con una camera prospettica
+  dentro l'anello. Ogni pannello ha tre strati (fondo a tinta piena, ombra, oggetto scontornato) e l'oggetto esce dal
+  pannello quando arriva al centro. Trascinando, i pannelli si piegano, restano indietro e si allungano con la velocità,
+  la camera si inclina, il titolo si inclina con loro; al rilascio c'è inerzia e aggancio.
+- **Scheda**: il pannello centrale lascia il nastro e diventa la fotografia della sezione. «Apri la scheda» srotola un
+  foglio da due rulli ai lati del pannello (shader) mentre la fotografia ruota e cresce fino a diventare la pagina.
+- **Oggetti 3D nella scheda**: Gemello, Faro e Conca girano davvero (trascinamento con inerzia, rotazione legata allo
+  scroll, «Avvicina» per il dettaglio, «Seziona» per vaso e ciotola, «Spegni/Accendi» per la lampada).
+- **Anello**: la camera esce e guarda l'anello da fuori e dall'alto; si fa girare e si lancia, l'elenco porta davanti
+  l'oggetto scelto. Poi i pannelli si aprono a corolla.
+- **Finale**: l'anello torna la linea dell'apertura e i cinque oggetti scontornati le orbitano attorno, davanti e dietro
+  al titolo «Il giro ricomincia.» (sezione sticky dentro `#anello`).
+
+### 3D: come è fatto
+
+- `main.js`: anello di pannelli in Three.js con shader propri (piatti: è la pagina, resta grafica).
+- `objects3d.js`: tre solidi di rotazione costruiti in codice (LatheGeometry, 96 segmenti, parete con spessore e labbro
+  arrotondato), nessun modello esterno: 0 KB di asset 3D. Resa reale:
+  `MeshPhysicalMaterial`, luce d'ambiente `RoomEnvironment` filtrata con `PMREMGenerator`, `ACESFilmicToneMapping`,
+  uscita sRGB, luce direzionale con ombra morbida (`PCFSoftShadowMap` su `ShadowMaterial`) più macchia di contatto.
+  - Gemello: gres opaco (roughness 0,82, sheen leggero), segni del tornio e puntinatura in colore e in rilievo,
+    raggio leggermente irregolare.
+  - Conca: frassino oliato (venatura in colore e in rilievo, clearcoat sottile).
+  - Faro: acciaio smaltato a forno (clearcoat pieno), cupola con spessore vero, interno emissivo e luce puntiforme
+    che si spegne davvero.
+- Perno (sedia) e Riga (coperta) restano fotografie scontornate: non sono solidi di rotazione.
+- DPR massimo 2 (1,5 su mobile); il visore disegna solo quando qualcosa si muove ed è in vista.
+- Scontorni `media/*-cut.webp` ricavati in locale dalle fotografie già generate (chiave colore del fondo).
+- Addon usato: `three/addons/environments/RoomEnvironment.js` (import map in `index.html`).

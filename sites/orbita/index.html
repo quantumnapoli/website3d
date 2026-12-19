@@ -9,19 +9,29 @@
   <meta property="og:title" content="Orbita · Cinque oggetti in orbita">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23efeff1'/><ellipse cx='32' cy='32' rx='24' ry='12' fill='none' stroke='%23111' stroke-width='4'/><circle cx='50' cy='24' r='6' fill='%23ef320e'/></svg>">
+  <script>document.documentElement.classList.add('is-loading'); setTimeout(function () { document.documentElement.classList.remove('is-loading'); document.documentElement.classList.add('is-ready'); }, 9000);</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>Orbita</span><div class="loader__bar"><i></i></div></div></div>
+  <!-- apertura: un punto percorre l'orbita mentre il sito carica; la scia diventa il nastro.
+       Ogni elemento del loader diventa un elemento della pagina: il contatore il numero della hero, il punto rosso
+       il punto del logo, l'etichetta la scritta della nav, l'invito a saltare l'invito a trascinare -->
+  <div class="loader" role="status" aria-label="Caricamento della collezione">
+    <svg class="loader__orbit" viewBox="0 0 600 300" aria-hidden="true"><ellipse cx="300" cy="150" rx="290" ry="138" pathLength="100"/></svg>
+    <p class="loader__count" aria-hidden="true"><span class="w"><span class="c">0</span></span><span class="w"><span class="c">0</span></span><span class="w"><span class="c">0</span></span></p>
+    <p class="label loader__label"><span class="fly">Collezione 01</span><span class="rest"> · cinque oggetti</span></p>
+    <p class="label loader__skip"><span class="fly">Tocca per saltare</span></p>
+    <span class="loader__dot" aria-hidden="true"></span>
+  </div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
@@ -40,6 +50,7 @@
     <section class="hero drag-zone" id="hero">
       <h1 class="hero__title inkline" data-ink>Cinque oggetti in orbita</h1>
       <ul class="flat-row" aria-label="La collezione"></ul>
+      <p class="hero__num"><span class="n">05</span><span class="label">oggetti sul nastro</span></p>
       <div class="hero__foot">
         <p class="hero__lead">Orbita pubblica una collezione l'anno. Cinque oggetti per la casa, in serie piccole, su un nastro che non smette di girare.</p>
         <p class="label hero__hint"><span class="hint-arrow" aria-hidden="true">↔</span> Trascina il nastro, oppure scorri</p>
@@ -68,24 +79,27 @@
       <div class="chips" role="group" aria-label="Scegli un oggetto"></div>
     </section>
 
-    <!-- 4. ANELLO: il nastro visto dall'alto, piatto -->
+    <!-- 4. ANELLO: la camera esce dal nastro e lo guarda da fuori; si fa girare, si lancia, poi si apre a corolla -->
     <section class="anello" id="anello">
-      <div class="anello__pin">
+      <div class="anello__pin drag-zone">
         <div class="anello__copy">
-          <p class="label" data-reveal>Vista dall'alto</p>
+          <p class="label" data-reveal>Vista da fuori</p>
           <h2 class="anello__title" data-split="words">Un anello, cinque fermate.</h2>
-          <p class="anello__lead" data-reveal>Visto da sopra il nastro è un cerchio chiuso. Ogni oggetto ci passa due volte per giro: scegline uno e l'anello te lo porta davanti.</p>
+          <p class="anello__lead" data-reveal>Visto da fuori il nastro è un anello chiuso. Ogni oggetto ci passa due volte per giro: scegline uno e l'anello te lo porta davanti, oppure lancialo con un dito.</p>
           <ul class="anello__list"></ul>
         </div>
       </div>
-    </section>
 
-    <!-- 5. FINALE: l'anello si riapre in nastro e riparte -->
-    <section class="fine drag-zone" id="fine">
-      <p class="label" data-reveal>Collezione 01 · cinque oggetti</p>
-      <h2 class="fine__title" data-split>Il giro ricomincia.</h2>
-      <p class="fine__lead" data-reveal>Quando l'ultimo pezzo di una serie trova casa, quel posto sul nastro resta vuoto fino alla collezione dopo.</p>
-      <a class="pill pill--dark" href="#nastro" data-reveal>Torna al nastro</a>
+      <!-- 5. FINALE: il nastro torna la linea dell'apertura e gli oggetti le girano attorno, davanti e dietro al titolo -->
+      <section class="fine drag-zone" id="fine">
+        <p class="label fine__label">Collezione 01 · cinque oggetti</p>
+        <h2 class="fine__title">Il giro ricomincia.</h2>
+        <div class="fine__orbit" role="group" aria-label="I cinque oggetti in orbita"></div>
+        <div class="fine__foot">
+          <p class="fine__lead">Quando l'ultimo pezzo di una serie trova casa, quel posto sul nastro resta vuoto fino alla collezione dopo.</p>
+          <a class="pill pill--dark" href="#nastro">Torna al nastro</a>
+        </div>
+      </section>
     </section>
   </main>
 
