@@ -177,7 +177,7 @@ farTL
   .fromTo(farinaMedia, { '--zs': 1.08 }, { '--zs': 1, duration: 0.5 }, 0)
   .fromTo('.dim--hero', { opacity: 0.45 }, { opacity: 0.05, duration: 0.5 }, 0)
   .to('.dim--hero', { opacity: 0.35, duration: 0.2 }, 0.8);
-ScrollTrigger.create({ trigger: '#farina', start: 'top top', end: 'bottom bottom', onUpdate: (s) => vHero.set(range(s.progress, 0, 0.85)) });
+ScrollTrigger.create({ trigger: '#farina', start: 'top top', end: 'bottom bottom', onUpdate: (s) => vHero.set(0.78 * range(s.progress, 0, 0.85)) /* ci si ferma sulla nuvola piena, prima che si diradi nel buio */ });
 
 // 02 IMPASTO
 const quote = $('.impasto__quote .big-quote');
@@ -189,21 +189,21 @@ const ringFg = $('.proof-ring__fg');
 const ringP = $('.proof-ring__p');
 const impTL = scrubTL('impasto');
 impTL
-  .fromTo('.impasto__intro .eyebrow', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.05 }, 0.04)
-  .fromTo('.impasto__h', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.07 }, 0.07)
-  .to('.impasto__intro', { opacity: 0, y: -40, duration: 0.06 }, 0.3)
-  .fromTo('.impasto__media', { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.1, ease: 'power2.out' }, 0.39)
-  .fromTo('.impasto__quote', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.5)
-  .fromTo('.proof-ring', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.05 }, 0.47)
+  .fromTo('.impasto__intro .eyebrow', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.04 }, 0)
+  .fromTo('.impasto__h', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.05 }, 0.01)
+  .to('.impasto__intro', { opacity: 0, y: -40, duration: 0.05 }, 0.14) // meno buio tra farina e impasto
+  .fromTo('.impasto__media', { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.08, ease: 'power2.out' }, 0.1)
+  .fromTo('.impasto__quote', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.24)
+  .fromTo('.proof-ring', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.05 }, 0.22)
   .to('.impasto__quote, .proof-ring', { opacity: 0, duration: 0.05 }, 0.95);
 ScrollTrigger.create({
   trigger: '#impasto', start: 'top top', end: 'bottom bottom',
   onUpdate: (s) => {
     const p = s.progress;
-    vRise.set(range(p, 0.44, 0.96));
-    const k = range(p, 0.52, 0.86);
+    vRise.set(range(p, 0.14, 0.96));
+    const k = range(p, 0.28, 0.82);
     bw.forEach((w, i) => { w.style.opacity = (0.14 + 0.86 * clamp(k * bw.length - i)).toFixed(3); });
-    const r = range(p, 0.46, 0.96);
+    const r = range(p, 0.2, 0.96);
     ringFg.style.strokeDashoffset = (326.7 * (1 - r)).toFixed(1);
     const pct = Math.round(r * 100) + '%';
     if (ringP.textContent !== pct) ringP.textContent = pct;

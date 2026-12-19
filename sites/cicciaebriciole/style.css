@@ -81,7 +81,7 @@ main { z-index: 1; }
 .cb-btn--line:hover, .cb-btn--line:focus-visible { color: var(--paper); }
 
 /* ---------- 01 hero ---------- */
-.hero { position: relative; height: 280vh; }
+.hero { position: relative; height: 200vh; }
 .hero__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .hero__kicker { position: absolute; left: 0; right: 0; top: 16vh; margin: 0; display: flex; justify-content: center; gap: 18px; font: 400 clamp(13px, 1.15vw, 17px)/1 var(--label); letter-spacing: .42em; text-transform: uppercase; color: var(--paper); }
 .hero__slash { color: var(--red); }
@@ -277,7 +277,7 @@ figcaption { margin-top: 12px; font: 400 12px/1 var(--label); letter-spacing: .2
   .menu__cta .cb-btn { flex: 1 1 100%; justify-content: center; }
   .finale__links .cb-btn { min-height: 44px; padding: 0 16px; font-size: 12px; }
   .finale__addr { margin-top: 14px; font-size: 13px; }
-  .hero { height: 240vh; }
+  .hero { height: 180vh; }
   .hero__kicker { top: 15vh; flex-direction: column; align-items: center; gap: 8px; letter-spacing: .3em; }
   .hero__tag { bottom: 22vh; }
   .hero__trail span { font-size: 44px; }

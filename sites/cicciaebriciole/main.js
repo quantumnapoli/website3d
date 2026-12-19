@@ -27,7 +27,7 @@ const lenis = smoothScroll();
 
 const rivLines = $$('.riv__line').map((l) => splitText(l, 'chars'));
 const rivTL = gsap.timeline({
-  scrollTrigger: { trigger: '#rivoluzione', start: 'top top', end: '+=170%', pin: true, scrub: 0.8, refreshPriority: 1 },
+  scrollTrigger: { trigger: '#rivoluzione', start: 'top top', end: '+=100%', pin: true, scrub: 0.8, refreshPriority: 1 },
 });
 rivTL
   .from(rivLines[0], { yPercent: 110, rotate: 8, stagger: 0.015, duration: 0.18, ease: 'power3.out' }, 0)
@@ -170,7 +170,7 @@ const cNum = $('.ciccia__n');
 const cP2 = $('.ciccia__p--2');
 gsap.set(['.ciccia__count', '.ciccia__p--1', cP2, '.ciccia__word'], { autoAlpha: 0 });
 gsap.timeline({ scrollTrigger: st('ciccia') })
-  .fromTo('.ciccia__iris', { clipPath: 'circle(7vmin at 50% 56%)' }, { clipPath: 'circle(150vmax at 50% 56%)', duration: 0.22, ease: 'power2.in' }, 0)
+  .fromTo('.ciccia__iris', { clipPath: 'circle(7vmin at 50% 56%)' }, { clipPath: 'circle(150vmax at 50% 56%)', duration: 0.12, ease: 'power2.in' }, 0) // iride più rapida: la fiammata si vede subito
   .to('.ciccia__word', { autoAlpha: 1, duration: 0.06 }, 0.18)
   .fromTo('.ciccia__word', { xPercent: 0 }, { xPercent: -50, duration: 1, ease: 'none' }, 0)
   .to('.ciccia__count', { autoAlpha: 1, duration: 0.05 }, 0.22)
@@ -728,7 +728,7 @@ function tick() {
   if (!geo.briciole) return;
   updatePaper();
   updateNav();
-  vids.ciccia.set(prog('ciccia') * 1.05);
+  vids.ciccia.set(Math.min(1, prog('ciccia') * 1.4));
   vids.torre.set(range(prog('burger'), 0.64, 0.97));
   vids.chips.set(range(prog('chips'), 0.08, 0.9));
   vids.ketchup.set(range(prog('counter'), 0.24, 1));

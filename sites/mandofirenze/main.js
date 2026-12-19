@@ -116,6 +116,8 @@ function makeWipe(el, colors) {
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const wipeHeroOut = makeWipe($('#hero .wipe'), [css('--choc'), css('--brown')]);
 const wipeStampIn = makeWipe($('#stamp .wipe'), [css('--choc'), css('--brown')]);
+const stampEntry = { p: 0 };
+ScrollTrigger.create({ trigger: '#stamp', start: 'top 85%', end: 'top 35%', onUpdate: (st) => { stampEntry.p = st.progress; }, onRefresh: (st) => { stampEntry.p = st.progress; } });
 const wipeLineOut = makeWipe($('#lineup .wipe'), [css('--orange'), '#ff8a3d']);
 const wipeFriesIn = makeWipe($('#fries .wipe'), [css('--orange'), '#ff8a3d']);
 wipeStampIn.set(0); wipeFriesIn.set(0);
@@ -685,9 +687,9 @@ measureMax();
 ScrollTrigger.addEventListener('refresh', measureMax);
 gsap.ticker.add(() => {
   const ph = prog('hero');
-  wipeHeroOut.set(range(ph, 0.86, 1));
+  wipeHeroOut.set(range(ph, 0.93, 1)); // scacchi più rapidi: niente schermate piene di quadri
   const ps = prog('stamp');
-  wipeStampIn.set(range(ps, 0.0, 0.13));
+  wipeStampIn.set(stampEntry.p); // i quadri si aprono mentre la sezione sale, non dopo
   vStamp.to(range(ps, 0.03, 0.84));
   const n = Math.round(ease.out(range(ps, 0.08, 0.52)) * 99);
   const ns = String(n).padStart(2, '0');

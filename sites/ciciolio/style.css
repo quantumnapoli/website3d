@@ -134,7 +134,7 @@ section { position: relative; }
 .kw--3 { left: 18vw; bottom: 10vh; }
 
 /* ---------- 02 impasto ---------- */
-.impasto { height: 460vh; }
+.impasto { height: 380vh; }
 .impasto .stage { background: var(--ink); }
 .impasto__media { inset: 0; opacity: 0; transform: scale(1.3); }
 .shade--rise { background: linear-gradient(90deg, rgba(12,21,17,.88) 0%, rgba(12,21,17,.4) 42%, rgba(12,21,17,0) 70%), linear-gradient(to top, rgba(12,21,17,.6), rgba(12,21,17,0) 40%); }
@@ -305,7 +305,7 @@ section { position: relative; }
   .farina__title { font-size: 30px; margin-top: 18px; }
   .kw { font-size: 22vw; }
   .kw--1 { left: 5vw; top: 16vh; } .kw--2 { right: 5vw; top: 44vh; } .kw--3 { left: 10vw; bottom: 14vh; }
-  .impasto { height: 380vh; }
+  .impasto { height: 320vh; }
   /* video 16:9 in verticale: fascia cinematografica al centro, testi sopra e sotto */
   .impasto__video, .forno__video, .panino__video, .finale__video {
     inset: auto; left: 50%; top: 52%; width: 230vw; height: auto; aspect-ratio: 16 / 9;

@@ -69,7 +69,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--pink); outline-
 .giant { margin: 0; font-family: var(--display); font-weight: 900; font-stretch: 78%; line-height: .8; letter-spacing: -.01em; text-transform: uppercase; }
 
 /* ---------- 01 HERO ---------- */
-.hero { position: relative; height: 330vh; }
+.hero { position: relative; height: 270vh; }
 .hero__back { background: radial-gradient(120% 80% at 50% 62%, #ff7a32 0%, var(--orange) 55%, var(--orange-2) 100%); }
 .hero__giant { position: absolute; inset: 0 0 26vh; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--pink); font-size: min(18vw, 33vh); font-stretch: 72%; white-space: nowrap; }
 .hero__giant .slam-line { display: block; }
