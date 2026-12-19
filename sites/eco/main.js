@@ -47,8 +47,8 @@ let eco = null;
 const CY = -0.145, CUPX = 0.98, CUPY = -0.78;      // centro del modello e del padiglione (come in eco3d.js)
 const COL = {
   cob: { body: [0.118, 0.31, 0.8], dark: [0.1, 0.1, 0.115] },
-  ges: { body: [0.945, 0.92, 0.865], dark: [0.17, 0.17, 0.19] },
-  lav: { body: [0.235, 0.235, 0.265], dark: [0.075, 0.075, 0.085] },
+  ges: { body: [0.9, 0.875, 0.82], dark: [0.17, 0.17, 0.19] },
+  lav: { body: [0.165, 0.165, 0.185], dark: [0.07, 0.07, 0.08] },
 };
 function webgl() {
   if (new URLSearchParams(location.search).has('nowebgl')) return false;
@@ -58,8 +58,8 @@ const ready3d = !webgl() ? Promise.resolve() : import('./eco3d.js')
   .then((m) => { eco = m.createEco3D(q('#gl'), { mobile: small }); root.classList.add('has-3d'); })
   .catch((e) => { eco = null; console.warn('3D non disponibile, restano le immagini', e); });
 
-const mkPose = () => ({ x: 0, y: 0, s: 100, rx: 0, ry: 0, rz: 0, fx: 0, fy: CY, fz: 0, ex: 0, vis: 1, body: [...COL.cob.body], dark: [...COL.cob.dark] });
-const NUM = ['x', 'y', 's', 'rx', 'ry', 'rz', 'fx', 'fy', 'fz', 'ex', 'vis'];
+const mkPose = () => ({ x: 0, y: 0, s: 100, rx: 0, ry: 0, rz: 0, fx: 0, fy: CY, fz: 0, ex: 0, vis: 1, sh: 0, body: [...COL.cob.body], dark: [...COL.cob.dark] });
+const NUM = ['x', 'y', 's', 'rx', 'ry', 'rz', 'fx', 'fy', 'fz', 'ex', 'vis', 'sh'];   // sh: ombra d'appoggio
 const poses = {};                                   // id della scena -> funzione che compila la posa
 const setCol = (o, a, b = a, k = 0) => { for (let i = 0; i < 3; i++) { o.body[i] = lerp(a.body[i], b.body[i], k); o.dark[i] = lerp(a.dark[i], b.dark[i], k); } };
 /** Rettangolo di un elemento come se la sua scena fosse ferma in alto (le scene sono sticky): la cuffia non insegue lo scroll. */
@@ -77,7 +77,7 @@ function stage3d() {
   });
   pointer.onFrame((P, t) => {
     if (!eco) return;
-    tgt.rx = tgt.rz = tgt.fx = tgt.fz = tgt.ex = 0; tgt.fy = CY; tgt.vis = 1;
+    tgt.rx = tgt.rz = tgt.fx = tgt.fz = tgt.ex = tgt.sh = 0; tgt.fy = CY; tgt.vis = 1;
     setCol(tgt, COL.cob);
     poses[active](tgt, P, t);
     if (active !== shown) {
@@ -113,7 +113,7 @@ function hero() {
   };
   const chars = splitText(q('.pl__in', line), 'chars');
   const rings = qa('i', el.wv);
-  const st = { vis: 0, live: false, bin: 1 };   // vis: cuffia 3D, bin: ingresso del banco su mobile
+  const st = { vis: 0, live: false, bin: 1, lk: 1, disc: null };   // lk: 0 = cuffia nel disco del loader, 1 = nel tondo   // vis: cuffia 3D, bin: ingresso del banco su mobile
   let U = 14, W = 0, H = 0, SH = 0, cx = 0, cy = 0, S = 8, p = 0, yb = 13.5, ox = 0, oy = 0, cpos = [];
   const measure = () => {
     U = sheet.offsetWidth / 100; W = stage.clientWidth; H = stage.clientHeight; SH = sheet.offsetHeight;
@@ -228,38 +228,63 @@ function hero() {
     o.rx = 0.12 * (1 - fl); o.rz = -0.22 * (1 - fl);
     setCol(o, COL.cob, COL.ges, span(p, 0.45, 0.8));
     o.vis = st.vis;
+    if (st.lk < 1 && st.disc) {                       // apertura: la cuffia sta nel disco del loader, Gesso sul cobalto
+      const d = st.disc(), k = st.lk;
+      o.x = lerp(d.x, o.x, k); o.y = lerp(d.y - d.w * 0.1, o.y, k); o.s = lerp(d.w * 0.5, o.s, k);
+      o.ry = lerp(-0.62 + Math.sin(t * 1.3) * 0.55, o.ry, k); o.rx = lerp(0.18, o.rx, k); o.rz = lerp(-0.08, o.rz, k);
+      setCol(o, COL.ges, COL.cob, k);
+    }
   };
 
   return { el, st, sheet, chars, emit, geom: () => ({ U, W, H, cx, cy }) };
 }
 
-/* ---------- apertura: il contatore guida gli anelli, il disco diventa la O, le lettere arrivano a colpo ---------- */
+/* ---------- apertura: ogni pezzo del loader diventa un pezzo della pagina, niente dissolvenze tra due mondi ----------
+   disco cobalto      -> la O dell'hero (stesso elemento)
+   cuffia 3D nel disco -> la cuffia 3D nel tondo "Scorri" (stessa istanza, stesso canvas), da Gesso a Cobalto in volo
+   anello interno     -> l'anello tratteggiato del tondo
+   anelli esterni     -> le onde che escono dal padiglione della figura (atterrano sull'orecchio e ripartono come onda)
+   contatore 100      -> l'indice "01" della riga laterale, da cui si srotola il resto della riga
+   goccia del disco   -> la O del logo nella nav, da cui la nav si apre a cerchio
+   didascalia         -> è già il titolo dell'hero, parcheggiato in piccolo: sale al suo posto; i testi si srotolano da lui
+   onda d'urto        -> stampa la E e la C quando le raggiunge */
 function opening(h) {
   const loader = q('.loader'), num = q('.loader__num'), rings = qa('.loader__rings i'), shock = q('.loader__shock'), txt = q('.loader__txt');
+  const dot = q('.loader__dot');
   const inn = (e) => q('.pl__in', e);
   const oIn = inn(h.el.o), eIn = inn(h.el.e), cIn = [inn(h.el.c), inn(h.el.cf)], figIn = inn(h.el.fig), shIn = inn(h.el.sh);
-  const sideIn = inn(h.el.side), badgeIn = inn(h.el.badge);
+  const lineIn = inn(h.el.line), badgeIn = inn(h.el.badge), idx = q('.hero__idx'), sideTxt = q('.hero__sidetxt');
   const g = h.geom(), dO = 32 * g.U;
   const S0 = small ? 0.5 : 0.3, S1 = small ? 0.95 : 0.62, MIN = reducedMotion ? 0.5 : 1.6;
+  const FS = dO * S0 * 0.24;
   loader.style.setProperty('--do', (dO * S1 * 1.18).toFixed(1) + 'px');
-  loader.style.setProperty('--fs', (dO * S0 * 0.34).toFixed(1) + 'px');
+  loader.style.setProperty('--fs', FS.toFixed(1) + 'px');
+  const C = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height });
 
-  // stato di partenza: in pagina c'è solo il disco, piccolo, al centro
+  // stato di partenza: il disco piccolo al centro; il titolo è la didascalia, piccolo e in basso
   gsap.set(num, { xPercent: -50, yPercent: -50 });
   gsap.set(oIn, { x: g.W / 2 - g.cx, y: g.H / 2 - g.cy, scale: S0 });
+  const lr = C(lineIn.getBoundingClientRect()), ps = Math.min(small ? 0.42 : 0.5, (small ? 230 : 300) / lr.w);
+  gsap.set(lineIn, { x: g.W / 2 - lr.x, y: g.H - (small ? 58 : 76) - lr.y, scale: ps });
   if (!reducedMotion) {
     gsap.set([eIn, ...cIn], { autoAlpha: 0, scale: 2.6 });
     gsap.set([figIn, shIn], { yPercent: 92, autoAlpha: 0 });
-    gsap.set(h.chars, { yPercent: 115 });
-    gsap.set(badgeIn, { scale: 0, rotation: -120 });
   }
-  gsap.set([h.el.fig, h.el.sh, h.el.e, h.el.c, h.el.cf, h.el.line, h.el.side, h.el.badge, h.el.bench, ...h.el.copy, nav], { autoAlpha: 0 });
+  gsap.set(sideTxt, { clipPath: small ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 100% 0%)' });
+  gsap.set(idx, { autoAlpha: 0 });
+  gsap.set(h.el.copy, { clipPath: 'inset(0% 100% 0% 0%)' });
+  gsap.set([h.el.fig, h.el.sh, h.el.e, h.el.c, h.el.cf, h.el.side, h.el.badge, h.el.bench, ...h.el.copy, nav], { autoAlpha: 0 });
+  gsap.set(h.el.line, { autoAlpha: 1 });
   if (!reducedMotion) h.st.bin = 0;
+  h.st.lk = 0;                                   // la cuffia 3D sta nel disco
+  h.st.disc = () => C(oIn.getBoundingClientRect());
   root.classList.add('is-in');
+  // la cuffia compare nel disco appena il modello è pronto
+  ready3d.then(() => { if (eco && h.st.lk < 1) gsap.to(h.st, { vis: 1, duration: reducedMotion ? 0 : 0.7, ease: 'back.out(1.8)' }); });
 
   // contatore vero: font, immagini dell'hero, modulo 3D e modello
   const tasks = [document.fonts ? document.fonts.ready : null, preload('media/figura.webp'), preload('media/figura-ombra.webp'), ready3d];
-  let real = 0, n = 0, shown = 0, step = 0, skip = false, tl = null, over = false;
+  let real = 0, n = 0, shown = 0, step = 0, skip = false, tl = null, over = false, sc = S0;
   tasks.forEach((p) => Promise.resolve(p).finally(() => { n++; real = n / tasks.length; }));
   const t0 = performance.now();
 
@@ -276,50 +301,72 @@ function opening(h) {
     ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((ev) => window.removeEventListener(ev, skipNow));
     window.removeEventListener('scroll', onScroll);
     loader.remove();
+    gsap.set([nav, sideTxt, ...h.el.copy], { clearProps: 'clipPath' });
     h.el.line.classList.add('is-live');
-    h.st.live = true; h.st.vis = 1; h.st.bin = 1;
+    h.st.live = true; h.st.vis = 1; h.st.bin = 1; h.st.lk = 1;
     root.classList.add('is-ready');
     ScrollTrigger.refresh();
   };
-  const show = [h.el.fig, h.el.sh, h.el.e, h.el.c, h.el.cf, h.el.line];
   function outro() {
-    if (reducedMotion) {
-      gsap.set([...show, h.el.side, h.el.badge, h.el.bench, ...h.el.copy, nav], { autoAlpha: 1 });
-      gsap.set(oIn, { x: 0, y: 0, scale: 1 });
-      gsap.to(loader, { autoAlpha: 0, duration: 0.25, onComplete: finish });
-      return;
-    }
     gsap.killTweensOf(rings);
-    gsap.set(show, { autoAlpha: 1 });
+    gsap.set([h.el.fig, h.el.sh, h.el.e, h.el.c, h.el.cf], { autoAlpha: 1 });
     tl = gsap.timeline({ onComplete: finish });
-    // anticipo: l'eco torna, gli anelli rientrano nel disco che si stringe
-    tl.to(rings, { scale: (S1 * 0.8) / (S1 * 1.18), opacity: 0, duration: 0.42, ease: 'power3.in', stagger: { each: 0.05, from: 'end' } }, 0)
-      .to(num, { scale: 0.3, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0.06)
-      .to(txt, { autoAlpha: 0, y: 12, duration: 0.3 }, 0)
-      .to(oIn, { scale: S1 * 0.78, duration: 0.44, ease: 'power2.in' }, 0)
-      // colpo: il disco scatta al suo posto e diventa la O, un'onda attraversa il foglio
+    const big = !reducedMotion;
+    // dove atterrano i pezzi (misurati adesso, a layout fermo)
+    const bd = C(badgeIn.getBoundingClientRect()), ir = C(idx.getBoundingClientRect());
+    const wv = C(q('i', h.el.wv).getBoundingClientRect()), no = C(q('.nav__o').getBoundingClientRect());
+    const ring0 = rings[0].offsetWidth, cx = g.W / 2, cy = g.H / 2;
+    const idxFs = parseFloat(getComputedStyle(idx).fontSize);
+    gsap.set(badgeIn, { scale: 1, rotation: 0 });
+
+    // 1. anticipo: il disco si stringe, gli anelli esterni rientrano un poco
+    tl.to(oIn, { scale: S1 * 0.78, duration: 0.44, ease: 'power2.in' }, 0)
+      .to(txt, { autoAlpha: 0, duration: 0.2 }, 0)
+      // 2. il disco scatta al suo posto e diventa la O; l'onda d'urto stampa E e C
       .to(oIn, { x: 0, y: 0, scale: 1, duration: 0.95, ease: 'back.out(1.4)' }, 0.46)
-      .fromTo(shock, { scale: 0.06, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 1, ease: 'power2.out' }, 0.46)
-      // le lettere arrivano come timbri: grandi, veloci, e il foglio trema
       .to(eIn, { autoAlpha: 1, scale: 1, duration: 0.26, ease: 'power3.in' }, 0.6)
-      .fromTo(h.sheet, { y: 9 }, { y: 0, duration: 0.4, ease: 'elastic.out(1.4, 0.3)' }, 0.86)
       .to(cIn, { autoAlpha: 1, scale: 1, duration: 0.26, ease: 'power3.in' }, 0.8)
-      .fromTo(h.sheet, { x: -8 }, { x: 0, duration: 0.45, ease: 'elastic.out(1.4, 0.3)' }, 1.06)
-      .fromTo(oIn, { scale: 1.06 }, { scale: 1, duration: 0.4, ease: 'power2.out', immediateRender: false }, 1.06)
-      // la figura sale da sotto e infila la testa nella C
-      .to([shIn, figIn], { yPercent: 0, autoAlpha: 1, duration: 1.2, ease: 'power4.out', stagger: 0.05 }, 1.0)
-      // assestamento: titolo, testi, tondo con la cuffia, nav
-      .to(h.chars, { yPercent: 0, duration: 0.8, ease: 'power4.out', stagger: 0.018 }, 1.4)
-      .set(h.el.bench, { autoAlpha: 1 }, 1.0)
-      .to(h.st, { bin: 1, duration: 0.9, ease: 'power4.out' }, 1.0)
-      .to(h.el.side, { autoAlpha: 1, duration: 0.6 }, 1.7)
-      .fromTo(h.el.copy, { y: 24 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power3.out', stagger: 0.09, clearProps: 'transform' }, 1.75)
-      .set(h.el.badge, { autoAlpha: 1 }, 1.9)
-      .to(badgeIn, { scale: 1, rotation: 0, duration: 1, ease: 'back.out(1.6)' }, 1.9)
-      .to(h.st, { vis: 1, duration: 0.8, ease: 'back.out(1.8)' }, 2.0)
-      .fromTo(nav, { y: -24 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform' }, 2.1)
-      .call(() => h.emit(), null, 2.25)
-      .set([eIn, ...cIn, figIn, shIn, oIn, badgeIn, ...h.chars], { clearProps: 'transform' }, 3.1);
+      .fromTo(oIn, { scale: 1.06 }, { scale: 1, duration: 0.4, ease: 'power2.out', immediateRender: false }, 1.06);
+    if (big) {
+      tl.fromTo(shock, { scale: 0.06, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 1, ease: 'power2.out' }, 0.46)
+        .fromTo(h.sheet, { y: 9 }, { y: 0, duration: 0.4, ease: 'elastic.out(1.4, 0.3)' }, 0.86)
+        .fromTo(h.sheet, { x: -8 }, { x: 0, duration: 0.45, ease: 'elastic.out(1.4, 0.3)' }, 1.06);
+    }
+    // 3. la cuffia 3D esce dal disco e vola nel tondo; l'anello interno la segue e diventa l'anello tratteggiato
+    tl.to(h.st, { lk: 1, duration: 1.15, ease: 'power3.inOut' }, 0.05)
+      .to(rings[0], { x: bd.x - cx, y: bd.y - cy, scale: (bd.w * 0.94) / ring0, opacity: 1, borderColor: small ? '#eae3d2' : '#111112', duration: 1.05, ease: 'power3.inOut' }, 0.1)
+      .set(h.el.badge, { autoAlpha: 1 }, 1.15)
+      .set(rings[0], { autoAlpha: 0 }, 1.15);
+    // 4. gli anelli esterni volano sull'orecchio della figura, si stringono alla misura di un'onda e ripartono
+    rings.slice(1).forEach((r, i) => {
+      tl.to(r, { x: wv.x - cx, y: wv.y - cy, scale: (wv.w * 0.08) / r.offsetWidth, opacity: 0.85, duration: 1.0, ease: 'power3.inOut' }, 0.3 + i * 0.07);
+    });
+    tl.set(rings.slice(1), { autoAlpha: 0 }, 1.5).call(() => h.emit(), null, 1.5)
+      // la figura sale da sotto e infila la testa nella C, mentre le onde la raggiungono
+      .to([shIn, figIn], { yPercent: 0, autoAlpha: 1, duration: 1.2, ease: 'power4.out', stagger: 0.05 }, 0.75)
+      .set(h.el.bench, { autoAlpha: 1 }, 0.9)
+      .to(h.st, { bin: 1, duration: 0.9, ease: 'power4.out' }, 0.9);
+    // 5. il contatore vola, si gira sul lato e diventa l'indice 01; la riga si srotola dall'indice
+    tl.to(num, { x: ir.x - cx, y: ir.y - cy, rotation: small ? 0 : -90, scale: idxFs / FS, color: '#111112', duration: 0.9, ease: 'power3.inOut' }, 0.05)
+      .to(num, { scaleY: 0.05, duration: 0.12, ease: 'power2.in' }, 0.38)
+      .call(() => { num.textContent = '01'; }, null, 0.5)
+      .to(num, { scaleY: idxFs / FS, duration: 0.2, ease: 'back.out(2)' }, 0.5)
+      .set(h.el.side, { autoAlpha: 1 }, 0.95)
+      .set(idx, { autoAlpha: 1 }, 0.95)
+      .set(num, { autoAlpha: 0 }, 0.95)
+      .to(sideTxt, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'power3.out' }, 0.95);
+    // 6. una goccia si stacca dal disco e diventa la O del logo; la nav si apre a cerchio da lì
+    tl.fromTo(dot, { x: cx - 10, y: cy - 10, scale: (dO * S1 * 0.4) / 20, opacity: 1 },
+      { x: no.x - 10, y: no.y - 10, scale: no.w / 20, duration: 0.9, ease: 'power3.inOut' }, 0.2)
+      .set(nav, { autoAlpha: 1, clipPath: `circle(${(no.w / 2).toFixed(1)}px at ${no.x.toFixed(1)}px ${no.y.toFixed(1)}px)` }, 1.1)
+      .set(dot, { autoAlpha: 0 }, 1.1)
+      .to(nav, { clipPath: `circle(${Math.hypot(g.W, 120).toFixed(0)}px at ${no.x.toFixed(1)}px ${no.y.toFixed(1)}px)`, duration: 0.9, ease: 'power3.in' }, 1.1);
+    // 7. la didascalia è il titolo: sale al suo posto; i testi dell'hero si srotolano da lui
+    tl.to(lineIn, { x: 0, y: 0, scale: 1, duration: 1.0, ease: 'power3.inOut' }, 0.2)
+      .set(h.el.copy, { autoAlpha: 1 }, 1.15)
+      .to(h.el.copy, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 1.15)
+      .set([eIn, ...cIn, figIn, shIn, oIn, lineIn, badgeIn], { clearProps: 'transform' }, 2.2);
+    if (reducedMotion) tl.timeScale(2.5);
     if (skip) tl.progress(1);
   }
   function tick() {
@@ -329,7 +376,11 @@ function opening(h) {
     shown += (target - shown) * (skip ? 0.5 : 0.14);
     if (target - shown < 0.025) shown = target;
     num.textContent = String(Math.round(shown * 100)).padStart(3, '0');
-    if (!tl) gsap.set(oIn, { scale: S0 + (S1 - S0) * shown });
+    if (!tl) {
+      sc = S0 + (S1 - S0) * shown;
+      gsap.set(oIn, { scale: sc });
+      gsap.set(num, { y: dO * sc * 0.3 });        // il numero sta nella parte bassa del disco, sotto la cuffia
+    }
     const s = Math.floor(shown * 5 + 0.001);
     if (s > step) { step = s; if (!reducedMotion && !skip) pulse(); }
     if (shown >= 1 && !tl) { gsap.ticker.remove(tick); outro(); }
@@ -472,8 +523,10 @@ function giro() {
       cur = idx;
       notes[cur].classList.add('is-on'); imgs[cur].classList.add('is-on');
     }
-    floor.style.transform = `scaleX(${(0.62 + 0.38 * Math.abs(Math.cos(ang))).toFixed(4)})`;
-    floor.style.opacity = (0.16 * (1 - Math.max(zoomA, zoomB))).toFixed(3);
+    if (!eco) {                                      // con il 3D l'ombra è quella di contatto, nel canvas
+      floor.style.transform = `scaleX(${(0.62 + 0.38 * Math.abs(Math.cos(ang))).toFixed(4)})`;
+      floor.style.opacity = (0.16 * (1 - Math.max(zoomA, zoomB))).toFixed(3);
+    }
     knob.style.transform = `translate3d(${((turn / TAU) * dial.clientWidth).toFixed(1)}px,0,0)`;
     if (d !== lastDeg) { lastDeg = d; deg.textContent = String(d).padStart(3, '0') + '°'; }
   });
@@ -485,6 +538,7 @@ function giro() {
     o.ry = ang; o.rx = 0.1 - P.sy * 0.14 + 0.1 * zoomB;
     o.fx = -CUPX * zoomA + 0.66 * zoomB;
     o.fy = lerp(CY, CUPY, Math.max(zoomA, zoomB));
+    o.sh = 1 - Math.max(zoomA, zoomB);             // ombra di contatto sul piano, sparisce nei primi piani
   };
 }
 
@@ -590,11 +644,11 @@ function strati() {
   poses.strati = (o, P) => {
     const r = rel(scene, stage);
     o.x = r.x - r.w * 0.03 * e; o.y = r.y + r.h * 0.04 * e;
-    o.s = Math.min(r.w * 0.66, r.h * 0.74) * lerp(1, small ? 1.08 : 1.02, e);
+    o.s = Math.min(r.w * 0.66, r.h * 0.74) * lerp(1, small ? 0.8 : 1.02, e);   // aperto è più largo: su mobile si rimpicciolisce
     o.ry = lerp(-0.85, -0.5, e) + P.sx * 0.42;
     o.rx = 0.14 - P.sy * 0.24;
     o.rz = -0.05 * e;
-    o.fx = 0.72 * e; o.fy = lerp(CY, CUPY + 0.28, e);
+    o.fx = (small ? 0.42 : 0.72) * e; o.fy = lerp(CY, CUPY + (small ? 0.1 : 0.28), e);
     o.ex = e;
     setCol(o, COL.cob, COL.ges, span(sp, 0.92, 1));
     for (let i = 0; i < 3; i++) o.dark[i] = lerp(o.dark[i], 0.26, e);   // sul nero il cuscinetto si schiarisce per staccarsi
@@ -613,6 +667,7 @@ function fine() {
     o.x = r.x; o.y = r.y + (small ? r.h * 0.42 : 0); o.s = r.h * (small ? 1.5 : 1.02);
     o.ry = 0.62 + (1 - a) * 2.6 + P.sx * 0.45;
     o.rx = 0.12 - P.sy * 0.14; o.rz = -0.2;
+    o.sh = 0.55 * a;
     setCol(o, COL.ges);
   };
   if (reducedMotion) return;

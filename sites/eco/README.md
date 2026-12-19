@@ -54,7 +54,7 @@ Nessuno (deroga Vol. 03).
 | `cuffia-lavagna.webp` | stessa vista, nero antracite | riferimento: vista principale |
 
 Tutti i prompt chiudono con "no text, no letters, no logo, no brand marks, no watermark". Pesi: 46-181 KB.
-`media/thumb.jpg`: ritaglio 4:5 dello screenshot desktop dell'hero.
+`media/thumb.jpg`: ritaglio 4:5 dello screenshot desktop di `giro` (la cuffia 3D reale), dalla terza passata.
 
 ## Storyboard
 
@@ -73,7 +73,7 @@ Effetti dal catalogo `docs/gsap/`: 002 mouse_move_parallax (piani sul puntatore,
 
 ## Checklist (adattata alle deroghe Vol. 03)
 
-- [x] Nessun video; dalla passata wow un canvas WebGL (`#gl`) con la cuffia 3D, immagini come ripiego
+- [x] Nessun video; un canvas WebGL (`#gl`) con la cuffia 3D a materiali fisici (terza passata), immagini come ripiego
 - [x] Almeno tre piani a velocità diverse in ogni scena con oggetti; un elemento che rompe la cornice
 - [x] Sezioni ferme in scrub: `hero`, `onda`, `giro`, `strati` (con `position: sticky`, progresso da ScrollTrigger)
 - [x] Reveal tipografici, eco tipografica, parole che si accendono
@@ -124,9 +124,51 @@ Senza WebGL (o con `?nowebgl`) restano le immagini di prima (classe `.fb`) e la 
 
 **Crediti Higgsfield spesi in questa passata: 0** (nessuna immagine nuova, nessun 3D generato).
 
+## Terza passata: 3D reale e apertura legata alla pagina (19/12/2026)
+
+Committente, testuale: «il latte e la bottiglia fanno cagare, li devi fare 3d reali, come bisogna fare???» (con lo screenshot
+di «GIRALA.» con l'archetto doppio) e «Poi per tutti devi migliorare l'integrazione tra il loading e l'UI.»
+
+**Archetto doppio: la causa.** Non era la geometria. `.has-3d .fb { visibility: hidden }` nascondeva il contenitore delle
+immagini di ripiego, ma `.giro__turn img.is-on { visibility: visible }` riaccendeva il figlio (in CSS un figlio può tornare
+visibile dentro un genitore nascosto): in `giro` la foto generata della vista attiva stava sotto il canvas 3D, e il suo
+archetto, più basso, si vedeva dietro a quello 3D. Ora `.has-3d .fb, .has-3d .fb *` sono nascosti e l'ellisse piatta
+`.giro__floor` sparisce quando c'è il 3D.
+
+**Cuffia reale** (`eco3d.js`, sempre procedurale, nessun GLB, 0 crediti):
+- geometria: fascia unica estrusa lungo l'arco con sezione a superellisse (rettangolo dai bordi tondi, normali lisce);
+  imbottitura separata sotto, con punte che si chiudono e due file di cuciture; cassette arrotondate da cui escono i
+  cursori di metallo con le tacche; snodo e forcella ad arco attorno al padiglione con perni davanti e dietro;
+  padiglione in cinque strati torniti con spigoli raccordati (piatto a cupola con anello di metallo e spia, scocca,
+  driver con telaio, sospensione in gomma, cono di carta e cupola, griglia forata vera con maschera alfa, cuscinetto
+  a sezione di cuscino con cucitura);
+- materiali: plastica soft-touch (`MeshPhysicalMaterial`, roughness 0,52, sheen tinto col colore), similpelle con
+  normal map procedurale a grana fine, sheen e clearcoat leggero, metallo satinato, gomma, carta;
+- luce: `RoomEnvironment` + PMREM, `ACESFilmicToneMapping`, chiave calda e controluce freddo (stacca il Lavagna dal nero);
+  ombra di contatto morbida sul piano d'appoggio (macchie radiali sotto i padiglioni, ruota con l'oggetto), solo dove
+  la cuffia è appoggiata (`giro`, `fine`);
+- Lavagna più scuro (era grigio sotto ACES), Gesso un filo meno bianco. Coreografia, giro a 360°, primi piani, cambio
+  colore ed esploso invariati; l'esploso ora alza in blocco archetto, forcelle e padiglione sinistro e apre il destro.
+- Fluidità: tutto sul ticker GSAP (un solo rAF), disegno solo quando la posa cambia, DPR max 2 (1,5 su mobile).
+
+**Apertura: ogni pezzo del loader diventa un pezzo della pagina.**
+- disco cobalto → la O dell'hero (stesso elemento);
+- cuffia 3D nel disco (Gesso, appare quando il modello è pronto) → vola nel tondo «Scorri» diventando Cobalto (stessa
+  istanza, stesso canvas);
+- anello interno → anello tratteggiato del tondo;
+- anelli esterni → volano sull'orecchio della figura, si stringono alla misura di un'onda e ripartono come prima onda;
+- contatore → si gira sul lato, il 100 diventa «01», indice nuovo della riga laterale, da cui la riga si srotola;
+- goccia che si stacca dal disco → O del logo; la nav si apre a cerchio da lì;
+- didascalia del loader → è già il titolo «Il suono che torna», parcheggiato in piccolo in basso: sale al suo posto e
+  il testo e il pulsante dell'hero si srotolano da lui;
+- onda d'urto → stampa E e C quando le raggiunge.
+Con `prefers-reduced-motion` è la stessa sequenza, 2,5 volte più corta, senza onda d'urto né tremolio.
+
+Crediti Higgsfield in questa passata: 0.
+
 ## Stato e note
 
-- Stato: passata wow fatta in locale, non ripubblicata.
+- Stato: terza passata (3D reale, apertura legata) fatta in locale, non ripubblicata.
 - Limiti della passata wow: fluidità non misurata su dispositivi reali (qui WebGL gira su GPU software); il cambio di
   scena fa volare la cuffia anche sopra il testo della scena che esce; `hero__side` non reagisce alle onde.
 - Autovalutazione: l'hero funziona e ha un'idea sua (la testa infilata nella C); `onda`, `giro` e `strati` reggono.

@@ -22,12 +22,15 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- apertura: anelli che pulsano col contatore attorno al disco. Il disco è già la O dell'hero. -->
+  <!-- apertura: ogni pezzo del loader diventa un pezzo della pagina. Disco -> O, cuffia 3D nel disco -> tondo "Scorri",
+       anello interno -> anello tratteggiato, anelli esterni -> onde della figura, contatore -> indice 01, goccia -> O della nav,
+       didascalia = il titolo dell'hero, parcheggiato in basso. -->
   <div class="loader" role="status">
     <div class="loader__rings" aria-hidden="true"><i style="--k:1"></i><i style="--k:1.5"></i><i style="--k:2.05"></i><i style="--k:2.7"></i></div>
     <i class="loader__shock" aria-hidden="true"></i>
     <p class="loader__num" aria-hidden="true">000</p>
-    <p class="loader__txt"><span>Carico il suono</span><small>Tocca o premi un tasto per saltare</small></p>
+    <i class="loader__dot" aria-hidden="true"></i>
+    <p class="loader__txt"><span class="sr-only">Carico il suono</span><small>Tocca o premi un tasto per saltare</small></p>
   </div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <a class="skip" href="#onda">Salta l'apertura</a>
@@ -60,7 +63,7 @@
           <h1 class="sr-only">ECO. Il suono che torna.</h1>
 
           <p class="hero__line pl" data-k="-0.5" aria-hidden="true"><span class="pl__in">Il suono che torna</span></p>
-          <p class="hero__side pl" data-k="-0.3" aria-hidden="true"><span class="pl__in">Modello Uno · sopra-orecchio · tre colori</span></p>
+          <p class="hero__side pl" data-k="-0.3" aria-hidden="true"><span class="pl__in"><b class="hero__idx">01</b><span class="hero__sidetxt"> · Modello Uno · sopra-orecchio · tre colori</span></span></p>
 
           <div class="glyph glyph--e pl" data-k="0.3" aria-hidden="true"><svg class="pl__in" viewBox="0 0 21 32"><path d="M0 0h21v7H7v5.5h11v7H7V25h14v7H0z"/></svg></div>
           <div class="glyph glyph--c pl" data-k="0.3" aria-hidden="true"><svg class="pl__in" viewBox="0 0 32 32"><use href="#glyph-c"/></svg></div>

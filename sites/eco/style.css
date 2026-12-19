@@ -30,7 +30,10 @@ ul, ol { list-style: none; }
 main { z-index: auto; }
 #gl { z-index: 3; height: 100lvh; }
 html:not(.has-3d) #gl { display: none; }
-.has-3d .fb { visibility: hidden !important; }
+/* con il 3D le immagini di ripiego spariscono tutte, figli compresi: un figlio con visibility: visible
+   (la vista attiva di giro) bucava il genitore nascosto e la foto stava sotto la cuffia 3D (archetto doppio) */
+.has-3d .fb, .has-3d .fb * { visibility: hidden !important; }
+.has-3d .giro__floor { display: none; }
 .front { position: sticky; top: 0; z-index: 5; height: 100vh; height: 100svh; margin-top: -100vh; margin-top: -100svh; overflow: hidden; pointer-events: none; }
 .front > * { pointer-events: auto; }
 [data-vel] { will-change: transform; transform-origin: 0 100%; }
@@ -44,9 +47,12 @@ html:not(.has-3d) #gl { display: none; }
 .loader__rings i:nth-child(4) { opacity: .26; }
 .loader__shock { width: 100vmax; height: 100vmax; margin: -50vmax 0 0 -50vmax; border: 5px solid var(--ink); border-radius: 50%; opacity: 0; }
 .loader__num { margin: 0; font-stretch: 125%; font-weight: 900; font-size: var(--fs); line-height: 1; letter-spacing: -.02em; color: var(--paper); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.loader__txt { position: absolute; left: 0; right: 0; bottom: clamp(26px, 7vh, 64px); margin: 0; display: grid; gap: 8px; justify-items: center; font-stretch: 125%; font-weight: 650; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.loader__txt { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; display: grid; gap: 8px; justify-items: center; font-stretch: 125%; font-weight: 650; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .loader__txt small { font-stretch: 100%; font-weight: 500; font-size: 13px; letter-spacing: .02em; text-transform: none; opacity: 0; transition: opacity .4s; }
 .loader.is-slow small { opacity: .8; }
+.loader__dot { position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); opacity: 0; will-change: transform; }
+.hero__idx { font-stretch: 125%; font-weight: 900; font-size: 1.55em; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hero__sidetxt { display: inline-block; }
 html:not(.is-in) .hero .pl, html:not(.is-in) .hero__copy, html:not(.is-in) .nav { visibility: hidden; }
 
 /* ---------- cursore con stati, cerchio al clic ---------- */
@@ -261,6 +267,7 @@ html:not(.is-in) .hero .pl, html:not(.is-in) .hero__copy, html:not(.is-in) .nav 
   .badge { left: calc(47.5 * var(--u)); bottom: calc(23 * var(--u)); width: calc(15 * var(--u)); height: calc(15 * var(--u)); color: var(--paper); z-index: 8; }
   .badge__txt { display: none; }
   .loader { --fs: 30px; }
+  .hero__sidetxt { display: inline; }
 
   .onda__cone, .onda__wipe { left: 50%; top: 31%; }
   .ring { width: calc(var(--d) * .62vmin); height: calc(var(--d) * .62vmin); margin: calc(var(--d) * -.31vmin) 0 0 calc(var(--d) * -.31vmin); }
