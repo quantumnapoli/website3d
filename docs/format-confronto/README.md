@@ -2,7 +2,7 @@
 
 Idea: si visitano i siti di alcuni brand noti di un settore, si nota che seguono quasi tutti lo stesso schema
 (foto grande, titolo, pulsante, slider, griglia di prodotti) e si mostra con un nostro concept come potrebbe presentarsi
-lo stesso prodotto. Video da 1:30–2:00 con voce fuori campo (ElevenLabs, voce "Guglielmo new") e post con i brand taggati.
+lo stesso prodotto. Video da 1:30–2:00 con un dialogo fuori campo tra Massimo e Guglielmo, i fondatori di Two Buttons (ElevenLabs, modello eleven_v4) e post con i brand taggati.
 
 Regole del format:
 - nell'audio **nessun brand viene nominato o criticato singolarmente**: si parla dello schema ricorrente, con rispetto
@@ -28,7 +28,12 @@ Rilevazione automatica (Playwright) più screenshot. In nessuno c'è un canvas W
 | Bici | simoncinitelaibiciclette.it | slider (RevSlider/Owl) con foto del telaio, titolo e pulsante |
 | Bici | grupposchiano.it | foto lifestyle con titolo e pulsante, slider Swiper |
 
-## Testi della voce fuori campo
+## Dialogo fuori campo (Massimo + Guglielmo)
 
-- `orologi.txt` → `orologi.mp3` (concept CALIBRO, https://calibro-flat-depth-concept.netlify.app/)
-- `biciclette.txt` → `biciclette.mp3` (concept VALICO, https://valico-flat-depth-concept.netlify.app/)
+Nei testi ogni battuta inizia con `M:` (Massimo, voce "Massimo") o `G:` (Guglielmo, voce "Guglielmo new").
+Ogni battuta è generata a parte con ElevenLabs (eleven_v4, una sola take), ripulita dai silenzi ai bordi,
+normalizzata a -16 LUFS e montata in ordine con 0,45 s di pausa tra una battuta e l'altra.
+
+
+- `orologi.txt` → `orologi.mp3`, 1:54 (concept CALIBRO, https://calibro-flat-depth-concept.netlify.app/)
+- `biciclette.txt` → `biciclette.mp3`, 1:56 (concept VALICO, https://valico-flat-depth-concept.netlify.app/)
