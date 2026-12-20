@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "sites/legend-of-santa/index.html"
+        ],
+        "createdAt": "2026-12-20T14:12:01.185Z",
+        "reason": "Claude: l'alone dorato del loader è la luce narrativa del concept (README legend-of-santa)"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "sites/legend-of-santa/index.html"
+        ],
+        "createdAt": "2026-12-20T14:12:01.192Z",
+        "reason": "Claude: 'of' è 0.62em di un titolo clamp(46px,8.4vw,128px), quindi almeno 28px; il detector non risolve clamp"
       }
     ]
   }
