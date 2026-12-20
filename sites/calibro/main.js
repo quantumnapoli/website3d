@@ -603,12 +603,12 @@ async function start() {
   if (st) idleBuild();
 }
 
-/** Esploso: il video Cycles (all-intra, ogni fotogramma è una chiave) avanza e torna indietro con lo scroll. */
+/** Meccanismo: il video Cycles (all-intra, ogni fotogramma è una chiave) avanza e torna indietro con lo scroll. */
 function setupEsploso() {
   const sec = $('.esploso');
   if (!sec) return;
   const v = $('#espV'), bar = $('#espBar'), caps = [...sec.querySelectorAll('.esploso__cap')];
-  const src = isMobile ? 'media/laudi-esploso-m.mp4' : 'media/laudi-esploso.mp4';
+  const src = isMobile ? 'media/laudi-meccanismo-m.mp4' : 'media/laudi-meccanismo.mp4';
   if (reducedMotion) {
     // movimento ridotto: niente scrub, il video si guarda con i comandi
     v.src = src; v.preload = 'metadata'; v.controls = true; v.removeAttribute('aria-hidden');
@@ -637,7 +637,7 @@ function setupEsploso() {
     if (cur !== target || off > 0.012) kick();
   }
   const show = (p) => {
-    const on = [p < 0.17, p > 0.3 && p < 0.6, p > 0.72];
+    const on = [p < 0.16, p > 0.32 && p < 0.47, p > 0.52 && p < 0.78];
     caps.forEach((c, k) => c.classList.toggle('is-on', on[k]));
   };
   show(0);
