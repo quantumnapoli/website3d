@@ -519,6 +519,24 @@
       "siteId": "f2b400d5-5bfe-46af-8242-148926225aa5",
       "url": "https://valico-flat-depth-concept.netlify.app",
       "thumb": "valico.jpg"
+    },
+    {
+      "slug": "rombo",
+      "name": "ROMBO",
+      "sector": "moto",
+      "netlify": "rombo-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "moto e scooter · brand di fantasia",
+      "concept": "Un'unica ripresa continua: i pezzi arrivano dal vuoto, si avvitano allo scroll, la carrozzeria si vernicia col dito, il mezzo piega in curva e in galleria, poi diventa scooter, café racer o scrambler sulla pedana.",
+      "colors": {
+        "bg": "#efe9df",
+        "fg": "#141210",
+        "accent": "#e8401c"
+      },
+      "siteId": "1be38ed7-05b0-4792-b184-78837a70d9a0",
+      "url": "https://rombo-flat-depth-concept.netlify.app",
+      "thumb": "rombo.jpg"
     }
   ]
 }
