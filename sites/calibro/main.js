@@ -353,8 +353,12 @@ function go(next, { dir = 0 } = {}) {
   const dur = reducedMotion ? 0.01 : 1;
   sweep(m);
   // vecchio orologio: esce ruotando; nuovo: entra ruotando dall'altra parte
-  w1.enter.x = d * 16; w1.enter.yaw = -d * 2.6;
-  tl.to(w0.enter, { x: -d * 16, yaw: d * 2.4, duration: 0.75 * dur, ease: 'power2.in' }, 0);
+  // distanza di uscita/entrata calcolata sul viewport: con 16 unità fisse, su schermi larghi l'orologio
+  // uscente restava a metà sul bordo fino alla fine della transizione
+  const off = (Math.max(lay.cx, innerWidth - lay.cx) + innerWidth * 0.25) / lay.u + 6;
+  w1.enter.x = d * off; w1.enter.yaw = -d * 2.6;
+  tl.to(w0.enter, { x: -d * off, yaw: d * 2.4, duration: 0.75 * dur, ease: 'power2.in' }, 0);
+  tl.call(() => { w0.root.visible = false; S.dirty = true; }, null, 0.76 * dur);
   tl.to(w1.enter, { x: 0, yaw: 0, duration: 1.05 * dur, ease: 'power3.out' }, 0.32 * dur);
   // lettere: le vecchie cadono indietro nel pavimento, le nuove si alzano
   wd0.letters.forEach((l, k) => {
