@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CALIBRO · Sei orologi meccanici, sei ore del giorno</title>
+  <meta name="description" content="CALIBRO, concept dimostrativo: sei orologi meccanici chiamati come le ore canoniche, costruiti in 3D pezzo per pezzo. Segnano l'ora vera e si aprono fino al movimento.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f6b6e">
+  <meta property="og:title" content="CALIBRO · Sei orologi meccanici, sei ore del giorno">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%230f6b6e'/><circle cx='32' cy='32' r='20' fill='none' stroke='white' stroke-width='4'/><path d='M32 32V16' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+  <link rel="preload" href="fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <link rel="modulepreload" href="_shared/vendor/three.module.min.js">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#modelli">Salta alla collezione</a>
+
+  <!-- fondo: tinta del modello, settore che spazza col colore nuovo, fondo scuro che sale allo scroll -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__fill"></div>
+    <div class="bg__sweep"></div>
+    <i class="bg__hand"></i>
+    <div class="bg__dark"></div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <img class="fallback" id="fallback" src="media/w-laudi.webp" alt="" width="800" height="800" hidden>
+
+  <!-- caricamento: l'anello dei secondi diventa l'orologio a destra, la percentuale il numero grande, la linea il righello -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__brand">CALIBRO</div>
+    <svg class="loader__ring dialsvg" viewBox="-50 -50 100 100" aria-hidden="true"><g class="dialsvg__ticks"></g><line class="dialsvg__sec" x1="0" y1="6" x2="0" y2="-40"/><circle class="dialsvg__pin" r="2.2"/></svg>
+    <div class="loader__pct"><span>0</span><small>%</small></div>
+    <div class="loader__line"><i></i></div>
+    <p class="loader__msg">Assemblaggio del movimento</p>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="CALIBRO, torna all'inizio">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path class="nav__mark" d="M20 20V9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>CALIBRO</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#modelli">Modelli</a><a href="#movimento">Movimento</a><a href="#misura">La tua misura</a>
+    </nav>
+    <p class="nav__time" aria-label="Ora locale"><span class="nav__dot"></span><span id="navTime">--:--:--</span></p>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: tinta piena, nome gigante in 3D, orologio vero. Pinned: allo scroll si gira, si apre il fondello, il movimento si separa -->
+    <section class="hero" id="hero" aria-roledescription="carosello" aria-label="Modelli CALIBRO">
+      <div class="hero__pin">
+        <h1 class="sr-only">CALIBRO, sei orologi meccanici chiamati come le ore canoniche</h1>
+
+        <div class="hero__ui">
+          <button class="side side--prev" type="button" data-go="-1"><span class="side__k">Prima</span><span class="side__n" id="sidePrev">VESPRO</span></button>
+          <button class="side side--next" type="button" data-go="1"><span class="side__k">Dopo</span><span class="side__n" id="sideNext">PRIMA</span></button>
+
+          <div class="info" aria-live="polite">
+            <div class="big">
+              <span class="big__n" id="bigN">42</span>
+              <div class="big__l"><span class="big__u" id="bigUnit">mm</span><b id="bigLabel">Diametro</b><span id="bigSub">Spessore 13,2 mm</span></div>
+            </div>
+            <h2 class="type"><span class="type__name" id="typeName">LAUDI</span><span class="type__t" id="typeT">Subacqueo</span></h2>
+            <p class="phrase" id="phrase">Per chi entra in acqua prima che sorga il sole.</p>
+            <a class="cta" href="#movimento" id="ctaMov"><span>Apri il fondello</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+          </div>
+
+          <div class="spec">
+            <div class="clock">
+              <svg class="clock__dial dialsvg" viewBox="-50 -50 100 100" aria-hidden="true"><g class="dialsvg__ticks"></g><line class="dialsvg__sec" x1="0" y1="6" x2="0" y2="-40"/><circle class="dialsvg__pin" r="2.2"/></svg>
+              <div class="clock__txt"><b id="clockDeg">174°</b><span id="clockLab">lancetta dei secondi</span></div>
+            </div>
+            <dl class="table" id="specTable"></dl>
+            <div class="swatches" role="radiogroup" aria-label="Colore del quadrante" id="swDial"></div>
+            <div class="swatches" role="radiogroup" aria-label="Colore del cinturino" id="swStrap"></div>
+          </div>
+
+          <nav class="ruler" aria-label="Scegli il modello">
+            <button class="rbtn" type="button" data-go="-1" aria-label="Modello precedente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            <div class="ruler__track" id="ruler">
+              <div class="ruler__ticks" aria-hidden="true"></div>
+              <i class="ruler__flag" aria-hidden="true"></i>
+            </div>
+            <button class="rbtn" type="button" data-go="1" aria-label="Modello successivo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          </nav>
+          <p class="hint" aria-hidden="true"><span class="hint__mouse">Trascina per girare · ← → per cambiare</span><span class="hint__touch">Scorri di lato per cambiare</span></p>
+        </div>
+
+        <!-- esploso: etichette dei pezzi e testo del movimento -->
+        <div class="parts" aria-hidden="true"></div>
+        <div class="mov" id="movimento">
+          <p class="kicker">Il movimento</p>
+          <h2 class="mov__t"><span id="movCal">C.05</span> <span id="movType">Automatico</span></h2>
+          <p class="mov__p" id="movP">Togli il fondello e il calibro si apre in strati: la massa che ricarica la molla, i ponti decorati a Côtes de Genève, il bilanciere che oscilla quattro volte al secondo, la platina perlata.</p>
+          <dl class="mov__dl" id="movDl"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LA TUA MISURA: il cinturino nel 3D prende la misura del polso -->
+    <section class="polso" id="misura">
+      <div class="polso__copy">
+        <p class="kicker">La tua misura</p>
+        <h2 class="polso__t" data-split="words">Il cinturino prende la forma del tuo polso.</h2>
+        <p class="polso__p">Sposta il cursore: l'anello dell'orologio si allarga o si stringe alla tua circonferenza e il calcolo ti dice che diametro ti sta bene e quanto deve essere lungo il cinturino.</p>
+        <div class="slider">
+          <label for="wrist">Circonferenza del polso</label>
+          <output id="wristOut" for="wrist">170 mm</output>
+          <input type="range" id="wrist" min="140" max="220" step="1" value="170">
+          <div class="slider__scale" aria-hidden="true"><span>140</span><span>160</span><span>180</span><span>200</span><span>220</span></div>
+        </div>
+        <dl class="calc">
+          <div><dt>Diametro consigliato</dt><dd id="calcD">40–44 mm</dd></div>
+          <div><dt id="calcFitL">LAUDI, 42 mm</dt><dd id="calcFit">Ti sta giusto</dd></div>
+          <div><dt id="calcStrapL">Cinturino</dt><dd id="calcStrap">95 + 63 mm</dd></div>
+        </dl>
+        <p class="calc__note" id="calcNote">Regola indicativa: diametro ≈ 0,15 × polso + 15 mm, ±2 mm.</p>
+      </div>
+    </section>
+
+    <!-- 3. COLLEZIONE: carosello di schede -->
+    <section class="coll" id="modelli">
+      <div class="coll__head">
+        <h2 class="coll__t" data-split="words">Sei ore. Scegline una.</h2>
+        <div class="coll__nav">
+          <button class="rbtn rbtn--dark" type="button" id="collPrev" aria-label="Schede precedenti"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button class="rbtn rbtn--dark" type="button" id="collNext" aria-label="Schede successive"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+      </div>
+      <ul class="cards" id="cards"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__row">
+      <a class="foot__logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 20V9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>CALIBRO. Ogni ora ha il suo orologio.</a>
+      <a class="foot__top" href="#top">Torna su</a>
+    </div>
+    <p class="concept-note">Concept dimostrativo: CALIBRO è un marchio di fantasia. Modelli, calibri e misure sono inventati e non corrispondono a prodotti in vendita. Orologi costruiti in Three.js, nessuna foto. Font Big Shoulders Display e Schibsted Grotesk (SIL Open Font License).</p>
+  </footer>
+</body>
+</html>

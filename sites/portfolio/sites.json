@@ -521,6 +521,24 @@
       "thumb": "valico.jpg"
     },
     {
+      "slug": "calibro",
+      "name": "CALIBRO",
+      "sector": "watch",
+      "netlify": "calibro-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "orologi meccanici · brand di fantasia",
+      "concept": "Sei orologi meccanici chiamati come le ore canoniche: il nome gigante in lettere 3D, l'orologio vero che segna l'ora, il fondello che si apre sul movimento.",
+      "colors": {
+        "bg": "#0f6b6e",
+        "fg": "#f2fbfa",
+        "accent": "#e8603c"
+      },
+      "siteId": "314044d4-3ce8-4706-92fd-29520ca4f5ee",
+      "url": "https://calibro-flat-depth-concept.netlify.app",
+      "thumb": "calibro.jpg"
+    },
+    {
       "slug": "rombo",
       "name": "ROMBO",
       "sector": "moto",
