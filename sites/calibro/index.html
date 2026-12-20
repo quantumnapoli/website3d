@@ -50,7 +50,7 @@
       <span>CALIBRO</span>
     </a>
     <nav class="nav__links" aria-label="Sezioni">
-      <a href="#modelli">Modelli</a><a href="#movimento">Movimento</a><a href="#misura">La tua misura</a>
+      <a href="#modelli">Modelli</a><a href="#movimento">Movimento</a><a href="#misura">La tua misura</a><a href="#esploso">Esploso</a>
     </nav>
     <p class="nav__time" aria-label="Ora locale"><span class="nav__dot"></span><span id="navTime">--:--:--</span></p>
   </header>
@@ -139,6 +139,23 @@
       </div>
       <ul class="cards" id="cards"></ul>
     </section>
+    <!-- 4. ESPLOSO: video Cycles in piano sequenza, guidato dallo scroll -->
+    <section class="esploso" id="esploso" aria-label="LAUDI smontato e rimontato">
+      <div class="esploso__pin">
+        <video class="esploso__v" id="espV" muted playsinline preload="none" poster="media/laudi-esploso-poster.webp" aria-hidden="true"></video>
+        <div class="esploso__cap" data-at="0">
+          <p class="kicker">Dentro LAUDI</p>
+          <h2 class="esploso__t">Smontato.<br>E rimontato.</h2>
+        </div>
+        <div class="esploso__cap" data-at="1">
+          <p class="esploso__p">Vetro, lunetta, lancette, indici, quadrante, fondello, corona: ogni pezzo si stacca e gira per conto suo.</p>
+        </div>
+        <div class="esploso__cap" data-at="2">
+          <p class="esploso__p">Poi tutto torna al suo posto, e le lancette ritrovano le 10:10.</p>
+        </div>
+        <div class="esploso__bar" aria-hidden="true"><i id="espBar"></i></div>
+      </div>
+    </section>
   </main>
 
   <footer class="foot">
@@ -146,7 +163,7 @@
       <a class="foot__logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 20V9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>CALIBRO. Ogni ora ha il suo orologio.</a>
       <a class="foot__top" href="#top">Torna su</a>
     </div>
-    <p class="concept-note">Concept dimostrativo: CALIBRO è un marchio di fantasia. Modelli, calibri e misure sono inventati e non corrispondono a prodotti in vendita. Orologi costruiti in Three.js, nessuna foto. Font Big Shoulders Display e Schibsted Grotesk (SIL Open Font License).</p>
+    <p class="concept-note">Concept dimostrativo: CALIBRO è un marchio di fantasia. Modelli, calibri e misure sono inventati e non corrispondono a prodotti in vendita. Orologi costruiti in Three.js, nessuna foto; la sequenza dell&rsquo;esploso è un render Blender Cycles dello stesso modello, costruito in codice. Font Big Shoulders Display e Schibsted Grotesk (SIL Open Font License).</p>
   </footer>
 </body>
 </html>

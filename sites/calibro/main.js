@@ -591,6 +591,7 @@ async function start() {
     try { await init3D(); } catch (err) { console.warn('3D non disponibile', err); document.body.setAttribute('data-no-webgl', ''); $('#fallback').hidden = false; }
   } else tick('Pronto');
   setupScroll();
+  setupEsploso();
   S.ptr = createPointer({ smooth: 0.06 });
   if (finePointer) customCursor();
   requestAnimationFrame(loop);
@@ -600,6 +601,50 @@ async function start() {
   requestAnimationFrame(() => ScrollTrigger.refresh());
   setTimeout(() => ScrollTrigger.refresh(), 400);
   if (st) idleBuild();
+}
+
+/** Esploso: il video Cycles (all-intra, ogni fotogramma è una chiave) avanza e torna indietro con lo scroll. */
+function setupEsploso() {
+  const sec = $('.esploso');
+  if (!sec) return;
+  const v = $('#espV'), bar = $('#espBar'), caps = [...sec.querySelectorAll('.esploso__cap')];
+  const src = isMobile ? 'media/laudi-esploso-m.mp4' : 'media/laudi-esploso.mp4';
+  if (reducedMotion) {
+    // movimento ridotto: niente scrub, il video si guarda con i comandi
+    v.src = src; v.preload = 'metadata'; v.controls = true; v.removeAttribute('aria-hidden');
+    return;
+  }
+  // tutti i byte in memoria prima dello scrub: le ricerche avanti e indietro non aspettano la rete
+  let asked = false, dur = 30, target = 0, cur = 0, raf = 0;
+  const load = () => {
+    if (asked) return;
+    asked = true;
+    v.addEventListener('loadedmetadata', () => { dur = v.duration || 30; kick(); }, { once: true });
+    fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => { v.src = URL.createObjectURL(b); }).catch(() => { v.preload = 'auto'; v.src = src; });
+  };
+  new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '200% 0px' }).observe(sec);
+  const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+  function step() {
+    raf = 0;
+    cur += (target - cur) * 0.2;
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    let off = 0;
+    if (v.readyState >= 1) {
+      const t = cur * (dur - 0.04);
+      off = Math.abs(v.currentTime - t);
+      if (off > 0.012 && !v.seeking) v.currentTime = t;
+    }
+    if (cur !== target || off > 0.012) kick();
+  }
+  const show = (p) => {
+    const on = [p < 0.17, p > 0.3 && p < 0.6, p > 0.72];
+    caps.forEach((c, k) => c.classList.toggle('is-on', on[k]));
+  };
+  show(0);
+  ScrollTrigger.create({
+    trigger: sec, start: 'top top', end: 'bottom bottom',
+    onUpdate: (st) => { target = st.progress; bar.style.transform = `scaleX(${st.progress.toFixed(4)})`; show(st.progress); kick(); },
+  });
 }
 
 /** Il caricamento diventa la pagina: l'anello va all'orologio a destra (o al logo su mobile), la percentuale al numero grande. */

@@ -24,7 +24,7 @@ La versione "biciclette" la costruisce un altro sito (`sites/valico/`): CALIBRO 
 - **Brand**: CALIBRO, di fantasia. Sei orologi meccanici di fantasia, nessun marchio o design reale. Dati tecnici plausibili
   ma inventati, dichiarati nella `concept-note` del footer. Nessun prezzo, nessun carrello, nessun "acquista".
 - **Settore** (`sites.json`): `watch`. Collezione `vol-03`.
-- **Deroghe Vol. 03**: nessun video, nessuna foto, nessun credito Higgsfield usato. Gli orologi sono interamente procedurali (Three.js).
+- **Deroghe Vol. 03**: nessuna foto, nessun credito Higgsfield usato. Gli orologi della pagina sono interamente procedurali (Three.js). Unica eccezione al "nessun video", chiesta dal committente il 20/12/2026: la sezione **Esploso**, un render Blender Cycles di LAUDI costruito in codice (`tools/blender/`), 30 s in piano sequenza guidati dallo scroll (`media/laudi-esploso.mp4`, versione mobile `-m.mp4`).
 - **Font** (self-hosted, SIL OFL): Big Shoulders Display (nome 3D, numeri, titoli) e Schibsted Grotesk (testi).
   Le lettere 3D sono contorni estratti dal font in `fonts/glifi.json` (A–Z, 0–9) ed estrusi in Three.js.
 - **Call to action**: nessuna verso l'esterno. Nel hero "Apri il fondello" porta alla sezione del movimento.
