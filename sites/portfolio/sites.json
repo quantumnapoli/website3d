@@ -271,18 +271,18 @@
     {
       "slug": "vano",
       "name": "VANO",
-      "sector": "art",
+      "sector": "portfolio",
       "netlify": "vano-flat-depth-concept",
       "siteId": "5d7b2716-014b-4ed4-8879-4cbb65758495",
       "url": "https://vano-flat-depth-concept.netlify.app",
       "collection": "vol-03",
       "status": "live",
-      "category": "galleria di arte digitale · brand di fantasia",
-      "concept": "Un corridoio a fil di ferro: otto opere su pareti, soffitto e pavimento che si staccano dal muro e vengono incontro a chi cammina.",
+      "category": "portfolio dello studio · Two Buttons",
+      "concept": "Il portfolio di Two Buttons: un corridoio pieno con sedici nostri lavori appesi, ognuno si stacca dal muro e apre la scheda con il link al sito.",
       "colors": {
         "bg": "#0a0a0b",
         "fg": "#efece4",
-        "accent": "#ff4a1c"
+        "accent": "#ff3b47"
       },
       "thumb": "vano.jpg"
     },
