@@ -49,8 +49,9 @@ Aggiunte successive del committente, riportate dal coordinatore (testuali):
 
 - **Idea portante**: quattro automobili che stanno tutte in una stanza. Ognuna sfila davanti al proprio nome gigante, e
   dove arriva cambia il colore della sala.
-- **Prodotto eroe**: la microcar. Di profilo è l'immagine generata con le ruote ritagliate che girano; al centro dello
-  slider, nel giro a 360° e nella scheda è un modello 3D vero costruito in codice.
+- **Prodotto eroe**: la microcar, una sola per modello: il modello 3D costruito in codice. Nello slider tutte le auto
+  visibili sono il modello; altrove (manifesto, anni, misure, finale, ripiego senza WebGL) sono render dello stesso
+  modello, con le ruote ritagliate dal render che girano (vedi «Quinta passata»).
 - **Processo raccontato dallo scroll**: sfilata (slider) → giro completo e primi piani → manifesto → garage visto dall'alto
   → dodici anni su una riga → confronto di misure → le quattro in fila davanti al nome.
 - **Particelle**: nessuna (deroga Vol. 03).
@@ -64,7 +65,10 @@ Aggiunte successive del committente, riportate dal coordinatore (testuali):
 
 Nessun video (deroga Vol. 03: «Non so se generare video, ma non credo»).
 
-## Immagini generate (Higgsfield, `gpt_image_2_6_flare`, qualità alta, PNG trasparente)
+## Immagini generate (Higgsfield, `gpt_image_2_6_flare`, qualità alta, PNG trasparente) — sostituite nella quinta passata
+
+> Dalla quinta passata nessuna di queste immagini è più nel sito: profili, ruote e tre quarti sono render del modello 3D.
+> La tabella resta come storia del progetto.
 
 Prompt comune: «A fictional 1950s microcar, invented design not based on any real model: [forma]. Solid matte [colore].
 Exact orthographic side profile view, car facing LEFT, whitewall tires, cream steel wheels with a small chrome hubcap and
@@ -90,8 +94,8 @@ fessure delle porte, guarnizioni (vedi «Quarta passata»). Le vecchie mappe di 
 
 | # | Scena | Scroll | 3D / immagini | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 0 | Apertura (dentro `#collezione`) | nessuno, bloccato | la Nocciola entra da destra quanto è avanti il caricamento; allo scatto diventa il modello 3D | contatore gigante al posto del nome | ogni pezzo del caricamento diventa un pezzo dell'interfaccia (vedi sotto) |
-| 1 | `#collezione` | pinned, scrub: quattro auto, un passo a testa | auto di profilo con ruote che girano e beccheggio in frenata; al centro il modello 3D che segue il puntatore | nome su due livelli, l'auto passa tra le lettere | cerchio di colore pieno che parte dall'auto in arrivo |
+| 0 | Apertura (dentro `#collezione`) | nessuno, bloccato | la Nocciola entra da destra quanto è avanti il caricamento: è il modello 3D appena è pronto, prima il suo render identico | contatore gigante al posto del nome | ogni pezzo del caricamento diventa un pezzo dell'interfaccia (vedi sotto) |
+| 1 | `#collezione` | pinned, scrub: quattro auto, un passo a testa | tutte le auto sono il modello 3D in un solo canvas, con ruote che girano e beccheggio in frenata; quella al centro segue il puntatore | nome su due livelli, l'auto passa tra le lettere | cerchio di colore pieno che parte dall'auto in arrivo |
 | S | Scheda (dialog) | scorre da sola su mobile | l'auto si stacca dal palco, vola nel foglio e gira da profilo a tre quarti; trascinamento a 360°, viste Giro, Ruota, Fari, Smonta, Disegno | nome e dati di fantasia | foglio che si apre a cerchio dall'auto; primi piani dentro il riquadro come da un oblò |
 | 2 | `#giro` | pinned, scrub | Bolha 3D: giro completo, primo piano su ruota e fari, scocca che si apre | contatore dei gradi su due livelli, l'auto ci passa in mezzo | collina di colore verso il manifesto |
 | 3 | `#manifesto` | parole che si accendono | la Bolha attraversa il confine con il garage | testo grande che si inclina con la velocità | collina asfalto |
@@ -121,7 +125,7 @@ fessure delle porte, guarnizioni (vedi «Quarta passata»). Le vecchie mappe di 
   (le tinte restano vicine a quelle del profilo); ombra di contatto morbida, un piano a terra con sfumatura radiale
   che gira e si schiaccia con l'auto. La pagina resta piatta.
 - **Elemento del caricamento → elemento dell'interfaccia**:
-  - auto che entra con l'avanzamento → auto al centro dello slider (stessa posizione; allo scatto diventa il modello 3D che resta);
+  - auto che entra con l'avanzamento → auto al centro dello slider (stessa posizione, stesso modello 3D: nessun cambio d'auto);
   - foglio chiaro → colore della sala, cerchio pieno che esplode dall'auto;
   - contatore gigante 000–100 → numero del modello «250»: vola al suo posto rimpicciolendo e continua a contare da 100 a 250;
   - linea e anello di avanzamento → barra dei modelli: la linea resta, l'anello torna sul primo modello e i punti spuntano al suo passaggio;
@@ -131,7 +135,7 @@ fessure delle porte, guarnizioni (vedi «Quarta passata»). Le vecchie mappe di 
   - marchio in alto, presente dall'inizio → resto della nav, che si srotola da sinistra;
   - barra dei modelli → descrizione, che si srotola da sotto la barra.
 - **Movimento riduttivo**: caricamento breve, stessi elementi negli stessi posti, senza volo.
-- **Senza WebGL** (`?nowebgl` o contesto assente): immagini di profilo e di tre quarti ovunque, pagina completa.
+- **Senza WebGL** (`?nowebgl` o contesto assente): render di profilo e di tre quarti del modello ovunque, pagina completa.
 
 ## Quarta passata: auto modellate
 
@@ -163,6 +167,39 @@ gonfio; cerchio scuro del cursore sopra il finestrino; cerchio lilla dietro l'au
 - **Tablet**: tra 761 e 1099 px il titolo centrale della nav finiva sopra i link; lì ora è nascosto.
 - `media/thumb.jpg` rifatta con il nuovo modello. Nessun credito Higgsfield usato in questa passata.
 
+## Quinta passata: auto identiche ovunque
+
+Richiesta del committente: «non mi è chiaro per vengono cambiate le auto quando si arriva al centro dello scrolling, sono
+diverse». Le auto ai lati e in arrivo erano le foto generate (`*-lato.webp`), quella al centro diventava il modello 3D:
+forma, tinte, lucido e finestrini diversi, e a volte la stessa auto si vedeva nelle due versioni.
+
+- **Strada scelta**: nello slider tutte le auto visibili (centrale, in arrivo, in uscita, tagliate dai bordi) sono il
+  modello 3D, in un solo canvas trasparente grande quanto il palco (`renderMany` in `js/auto3d.js`: una pulizia, poi
+  ogni modello nella sua posa). Il rig di ogni auto resta il motore del movimento: ruote che girano, beccheggio con lo
+  stesso perno dell'immagine. Il canvas sta tra i due livelli del nome, quindi il sandwich con le lettere non cambia.
+- **Tutte le altre immagini dell'auto sono render del modello** (`media/*-lato.webp` a 2x, `*-ruota1/2.webp` ritagliate dal
+  render, `*-34.webp` nella posa della scheda con l'ombra di contatto). Stessa inquadratura delle foto di prima (x 0–100 %
+  = lunghezza, fondo = terra del modello), così il codice non cambia e l'immagine combacia col 3D: confronto
+  `?nowebgl` / WebGL sull'auto al centro, differenza media 2,5/255, solo sui bordi (antialias). Render fatti con lo stesso
+  visore del sito in Chromium headless, script nello scratchpad del lavoro. Nessuna immagine Higgsfield resta visibile.
+- **Dove servono le immagini**: prima che il modello sia pronto (inizio dell'apertura), quando il canvas è del giro o della
+  scheda, nelle auto vicine il cui modello si sta ancora costruendo, e in manifesto, anni, misure, finale e senza WebGL.
+  Di lato sono identiche al 3D; il peso del puntatore sull'auto al centro entra piano dopo l'apertura e torna a zero mentre
+  la sala esce dallo schermo, quindi ogni passaggio avviene a posa laterale e non si vede.
+- **Apertura**: nessuna dissolvenza tra due versioni. La Nocciola che entra è il render finché il 3D non è pronto, poi il
+  modello stesso nella stessa posa.
+- **Scheda**: l'auto che vola verso la scheda è un ritaglio del fotogramma 3D appena disegnato (stessa posa, stesse ruote);
+  il modello della scheda riparte dalla stessa rotazione e dallo stesso punto d'appoggio. Tolta l'ombra CSS della scheda
+  senza WebGL: l'ombra è nel render.
+- **Garage (SVG)**: la pianta è la stessa superellisse della scocca 3D (esponenti di muso e coda, coda affusolata della
+  Bolha), fari alla stessa distanza dalla mezzeria, abitacolo dove stanno parabrezza e lunotto del modello, vetri scuri
+  come nel 3D; tolte le righe sul retro di Pfiff e Bolha che il modello non ha. Tinte (`body` in `CARS`, usate anche da
+  sagome e pulsanti delle misure) prese dalla fiancata del render.
+- **Cursore**: nello stato «trascina» l'anello diventa una piccola capsula con la freccia ↔ dentro, centrata sul puntatore:
+  un solo segno, non più anello e freccia staccati.
+- Nessun file da togliere: `media/` contiene solo file usati (render, maschere del 3D, `thumb.jpg` rifatta).
+  Nessun credito Higgsfield usato.
+
 ## Checklist (adattata alle deroghe Vol. 03)
 
 - [x] Nessun video (deroga)
@@ -185,4 +222,5 @@ gonfio; cerchio scuro del cursore sopra il finestrino; cerchio lilla dietro l'au
 - Autovalutazione: lo slider, l'apertura e la scheda sono la parte più riuscita. Dalla quarta passata le auto sono modellate:
   reggono a 360°, nei primi piani di ruota e fari e da aperte, senza strappi né buchi. Restano auto stilizzate, un po'
   da modellino: niente pannelli separati, cofano del Knop a «V» più morbido che nel disegno, vetri senza spessore.
-  Il passaggio da immagine di profilo a modello all'apertura è una dissolvenza breve. Fluidità reale non verificata su GPU.
+  Dalla quinta passata ogni auto è la stessa ovunque (modello 3D o suo render). Fluidità reale non verificata su GPU:
+  lo slider ora disegna fino a tre modelli in un canvas a tutto palco.

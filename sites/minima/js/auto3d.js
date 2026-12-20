@@ -656,18 +656,39 @@ export function createViewer() {
     v.dirty = true;
   };
   v.setModel = (m) => { if (v.model === m) return; if (v.model) pitchG.remove(v.model.root); v.model = m; if (m) pitchG.add(m.root); v.dirty = true; };
-  v.render = () => {
-    if (!v.model || !v.host || v.lost) return;
-    const s = v.s;
+  // mette il modello corrente nella posa `s`: `focus` (coordinate del modello) cade nel punto gx, gy del canvas
+  const pose = (s) => {
     rig.rotation.x = s.elev; yawG.rotation.y = s.yaw; pitchG.rotation.z = s.pitch;
     rig.scale.setScalar(s.ppm);
     v.model.shadowM.opacity = s.shadow * (1 - 0.6 * s.explode);
     v.model.explode(s.explode); v.model.spin(s.spin);
     rig.position.set(0, 0, 0); rig.updateMatrixWorld(true);
-    tmp.copy(s.focus); pitchG.localToWorld(tmp);
+    tmp.set(s.focus.x, s.focus.y, s.focus.z); pitchG.localToWorld(tmp);
     rig.position.set(s.gx - v.w / 2 - tmp.x, v.h / 2 - s.gy - tmp.y, 0);
+  };
+  v.render = () => {
+    if (!v.model || !v.host || v.lost) return;
+    pose(v.s);
     renderer.render(scene, camera);
-    v.dirty = false;
+    v.last = null; v.dirty = false;
+  };
+  /* più auto nello stesso canvas (lo slider): una sola pulizia, poi ogni modello nella sua posa.
+     items: [{ model, s }] con s come v.s. Le auto non si sovrappongono: la profondità si azzera tra l'una e l'altra. */
+  v.renderMany = (items) => {
+    if (!v.host || v.lost) return;
+    renderer.autoClear = false; renderer.clear();
+    for (const it of items) { v.setModel(it.model); pose(it.s); renderer.clearDepth(); renderer.render(scene, camera); }
+    renderer.autoClear = true;
+    v.last = items; v.dirty = false;
+  };
+  /* ritaglio dell'ultimo fotogramma (in px CSS del canvas) su un canvas 2D: serve alla scheda per far volare
+     esattamente l'auto che si vede, senza passare per un'immagine diversa */
+  v.snap = (x, y, w, h) => {
+    if (v.last) v.renderMany(v.last); else v.render();
+    const r = renderer.getPixelRatio(), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * r)); c.height = Math.max(1, Math.round(h * r));
+    c.getContext('2d').drawImage(canvas, x * r, y * r, w * r, h * r, 0, 0, c.width, c.height);
+    return c;
   };
   v.warm = () => { try { renderer.compile(scene, camera); renderer.render(scene, camera); } catch (e) { /* si compilerà al primo uso */ } };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); v.lost = true; });

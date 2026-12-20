@@ -2,7 +2,9 @@
 // Cuore: slider pinned in cui l'auto passa tra le lettere del proprio nome, le ruote girano davvero
 // (dischi ritagliati dal profilo e ruotati in base ai pixel percorsi), il corpo beccheggia quando frena
 // e il nuovo colore della sala entra come un cerchio pieno che parte dall'auto in arrivo.
-// L'auto al centro, quella della scheda e quella del giro sono modelli 3D veri (js/auto3d.js), con le immagini come ripiego.
+// Ogni auto è una sola: il modello 3D di js/auto3d.js. Nella sala tutte le auto visibili sono il modello, in un unico canvas;
+// le immagini (media/*-lato.webp, *-ruota*.webp, *-34.webp) sono render dello stesso modello con la stessa inquadratura,
+// usate dove un canvas per auto sarebbe troppo (manifesto, anni, misure, finale) e come ripiego senza WebGL.
 import {
   gsap, ScrollTrigger, smoothScroll, createPointer, tilt, autoReveal, progress, preload, customCursor,
   clamp, lerp, span, ease, isMobile, finePointer, reducedMotion,
@@ -12,9 +14,9 @@ import {
 const CARS = [
   {
     key: 'nocciola', lampV: 0.624, seat: '#efe6d0', name: 'Nocciola', model: '250', country: 'Italia', years: '1955 – 1961', born: 1955,
-    bg: '#b99c7b', body: '#8fae90', roof: '#efe6d0', len: 2440, wid: 1280, w: 1007, h: 516, w34: 1143, h34: 690,
+    bg: '#b99c7b', body: '#b3c6a7', roof: '#efe6d0', len: 2440, wid: 1280, w: 1007, h: 516, w34: 933, h34: 573,
     wheels: [{ x: 0.1857, y: 0.8043, d: 0.1708 }, { x: 0.8173, y: 0.8043, d: 0.1728 }], rt: 0.0983, front: [4],
-    shape: { fw: 0.42, rw: 0.4, nk: 0.06, tk: 0.9, cab: [0.3, 0.68] },
+    shape: { pF: 3.0, pR: 3.2, taper: 0, cab: [0.36, 0.7], lamp: [0.64, 0.0] },
     blurb: 'Due posti, un portapacchi e una valigia sola. Nata per le domeniche al lago e per i parcheggi dove le altre rinunciano.',
     text: 'Guscio tondo, tetto color panna e motore dietro i sedili. Il portapacchi è di serie: dentro, oltre a due persone, non entra altro.',
     specs: [['Motore', 'bicilindrico 247 cm³'], ['Potenza', '12 CV'], ['Velocità', '82 km/h'], ['Posti', '2'], ['Lunghezza', '2 440 mm'], ['Larghezza', '1 280 mm'], ['Altezza', '1 250 mm'], ['Peso', '365 kg']],
@@ -22,9 +24,9 @@ const CARS = [
   },
   {
     key: 'pfiff', lampV: 0.59, seat: '#d9c9a6', name: 'Pfiff', model: '300', country: 'Austria', years: '1957 – 1963', born: 1957,
-    bg: '#9a97ad', body: '#f2d56b', roof: '#f6dd80', len: 2500, wid: 1300, w: 996, h: 574, w34: 1141, h34: 712,
+    bg: '#9a97ad', body: '#f6d37c', roof: '#f8da8c', len: 2500, wid: 1300, w: 996, h: 574, w34: 931, h34: 620,
     wheels: [{ x: 0.1717, y: 0.8293, d: 0.1566 }, { x: 0.8173, y: 0.831, d: 0.1566 }], rt: 0.096, front: [2],
-    shape: { fw: 0.5, rw: 0.5, nk: 0.01, tk: 0.99, cab: [0.2, 0.86] },
+    shape: { pF: 3.8, pR: 4.2, taper: 0, cab: [0.28, 0.82], lamp: [0.62, 0.0] },
     blurb: 'Quattro posti veri in due metri e mezzo. Alta come un armadio, gialla come il burro: in salita la sentivi arrivare dal fischio.',
     text: 'La più alta della collezione: ci si sale quasi in piedi. Quattro finestre grandi, due porte incernierate al centro e un motore che in montagna fischia.',
     specs: [['Motore', 'bicilindrico 298 cm³'], ['Potenza', '15 CV'], ['Velocità', '88 km/h'], ['Posti', '4'], ['Lunghezza', '2 500 mm'], ['Larghezza', '1 300 mm'], ['Altezza', '1 440 mm'], ['Peso', '440 kg']],
@@ -32,9 +34,9 @@ const CARS = [
   },
   {
     key: 'knop', lampV: 0.58, seat: '#9b4038', name: 'Knop', model: '200', country: 'Paesi Bassi', years: '1959 – 1964', born: 1959,
-    bg: '#95ad8e', body: '#86cfc6', roof: null, len: 2170, wid: 1210, w: 969, h: 440, w34: 1137, h34: 620,
+    bg: '#95ad8e', body: '#abe7df', roof: null, len: 2170, wid: 1210, w: 969, h: 440, w34: 958, h34: 559,
     wheels: [{ x: 0.1899, y: 0.7523, d: 0.1816 }, { x: 0.805, y: 0.7568, d: 0.1796 }], rt: 0.1105, front: [1],
-    shape: { fw: 0.4, rw: 0.36, nk: 0.08, tk: 0.88, cab: [0.4, 0.7] },
+    shape: { pF: 2.4, pR: 2.6, taper: 0, cab: [0.4, 0.67], lamp: [0.73, 0.02] },
     blurb: 'Un bottone con il volante. Niente tetto e niente portiere vere: si scavalca, si mette in moto e ci si bagna volentieri.',
     text: 'La più corta e la più leggera. La capote di tela si ripiega dietro il sedile unico in pelle rossa; il parabrezza è l\'unica cosa che sta dritta.',
     specs: [['Motore', 'monocilindrico 197 cm³'], ['Potenza', '9 CV'], ['Velocità', '74 km/h'], ['Posti', '2'], ['Lunghezza', '2 170 mm'], ['Larghezza', '1 210 mm'], ['Altezza', '985 mm'], ['Peso', '290 kg']],
@@ -42,9 +44,9 @@ const CARS = [
   },
   {
     key: 'bolha', lampV: 0.674, seat: '#efe6d0', name: 'Bolha', model: '350', country: 'Portogallo', years: '1962 – 1966', born: 1962,
-    bg: '#88a5af', body: '#ef7f78', roof: '#efe6d0', len: 2840, wid: 1260, w: 995, h: 423, w34: 1151, h34: 626,
+    bg: '#88a5af', body: '#f5867e', roof: '#efe6d0', len: 2840, wid: 1260, w: 995, h: 423, w34: 895, h34: 497,
     wheels: [{ x: 0.1779, y: 0.7967, d: 0.1387 }, { x: 0.8, y: 0.7967, d: 0.1367 }], rt: 0.0844, front: [2],
-    shape: { fw: 0.4, rw: 0.2, nk: 0.07, tk: 0.72, cab: [0.3, 0.62] },
+    shape: { pF: 2.9, pR: 2.4, taper: 0.18, cab: [0.32, 0.65], lamp: [0.62, 0.0] },
     blurb: 'Una goccia con il tetto di vetro. La più lunga delle quattro, e comunque più corta di una canoa a due posti.',
     text: 'Coda lunga, muso tondo e un abitacolo tutto vetro con i montanti sottili. La striscia cromata sul fianco è l\'unico vezzo che si concede.',
     specs: [['Motore', 'bicilindrico 346 cm³'], ['Potenza', '18 CV'], ['Velocità', '96 km/h'], ['Posti', '2 + 2'], ['Lunghezza', '2 840 mm'], ['Larghezza', '1 260 mm'], ['Altezza', '1 205 mm'], ['Peso', '480 kg']],
@@ -58,7 +60,8 @@ const q = (s, r = document) => r.querySelector(s);
 const outCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
 
 /* ------------------------------------------------------------------ rig dell'auto
-   Corpo (immagine di profilo, muso a sinistra) + due dischi ruota ritagliati dalla stessa immagine.
+   Corpo (render di profilo del modello 3D, muso a sinistra) + due dischi ruota ritagliati dallo stesso render.
+   Nella sala il rig resta il motore del movimento (ruote, beccheggio) anche quando a vederlo è il modello 3D.
    move(x, scala) dichiara la posizione sullo schermo: dal delta si ricavano la rotazione delle ruote
    (delta / raggio del pneumatico) e l'accelerazione, che carica una molla per il beccheggio.
    In frenata il perno è la ruota anteriore (si alza la coda), in partenza la posteriore (si alza il muso). */
@@ -113,24 +116,37 @@ class Rig {
   }
 }
 
-/* ------------------------------------------------------------------ disegno dall'alto (SVG, muso in su) */
+/* ------------------------------------------------------------------ disegno dall'alto (SVG, muso in su)
+   La pianta è la stessa superellisse della scocca 3D (js/auto3d.js, `plan`): muso e coda con i loro esponenti. */
+function planW(s, t) {
+  const p = t < 0 ? s.pF : s.pR;
+  let w = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), p)), 1 / p);
+  if (s.taper && t > 0.2) w *= 1 - s.taper * Math.pow((t - 0.2) / 0.8, 1.5);
+  return w;
+}
 function bodyPath(W, L, s) {
-  const c = W / 2;
-  return `M${c} 0C${c + W * s.fw} 0 ${W} ${L * s.nk} ${W} ${L * 0.42}C${W} ${L * s.tk} ${c + W * s.rw} ${L} ${c} ${L}C${c - W * s.rw} ${L} 0 ${L * s.tk} 0 ${L * 0.42}C0 ${L * s.nk} ${c - W * s.fw} 0 ${c} 0Z`;
+  const n = 56, R = [], Lf = [];
+  for (let i = 0; i <= n; i++) {
+    const t = -Math.cos(Math.PI * i / n), y = ((t + 1) / 2 * L).toFixed(1), hw = planW(s, t) * W / 2;
+    R.push(`${(W / 2 + hw).toFixed(1)} ${y}`); Lf.unshift(`${(W / 2 - hw).toFixed(1)} ${y}`);
+  }
+  return `M${R.join('L')}L${Lf.join('L')}Z`;
 }
 function drawTop(car, { shadow = false, beams = false, dims = false } = {}) {
   const W = car.wid / 10, L = car.len / 10, s = car.shape;
   const path = bodyPath(W, L, s);
   if (shadow) return `<svg viewBox="0 0 ${W} ${L}" aria-hidden="true"><path d="${path}" fill="#15130f"/></svg>`;
-  const fy = L * car.wheels[0].x, ry = L * car.wheels[1].x, hy = L * (s.nk + 0.035), hx = W * 0.2;
+  // fari dove la pianta raggiunge la loro distanza dalla mezzeria, come nel modello
+  const [lz, ly] = s.lamp, fy = L * car.wheels[0].x, ry = L * car.wheels[1].x;
+  const hx = W / 2 * (1 - lz), hy = L * ((1 - Math.pow(1 - Math.pow(lz, s.pF), 1 / s.pF)) / 2 + ly) + 4;
   let g = '';
   for (const y of [fy, ry]) g += `<rect x="-4" y="${y - 24}" width="14" height="48" rx="5" fill="#1c1a17"/><rect x="${W - 10}" y="${y - 24}" width="14" height="48" rx="5" fill="#1c1a17"/>`;
   if (beams) g += `<g class="beam" fill="#f3ead8"><path d="M${hx} ${hy}l-26 -86h52z"/><path d="M${W - hx} ${hy}l-26 -86h52z"/></g>`;
   g += `<path d="${path}" fill="${car.body}"/>`;
   const c0 = L * s.cab[0], c1 = L * s.cab[1];
   if (car.roof) {
-    g += `<path d="M${W * 0.16} ${c0 + 4}L${W * 0.22} ${c0 - L * 0.085}Q${W / 2} ${c0 - L * 0.115} ${W * 0.78} ${c0 - L * 0.085}L${W * 0.84} ${c0 + 4}Z" fill="#cfd8d3"/>`;
-    g += `<path d="M${W * 0.18} ${c1 - 4}L${W * 0.26} ${c1 + L * 0.06}Q${W / 2} ${c1 + L * 0.08} ${W * 0.74} ${c1 + L * 0.06}L${W * 0.82} ${c1 - 4}Z" fill="#cfd8d3"/>`;
+    g += `<path d="M${W * 0.16} ${c0 + 4}L${W * 0.22} ${c0 - L * 0.085}Q${W / 2} ${c0 - L * 0.115} ${W * 0.78} ${c0 - L * 0.085}L${W * 0.84} ${c0 + 4}Z" fill="#5f6a66"/>`;
+    g += `<path d="M${W * 0.18} ${c1 - 4}L${W * 0.26} ${c1 + L * 0.06}Q${W / 2} ${c1 + L * 0.08} ${W * 0.74} ${c1 + L * 0.06}L${W * 0.82} ${c1 - 4}Z" fill="#5f6a66"/>`;
     g += `<rect x="${W * 0.13}" y="${c0}" width="${W * 0.74}" height="${c1 - c0}" rx="${W * 0.14}" fill="${car.roof}"/>`;
   } else {
     g += `<rect x="${W * 0.15}" y="${c0}" width="${W * 0.7}" height="${c1 - c0}" rx="${W * 0.12}" fill="#3b2a26"/>`;
@@ -140,8 +156,6 @@ function drawTop(car, { shadow = false, beams = false, dims = false } = {}) {
     g += `<circle cx="${W * 0.36}" cy="${c0 + (c1 - c0) * 0.22}" r="9" fill="none" stroke="#15130f" stroke-width="3.5"/>`;
   }
   if (car.key === 'nocciola') g += `<rect x="${W * 0.27}" y="${L * 0.83}" width="${W * 0.46}" height="${L * 0.1}" rx="4" fill="#b8743f"/>`;
-  if (car.key === 'pfiff') g += `<path d="M${W * 0.3} ${L * 0.93}h${W * 0.4}M${W * 0.3} ${L * 0.955}h${W * 0.4}" stroke="#c9ad45" stroke-width="2.5"/>`;
-  if (car.key === 'bolha') g += `<path d="M${W / 2} ${L * 0.7}V${L * 0.97}" stroke="#f3ead8" stroke-width="3"/>`;
   g += `<circle cx="${hx}" cy="${hy}" r="6.5" fill="#f3ead8"/><circle cx="${W - hx}" cy="${hy}" r="6.5" fill="#f3ead8"/>`;
   if (!dims) return `<svg viewBox="0 0 ${W} ${L}" aria-hidden="true">${g}</svg>`;
   const t = 'font-family="Antonio, sans-serif" font-size="17" letter-spacing="1" fill="#221e19"';
@@ -213,7 +227,7 @@ const show = (() => {
   const setNum = (v) => { const t = String(Math.round(v)).padStart(3, '0'); if (t === numV.shown) return; numV.shown = t; numD.forEach((d, i) => { d.textContent = t[i]; }); };
   const lineEl = q('.rail__line', sec);
   const m = { vw: 0, vh: 0, ground: 0, gapCar: 0, gapName: 0, D: 0, railW: 0, step: 1 };
-  const st = { pos: 0, target: 0, intro: reducedMotion ? 1 : -0.3, burst: reducedMotion ? 1 : 0, cur: -1, open: false, entered: false, gl: false, ringP: 0, ringOn: true, glGo: false, glA: 0 };
+  const st = { pos: 0, target: 0, intro: reducedMotion ? 1 : -0.3, burst: reducedMotion ? 1 : 0, cur: -1, open: false, entered: false, gl: false, ringP: 0, ringOn: true, tiltA: 0, inView: 1 };
 
   function layout() {
     m.vw = sec.clientWidth; m.vh = sec.clientHeight;
@@ -238,13 +252,17 @@ const show = (() => {
       s.shd.style.width = s.sw + 'px'; s.shd.style.height = s.sh + 'px';
       s.disc.style.width = s.disc.style.height = m.D + 'px'; s.disc.style.margin = (-m.D / 2) + 'px 0 0 ' + (-m.D / 2) + 'px';
       s.bw = Math.round(s.w * 1.5); s.bh = Math.round(s.h * 1.9);
+      s.foc = { x: 0, y: 0, z: 0 };
     }
+    // il canvas 3D copre tutto il palco: ci stanno tutte le auto visibili, ognuna nel suo posto
+    glHost.style.width = m.vw + 'px'; glHost.style.height = m.vh + 'px';
+    if (G.owner === 'hero') G.V.size();
     if (count.isConnected) {
       q('.nm__word', count).style.fontSize = Math.min(m.vh * (mob ? 0.24 : 0.33), m.vw * 0.5).toFixed(1) + 'px';
       const cw = count.offsetWidth, ch = count.offsetHeight;
       count.style.transform = `translate3d(${(-cw / 2).toFixed(1)}px, ${(m.ground - S[0].lift - ch).toFixed(1)}px, 0)`;
     }
-    st.glKey = '';
+    G.key = '';
   }
 
   function render(p) {
@@ -252,7 +270,14 @@ const show = (() => {
     const k = m.vw <= 760 ? 0.5 : 1;
     // chi usa il visore 3D in questo fotogramma
     G.want = st.open ? 'sheet' : (giro.on ? 'giro' : 'hero');
-    let use3d = false;
+    /* Tutte le auto della sala sono il modello 3D, nello stesso canvas: quella al centro, quelle che entrano ed escono e
+       quelle tagliate dai bordi. Le immagini di profilo (render dello stesso modello, stessa inquadratura) restano solo
+       finché il modello non è pronto, quando il canvas serve al giro o alla scheda, e senza WebGL: di lato coincidono
+       al pixel, quindi il passaggio non si vede. Il puntatore gira solo l'auto al centro, e il suo peso torna a zero
+       prima di ogni passaggio (apertura, uscita dalla sala). */
+    const heroGL = G.ok && G.want === 'hero' && window.scrollY < trig.end + m.vh * 0.5;
+    const items = [];
+    let key = '';
     S.forEach((s, j) => {
       const d = j - P, ad = Math.min(Math.abs(d), 1);
       const far = Math.abs(d) > 1.7;
@@ -276,24 +301,29 @@ const show = (() => {
       const bd = j - st.pos, o = 1 - clamp(Math.abs(bd) * 2.4);
       s.blurb.style.opacity = o.toFixed(3); s.blurb.style.visibility = o < 0.01 ? 'hidden' : 'visible';
       s.blurb.style.transform = `translate3d(${(bd * 70).toFixed(1)}px, 0, 0)`;
-      // l'auto al centro è il modello 3D: di lato combacia con l'immagine, col puntatore si gira davvero
       const model = G.models[s.car.key];
-      const on = G.ok && model && st.glGo && G.want === 'hero' && !hide && Math.abs(d) < 0.14 && window.scrollY < trig.end + m.vh * 0.5;
-      // passaggio foto → modello: il modello (stessa sagoma) è già sotto, la foto si dissolve sopra di lui
-      s.rig.el.style.opacity = on ? (1 - (1 - span(Math.abs(d), 0.05, 0.13)) * st.glA).toFixed(3) : '';
-      if (on) {
-        use3d = true;
-        const ky = 1 - ease(clamp(Math.abs(d) / 0.12));
-        useGL('hero', glHost);
-        if (st.glKey !== s.car.key) { st.glKey = s.car.key; glHost.style.width = s.bw + 'px'; glHost.style.height = s.bh + 'px'; G.V.size(); G.V.setModel(model); }
-        const V = G.V.s, gxh = s.bw / 2, gyh = s.bh * 0.84;
-        glHost.style.transform = `translate3d(${(m.vw / 2 + cx - gxh).toFixed(2)}px, ${(gy - gyh).toFixed(2)}px, 0)`;
-        V.yaw = -p.sx * 0.6 * ky; V.elev = Math.max(0, (0.04 + Math.abs(p.sx) * 0.12 - p.sy * 0.08) * ky);
-        V.ppm = s.w * sc / model.L; V.gx = gxh; V.gy = gyh; V.focus.set(0, 0, 0);
-        V.spin = -s.rig.ang; V.pitch = -s.rig.pitch * Math.PI / 180; V.explode = 0; V.shadow = 0;
-        drawGL(`${V.yaw.toFixed(4)}|${V.elev.toFixed(4)}|${V.spin.toFixed(3)}|${V.pitch.toFixed(4)}|${sc.toFixed(4)}`);
-      }
+      const W = s.w * sc, ox = m.vw / 2 + cx;
+      s.gl = !!(heroGL && model && !hide && ox + W * 0.75 > 0 && ox - W * 0.75 < m.vw);
+      s.rig.el.style.visibility = s.gl ? 'hidden' : '';
+      if (!s.gl) return;
+      // beccheggio: stessa rotazione dell'immagine (perno sulla ruota anteriore in frenata, sulla posteriore in partenza)
+      const pitch = s.rig.pitch, piv = pitch < 0 ? s.car.wheels[0].x : s.car.wheels[1].x;
+      const ky = (1 - ease(clamp(Math.abs(d) / 0.5))) * st.tiltA * st.inView;
+      s.foc.x = (piv - 0.5) * model.L;
+      const V = {
+        yaw: -p.sx * 0.6 * ky, elev: Math.max(0, (0.04 + Math.abs(p.sx) * 0.12 - p.sy * 0.08) * ky),
+        ppm: W / model.L, gx: ox + (piv - 0.5) * W, gy, pitch: -pitch * Math.PI / 180,
+        explode: 0, spin: -s.rig.ang, shadow: 0, focus: s.foc,
+      };
+      s.pose = V;
+      items.push({ model, s: V });
+      key += `${j}|${V.yaw.toFixed(4)}|${V.elev.toFixed(4)}|${V.gx.toFixed(2)}|${gy.toFixed(2)}|${V.spin.toFixed(3)}|${V.pitch.toFixed(4)}|${sc.toFixed(4)};`;
     });
+    if (items.length) {
+      useGL('hero', glHost);
+      if (key !== G.key || G.V.dirty) { G.key = key; G.V.renderMany(items); }
+    }
+    const use3d = items.length > 0;
     if (use3d !== st.gl) { st.gl = use3d; glHost.classList.toggle('is-on', use3d); }
     // durante il caricamento l'anello della barra dei modelli è l'indicatore di avanzamento; poi torna sul primo modello
     ring.style.transform = `translate3d(${((st.ringOn ? st.ringP : st.pos / (N - 1)) * m.railW).toFixed(2)}px, 0, 0)`;
@@ -315,7 +345,9 @@ const show = (() => {
   const go = (i, smooth = true) => scrollToY(trig.start + clamp(i, 0, N - 1) * m.step, smooth);
 
   pointer.onFrame((p) => {
-    st.glA = st.glGo ? (reducedMotion ? 1 : Math.min(1, st.glA + 0.07)) : 0;
+    // peso del puntatore sull'auto al centro: entra piano dopo l'apertura, esce mentre la sala lascia lo schermo
+    st.tiltA = !st.entered ? 0 : reducedMotion ? 1 : Math.min(1, st.tiltA + 0.025);
+    st.inView = clamp((sec.getBoundingClientRect().bottom / m.vh - 0.74) / 0.22);
     st.pos = reducedMotion ? st.target : lerp(st.pos, st.target, 0.16);
     if (Math.abs(st.pos - st.target) < 0.0004) st.pos = st.target;
     render(p);
@@ -399,7 +431,7 @@ const show = (() => {
     gsap.set([...navBits, ...ticks, prev, next, lblMain, lblAlt, blurb0, hint, num, numB, meta0, ...name0, lineEl], { clearProps: 'all' });
     openBtn.removeAttribute('aria-label');
     root.classList.remove('is-loading'); root.classList.add('is-ready');
-    st.entered = true; st.intro = 1; st.burst = 1; st.ringOn = false; st.glGo = true;
+    st.entered = true; st.intro = 1; st.burst = 1; st.ringOn = false;
     numV.v = +CARS[Math.max(st.cur, 0)].model; setNum(numV.v);
     if (lenis) lenis.start();
     ScrollTrigger.refresh();
@@ -426,7 +458,6 @@ const show = (() => {
     tl.to(st, { intro: 0.49, duration: 0.3, ease: 'power2.out' }, 0)
       .to(st, { burst: 0.03, duration: 0.3, ease: 'power2.out' }, 0)
       .to(st, { intro: 1, duration: 1.2, ease: 'power4.out' }, 0.32)
-      .call(() => { st.glGo = true; }, null, 0.32) // nello scatto l'auto diventa il modello 3D, lo stesso che resta nella sala
       .to(st, { burst: 1, duration: 1.05, ease: 'power3.inOut' }, 0.36)
       // contatore → numero del modello
       .set(wordC, { overflow: 'visible', transformOrigin: '0 0' }, 0.3)
@@ -494,7 +525,7 @@ const show = (() => {
 /* ================================================================== SCHEDA */
 const sheet = (() => {
   const root = q('#sheet'), card = q('.sheet__card', root), fly = q('.sheet__fly', root), box = q('.sheet__box', root), media = q('.sheet__media', root);
-  const img = q('#sheetImg'), shd = q('.sheet__shadow', root), draw = q('#sheetDraw'), close = q('#sheetClose'), glHost = q('#sheetGl');
+  const img = q('#sheetImg'), draw = q('#sheetDraw'), close = q('#sheetClose'), glHost = q('#sheetGl');
   const slides = [...root.querySelectorAll('.sheet__slide')], views = [...root.querySelectorAll('.sheet__views button')];
   const main = q('main');
   let tl = null, opener = null, slide = 0, mode3d = false, model = null, view = 'giro', swapAt = 0.72, lastTouch = 0;
@@ -556,6 +587,16 @@ const sheet = (() => {
     opener = from;
     model = G.ok ? G.models[car.key] : null; mode3d = !!model;
     const r = s.rig.el.getBoundingClientRect();
+    /* l'auto che vola verso la scheda è esattamente quella che si vede: se nella sala è il modello 3D se ne ritaglia il
+       fotogramma (stessa posa, stesse ruote), altrimenti è l'immagine di profilo, che è un render dello stesso modello */
+    let shot = null, pose = null;
+    if (mode3d && s.gl && s.pose && G.owner === 'hero') {
+      const sc = s.pose.ppm * model.L / s.w, bw = s.bw * sc, bh = s.bh * sc;
+      const bx = s.pose.gx - bw / 2, by = s.pose.gy - bh * 0.84;
+      pose = { ...s.pose, piv: s.foc.x / model.L + 0.5 };
+      const gr = G.V.canvas.getBoundingClientRect();
+      shot = { el: G.V.snap(bx, by, bw, bh), w: bw, ox: bw / 2, oy: bh * 0.84, px: gr.left + pose.gx, py: gr.top + pose.gy, base: s.w * sc };
+    }
     show.st.open = true;
     fill(car);
     root.classList.toggle('has-gl', mode3d);
@@ -578,26 +619,37 @@ const sheet = (() => {
     }
     const done = () => { close.focus({ preventScroll: true }); lastTouch = performance.now(); };
     if (reducedMotion) { if (mode3d) { Object.assign(sv, { yaw: 0.72, elev: 0.2, zoom: 1.08 }); glHost.classList.add('is-on'); } done(); return; }
-    // l'auto di profilo si stacca dal palco e viene avanti; arrivata, è il modello 3D che gira da profilo a tre quarti
-    fly.innerHTML = ''; const fi = el('img'); fi.src = `media/${car.key}-lato.webp`; fi.alt = ''; fly.appendChild(fi);
-    fly.style.width = r.width + 'px';
+    // l'auto si stacca dal palco e viene avanti; arrivata, è il modello 3D che gira da profilo a tre quarti
+    fly.innerHTML = '';
+    if (!shot) {
+      const fi = el('img'); fi.src = `media/${car.key}-lato.webp`; fi.alt = '';
+      shot = { el: fi, w: r.width, ox: r.width / 2, oy: r.height, px: r.left + r.width / 2, py: r.bottom, base: r.width };
+      pose = { yaw: 0, elev: 0, piv: 0.5 };
+    }
+    fly.appendChild(shot.el);
+    fly.style.width = shot.w + 'px';
     const cr = card.getBoundingClientRect();
     const cx = r.left + r.width / 2 - cr.left, cy = r.top + r.height / 2 - cr.top;
-    const R = Math.hypot(cr.width, cr.height), k = target.width / r.width;
+    const R = Math.hypot(cr.width, cr.height), k = target.width / shot.base;
+    // il punto d'appoggio (perno della posa) vola dal palco al riquadro: lì il modello della scheda lo riprende identico
+    const tx = target.left + target.width * pose.piv, ty = target.bottom;
+    const fly0 = { x: shot.px - shot.ox, y: shot.py - shot.oy, scale: 1, scaleX: 1, autoAlpha: 1, transformOrigin: `${shot.ox}px ${shot.oy}px` };
+    gsap.set(fly, fly0); // subito: la timeline disegna il suo primo fotogramma solo al tick successivo
     tl = gsap.timeline({ onComplete: done, onReverseComplete: finish });
-    tl.set(fly, { x: r.left, y: r.top, scale: 1, scaleX: 1, autoAlpha: 1, transformOrigin: '50% 100%' })
+    tl.set(fly, fly0)
       .fromTo(card, { clipPath: `circle(0px at ${cx}px ${cy}px)` }, { clipPath: `circle(${R}px at ${cx}px ${cy}px)`, duration: 0.85, ease: 'power3.inOut' }, 0)
       .fromTo(root.querySelector('.sheet__frame'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0)
-      .to(fly, { x: target.left + target.width / 2 - r.width / 2, y: target.bottom - r.height, scale: k, duration: 0.67, ease: 'power3.inOut' }, 0.05)
+      .to(fly, { x: tx - shot.ox, y: ty - shot.oy, scale: k, duration: 0.67, ease: 'power3.inOut' }, 0.05)
       .fromTo(box, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.6, ease: 'power3.out' }, 0.35)
       .fromTo([...q('.sheet__info', root).children, ...q('#sheetSpecs').children, q('.sheet__views', root), q('.sheet__drag', root)], { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out', stagger: 0.035 }, 0.55);
     if (mode3d) {
+      const mr = media.getBoundingClientRect(), gy0 = sv.gy;
       tl.set(fly, { autoAlpha: 0 }, swapAt)
-        .fromTo(sv, { yaw: 0, elev: 0, zoom: 1 }, { yaw: 0.72, elev: 0.2, zoom: 1.08, duration: 1.0, ease: 'back.out(1.5)' }, swapAt);
+        .fromTo(sv, { yaw: pose.yaw, elev: pose.elev, zoom: 1, fx: (pose.piv - 0.5) * model.L, gx: (tx - mr.left) / hm.w, gy: gy0 },
+          { yaw: 0.72, elev: 0.2, zoom: 1.08, fx: 0, gx: 0.5, gy: gy0, duration: 1.0, ease: 'back.out(1.5)' }, swapAt);
     } else {
       tl.to(fly, { scaleX: k * 0.5, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0.5)
-        .fromTo(img, { scaleX: 0.5, scale: 0.86, autoAlpha: 0, transformOrigin: '50% 100%' }, { scaleX: 1, scale: 1, autoAlpha: 1, duration: 0.75, ease: 'back.out(1.6)' }, 0.62)
-        .fromTo(shd, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'power3.out' }, 0.7);
+        .fromTo(img, { scaleX: 0.5, scale: 0.86, autoAlpha: 0, transformOrigin: '50% 100%' }, { scaleX: 1, scale: 1, autoAlpha: 1, duration: 0.75, ease: 'back.out(1.6)' }, 0.62);
     }
   }
   function finish() {
