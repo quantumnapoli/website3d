@@ -554,6 +554,53 @@
         "fg": "#1c1720",
         "accent": "#a3343b"
       }
+    },
+    {
+      "slug": "rombo",
+      "name": "ROMBO",
+      "sector": "moto",
+      "netlify": "rombo-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "wip",
+      "category": "moto e scooter · brand di fantasia",
+      "concept": "Un'unica ripresa continua: i pezzi arrivano dal vuoto, si avvitano allo scroll, la carrozzeria si vernicia col dito, il mezzo piega in curva e in galleria, poi diventa scooter, café racer o scrambler sulla pedana.",
+      "colors": {
+        "bg": "#efe9df",
+        "fg": "#141210",
+        "accent": "#e8401c"
+      }
+    },
+    {
+      "slug": "calibro",
+      "name": "CALIBRO",
+      "sector": "watch",
+      "netlify": "calibro-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "wip",
+      "category": "orologi meccanici · brand di fantasia",
+      "concept": "Sei orologi meccanici chiamati come le ore canoniche: il nome gigante in lettere 3D, l'orologio vero che segna l'ora, il fondello che si apre sul movimento.",
+      "colors": {
+        "bg": "#0f6b6e",
+        "fg": "#f2fbfa",
+        "accent": "#e8603c"
+      }
+    },
+    {
+      "slug": "valico",
+      "name": "VALICO",
+      "sector": "bike",
+      "netlify": "valico-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "biciclette · brand di fantasia",
+      "concept": "Sei bici con il nome dei passi alpini: la quota vera al posto del vento, il nome gigante in lettere 3D che escono dal pavimento, bici procedurali in Three.js che si girano di spalle mentre sale la scheda con la taglia.",
+      "colors": {
+        "bg": "#183f3a",
+        "fg": "#eef2e6",
+        "accent": "#ef5a2b"
+      },
+      "siteId": "f2b400d5-5bfe-46af-8242-148926225aa5",
+      "url": "https://valico-flat-depth-concept.netlify.app"
     }
   ]
 }

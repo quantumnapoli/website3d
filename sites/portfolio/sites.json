@@ -501,6 +501,24 @@
         "accent": "#a3343b"
       },
       "thumb": "sonda.jpg"
+    },
+    {
+      "slug": "valico",
+      "name": "VALICO",
+      "sector": "bike",
+      "netlify": "valico-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "biciclette · brand di fantasia",
+      "concept": "Sei bici con il nome dei passi alpini: la quota vera al posto del vento, il nome gigante in lettere 3D che escono dal pavimento, bici procedurali in Three.js che si girano di spalle mentre sale la scheda con la taglia.",
+      "colors": {
+        "bg": "#183f3a",
+        "fg": "#eef2e6",
+        "accent": "#ef5a2b"
+      },
+      "siteId": "f2b400d5-5bfe-46af-8242-148926225aa5",
+      "url": "https://valico-flat-depth-concept.netlify.app",
+      "thumb": "valico.jpg"
     }
   ]
 }
