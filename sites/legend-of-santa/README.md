@@ -430,7 +430,7 @@ Parte solo dopo il click sulla porta. Voce narrante (ElevenLabs IT/EN) prevista 
 ## Stato e note
 
 - Stato: **wip**, prova del personaggio aperta (A luce / B figura).
-- URL: non ancora pubblicato.
+- URL: https://legend-of-santa.netlify.app (prova del personaggio: `?santa=figure` e `?santa=light`)
 - Autovalutazione: lo scheletro completo funziona dall'inizio alla fine con continuità; i punti più forti sono la porta,
   il passaggio Myra → Nord, il decollo e il pianeta di notte. Da migliorare: il volto della figura B resta da giocattolo,
   le case di Myra sono semplici volumi, manca la voce vera e il video MAGI-2 dell'Atto V.

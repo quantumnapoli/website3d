@@ -346,7 +346,10 @@
         "bg": "#04060d",
         "fg": "#eef1f6",
         "accent": "#f2c879"
-      }
+      },
+      "netlify": "legend-of-santa",
+      "siteId": "2b78ba2e-5061-43d2-bf35-a3d38178a333",
+      "url": "https://legend-of-santa.netlify.app"
     }
   ]
 }
