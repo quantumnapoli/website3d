@@ -622,6 +622,23 @@
       },
       "url": "https://pala-flat-depth-concept.netlify.app",
       "siteId": "0e921f77-c349-4341-a60b-634a58d61f55"
+    },
+    {
+      "slug": "manteca",
+      "name": "MANTECA",
+      "sector": "food",
+      "netlify": "manteca-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "gelateria · brand di fantasia",
+      "concept": "Sei gusti, sei mesi: il colore nuovo cola dall'alto come gelato sciolto, il mese si scioglie e il successivo cade a cucchiaiate in lettere 3D morbide, mentre una spatola d'acciaio gira intorno alla coppetta.",
+      "colors": {
+        "bg": "#f4ead8",
+        "fg": "#2a1a14",
+        "accent": "#e4384f"
+      },
+      "url": "https://manteca-flat-depth-concept.netlify.app",
+      "siteId": "3b35f432-ad0d-412e-880c-9680a3a22358"
     }
   ]
 }
