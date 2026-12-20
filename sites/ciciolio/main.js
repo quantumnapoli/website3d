@@ -5,7 +5,7 @@
 // del menu. Gli oggetti 3D seguono la sezione sticky a cui appartengono (offset in unità mondo).
 import {
   THREE, gsap, ScrollTrigger, smoothScroll, webglAvailable, reducedMotion, isMobile,
-  createStage, boot, mediaReady, splitText, autoReveal, customCursor, noWebGLFallback, loadTexture, dotTexture,
+  createStage, boot, splitText, autoReveal, customCursor, noWebGLFallback, loadTexture, dotTexture,
 } from './_shared/engine/core.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -122,21 +122,25 @@ ScrollTrigger.create({ start: 0, end: 'max', onUpdate: updateChrome, onRefresh: 
 /* 3. Video scrubbati                                                  */
 /* ------------------------------------------------------------------ */
 function scrubber(video) {
-  const st = { target: 0, ready: false, active: false };
+  // from: secondo da cui parte lo scrub (l'hero riparte da dove si è fermata l'intro)
+  // hold: lo scrub non tocca il video (durante l'intro il video va in riproduzione)
+  const st = { target: 0, ready: false, active: false, from: 0, hold: false };
   video.pause();
   const on = () => { st.ready = true; };
   if (video.readyState >= 1) on();
   video.addEventListener('loadedmetadata', on);
   return {
     video,
-    set(p) { st.active = true; if (!st.ready) return; st.target = clamp(p) * Math.max(0, (video.duration || 1) - 0.06); },
+    st,
+    set(p) { st.active = true; if (!st.ready) return; const end = Math.max(0, (video.duration || 1) - 0.06); st.target = lerp(Math.min(st.from, end), end, clamp(p)); },
     tick() {
-      if (!st.ready || reducedMotion || !st.active) return;
+      if (!st.ready || reducedMotion || !st.active || st.hold) return;
       if (!video.seeking && video.readyState >= 1 && Math.abs(video.currentTime - st.target) > 1 / 30) video.currentTime = st.target;
     },
   };
 }
 const vHero = scrubber($('.farina__video'));
+vHero.st.hold = true;
 const vRise = scrubber($('.impasto__video'));
 const vBake = scrubber($('.forno__video'));
 const vClose = scrubber($('.panino__video'));
@@ -161,6 +165,7 @@ const scrubTL = (id, scrub = 0.6) => gsap.timeline({ defaults: { ease: 'none' },
 // 01 FARINA
 const heroTitleChars = splitText($('.farina__title'), 'chars');
 gsap.set(heroTitleChars, { yPercent: 110, opacity: 0 });
+gsap.set('.farina__title', { opacity: 1 }); // nascosto via CSS finché non è diviso in lettere
 const farinaMedia = $('.farina__video');
 const farTL = scrubTL('farina');
 farTL
@@ -175,9 +180,15 @@ farTL
   .fromTo('.kw--3', { opacity: 0, y: 60 }, { opacity: 0.95, y: 0, duration: 0.12 }, 0.62)
   .to('.kw--3', { opacity: 0, y: -40, duration: 0.1 }, 0.8)
   .fromTo(farinaMedia, { '--zs': 1.08 }, { '--zs': 1, duration: 0.5 }, 0)
-  .fromTo('.dim--hero', { opacity: 0.45 }, { opacity: 0.05, duration: 0.5 }, 0)
+  .fromTo('.dim--hero', { opacity: 0.12 }, { opacity: 0.04, duration: 0.5 }, 0)
   .to('.dim--hero', { opacity: 0.88, duration: 0.2 }, 0.78);
-ScrollTrigger.create({ trigger: '#farina', start: 'top top', end: 'bottom bottom', onUpdate: (s) => vHero.set(range(s.progress, 0, 0.92)) });
+// durante l'intro il video recita da solo: se si scorre, l'intro salta alla fine e lo scrub riprende da lì
+const INTRO = { done: false, started: false };
+ScrollTrigger.create({
+  trigger: '#farina', start: 'top top', end: 'bottom bottom',
+  onUpdate: (s) => { if (!INTRO.done && INTRO.started && s.progress > 0.002) skipIntro(); vHero.set(range(s.progress, 0, 0.92)); },
+});
+if (document.documentElement.classList.contains('js-intro')) gsap.set(farinaMedia, { '--zs': 1.3 });
 
 // 02 IMPASTO
 const quote = $('.impasto__quote .big-quote');
@@ -791,14 +802,15 @@ async function buildScene() {
     const pF = S.farina, pI = S.impasto;
     let condense = 0, flourOp = 0;
     if (vF || vI) {
-      flourOp = (0.2 + 0.65 * intro.burst) * (1 - range(pI, 0.1, 0.19));
+      // sull'hero il protagonista è il video: farina 3D più rada, cresce quando si scorre
+      flourOp = intro.burst * lerp(0.45, 0.85, range(pF, 0.08, 0.35)) * (1 - range(pI, 0.1, 0.19));
       condense = lerp(range(pF, 0.72, 1) * 0.3, 1, range(pI, 0.0, 0.13));
       if (!vI) condense = range(pF, 0.72, 1) * 0.3;
     }
     if (mob) flourOp *= 0.45;
     FU.uBurst.value = intro.burst;
     FU.uClearAmt.value = 1 - range(pF, 0.12, 0.3);
-    if (mob) FU.uClear.value.set(0, 0.04, 1.0, 0.3); else FU.uClear.value.set(0, 0.02, 0.5, 0.42);
+    if (mob) FU.uClear.value.set(0, -0.62, 1.2, 0.42); else FU.uClear.value.set(-0.6, -0.5, 0.52, 0.5);
     FU.uCondense.value = condense;
     FU.uOpacity.value = flourOp;
     // la palla segue lo stage dell'impasto quando entra dal basso
@@ -874,23 +886,84 @@ async function buildScene() {
 /* 7. Avvio                                                            */
 /* ------------------------------------------------------------------ */
 const heroVideo = $('.farina__video');
+const heroStage = $('#farina .stage');
+const introFrame = $('.intro-frame');
 const scenePromise = hasGL ? buildScene().catch((e) => { console.warn('webgl', e); noWebGLFallback(); return null; }) : Promise.resolve(null);
 
-function introAnim() {
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  if (gl) tl.to(gl.intro, { burst: 1, duration: reducedMotion ? 0.01 : 2.4, ease: 'power3.out' }, 0);
-  tl.fromTo('.farina__logo', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1.6 }, 0.15)
-    .fromTo('.farina__eyebrow', { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, letterSpacing: '0.32em', duration: 1.4 }, 0.35)
-    .to(heroTitleChars, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.025 }, 0.6)
-    .fromTo('.farina__hint', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1 }, 1.3)
-    .fromTo('.dim--hero', { opacity: 0.8 }, { opacity: 0.45, duration: 2 }, 0);
+// INTRO — il video è il protagonista:
+// 1) una finestra in basso si accende col caricamento reale del video (script inline in index.html,
+//    poster = primo fotogramma);
+// 2) il video parte e la finestra si apre a tutto schermo (angoli che si raddrizzano, zoom che arretra);
+// 3) sul soffio di farina del video esplode anche la farina 3D, poi entrano logo, titolo, nav e CTA ai margini;
+// 4) il video rallenta fino a fermarsi: da quel fotogramma riprende lo scrub allo scroll.
+const INTRO_STOP = 3.8; // secondo su cui si ferma l'intro quando il video non può andare in riproduzione
+
+const rate = { v: 1 };
+function setRate() { try { heroVideo.playbackRate = rate.v; } catch { /* fuori dal range supportato */ } }
+let seekTween = null;
+function startVideo() {
+  if (INTRO.done) return;
+  heroVideo.currentTime = 0;
+  rate.v = 1; setRate();
+  const p = heroVideo.play();
+  // autoplay negato (es. risparmio energetico su iOS): la stessa corsa a colpi di seek (video all-intra)
+  if (p && p.catch) p.catch(() => {
+    if (INTRO.done) return;
+    const t = { v: heroVideo.currentTime };
+    seekTween = gsap.to(t, { v: INTRO_STOP, duration: 4.2, ease: 'power2.out', onUpdate: () => { if (!heroVideo.seeking) heroVideo.currentTime = t.v; } });
+  });
+}
+function endIntro() {
+  if (INTRO.done) return;
+  INTRO.done = true;
+  if (seekTween) seekTween.kill();
+  heroVideo.pause();
+  if (reducedMotion || heroVideo.currentTime < 0.2) heroVideo.currentTime = INTRO_STOP;
+  vHero.st.from = heroVideo.currentTime;
+  vHero.st.hold = false;
+  document.documentElement.classList.add('intro-done');
+  vHero.set(range(P.farina, 0, 0.92));
 }
 
-boot([mediaReady(heroVideo), scenePromise], {
+const introTL = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: endIntro });
+function buildIntro() {
+  const navItems = $$('.nav__phase, .nav__link, .nav__cta');
+  if (reducedMotion) {
+    // movimento ridotto: niente apertura né riproduzione, il video resta su un fotogramma eloquente
+    introTL.set(heroStage, { '--o': 1, '--load': 1 }, 0)
+      .set(farinaMedia, { '--zs': 1.08 }, 0)
+      .to(introFrame, { opacity: 0, duration: 0.3, ease: 'none' }, 0)
+      .to(['.shade--hero', '.farina__eyebrow', '.farina__logo', '.farina__hint', '.thermo', ...navItems], { opacity: 1, duration: 0.5, ease: 'none' }, 0.1)
+      .to(heroTitleChars, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'none' }, 0.1);
+    if (gl) introTL.set(gl.intro, { burst: 1 }, 0);
+    return;
+  }
+  introTL
+    .call(startVideo, null, 0.25)
+    .to(introFrame, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.1)
+    .to(heroStage, { '--o': 1, duration: 2.1, ease: 'expo.inOut' }, 0.2)
+    .to(farinaMedia, { '--zs': 1.08, duration: 2.5, ease: 'power3.inOut' }, 0.2)
+    .fromTo('.dim--hero', { opacity: 0.3 }, { opacity: 0.12, duration: 2.2, ease: 'power2.out' }, 0.2)
+    .to('.shade--hero', { opacity: 1, duration: 1.6, ease: 'power2.out' }, 2.1)
+    .fromTo('.farina__eyebrow', { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, letterSpacing: '0.32em', duration: 1.4 }, 2.35)
+    .fromTo('.farina__logo', { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)', x: -18 }, { clipPath: 'inset(0% 0% 0% 0%)', x: 0, duration: 1.3, ease: 'expo.inOut' }, 2.45)
+    .to(heroTitleChars, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.022 }, 3.0)
+    .fromTo(navItems, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 3.25)
+    .to('.thermo', { opacity: 1, duration: 1, ease: 'power2.out' }, 3.4)
+    .fromTo('.farina__hint', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1 }, 3.75)
+    // il video rallenta fino a fermarsi sul soffio di farina
+    .to(rate, { v: 0.07, duration: 1.4, ease: 'sine.inOut', onUpdate: setRate }, 3.3);
+  if (gl) introTL.to(gl.intro, { burst: 1, duration: 2.6, ease: 'power3.out' }, 2.3);
+}
+function skipIntro() { if (!INTRO.done) introTL.progress(1); }
+
+boot([window.__heroReady, scenePromise], {
   onReady: () => {
-    introAnim();
+    buildIntro();
+    INTRO.started = true;
     ScrollTrigger.refresh();
     updateChrome();
+    if (window.scrollY > 20) skipIntro(); else introTL.play();
   },
 });
 

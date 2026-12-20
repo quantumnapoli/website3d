@@ -14,8 +14,6 @@
   --display: 'Kalam', 'Comic Sans MS', cursive;
   --sans: 'Dosis', system-ui, sans-serif;
   --gut: clamp(18px, 4vw, 64px);
-  --loader-bg: var(--ink);
-  --loader-fg: var(--cream);
   --cursor: var(--cream);
 }
 
@@ -35,12 +33,10 @@ body { background: var(--ink); color: var(--cream); font-family: var(--sans); fo
   animation: grain 1.2s steps(5) infinite; }
 @keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-1%)} 100%{transform:translate(1%,3%)} }
 
-/* ---------- loader ---------- */
-.loader__inner { gap: 14px; }
-.loader__mascot { width: 92px; height: auto; animation: bob 1.4s ease-in-out infinite; filter: drop-shadow(0 0 24px rgba(232,130,46,.35)); }
-.loader__txt { font: 600 12px/1 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: var(--beige); }
-.loader__bar { background: rgba(236,221,194,.15); }
-.loader__bar i { background: linear-gradient(90deg, var(--beige), var(--ember)); }
+/* ---------- intro: elementi nascosti finché il video non si è aperto (solo con JS) ---------- */
+.js-intro .nav__phase, .js-intro .nav__link, .js-intro .nav__cta, .js-intro .thermo { opacity: 0; }
+html.js-intro:not(.intro-done) .w3d-snd { opacity: 0; pointer-events: none; }
+.w3d-snd { transition: opacity .8s; }
 @keyframes bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
 
 /* ---------- nav ---------- */
@@ -109,22 +105,53 @@ section { position: relative; }
 .btn--dark:hover { color: var(--cream); }
 
 /* ---------- 01 farina ---------- */
+@property --load { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* La finestra dell'intro: --fw/--fh/--fb sono il riquadro in basso, --load lo riempie col caricamento
+   reale del video, --o lo apre a tutto schermo (0 → 1). Il video resta sempre a pieno schermo sotto:
+   la finestra ne ritaglia il mucchio di farina, poi si allarga e rivela il fascio di luce. */
 .farina { height: 320vh; }
-.farina .stage { background: var(--ink); }
+.farina .stage { background: var(--ink); --fw: min(34vw, 560px); --fh: calc(var(--fw) * 9 / 16); --fb: 11vh; --fr: 18px; --o: 1; --load: 1; transition: --load .5s cubic-bezier(.2,.7,.2,1); }
+.js-intro .farina .stage { --o: 0; --load: 0; }
 .farina__media { inset: 0; }
-/* fluidità: niente filter sui video scrubbati, un velo scuro in opacity */
+.js-intro:not(.intro-done) .farina__media {
+  clip-path: inset(
+    calc(100% - var(--fb) * (1 - var(--o)) - (var(--fh) + (100% - var(--fh)) * var(--o)))
+    calc((100% - var(--fw)) * (1 - var(--o)) / 2)
+    calc(var(--fb) * (1 - var(--o)))
+    calc((100% - var(--fw)) * (1 - var(--o)) / 2)
+    round calc(var(--fr) * (1 - var(--o))));
+}
 .farina__video { transform: scale(var(--zs, 1.08)); }
+.js-intro .farina__video { --zs: 1.3; }
 .dim { position: absolute; inset: 0; background: #000; pointer-events: none; }
-.dim--hero { opacity: .45; }
+.dim--hero { opacity: .12; }
 .dim--rise { opacity: .1; }
 .dim--oven { opacity: 0; }
-.shade--hero { background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(12,21,17,0) 0%, rgba(12,21,17,.55) 70%, rgba(12,21,17,.92) 100%), linear-gradient(to bottom, rgba(12,21,17,.65), rgba(12,21,17,0) 30%, rgba(12,21,17,0) 70%, rgba(12,21,17,.85)); }
-.farina__copy { inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--gut); }
-.farina__eyebrow { color: var(--cream); opacity: 0; }
-.farina__logo { width: min(64vw, 760px); height: auto; filter: drop-shadow(0 12px 50px rgba(0,0,0,.55)); opacity: 0; }
-.farina__title { margin: 18px 0 0; font: 700 clamp(30px, 4.4vw, 66px)/1.05 var(--display); color: var(--cream); text-shadow: 0 4px 40px rgba(0,0,0,.6); }
+/* scrim solo dove servono i testi: basso a sinistra (logo e titolo) e fascia alta (nav) */
+.shade--hero { background:
+  radial-gradient(ellipse 52% 62% at 0% 100%, rgba(12,21,17,.82) 0%, rgba(12,21,17,.45) 48%, rgba(12,21,17,0) 100%),
+  linear-gradient(to top, rgba(12,21,17,.6) 0%, rgba(12,21,17,0) 34%),
+  linear-gradient(to bottom, rgba(12,21,17,.55) 0%, rgba(12,21,17,0) 15%); }
+.js-intro .shade--hero { opacity: 0; }
+
+/* riquadro di caricamento: bordo sottile, etichetta e percentuale sopra, barra sul lato basso */
+.intro-frame { left: 50%; bottom: var(--fb); width: var(--fw); height: var(--fh); transform: translateX(-50%); border-radius: var(--fr); box-shadow: inset 0 0 0 1px rgba(236,221,194,.22); pointer-events: none; }
+html:not(.js-intro) .intro-frame, .intro-done .intro-frame { display: none; }
+/* il poster (= primo fotogramma) è già nella finestra: la parte non ancora caricata resta velata,
+   quella caricata si accende dal basso */
+.intro-frame::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc((1 - var(--load)) * 100%); border-radius: var(--fr) var(--fr) 0 0; background: rgba(12,21,17,.72); }
+.intro-frame__label, .intro-frame__pct { position: absolute; bottom: calc(100% + 14px); font: 600 12px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--beige); }
+.intro-frame__label { left: 2px; }
+.intro-frame__pct { right: 2px; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: var(--cream); }
+.intro-frame__bar { position: absolute; left: 0; right: 0; bottom: -10px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--beige), var(--ember)); transform: scaleX(var(--load)); transform-origin: left; }
+
+.farina__copy { left: var(--gut); bottom: 10vh; max-width: min(560px, 44vw); display: grid; justify-items: start; text-align: left; }
+.farina__eyebrow { color: var(--cream); margin-bottom: 18px; }
+.farina__logo { width: clamp(240px, 26vw, 400px); height: auto; filter: drop-shadow(0 10px 36px rgba(0,0,0,.5)); }
+.farina__title { margin: 14px 0 0; font: 700 clamp(28px, 3.1vw, 48px)/1.05 var(--display); color: var(--cream); text-shadow: 0 3px 28px rgba(0,0,0,.55); }
 .farina__title .c { will-change: transform, opacity; }
-.farina__hint { position: absolute; bottom: 7vh; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; margin: 0; font: 600 11px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--beige); white-space: nowrap; opacity: 0; }
+.js-intro .farina__eyebrow, .js-intro .farina__logo, .js-intro .farina__hint, .js-intro .farina__title { opacity: 0; }
+.farina__hint { right: var(--gut); bottom: 10vh; display: flex; align-items: center; gap: 14px; margin: 0; font: 600 12px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--beige); white-space: nowrap; text-shadow: 0 1px 14px rgba(0,0,0,.6); }
 .farina__hint i { width: 1px; height: 46px; background: linear-gradient(var(--beige), transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
 @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .kinetic { inset: 0; pointer-events: none; }
@@ -293,7 +320,7 @@ section { position: relative; }
   .nav__phase { font-size: 10px; letter-spacing: .2em; gap: 6px; }
   .nav__name { min-width: 0; }
   .nav__link { display: none; }
-  .nav__cta { padding: 0 12px; font-size: 10px; letter-spacing: .1em; }
+  .nav__cta { padding: 0 14px; font-size: 11px; letter-spacing: .1em; }
   .btn--xl { min-height: 54px; padding: 0 24px; font-size: 13px; }
   .finale__social { justify-content: center; }
   .finale__social a { font-size: 10px; }
@@ -301,8 +328,18 @@ section { position: relative; }
   .thermo__tube { height: 22vh; width: 3px; }
   .thermo__label { font-size: 8px; }
   .farina { height: 260vh; }
-  .farina__logo { width: 86vw; }
-  .farina__title { font-size: 30px; margin-top: 18px; }
+  /* finestra verticale 4:5 sul mucchio di farina; il video 16:9 è ritagliato al centro (object-fit) */
+  .farina .stage { --fw: 62vw; --fh: calc(var(--fw) * 5 / 4); --fb: 15svh; --fr: 16px; }
+  .shade--hero { background:
+    linear-gradient(to top, rgba(12,21,17,.9) 0%, rgba(12,21,17,.55) 26%, rgba(12,21,17,0) 46%),
+    linear-gradient(to bottom, rgba(12,21,17,.55) 0%, rgba(12,21,17,0) 14%); }
+  .farina__copy { left: 20px; right: 20px; bottom: calc(9svh + 30px); max-width: none; }
+  .farina__eyebrow { margin-bottom: 12px; }
+  .farina__logo { width: min(64vw, 300px); }
+  .farina__title { font-size: 28px; margin-top: 10px; }
+  .farina__hint { right: 20px; bottom: 5svh; gap: 10px; }
+  .farina__hint span:last-child { display: none; } /* accanto al pulsante audio: resta solo "Scorri" */
+  .farina__hint i { width: 26px; height: 1px; background: linear-gradient(90deg, var(--beige), transparent); transform-origin: left; animation: none; }
   .kw { font-size: 22vw; }
   .kw--1 { left: 5vw; top: 16vh; } .kw--2 { right: 5vw; top: 44vh; } .kw--3 { left: 10vw; bottom: 14vh; }
   .impasto { height: 380vh; }

@@ -9,6 +9,8 @@
   <meta name="description" content="Ciciolìo, chiosco e cucina a Bologna: il racconto del pane home made, dalla farina al forno al panino ben caldo. Concept cinematico indipendente.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0c1511">
+  <meta name="color-scheme" content="dark">
+  <style>html, body { background: #0c1511; }</style>
   <meta property="og:title" content="Ciciolìo — Caldo di forno">
   <meta property="og:description" content="Farina, impasto, forno, panino: il pane home made di Ciciolìo raccontato dallo scroll.">
   <meta property="og:image" content="media/thumb.jpg">
@@ -18,7 +20,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@300;400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/hero-poster.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="media/brand/logo-dark.webp">
+  <!-- intro gestita da JS: senza JS il video e i testi restano visibili subito -->
+  <script>document.documentElement.classList.add('js-intro');</script>
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -27,15 +32,6 @@
 </head>
 <body>
   <a class="skip" href="#menu">Salta al menu</a>
-
-  <!-- LOADER: si accende il forno -->
-  <div class="loader" role="status" aria-label="Caricamento">
-    <div class="loader__inner">
-      <img class="loader__mascot" src="media/brand/mascot.webp" alt="" width="458" height="488">
-      <span class="loader__txt">Si accende il forno</span>
-      <div class="loader__bar"><i></i></div>
-    </div>
-  </div>
 
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
@@ -55,7 +51,8 @@
   </header>
 
   <main>
-    <!-- 01 FARINA — reveal -->
+    <!-- 01 FARINA — intro: il video nasce in una finestra in basso che si riempie col caricamento reale,
+         poi si apre a tutto schermo; logo, titolo e nav entrano solo dopo, ai margini -->
     <section class="farina" id="farina" data-phase="Farina" data-num="01">
       <div class="stage">
         <div class="farina__media">
@@ -63,12 +60,39 @@
           <div class="dim dim--hero"></div>
           <div class="shade shade--hero"></div>
         </div>
+        <div class="intro-frame" role="status" aria-label="Caricamento del video">
+          <span class="intro-frame__label">Si accende il forno</span>
+          <span class="intro-frame__pct" aria-hidden="true">0%</span>
+          <i class="intro-frame__bar" aria-hidden="true"></i>
+        </div>
+        <script>
+          // progresso reale del video, subito (prima dei moduli): la finestra si accende dal basso
+          // man mano che il video entra in buffer. main.js aspetta window.__heroReady.
+          (function () {
+            var v = document.querySelector('.farina__video'), st = document.querySelector('#farina .stage');
+            var pct = document.querySelector('.intro-frame__pct'), shown = 0, done, iv;
+            window.__heroReady = new Promise(function (r) { done = r; });
+            function show(f) { if (f <= shown) return; shown = f; st.style.setProperty('--load', f.toFixed(3)); pct.textContent = Math.round(f * 100) + '%'; }
+            function close() { if (!iv) return; clearInterval(iv); iv = 0; show(1); done(); }
+            function poll() {
+              if (v.error) return close();
+              var end = 0, need = Math.min(v.duration || 8, 5);
+              for (var i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) < 0.2) end = v.buffered.end(i);
+              var f = v.readyState >= 4 ? 1 : Math.min(1, end / need);
+              show(f); if (f >= 1) close();
+            }
+            iv = setInterval(poll, 100);
+            v.addEventListener('canplaythrough', close);
+            v.addEventListener('error', close);
+            setTimeout(close, 9000);
+          })();
+        </script>
         <div class="farina__copy">
           <p class="eyebrow farina__eyebrow">Chiosco e cucina · Bologna</p>
           <img class="farina__logo" src="media/brand/logo-dark.webp" alt="Ciciolìo — Chiosco e cucina" width="799" height="375">
           <h1 class="farina__title">Hai già provato Ciciolìo?</h1>
-          <p class="farina__hint"><span>Scorri</span><i></i><span>si comincia dalla farina</span></p>
         </div>
+        <p class="farina__hint"><span>Scorri</span><i></i><span>si comincia dalla farina</span></p>
         <div class="kinetic" aria-hidden="true">
           <span class="kw kw--1">farina</span>
           <span class="kw kw--2">acqua</span>
