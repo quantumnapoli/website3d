@@ -162,7 +162,8 @@ const vert = /* glsl */`
     float wrap = dif * 0.78 + 0.22 * (nv.y * 0.5 + 0.5);
     float rim = pow(1.0 - max(nv.z, 0.0), 2.5);
     vec3 base = part < 0.5 ? uC0 : part < 1.5 ? uC1 : part < 2.5 ? uC2 : part < 3.5 ? uC3 : uC4;
-    float occ = mix(uOrgan > 1.5 ? 0.3 : 0.2, 1.0, pow(ao, 1.25));
+    // il cervello ha solchi profondi: occlusione più marcata
+    float occ = uOrgan > 1.5 ? mix(0.14, 1.0, pow(ao, 1.7)) : mix(0.2, 1.0, pow(ao, 1.25));
     vec3 col = base * (0.36 + 0.82 * wrap) * occ + rim * 0.1 * occ;
     col = mix(col, uLift, step(0.99, sd) * 0.45 * occ);
 
@@ -179,7 +180,9 @@ const vert = /* glsl */`
     col = mix(col, uLift, clamp(lift * 1.15, 0.0, 0.82));
     col = mix(col, uLift, (1.0 - b) * 0.45 + m * 0.35);
     // i granelli sul retro non si vedono (evita puntini scuri tra i granelli davanti), salvo quando volano
-    a *= mix(smoothstep(-0.45, -0.15, nv.z), 1.0, max(max(1.0 - b, m), lift));
+    // (nel cervello le pareti dei solchi girate di lato restano: riempiono il fondo scuro)
+    float bf = (uOrgan > 1.5 && part < 0.5) ? smoothstep(-0.85, -0.55, nv.z) : smoothstep(-0.45, -0.15, nv.z);
+    a *= mix(bf, 1.0, max(max(1.0 - b, m), lift));
     vCol = col;
     vA = a;
     gl_Position = projectionMatrix * mv;

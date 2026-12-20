@@ -46,16 +46,17 @@ Un solo canvas WebGL (Three.js r170 da `_shared`), una `THREE.Points` per organo
 ### Come sono fatti gli organi (procedurali, 0 crediti)
 
 Le forme sono funzioni distanza con segno scritte in `tools/genera-organi.mjs` (si lancia a mano con Node; la pagina legge
-solo i `.bin`). Il generatore campiona per rifiuto un guscio sottile attorno alla superficie, proietta ogni punto sulla
-superficie col gradiente, lo affonda un poco (spessore della sabbia) o, per il 6% dei punti, lo stacca verso l'esterno
+solo i `.bin`). Il generatore cerca prima, su una griglia grossolana, le celle vicine alla superficie; dentro quelle campiona
+per rifiuto un guscio di spessore costante (distanza stimata |d|/|∇d|, così le pareti ripide dei solchi ricevono tanti granelli
+quanto il resto), proietta ogni punto sulla superficie con passi di Newton, lo affonda un poco (spessore della sabbia) o, per il 6% dei punti, lo stacca verso l'esterno
 (bordo che sfrangia), calcola normale e **occlusione ambientale** campionando la SDF lungo la normale (pieghe scure) e la
-parte anatomica. 110.000 punti per organo, mescolati, 10 byte a punto (1,1 MB per organo).
+parte anatomica; nei solchi l'occlusione è rinforzata dalla loro profondità. 110.000 punti per organo, mescolati, 10 byte a punto (1,1 MB per organo).
 
 | Organo | Costruzione |
 |---|---|
-| Cuore | metaball di ellissoidi (ventricoli a uovo inclinato verso la punta, atri, auricole) con solco interventricolare e coronarico; aorta con arco e tronchi sovraortici, tronco polmonare con le due arterie, vene cave e vene polmonari come tubi su curve Catmull-Rom; coronarie proiettate sulla superficie del corpo |
+| Cuore | cono inclinato con l'apice in basso a destra di chi guarda (la sinistra del paziente): ventricolo sinistro più lungo e spesso che fa la punta, ventricolo destro più corto che lo avvolge davanti e sale nel cono arterioso; atri e auricole a orecchio con bordo festonato e superficie increspata; solco coronarico e solchi interventricolari incisi, con un cordone di grasso epicardico un po' bitorzoluto e l'arteria in rilievo; rami coronarici che camminano sulla superficie verso l'apice, si dividono e si assottigliano (rilievi, non tubi); leggeri fasci muscolari elicoidali. Vasi organici: curve con un raggio per punto di controllo e piccole bozze, raccordati al corpo con unione morbida (ogni gruppo di vasi si raccorda al corpo, non agli altri vasi): aorta con bulbo, arco e tre tronchi sovraortici che si assottigliano; tronco polmonare davanti all'aorta che si biforca sotto l'arco; vena cava superiore con la brachiocefalica sinistra; vene polmonari |
 | Polmoni | due lobi da ellissoidi rastremati verso l'apice, parete mediale appiattita, base concava sul diaframma, incisura cardiaca a sinistra, scissure (tre lobi a destra, due a sinistra); impronta dell'albero bronchiale come solchi ramificati; trachea ad anelli e bronchi principali |
-| Cervello | ellissoide deformato con lobo temporale, fondo appiattito, scissura longitudinale tra gli emisferi e scissura laterale; circonvoluzioni dagli zeri di un rumore simplex con dominio deformato; cervelletto a due lobi con lamelle sottili; ponte e tronco encefalico |
+| Cervello | ellissoide deformato con lobi frontale, temporale e occipitale, fondo appiattito, scissura longitudinale profonda tra gli emisferi e scissura laterale (di Silvio) scolpite nella forma. Circonvoluzioni da un **motivo di Turing** calcolato sulla superficie: equazione di Swift-Hohenberg su circa 19.000 punti a disco di Poisson (laplaciano su grafo simmetrico, passo semi-implicito con gradiente coniugato, circa 3 s), con numero d'onda che varia piano (le strisce si piegano e si biforcano) e una forzante che tiene solchi il solco centrale e la scissura laterale, così i giri vicini corrono paralleli a loro. Ne escono giri a vermicello di larghezza quasi costante; il profilo a S dà dorsi arrotondati e solchi stretti e profondi. Cervelletto con lamelle parallele fitte e scissura orizzontale; ponte e tronco encefalico lisci |
 
 Non si è usato Higgsfield `generate_3d`: il cuore procedurale regge e serve diviso in parti (colori, battito, monitor).
 **Crediti Higgsfield spesi: 0.**
@@ -90,7 +91,8 @@ in vista spenti. Gli altri due organi si scaricano dopo il cuore, in sequenza.
 
 - `#organi` contiene la scena (`#stage`, pinned con ScrollTrigger) e tre binari da 260vh (`#cuore`, `#polmoni`, `#cervello`),
   ognuno con il suo trigger in scrub che fa girare l'organo.
-- Tra un binario e l'altro: l'organo si sgretola, il successivo germoglia, il fondo sfuma al nuovo colore, la traccia passa da
+- Tra un binario e l'altro: l'organo si sgretola, il successivo germoglia (il cervello comincia mentre i polmoni stanno ancora
+  colando, così il passaggio non lascia lo schermo vuoto), il fondo sfuma al nuovo colore, la traccia passa da
   ECG a respiro a onde cerebrali. La cornice (SVG, `js/cornice.js`) chiude la tacca a scalini e la riapre sul lato della nuova
   scena; titolo per righe in maschera, etichette, pulsante e numero si ricompongono; il monitor si chiude e riapre sull'altro lato.
 - Touch: tocca e trascina per il pennello; a riposo pennello automatico lento. Il monitor segue la linea di scansione.
@@ -122,6 +124,10 @@ in vista spenti. Gli altri due organi si scaricano dopo il cuore, in sequenza.
 ## Limiti noti
 
 - In questo container WebGL gira su GPU software: la fluidità reale non è misurata.
-- Le forme sono stilizzate: il cuore è leggibile ma più «illustrativo» del riferimento; il cervello ha solchi credibili ma
-  meno regolari di una corteccia vera.
+- Le forme restano stilizzate: il cuore ha ventricoli, auricole, solchi e coronarie credibili ma non è un modello anatomico
+  misurato; le circonvoluzioni sono un motivo di Turing guidato da due solchi principali, non la mappa vera dei giri.
+- Il motivo di Turing dipende dal seme (`SH_SEED`, predefinito 42): rigenerando con altri parametri (`SH_WL`, `SH_R`, `SH_T`,
+  `SH_QV`, `SH_QF`) cambia il disegno dei giri; `SH_PGM=file.pgm` scrive l'immagine del campo per controllarlo.
+- Il generatore rigenera anche i polmoni se non si indica l'organo: `node tools/genera-organi.mjs 110000 cuore,cervello` per
+  lasciarli come sono (il campionatore nuovo li disporrebbe in modo leggermente diverso).
 - I nomi delle parti nel monitor vengono da fasce di altezza: indicativi, non anatomicamente esatti in ogni punto.

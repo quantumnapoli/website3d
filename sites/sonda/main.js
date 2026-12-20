@@ -20,10 +20,10 @@ const CAPTURE = params.has('capture') ? Number(params.get('capture')) : -1;
 // band: fascia dello schermo occupata dall'organo [alto, basso] in frazioni dell'altezza; cx: centro orizzontale
 const ORG = [
   {
-    key: 'cuore', url: 'media/cuore.bin', y: [-1.4, 1.86],
+    key: 'cuore', url: 'media/cuore.bin', y: [-1.4, 1.98],
     bg: '#f1dcd2', accent: '#a3343b', accentInk: '#fff7f2', mon: '#2a1015', line: '#ff9c80', lift: '#fff0e4',
     colors: ['#d65a43', '#b5394f', '#e8783a', '#4b43c4', '#f3c48a'],
-    desk: { band: [0.03, 0.99], cx: 0.56, rx: 0.06, ry: -0.12 }, side: 'left',
+    desk: { band: [0.06, 0.99], cx: 0.56, rx: 0.06, ry: -0.12 }, side: 'left',
   },
   {
     key: 'polmoni', url: 'media/polmoni.bin', y: [-1.3, 1.92],
@@ -32,17 +32,19 @@ const ORG = [
     desk: { band: [0.0, 1.04], cx: 0.42, rx: 0.05, ry: 0.0 }, side: 'right',
   },
   {
-    key: 'cervello', url: 'media/cervello.bin', y: [-1.48, 1.04],
+    key: 'cervello', url: 'media/cervello.bin', y: [-1.52, 1.08],
     bg: '#eae1cd', accent: '#4a3fc2', accentInk: '#f6f3ff', mon: '#141137', line: '#bcaaff', lift: '#f5f0ff',
-    colors: ['#5b50d8', '#c24c9e', '#4537a8'], origin: [0.42, -1.4, 0], oscale: [0.42, 0.4, 0.5],
+    colors: ['#6c60ec', '#c24c9e', '#4a3cb4'], origin: [0.42, -1.4, 0], oscale: [0.42, 0.4, 0.5],
     desk: { band: [0.1, 0.92], cx: 0.57, rx: 0.1, ry: -0.3 }, side: 'left',
   },
 ];
 const MOB = { band: [0.21, 0.69], cx: 0.5 };
-const MOB_BAND = [null, null, [0.27, 0.67]];
+const MOB_BAND = [[0.262, 0.712], null, [0.27, 0.67]];
 const PART_NAMES = [
-  (x, y) => y > 1.25 ? 'Tronchi sovraortici' : y > 0.98 ? 'Arco aortico' : y > 0.66 ? (x > 0.05 ? 'Tronco polmonare' : 'Vena cava superiore')
-    : y > 0.12 ? (x < -0.15 ? 'Atrio destro' : 'Atrio sinistro') : y > -0.85 ? (x < 0.08 ? 'Ventricolo destro' : 'Ventricolo sinistro') : 'Apice del cuore',
+  (x, y) => y > 1.5 ? (x < -0.4 ? 'Vena cava superiore' : 'Tronchi sovraortici') : y > 1.08 ? (x < -0.4 ? 'Vena cava superiore' : 'Arco aortico')
+    : y > 0.72 ? (x < -0.35 ? 'Vena cava superiore' : x < 0.08 ? 'Aorta ascendente' : 'Tronco polmonare')
+    : y > 0.15 ? (x < -0.15 ? 'Atrio destro' : x > 0.42 ? 'Auricola sinistra' : 'Atrio sinistro')
+    : y > -0.95 ? (x < 0.1 + (0.2 - y) * 0.3 ? 'Ventricolo destro' : 'Ventricolo sinistro') : 'Apice del cuore',
   (x, y) => y > 1.0 ? 'Trachea' : y > 0.5 ? 'Bronchi principali' : Math.abs(x) < 0.14 ? 'Mediastino'
     : x < 0 ? (y > 0.2 ? 'Lobo superiore destro' : y > -0.35 ? 'Lobo medio' : 'Lobo inferiore destro') : (y > -0.1 ? 'Lobo superiore sinistro' : 'Lobo inferiore sinistro'),
   (x, y) => y < -0.75 ? 'Midollo allungato' : y < -0.32 ? (x > 0.5 ? 'Cervelletto' : 'Ponte') : y < 0.02 ? (x > 0.55 ? 'Cervelletto' : 'Lobo temporale')
@@ -165,7 +167,8 @@ function sceneVars(k) {
 // ---------- stati degli organi in funzione dello scroll ----------
 function organState(k, s) {
   if (reducedMotion) { const cur = s < 0.98 ? 0 : s < 1.98 ? 1 : 2; return { build: k === cur ? (k === 0 ? Math.max(S.build0, 0) : 1) : 0, melt: 0 }; }
-  const B = [null, [0.9, 1.22], [1.86, 2.22]], M = [[0.78, 1.1], [1.78, 2.1], null];
+  // il cervello germoglia mentre i polmoni stanno ancora colando: niente schermo vuoto nel passaggio
+  const B = [null, [0.9, 1.22], [1.8, 2.14]], M = [[0.78, 1.1], [1.78, 2.1], null];
   const build = k === 0 ? S.build0 : span(s, B[k][0], B[k][1]);
   const melt = M[k] ? span(s, M[k][0], M[k][1]) : 0;
   return { build, melt };
@@ -173,7 +176,7 @@ function organState(k, s) {
 function uiIndex(s) {
   if (s < 0.84) return 0;
   if (s >= 1.22 && s < 1.84) return 1;
-  if (s >= 2.22) return 2;
+  if (s >= 2.16) return 2;
   return -1;
 }
 
