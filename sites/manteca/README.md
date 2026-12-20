@@ -30,25 +30,30 @@ Indicazioni operative, in sintesi:
 - **Brand**: MANTECA (di fantasia; il nome viene da "mantecare", lavorare la miscela mentre gela).
 - **Settore**: `food` (gelateria).
 - **Sito ufficiale**: nessuno (concept).
-- **Materiali**: video di riferimento; 6 coppette e 12 ingredienti generati con Higgsfield e scontornati.
+- **Materiali**: video di riferimento; 12 ingredienti generati con Higgsfield e scontornati. Cono e gelato sono 3D in codice.
 - **Informazioni**: la stagionalità della frutta in Italia; la temperatura indicata è quella tipica di una vetrina
   da gelato (da -12 a -14 °C), non un dato di un esercizio reale.
 
 ## Concept
 
+Seconda versione, su richiesta del committente ("i gelati li dovevi fare a cono, fatti benissimo, magari anche 3D;
+le animazioni non possono essere uguali a quelle della pizza"): niente coppette fotografiche, niente lettere 3D che
+cadono, niente tendina di colore. Tutto è guidato dallo scroll e quindi reversibile.
+
 | Sezione | Cosa succede |
 |---|---|
 | Loader | Il termometro della vetrina scende da +20° a -12° con il progresso reale del caricamento. |
-| Il banco | "MANTECA" in lettere 3D morbide che cadono una a una e si schiacciano; la coppetta, la spatola d'acciaio in 3D che le gira intorno, ingredienti sospesi e brina. |
-| I mesi | Scroll in 6 tappe (o miniature, frecce). Il nuovo colore **cola dall'alto** come gelato sciolto, il mese vecchio **si scioglie** verso il basso, il nuovo cade a cucchiaiate, la coppetta sale dal bancone, la spatola fa un giro di mantecatura e gli ingredienti esplodono fuori dalla coppetta. A destra il quadrante con la temperatura di vetrina. |
+| Il banco | Cono in 3D grande e inclinato, la pallina di fragola cade sul cono e si schiaccia; anello di ingredienti, brina, due fasce di testo gigante ("MANTECA", "Gelato di stagione") che scorrono in versi opposti. |
+| I mesi | Il cono gira con lo scroll. Nella finestra tra due mesi la pallina vecchia viene sollevata e lanciata via, la nuova cade e si schiaccia, l'anello di ingredienti viene scagliato fuori e arriva il nuovo, il fondo sfuma in continuo. Restando su un gusto, le colature scendono lungo il cono. A destra il quadrante con la temperatura di vetrina. |
 
 ## Tecnica
 
-- Una tela Three.js trasparente. Lettere da `fonts/glifi.json` (contorni di Fraunces, wght 860, SOFT 100, opsz 144)
-  estruse con bisello largo e materiale con sheen; spatola procedurale (lama estrusa in acciaio, manico capsula).
-- La coppetta scrive la profondità (`alphaTest`), quindi la spatola passa davvero dietro di lei.
-- Colata: path SVG a schermo intero con gocce di lunghezza casuale, ricalcolato a ogni frame del tween.
-- Motore `_shared/engine/flat/` (Lenis, ScrollTrigger). Fallback senza WebGL (`?nowebgl`) e reduced motion.
+- Cono: `LatheGeometry` con trama a rombi disegnata su canvas (colore + rilievo `bumpMap`) e bordo arrotolato.
+- Pallina: sfera deformata con rumore 3D, creste del porzionatore e bordo che trabocca; colore per vertice per le
+  venature; materiale con sheen. Pezzi di frutta, scaglie, semi e granella sono `InstancedMesh` sulla superficie.
+- Colature: capsule che crescono lungo la parete del cono in base allo scroll.
+- Ingredienti fotografici (Higgsfield) su piani rivolti alla camera, in orbita ad anello.
+- Motore `_shared/engine/flat/` (Lenis, ScrollTrigger). Reduced motion: niente tempo, solo scroll.
 
 ## Checklist
 

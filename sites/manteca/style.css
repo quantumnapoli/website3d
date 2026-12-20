@@ -16,14 +16,16 @@ body { font: 500 16px/1.5 var(--font); color: var(--ink); background: transparen
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .serif { font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 0; }
 
-/* ———— cambio colore: il nuovo colore cola dall'alto come gelato che si scioglie ———— */
-.drip { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.drip path { fill: var(--drip, var(--bg)); }
-#gl { z-index: 0; }
-.fallback { display: none; }
-body[data-no-webgl] .fallback { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.fallback__word { position: absolute; left: 0; right: 0; top: 18vh; margin: 0; text-align: center; font: 860 min(19vw, 26vh)/.8 var(--serif); font-variation-settings: 'SOFT' 100; color: var(--word, #fff7ea); }
-.fallback img { position: absolute; left: 50%; bottom: 6vh; height: 56vh; width: auto; transform: translateX(-50%); }
+/* ———— fasce di testo dietro il cono (il fondo sfuma via JS, nessuna tendina) ———— */
+html { transition: none; }
+.marquee { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: grid; align-content: start; padding-top: 13vh; gap: 0; overflow: hidden; }
+.marquee__row { white-space: nowrap; will-change: transform; font: 860 min(23vh, 17vw)/.86 var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 0; letter-spacing: -.035em; text-transform: uppercase; color: var(--word, #f2a2b2); }
+.marquee__row span { display: inline-block; }
+.marquee__row--b { font-style: italic; font-weight: 400; font-variation-settings: 'SOFT' 100, 'WONK' 1; text-transform: none; color: transparent; -webkit-text-stroke: 2px var(--word, #f2a2b2); opacity: .7; }
+#gl { z-index: 1; }
+main, .nav { position: relative; z-index: 2; }
+.nav { position: fixed; }
+body[data-no-webgl] .marquee__row { opacity: .9; }
 
 /* ———— caricamento: termometro ———— */
 .loader { --loader-bg: #f4ead8; --loader-fg: #2a1a14; display: block; }
@@ -80,7 +82,7 @@ body[data-no-webgl] .fallback { display: block; position: fixed; inset: 0; z-ind
 .rbtn:hover { background: var(--ink); color: var(--bg); }
 .mesi { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .mesi button { display: grid; justify-items: center; gap: 2px; width: 62px; padding: 4px 0 6px; border-radius: 14px; border: 1.5px solid transparent; transition: border-color .3s, transform .4s var(--ease); }
-.mesi img { width: 34px; height: 42px; object-fit: contain; }
+.mesi i { width: 26px; height: 26px; border-radius: 50% 50% 46% 46%; background: var(--c); box-shadow: inset -4px -5px 0 rgba(0,0,0,.14), 0 0 0 1.5px rgba(0,0,0,.08); }
 .mesi span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .mesi button:hover { transform: translateY(-3px); }
 .mesi button[aria-current="true"] { border-color: currentColor; }
@@ -91,6 +93,7 @@ body[data-no-webgl] .fallback { display: block; position: fixed; inset: 0; z-ind
 /* ———— mobile ———— */
 @media (max-width: 760px) {
   .nav { padding: 14px 18px; }
+  .marquee { padding-top: 17vh; }
   .nav__links { display: none; }
   .banco__kicker { top: 10vh; font-size: 11px; }
   .banco__claim { left: 0; right: 0; bottom: auto; top: 33vh; max-width: none; text-align: center; font-size: 34px; }
@@ -110,7 +113,7 @@ body[data-no-webgl] .fallback { display: block; position: fixed; inset: 0; z-ind
   .rbtn { width: 38px; height: 38px; }
   .mesi { gap: 0; }
   .mesi button { width: 44px; padding: 3px 0 4px; }
-  .mesi img { width: 26px; height: 32px; }
+  .mesi i { width: 20px; height: 20px; }
   .mesi span { font-size: 9px; letter-spacing: .02em; }
 }
 

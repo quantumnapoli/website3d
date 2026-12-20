@@ -12,7 +12,6 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f6b7c1'/><path d='M14 30c0-10 8-16 18-16s18 6 18 16z' fill='%23fff7ea'/><path d='M17 32h30l-4 22H21z' fill='%234a1220'/></svg>">
   <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/glifi.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{"imports":{"three":"./_shared/vendor/three.module.min.js","three/addons/":"./_shared/vendor/three-addons/"}}</script>
@@ -32,9 +31,12 @@
     <p class="loader__msg">La vetrina scende a temperatura</p>
   </div>
 
-  <svg class="drip" id="drip" aria-hidden="true" preserveAspectRatio="none"><path id="dripPath" d=""/></svg>
+  <!-- due fasce di testo gigante dietro il cono: scorrono con lo scroll, in versi opposti -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__row" id="mq1"><span></span></div>
+    <div class="marquee__row marquee__row--b" id="mq2"><span></span></div>
+  </div>
   <canvas id="gl" aria-hidden="true"></canvas>
-  <div class="fallback" aria-hidden="true"><p class="fallback__word" id="fbWord">MANTECA</p><img id="fbImg" src="media/gelato-fragola.webp" alt="" width="810" height="1000" decoding="async"></div>
 
   <header class="nav" id="nav">
     <a class="nav__logo" href="#banco" aria-label="Manteca, torna su">manteca</a>
@@ -46,18 +48,18 @@
   </header>
 
   <main id="top">
-    <!-- 1. BANCO: il nome cade a cucchiaiate, la spatola gira intorno alla coppetta -->
+    <!-- 1. BANCO: il cono in 3D gira davanti alle fasce di testo -->
     <section class="banco" id="banco" aria-label="Manteca">
       <h1 class="sr-only">MANTECA, gelateria artigianale: il gelato si fa girando</h1>
       <p class="banco__kicker">Gelateria artigianale · un gusto per mese</p>
       <p class="banco__claim">Il gelato <em>si fa girando.</em></p>
       <div class="banco__foot">
-        <p>Mantecare vuol dire lavorare la miscela mentre gela. Qui ogni mese ha il suo gusto, e quando finisce si scioglie.</p>
+        <p>Mantecare vuol dire lavorare la miscela mentre gela. Qui ogni mese ha il suo gusto: scorri e la pallina cambia sul cono.</p>
         <a class="banco__down" href="#gusti"><span>Scorri i mesi</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
       </div>
     </section>
 
-    <!-- 2-3. MESI: palco pinnato, un gusto per tratto di scroll -->
+    <!-- 2-3. MESI: palco pinnato; lo scroll gira il cono e cambia la pallina -->
     <section class="gusti" id="gusti" aria-label="I gusti del calendario">
       <div class="hud" id="hud">
         <div class="hud__l">
@@ -87,7 +89,7 @@
   </main>
 
   <footer class="foot">
-    <p class="concept-note">Concept dimostrativo: MANTECA è un marchio di fantasia, non una gelateria reale. I gusti seguono la stagione della frutta in Italia; immagini generate con Higgsfield, nome in lettere 3D e spatola costruiti in Three.js. Font Fraunces e Manrope (SIL Open Font License).</p>
+    <p class="concept-note">Concept dimostrativo: MANTECA è un marchio di fantasia, non una gelateria reale. I gusti seguono la stagione della frutta in Italia; cono, gelato e granelle costruiti in 3D con Three.js, ingredienti fotografici generati con Higgsfield. Font Fraunces e Manrope (SIL Open Font License).</p>
   </footer>
 </body>
 </html>
