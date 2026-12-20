@@ -483,6 +483,24 @@
         "accent": "#f3ead8"
       },
       "thumb": "minima.jpg"
+    },
+    {
+      "slug": "sonda",
+      "name": "SONDA",
+      "sector": "health",
+      "netlify": "sonda-flat-depth-concept",
+      "siteId": "65c3075c-12ca-405b-9b8d-e653ed90cab4",
+      "url": "https://sonda-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "diagnostica per immagini · brand di fantasia",
+      "concept": "Cuore, polmoni e cervello fatti di sabbia: il puntatore solleva i granelli, un monitor mostra la sezione al passaggio e lo scroll sgretola un organo per farne germogliare un altro.",
+      "colors": {
+        "bg": "#f1dcd2",
+        "fg": "#1c1720",
+        "accent": "#a3343b"
+      },
+      "thumb": "sonda.jpg"
     }
   ]
 }

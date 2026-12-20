@@ -1,0 +1,127 @@
+# SONDA — dentro il corpo, granello per granello
+
+Tredicesimo sito della **Flat Depth Collection Vol. 03** (`docs/COLLECTION-VOL3.md`). Brand di fantasia.
+
+## Prompt del progetto
+
+Richiesta del committente (testuale), con il video di riferimento
+https://pub-1e5b4001b36b47e28e6a2fb775966a79.r2.dev/previews/somata.mp4 :
+
+> possiamo rifarlo?
+
+Il riferimento è il sito di una clinica di diagnostica per immagini (13,5 s, 1280×760): tre sezioni a schermo pieno
+(cuore, polmoni, cervello), organi fatti di particelle fittissime come sabbia scolpita, il cursore che disgrega la superficie,
+organi che si disfano e si ricompongono tra una sezione e l'altra, un piccolo monitor scuro con la «sezione dal vivo» sotto il
+cursore, cornice chiara con angoli a scalini. Indicazione del coordinatore: un sito **ispirato** al riferimento ma originale,
+con nome, logo, testi e colori propri, senza copiare il layout al pixel.
+
+## Dati del progetto
+
+- **Brand**: SONDA (di fantasia): centro di diagnostica per immagini.
+- **Settore** (`sector`): `health`.
+- **Sito ufficiale**: nessuno. Nessun link esterno.
+- **Informazioni verificate**: solo dati anatomici generali, dichiarati come valori medi «circa»:
+  circa 100.000 battiti al giorno; frequenza a riposo di un adulto tra 60 e 100 battiti al minuto; circa 6 litri di capacità
+  polmonare totale; polmone destro con tre lobi e sinistro con due; il cervello è circa il 2% del peso corporeo e usa circa il
+  20% dell'energia a riposo. Le descrizioni di risonanza, TC ed ecografia sono generali.
+- **Niente dati inventati**: nessun indirizzo, prezzo, medico, orario o recensione. La sezione «Il centro» e la nota in fondo
+  dicono che il centro non esiste e che i numeri non sono indicazioni cliniche.
+
+## Concept
+
+- **Idea portante**: la diagnostica per immagini vede il corpo a fette. Qui gli organi sono fatti di sabbia: il puntatore li
+  sfiora e i granelli si sollevano, il monitor mostra la fetta all'altezza del puntatore, lo scroll li sgretola e ne compone un altro.
+- **Differenze dal riferimento**: nome, logo (anello con linea di scansione e punto che pulsa), testi, palette
+  (terracotta e indaco su rosa argilla; ottanio su azzurro acqua; cobalto e magenta su sabbia), tipografia (Onest + Martian Mono),
+  numeri e titoli diversi, pulsante «Avvia la scansione» che fa davvero passare la scansione sull'organo, traccia di fondo che
+  cambia natura (ECG, respiro, onde cerebrali), organi che germogliano dal loro punto d'origine.
+- **Call to action**: nessuna conversione (il centro non esiste). «Il centro» nella nav porta alla sezione che lo dichiara;
+  «Avvia la scansione» è un'azione sulla pagina; «Ricomincia dal cuore» riporta su.
+- **Palette e font**: carta `#f5f1ec`, inchiostro `#1c1720`; scene `#f1dcd2`, `#d4e2e3`, `#eae1cd`. Onest 300/400/500, Martian Mono.
+
+## Il 3D
+
+Un solo canvas WebGL (Three.js r170 da `_shared`), una `THREE.Points` per organo con `ShaderMaterial` proprio (`js/punti.js`).
+
+### Come sono fatti gli organi (procedurali, 0 crediti)
+
+Le forme sono funzioni distanza con segno scritte in `tools/genera-organi.mjs` (si lancia a mano con Node; la pagina legge
+solo i `.bin`). Il generatore campiona per rifiuto un guscio sottile attorno alla superficie, proietta ogni punto sulla
+superficie col gradiente, lo affonda un poco (spessore della sabbia) o, per il 6% dei punti, lo stacca verso l'esterno
+(bordo che sfrangia), calcola normale e **occlusione ambientale** campionando la SDF lungo la normale (pieghe scure) e la
+parte anatomica. 110.000 punti per organo, mescolati, 10 byte a punto (1,1 MB per organo).
+
+| Organo | Costruzione |
+|---|---|
+| Cuore | metaball di ellissoidi (ventricoli a uovo inclinato verso la punta, atri, auricole) con solco interventricolare e coronarico; aorta con arco e tronchi sovraortici, tronco polmonare con le due arterie, vene cave e vene polmonari come tubi su curve Catmull-Rom; coronarie proiettate sulla superficie del corpo |
+| Polmoni | due lobi da ellissoidi rastremati verso l'apice, parete mediale appiattita, base concava sul diaframma, incisura cardiaca a sinistra, scissure (tre lobi a destra, due a sinistra); impronta dell'albero bronchiale come solchi ramificati; trachea ad anelli e bronchi principali |
+| Cervello | ellissoide deformato con lobo temporale, fondo appiattito, scissura longitudinale tra gli emisferi e scissura laterale; circonvoluzioni dagli zeri di un rumore simplex con dominio deformato; cervelletto a due lobi con lamelle sottili; ponte e tronco encefalico |
+
+Non si è usato Higgsfield `generate_3d`: il cuore procedurale regge e serve diviso in parti (colori, battito, monitor).
+**Crediti Higgsfield spesi: 0.**
+
+### Shader
+
+- punti di dimensione variabile, luce diffusa avvolgente + bordo, occlusione per punto, granelli chiari sparsi;
+- granelli sul retro nascosti (niente puntini scuri tra quelli davanti);
+- **pennello**: scia di 12 punti del puntatore con età; raggio d'azione, soffio verso l'esterno e verso la camera, colore che
+  schiarisce in nuvola, ritorno a molla (inviluppo con piccola oscillazione);
+- **composizione** e **disfacimento** guidati da un unico progresso ciascuno: il cuore sale dalla polvere (caricamento),
+  polmoni e cervello germogliano dalla trachea e dal tronco encefalico; il disfacimento parte dall'alto e cola a filamenti;
+- **vita**: battito (ventricoli dopo l'onda R, atri prima) sincronizzato con l'ECG disegnato sullo sfondo (66 bpm),
+  respiro a 12 atti al minuto, attività luminosa che scorre sulla corteccia;
+- **linea di scansione** orizzontale: segue il puntatore sopra l'organo, altrimenti va su e giù da sola; il pulsante la fa
+  passare dal basso all'alto.
+
+### Monitor «sezione dal vivo» (`js/monitor.js`)
+
+Canvas 2D. I punti dell'organo sono ordinati per altezza al caricamento; a ogni aggiornamento (circa 30 al secondo) si prende
+con ricerca binaria la fascia sottile all'altezza della scansione, si disegnano i punti visti dall'alto (piano trasversale)
+ruotati come l'organo, e si somma un alone sfocato. Il nome della parte viene da una mappa per fasce di altezza (e lato).
+Il pulsante pausa ferma battito, respiro, scansione automatica, traccia e pennello automatico.
+
+### Prestazioni
+
+DPR massimo 2 (1,5 su mobile), 110.000 punti su desktop e 45.000 su mobile, qualità adattiva (meno punti e meno pixel se i
+fotogrammi restano lenti), un solo ciclo `gsap.ticker`, niente rendering quando la scena è uscita dallo schermo, organi non
+in vista spenti. Gli altri due organi si scaricano dopo il cuore, in sequenza.
+
+## Scroll e UI
+
+- `#organi` contiene la scena (`#stage`, pinned con ScrollTrigger) e tre binari da 260vh (`#cuore`, `#polmoni`, `#cervello`),
+  ognuno con il suo trigger in scrub che fa girare l'organo.
+- Tra un binario e l'altro: l'organo si sgretola, il successivo germoglia, il fondo sfuma al nuovo colore, la traccia passa da
+  ECG a respiro a onde cerebrali. La cornice (SVG, `js/cornice.js`) chiude la tacca a scalini e la riapre sul lato della nuova
+  scena; titolo per righe in maschera, etichette, pulsante e numero si ricompongono; il monitor si chiude e riapre sull'altro lato.
+- Touch: tocca e trascina per il pennello; a riposo pennello automatico lento. Il monitor segue la linea di scansione.
+- `prefers-reduced-motion`: niente disfacimenti né smooth scroll, cambi diretti, animazioni in pausa (riavviabili dal pulsante).
+- `?nowebgl` / senza WebGL: `data-no-webgl` su `<body>`, immagini statiche degli organi (catture del 3D,
+  `media/still-*.webp`, modalità `?capture=n`) ritagliate dalla stessa cornice, monitor nascosto.
+
+### Il loader diventa la UI
+
+| Elemento del loader | Elemento della UI |
+|---|---|
+| Contatore 0→100 (byte reali del cuore + font) in basso a destra | Numero della scena: a 100 entra «.000» e diventa «100.000» |
+| Etichetta «caricamento del modello» | Didascalia «battiti al giorno, circa» (scorre via e rientra) |
+| Granelli che arrivano in streaming e salgono dalla polvere | Il cuore stesso (stessa nuvola, stesso canvas) |
+| Fronte di costruzione | Linea di scansione che resta e continua a scorrere |
+| Monitor in «calibrazione N%» sui punti già arrivati | Monitor «sezione dal vivo» con il nome della parte |
+| Card a tinta piena senza tacche | Cornice che apre la tacca a scalini per titolo e pulsante |
+| Logo con punto che pulsa | Logo della nav; le voci escono da sotto la riga |
+| «Salta l'apertura» | Salta al 100% appena i dati ci sono |
+
+## Verifiche
+
+- `NODE_PATH=$(npm root -g) node scripts/test-sites.mjs --only=sonda` → PASS.
+- Screenshot desktop 1440×900 e mobile 390×844, pellicola dell'apertura, primi piani col pennello e monitor, passaggi,
+  fallback `?nowebgl`, movimento ridotto.
+- Non è in `sites.json` (il test non lo richiede): da aggiungere al momento della pubblicazione con `collection: "vol-03"`,
+  `sector: "health"`, colori `bg #f1dcd2`, `fg #1c1720`, `accent #a3343b`.
+
+## Limiti noti
+
+- In questo container WebGL gira su GPU software: la fluidità reale non è misurata.
+- Le forme sono stilizzate: il cuore è leggibile ma più «illustrativo» del riferimento; il cervello ha solchi credibili ma
+  meno regolari di una corteccia vera.
+- I nomi delle parti nel monitor vengono da fasce di altezza: indicativi, non anatomicamente esatti in ogni punto.
