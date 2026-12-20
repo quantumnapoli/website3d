@@ -384,6 +384,9 @@ function renderPourDom() {
   const P = pour.p, vw = view.w, vh = view.h;
   const shown = Math.round(clamp(360 * span(P, 0, 0.56), 0, 360));
   if (shown !== pour.lastDeg) { pour.deg.textContent = shown; pour.lastDeg = shown; }
+  // nei primi piani (tappo, etichetta) la bottiglia riempie lo schermo: il contagradi si fa da parte invece di finirle sotto
+  const close = Math.max(ease(span(P, 0.03, 0.08)) * (1 - ease(span(P, 0.17, 0.22))), ease(span(P, 0.21, 0.26)) * (1 - ease(span(P, 0.35, 0.4))));
+  pour.deg.parentElement.style.opacity = (1 - close).toFixed(3);
   pour.claims.forEach((el, k) => {
     const [a, b] = CLAIM_WIN[k];
     const inn = ease(span(P, a, a + 0.04)), out = ease(span(P, b - 0.04, b));
@@ -595,6 +598,13 @@ const Z = { aEnd: 0, ingMid: 0 };
 const mix = (a, b, f) => { const o = {}; for (const k of ['cx', 'cy', 'h', 'roll', 'pitch', 'spin', 'cap', 'scale', 'fill', 'shadow']) o[k] = lerp(a[k] || (k === 'scale' ? 1 : 0), b[k] || (k === 'scale' ? 1 : 0), f); return o; };
 const cam = { x: 0, y: 0, z: 10 };
 
+/** Movimento a riposo: la bottiglia non sta mai ferma (oscilla e gira un poco), così si legge come un oggetto vero.
+ *  spin e roll in gradi, bob da -1 a 1 (spostamento verticale in frazioni dell'altezza, lo scala chi lo usa). */
+const idle = (t, i = 0) => (rm ? { spin: 0, roll: 0, bob: 0 } : {
+  spin: Math.sin(t * 0.55 + i * 1.7) * 24 + Math.sin(t * 0.21 + i) * 10,
+  roll: Math.sin(t * 0.9 + i * 2.1) * 2.4,
+  bob: Math.sin(t * 1.25 + i * 0.8),
+});
 /** Caricamento: la bottiglia galleggia sul latte che sale e si riempie insieme al contatore. */
 function poseLoader(t) {
   const L = LD(), h = view.h * L.h, cx = view.w * L.x + (rm ? 0 : Math.sin(t * 0.9) * 6);
@@ -614,6 +624,8 @@ function poseHeroPour(t) {
   o.roll = 13 * (1 - w) + fl * 150 + pointer.sx * 3 * w * (1 - fl) + intro.swing * Math.sin(t * 3.1) * 24;
   o.pitch = -pointer.sy * 9 * (1 - fl) + Math.sin(fl * Math.PI) * 30 + fl * 14;
   o.cx += -fl * o.h * 0.26; o.cy += -fl * vh * (isMobile ? 0.07 : 0.2);
+  const id = idle(t), calm = 1 - fl;
+  o.spin += id.spin * calm; o.roll += id.roll * calm; o.cy += id.bob * o.h * 0.012 * calm;
   o.cap = capOf(P);
   o.fill = 0.88 - 0.84 * span(P, 0.745, 0.925);
   o.shadow = 0.7 * (1 - w);
@@ -631,11 +643,13 @@ function poseHeroPour(t) {
   const wl = rm ? 0 : ease(span(P, 0.225, 0.28)) * (1 - ease(span(P, 0.34, 0.395)));
   if (wc > 0.001 || wl > 0.001) {
     const u = stage.upp, s = o.h * u, bx = (o.cx - view.w / 2) * u, by = -(o.cy - vh / 2) * u, tan2 = 2 * stage.tan, asp = view.w / vh;
-    const focus = (fy, vis, side) => {                 // fy: quota sul modello, vis: quanta bottiglia entra in altezza, side: da che parte finisce
+    // fy: quota sul modello, vis: quanta bottiglia entra in altezza, side: da che parte finisce (desktop);
+    // mob: su mobile di quanto il punto sta sotto il centro dello schermo (le frasi occupano la parte alta)
+    const focus = (fy, vis, side, mob) => {
       const d = (vis * s) / tan2, vw = vis * s * asp;
-      return isMobile ? { x: bx, y: by + fy * s - vis * s * 0.12, z: d } : { x: bx - side * vw * 0.2, y: by + fy * s, z: d };
+      return isMobile ? { x: bx, y: by + fy * s + mob * vis * s, z: d } : { x: bx - side * vw * 0.2, y: by + fy * s, z: d };
     };
-    const fc = focus(0.4, isMobile ? 0.7 : 0.58, 1), fl2 = focus(0, isMobile ? 1.05 : 0.86, -1);
+    const fc = focus(0.4, isMobile ? 0.72 : 0.58, 1, 0.05), fl2 = focus(0, isMobile ? 1.55 : 0.86, -1, 0.14);
     cam.x = fc.x * wc + fl2.x * wl; cam.y = fc.y * wc + fl2.y * wl; cam.z = lerp(lerp(10, fc.z, wc), fl2.z, wl);
   } else { cam.x = 0; cam.y = 0; cam.z = 10; }
   return o;
@@ -650,6 +664,8 @@ function poseCard(i, t) {
   o.roll = sign * 6 * (1 - 2.3 * b.hover) + (1 - b.e) * sign * 40;
   o.pitch = -pointer.sy * (5 + b.hover * 12) + (rm ? 0 : Math.sin(t * 1.4 + i) * 2);
   o.squash = 1; o.fill = 0.88;
+  const id = idle(t, i + 1);
+  o.spin += id.spin * 0.6 * (1 - b.hover); o.roll += id.roll * 0.7; o.cy += id.bob * r.h * 0.01;
   return o;
 }
 function poseUso(t, s) {
@@ -661,14 +677,16 @@ function poseUso(t, s) {
   o.cap = s.cap;
   o.fill = 0.88 - 0.4 * span(rm ? 0 : uso.p, 0.5, 0.67);
   o.shadow = 0.8 * (1 - s.tip);
+  const id = idle(t), calm = 1 - s.tip;
+  o.spin += id.spin * 0.5 * calm; o.roll += id.roll * calm; o.cy += id.bob * r.h * 0.01 * calm;
   return o;
 }
 function poseSlot(i, t) {
   const b = B[i], el = slotOf[i], r = rectOf(el), rr = parseFloat(el.dataset.r || 0);
-  const k = el._k || 0;
+  const k = el._k || 0, id = idle(t, i + 3);
   return {
-    cx: r.cx, cy: r.cy, h: r.h, roll: rr + pointer.sx * 4 + (rm ? 0 : Math.sin(t * 1.1 + i * 2) * 1.5),
-    pitch: -pointer.sy * 8, spin: i * 84 - 30 + fin.p * 300 + k * 420 + pointer.sx * 46 + b.drag + b.kick, fill: 0.88, shadow: 0.8,
+    cx: r.cx, cy: r.cy + id.bob * r.h * 0.008, h: r.h, roll: rr + pointer.sx * 4 + (rm ? 0 : Math.sin(t * 1.1 + i * 2) * 1.5),
+    pitch: -pointer.sy * 8, spin: i * 84 - 30 + fin.p * 300 + k * 420 + pointer.sx * 46 + b.drag + b.kick + id.spin * 0.5, fill: 0.88, shadow: 0.8,
   };
 }
 const onScreen = (o) => o && o.cy + o.h * 0.75 > 0 && o.cy - o.h * 0.75 < view.h && o.cx + o.h * 0.6 > 0 && o.cx - o.h * 0.6 < view.w;
@@ -791,10 +809,44 @@ function mainFrame(dt) {
     updateDrips(e.list, e.G, adv, vel, dt, t);
   }
 
-  if (GL) renderGL(t, dt);
-  else renderFallback(t);
+  const poses = GL ? renderGL(t, dt) : (renderFallback(t), null);
+  if (cursor) placeCursorLabel(poses);
 
   if (ap.phase === 'done') milk.enable(milkWant);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cursore: l'etichetta (GIRA, ALZA, SALTA) si mette accanto alla bottiglia */
+/* sotto il puntatore, fuori dal vetro; il puntatore resta un punto.    */
+/* ------------------------------------------------------------------ */
+const lab = { x: 0, y: 0 };
+function bottleBoxes(poses) {
+  if (poses) {
+    return poses.filter((o) => o && onScreen(o)).map((o) => {
+      const r = (o.roll || 0) * Math.PI / 180, h = o.h * (o.scale || 1), hw = h * 0.21, hh = h * 0.5;
+      const c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+      return { cx: o.cx, cy: o.cy, hw: c * hw + sn * hh, hh: sn * hw + c * hh };
+    });
+  }
+  return $$('.hero__bottle-btn, #pourBottle, .card__obj, #usoBottle, .slot').map((el) => {
+    const r = el.getBoundingClientRect();
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, hw: r.width / 2, hh: r.height / 2 };
+  });
+}
+function placeCursorLabel(poses) {
+  let x = 0, y = 0;
+  if (cursor.classList.contains('is-act') && raw.x > -500) {
+    const box = bottleBoxes(poses).find((b) => Math.abs(raw.x - b.cx) < b.hw + 16 && Math.abs(raw.y - b.cy) < b.hh + 16);
+    if (box) {
+      let side = raw.x >= box.cx ? 1 : -1;
+      const gap = box.hw + 52;
+      if (box.cx + side * gap > view.w - 40 || box.cx + side * gap < 40) side = -side;
+      x = box.cx + side * gap - raw.x;
+      y = clamp(raw.y, box.cy - box.hh + 40, box.cy + box.hh - 40) - raw.y;
+    }
+  }
+  x = Math.round(x); y = Math.round(y);
+  if (x !== lab.x || y !== lab.y) { lab.x = x; lab.y = y; cursor.style.setProperty('--lx', x + 'px'); cursor.style.setProperty('--ly', y + 'px'); }
 }
 
 /* ------------------------------------------------------------------ */
@@ -814,6 +866,10 @@ if (finePointer && !rm) {
 function measure() {
   view.w = window.innerWidth; view.h = window.innerHeight;
   Object.values(words).forEach((w) => w.layout());
+  // desktop: la bottiglia sta al centro del varco tra "Bevi" e "nuvole" (le due parole non sono larghe uguali)
+  const wa = words.Bevi.el, wb = words.nuvole.el, hb = $('#heroBottle');
+  if (wa.offsetTop === wb.offsetTop) hb.style.setProperty('--gx', ((wa.offsetLeft + wa.offsetWidth + wb.offsetLeft) / 2).toFixed(1) + 'px');
+  else hb.style.removeProperty('--gx');
   layoutEdges();
   measureRain();
   const y = window.scrollY, top = (el) => el.getBoundingClientRect().top + y;
@@ -840,8 +896,6 @@ function popWord(w, r) {
   w.popped = true;
   gsap.fromTo(w.chars, { scaleY: 1.28, scaleX: 0.9, y: -14 }, { scaleY: 1, scaleX: 1, y: 0, duration: 1, ease: 'elastic.out(1, 0.42)', stagger: 0.035, transformOrigin: '50% 100%' });
   gsap.to(w, { G: 1, duration: 1.5, ease: 'elastic.out(1, 0.5)', delay: 0.1 });
-  // la bottiglia torna dietro a "nuvole" proprio mentre la parola scatta (lo scatto copre il cambio di livello)
-  if (w === words.nuvole) root.classList.remove('is-intro');
   w.chars.forEach((c, i) => {
     const cr = c.getBoundingClientRect();
     for (let k = 0; k < 2; k++) gsap.delayedCall(0.1 + i * 0.06 + k * 0.28 + Math.random() * 0.1, () => { if (ap.phase !== 'done') milk.emit(cr.left + cr.width * (0.2 + Math.random() * 0.6), r.bottom - r.height * 0.18, 0, 30, 4 + Math.random() * 5, true); });
@@ -943,7 +997,8 @@ function finish() {
 }
 function land() {
   gsap.fromTo(intro, { sink: 1 }, { sink: 0, duration: 1.2, ease: 'elastic.out(1, 0.38)' });
-  if (!GL) return;
+  // su mobile la griglia delle metaball è rada e le gocce sparse verrebbero a cubetti: lì niente sgocciolio
+  if (!GL || isMobile) return;
   // il latte rimasto sul fondo della bottiglia gocciola (gocce 3D)
   const b3 = stage.bottles[0];
   for (let i = 0; i < 6; i++) {

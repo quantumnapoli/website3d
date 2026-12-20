@@ -22,7 +22,7 @@ Riferimento assegnato (solo studio, non è nella repo): hero blu elettrico, due 
 
 ## Concept
 
-- **Idea portante**: la bottiglia sta *dentro* il titolo, davanti a "Bevi" e dietro a "nuvole"; gira su sé stessa e alla fine si rovescia: il latte che cade diventa il fondo della scena dopo.
+- **Idea portante**: la bottiglia sta nel titolo, nel varco tra "Bevi" e "nuvole", e dalla quarta passata è sempre in primo piano con la sua ombra sulle parole; gira su sé stessa e alla fine si rovescia: il latte che cade diventa il fondo della scena dopo.
 - **Prodotto eroe**: dalla terza passata, bottiglia di vetro con latte vero dentro, tappo zigrinato colorato ed etichetta a manica (nuvola del marchio, nome del gusto). La prima versione (bottiglia color avena a tinte piene) resta solo nel ripiego senza WebGL del hero e del rovesciamento.
 - **Meccanica pseudo-3D**: 4 viste generate (0, 60, 120, 180 gradi) + 2 specchiate (240, 300) = giro completo in 6 passi, scambiati in dissolvenza con una piccola compressione orizzontale a metà passo. Nel hero l'angolo segue il puntatore, il clic fa un giro, il trascinamento la ruota; su touch oscilla da sola e risponde a tocco e trascinamento. Nella sezione pinned l'angolo segue lo scroll.
 - **Piani**: dietro (forme un tono sotto il fondo), foglio (testo e bottiglia), davanti (gocce grandi che passano sopra le lettere). Velocità diverse su puntatore e scroll.
@@ -60,7 +60,7 @@ Tutte chiuse con "no text, no letters, no logo, no brand marks, no watermark". C
 ## Checklist (adattata alle deroghe Vol. 03)
 
 - [x] Nessun video; dalla passata wow la bottiglia è 3D vero (WebGL), con ripiego a viste senza WebGL
-- [x] Flat: colori pieni, nessun gradiente, ombre solo sotto i prodotti delle card e sotto le pillole
+- [x] Flat: colori pieni, nessun gradiente nei piani; ombre solo dei prodotti (ombra proiettata della bottiglia 3D, ombre piene delle card) e sotto le pillole
 - [x] In ogni scena un elemento rompe la cornice; almeno tre piani
 - [x] Sezione pinned in scrub (`rovescio`), transizione a colore pieno
 - [x] Reveal tipografici, cursore, pulsanti magnetici, inclinazione delle card
@@ -178,3 +178,67 @@ testi della hero). `?lento=N` rallenta l'apertura N volte: serve solo per fotogr
   costa circa 6 ms al secondo. Su GPU vera non è stata misurata: è il primo controllo da fare sul dispositivo.
 - Il ripiego senza WebGL usa 6 viste (`media/b0…b300.webp`, più corpo e tappo separati) renderizzate dallo stesso modello 3D,
   così la bottiglia è la stessa anche senza WebGL; il latte del ripiego resta quello 2D.
+
+## Quarta passata: bottiglia in primo piano con ombra (20/12/2026)
+
+Il committente, testuale: «nuvola invece deve essere sopra con un ombra, si deve sempre veder el'effetto 3d». Nello screenshot
+allegato la bottiglia stava tra le lettere di «nuvole» (che le passavano davanti) e senza ombra si leggeva come un ritaglio piatto.
+
+### Sempre sopra
+- La tela `#gl` passa da z 2 (in mezzo al titolo) a z 30: sopra a titoli, testi, frasi della scena pinned, card e bollino, sotto
+  solo a nav (40) e cursore (90). Nell'apertura resta a z 102, sopra al latte, fino alla fine: prima tornava dietro a «nuvole»
+  mentre il latte si ritirava (ed era il latte a passarle sopra).
+- Hero desktop: titolo un po' più piccolo (`min(12.2vw, 28svh)`) e varco più largo (1,72 em); `main.js` misura il varco vero
+  tra le due parole (larghe diverse) e ci centra la bottiglia (`--gx`). Altezza `min(64svh, 46vw)`: sui tablet in verticale non
+  diventa più alta del varco. Nessuna lettera coperta.
+- Hero mobile: «Bevi / nuvole» in alto una sotto l'altra, la bottiglia sotto di loro e sopra il testo.
+- Bollino «100% vegetale» spostato in alto a sinistra, accanto al collo (la bottiglia pende a destra), non più sopra il vetro.
+- Cursore «GIRA / ALZA / SALTA»: sul vetro il puntatore resta un punto e l'etichetta gialla si mette di lato, oltre il bordo
+  della bottiglia (calcolato dalla posa 3D a ogni fotogramma; senza WebGL dal riquadro dell'immagine).
+- Scena pinned: nei primi piani (tappo, etichetta) il contagradi si fa da parte invece di finire sotto la bottiglia;
+  «Adesso rovesciala.» va su due righe per non toccarla. Su mobile le frasi stanno in alto (card scura), la bottiglia sotto,
+  contagradi in basso a destra; i primi piani della camera sono ricomposti per non coprire le frasi.
+
+### Come è fatta l'ombra
+Calcolata dalla sagoma renderizzata, nella stessa tela, quindi giusta qualunque cosa faccia la bottiglia (gira, si inclina, si
+trascina, si rovescia, versa):
+1. sagoma: gli oggetti che fanno ombra (vetro, latte, etichetta, tappo; tazza e getto di latte in «Come si usa» e nella versata)
+   resi in bianco a **un terzo della risoluzione CSS**; il latte è tagliato al pelo come quello vero, il vetro vuoto fa un'ombra
+   velata (30%). La pozza non fa ombra;
+2. sfocatura separabile a 13 campioni (orizzontale, verticale) a quella stessa risoluzione;
+3. sulla tela vuota si disegna l'ombra (un quadrilatero a tutto schermo), poi la scena sopra:
+   - **ombra proiettata**: sagoma sfocata spostata in basso a destra (luce dall'alto a sinistra, la stessa della luce chiave),
+     44 px a 900 px di altezza, blu notte al 58%: cade sul fondo e sulle parole;
+   - **ombra di contatto**: sagoma appena ammorbidita (5 campioni), spostata di pochi px, più scura (62%), a ridosso del bordo.
+   Resta anche l'ombra a terra sotto il fondo quando la bottiglia è dritta.
+Senza WebGL le viste e le immagini ferme hanno la stessa ombra in CSS (`drop-shadow` doppio, proiettata più contatto).
+Il vetro ora è trasparente premoltiplicato (prima scriveva senza fusione): così attraverso il vetro si vede l'ombra disegnata
+dietro di lui. Costo per fotogramma: un render della sola sagoma in piccolo, due passaggi di sfocatura e un quadrilatero; niente
+quando nessun oggetto è a schermo. DPR invariato (max 2, 1,5 su mobile).
+
+### 3D che si legge sempre
+- Ambiente con tre softbox da studio (striscia alta davanti a sinistra, striscia di controluce dietro a destra, una laterale)
+  aggiunte a `RoomEnvironment`: riflessi verticali netti su vetro, etichetta (clearcoat 0,8) e tappo. Luce chiave più forte e
+  dall'alto a sinistra, controluce più forte, emisferica più bassa: il lato in ombra si vede.
+- Vetro: Fresnel che accende il profilo (rim) e velo verde acqua più coprente dove il vetro è spesso (fondo, cordolo, labbro
+  del collo); attenuazione più corta, riflessi d'ambiente quasi raddoppiati.
+- Latte: tolta gran parte della luce propria uniforme (lo appiattiva); il bordo scurisce seguendo la curvatura, il pelo è un
+  filo meno bianco. Etichetta e tappo scuriscono verso il bordo allo stesso modo.
+- A riposo la bottiglia non è mai ferma: oscilla e gira di ±30° circa, rolla di ±2,4° e galleggia di poco (hero, rovescio prima
+  del capovolgimento, card, «Come si usa», finale). Spento con `prefers-reduced-motion`.
+- Su mobile tolto lo sgocciolio 3D di fine apertura: con la griglia delle metaball rada di mobile le gocce sparse uscivano a cubetti.
+
+### Verifiche
+- `scripts/test-sites.mjs --only=nuvola`: PASS.
+- Screenshot guardati (desktop 1440×900, mobile 390×844): hero ferma e trascinata in tre pose, tutte le scene, apertura
+  rallentata (`?lento=6`) desktop e mobile. `media/thumb.jpg` rifatta a 900×1125 dalla hero vera («nuvole» intera).
+- Crediti Higgsfield: 0.
+
+### Limiti
+- Misurato solo con GPU software (SwiftShader): l'ombra aggiunge un render piccolo e tre passaggi a tutto schermo leggeri; su
+  GPU vera non è stata misurata.
+- L'ombra è una proiezione 2D della sagoma: non si piega sui rilievi (le parole sono piatte, quindi è corretto qui) e non
+  cambia con la distanza dal piano; il «contatto» è la sagoma stretta, non un'occlusione vera.
+- Durante l'apertura il contatore «100%» che vola nel bollino passa sotto la bottiglia per un attimo.
+- Nella gamma e nel finale le bottiglie (sopra a tutto, come chiesto) coprono in parte la parola «nuvola» e proiettano
+  l'ombra sui nomi delle card: è voluto, ma va guardato sul dispositivo.

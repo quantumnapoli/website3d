@@ -29,10 +29,10 @@ ul, ol { padding: 0; list-style: none; }
 section { position: relative; overflow: clip; }
 
 /* ---------- le due tele fisse ----------
-   #gl sta nel contesto di impilamento della pagina (main senza z-index): così la bottiglia 3D passa
-   davanti a "Bevi" (z 1) e dietro a "nuvole" (z 3). #milk è il latte, sopra a tutto tranne la nav. */
+   #gl (bottiglia 3D e la sua ombra) sta sopra a tutta la pagina, titoli e testi compresi, e sotto solo alla nav e al
+   cursore: la bottiglia è sempre in primo piano e la sua ombra cade sulle parole. #milk è il latte dell'apertura. */
 main { z-index: auto; }
-#gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
 #milk { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; display: none; }
 #milk.is-top { z-index: 100; }
 /* apertura: la bottiglia 3D del caricamento e la nav (il logo nasce dalla nuvola sul latte) stanno sopra al latte */
@@ -41,6 +41,8 @@ main { z-index: auto; }
 /* con il 3D la tazza e la schiuma sono nella tela: i loro segnaposto restano solo per la misura */
 .has-gl .uso__cup, .has-gl .uso__foam { visibility: hidden; }
 .has-gl .still, .has-gl .uso__bottle img { display: none; }
+/* senza WebGL le immagini ferme hanno la stessa ombra della tela 3D: proiettata in basso a destra più contatto */
+.no-gl .bottle, .no-gl .still, .no-gl .uso__bottle img { filter: drop-shadow(16px 24px 16px rgba(3, 10, 72, .45)) drop-shadow(4px 6px 3px rgba(3, 10, 72, .35)); }
 
 /* ---------- apertura ---------- */
 .is-lock { overflow: hidden; }
@@ -60,11 +62,19 @@ main { z-index: auto; }
 .js.is-loading .hero .plane--mid, .js.is-loading .hero .plane--front, .js.is-loading .hero__bottle .bottle { visibility: hidden; }
 
 /* ---------- cursore con stati ---------- */
-.cursor::after { content: attr(data-label); position: absolute; inset: 0; display: grid; place-items: center; font: 700 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--notte); opacity: 0; }
-.cursor.is-act { width: 72px; height: 72px; margin: -36px 0 0 -36px; background: var(--sole); mix-blend-mode: normal; }
-.cursor.is-act::after { opacity: 1; }
+/* sulla bottiglia il cursore resta un punto e l'etichetta (GIRA, ALZA, SALTA) si mette accanto al vetro, mai sopra:
+   main.js calcola lo spostamento --lx/--ly dal bordo della bottiglia */
+.cursor::after {
+  content: attr(data-label); position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--sole); box-shadow: 0 5px 0 var(--notte); font: 700 12px/1 var(--sans); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--notte); opacity: 0; transform: translate(var(--lx, 0px), var(--ly, 0px)) scale(.4);
+  transition: opacity .25s, transform .4s var(--spring);
+}
+.cursor.is-act { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--sole); border: 2px solid var(--notte); mix-blend-mode: normal; }
+.cursor.is-act::after { opacity: 1; transform: translate(var(--lx, 0px), var(--ly, 0px)); }
 .cursor.is-down { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
-.cursor.is-act.is-down { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
+.cursor.is-act.is-down { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+.cursor.is-act.is-down::after { transform: translate(var(--lx, 0px), var(--ly, 0px)) scale(.86); }
 
 .kicker { font: 700 14px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
 .display { font: 400 clamp(40px, 6.2vw, 96px)/.98 var(--display); letter-spacing: -.01em; }
@@ -131,17 +141,20 @@ main { z-index: auto; }
 /* ---------- 1. hero ---------- */
 .hero { min-height: 100svh; background: var(--blu); }
 .hero__title {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .78em;
-  padding-bottom: 9svh; font: 400 min(13.4vw, 31svh)/1 var(--display); letter-spacing: -.005em; pointer-events: none;
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1.72em;
+  padding-bottom: 9svh; font: 400 min(12.2vw, 28svh)/1 var(--display); letter-spacing: -.005em; pointer-events: none;
 }
-.word--a { z-index: 1; }
-.word--b { z-index: 3; }
-.hero__bottle { position: absolute; z-index: 2; left: 50%; top: 45.5%; height: 68svh; aspect-ratio: 480 / 1238; margin: -34svh 0 0 calc(68svh * -.1939); margin-left: calc(68svh * -.1939 - .9vw); }
+.word--a, .word--b { z-index: 1; }
+/* la bottiglia sta nello spazio tra le due parole (--gx lo misura main.js) e davanti a tutto: è la tela 3D a disegnarla */
+.hero__bottle {
+  --bh: min(64svh, 46vw);            /* su schermi stretti (tablet in verticale) non diventa più alta del varco tra le parole */
+  position: absolute; z-index: 2; left: var(--gx, 50%); top: 46%; height: var(--bh); aspect-ratio: 480 / 1238; margin: calc(var(--bh) * -.5) 0 0 calc(var(--bh) * -.1939);
+}
 .hero__bottle-depth { height: 100%; }
 .hero__bottle-btn { display: block; height: 100%; width: 100%; padding: 0; transform: rotate(13deg); cursor: grab; border-radius: 40px; }
 .hero__bottle-btn:active { cursor: grabbing; }
 .bollino {
-  position: absolute; right: -34%; top: 30%; width: 108px; height: 108px; border-radius: 50%; background: var(--notte); color: var(--latte);
+  position: absolute; left: -52%; top: 10%; width: 108px; height: 108px; border-radius: 50%; background: var(--notte); color: var(--latte);
   display: grid; place-content: center; text-align: center; line-height: 1;
 }
 .bollino b { font: 400 26px/1 var(--display); }
@@ -167,7 +180,7 @@ main { z-index: auto; }
 .claim__n { display: inline-grid; place-items: center; width: 46px; height: 46px; margin-bottom: 18px; border-radius: 50%; background: var(--sole); color: var(--notte); font: 700 15px/1 var(--sans); }
 .claim h2 { font: 400 clamp(34px, 4.1vw, 64px)/1 var(--display); margin-bottom: 16px; }
 .claim p { font-size: 18px; max-width: 30ch; }
-.rovescio__go { position: absolute; z-index: 3; left: 8vw; bottom: 12svh; font: 400 clamp(34px, 4.6vw, 72px)/1 var(--display); color: var(--sole); opacity: 0; will-change: transform, opacity; }
+.rovescio__go { position: absolute; z-index: 3; left: 8vw; bottom: 12svh; max-width: 30vw; font: 400 clamp(34px, 4.6vw, 72px)/1 var(--display); color: var(--sole); opacity: 0; will-change: transform, opacity; }
 .rovescio__cover { position: absolute; inset: 0; z-index: 7; background: var(--latte); opacity: 0; pointer-events: none; }
 .rovescio__end { position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; padding: 0 var(--pad); text-align: center; font: 400 clamp(40px, 7.4vw, 120px)/1 var(--display); color: var(--notte); opacity: 0; will-change: transform, opacity; }
 
@@ -253,11 +266,12 @@ main { z-index: auto; }
   .nav__links { display: none; }
   .nav__logo { font-size: 24px; }
 
-  .hero__title { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 25svh; padding: 15svh 5vw 0; font-size: 26vw; }
+  /* su mobile le parole stanno in alto, una sotto l'altra, e la bottiglia sotto di loro: nessuna lettera coperta */
+  .hero__title { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 11svh 6vw 0; font-size: 25vw; line-height: .98; }
   .word--a { align-self: flex-start; }
-  .word--b { align-self: flex-end; font-size: 25.5vw; }
-  .hero__bottle { left: 65%; top: 41%; height: 50svh; margin: -25svh 0 0 calc(50svh * -.1939); }
-  .bollino { right: auto; left: -62%; top: 50%; width: 84px; height: 84px; }
+  .word--b { align-self: flex-end; font-size: 24vw; }
+  .hero__bottle { --bh: 38svh; left: 60%; top: 55%; }
+  .bollino { right: auto; left: -96%; top: 24%; width: 84px; height: 84px; }
   .bollino b { font-size: 20px; }
   .bollino i { font-size: 12px; letter-spacing: .04em; }
   .hero__foot { grid-template-columns: 1fr; justify-items: start; gap: 16px; bottom: 4svh; }
@@ -265,15 +279,16 @@ main { z-index: auto; }
   .hero__hint { justify-self: start; text-align: left; max-width: none; font-size: 13px; order: 3; }
 
   .rovescio__back { font-size: 30svh; top: 34%; }
-  .rovescio__bottle { top: 37%; height: 46svh; margin: -23svh 0 0 calc(46svh * -.1939); }
-  .rovescio__deg { right: 5vw; top: 11svh; bottom: auto; }
+  /* su mobile le frasi stanno in alto e la bottiglia sotto di loro: la bottiglia (sopra a tutto) non le copre mai */
+  .rovescio__bottle { top: 58%; height: 44svh; margin: -22svh 0 0 calc(44svh * -.1939); }
+  .rovescio__deg { right: 5vw; bottom: 3svh; }
   .rovescio__deg b { font-size: 40px; }
   .claim { top: auto; bottom: 5svh; left: 6vw; right: 6vw; width: auto; margin: 0; display: grid; grid-template-columns: 46px 1fr; column-gap: 14px; align-items: start; }
-  .claims--fixed .claim { left: 4vw; right: 4vw; bottom: 3svh; padding: 16px 16px 18px; border-radius: 24px; background: var(--notte); }
+  .claims--fixed .claim { left: 4vw; right: 4vw; top: 84px; bottom: auto; padding: 16px 16px 18px; border-radius: 24px; background: var(--notte); }
   .claim__n { margin: 0; grid-row: span 2; }
   .claim h2 { font-size: 32px; margin-bottom: 8px; }
   .claim p { font-size: 16px; max-width: none; }
-  .rovescio__go { left: 6vw; bottom: 9svh; font-size: 38px; }
+  .rovescio__go { left: 6vw; bottom: 3svh; max-width: 62vw; font-size: 34px; }
 
   .gamma { padding: 12svh 5vw 10svh; }
   .gamma__head { grid-template-columns: 1fr; row-gap: 18px; }

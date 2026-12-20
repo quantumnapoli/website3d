@@ -5,7 +5,8 @@
 //   vero della bottiglia inclinata) e ondeggia con una molla smorzata; il pelo è la faccia interna del volume.
 // - Tappo in plastica con zigrinatura in geometria, anello di garanzia, etichetta a manica con spessore e bordo.
 // - Versata: metaball (MarchingCubes) che escono dal collo, si staccano e si fondono; pozza con onde 3D; tazza.
-// Luce: RoomEnvironment + PMREM, ACES, ombra di contatto morbida. Una sola tela trasparente sopra la pagina.
+// Luce: RoomEnvironment + PMREM con softbox (riflessi netti), tone mapping neutro, ombra proiettata calcolata dalla sagoma
+// renderizzata (sfocata, spostata in basso a destra) più ombra di contatto. Una sola tela trasparente sopra la pagina.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
@@ -197,29 +198,59 @@ float milkH( vec2 p ) {
 
 /** Vetro con transmission. La tela è trasparente: dove dietro il vetro non c'è niente la luce trasmessa diventa
  *  trasparenza vera (si vede la pagina) e restano riflessi, Fresnel e la rifrazione del latte. */
+// Bordo e spessore del vetro (comune alle due versioni): il Fresnel accende il profilo (rim) e le zone dove il vetro è
+// spesso (fondo, cordolo e labbro del collo) prendono un velo verde acqua un po' più coprente.
+const GLASS_EDGE = /* glsl */`
+  float nvNV = clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 );
+  float nvF = pow( 1.0 - nvNV, 3.0 );
+  float nvT = smoothstep( - 0.438, - 0.47, vOY ) + smoothstep( 0.37, 0.385, vOY ) * ( 1.0 - smoothstep( 0.405, 0.42, vOY ) ) * 0.7 + smoothstep( 0.472, 0.49, vOY ) * 0.8;
+  float nvE = clamp( nvF * 0.85 + nvT * 0.55, 0.0, 1.0 );
+  gl_FragColor.rgb += vec3( 0.78, 0.9, 0.93 ) * nvE * 0.34 + vec3( 1.0 ) * pow( nvF, 1.6 ) * 0.3;
+  gl_FragColor.a = clamp( gl_FragColor.a + nvE * 0.24, 0.0, 1.0 );`;
+function glassVertex(sh) {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying float vOY;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOY = position.y;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vOY;');
+}
 function glassMaterial(lite, drops) {
   const common = {
-    color: 0xffffff, metalness: 0, roughness: 0.035, ior: 1.5, clearcoat: 0.2, clearcoatRoughness: 0.04,
-    envMapIntensity: 0.5, specularIntensity: 1, normalMap: drops, normalScale: new THREE.Vector2(0.32, 0.32),
+    color: 0xffffff, metalness: 0, roughness: 0.03, ior: 1.5, clearcoat: 0.35, clearcoatRoughness: 0.03,
+    envMapIntensity: 0.95, specularIntensity: 1, normalMap: drops, normalScale: new THREE.Vector2(0.32, 0.32),
+    // trasparente e premoltiplicato: si fonde con l'ombra che la tela disegna prima della bottiglia
+    transparent: true, premultipliedAlpha: true,
   };
   if (!lite) {
-    const m = new THREE.MeshPhysicalMaterial({ ...common, transmission: 1, thickness: 0.035, attenuationColor: new THREE.Color('#eef7f1'), attenuationDistance: 1.4 });
+    const m = new THREE.MeshPhysicalMaterial({ ...common, transmission: 1, thickness: 0.035, attenuationColor: new THREE.Color('#e2f2ea'), attenuationDistance: 0.9 });
     m.onBeforeCompile = (sh) => {
+      glassVertex(sh);
       sh.fragmentShader = sh.fragmentShader.replace('material.transmissionAlpha = mix( material.transmissionAlpha, transmitted.a, material.transmission );',
         `float nvCov = clamp( ( transmitted.a - 0.5 ) * 2.0, 0.0, 1.0 );
         transmitted.rgb = max( transmitted.rgb - ( 1.0 - nvCov ) * ( 1.0 - EnvironmentBRDF( n, v, material.specularColor, material.specularF90, material.roughness ) ), 0.0 );
-        material.transmissionAlpha = mix( material.transmissionAlpha, nvCov, material.transmission );`);
+        material.transmissionAlpha = mix( material.transmissionAlpha, nvCov, material.transmission );`)
+        .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + GLASS_EDGE)
+        .replace('#include <premultiplied_alpha_fragment>', '');
     };
     return m;
   }
   // versione leggera (mobile): niente secondo passaggio, trasparenza con Fresnel e riflessi pieni
-  const m = new THREE.MeshPhysicalMaterial({ ...common, transparent: true, depthWrite: false, premultipliedAlpha: true });
+  const m = new THREE.MeshPhysicalMaterial({ ...common, depthWrite: false });
   m.onBeforeCompile = (sh) => {
+    glassVertex(sh);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <opaque_fragment>', `float nvF = pow( 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), 3.0 );
-        float nvA = clamp( 0.08 + nvF * 0.6, 0.0, 1.0 );
-        gl_FragColor = vec4( outgoingLight - totalDiffuse * 0.97, nvA );`)
+      .replace('#include <opaque_fragment>', `gl_FragColor = vec4( outgoingLight - totalDiffuse * 0.97, 0.06 );\n` + GLASS_EDGE)
       .replace('#include <premultiplied_alpha_fragment>', '');
+  };
+  return m;
+}
+
+/** Volume: i bordi della superficie (rispetto a chi guarda) scuriscono, così cilindro e spalla si leggono tondi. */
+function roundShade(m, k) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      gl_FragColor.rgb *= mix( ${k.toFixed(2)}, 1.0, smoothstep( 0.0, 0.62, clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ) ) );`);
   };
   return m;
 }
@@ -249,10 +280,55 @@ function milkMaterial(color, plane, lite = false) {
         if ( ! gl_FrontFacing ) { normal = normalize( ( viewMatrix * vec4( uN, 0.0 ) ).xyz ); }` : '#include <normal_fragment_begin>')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float nvRim = pow( 1.0 - clamp( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 0.0, 1.0 ), 2.0 );
-        totalEmissiveRadiance += uSub * ( 0.6 + nvRim * 1.6 );`);
+        totalEmissiveRadiance += uSub * ( 0.45 + nvRim * 0.4 );`)
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+        if ( ! gl_FrontFacing ) gl_FragColor.rgb *= 0.9;
+        if ( gl_FrontFacing ) gl_FragColor.rgb *= mix( 0.66, 1.0, smoothstep( 0.0, 0.7, clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ) ) );`);
   };
   return m;
 }
+
+/** Sagoma per l'ombra: bianco pieno (o velato per il vetro). Con `u` taglia il volume al pelo del latte, come il latte vero. */
+function silMaterial(opacity = 1, u = null) {
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, side: u ? THREE.DoubleSide : THREE.FrontSide, toneMapped: false });
+  if (u) {
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform vec3 uN; uniform vec3 uC; uniform float uH;')
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( dot( vWP - uC, uN ) > uH ) discard;');
+    };
+  }
+  return m;
+}
+
+/** Ombra proiettata: la sagoma della bottiglia (resa piccola, sfocata) disegnata sotto di lei, spostata in basso a destra
+ *  come se la luce venisse dall'alto a sinistra, più un'ombra stretta e scura a ridosso del bordo (contatto). */
+const FSQ_V = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
+const BLUR_F = /* glsl */`
+uniform sampler2D tMap; uniform vec2 uDir; varying vec2 vUv;
+void main() {
+  float a = 0.0;
+  float w[7]; w[0] = 0.1585; w[1] = 0.1481; w[2] = 0.1207; w[3] = 0.0857; w[4] = 0.053; w[5] = 0.0286; w[6] = 0.0134;
+  a += texture2D( tMap, vUv ).a * w[0];
+  for ( int i = 1; i < 7; i ++ ) { a += ( texture2D( tMap, vUv + uDir * float( i ) ).a + texture2D( tMap, vUv - uDir * float( i ) ).a ) * w[i]; }
+  gl_FragColor = vec4( 1.0, 1.0, 1.0, a );
+}`;
+const SHADOW_F = /* glsl */`
+uniform sampler2D tSharp; uniform sampler2D tSoft; uniform vec2 uOffC; uniform vec2 uOffS; uniform vec2 uTx; uniform vec3 uCol; uniform float uC; uniform float uS;
+varying vec2 vUv;
+void main() {
+  // contatto: cinque campioni ravvicinati (la sagoma è a un terzo della risoluzione, così non si vedono i gradini)
+  vec2 p = vUv - uOffC;
+  float c = texture2D( tSharp, p ).a * 0.28 + ( texture2D( tSharp, p + uTx ).a + texture2D( tSharp, p - uTx ).a
+    + texture2D( tSharp, p + vec2( uTx.x, - uTx.y ) ).a + texture2D( tSharp, p - vec2( uTx.x, - uTx.y ) ).a ) * 0.18;
+  float s = texture2D( tSoft, vUv - uOffS ).a;
+  float a = 1.0 - ( 1.0 - c * uC ) * ( 1.0 - s * uS );
+  gl_FragColor = vec4( uCol * a, a );
+}`;
 
 /* ------------------------------------------------------------------ */
 /* Palcoscenico                                                         */
@@ -265,18 +341,29 @@ export function createStage(canvas, { mobile = false, lite = mobile } = {}) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+  const room = new RoomEnvironment();
+  // softbox da studio fotografico: una striscia alta davanti a sinistra (riflesso netto sul vetro, sull'etichetta e sul tappo),
+  // una più stretta dietro a destra (luce di bordo) e un pannello in alto
+  const strip = (w, h, x, y, z, k) => {
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
+    sm.position.set(x, y, z); sm.lookAt(0, y, 0); room.add(sm);
+  };
+  strip(1.6, 11, -5.2, 1.5, 4.2, 26);
+  strip(0.9, 11, 5.6, 1, -2.6, 22);
+  strip(0.7, 9, 6.2, 1, 3.4, 9);
+  scene.environment = pmrem.fromScene(room, 0.02).texture;
   pmrem.dispose();
   scene.environmentRotation.set(0.15, -0.6, 0);
 
   const FOV = 28, CAM_Z = 10;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80);
   camera.position.set(0, 0, CAM_Z);
-  const key = new THREE.DirectionalLight(0xfff4e0, 1.6);
-  key.position.set(-4, 6, 6);
-  const rim = new THREE.DirectionalLight(0xdfe6ff, 1.2);
-  rim.position.set(5, 2, -4);
-  scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0x8fa0ff, 0.35));
+  // luce chiave dall'alto a sinistra (la stessa direzione dell'ombra proiettata), controluce freddo a destra
+  const key = new THREE.DirectionalLight(0xfff4e0, 2.3);
+  key.position.set(-5, 6, 5);
+  const rim = new THREE.DirectionalLight(0xdfe6ff, 1.9);
+  rim.position.set(6, 2, -4);
+  scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0x6f82ff, 0.2));
 
   const seg = mobile ? 56 : 96, div = mobile ? 4 : 6;
   const G = {
@@ -292,6 +379,7 @@ export function createStage(canvas, { mobile = false, lite = mobile } = {}) {
   const samples = liquidSamples(mobile ? 900 : 1400), heights = new Float32Array(samples.length / 3);
 
   const labels = [];
+  const casters = [], silSolid = silMaterial(1);
   const bottles = VARIANTS.map((v, i) => {
     const lc = document.createElement('canvas');
     lc.width = mobile ? 1024 : 2048; lc.height = Math.round(lc.width * ((LABEL.y1 - LABEL.y0) / (Math.PI * 2 * LABEL.ro)));
@@ -299,8 +387,8 @@ export function createStage(canvas, { mobile = false, lite = mobile } = {}) {
     const tLabel = new THREE.CanvasTexture(lc);
     tLabel.colorSpace = THREE.SRGBColorSpace; tLabel.anisotropy = 8; tLabel.wrapS = THREE.RepeatWrapping;
     labels.push([lc, v, tLabel]);
-    const mLabel = new THREE.MeshPhysicalMaterial({ map: tLabel, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.18, envMapIntensity: 0.8 });
-    const mCap = new THREE.MeshPhysicalMaterial({ color: v.cap, roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.9 });
+    const mLabel = roundShade(new THREE.MeshPhysicalMaterial({ map: tLabel, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 0.85 }), 0.6);
+    const mCap = roundShade(new THREE.MeshPhysicalMaterial({ color: v.cap, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 1 }), 0.62);
     const mMilk = milkMaterial(v.milk, true, lite);      // nel vetro leggero il latte si vede diretto: meno luce propria
     const group = new THREE.Group();
     group.rotation.order = 'ZXY';                       // prima gira su sé stessa (Y), poi si inclina (X), poi rolla (Z)
@@ -313,6 +401,8 @@ export function createStage(canvas, { mobile = false, lite = mobile } = {}) {
     const shadow = new THREE.Mesh(G.shadow, new THREE.MeshBasicMaterial({ color: 0x000a30, map: tShadow, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.4 }));
     shadow.visible = false; shadow.renderOrder = -1;
     scene.add(group, shadow);
+    casters.push([liquid, silMaterial(1, mMilk.userData.u)], [glass, silMaterial(0.3)]);
+    group.children.forEach((o) => { if (o !== liquid && o !== glass) casters.push([o, silSolid]); });
     return {
       i, group, cap, v, liquid, shadow, mMilk, fill: 0.88, s: 1, shadowK: 1,
       slosh: { x: 0, z: 0, vx: 0, vz: 0, init: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), axis: new THREE.Vector3(0, 1, 0), ag: 0 },
@@ -377,6 +467,24 @@ export function createStage(canvas, { mobile = false, lite = mobile } = {}) {
   const cupShadow = new THREE.Mesh(G.shadow, new THREE.MeshBasicMaterial({ color: 0x2a1c00, map: tShadow, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.35 }));
   cupG.visible = false; cupShadow.visible = false;
   scene.add(cupG, cupShadow);
+  cupG.children.forEach((o) => casters.push([o, o === cupLiq ? silMaterial(1, cupMilkMat.userData.u) : silSolid]));
+  casters.push([mc, silSolid]);
+
+  /* ---------------- ombra proiettata (sagoma sfocata in tre passaggi piccoli) ---------------- */
+  const rtOpt = { type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false };
+  const rtSil = new THREE.WebGLRenderTarget(4, 4, rtOpt), rtA = new THREE.WebGLRenderTarget(4, 4, { ...rtOpt, depthBuffer: false }), rtB = rtA.clone();
+  const fsq = new THREE.PlaneGeometry(2, 2), oCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const mBlur = new THREE.ShaderMaterial({ vertexShader: FSQ_V, fragmentShader: BLUR_F, uniforms: { tMap: { value: null }, uDir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false });
+  const mShade = new THREE.ShaderMaterial({
+    vertexShader: FSQ_V, fragmentShader: SHADOW_F, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false,
+    uniforms: { tSharp: { value: rtSil.texture }, tSoft: { value: rtB.texture }, uOffC: { value: new THREE.Vector2() }, uOffS: { value: new THREE.Vector2() }, uTx: { value: new THREE.Vector2() }, uCol: { value: new THREE.Color('#030a48') }, uC: { value: 0.5 }, uS: { value: 0.6 } },
+  });
+  mShade.blending = THREE.CustomBlending; mShade.blendSrc = THREE.OneFactor; mShade.blendDst = THREE.OneMinusSrcAlphaFactor;
+  const qBlur = new THREE.Mesh(fsq, mBlur), qShade = new THREE.Mesh(fsq, mShade);
+  qBlur.frustumCulled = qShade.frustumCulled = false;
+  const sBlur = new THREE.Scene(), sShade = new THREE.Scene();
+  sBlur.add(qBlur); sShade.add(qShade);
+  const hidden = [];
   const cup = { on: false, fill: 0, foam: 0, rect: null, s: 1, slosh: { x: 0, z: 0, vx: 0, vz: 0 }, surfY: -9 };
 
   const st = { renderer, scene, camera, bottles, stream, pool, cup, W: 1, H: 1, upp: 1, visH: 1, CAM_Z, tan: Math.tan((FOV * Math.PI) / 360), time: 0, lite };
@@ -386,6 +494,10 @@ export function createStage(canvas, { mobile = false, lite = mobile } = {}) {
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.updateProjectionMatrix();
     st.W = W; st.H = H; st.visH = 2 * CAM_Z * st.tan; st.upp = st.visH / H;
+    // l'ombra si calcola a un terzo della risoluzione CSS: è morbida, non serve di più
+    const sw = Math.max(8, Math.ceil(W / 3)), sh = Math.max(8, Math.ceil(H / 3));
+    rtSil.setSize(sw, sh); rtA.setSize(sw, sh); rtB.setSize(sw, sh);
+    st.shadowTexel = [1 / sw, 1 / sh];
   };
   st.resize();
 
@@ -619,14 +731,46 @@ export function createStage(canvas, { mobile = false, lite = mobile } = {}) {
     updateCup(dt);
     stepParts(dt);
     updateMC();
+    const casting = bottles.some((b) => b.group.visible) || cupG.visible || mc.visible;
+    if (!casting || st.shadowK <= 0.01) { renderer.render(scene, camera); return; }
+    // 1) sagoma: solo gli oggetti che fanno ombra, in bianco (il vetro velato, il latte tagliato al pelo)
+    hidden.length = 0;
+    for (const o of [pool.group, cupShadow, ...bottles.map((b) => b.shadow)]) if (o.visible) { o.visible = false; hidden.push(o); }
+    for (const c of casters) { c[2] = c[0].material; c[0].material = c[1]; }
+    renderer.setRenderTarget(rtSil); renderer.clear(); renderer.render(scene, camera);
+    for (const c of casters) c[0].material = c[2];
+    for (const o of hidden) o.visible = true;
+    // 2) sfocatura separabile (orizzontale, verticale)
+    const [tx, ty] = st.shadowTexel, R = st.H / 900;     // raggio in proporzione allo schermo
+    mBlur.uniforms.tMap.value = rtSil.texture; mBlur.uniforms.uDir.value.set(tx * 2.5 * R, 0);
+    renderer.setRenderTarget(rtA); renderer.render(sBlur, oCam);
+    mBlur.uniforms.tMap.value = rtA.texture; mBlur.uniforms.uDir.value.set(0, ty * 2.5 * R);
+    renderer.setRenderTarget(rtB); renderer.render(sBlur, oCam);
+    // 3) ombra sulla tela vuota, poi la scena sopra (il vetro trasparente lascia vedere l'ombra dietro di sé)
+    const sh = mShade.uniforms, k = st.shadowK, off = st.shadowOff;
+    sh.uOffC.value.set(off * 0.2 * R / st.W, -off * 0.3 * R / st.H);
+    sh.uOffS.value.set(off * R / st.W, -off * 1.45 * R / st.H);
+    sh.uTx.value.set(tx * 1.1, ty * 1.1);
+    sh.uC.value = 0.62 * k; sh.uS.value = 0.58 * k;
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    renderer.render(sShade, oCam);
+    renderer.autoClear = false;
     renderer.render(scene, camera);
+    renderer.autoClear = true;
   };
+  st.shadowK = 1;                                       // intensità dell'ombra proiettata (0 la spegne)
+  st.shadowOff = 44;                                    // spostamento dell'ombra in px a 900 px di altezza
   st.busy = () => parts.length > 0 || pool.group.visible || cup.on;
   st.clear = () => renderer.clear();
   st.warm = () => {
     bottles.forEach((b) => { b.group.visible = true; });
     pool.group.visible = true; cupG.visible = true; mc.visible = true;
     renderer.compile(scene, camera);
+    for (const c of casters) { c[2] = c[0].material; c[0].material = c[1]; }
+    renderer.compile(scene, camera);
+    for (const c of casters) c[0].material = c[2];
+    renderer.compile(sBlur, oCam); renderer.compile(sShade, oCam);
     bottles.forEach((b) => { b.group.visible = false; });
     pool.group.visible = false; cupG.visible = false; mc.visible = false;
   };
