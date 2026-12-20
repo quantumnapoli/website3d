@@ -14,14 +14,12 @@
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{"imports":{"three":"./_shared/vendor/three.module.min.js","three/addons/":"./_shared/vendor/three-addons/"}}</script>
-  <link rel="modulepreload" href="_shared/vendor/three.module.min.js">
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body>
+<body data-no-webgl>
   <a class="skip" href="#gusti">Vai ai gusti</a>
 
   <!-- CARICAMENTO: il termometro della vetrina scende fino alla temperatura giusta -->
@@ -31,12 +29,8 @@
     <p class="loader__msg">La vetrina scende a temperatura</p>
   </div>
 
-  <!-- due fasce di testo gigante dietro il cono: scorrono con lo scroll, in versi opposti -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__row" id="mq1"><span></span></div>
-    <div class="marquee__row marquee__row--b" id="mq2"><span></span></div>
-  </div>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <!-- palco fisso: due fondi con la parola gigante (il secondo taglia il primo da destra), ingredienti e i sei coni -->
+  <div class="scena" id="scena" aria-hidden="true"></div>
 
   <header class="nav" id="nav">
     <a class="nav__logo" href="#banco" aria-label="Manteca, torna su">manteca</a>
@@ -48,24 +42,25 @@
   </header>
 
   <main id="top">
-    <!-- 1. BANCO: il cono in 3D gira davanti alle fasce di testo -->
+    <!-- 1. BANCO: i sei coni in vetrina, a ventaglio -->
     <section class="banco" id="banco" aria-label="Manteca">
       <h1 class="sr-only">MANTECA, gelateria artigianale: il gelato si fa girando</h1>
       <p class="banco__kicker">Gelateria artigianale · un gusto per mese</p>
       <p class="banco__claim">Il gelato <em>si fa girando.</em></p>
       <div class="banco__foot">
-        <p>Mantecare vuol dire lavorare la miscela mentre gela. Qui ogni mese ha il suo gusto: scorri e la pallina cambia sul cono.</p>
+        <p>Mantecare vuol dire lavorare la miscela mentre gela. Qui ogni mese ha il suo gusto e il suo cono: scorri e la vetrina si apre, uno alla volta.</p>
         <a class="banco__down" href="#gusti"><span>Scorri i mesi</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
       </div>
     </section>
 
-    <!-- 2-3. MESI: palco pinnato; lo scroll gira il cono e cambia la pallina -->
+    <!-- 2-3. MESI: palco pinnato; lo scroll porta un cono al centro e lo scambia col successivo -->
     <section class="gusti" id="gusti" aria-label="I gusti del calendario">
       <div class="hud" id="hud">
         <div class="hud__l">
           <p class="hud__n"><span id="hMese">Aprile</span> · <b id="hN">01</b><span class="hud__of">/06</span></p>
           <h2 class="hud__nome"><span class="mask"><span id="hNome">Fragola</span></span></h2>
           <p class="hud__frase"><span class="mask"><span id="hFrase"></span></span></p>
+          <p class="hud__cono" id="hCono"></p>
           <p class="hud__testo" id="hTesto"></p>
           <ul class="hud__ingr" id="hIngr"></ul>
         </div>
@@ -89,7 +84,7 @@
   </main>
 
   <footer class="foot">
-    <p class="concept-note">Concept dimostrativo: MANTECA è un marchio di fantasia, non una gelateria reale. I gusti seguono la stagione della frutta in Italia; cono, gelato e granelle costruiti in 3D con Three.js, ingredienti fotografici generati con Higgsfield. Font Fraunces e Manrope (SIL Open Font License).</p>
+    <p class="concept-note">Concept dimostrativo: MANTECA è un marchio di fantasia, non una gelateria reale. I gusti seguono la stagione della frutta in Italia; coni e ingredienti sono immagini fotorealistiche generate con Higgsfield e scontornate, non foto di prodotti in vendita. Font Fraunces e Manrope (SIL Open Font License).</p>
   </footer>
 </body>
 </html>

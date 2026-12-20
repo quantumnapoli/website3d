@@ -1,4 +1,4 @@
-/* MANTECA — pagina a tinta piena, coppetta al centro, mese in lettere 3D morbide che cadono e si sciolgono. */
+/* MANTECA — sei coni fotografici in vetrina; ogni mese il fondo si divide e la parola nuova taglia la vecchia. */
 @font-face { font-family: 'Fraunces'; src: url(fonts/fraunces.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Manrope'; src: url(fonts/manrope.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 
@@ -10,22 +10,23 @@
   --ease: cubic-bezier(.2, .7, .1, 1);
 }
 html { background: var(--bg); }
+.banco, .gusti { z-index: 1; }
 body { font: 500 16px/1.5 var(--font); color: var(--ink); background: transparent; transition: color .6s var(--ease); }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 10px 14px; background: var(--ink); color: var(--bg); border-radius: 8px; text-decoration: none; font-weight: 700; }
 .skip:focus { top: 12px; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .serif { font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 0; }
 
-/* ———— fasce di testo dietro il cono (il fondo sfuma via JS, nessuna tendina) ———— */
-html { transition: none; }
-.marquee { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: grid; align-content: start; padding-top: 13vh; gap: 0; overflow: hidden; }
-.marquee__row { white-space: nowrap; will-change: transform; font: 860 min(23vh, 17vw)/.86 var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 0; letter-spacing: -.035em; text-transform: uppercase; color: var(--word, #f2a2b2); }
-.marquee__row span { display: inline-block; }
-.marquee__row--b { font-style: italic; font-weight: 400; font-variation-settings: 'SOFT' 100, 'WONK' 1; text-transform: none; color: transparent; -webkit-text-stroke: 2px var(--word, #f2a2b2); opacity: .7; }
-#gl { z-index: 1; }
+/* ———— palco fisso: fondi divisi, parola gigante, ingredienti, coni ———— */
+.scena { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.pan { position: absolute; inset: 0; display: grid; place-items: center; will-change: clip-path; }
+.pan__w { margin: 0; white-space: nowrap; will-change: transform; font: 860 1px/.86 var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 0; letter-spacing: -.04em; padding-bottom: 6vh; }
+.ingr { position: absolute; left: 0; top: 0; height: auto; will-change: transform; }
+.cono { position: absolute; left: 0; top: 0; will-change: transform; transform-origin: 50% 60%; }
+.cono__img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+.cono__ombra { position: absolute; left: 22%; right: 22%; bottom: -7%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 12, 6, .55), rgba(30, 12, 6, 0)); filter: blur(6px); }
 main, .nav { position: relative; z-index: 2; }
 .nav { position: fixed; }
-body[data-no-webgl] .marquee__row { opacity: .9; }
 
 /* ———— caricamento: termometro ———— */
 .loader { --loader-bg: #f4ead8; --loader-fg: #2a1a14; display: block; }
@@ -64,6 +65,7 @@ body[data-no-webgl] .marquee__row { opacity: .9; }
 .hud__of { opacity: .55; }
 .hud__nome { margin: 0 0 6px; font: 800 clamp(34px, 3.3vw, 52px)/.95 var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 0; letter-spacing: -.02em; }
 .hud__frase { margin: 0 0 14px; font: 500 italic clamp(17px, 1.35vw, 21px)/1.25 var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1; }
+.hud__cono { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
 .hud__testo { margin: 0 0 16px; font-size: 15px; opacity: .85; max-width: 36ch; }
 .hud__ingr { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .hud__ingr li { padding: 4px 10px; border: 1.5px solid currentColor; border-radius: 99px; font-size: 12.5px; font-weight: 700; }
@@ -93,15 +95,14 @@ body[data-no-webgl] .marquee__row { opacity: .9; }
 /* ———— mobile ———— */
 @media (max-width: 760px) {
   .nav { padding: 14px 18px; }
-  .marquee { padding-top: 17vh; }
   .nav__links { display: none; }
   .banco__kicker { top: 10vh; font-size: 11px; }
-  .banco__claim { left: 0; right: 0; bottom: auto; top: 33vh; max-width: none; text-align: center; font-size: 34px; }
+  .banco__claim { left: 0; right: 0; bottom: auto; top: 15vh; max-width: none; text-align: center; font-size: 34px; }
   .banco__claim em { display: inline; }
   .banco__foot { left: 18px; right: 18px; bottom: 5vh; justify-items: center; text-align: center; max-width: none; }
   .banco__foot p { display: none; }
-  .hud__l { left: 18px; right: 18px; top: auto; bottom: 104px; width: auto; }
-  .hud__testo, .hud__ingr { display: none; }
+  .hud__l { left: 18px; right: 116px; top: auto; bottom: 104px; width: auto; }
+  .hud__testo, .hud__ingr, .hud__cono { display: none; }
   .hud__nome { font-size: 34px; }
   .hud__frase { font-size: 16px; margin: 0; }
   .hud__r { right: 14px; top: auto; bottom: 112px; gap: 6px; }

@@ -1,7 +1,7 @@
 # MANTECA — gelateria artigianale, un gusto per mese
 
 > Sito della **Flat Depth Collection Vol. 03** (`docs/COLLECTION-VOL3.md`): brand di fantasia, niente video,
-> 3D vero solo dove serve (lettere e spatola). Valgono anche `docs/PROMPT-BASE.md` e `docs/BRIEF.md`.
+> profondità simulata con foto scontornate. Valgono anche `docs/PROMPT-BASE.md` e `docs/BRIEF.md`.
 
 ## Prompt del progetto
 
@@ -30,30 +30,33 @@ Indicazioni operative, in sintesi:
 - **Brand**: MANTECA (di fantasia; il nome viene da "mantecare", lavorare la miscela mentre gela).
 - **Settore**: `food` (gelateria).
 - **Sito ufficiale**: nessuno (concept).
-- **Materiali**: video di riferimento; 12 ingredienti generati con Higgsfield e scontornati. Cono e gelato sono 3D in codice.
+- **Materiali**: video di riferimento; 12 ingredienti e 6 coni generati con Higgsfield e scontornati.
 - **Informazioni**: la stagionalità della frutta in Italia; la temperatura indicata è quella tipica di una vetrina
   da gelato (da -12 a -14 °C), non un dato di un esercizio reale.
 
 ## Concept
 
-Seconda versione, su richiesta del committente ("i gelati li dovevi fare a cono, fatti benissimo, magari anche 3D;
-le animazioni non possono essere uguali a quelle della pizza"): niente coppette fotografiche, niente lettere 3D che
-cadono, niente tendina di colore. Tutto è guidato dallo scroll e quindi reversibile.
+Terza versione, su richiesta del committente ("il gelato fa proprio schifo, serve un gelato reale e tutti diversi,
+non deve cambiare solo la pallina; se deve essere una foto scontornata, che sia una foto scontornata, con l'ombra,
+che non si gira ma realistico; fai dei coni spettacolari"), con riferimento visivo a una home di gelateria in cui il
+fondo si divide in due tinte e la parola gigante del gusto vecchio viene tagliata da quella nuova. Niente WebGL.
+Tutto è guidato dallo scroll e quindi reversibile.
 
 | Sezione | Cosa succede |
 |---|---|
-| Loader | Il termometro della vetrina scende da +20° a -12° con il progresso reale del caricamento. |
-| Il banco | Cono in 3D grande e inclinato, la pallina di fragola cade sul cono e si schiaccia; anello di ingredienti, brina, due fasce di testo gigante ("MANTECA", "Gelato di stagione") che scorrono in versi opposti. |
-| I mesi | Il cono gira con lo scroll. Nella finestra tra due mesi la pallina vecchia viene sollevata e lanciata via, la nuova cade e si schiaccia, l'anello di ingredienti viene scagliato fuori e arriva il nuovo, il fondo sfuma in continuo. Restando su un gusto, le colature scendono lungo il cono. A destra il quadrante con la temperatura di vetrina. |
+| Loader | Il termometro della vetrina scende da +20° a -12° mentre arrivano le foto dei sei coni. |
+| Il banco | I sei coni salgono dal basso e si aprono a ventaglio davanti alla parola gigante MANTECA, con gli ingredienti che galleggiano sopra la vetrina. Scorrendo, i coni lasciano il ventaglio uno dopo l'altro e si mettono in fila su un nastro fuori schermo a destra; il primo (fragola) arriva al centro. |
+| I mesi | Ogni mese un cono diverso (cialda classica, cialda al cacao, bordo di fondente, cialda arrotolata, bordo con granella, cialda nera). Nel cambio il nuovo colore entra da destra con un taglio verticale e la nuova parola taglia la vecchia lungo la stessa linea; il cono vecchio esce a sinistra inclinandosi, il nuovo arriva da destra; gli ingredienti viaggiano in parallasse secondo la profondità (sfocati dietro e davanti). A riposo i coni galleggiano e il puntatore li inclina appena, con ombra portata e ombra a terra che seguono. |
 
 ## Tecnica
 
-- Cono: `LatheGeometry` con trama a rombi disegnata su canvas (colore + rilievo `bumpMap`) e bordo arrotolato.
-- Pallina: sfera deformata con rumore 3D, creste del porzionatore e bordo che trabocca; colore per vertice per le
-  venature; materiale con sheen. Pezzi di frutta, scaglie, semi e granella sono `InstancedMesh` sulla superficie.
-- Colature: capsule che crescono lungo la parete del cono in base allo scroll.
-- Ingredienti fotografici (Higgsfield) su piani rivolti alla camera, in orbita ad anello.
-- Motore `_shared/engine/flat/` (Lenis, ScrollTrigger). Reduced motion: niente tempo, solo scroll.
+- Coni: sei immagini fotorealistiche generate con Higgsfield (nano_banana_3) su fondo bianco, scontornate con
+  `remove_background`, ritagliate e salvate in WebP con trasparenza (`media/cono-*.webp`, 1400 px di altezza).
+- Profondità simulata: `drop-shadow` che si sposta col puntatore, ombra a terra ellittica che respira col
+  galleggiamento, leggera rotazione in prospettiva (`rotateX/Y`), ingredienti su più piani con sfocatura.
+- Fondo: due pannelli fissi con la parola gigante; il secondo è rivelato da `clip-path: inset()` da destra.
+- Motore `_shared/engine/flat/` (Lenis, ScrollTrigger); `data-no-webgl` su `<body>`. Reduced motion: niente
+  galleggiamento né puntatore, solo scroll.
 
 ## Checklist
 

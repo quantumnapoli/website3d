@@ -1,14 +1,14 @@
 // MANTECA — sei gusti, sei mesi. Marchio di fantasia: i gusti seguono la stagione della frutta in Italia,
 // nessun prezzo né dato commerciale inventato. La temperatura è quella tipica di una vetrina da gelato.
 export const HERO = {
-  word: 'MANTECA', riga: 'Gelato di stagione',
+  word: 'MANTECA', parola: 'MANTECA', riga: 'Gelato di stagione',
   bg: '#f4ead8', ink: '#2a1a14', word3d: '#f2a2b2', side: '#b5455c',
   ingr: ['fragola', 'menta', 'nocciole', 'fico-meta', 'albicocca', 'scaglie'],
 };
 
 export const GUSTI = [
   {
-    id: 'fragola',
+    id: 'fragola', parola: 'FRAGOLA', cono: 'Cialda classica, fragole fresche e salsa',
     scoop: { color: '#f4a3b2', rough: 0.62, bits: 'pezzi', bitsColor: '#c8203c', bitsN: 70 }, mese: 'Aprile', word: 'APRILE', nome: 'Fragola', temp: -12, base: 'Sorbetto',
     frase: 'La prima frutta che arriva al banco.',
     testo: 'Fragole mature frullate con zucchero e un goccio di limone, senza latte: il colore è tutto loro.',
@@ -17,7 +17,7 @@ export const GUSTI = [
     ingr: ['fragola', 'fragola-meta', 'fragola', 'fragola-meta', 'fragola', 'fragola-meta'],
   },
   {
-    id: 'albicocca',
+    id: 'albicocca', parola: 'ALBICOCCA', cono: 'Cialda al cacao, mezza albicocca e sciroppo',
     scoop: { color: '#f7a64c', rough: 0.58, bits: 'pezzi', bitsColor: '#e0731c', bitsN: 34 }, mese: 'Giugno', word: 'GIUGNO', nome: 'Albicocca', temp: -12, base: 'Sorbetto',
     frase: 'Morbida come il frutto quando cede.',
     testo: 'Si aspetta che le albicocche siano quasi troppo mature, poi si passano con la buccia e si mantecano piano.',
@@ -26,7 +26,7 @@ export const GUSTI = [
     ingr: ['albicocca', 'albicocca-meta', 'albicocca', 'albicocca-meta', 'albicocca', 'albicocca-meta'],
   },
   {
-    id: 'menta',
+    id: 'menta', parola: 'MENTA', cono: 'Cono bordato di fondente, foglie fresche',
     scoop: { color: '#d8eedb', rough: 0.6, bits: 'scaglie', bitsColor: '#2b1a12', bitsN: 90 }, mese: 'Luglio', word: 'LUGLIO', nome: 'Menta fresca', temp: -13, base: 'Crema',
     frase: 'Foglie in infusione, non sciroppo verde.',
     testo: 'Le foglie restano una notte nel latte freddo; il cioccolato fondente si versa a filo alla fine e si rompe in scaglie.',
@@ -35,7 +35,7 @@ export const GUSTI = [
     ingr: ['menta', 'scaglie', 'menta', 'scaglie', 'menta', 'scaglie'],
   },
   {
-    id: 'fico',
+    id: 'fico', parola: 'FICO', cono: 'Cialda arrotolata, fico aperto e miele',
     scoop: { color: '#8c4767', rough: 0.56, bits: 'semi', bitsColor: '#3b0f22', bitsN: 160 }, mese: 'Agosto', word: 'AGOSTO', nome: 'Fico', temp: -12, base: 'Crema',
     frase: 'Il frutto aperto a metà, dentro la crema.',
     testo: 'Fichi neri cotti appena, una parte nella crema e una lasciata a pezzi: si trovano i semi sotto i denti.',
@@ -44,7 +44,7 @@ export const GUSTI = [
     ingr: ['fico', 'fico-meta', 'fico', 'fico-meta', 'fico', 'fico-meta'],
   },
   {
-    id: 'nocciola',
+    id: 'nocciola', parola: 'NOCCIOLA', cono: 'Bordo al cioccolato e granella tostata',
     scoop: { color: '#b98a5e', rough: 0.6, bits: 'granella', bitsColor: '#8a5428', bitsN: 70 }, mese: 'Ottobre', word: 'OTTOBRE', nome: 'Nocciola', temp: -13, base: 'Crema',
     frase: 'Tostata il giorno stesso.',
     testo: 'Le nocciole si tostano al mattino e si macinano in pasta; nella vetrina restano solo quelle di quella settimana.',
@@ -53,7 +53,7 @@ export const GUSTI = [
     ingr: ['nocciole', 'nocciola-guscio', 'nocciole', 'nocciola-guscio', 'nocciole', 'nocciola-guscio'],
   },
   {
-    id: 'fondente',
+    id: 'fondente', parola: 'FONDENTE', cono: 'Cialda nera, colata di fondente e fave di cacao',
     scoop: { color: '#3e2218', rough: 0.34, bits: 'granella', bitsColor: '#22110b', bitsN: 50 }, mese: 'Gennaio', word: 'GENNAIO', nome: 'Cioccolato fondente', temp: -14, base: 'Sorbetto',
     frase: 'Senza latte, più scuro del cacao.',
     testo: 'Cacao e cioccolato fondente sciolti in acqua calda e mantecati a lungo: denso come una crema, nessun latticino.',
