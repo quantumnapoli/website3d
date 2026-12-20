@@ -605,6 +605,23 @@
       },
       "siteId": "f2b400d5-5bfe-46af-8242-148926225aa5",
       "url": "https://valico-flat-depth-concept.netlify.app"
+    },
+    {
+      "slug": "pala",
+      "name": "PALA",
+      "sector": "food",
+      "netlify": "pala-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "pizzeria · brand di fantasia",
+      "concept": "Sei infornate: la pizza gira sulla pala alla bocca del forno, il fondo cambia colore con un cerchio che parte dalla pizza e il nome cresce in lettere 3D che lievitano come l'impasto.",
+      "colors": {
+        "bg": "#1b0f0a",
+        "fg": "#f7ead6",
+        "accent": "#ff6a2b"
+      },
+      "url": "https://pala-flat-depth-concept.netlify.app",
+      "siteId": "0e921f77-c349-4341-a60b-634a58d61f55"
     }
   ]
 }
