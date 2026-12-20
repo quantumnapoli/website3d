@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VANO — Un corridoio, otto opere</title>
-  <meta name="description" content="VANO è una galleria di arte digitale che si attraversa: un corridoio vero, con le opere appese a pareti, soffitto e pavimento, che si staccano dal muro quando le tocchi.">
+  <title>Two Buttons — Lavori selezionati</title>
+  <meta name="description" content="Il portfolio di Two Buttons: un corridoio 3D da percorrere con lo scroll, con i nostri siti cinematici appesi alle pareti. Tocca un lavoro per aprirne la scheda e visitare il sito.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0a0a0b">
-  <meta property="og:title" content="VANO — Un corridoio, otto opere">
+  <meta property="og:title" content="Two Buttons — Lavori selezionati">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a0a0b'/><path d='M6 6h52v52H6zM22 22h20v20H22zM6 6l16 16M58 6L42 22M6 58l16-16M58 58L42 42' fill='none' stroke='%23efece4' stroke-width='3'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230a0a0b'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -25,26 +25,26 @@
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
-    <a class="nav__logo" href="#ingresso" aria-label="VANO, torna all'ingresso">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 2h24v24H2zM10 10h8v8h-8zM2 2l8 8M26 2l-8 8M2 26l8-8M26 26l-8-8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      <span class="nav__name">VANO</span>
-      <span class="nav__sub">Galleria di arte digitale</span>
+    <a class="nav__logo" href="#ingresso" aria-label="Two Buttons, torna all'ingresso">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="7.5" cy="14" r="6" fill="#3461ff"/><circle cx="20.5" cy="14" r="6" fill="#ff3b47"/></svg>
+      <span class="nav__name">Two Buttons</span>
+      <span class="nav__sub">Lavori selezionati</span>
     </a>
     <div class="nav__tools">
       <button class="tool tool--theme" type="button" id="themeBtn" aria-pressed="false" aria-label="Cambia luce: sala chiara o sala scura">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
       </button>
-      <button class="tool" type="button" id="indexBtn" aria-haspopup="dialog" aria-controls="indexPanel">Indice <sup>08</sup></button>
+      <button class="tool" type="button" id="indexBtn" aria-haspopup="dialog" aria-controls="indexPanel">Indice <sup>16</sup></button>
     </div>
   </header>
 
   <!-- Testi fissi sopra il corridoio -->
   <div class="hud" id="hud" aria-live="polite">
     <div class="hud__work" id="hudWork">
-      <p class="hud__count"><span id="hudNum">01</span> / 08</p>
-      <h2 class="hud__title" id="hudTitle">Marea ferma</h2>
-      <p class="hud__meta"><i></i><span id="hudMeta">Pittura generativa · parete destra</span></p>
-      <button class="hud__open" type="button" id="hudOpen">Apri l'opera <span aria-hidden="true">↗</span></button>
+      <p class="hud__count"><span id="hudNum">01</span> / <span id="hudTotal">16</span></p>
+      <h2 class="hud__title" id="hudTitle"></h2>
+      <p class="hud__meta"><i></i><span id="hudMeta"></span></p>
+      <button class="hud__open" type="button" id="hudOpen">Apri la scheda <span aria-hidden="true">↗</span></button>
     </div>
     <ol class="ticks" id="ticks" aria-hidden="true"></ol>
   </div>
@@ -58,35 +58,36 @@
         <p class="intro__count" id="count" aria-hidden="true">
           <span class="intro__mask"><span id="countNum">000</span></span>
           <span class="intro__bar" id="introBar"><i></i></span>
-          <span class="intro__load" id="introLoad"><span class="intro__loadin">Accendo il corridoio · opere <b id="loadWorks">00</b>/08</span></span>
+          <span class="intro__load" id="introLoad"><span class="intro__loadin">Accendo il corridoio · lavori <b id="loadWorks">00</b>/<span id="loadTotal">16</span></span></span>
         </p>
-        <h1 class="intro__title" aria-label="VANO. Un corridoio, otto opere."><span class="ln"><span data-line>Un corridoio,</span></span> <span class="ln"><span data-line>otto opere.</span></span></h1>
-        <p class="intro__text">VANO è una galleria di arte digitale dove non si sfoglia: si cammina. Scorri per avanzare, trascina per guardarti intorno, tocca un'opera per staccarla dal muro.</p>
+        <h1 class="intro__title" aria-label="Two Buttons. Lavori selezionati."><span class="ln"><span data-line>Lavori</span></span> <span class="ln"><span data-line>selezionati.</span></span></h1>
+        <p class="intro__text">Siti cinematici 3D di Two Buttons, appesi lungo un corridoio. Scorri per avanzare, trascina per guardarti intorno, tocca un lavoro per aprirne la scheda.</p>
         <p class="intro__hint"><span class="intro__line"></span><span class="intro__hmask"><span id="hintText">Scorri per entrare</span></span></p>
       </div>
     </section>
 
-    <section class="s-corridoio" id="corridoio" aria-label="Il corridoio con le otto opere"></section>
+    <section class="s-corridoio" id="corridoio" aria-label="Il corridoio con sedici lavori"></section>
 
     <section class="s-indice" id="indice">
       <div class="wall">
-        <h2 class="wall__title">Parete di fondo: tutte insieme, per una volta.</h2>
-        <p class="wall__text">Le otto opere appese una accanto all'altra. Toccane una per rivederla da vicino.</p>
+        <h2 class="wall__title">Tutti i lavori, insieme.</h2>
+        <p class="wall__text">I sedici lavori del corridoio uno accanto all'altro. Toccane uno per riaprirne la scheda.</p>
       </div>
     </section>
 
     <section class="s-uscita" id="uscita">
       <div class="exit">
-        <h2 class="exit__title" data-split="words">Il corridoio finisce qui. Le opere restano accese.</h2>
-        <p class="exit__text">VANO è una stanza lunga e stretta, intonaco e luce dall'alto, pensata per guardare una cosa alla volta.</p>
+        <h2 class="exit__title" data-split="words">Il corridoio finisce qui. I siti restano online.</h2>
+        <p class="exit__text">Qui sotto ci sono tutti i lavori pubblicati, anche quelli che non sono appesi nel corridoio. Ogni nome apre il sito.</p>
         <a class="exit__btn" href="#ingresso"><span>Rifai il percorso</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+        <h3 class="exit__h">Indice completo · <span id="exitCount"></span> lavori online</h3>
         <ol class="exit__list" id="exitList"></ol>
       </div>
-      <footer class="concept-note">Concept dimostrativo. VANO è un brand di fantasia: opere, nomi e luoghi non esistono.</footer>
+      <footer class="concept-note">Portfolio di Two Buttons. Le anteprime sono schermate dei siti pubblicati; nomi e marchi dei progetti appartengono ai rispettivi titolari.</footer>
     </section>
   </main>
 
-  <!-- Scheda dell'opera: l'opera vola davanti alla camera nella scena 3D; la scheda le resta legata con un filo -->
+  <!-- Scheda del lavoro: l'anteprima vola davanti alla camera nella scena 3D; la scheda le resta legata con un filo -->
   <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
     <span class="sheet__link" id="sheetLink" aria-hidden="true"><i></i></span>
     <button class="sheet__close" type="button" id="sheetClose" aria-label="Chiudi la scheda">
@@ -97,26 +98,30 @@
       <h2 class="sheet__title" id="sheetTitle"></h2>
       <p class="sheet__text" id="sheetText"></p>
       <dl class="sheet__specs">
-        <div><dt>Tecnica</dt><dd id="sheetTech"></dd></div>
-        <div><dt>Formato</dt><dd id="sheetSize"></dd></div>
-        <div><dt>Dove</dt><dd id="sheetPlace"></dd></div>
+        <div><dt>Settore</dt><dd id="sheetSector"></dd></div>
+        <div><dt>Collezione</dt><dd id="sheetVol"></dd></div>
+        <div><dt>Online</dt><dd id="sheetHost"></dd></div>
       </dl>
       <div class="sheet__actions">
-        <button class="sheet__next" type="button" id="sheetNext">Opera successiva <span aria-hidden="true">→</span></button>
-        <span class="sheet__hint">Trascina l'opera per girarla</span>
+        <a class="sheet__visit" id="sheetVisit" href="#" target="_blank" rel="noopener">Apri il sito <span aria-hidden="true">↗</span></a>
+        <button class="sheet__next" type="button" id="sheetNext">Lavoro successivo <span aria-hidden="true">→</span></button>
       </div>
+      <p class="sheet__hint">Trascina l'anteprima per girarla</p>
     </div>
   </aside>
 
   <!-- Indice -->
-  <div class="index" id="indexPanel" role="dialog" aria-modal="true" aria-label="Indice delle opere" hidden>
+  <div class="index" id="indexPanel" role="dialog" aria-modal="true" aria-label="Indice dei lavori nel corridoio" data-lenis-prevent hidden>
     <button class="sheet__close" type="button" id="indexClose" aria-label="Chiudi l'indice">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
     </button>
     <ol class="index__list" id="indexList"></ol>
   </div>
 
-  <!-- Senza WebGL: le opere in una griglia semplice -->
-  <section class="fallback" id="fallback" aria-label="Le opere"></section>
+  <!-- Senza WebGL: tutti i lavori in una griglia, ognuno con il link al sito -->
+  <section class="fallback" id="fallback" aria-labelledby="fallbackTitle">
+    <h2 class="fallback__title" id="fallbackTitle">Lavori</h2>
+    <ul class="fallback__list" id="fallbackList"></ul>
+  </section>
 </body>
 </html>

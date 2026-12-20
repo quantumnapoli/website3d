@@ -1,8 +1,8 @@
-// VANO — un corridoio pieno: pareti d'intonaco, pavimento in resina, soffitto con lastre di luce, otto opere appese.
+// VANO — il portfolio di Two Buttons: un corridoio pieno (intonaco, resina, lastre di luce) con i nostri lavori appesi.
 // Lo scroll è il passo: la camera avanza con uno smorzamento morbido lungo un corridoio che curva appena.
-// Toccata, un'opera si stacca dal muro, gira su sé stessa mostrando lo spessore e vola davanti alla camera;
-// il corridoio si spegne dietro di lei e la scheda le resta legata con un filo. Tutto è reversibile in ogni istante.
-// In fondo la parete, fatta di blocchi, si frantuma e la camera la attraversa.
+// Toccato, un lavoro si stacca dal muro, gira su sé stesso mostrando lo spessore e vola davanti alla camera;
+// il corridoio si spegne dietro di lui e la scheda (nome, settore, collezione, concept, link al sito) gli resta legata con un filo.
+// In fondo la parete, fatta di blocchi, si frantuma e la camera la attraversa. Tutto è reversibile in ogni istante.
 import {
   gsap, ScrollTrigger, smoothScroll, loadTexture, splitText,
   webglAvailable, noWebGLFallback, reducedMotion, isMobile,
@@ -10,37 +10,30 @@ import {
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { TUTTI, CORRIDOIO } from './lavori.js';
 
-const WORKS = [
-  { id: 'marea', title: 'Marea ferma', kind: 'Pittura generativa', wall: 'R', ar: 0.8, depth: 0.12, tech: 'Immagine calcolata, ciclo continuo', size: 'Verticale, 4:5',
-    text: 'Un orizzonte ridotto a fasce di colore. Il sole resta sospeso un attimo prima di toccare l\'acqua, e non scende mai.' },
-  { id: 'alveare', title: 'Alveare', kind: 'Scultura di luce', wall: 'L', ar: 1, depth: 0.5, tech: 'Celle estruse, luce dall\'interno', size: 'Quadrato, 1:1',
-    text: 'Centinaia di celle uguali, accese una per una. Da lontano è un disegno, da vicino è una città vista dall\'alto.' },
-  { id: 'semina', title: 'Semina', kind: 'Sistema di particelle', wall: 'C', ar: 1.787, depth: 0.12, tech: 'Punti in movimento, regole semplici', size: 'Orizzontale, 16:9',
-    text: 'Migliaia di punti lasciati liberi su un campo verde. Nessuno li guida, eppure finiscono tutti nello stesso vortice.' },
-  { id: 'controluce', title: 'Controluce', kind: 'Studio sul movimento', wall: 'L', ar: 0.8, depth: 0.12, tech: 'Lunga esposizione', size: 'Verticale, 4:5',
-    text: 'Un passo di danza tenuto aperto finché il corpo diventa scia. Resta il gesto, la persona è già altrove.' },
-  { id: 'erbario', title: 'Erbario', kind: 'Botanica sintetica', wall: 'R', ar: 0.8, depth: 0.32, tech: 'Fiori modellati, luce da scanner', size: 'Verticale, 4:5',
-    text: 'Tre fiori che non sono mai cresciuti, schiacciati sul vetro come campioni. Una classificazione di cose inventate.' },
-  { id: 'moire', title: 'Moiré n. 4', kind: 'Arte ottica', wall: 'F', ar: 1, depth: 0.12, tech: 'Scacchiera deformata, solo bianco e nero', size: 'Quadrato, 1:1',
-    text: 'Una scacchiera tirata verso il centro finché il pavimento sembra cedere. Sta sotto i piedi: conviene guardare dove si cammina.' },
-  { id: 'corrente', title: 'Corrente', kind: 'Disegno al tratto', wall: 'R', ar: 1.787, depth: 0.12, tech: 'Linee parallele, un solo spessore', size: 'Orizzontale, 16:9',
-    text: 'Linee tutte uguali che non si toccano mai. Basta spostarle di poco perché sembrino acqua.' },
-  { id: 'neon', title: 'Vetro acceso', kind: 'Installazione', wall: 'L', ar: 0.8, depth: 0.55, tech: 'Tubi luminosi, stanza vuota', size: 'Verticale, 4:5',
-    text: 'Quattro tubi di luce scendono dal soffitto e si piegano sul pavimento. Il resto della stanza serve a lasciarli parlare.' },
-];
-const WALL_NAME = { R: 'parete destra', L: 'parete sinistra', C: 'soffitto', F: 'pavimento' };
+// i lavori del corridoio (dati da sites.json, vedi lavori.js). Le Vol. 02 sono scatole luminose a spessore, le altre tele.
+const WORKS = CORRIDOIO.map((c) => ({
+  id: c.slug, title: c.name, kind: cap(c.category), vol: c.vol, volName: c.volName, url: c.url, concept: c.concept,
+  wall: c.wall, ar: c.ar, depth: c.vol === 'Vol. 02' ? 0.32 : 0.12,
+}));
+const N_WORKS = WORKS.length;
+function cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
+const host = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 // ---------- geometria del corridoio ----------
 const W = 8, H = 5;                       // larghezza e altezza della sezione
 const hw = W / 2, hh = H / 2;
 const Z_START = 34, Z_WALL = -136;        // inizio del corridoio (vestibolo dietro l'ingresso) e parete di fondo
-const WZ = [-24, -34, -47, -62, -79, -98, -108, -118]; // profondità delle otto opere
+const SPACING = 6.4;                      // passo tra un lavoro e il successivo (si alternano le pareti)
+const WZ = WORKS.map((_, i) => -22 - i * SPACING); // profondità dei lavori
 const CAM_START = 5, CAM_INTRO = 27;      // camera all'ingresso; camera durante il caricamento
 const EYE = -0.3;                         // altezza dello sguardo rispetto al centro della sezione
 const AHEAD = 6;                          // l'opera "corrente" è quella a circa 6 unità davanti alla camera
-const PORTAL_IN = -0.5, ROOM_Z = -70.5;      // portale d'ingresso; portale dove la sala scura diventa chiara
-const SIGNAL = '#ff4a1c';
+const PORTAL_IN = -0.5;                   // portale d'ingresso
+const ROOM_Z = WZ[Math.floor(N_WORKS / 2) - 1] - SPACING / 2; // portale a metà: la sala scura diventa chiara
+const NEAR_R = SPACING * 0.53;            // raggio entro cui la camera si gira verso il lavoro corrente
+const SIGNAL = '#ff3b47', BLUE = '#3461ff'; // i due bottoni di Two Buttons: rosso (segnale) e blu
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -57,10 +50,16 @@ const html = document.documentElement;
 
 // ---------- elenchi in HTML (indice, uscita, fallback) ----------
 function buildLists() {
+  document.querySelectorAll('#indexBtn sup, #loadTotal, #hudTotal').forEach((el) => { el.textContent = pad(N_WORKS); });
   $('#ticks').innerHTML = WORKS.map((w) => `<li><span>${w.title}</span><i></i></li>`).join('');
-  $('#indexList').innerHTML = WORKS.map((w, i) => `<li><button type="button" data-go="${i}"><span class="index__n">${pad(i + 1)}</span><span class="index__t">${w.title}</span><span class="index__k">${w.kind}</span></button></li>`).join('');
-  $('#exitList').innerHTML = WORKS.map((w, i) => `<li><span>${pad(i + 1)}</span>${w.title}</li>`).join('');
-  $('#fallback').innerHTML = WORKS.map((w) => `<figure><img src="media/${w.id}.webp" alt="${w.title}, ${w.kind.toLowerCase()}" loading="lazy" decoding="async"><figcaption><strong>${w.title}</strong><span>${w.kind}</span><p>${w.text}</p></figcaption></figure>`).join('');
+  $('#indexList').innerHTML = WORKS.map((w, i) => `<li><button type="button" data-go="${i}"><span class="index__n">${pad(i + 1)}</span><span class="index__t">${w.title}</span><span class="index__k">${w.vol} · ${w.kind}</span></button></li>`).join('');
+  // uscita: indice testuale di tutti i lavori online, con link
+  $('#exitCount').textContent = TUTTI.length;
+  $('#exitList').innerHTML = TUTTI.map((w, i) => `<li><a href="${w.url}" target="_blank" rel="noopener"><span class="exit__n">${pad(i + 1)}</span><span class="exit__t">${w.name}</span><span class="exit__k">${w.vol} · ${cap(w.category)}</span></a></li>`).join('');
+  // senza WebGL: griglia di tutti i lavori, ognuno un link al sito
+  $('#fallbackList').innerHTML = TUTTI.map((w) => `<li><a href="${w.url}" target="_blank" rel="noopener">${w.img
+    ? `<img src="img/lavori/${w.slug}.webp" alt="" width="900" height="1125" loading="lazy" decoding="async">`
+    : `<span class="fallback__ph" aria-hidden="true">${w.name}</span>`}<span class="fallback__k">${w.vol} · ${cap(w.category)}</span><strong>${w.name}</strong><span class="fallback__c">${w.concept}</span><span class="fallback__go">Apri il sito <span aria-hidden="true">↗</span></span></a></li>`).join('');
 }
 buildLists();
 
@@ -75,7 +74,7 @@ function exitReveal() {
 // pulsanti magnetici: solo con puntatore fine
 function magnetic() {
   if (reducedMotion || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.querySelectorAll('.tool, .hud__open, .exit__btn, .sheet__next').forEach((el) => {
+  document.querySelectorAll('.tool, .hud__open, .exit__btn, .sheet__next, .sheet__visit').forEach((el) => {
     const x = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3' });
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
@@ -90,6 +89,9 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const flatOnly = new URLSearchParams(location.search).has('nowebgl');
 if (flatOnly || !webglAvailable()) {
   noWebGLFallback();
+  document.body.setAttribute('data-no-webgl', '');
+  // la griglia dei lavori va prima dell'uscita, non dopo
+  $('#uscita').before($('#fallback'));
   html.classList.remove('is-intro');
   html.classList.add('is-ready');
   exitReveal();
@@ -112,7 +114,7 @@ async function start() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping; // tiene fedeli il segnale arancio e le opere
+  renderer.toneMapping = THREE.NeutralToneMapping; // tiene fedeli il segnale e le anteprime dei lavori
   renderer.toneMappingExposure = 1;
   renderer.setClearColor(0x0a0a0b, 1);
   const scene = new THREE.Scene();
@@ -288,59 +290,51 @@ async function start() {
   }
   portal(PORTAL_IN); portal(ROOM_Z);
 
-  // ----- avanzamento vero del caricamento: font + otto immagini -----
+  // ----- avanzamento vero del caricamento: font + anteprime dei lavori -----
   const load = { done: 0, total: 1 + WORKS.length, works: 0 };
   const tick = (p) => Promise.resolve(p).catch(() => null).then((v) => { load.done++; return v; });
   const fontP = tick(document.fonts ? document.fonts.load('800 200px "Bricolage Grotesque"') : null);
-  const texP = WORKS.map((w) => tick(loadTexture(`media/${w.id}.webp`)).then((t) => { load.works++; return t; }));
+  const texP = WORKS.map((w) => tick(loadTexture(`img/lavori/${w.id}.webp`)).then((t) => { load.works++; return t; }));
   fontP.then(() => wake());
 
   // ----- stato -----
   const state = { p: 0, pT: 0, camZ: CAM_INTRO, current: -1, theme: 0, flipped: false, camEnd: Z_WALL + 10, shatter: 0, speed: 0 };
-  const intro = { on: true, shown: 0, camZ: CAM_INTRO, fovKick: 0, lit: [{ v: 0 }, { v: 0 }, { v: 0 }, { v: 0 }], t0: performance.now(), min: reducedMotion ? 500 : 1600, entering: false, tl: null };
+  const intro = { on: true, shown: 0, camZ: CAM_INTRO, fovKick: 0, lit: [{ v: 0 }, { v: 0 }], t0: performance.now(), min: reducedMotion ? 500 : 1600, entering: false, tl: null };
 
-  // ----- lettere V-A-N-O: volumi estrusi in piedi sul pavimento, fronte avorio e fianchi in colore di segnale -----
-  const glyph = {
-    V: () => { const s = new THREE.Shape(); s.moveTo(0, 1); s.lineTo(0.27, 1); s.lineTo(0.46, 0.32); s.lineTo(0.65, 1); s.lineTo(0.92, 1); s.lineTo(0.6, 0); s.lineTo(0.32, 0); s.closePath(); return [s, 0.92]; },
-    A: () => {
-      const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0.31, 1); s.lineTo(0.64, 1); s.lineTo(0.95, 0); s.lineTo(0.67, 0); s.lineTo(0.61, 0.2); s.lineTo(0.34, 0.2); s.lineTo(0.28, 0); s.closePath();
-      const h = new THREE.Path(); h.moveTo(0.4, 0.4); h.lineTo(0.475, 0.68); h.lineTo(0.55, 0.4); h.closePath(); s.holes.push(h); return [s, 0.95];
-    },
-    N: () => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 1); s.lineTo(0.25, 1); s.lineTo(0.62, 0.44); s.lineTo(0.62, 1); s.lineTo(0.87, 1); s.lineTo(0.87, 0); s.lineTo(0.62, 0); s.lineTo(0.25, 0.56); s.lineTo(0.25, 0); s.closePath(); return [s, 0.87]; },
-    O: () => {
-      const s = new THREE.Shape(); s.absellipse(0.48, 0.5, 0.48, 0.5, 0, Math.PI * 2, false);
-      const h = new THREE.Path(); h.absellipse(0.48, 0.5, 0.21, 0.27, 0, Math.PI * 2, true); s.holes.push(h); return [s, 0.96];
-    },
+  // ----- due bottoni all'ingresso (il segno di Two Buttons): dischi a due fori, in piedi sul pavimento, uno blu e uno rosso -----
+  // si accendono durante l'apertura, seguono il puntatore e si aprono come battenti quando la camera li raggiunge
+  const buttonShape = () => {
+    const s = new THREE.Shape(); s.absellipse(0.5, 0.5, 0.5, 0.5, 0, Math.PI * 2, false);
+    for (const hx of [0.37, 0.63]) { const h = new THREE.Path(); h.absellipse(hx, 0.5, 0.075, 0.075, 0, Math.PI * 2, true); s.holes.push(h); }
+    return s;
   };
-  const letterSide = new THREE.MeshStandardMaterial({ color: SIGNAL, roughness: 0.4 });
-  const letters = [...'VANO'].map((ch, i) => {
-    const [shape, wd] = glyph[ch]();
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 3, curveSegments: 28 });
-    geo.translate(-wd / 2, 0, -0.17);
-    const front = new THREE.MeshPhysicalMaterial({ color: THEME.dark.front.clone(), roughness: 0.32, clearcoat: 0.6, emissive: 0xffffff, emissiveIntensity: 0 });
-    const m = new THREE.Mesh(geo, [front, letterSide]);
+  const letters = [BLUE, SIGNAL].map((col, i) => {
+    const geo = new THREE.ExtrudeGeometry(buttonShape(), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.045, bevelSegments: 4, curveSegments: 48 });
+    geo.translate(-0.5, 0.045, -0.1);
+    const front = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, emissive: col, emissiveIntensity: 0 });
+    const side = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(col).multiplyScalar(0.72), roughness: 0.34, clearcoat: 0.8 });
+    const m = new THREE.Mesh(geo, [front, side]);
     const g = new THREE.Group(); g.add(m);
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: softOval, color: 0x000000, transparent: true, opacity: 0.7, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2;
     scene.add(g, sh);
-    return { g, m, front, sh, wd, i, rx: 0, ry: 0, open: 0 };
+    return { g, m, front, sh, wd: 1, i, rx: 0, ry: 0, open: 0 };
   });
   function placeLetters() {
     const pr = portrait();
-    // desktop: il gruppo sta a destra, lascia il titolo libero; telefono: in fila al centro, sopra il titolo
-    // passo tra le lettere più largo della lettera stessa: la N non copre più la O (che sembrava una D)
-    const s = pr ? 1.6 : 1.45;
+    // desktop: i bottoni stanno a destra e lasciano libero il titolo; telefono: affiancati al centro, sopra il titolo
+    const s = pr ? 2.2 : 2.0;
     letters.forEach((L, i) => {
-      L.hx = pr ? [-2.25, -0.75, 0.75, 2.25][i] : [-1.2, 0.27, 1.74, 3.2][i];
-      L.hz = pr ? [-12, -12.8, -13.6, -14.4][i] : [-5.2, -6, -6.8, -7.6][i];
-      L.sgn = i < 2 ? -1 : 1;
+      L.hx = pr ? [-1.25, 1.25][i] : [0.55, 2.85][i];
+      L.hz = pr ? [-12, -12.8][i] : [-5.4, -6.6][i];
+      L.sgn = i === 0 ? -1 : 1;
       L.g.scale.setScalar(s);
-      L.sh.scale.set(L.wd * s * 1.3, 0.34 * s * 2.6, 1);
+      L.sh.scale.set(s * 1.25, 0.3 * s * 2.6, 1);
     });
   }
   placeLetters();
 
-  // ----- opere: tele e scatole luminose vere (spessore, retro, cornice), ombra di contatto e alone di luce sul muro -----
+  // ----- lavori: tele e scatole luminose vere (spessore, retro, cornice), ombra di contatto e alone di luce sul muro -----
   const blank = new THREE.DataTexture(new Uint8Array([90, 90, 92, 255]), 1, 1);
   blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
   const edgeLight = new THREE.MeshStandardMaterial({ color: '#e9e5dc', roughness: 0.72 });
@@ -358,8 +352,8 @@ async function start() {
         g.fillStyle = SIGNAL; g.fillRect(0, 0, cw, ch);
         g.strokeStyle = 'rgba(10,10,11,.5)'; g.lineWidth = 2;
         g.strokeRect(22, 22, cw - 44, ch - 44); g.beginPath(); g.moveTo(22, ch / 2); g.lineTo(cw - 22, ch / 2); g.moveTo(cw / 2, 22); g.lineTo(cw / 2, ch - 22); g.stroke();
-        g.fillStyle = '#0a0a0b'; g.font = '800 34px "Bricolage Grotesque", system-ui, sans-serif'; g.fillText('VANO', 40, 76);
-        g.font = '500 17px "DM Mono", ui-monospace, monospace'; g.fillText(`${pad(i + 1)} / 08`, 40, ch - 70); g.fillText(w.title.toUpperCase(), 40, ch - 44);
+        g.fillStyle = '#0a0a0b'; g.font = '800 30px "Bricolage Grotesque", system-ui, sans-serif'; g.fillText('TWO BUTTONS', 40, 76);
+        g.font = '500 17px "DM Mono", ui-monospace, monospace'; g.fillText(`${pad(i + 1)} / ${pad(N_WORKS)} · ${w.vol.toUpperCase()}`, 40, ch - 70); g.fillText(w.title.toUpperCase(), 40, ch - 44);
       }, { repeat: false });
       mat.needsUpdate = true;
     };
@@ -452,13 +446,15 @@ async function start() {
   const backing = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: '#0a0a0b' }));
   backing.position.copy(wallC).setZ(Z_WALL - 0.02);
   scene.add(backing);
-  // miniature delle otto opere sulla parete
+  // miniature di tutti i lavori del corridoio sulla parete
+  const ROWS = []; for (let n = N_WORKS; n > 0; n -= 6) ROWS.push(Math.min(6, n)); // file da sei (con 16: 6 + 6 + 4)
   const thumbs = WORKS.map((w, i) => {
-    const boxW = 1.62, boxH = 1.95;
+    const boxW = 1.16, boxH = 1.45;
     let wd = boxW, ht = wd / w.ar; if (ht > boxH) { ht = boxH; wd = ht * w.ar; }
+    let r = 0, c = i; while (r < ROWS.length - 1 && c >= ROWS[r]) { c -= ROWS[r]; r++; }
     const m = buildWork(i, wd, ht, 0.08, true);
     const u = m.userData;
-    u.lx = -3 + (i % 4) * 2; u.ly = i < 4 ? 1.2 : -1.2;
+    u.lx = (c - (ROWS[r] - 1) / 2) * 1.3; u.ly = ((ROWS.length - 1) / 2 - r) * 1.62;
     u.home.copy(wallC).add(new THREE.Vector3(u.lx, u.ly, TILE_D));
     X.set(1, 0, 0); Y.set(0, 1, 0); N.set(0, 0, 1);
     setHome(m);
@@ -494,7 +490,7 @@ async function start() {
   updateWall(0);
 
   // ----- percorso: lo scroll porta la camera fino alla parete, la tiene ferma un momento, poi la fa passare oltre -----
-  const P_A = 0.81, P_B = 0.86, Z_END = Z_WALL - 7;
+  const P_A = 0.85, P_B = 0.89, Z_END = Z_WALL - 7; // arrivo alla parete, sosta, frantumazione (circa 220vh in tutto)
   const fitCamera = () => {
     const need = (hw + 1.7) / (Math.tan(THREE.MathUtils.degToRad(baseFov() / 2)) * camera.aspect);
     state.camEnd = Z_WALL + TILE_D + Math.max(9, need);
@@ -546,15 +542,16 @@ async function start() {
     const swap = () => {
       hudNum.textContent = pad(i + 1);
       hudTitle.textContent = w.title;
-      hudMeta.textContent = `${w.kind} · ${WALL_NAME[w.wall]}`;
+      hudMeta.textContent = `${w.vol} · ${w.kind}`;
       return splitText(hudTitle, 'chars');
     };
     gsap.killTweensOf(hudMeta);
     if (reducedMotion) { swap(); return; }
     const old = hudTitle.querySelectorAll('.c');
-    gsap.timeline()
-      .to(old.length ? old : hudTitle, { yPercent: -110, duration: 0.2, ease: 'power2.in', stagger: 0.008 })
-      .to(hudMeta, { autoAlpha: 0, duration: 0.15 }, 0)
+    // la prima volta il titolo è vuoto: non si anima il contenitore (resterebbe spostato in alto sopra il conteggio)
+    const tlh = gsap.timeline();
+    if (old.length) tlh.to(old, { yPercent: -110, duration: 0.2, ease: 'power2.in', stagger: 0.008 });
+    tlh.to(hudMeta, { autoAlpha: 0, duration: 0.15 }, 0)
       .add(() => {
         const chars = swap();
         gsap.fromTo(chars, { yPercent: 115, rotate: 8 }, { yPercent: 0, rotate: 0, duration: 0.6, ease: 'power4.out', stagger: 0.022 });
@@ -620,13 +617,16 @@ async function start() {
   let lastFocus = null;
   function fillSheet(i) {
     const w = WORKS[i];
-    $('#sheetKind').textContent = `${pad(i + 1)} / 08 · ${w.kind}`;
+    $('#sheetKind').textContent = `${pad(i + 1)} / ${pad(N_WORKS)} · ${w.vol}`;
     $('#sheetTitle').textContent = w.title;
-    $('#sheetText').textContent = w.text;
-    $('#sheetTech').textContent = w.tech;
-    $('#sheetSize').textContent = w.size;
-    $('#sheetPlace').textContent = WALL_NAME[w.wall].replace(/^./, (c) => c.toUpperCase());
-    $('#sheetNext').firstChild.textContent = i < WORKS.length - 1 ? 'Opera successiva ' : 'Vai alla parete di fondo ';
+    $('#sheetText').textContent = w.concept;
+    $('#sheetSector').textContent = w.kind;
+    $('#sheetVol').textContent = w.volName ? `${w.vol} · ${w.volName}` : w.vol;
+    $('#sheetHost').textContent = host(w.url);
+    const visit = $('#sheetVisit');
+    visit.href = w.url;
+    visit.setAttribute('aria-label', `Apri il sito di ${w.title} in una nuova scheda`);
+    $('#sheetNext').firstChild.textContent = i < WORKS.length - 1 ? 'Lavoro successivo ' : 'Vai alla parete di fondo ';
   }
   const baseP = V(), baseQ = new THREE.Quaternion();
   const sR = V(), sU = V(), sB = V(), sT = V(), mtx = new THREE.Matrix4();
@@ -636,7 +636,7 @@ async function start() {
     const tanH = Math.tan(THREE.MathUtils.degToRad(baseFov() / 2)), asp = camera.aspect;
     const pr = portrait();
     // distanza perché l'opera occupi la sua metà di schermo (a sinistra su desktop, in alto su telefono)
-    const d = pr ? Math.max(u.wd / (1.5 * tanH * asp), u.ht / (0.72 * tanH)) : Math.max(u.wd / (0.84 * tanH * asp), u.ht / (1.3 * tanH));
+    const d = pr ? Math.max(u.wd / (1.5 * tanH * asp), u.ht / (0.6 * tanH)) : Math.max(u.wd / (0.84 * tanH * asp), u.ht / (1.3 * tanH));
     const zs = state.camZ - (d + 2.4);
     P(zs, 0, EYE, focus.S);
     tangent(zs, sT);
@@ -648,7 +648,7 @@ async function start() {
     mtx.lookAt(focus.camPos, focus.S, sU);
     focus.camQ.setFromRotationMatrix(mtx);
     // la camera ruota quanto basta per lasciare spazio alla scheda
-    const nx = pr ? 0 : -0.42, ny = pr ? 0.4 : 0.02;
+    const nx = pr ? 0 : -0.42, ny = pr ? 0.5 : 0.02;
     focus.camQ.multiply(qA.setFromAxisAngle(AX.set(0, 1, 0), Math.atan(nx * tanH * asp)));
     focus.camQ.multiply(qA.setFromAxisAngle(AX.set(1, 0, 0), -Math.atan(ny * tanH)));
     // l'opera guarda la camera, girata di tre quarti per mostrare il fianco
@@ -658,7 +658,7 @@ async function start() {
   }
   function buildText() {
     const chars = splitText($('#sheetTitle'), 'chars');
-    const rest = card.querySelectorAll('.sheet__text, .sheet__specs > div, .sheet__actions');
+    const rest = card.querySelectorAll('.sheet__text, .sheet__specs > div, .sheet__actions, .sheet__hint');
     if (focus.textTl) focus.textTl.kill();
     focus.textTl = gsap.timeline({ paused: true })
       .fromTo(linkLine, { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: 'power3.inOut' }, 0)
@@ -854,7 +854,7 @@ async function start() {
   });
 
   // ----- apertura: il loader è già il corridoio e ogni suo pezzo diventa un pezzo dell'interfaccia -----
-  // percentuale → prima riga del titolo; barra → lineetta di "Scorri per entrare"; contatore delle opere → "08" dell'Indice;
+  // percentuale → prima riga del titolo; barra → lineetta di "Scorri per entrare"; contatore dei lavori → numero dell'Indice;
   // riga di stato → suggerimento in basso; punto di fuga → logo; lastre accese → luce del corridoio.
   const countEl = $('#count'), numEl = $('#countNum'), maskEl = countEl.querySelector('.intro__mask');
   const barEl = $('#introBar'), barFill = barEl.querySelector('i'), loadEl = $('#introLoad'), loadWorksEl = $('#loadWorks');
@@ -890,7 +890,7 @@ async function start() {
     setLamps(1e3, 0);
     const k = reducedMotion ? 0.35 : 1; // reduced motion: stessa sequenza, più corta e senza scatto della camera
     const tl = intro.tl = gsap.timeline({ onComplete: finishIntro });
-    // anticipo: le lettere si accendono una alla volta, la camera arretra di un passo
+    // anticipo: i due bottoni si accendono uno alla volta, la camera arretra di un passo
     intro.lit.forEach((l, i) => tl.to(l, { keyframes: [{ v: 1, duration: 0.06 }, { v: 0.2, duration: 0.07 }, { v: 1, duration: 0.12 }], ease: 'none' }, (0.05 + i * 0.13) * k));
     if (reducedMotion) tl.set(intro, { camZ: CAM_START }, 0);
     else {
@@ -915,12 +915,12 @@ async function start() {
     tl.fromTo(hintText, { autoAlpha: 1, yPercent: 110 }, { yPercent: 0, duration: 0.5 * k, ease: 'power3.out' }, 1.6 * k);
     // il testo d'ingresso si srotola verso l'alto a partire dal suggerimento
     tl.fromTo(textEl, { clipPath: 'inset(100% 0 0 0)', y: 18 }, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: 0.8 * k, ease: 'power3.out' }, 1.75 * k);
-    // contatore delle opere caricate → "08" dell'Indice, che poi srotola il suo pulsante
+    // contatore dei lavori caricati → numero dell'Indice, che poi srotola il suo pulsante
     const dw = flip(loadWorksEl, supEl, 'c');
     tl.to(loadWorksEl, { x: dw.x, y: dw.y, scale: dw.s, duration: 0.95 * k, ease: 'power3.inOut' }, 0.45 * k);
     tl.set(supEl, { autoAlpha: 1 }, 1.4 * k).set(loadWorksEl, { autoAlpha: 0 }, 1.4 * k);
     tl.to(tools, { scaleX: 1, duration: 0.7 * k, ease: 'expo.out', stagger: 0.08 * k }, 1.4 * k);
-    // punto di fuga del corridoio → logo (il logo è il corridoio visto di fronte)
+    // punto di fuga del corridoio → logo (i due bottoni)
     const lr = logoSvg.getBoundingClientRect();
     tl.fromTo(logoSvg, { x: window.innerWidth / 2 - (lr.left + lr.width / 2), y: window.innerHeight * 0.45 - (lr.top + lr.height / 2), scale: 0, rotate: -90 },
       { x: 0, y: 0, scale: 1, rotate: 0, duration: 1.1 * k, ease: 'power3.inOut' }, 0.9 * k);
@@ -1012,7 +1012,7 @@ async function start() {
       barFill.style.transform = `scaleX(${intro.shown.toFixed(4)})`;
       if (load.works !== lastWorks) { lastWorks = load.works; loadWorksEl.textContent = pad(load.works); }
       setLamps(-12 + io3(intro.shown) * (CAM_INTRO + 20), t);
-      if (intro.shown >= 0.999) { intro.shown = 1; numEl.textContent = '100'; barFill.style.transform = 'scaleX(1)'; loadWorksEl.textContent = '08'; enter(); }
+      if (intro.shown >= 0.999) { intro.shown = 1; numEl.textContent = '100'; barFill.style.transform = 'scaleX(1)'; loadWorksEl.textContent = pad(N_WORKS); enter(); }
     }
 
     // scroll → camera: bersaglio smorzato (niente scatti anche se lo scroll arriva a strappi)
@@ -1033,7 +1033,7 @@ async function start() {
     for (let i = 1; i < WZ.length; i++) if (Math.abs(WZ[i] - zf) < Math.abs(WZ[idx] - zf)) idx = i;
     const inGallery = !intro.on && camZ < WZ[0] + AHEAD + 7 && camZ > WZ[WZ.length - 1] - 1.5;
     if (!focus.m) setCurrent(inGallery ? idx : -1);
-    const near = inGallery ? Math.max(0, 1 - Math.pow(Math.abs(zf - WZ[idx]) / 5, 2)) : 0;
+    const near = inGallery ? Math.max(0, 1 - Math.pow(Math.abs(zf - WZ[idx]) / NEAR_R, 2)) : 0;
     const wl = WORKS[idx].wall;
     const side = wl === 'R' ? 1 : wl === 'L' ? -1 : 0;
     sway.yaw = damp(sway.yaw, near * -0.36 * side * mobileK, 2.2, dt);
@@ -1111,6 +1111,8 @@ async function start() {
         const len = Math.hypot(ex - ax, ey - ay), ang = Math.atan2(ey - ay, ex - ax);
         setStyle(link, 'transform', `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad)`);
         setStyle(link, 'width', `${len.toFixed(1)}px`);
+        // su telefono, se l'anteprima scende sotto il bordo della scheda il filo taglierebbe il testo: si nasconde
+        setStyle(link, 'opacity', pr && ay > ey - 6 ? '0' : '1');
       }
       if (!focus.closing && ft > 0.78 && !focus.textOn) {
         focus.textOn = true;
@@ -1137,9 +1139,11 @@ async function start() {
     const fogNear = intro.on && !intro.entering ? 4 : 10, fogFar = intro.on && !intro.entering ? 16 + 50 * Math.pow(intro.shown, 0.8) : 66 - 24 * out;
     scene.fog.near = fogNear + ((focus.d + 1.2) - fogNear) * D;
     scene.fog.far = fogFar + ((focus.d + 9) - fogFar) * D;
-    wallMat.color.copy(THEME.dark.wall).lerp(THEME.light.wall, th);
-    ceilMat.color.copy(THEME.dark.ceil).lerp(THEME.light.ceil, th);
-    floorMat.color.copy(THEME.dark.floor).lerp(THEME.light.floor, th);
+    // con una scheda aperta anche la sala chiara si spegne: la scheda (testo chiaro) resta leggibile
+    const thS = th * (1 - D);
+    wallMat.color.copy(THEME.dark.wall).lerp(THEME.light.wall, thS);
+    ceilMat.color.copy(THEME.dark.ceil).lerp(THEME.light.ceil, thS);
+    floorMat.color.copy(THEME.dark.floor).lerp(THEME.light.floor, thS);
     scene.environmentIntensity = (THEME.dark.env + (THEME.light.env - THEME.dark.env) * th) * intrK * (1 - 0.72 * D);
     sun.intensity = (0.9 + 0.5 * th) * intrK * (1 - 0.8 * D);
     lamp.intensity = (12 - 4 * th) * intrK * (1 - 0.6 * D);
@@ -1149,7 +1153,7 @@ async function start() {
       w.mesh.material.opacity = (1 - th) * 0.55 * smooth(60, 22, dist) * smooth(-3, 2, dist) * (1 - D) * intrK;
     }
 
-    // lettere: accese dall'apertura, si aprono come battenti quando la camera le raggiunge, seguono il puntatore
+    // bottoni: accesi dall'apertura, si aprono come battenti quando la camera li raggiunge, seguono il puntatore
     letters.forEach((L, i) => {
       const dz = camera.position.z - L.hz;
       L.open = damp(L.open, smooth(10.5, 3, dz), 9, dt);
@@ -1158,7 +1162,6 @@ async function start() {
       L.ry = damp(L.ry, (fine ? pointer.sx * 0.3 : 0) * (1 - L.open), 3 + i * 0.6, dt);
       L.rx = damp(L.rx, fine ? -pointer.sy * 0.08 * (1 - L.open) : 0, 3, dt);
       L.g.rotation.set(L.rx, L.ry + sgn * L.open * 1.15, 0);
-      L.front.color.copy(THEME.dark.front).lerp(THEME.light.front, th);
       L.front.emissiveIntensity = intro.lit[i].v * (intro.on ? 0.5 : 0) + 0.03;
       L.sh.position.set(L.g.position.x, L.g.position.y + 0.004, L.hz);
       L.sh.material.opacity = 0.75 * intrK;
@@ -1166,7 +1169,7 @@ async function start() {
       L.g.visible = vis; L.sh.visible = vis;
     });
 
-    // opere al loro posto
+    // lavori al loro posto
     for (const m of pickable) {
       const u = m.userData;
       if (u.detached || u.flying) continue;
@@ -1198,6 +1201,8 @@ async function start() {
 
   // spegne il render quando l'uscita copre tutto lo schermo
   ScrollTrigger.create({ trigger: '#uscita', start: 'top top', onToggle: (self) => { active = !self.isActive; wake(); } });
+  // dentro l'uscita la barra in alto e le tacche si ritirano: l'indice completo scorre senza nulla sopra
+  ScrollTrigger.create({ trigger: '#uscita', start: 'top -60px', onToggle: (self) => html.classList.toggle('is-exit', self.isActive) });
 
   window.__vano = { dbg, scene, state, works, thumbs, tiles, intro, head, focus, openWork, closeWork, goToWork, goTo, scrollForZ, camera, renderer };
 
