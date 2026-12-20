@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Legend of Santa — Two Buttons</title>
+  <meta name="description" content="Un viaggio cinematografico in 3D: come un uomo di Myra è diventato la leggenda che attraversa il mondo in una notte. Un'esperienza Two Buttons.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#04060d">
+  <meta property="og:title" content="The Legend of Santa — Two Buttons">
+  <meta property="og:description" content="A journey beyond imagination.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='10' fill='%23f2c879'/><circle cx='32' cy='32' r='24' fill='none' stroke='%23f2c879' stroke-opacity='.35' stroke-width='2'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <span class="loader__spark" aria-hidden="true"></span>
+      <div class="loader__bar"><i></i></div>
+      <span class="loader__label">Si accende la luce</span>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- PORTA: l'unico ingresso -->
+  <div class="door" id="door">
+    <p class="door__kicker">Two Buttons presenta</p>
+    <h1 class="door__title"><span>The Legend</span> <em>of</em> <span>Santa</span></h1>
+    <button class="door__enter" type="button" id="enter">
+      <span class="door__ring" aria-hidden="true"></span>
+      <span class="door__label">Enter the legend</span>
+    </button>
+    <p class="door__note">Audio consigliato · circa 4 minuti</p>
+  </div>
+
+  <!-- interfaccia minima del viaggio -->
+  <nav class="chapters" id="chapters" aria-label="Capitoli">
+    <button type="button" data-act="0"><i></i><span>I · La luce</span></button>
+    <button type="button" data-act="1"><i></i><span>II · La leggenda viaggia</span></button>
+    <button type="button" data-act="2"><i></i><span>III · L'icona</span></button>
+    <button type="button" data-act="3"><i></i><span>IV · Il Polo Nord</span></button>
+    <button type="button" data-act="4"><i></i><span>V · Una notte, un mondo</span></button>
+    <button type="button" data-act="5"><i></i><span>Epilogo</span></button>
+  </nav>
+
+  <div class="hud">
+    <button type="button" class="hud__btn" id="lang" aria-label="Switch to English">EN</button>
+    <button type="button" class="hud__btn hud__snd" id="snd" aria-pressed="false" aria-label="Attiva il suono"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  </div>
+
+  <p class="scroll-hint" id="hint" aria-hidden="true"><span>Scorri</span><i></i></p>
+
+  <!-- titoli di capitolo, dentro la scena -->
+  <div class="act-title" id="actTitle" aria-hidden="true"><span class="act-title__n"></span><span class="act-title__t"></span></div>
+
+  <!-- voce narrante: sottotitoli -->
+  <div class="subs" aria-live="polite"><p id="sub"></p></div>
+
+  <!-- soste interattive -->
+  <div class="gate" id="gate" hidden>
+    <p class="gate__text"></p>
+    <button type="button" class="gate__go"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/></svg><span>Continua</span></button>
+  </div>
+
+  <!-- tooltip per i segreti dell'officina -->
+  <p class="secret" id="secret" aria-live="polite"></p>
+
+  <!-- finale -->
+  <div class="finale" id="finale" aria-hidden="true">
+    <p class="finale__logo"><span>The Legend</span> <em>of</em> <span>Santa</span></p>
+    <p class="finale__line">The legend never ends.</p>
+    <p class="finale__credit">Un'esperienza <strong>Two Buttons</strong></p>
+    <button type="button" class="finale__again" id="again">Rivivi il viaggio</button>
+  </div>
+
+  <!-- il viaggio: lo scroll è la macchina da presa. Ogni sezione è un tratto della timeline -->
+  <main class="journey" id="journey">
+    <section id="act-0" class="act" data-len="2.4"><h2 class="sr">I · La luce</h2></section>
+    <section id="act-1" class="act" data-len="2.6"><h2 class="sr">II · La leggenda viaggia</h2></section>
+    <section id="act-2" class="act" data-len="2.2"><h2 class="sr">III · L'icona</h2></section>
+    <section id="act-3" class="act" data-len="3.0"><h2 class="sr">IV · Il Polo Nord</h2></section>
+    <section id="act-4" class="act" data-len="2.6"><h2 class="sr">V · Una notte, un mondo</h2></section>
+    <section id="act-5" class="act" data-len="2.0"><h2 class="sr">Epilogo</h2></section>
+  </main>
+
+  <!-- senza WebGL o con movimento ridotto: la storia resta leggibile -->
+  <article class="fallback" id="fallback">
+    <h2>The Legend of Santa</h2>
+    <div id="fallbackText"></div>
+  </article>
+
+  <noscript><p class="noscript">The Legend of Santa è un'esperienza 3D: serve JavaScript.</p></noscript>
+</body>
+</html>

@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "legend-of-santa",
+      "name": "The Legend of Santa",
+      "sector": "experience",
+      "status": "wip",
+      "lab": false,
+      "category": "Esperienza · Two Buttons",
+      "concept": "Una porta di legno nella neve si apre su un unico piano sequenza in cinque atti: una luce nel buio diventa Myra all'alba, la leggenda viaggia verso nord mentre il mondo cambia epoca, nello studio di carta la figura si compone pezzo per pezzo, al Polo Nord si esplora l'officina e la slitta decolla, poi una notte sul mondo e Babbo Natale che parla alla camera. Soste interattive, suono sintetizzato, italiano e inglese.",
+      "colors": {
+        "bg": "#04060d",
+        "fg": "#eef1f6",
+        "accent": "#f2c879"
+      }
     }
   ]
 }
