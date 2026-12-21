@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DROID — concept interattivo</title>
+  <meta name="description" content="Concept interattivo: un droide 3D a quattro zampe cammina sullo schermo e salta da un blocco di colore all'altro insieme a Trooper e Korah.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%231c2cf5'/></svg>">
+  <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="32">
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#b1">DROID</a>
+    <span class="nav__meta">Concept interattivo</span>
+    <div class="paint" role="group" aria-label="Colore del droide">
+      <button type="button" aria-pressed="true" aria-label="Vernice crema e arancio" style="--a:#f3eee6;--b:#ff5a1f"></button>
+      <button type="button" aria-pressed="false" aria-label="Vernice crema e blu" style="--a:#f3eee6;--b:#1c2cf5"></button>
+      <button type="button" aria-pressed="false" aria-label="Vernice rossa e nera" style="--a:#e2311d;--b:#16171b"></button>
+      <button type="button" aria-pressed="false" aria-label="Vernice grafite" style="--a:#5a5e69;--b:#15161a"></button>
+    </div>
+    <span class="nav__count" aria-hidden="true"><b class="js-count">01</b> / 04</span>
+  </header>
+
+  <main>
+    <section class="blk blk--1" id="b1" aria-labelledby="t1">
+      <h1 class="giant" id="t1" data-giant>DROID</h1>
+      <p class="side side--l">Quattro zampe.<br>Va dove clicchi.</p>
+      <p class="side side--r">Scorri giù: salta.<br>Torna su: ricade.</p>
+    </section>
+
+    <section class="blk blk--2" id="b2" aria-labelledby="t2">
+      <h2 class="giant" id="t2" data-giant>CIAO</h2>
+      <p class="side side--l">Trooper arriva di corsa.<br>Saluta DROID.</p>
+      <p class="side side--r">Cliccalo:<br>salta di gioia.</p>
+    </section>
+
+    <section class="blk blk--3" id="b3" aria-labelledby="t3">
+      <h2 class="giant" id="t3" data-giant>KORAH</h2>
+      <p class="side side--l">Korah piomba dal cielo.<br>Avvicinati: fendente.</p>
+      <p class="side side--r">Cliccalo:<br>fendente girato.</p>
+    </section>
+
+    <section class="blk blk--4" id="b4" aria-labelledby="t4">
+      <h2 class="giant" id="t4" data-giant>BALLA</h2>
+      <p class="side side--l">Tutti e tre insieme.<br>Concept di Two Buttons.</p>
+      <a class="side side--r up" href="#b1">Torna su ↑</a>
+    </section>
+  </main>
+</body>
+</html>

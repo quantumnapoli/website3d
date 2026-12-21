@@ -1,0 +1,74 @@
+/* DROID — concept. Tre blocchi a tutto schermo di colore pieno, scritte giganti; il droide 3D vive su un canvas fisso sopra. */
+@font-face { font-family: 'Anton'; font-weight: 400; font-display: swap; src: url('fonts/anton-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Space Mono'; font-weight: 400; font-display: swap; src: url('fonts/space-mono-400-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Space Mono'; font-weight: 700; font-display: swap; src: url('fonts/space-mono-700-latin.woff2') format('woff2'); }
+
+:root {
+  --blue: #1c2cf5;
+  --yellow: #ffe23d;
+  --red: #d41f12;
+  --ink: #0d0d10;
+  --cream: #fff4e2;
+  --display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --mono: 'Space Mono', ui-monospace, monospace;
+  --fg: var(--yellow);
+}
+
+/* scroll a scatti: ogni gesto porta al blocco successivo, il droide salta durante il passaggio */
+html { scroll-snap-type: y mandatory; background: var(--blue); }
+body { font: 400 14px/1.45 var(--mono); color: var(--ink); }
+/* il droide sta sopra le scritte; il canvas non intercetta clic */
+#gl { z-index: 5; opacity: 0; transition: opacity .8s ease; }
+.is-on #gl { opacity: 1; }
+
+.nav { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 24px; padding: 22px clamp(20px, 3vw, 40px);
+  color: var(--fg); transition: color .5s ease; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; font-size: 13px; }
+.nav__logo { font: 400 26px/1 var(--display); letter-spacing: .02em; text-decoration: none; }
+.nav__meta { margin-right: auto; opacity: .85; }
+.nav__count b { font-weight: 700; }
+
+.blk { position: relative; height: 100svh; min-height: 520px; padding: 0 clamp(16px, 3vw, 40px); overflow: hidden; scroll-snap-align: start; display: grid; place-items: center; }
+.blk--1 { background: var(--blue); color: var(--yellow); }
+.blk--2 { background: var(--yellow); color: var(--ink); }
+.blk--3 { background: var(--red); color: var(--cream); }
+
+/* parola gigante: riempie la larghezza, le lettere si muovono da sole e quando passa il droide */
+.giant { margin: 0; font: 400 clamp(120px, 31vw, 560px)/.82 var(--display); letter-spacing: -.01em; text-transform: uppercase;
+  white-space: nowrap; user-select: none; transform: translateY(-6%); }
+.blk--3 .giant, .blk--4 .giant { font-size: clamp(100px, 26vw, 470px); }
+.giant .ch { display: inline-block; will-change: transform; }
+
+/* le didascalie stanno sopra il pulsante dell'audio (48 px in basso a sinistra) */
+.side { position: absolute; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px); margin: 0; font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.side--l { left: clamp(20px, 3vw, 40px); }
+.side--r { right: clamp(20px, 3vw, 40px); text-align: right; }
+.up { text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 2px; }
+
+body.can-walk { cursor: crosshair; }
+
+/* lampo d'impatto quando due personaggi si scontrano */
+.bang { position: fixed; left: 0; top: 0; z-index: 7; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
+.bang svg { width: 100%; height: 100%; fill: var(--cream); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+
+/* anello dove clicchi */
+.mark { position: fixed; z-index: 6; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid var(--fg); border-radius: 50%;
+  pointer-events: none; transform: scaleY(.45); }
+
+/* vernice del droide, nella nav */
+.paint { display: flex; gap: 6px; }
+.paint button { width: 30px; height: 30px; padding: 0; border: 2px solid var(--fg); border-radius: 50%; cursor: pointer;
+  background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); transition: transform .25s ease, border-color .5s ease; }
+.paint button:hover { transform: scale(1.12); }
+.paint button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--fg) inset; transform: scale(1.12); }
+.paint button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.blk--4 { background: var(--cream); color: var(--ink); }
+
+@media (max-width: 760px) {
+  .paint { gap: 4px; }
+  .paint button { width: 26px; height: 26px; }
+  .giant { font-size: 34vw; transform: translateY(-14%); }
+  .blk--3 .giant, .blk--4 .giant { font-size: 27vw; }
+  .nav__meta { display: none; }
+  .nav { justify-content: space-between; }
+}
