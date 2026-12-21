@@ -11,6 +11,7 @@ import { buildNorth } from './act-north.js';
 import { buildNight } from './act-night.js';
 import { buildEpilogue } from './act-epilogue.js';
 import { createSound } from './sound.js';
+import { createPipeline, makeEnvironment } from './render.js';
 import { ACTS, LINES, GATES, SECRETS, UI } from './story.js';
 
 const params = new URLSearchParams(location.search);
@@ -47,6 +48,20 @@ function run() {
   scene.fog = new THREE.FogExp2(0x0f1d3d, 0.02);
   const hemi = new THREE.HemisphereLight(0x6d82b8, 0x1a2238, 0.6); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffc58a, 0); scene.add(sun, sun.target);
+  // ombre morbide dal sole/luna, che segue la camera; pipeline in HDR con bloom e color grading
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  sun.castShadow = true; sun.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 160 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  const pipeline = createPipeline(renderer, scene, camera, { mobile: isMobile });
+  stage.setActive(false); // il render lo fa la pipeline, in fondo al frame
+  stage.onResize((w, h) => pipeline.resize(w, h));
+  // due ambienti generati: notte di neve e alba mediterranea
+  const envTex = {
+    night: makeEnvironment(renderer, { top: 0x050a1c, mid: 0x1a2a52, bot: 0x0b1220, sun: V(-0.4, 0.5, -1), sunColor: 0xaec4ff, sunPower: 3 }),
+    dawn: makeEnvironment(renderer, { top: 0x6f8fc4, mid: 0xf2c79a, bot: 0x6a5a4a, sun: V(0.7, 0.25, -1), sunColor: 0xffd9a0, sunPower: 9 }),
+  };
+  scene.environment = envTex.night;
   const sky = createSky(); scene.add(sky.mesh);
   const snow = createSnow(isMobile ? 1200 : 2600); scene.add(snow.points);
 
@@ -265,6 +280,7 @@ function run() {
     top: new THREE.Color(), mid: new THREE.Color(), bot: new THREE.Color(), sunCol: new THREE.Color(), sunDir: V(0, 0.1, -1),
     fogColor: new THREE.Color(), fogDensity: 0.02, stars: 1, snow: 1, hemiSky: new THREE.Color(), hemiGround: new THREE.Color(),
     hemi: 0.5, sun: 0, sunColor: new THREE.Color(), snowCover: 0, exposure: 1, veil: 0, veilColor: 0xffffff, rush: 0,
+    envI: 0.35, envDawn: 0, bloom: 0.55, vig: 0.55, shadowDir: V(0, 0, 0),
   };
   const veil = $('.veil');
   const finale = $('#finale');
@@ -305,6 +321,7 @@ function run() {
     acts.forEach((a, i) => { if (i !== act && a.group.visible) a.update(i < act ? 1 : 0, dt, time, pointer); });
     cur.update(t, dt, time, pointer);
     env.veil = 0; env.rush = 0;
+    env.shadowDir.set(0, 0, 0);
     cur.env(t, env);
     cur.cam(t, camOut, time, pointer);
 
@@ -329,6 +346,9 @@ function run() {
     shared.uSnow.value = env.snowCover;
     snow.uniforms.uTime.value = time; snow.uniforms.uCam.value.copy(camera.position); snow.uniforms.uAmount.value = env.snow; snow.uniforms.uRush.value = env.rush;
     renderer.toneMappingExposure = env.exposure;
+    scene.environment = env.envDawn > 0.5 ? envTex.dawn : envTex.night; scene.environmentIntensity = env.envI;
+    pipeline.set({ bloom: env.bloom, vig: env.vig });
+    sun.position.copy(camera.position).addScaledVector(env.shadowDir.lengthSq() > 0 ? env.shadowDir : env.sunDir, 60); // ombre dal verso della luce
     veil.style.opacity = env.veil.toFixed(3);
     veil.style.background = '#' + new THREE.Color(env.veilColor).getHexString();
 
@@ -353,6 +373,7 @@ function run() {
     finale.setAttribute('aria-hidden', fin > 0.5 ? 'false' : 'true');
 
     sound.update(act, t, time, env.rush);
+    if (renderer.domElement.style.opacity === '' || parseFloat(renderer.domElement.style.opacity) > 0.01) pipeline.render(time, dt);
   });
 
   paintLang();
