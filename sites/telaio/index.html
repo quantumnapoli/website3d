@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TELAIO T1 · Orologeria a vista</title>
+  <meta name="description" content="TELAIO T1, concept dimostrativo: un orologio di fantasia con cassa curva a sandwich di carbonio e titanio, movimento scheletrato e tourbillon, raccontato da un unico piano sequenza guidato dallo scroll.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:title" content="TELAIO T1 · Orologeria a vista">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230c0d0f'/><path d='M14 18h36M32 18v30M20 48l12-14 12 14' fill='none' stroke='%23ff5a1f' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plexmono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="skip" href="#scheda">Salta alla scheda tecnica</a>
+
+  <!-- caricamento: il contatore diventa il timecode del film, la linea diventa la barra di avanzamento -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <p class="loader__k">TELAIO · T1</p>
+    <p class="loader__n"><span id="ldN">000</span><small>%</small></p>
+    <div class="loader__line"><i id="ldL"></i></div>
+    <p class="loader__m">Carico il film, fotogramma per fotogramma</p>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top" aria-label="TELAIO, torna su">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 18h36M32 18v30M20 48l12-14 12 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>TELAIO</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#film">Il film</a>
+      <a href="#scheda">Scheda</a>
+    </nav>
+    <p class="nav__note">Concept</p>
+  </header>
+
+  <main id="top">
+    <!-- FILM: un unico piano sequenza Cycles, pinnato, guidato dallo scroll -->
+    <section class="film" id="film" aria-label="TELAIO T1 in un unico piano sequenza">
+      <div class="film__pin">
+        <video class="film__v" id="filmV" muted playsinline preload="none" aria-hidden="true"></video>
+        <div class="film__veil" aria-hidden="true"></div>
+
+        <div class="cap cap--intro" data-at="0" data-pos="bl">
+          <p class="cap__k"><b>01</b> Lama di luce</p>
+          <h1 class="cap__t"><span class="cap__big">TELAIO</span><span class="cap__sub">T1 · orologeria a vista</span></h1>
+          <p class="cap__p">Nasce al buio. Una lama di luce scorre sul fianco: carbonio a strati, titanio, di nuovo carbonio.</p>
+        </div>
+        <div class="cap" data-at="1" data-pos="br">
+          <p class="cap__k"><b>02</b> Corona</p>
+          <h2 class="cap__t">Si carica<br>a mano.</h2>
+          <p class="cap__p">Corona in titanio sabbiato con la presa in gomma arancio, chiusa tra due spalle di carbonio.</p>
+        </div>
+        <div class="cap" data-at="2" data-pos="tr">
+          <p class="cap__k"><b>03</b> Cassa</p>
+          <h2 class="cap__t">Curva come<br>il polso.</h2>
+          <p class="cap__p">La botte è piegata lungo l'asse 12–6 per seguire il braccio. Sei viti esagonali tengono la lunetta.</p>
+        </div>
+        <div class="cap" data-at="3" data-pos="bl">
+          <p class="cap__k"><b>04</b> Telaio</p>
+          <h2 class="cap__t">Lo scheletro<br>è la struttura.</h2>
+          <p class="cap__p">La platina è ridotta a un traliccio: un contorno, una traversa, quattro diagonali. Sopra, il ponte a X regge il bariletto e la molla si vede lavorare.</p>
+        </div>
+        <div class="cap" data-at="4" data-pos="br">
+          <p class="cap__k"><b>05</b> Tourbillon</p>
+          <h2 class="cap__t">Il tempo gira<br>su sé stesso.</h2>
+          <p class="cap__p">A ore 6 la gabbia ruota portando con sé bilanciere e scappamento. Qui è rallentata: si vede respirare la spirale.</p>
+        </div>
+        <div class="cap" data-at="5" data-pos="tl">
+          <p class="cap__k"><b>06</b> Profilo</p>
+          <h2 class="cap__t">Tre strati,<br>un solo blocco.</h2>
+          <p class="cap__p">Fondo in carbonio, carrure in titanio, lunetta in carbonio. Il cinturino in gomma scende subito verso il polso.</p>
+        </div>
+        <div class="cap cap--fine" data-at="6" data-pos="bl">
+          <p class="cap__k"><b>T1</b> Fine del piano sequenza</p>
+          <h2 class="cap__t">Si guarda<br>attraverso.</h2>
+          <a class="cap__cta" href="#scheda">Leggi la scheda <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+        </div>
+
+        <!-- scala dei capitoli e timecode (nascono dal loader) -->
+        <ol class="scala" id="scala" aria-label="Capitoli del film"></ol>
+        <div class="hud" aria-hidden="true">
+          <p class="hud__tc"><span id="tc">00:00.0</span><small> / 00:36.0</small></p>
+          <div class="hud__bar"><i id="bar"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHEDA: dati del modello di fantasia -->
+    <section class="scheda" id="scheda" aria-labelledby="schedaT">
+      <div class="scheda__head">
+        <p class="kicker">Scheda · modello di fantasia</p>
+        <h2 class="scheda__t" id="schedaT"><span data-depth="0.6">T1</span> <span data-depth="1.2">in numeri</span></h2>
+      </div>
+      <dl class="spec">
+        <div><dt>Cassa</dt><dd>Botte curva, 40 × 49 mm</dd></div>
+        <div><dt>Materiali</dt><dd>Carbonio a strati, titanio satinato, carbonio</dd></div>
+        <div><dt>Lunetta</dt><dd>Sei viti esagonali con anello arancio</dd></div>
+        <div><dt>Vetro</dt><dd>Zaffiro curvo, anche sopra il movimento</dd></div>
+        <div><dt>Movimento</dt><dd>Scheletrato, carica manuale</dd></div>
+        <div><dt>Regolazione</dt><dd>Tourbillon a ore 6</dd></div>
+        <div><dt>Ponti</dt><dd>Titanio, ponte a X sul bariletto, ponte volante</dd></div>
+        <div><dt>Cinturino</dt><dd>Gomma rigata, nero</dd></div>
+      </dl>
+      <p class="scheda__note">Il film sopra è un unico piano sequenza renderizzato in Blender Cycles da un modello costruito interamente in codice: nessuna foto, nessun pezzo reale.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="concept-note">Concept dimostrativo: TELAIO è un marchio di fantasia e il T1 non esiste. Misure e caratteristiche sono inventate e non corrispondono a prodotti in vendita né riproducono il design di orologi esistenti. Film renderizzato in Blender Cycles da un modello procedurale. Font Anybody e IBM Plex Mono (SIL Open Font License).</p>
+  </footer>
+</body>
+</html>

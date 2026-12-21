@@ -639,6 +639,22 @@
       },
       "url": "https://manteca-flat-depth-concept.netlify.app",
       "siteId": "3b35f432-ad0d-412e-880c-9680a3a22358"
+    },
+    {
+      "slug": "telaio",
+      "name": "TELAIO",
+      "sector": "watch",
+      "netlify": "telaio-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "alta orologeria · brand di fantasia",
+      "concept": "Un solo orologio, cassa curva a sandwich di carbonio e titanio e tourbillon a vista: un unico piano sequenza in Cycles guidato dallo scroll.",
+      "colors": {
+        "bg": "#0c0d0f",
+        "fg": "#eceae6",
+        "accent": "#ff5a1f"
+      },
+      "url": "https://telaio-flat-depth-concept.netlify.app"
     }
   ]
 }
