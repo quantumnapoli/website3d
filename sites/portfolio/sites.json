@@ -606,8 +606,9 @@
         "fg": "#eceae6",
         "accent": "#ff5a1f"
       },
-      "url": "https://telaio-flat-depth-concept.netlify.app",
-      "thumb": "telaio.jpg"
+      "thumb": "telaio.jpg",
+      "siteId": "fc17852b-36fc-431e-9dc2-925f1f7b4434",
+      "url": "https://telaio-flat-depth-concept.netlify.app"
     }
   ]
 }
