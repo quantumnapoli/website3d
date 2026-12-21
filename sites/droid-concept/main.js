@@ -4,12 +4,14 @@
 // con un perno all'anca e uno al ginocchio calcolati dalla geometria.
 import { THREE, gsap, ScrollTrigger, createStage, webglAvailable, reducedMotion, isMobile } from './_shared/engine/core.js';
 import { loadActors } from './actors.js';
+import * as snd from './sound.js';
 
 const html = document.documentElement;
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const blocks = [...document.querySelectorAll('.blk')];
 // colore della scritta della nav e del bagliore del droide per ogni blocco
 const FG = ['#ffe23d', '#0d0d10', '#fff4e2', '#0d0d10'];
+const BG = ['#1c2cf5', '#ffe23d', '#d41f12', '#fff4e2'];
 const GLOW = [new THREE.Color('#ffe23d'), new THREE.Color('#1c2cf5'), new THREE.Color('#ffe23d'), new THREE.Color('#1c2cf5')];
 
 /* ---------- scritte giganti: lettere separate che respirano e si alzano quando passa il droide ---------- */
@@ -61,6 +63,7 @@ function setBlock(i) {
   if (i === curBlock) return;
   curBlock = i;
   document.documentElement.style.setProperty('--fg', FG[i]);
+  document.documentElement.style.setProperty('--bgc', BG[i]);
   document.querySelector('.js-count').textContent = String(i + 1).padStart(2, '0');
 }
 
@@ -178,14 +181,72 @@ function buildDroid({ meta, P, N, I }, mats) {
 }
 
 /* ---------- scena ---------- */
+/* ---------- caricamento: byte reali di modelli e audio, poi il pulsante che accende DROID ---------- */
+const ld = document.getElementById('ld');
+const ldN = document.getElementById('ldN'), ldBar = document.getElementById('ldBar'), ldW = document.getElementById('ldW');
+const prog = { model: 0, audio: 0 };
+function paintProgress() {
+  const p = prog.model * 0.6 + prog.audio * 0.4;
+  ldN.textContent = String(Math.round(p * 100)).padStart(3, '0');
+  ldBar.style.transform = `scaleX(${p.toFixed(3)})`;
+  ldW.textContent = p < 0.6 ? 'carico il droide' : p < 1 ? 'accordo i motori' : 'pronto';
+}
+// scarica i modelli (poi li rilegge dalla cache del browser) misurando i byte; l'audio lo tiene sound.js
+async function fetchAll(urls, onP) {
+  const got = new Array(urls.length).fill(0), tot = new Array(urls.length).fill(1);
+  const tick = () => onP(got.reduce((a, b) => a + b, 0) / tot.reduce((a, b) => a + b, 0));
+  await Promise.all(urls.map(async (u, i) => {
+    try {
+      const r = await fetch(u);
+      tot[i] = +r.headers.get('content-length') || 1;
+      const rd = r.body.getReader();
+      for (;;) { const { done, value } = await rd.read(); if (done) break; got[i] += value.length; tick(); }
+    } catch { /* il caricamento vero lo rifà il modello */ }
+    got[i] = tot[i]; tick();
+  }));
+}
+function loadAll() {
+  paintProgress();
+  return Promise.all([
+    fetchAll(['media/droid.bin', 'media/trooper.glb', 'media/korah.glb'], (p) => { prog.model = p; paintProgress(); }),
+    snd.preload((p) => { prog.audio = p; paintProgress(); }),
+  ]);
+}
+// pulsante: sblocca l'audio (serve un gesto), suono d'accensione, il caricamento si alza e si parte
+function enterGate() {
+  prog.model = prog.audio = 1; paintProgress();
+  const go = document.getElementById('ldGo'), btn = document.getElementById('ldBtn'), mute = document.getElementById('ldMute');
+  go.hidden = false;
+  if (!reducedMotion) gsap.from(go, { autoAlpha: 0, y: 14, duration: 0.5, ease: 'power3.out' });
+  btn.focus({ preventScroll: true });
+  return new Promise((resolve) => {
+    const enter = async (withAudio) => {
+      btn.disabled = mute.disabled = true;
+      snd.setOn(withAudio);
+      const unlocking = snd.unlock();
+      snd.mountButton();
+      await unlocking;
+      snd.sfx('boot', { vol: 0.75 });
+      const done = () => { ld.remove(); html.classList.remove('is-loading'); resolve(); };
+      if (reducedMotion) { done(); return; }
+      gsap.timeline({ onComplete: done })
+        .to('.ld__k, .ld__bar, .ld__n, .ld__go', { autoAlpha: 0, y: -10, duration: 0.3, stagger: 0.03 })
+        .to('.ld__t', { scale: 1.12, duration: 0.5, ease: 'power2.in' }, 0)
+        .to(ld, { yPercent: -100, duration: 0.75, ease: 'expo.inOut' }, 0.35);
+    };
+    btn.addEventListener('click', () => enter(true), { once: true });
+    mute.addEventListener('click', () => enter(false), { once: true });
+  });
+}
+
 async function start() {
   measureTops();
-  introText();
   measureGiants();
   readScroll(); sSm = sRaw;
   setBlock(Math.round(sRaw));
 
-  if (!webglAvailable()) { html.classList.add('no-webgl'); return; }
+  const assets = loadAll();
+  if (!webglAvailable()) { html.classList.add('no-webgl'); await assets; await enterGate(); introText(); return; }
 
   const stage = createStage({ fov: isMobile ? 40 : 30, cameraPosition: [0, 8.5, 21], exposure: 1.25 });
   const { renderer, scene, camera } = stage;
@@ -219,7 +280,7 @@ async function start() {
 
   const mats = makeMaterials();
   let droid;
-  try { droid = buildDroid(await loadDroid(), mats); } catch (e) { console.error(e); html.classList.add('no-webgl'); return; }
+  try { droid = buildDroid(await loadDroid(), mats); } catch (e) { console.error(e); html.classList.add('no-webgl'); await enterGate(); introText(); return; }
   // più grande della prima versione: il droide è il protagonista
   const S = isMobile ? 0.66 : 0.95;
   droid.root.scale.setScalar(S);
@@ -256,14 +317,16 @@ async function start() {
     if (acting || reducedMotion) return;
     acting = gsap.timeline({ onComplete: () => { acting = null; } });
     if (kind === 'hop') {
-      acting.to(ex, { cr: 1, duration: 0.22, ease: 'power2.in' })
+      acting.add(() => snd.sfx('joy', { vol: 0.5, rate: 0.9 }), 0.2).add(() => snd.sfx('step', { vol: 0.6, rate: 0.85 }), 0.86);
+      acting.to(ex, { cr: 1, duration: 0.22, ease: 'power2.in' }, 0)
         .to(ex, { cr: 0, h: 1, duration: 0.3, ease: 'power2.out' })
         .to(ex, { h: 0, duration: 0.32, ease: 'power2.in' })
         .to(ex, { cr: 0.6, duration: 0.1, ease: 'power1.out' })
         .to(ex, { cr: 0, duration: 0.35, ease: 'back.out(3)' });
     } else if (kind === 'flip') {
       // salto alto con avvitamento: si rannicchia, sale girando su se stesso, atterra molleggiando
-      acting.to(ex, { cr: 1, duration: 0.25, ease: 'power2.in' })
+      acting.add(() => snd.sfx('jump', { vol: 0.7, offset: 0.3 }), 0).add(() => snd.sfx('land', { vol: 0.7 }), 1.15);
+      acting.to(ex, { cr: 1, duration: 0.25, ease: 'power2.in' }, 0)
         .to(ex, { cr: 0, h: 2.2, duration: 0.45, ease: 'power2.out' })
         .to(ex, { spin: Math.PI * 2, duration: 0.9, ease: 'power2.inOut' }, '<')
         .to(ex, { h: 0, duration: 0.45, ease: 'power2.in' }, '-=0.45')
@@ -297,7 +360,7 @@ async function start() {
   const jFrom = { x: 0, z: 0 }, jTo = { x: 0, z: 0 };
   let jTl = null;
   function fallInto(tl, from, power) {
-    tl.add(() => { J.mix = 1; J.h = from; J.rot = J.dir * 1.1; J.tuck = 0.7; })
+    tl.add(() => { J.mix = 1; J.h = from; J.rot = J.dir * 1.1; J.tuck = 0.7; snd.sfx('slash', { vol: 0.32, rate: 0.62 }); })
       .to(J, { h: 0, duration: 0.6, ease: 'power2.in' })
       .to(J, { rot: 0, duration: 0.6, ease: 'power2.out' }, '<')
       .to(J, { tuck: 0, duration: 0.25, ease: 'power1.in' }, '-=0.25')
@@ -320,8 +383,10 @@ async function start() {
     if (intro) fallInto(tl.to({}, { duration: 0.35 }), 17, 1.2);
     else if (down) {
       // carica, stacco, ruota completa vista di fronte, atterraggio sul posto nuovo
+      snd.sfx('jump', { vol: 0.8, offset: 0.28 });
       tl.to(J, { cr: 1, duration: 0.17, ease: 'power2.in' })
-        .to(J, { cr: 0, tuck: 1, h: 6.4, duration: 0.5, ease: 'power2.out' })
+        .add(() => snd.sfx('slash', { vol: 0.38, rate: 0.85 }), '+=0.18')
+        .to(J, { cr: 0, tuck: 1, h: 6.4, duration: 0.5, ease: 'power2.out' }, '-=0.18')
         .to(J, { mix: 1, duration: 0.98, ease: 'sine.inOut' }, '<')
         .to(J, { rot: -Math.PI * 2 * J.dir, duration: 0.86, ease: 'power2.inOut' }, '<')
         .to(J, { h: 0, duration: 0.48, ease: 'power2.in' }, '-=0.48')
@@ -331,6 +396,7 @@ async function start() {
         .to(J, { cr: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' });
     } else {
       // il blocco scende e se lo porta via, poi il droide ricade dall'alto
+      snd.sfx('slash', { vol: 0.3, rate: 0.6 });
       tl.to(J, { cr: 0.6, duration: 0.1, ease: 'power1.out' })
         .to(J, { h: -13, tuck: 0.8, duration: 0.36, ease: 'power2.in' });
       fallInto(tl, 17, 1.25);
@@ -376,7 +442,12 @@ async function start() {
   const camBase = camera.position.clone(), camLook = new THREE.Vector3(0, 2.2, 0);
   function impact(x, z, power, src) {
     const col = FG[hb];
-    window.w3dAudio?.sfx('boom', Math.min(0.75, 0.42 * power)); // il colpo dell'atterraggio, a tempo con l'onda d'urto
+    // il colpo dell'atterraggio, a tempo con l'onda d'urto: il droide fa un tonfo metallico, Korah un impatto pesante
+    const pan = gsap.utils.clamp(-0.7, 0.7, x / Math.max(1, bounds.x) * 0.6);
+    if (src === 'droid') {
+      snd.sfx('land', { vol: Math.min(1, 0.55 + 0.35 * power), rate: 0.92 + Math.random() * 0.1, pan, gap: 0.2 });
+      if (power > 1.1) snd.sfx('slam', { vol: 0.55, pan });
+    } else snd.sfx('slam', { vol: 0.85, pan, gap: 0.3 });
     ring(x, z, col, 7 * power, 0, 0.8);
     ring(x, z, col, 4.2 * power, 0.09, 0.65);
     chipMat.color.set(col);
@@ -459,6 +530,21 @@ async function start() {
     cast = a;
     if (isMobile) for (const c of a.list) c.root.scale.setScalar(0.8);
     const { trooper, korah } = a;
+    for (const c of a.list) {
+      const pan = () => gsap.utils.clamp(-0.7, 0.7, c.x / Math.max(1, bounds.x) * 0.5);
+      c.onStep = (who, w) => { if (Math.abs(who.x) < bounds.x + 3) snd.sfx('step', { vol: 0.1 + 0.18 * w, rate: c.kind === 'korah' ? 0.72 : 1.18, gap: 0.1, pan: pan() }); };
+      const play = c.play.bind(c);
+      c.play = (kind) => {
+        const ok = play(kind);
+        if (!ok) return ok;
+        if (kind === 'jump') { snd.sfx('joy', { vol: 0.6, rate: 1.1, pan: pan() }); gsap.delayedCall(0.85, () => snd.sfx('land', { vol: 0.4, rate: 1.25, pan: pan() })); }
+        else if (kind === 'wave') snd.sfx('joy', { vol: 0.32, rate: 1.45, pan: pan() });
+        else if (kind === 'bump') snd.sfx('land', { vol: 0.45, rate: 0.8, pan: pan() });
+        else if (kind === 'slash') gsap.delayedCall(0.3, () => snd.sfx('slash', { vol: 0.75, pan: pan() }));
+        else if (kind === 'spin') gsap.delayedCall(0.5, () => snd.sfx('slash', { vol: 0.85, rate: 0.9, pan: pan() }));
+        return ok;
+      };
+    }
     trooper.x = trooper.offX = bounds.x + 4.5; korah.x = korah.offX = -bounds.x - 5;
     // Trooper arriva di corsa, frena e saluta; il droide risponde con un saltello
     trooper.onArrive = () => { if (hb !== 1) return; trooper.play('wave'); trooper.cool = 4; gsap.delayedCall(0.5, () => gesture('hop')); };
@@ -546,6 +632,11 @@ async function start() {
     const fwdMix = st.speed / (st.speed + turnAbs * 1.2 + 1e-3);
     const turnSign = Math.sign(st.yawRate) || 1;
     const tuck = J.tuck + ex.h * 0.7;
+    const stepK = Math.floor(st.phase * 2.2 / Math.PI);
+    if (stepK !== st.stepK) {
+      st.stepK = stepK;
+      if (gait > 0.18 && !J.on && !ex.h) snd.sfx('step', { vol: 0.16 + 0.3 * gait, rate: 0.9 + Math.random() * 0.22, gap: 0.12, pan: gsap.utils.clamp(-0.6, 0.6, st.x / Math.max(1, bounds.x) * 0.5) });
+    }
     for (const k in droid.legs) {
       const leg = droid.legs[k];
       const ph = st.phase * 2.2 + (k === '1' || k === '3' ? 0 : Math.PI);
@@ -687,7 +778,11 @@ async function start() {
   });
 
   // ingresso: il droide piomba dal cielo nel primo blocco (o in quello dove si è ricaricata la pagina)
-  { const p = spot(hb); st.x = p.x; st.z = p.z; transit(hb, true); }
+  droid.root.visible = false;
+  await assets;
+  await enterGate();
+  introText();
+  { const p = spot(hb); st.x = p.x; st.z = p.z; droid.root.visible = true; transit(hb, true); }
 
   if (DEBUG) window.__droid = { st, droid, camera, bounds, mats, gesture, get s() { return sSm; } };
 }

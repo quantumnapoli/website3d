@@ -119,9 +119,34 @@ Richiesta v4:
 
 > https://droid-concept.netlify.app/ Aggiungi la musica a questo.
 
-- Base `media/music.mp3`: electro-funk strumentale a 120 BPM generato con ElevenLabs Music (`eleven_music_v2_5`), 32 s
-  esatti (16 battute) a livello costante, senza intro né sfumata, quindi in loop senza scatti (`data-loop="32"`).
-- Motore audio condiviso `_shared/engine/audio.js` (meta `w3d-music`): parte al primo clic o tocco con dissolvenza,
-  pulsante in basso a sinistra per spegnere e riaccendere (scelta ricordata), soffio al cambio di blocco.
-- Ogni atterraggio (salto tra i blocchi, Korah che piomba) suona un colpo sordo proporzionato alla forza dell'urto.
+> Devi mettere un loading, poi devi partire. Devi mettere pure degli effetti sul drone e sui vari droidi. La musica è un po'
+> troppo forte. Devi mettere tutte le varie cose: quando cade, metti gli effetti. Ma la musica la devi prendere. Non la devi
+> generare, la dovevi prendere da Envato Elements.
+
+Musica ed effetti vengono **solo da Envato Elements** (royalty-free, licenza intestata al progetto "DROID concept"),
+come da `docs/BRIEF.md` §5bis. La prima base generata con ElevenLabs è stata tolta.
+
+| File | Titolo Envato (autore) | ID licenza |
+|---|---|---|
+| `media/music.mp3` | Dancing Robots (LoopsLab), 128 BPM, 2:49 | 12e557d1-a309-42db-95a4-6c8a479c9048 |
+| `media/sfx/step.mp3` | Robot Footstep With Mechanical Servo | 84a2df8e-0041-46bf-bd8b-b2c15147600c |
+| `media/sfx/land.mp3` | Heavy Robot Footstep Metal Impact | c110af05-34b1-4bb9-9f22-baac15bd2215 |
+| `media/sfx/slam.mp3` | Heavy Landing Cinematic Impact (OhmLab) | db0f2c2e-9422-4e0f-a895-8d97bc5a8c21 |
+| `media/sfx/jump.mp3` | Robot Jump Charge (Top-Up-Sounds) | bed2592d-118f-45f9-95c7-cd25a612ff20 |
+| `media/sfx/boot.mp3` | SCIENCE FICTION ROBOT Boot Up 01 | a0f145f8-a929-4c62-aea0-24b514a83744 |
+| `media/sfx/slash.mp3` | Sword Swipe Whoosh (HollywoodEdge) | e11fa1b0-61e9-4d91-8411-395c05c9bd47 |
+| `media/sfx/joy.mp3` | Cartoon Robot Jumping (sonic-boom) | a2c50a31-30ab-43d7-a02e-0f5c3d9442ff |
+
+Gli effetti sono tagliati sul colpo, normalizzati in loudness, mono 96 kbps, senza metadati né copertina.
+
+- **Loading**: schermata blu con barra di avanzamento reale (modelli 60 %, audio 40 %). A fine caricamento compaiono
+  "Accendi DROID" (con audio) ed "Entra senza audio"; il sito parte solo dopo la scelta (suono di accensione, il loader sale).
+- **Motore audio** `sound.js` (Web Audio): bus musica a 0.16 (più bassa di prima), bus effetti a 0.9, master ridotto su
+  touch; pulsante in basso a sinistra per spegnere/riaccendere, scelta salvata in `localStorage` (`droid-audio`).
+- **Effetti**:
+  - passi del droide e di Trooper e Korah (Korah più grave, Trooper più acuto), panoramica stereo sulla posizione;
+  - salto in giù tra i blocchi: carica + fendente in volo; atterraggio: `land`, più `slam` se l'urto è forte;
+  - Korah che piomba nella scena: fendente rallentato in caduta e `slam` all'impatto;
+  - gesti degli attori: salto (joy + land), saluto (joy), spinta (land), fendente e giravolta (slash);
+  - risalita trascinata, saltello e capriola del droide ai clic.
 - Le didascalie in basso sono salite di 64 px per non finire sotto il pulsante dell'audio.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="is-loading">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,8 +10,6 @@
   <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
-  <meta name="w3d-music" content="media/music.mp3" data-loop="32">
-  <script type="module" src="_shared/engine/audio.js"></script>
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -19,6 +17,19 @@
 </head>
 <body>
   <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- caricamento: modelli 3D e audio; a fine carico il pulsante accende DROID (e sblocca l'audio, che i browser
+       permettono solo dopo un gesto) -->
+  <div class="ld" id="ld" role="dialog" aria-modal="true" aria-labelledby="ldT">
+    <p class="ld__k">Concept interattivo · Two Buttons</p>
+    <h2 class="ld__t" id="ldT" aria-label="DROID">DROID</h2>
+    <div class="ld__bar" aria-hidden="true"><i id="ldBar"></i></div>
+    <p class="ld__n"><span id="ldN">000</span> % · <span id="ldW">carico il droide</span></p>
+    <div class="ld__go" id="ldGo" hidden>
+      <button type="button" class="ld__btn" id="ldBtn">Accendi DROID</button>
+      <button type="button" class="ld__mute" id="ldMute">Entra senza audio</button>
+    </div>
+  </div>
 
   <header class="nav">
     <a class="nav__logo" href="#b1">DROID</a>

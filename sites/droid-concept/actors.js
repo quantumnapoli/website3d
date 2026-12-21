@@ -176,6 +176,9 @@ class Actor {
     const turnStep = clamp(0, 1, Math.abs(this.yawV) / 2.5) * (1 - Math.min(1, this.speed));
     this.phase += dt * (Math.PI * this.speed / (4 * this.legLen * Math.sin(stride) * (1 + 0.35 * run)) + turnStep * 4.5);
     const walk = Math.max(ease(Math.min(1, this.speed / 1.2)), turnStep * 0.6);
+    // un appoggio ogni mezzo ciclo: main.js ci aggancia il suono dei passi
+    const stepK = Math.floor(this.phase * 2 / Math.PI);
+    if (stepK !== this.stepK) { this.stepK = stepK; if (walk > 0.25 && this.onStep && this.act !== 'land') this.onStep(this, walk); }
     const ph = this.phase * 2, s = Math.sin(ph), cph = Math.cos(ph), fw = (a) => -f * a;   // fw: rotazione attorno a X che porta avanti l'estremo
 
     /* posa di base: braccia lungo i fianchi con i gomiti appena piegati, respiro, peso che si sposta piano */
