@@ -111,6 +111,17 @@ movimenti di camera lenti e motivati (dolly-in, orbit, crane), nessun testo nell
 nessuna persona riconoscibile. Il prodotto deve somigliare a quello reale (forme, materiali, colori, dettagli).
 Budget indicativo per sito: 8-14 immagini + 3-4 video, massimo ~150 crediti.
 
+## 5bis. Musica ed effetti sonori (Envato Elements)
+
+Regola del committente (21/12/2026): musica e suoni **non si generano**, si prendono da **Envato Elements** con il suo MCP.
+
+- Ricerca: `search` con `item_type: "music"` o `"sound-effects"`; `get_item` per BPM, mood, voci, durata, versioni corte o loop.
+- Licenza: `download_stock_item` con `project_name` uguale al nome del sito. Ogni chiamata consuma un download: una sola per elemento.
+  I file vanno scaricati subito (il link scade) e convertiti in `sites/<slug>/media/` (mp3 128 kbps per la musica, brevi per gli effetti).
+- Solo tracce **royalty-free** e **strumentali** salvo richiesta diversa; nessuna generazione con ElevenLabs, Higgsfield o altri.
+- Nel README del sito: titolo, autore e link Envato di ogni traccia ed effetto, con l'ID della licenza.
+- Volume: la musica sta sotto gli effetti (volume di base basso), parte al primo gesto dell'utente e ha sempre un pulsante per spegnerla.
+
 ## 6. Test
 
 ```bash
