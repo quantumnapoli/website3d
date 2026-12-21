@@ -1,6 +1,6 @@
 # Tuffo — prototipo del tuffo nell'acqua
 
-**Stato**: test tecnico, non è un sito completo né è in `sites.json`. Brand e gusti di fantasia (nessun prodotto reale).
+**Stato**: prototipo con tuffo + scroll (lattina scomposta, frigo da 12, finale); non è in `sites.json`. Brand e gusti di fantasia (nessun prodotto reale).
 
 ## Prompt del committente (testuale)
 
@@ -19,9 +19,14 @@ caduta inclinata → impatto con schizzi e frutta → l'acqua sale e riempie lo 
 - Acqua: shader a schermo intero disegnato dopo la lattina; il riflesso è una seconda lattina specchiata e tagliata al pelo dell'acqua.
 - Mobile: DPR ≤ 1.5, meno gocce, camera più lontana in verticale.
 
+## Sezioni sotto il tuffo
+
+1. **Com'è fatta**: sezione pinnata, la lattina esce dall'acqua e si scompone (coperchio, linguetta, corpo, fondo) mentre ruota; tre didascalie legate allo scroll.
+2. **Il tuo frigo**: scatola da 12 da riempire con i due gusti (`+`/`−`, «Riempi a caso»); nessun prezzo, nessun ordine reale.
+3. **Finale**: «Rivedi il tuffo» riporta in cima. Le sezioni opache coprono il canvas, che smette di renderizzare.
+
 ## Da fare per farne un sito
 
 - [ ] Brand, gusti, testi e CTA veri (dal committente)
-- [ ] Sezioni dopo il tuffo (scroll storytelling), carrello se richiesto
 - [ ] Misura degli FPS su GPU reale (finora provato solo con rendering software)
 - [ ] `sites.json` con `sector`, test con `scripts/test-sites.mjs`

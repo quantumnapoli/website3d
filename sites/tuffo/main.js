@@ -170,7 +170,7 @@ function buildCan(clip) {
   const b = new THREE.Mesh(geoBody, body); b.position.y = 1.11; inner.add(b);
   const s = new THREE.Mesh(geoShell, shell); s.position.y = 1.11; s.renderOrder = 1; inner.add(s);
   const tab = new THREE.Mesh(geoTab, tabM); tab.position.set(0.02, 2.275, 0); inner.add(tab);
-  return { root, body };
+  return { root, body, parts: { bottom: inner.children[0], top: inner.children[1], tab } };
 }
 
 const canA = buildCan(false);
@@ -364,7 +364,7 @@ function dive(k, { paused = false } = {}) {
   return tl;
 }
 
-document.querySelectorAll('.flv').forEach((b) => b.addEventListener('click', () => dive(b.dataset.f)));
+document.querySelectorAll('.flv').forEach((b) => b.addEventListener('click', () => { if (scrollY < 10) dive(b.dataset.f); }));
 
 // ---------- trascinamento ----------
 let drag = null, yawVel = 0;
@@ -374,20 +374,41 @@ canvas.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.
 
 // ---------- loop ----------
 const tmp = new THREE.Vector3();
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const anatomyEl = $('#anatomy'), caps = [...document.querySelectorAll('.cap')];
+function setExplode(can, x) {
+  x *= camera.aspect < 1 ? 0.6 : 1;
+  can.parts.bottom.position.y = -0.95 * x; can.parts.top.position.y = 0.85 * x;
+  can.parts.tab.position.y = 2.275 + 1.5 * x; can.parts.tab.rotation.set(0.6 * x, 0.8 * x, 0);
+  can.root.children[0].children[2].position.y = 1.11; can.root.children[0].children[3].position.y = 1.11;
+}
 const clock = new THREE.Clock();
 const G = 9;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   if (!drag) { yawVel *= 0.94; state.yaw += yawVel + dt * 0.18 * state.idle; }
+  // scroll: uscita dall'acqua, scomposizione, copertura
+  const vh = innerHeight, sy = clamp01(scrollY / (vh * 0.95));
+  const aTop = anatomyEl.offsetTop, aH = anatomyEl.offsetHeight;
+  const e = clamp01((scrollY - aTop) / (aH - vh));
+  const exp = smooth(0.12, 0.5, e);
+  const Weff = state.W - sy * 7;
+  document.documentElement.style.setProperty('--hero', String(1 - clamp01(sy * 2.2)));
+  document.body.classList.toggle('is-scrolled', sy > 0.15);
+  document.documentElement.style.setProperty('--kick', String(smooth(0.02, 0.1, e)));
+  caps.forEach((c) => { const a = +c.dataset.a, b = +c.dataset.b; c.style.opacity = smooth(a, a + 0.06, e) * (1 - smooth(b - 0.06, b, e)); });
   const bob = Math.sin(t * 1.3) * 0.045 * state.idle;
   const sway = Math.sin(t * 0.9) * 0.025 * state.idle;
   // la lattina e il suo riflesso
-  canA.root.position.set(0, state.y + bob, 0);
-  canA.root.rotation.set(0, state.yaw, state.rz + sway, 'YXZ');
-  canB.root.position.set(0, 2 * state.W - (state.y + bob), 0);
-  canB.root.rotation.set(0, state.yaw, -(state.rz + sway), 'YXZ');
+  const yEff = lerp(state.y + bob, view.ty + (camera.aspect < 1 ? 0.7 : 0), sy), rzEff = (state.rz + sway) * (1 - sy), yawEff = state.yaw + e * Math.PI * 1.4;
+  canA.root.position.set(0, yEff, 0);
+  canA.root.rotation.set(0, yawEff, rzEff, 'YXZ');
+  canB.root.position.set(0, 2 * Weff - yEff, 0);
+  canB.root.rotation.set(0, yawEff, -rzEff, 'YXZ');
   canB.root.scale.set(1, -1, 1);
-  clipPlane.constant = state.W;
+  setExplode(canA, exp); setExplode(canB, exp);
+  clipPlane.constant = Weff;
 
   // camera con scossa all'impatto
   camera.position.set(Math.sin(t * 40) * 0.05 * state.shake, view.ty + Math.cos(t * 47) * 0.08 * state.shake, view.z);
@@ -395,7 +416,7 @@ function frame() {
   camera.updateMatrixWorld();
 
   // livello dell'acqua nello schermo
-  tmp.set(0, state.W, 0).project(camera);
+  tmp.set(0, Weff, 0).project(camera);
   waterMat.uniforms.uLine.value = tmp.y;
   waterMat.uniforms.uTime.value = t;
 
@@ -426,16 +447,37 @@ function frame() {
 
   // galleggianti
   floaters[state.cur].forEach((f) => {
-    f.mesh.position.set(f.slot.x, state.W + 0.02 + Math.sin(t * 1.2 + f.ph) * 0.03, f.slot.z);
+    f.mesh.position.set(f.slot.x, Weff + 0.02 + Math.sin(t * 1.2 + f.ph) * 0.03, f.slot.z);
     f.mesh.rotation.set(Math.PI / 2 - 1.2 + Math.sin(t * 0.8 + f.ph) * 0.08, t * 0.1 + f.ph, 0.2 * f.ph);
   });
 
-  renderer.render(scene, camera);
+  if (scrollY < aTop + aH) renderer.render(scene, camera); // sotto, le sezioni opache coprono il canvas
   requestAnimationFrame(frame);
 }
 function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
+// ---------- frigo: scatola da 12 ----------
+const mix = { arancia: 0, mirtillo: 0 };
+const tray = $('#tray'), addBtn = $('#add'), msg = $('#msg');
+const slots = Array.from({ length: 12 }, () => { const d = document.createElement('div'); d.className = 'slot'; tray.append(d); return d; });
+const total = () => mix.arancia + mix.mirtillo;
+function renderMix() {
+  const order = [...Array(mix.arancia).fill('arancia'), ...Array(mix.mirtillo).fill('mirtillo')];
+  slots.forEach((d, i) => { const k = order[i]; const was = d.dataset.k; d.dataset.k = k || ''; d.classList.toggle('is-full', !!k); if (k) d.style.setProperty('--c', FLAVORS[k].water); if (was !== (k || '')) { d.style.animation = 'none'; d.offsetHeight; d.style.animation = ''; } });
+  $('#n-arancia').textContent = mix.arancia; $('#n-mirtillo').textContent = mix.mirtillo;
+  addBtn.disabled = total() !== 12; msg.textContent = total() + ' / 12';
+}
+document.querySelectorAll('.step button').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.m, d = +b.dataset.d;
+  if (d > 0 && total() >= 12) return; if (d < 0 && mix[k] <= 0) return;
+  mix[k] += d; renderMix();
+}));
+$('#rand').addEventListener('click', () => { while (total() < 12) mix[Math.random() < .5 ? 'arancia' : 'mirtillo']++; renderMix(); });
+addBtn.addEventListener('click', () => { msg.textContent = `Frigo pronto: ${mix.arancia} arancia, ${mix.mirtillo} mirtillo. Prototipo: nessun ordine reale.`; });
+$('#again').addEventListener('click', () => scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' }));
+renderMix();
+
 swapFlavor('arancia');
 requestAnimationFrame(frame);
-window.__tuffo = { state, dive, get tl() { return tl; }, FLAVORS };
+window.__tuffo = { mix, state, dive, get tl() { return tl; }, FLAVORS };
 document.documentElement.classList.add('is-ready');

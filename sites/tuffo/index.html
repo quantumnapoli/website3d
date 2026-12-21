@@ -41,6 +41,38 @@
 
   <footer class="note">Prototipo dimostrativo con brand di fantasia: nessun prodotto reale.</footer>
 
+  <div class="hero-space" id="hero" aria-hidden="true"></div>
+
+  <section class="anatomy" id="anatomy" aria-label="Com'è fatta la lattina">
+    <div class="anatomy__pin">
+      <p class="cap-kicker">Com'è fatta · scorri</p>
+      <article class="cap" data-a="0.42" data-b="0.60"><span>01</span><h2>Linguetta e coperchio</h2><p>Alluminio sottile, una linguetta che si apre con un dito e il suono giusto.</p></article>
+      <article class="cap" data-a="0.58" data-b="0.76"><span>02</span><h2>Il corpo</h2><p>Un'illustrazione botanica avvolta intorno al cilindro, con la condensa di una lattina appena uscita dal frigo.</p></article>
+      <article class="cap" data-a="0.74" data-b="1.01"><span>03</span><h2>Il fondo</h2><p>Bombato, perché regga le bollicine. Poi si riempie, si apre e ci si tuffa.</p></article>
+    </div>
+  </section>
+
+  <section class="fridge" id="fridge">
+    <div class="fridge__in">
+      <p class="eyebrow">Il tuo frigo</p>
+      <h2>Riempi una scatola da 12.</h2>
+      <p class="lede">Scegli quanti di ogni gusto. Il resto lo riempiamo a caso, se vuoi.</p>
+      <div class="tray" id="tray" role="img" aria-label="Scatola da 12 lattine"></div>
+      <div class="mix">
+        <div class="mix__row"><i style="--c:#f08a12"></i><b>Arancia amara</b><div class="step"><button data-m="arancia" data-d="-1" aria-label="Una arancia in meno">−</button><output id="n-arancia">0</output><button data-m="arancia" data-d="1" aria-label="Una arancia in più">+</button></div></div>
+        <div class="mix__row"><i style="--c:#5a4bde"></i><b>Mirtillo</b><div class="step"><button data-m="mirtillo" data-d="-1" aria-label="Un mirtillo in meno">−</button><output id="n-mirtillo">0</output><button data-m="mirtillo" data-d="1" aria-label="Un mirtillo in più">+</button></div></div>
+        <div class="mix__actions"><button class="ghostbtn" id="rand">Riempi a caso</button><button class="solid" id="add" disabled>Aggiungi al frigo</button></div>
+        <p class="mix__msg" id="msg" role="status">0 / 12</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="outro">
+    <h2>Pronto a tuffarti?</h2>
+    <button class="solid" id="again">Rivedi il tuffo</button>
+    <p class="outro__note">Prototipo dimostrativo con brand di fantasia: nessun prodotto reale, nessun ordine.</p>
+  </section>
+
   <noscript><p class="nojs">Serve JavaScript per vedere il tuffo. Gusti: Arancia amara &amp; rosmarino, Mirtillo &amp; limone.</p></noscript>
 </body>
 </html>
