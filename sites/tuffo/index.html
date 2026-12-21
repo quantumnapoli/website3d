@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tuffo — il tuffo nell'acqua (prototipo)</title>
+  <meta name="description" content="Prototipo dimostrativo: la lattina si tuffa nell'acqua a ogni cambio di gusto. Brand di fantasia.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23f08a12'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="ghost" id="ghost" aria-hidden="true">Arancia</div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="logo" href="#" aria-label="Tuffo">tuffo<i>.</i></a>
+    <span class="tag">sparkling botanicals · prototipo</span>
+  </header>
+
+  <main class="copy" id="copy">
+    <p class="kicker">N° <b id="num">01</b> · 330 ml</p>
+    <h1 id="name">Arancia amara</h1>
+    <p class="amp" id="amp">&amp; rosmarino</p>
+    <p class="desc" id="desc">Scorza amara, rosmarino e tante bollicine.</p>
+  </main>
+
+  <nav class="picker" aria-label="Scegli il gusto">
+    <button class="flv is-on" data-f="arancia" aria-pressed="true"><i></i><span>Arancia amara</span></button>
+    <button class="flv" data-f="mirtillo" aria-pressed="false"><i></i><span>Mirtillo</span></button>
+  </nav>
+  <p class="hint">trascina la lattina · scegli un gusto e guarda il tuffo</p>
+
+  <footer class="note">Prototipo dimostrativo con brand di fantasia: nessun prodotto reale.</footer>
+
+  <noscript><p class="nojs">Serve JavaScript per vedere il tuffo. Gusti: Arancia amara &amp; rosmarino, Mirtillo &amp; limone.</p></noscript>
+</body>
+</html>
