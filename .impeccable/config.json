@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/venticento/index.html"
+        ],
+        "createdAt": "2026-12-21T14:43:14.596Z",
+        "reason": "Falso positivo: i titoli vanno da ~44 a 220 px (act1__title, lavori__title, show__title) contro corpo 15-18 px, rapporto ben oltre 1,25x; gerarchia non piatta"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "sites/venticento/index.html"
+        ],
+        "createdAt": "2026-12-21T14:43:14.606Z",
+        "reason": "Scelta da brief: marquee decorativo previsto nella scena Show (README, storyboard); testo aria-hidden e ripetuto, nessun contenuto nascosto; animazione disattivata con prefers-reduced-motion"
       }
     ]
   }
