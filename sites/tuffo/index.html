@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tuffo — soda botanica frizzante (prototipo)</title>
+  <meta name="description" content="Prototipo dimostrativo: quattro lattine che galleggiano, si tuffano e cambiano gusto. Brand di fantasia.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23f2900f'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/label-arancia.jpg">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" id="loader"><span>tuffo<i>.</i></span><div class="loader__bar"><b id="loadbar"></b></div></div>
+
+  <div class="ghost" id="ghost" aria-hidden="true"><span id="ghostw">Arancia</span></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="grab" role="img" aria-label="La lattina: trascinala per agitarla"></div>
+
+  <header class="top">
+    <a class="logo" href="#" aria-label="Tuffo, torna in cima">tuffo<i>.</i></a>
+    <nav class="top__nav">
+      <a href="#anatomy">Com'è fatta</a>
+      <a href="#fridge" class="bag">Frigo <b id="bagN">0</b></a>
+    </nav>
+  </header>
+
+  <section class="ui" aria-live="polite">
+    <p class="kick hui"><i></i>N°<b id="num">01</b> <span>/ 04 — soda botanica frizzante</span></p>
+    <div class="title hui">
+      <h1 id="name">Arancia amara</h1>
+      <p class="amp" id="amp">&amp; rosmarino</p>
+    </div>
+
+    <dl class="card hui">
+      <div class="card__row card__row--wide"><dt>Botanici</dt><dd id="bot">Arancia amara · Rosmarino · Fiori d'arancio</dd></div>
+      <div class="card__row"><dt>Formato</dt><dd>330 ml</dd></div>
+      <div class="card__row"><dt>Bollicine</dt><dd id="fizzW">Vivaci</dd></div>
+    </dl>
+
+    <div class="gauge hui" aria-hidden="true">
+      <svg viewBox="0 0 200 120"><path class="gauge__track" d="M20 105 A80 80 0 0 1 180 105"/><path class="gauge__fill" id="gfill" d="M20 105 A80 80 0 0 1 180 105"/><g id="ticks"></g><g id="needle"><line x1="100" y1="105" x2="100" y2="40"/><circle cx="100" cy="105" r="7"/></g></svg>
+      <div class="gauge__lbl"><span>piatta</span><span>selvaggia</span></div>
+      <p class="gauge__v"><span>Frizzantezza</span><b id="fizzN">0.0</b></p>
+      <p class="gauge__hint">Afferra la lattina e agitala, poi lasciala cadere.</p>
+    </div>
+
+    <p class="desc hui" id="desc">Scorza amara, rosmarino appena colto e tante bollicine.</p>
+    <p class="hint hui">afferra · agita · lascia cadere</p>
+
+    <nav class="picker hui" aria-label="Scegli il gusto" id="picker"></nav>
+    <a class="cta hui" href="#fridge">Riempi il frigo <i>+</i></a>
+  </section>
+
+  <div class="hero-space" aria-hidden="true"></div>
+
+  <section class="anatomy" id="anatomy" aria-label="Com'è fatta la lattina">
+    <div class="anatomy__pin">
+      <p class="cap-kicker">Com'è fatta · scorri</p>
+      <article class="cap" data-a="0.07" data-b="0.47"><span>01</span><h2>L'etichetta</h2><p>Stampata tutto intorno, senza un punto in cui finisce. Srotolata, è un'unica illustrazione botanica lunga quanto il giro della lattina.</p></article>
+      <article class="cap" data-a="0.47" data-b="0.67"><span>02</span><h2>Coperchio e linguetta</h2><p>Il coperchio si aggancia al collo della lattina; la linguetta fa leva sul rivetto e apre con un dito.</p></article>
+      <article class="cap" data-a="0.65" data-b="1.01"><span>03</span><h2>Il fondo bombato</h2><p>La cupola verso l'interno regge la pressione delle bollicine. Poi si richiude tutto e si torna in acqua.</p></article>
+      <div class="part" aria-hidden="true"><i></i><span>Linguetta e rivetto</span></div>
+      <div class="part" aria-hidden="true"><i></i><span>Coperchio</span></div>
+      <div class="part" aria-hidden="true"><i></i><span>Corpo in alluminio</span></div>
+      <div class="part" aria-hidden="true"><i></i><span>Fondo bombato</span></div>
+    </div>
+  </section>
+
+  <section class="fridge" id="fridge">
+    <div class="fridge__in">
+      <p class="eyebrow">Il tuo frigo</p>
+      <h2>Riempi una scatola da 12.</h2>
+      <p class="lede">Scegli quanti di ogni gusto. Il resto lo riempiamo a caso, se vuoi.</p>
+      <div class="tray" id="tray" role="img" aria-label="Scatola da 12 lattine"></div>
+      <div class="mix" id="mix"></div>
+      <div class="mix__actions"><button class="ghostbtn" id="rand">Riempi a caso</button><button class="ghostbtn" id="clear">Svuota</button><button class="solid" id="add" disabled>Aggiungi al frigo</button></div>
+      <p class="mix__msg" id="msg" role="status">0 / 12</p>
+    </div>
+  </section>
+
+  <section class="outro">
+    <h2>Pronto a tuffarti?</h2>
+    <button class="solid" id="again">Rivedi il tuffo</button>
+    <p class="outro__note">Prototipo dimostrativo con brand di fantasia: nessun prodotto reale, nessun ordine.</p>
+  </section>
+
+  <noscript><p class="nojs">Serve JavaScript per vedere le lattine. Gusti: Arancia amara &amp; rosmarino, Mirtillo &amp; limone, Cetriolo &amp; menta, Lampone &amp; rosa.</p></noscript>
+</body>
+</html>
