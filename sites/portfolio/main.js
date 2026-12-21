@@ -13,9 +13,12 @@ document.querySelectorAll('[data-live]').forEach((el) => { el.textContent = site
 /* ---------- griglie progetti: prima collezione (food) e Immersive Collection Vol. 02 ---------- */
 const grid = document.getElementById('grid');
 const grid2 = document.getElementById('grid2');
+const grid3 = document.getElementById('grid3');
 const vol2 = sites.filter((s) => s.collection === 'vol-02');
-const food = sites.filter((s) => s.collection !== 'vol-02');
+const recenti = sites.filter((s) => s.collection === 'nuovi-2026');
+const food = sites.filter((s) => s.collection !== 'vol-02' && s.collection !== 'nuovi-2026');
 if (!vol2.length && grid2) grid2.closest('section').remove();
+if (!recenti.length && grid3) grid3.closest('section').remove();
 const renderCard = (target) => (s, i) => {
   const li = document.createElement('li');
   const live = isLive(s);
@@ -48,6 +51,7 @@ const renderCard = (target) => (s, i) => {
 };
 food.forEach(renderCard(grid));
 if (grid2) vol2.forEach(renderCard(grid2));
+if (grid3) recenti.forEach(renderCard(grid3));
 
 /* ---------- apertura progetto con transizione ---------- */
 function openProject(url, name, accent) {
