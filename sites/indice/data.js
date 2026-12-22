@@ -37,6 +37,21 @@ window.INDICE = {
   ],
   "groups": [
     {
+      "id": "vol4",
+      "short": "Lo fai tu",
+      "title": "Lo fai tu",
+      "lead": "Siti in cui il gesto lo compie chi guarda: si preme, si tocca, si sceglie, si lancia. Brand di fantasia.",
+      "sites": [
+        {
+          "name": "BOTTO",
+          "url": "https://botto-concept.netlify.app",
+          "meta": "Fuochi d'artificio",
+          "color": "#e8a33d",
+          "img": "media/botto.jpg"
+        }
+      ]
+    },
+    {
       "id": "food",
       "short": "Food",
       "title": "Food",

@@ -656,6 +656,23 @@
       },
       "siteId": "fc17852b-36fc-431e-9dc2-925f1f7b4434",
       "url": "https://telaio-flat-depth-concept.netlify.app"
+    },
+    {
+      "slug": "botto",
+      "netlify": "botto-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "BOTTO",
+      "sector": "events",
+      "category": "fuochi d'artificio · brand di fantasia",
+      "concept": "Tocchi il cielo e parte un fuoco che si specchia nel golfo. Sette colpi guidati dallo scroll, parole scritte in fuoco e una partitura per comporre lo spettacolo.",
+      "colors": {
+        "bg": "#0a0d2e",
+        "fg": "#f3e9cf",
+        "accent": "#e8a33d"
+      },
+      "siteId": "b7a5f0ac-04d6-4597-ac84-c2f5a0e97c4d",
+      "url": "https://botto-concept.netlify.app"
     }
   ]
 }
