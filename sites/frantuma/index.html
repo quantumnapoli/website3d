@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FRANTUMA · Frantoio, l’olio lo fai tu</title>
+  <meta name="description" content="Tieni premuto, la macina gira, le olive si aprono e l’olio invade lo schermo. FRANTUMA è un frantoio di fantasia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f1eee5">
+  <meta property="og:title" content="FRANTUMA · Frantoio, l’olio lo fai tu">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="116.153" data-volume="0.16" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><ellipse cx='32' cy='34' rx='20' ry='26' fill='%23a6b80f'/><ellipse cx='25' cy='24' rx='5' ry='8' fill='%23f1eee5'/></svg>">
+  <link rel="preload" href="fonts/gasoek.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <div class="carico" id="carico" role="status" aria-label="Caricamento">
+    <div class="carico__piano"><i class="carico__oliva" id="oliva"></i><b class="carico__linea" id="linea"></b></div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a class="testa__nome" href="#macina">Frantuma</a>
+  </header>
+
+  <main id="top">
+    <section class="s-macina" id="macina">
+      <div class="fermo">
+        <h1 class="s-macina__h">Frantuma</h1>
+        <img class="solo-fermo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="media/fermo-macina.webp" alt="Una macina di granito in piedi schiaccia un mucchio di olive verdi e viola" width="1280" height="720">
+        <div class="premi">
+          <p class="premi__riga">Un frantoio. L’olio lo fai tu.</p>
+          <button class="premi__b" id="premi" type="button" aria-describedby="premiAiuto">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="a" cx="60" cy="60" r="54"/><circle class="b" id="anello" cx="60" cy="60" r="54" pathLength="1"/></svg>
+            <span id="premiT">Tieni<br>premuto</span>
+          </button>
+          <p class="premi__aiuto" id="premiAiuto">oppure scorri</p>
+          <p class="premi__conto" id="conto" hidden><b id="contoN">0</b> <span id="contoT">olive frante</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-olio" id="olio">
+      <h2 class="enorme" data-gl="text" aria-label="Adesso è ovunque"><span><i>Ades</i><i>so è</i></span> <span><i>ovun</i><i>que</i></span></h2>
+      <p class="corpo s-olio__p" data-gl="text">Appena franto è torbido, verde, spesso.<span class="solo-olio"> Passaci sopra: il solco resta un momento, poi si richiude.</span></p>
+      <p class="muro" data-gl="text">Dalla macina esce una pasta. Dalla pasta escono olio e acqua. L’acqua va a fondo. L’olio resta sopra.</p>
+    </section>
+
+    <section class="s-filo" id="filo">
+      <div class="fermo">
+        <video id="video" data-gl="video" muted playsinline preload="none" poster="media/frantoio-poster.jpg" data-src="media/frantoio.mp4" data-mobile="media/frantoio-verticale.mp4" aria-label="Un filo d’olio corre in un canale di pietra verso la camera"></video>
+        <p class="s-filo__a" data-gl="text">Ora cola</p>
+        <p class="s-filo__b" data-gl="text" data-carta>Un canale nella pietra, un po’ di pendenza. Il resto lo fa il peso.</p>
+      </div>
+    </section>
+
+    <section class="s-mesi" id="raccolti">
+      <div class="fermo">
+        <h2 class="s-mesi__h" data-gl="text">Tre olive, tre oli</h2>
+        <p class="mese" data-gl="text" data-z="2">Ottobre</p>
+        <p class="mese m-nov" data-gl="text" data-z="2">Novembre</p>
+        <p class="mese m-dic" data-gl="text" data-z="2">Dicembre</p>
+        <div class="scheda"><p data-gl="text"><b>Oliva verde.</b> Erba tagliata, carciofo crudo, pizzica in gola.</p><p data-gl="text">Per fagioli, zuppe, bistecca.</p></div>
+        <div class="scheda"><p data-gl="text"><b>Metà e metà.</b> Mandorla, foglia di pomodoro, un amaro breve.</p><p data-gl="text">Per insalate, verdure, uova.</p></div>
+        <div class="scheda"><p data-gl="text"><b>Oliva nera.</b> Mela matura, burro, quasi dolce.</p><p data-gl="text">Per pesce, maionese, torte.</p></div>
+        <div class="scelta" role="group" aria-label="Scegli il raccolto">
+          <button type="button" data-m="0" aria-pressed="true"><i></i>Ott</button>
+          <button type="button" data-m="1" aria-pressed="false"><i></i>Nov</button>
+          <button type="button" data-m="2" aria-pressed="false"><i></i>Dic</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-pane" id="pane">
+      <figure class="f-ulivo"><img data-gl="img" src="media/ulivo.webp" alt="Un ulivo vecchio, con il tronco ritorto e i rami carichi di olive" width="1000" height="1250" loading="lazy" decoding="async"></figure>
+      <h2 class="grande t-ulivo" data-gl="text">Parte da qui</h2>
+      <p class="corpo c-ulivo" data-gl="text">Si pettinano i rami, le olive cadono nelle reti. Le foglie si tolgono dopo.</p>
+      <figure class="f-mani"><img data-gl="img" src="media/mani.webp" alt="Due mani aperte piene di olive verdi e viola" width="1200" height="1500" loading="lazy" decoding="async"></figure>
+      <p class="corpo c-mani" data-gl="text">Verdi e viola sullo stesso ramo. Si frangono insieme, il giorno stesso.</p>
+      <figure class="f-pane"><img data-gl="img" src="media/pane.webp" alt="Una fetta di pane bruciacchiato con olio verde e sale grosso, su un piatto bianco" width="1200" height="1500" loading="lazy" decoding="async"></figure>
+      <h2 class="grande t-pane" data-gl="text">Finisce qui</h2>
+      <p class="corpo c-pane" data-gl="text">Pane bruciato appena, sale grosso, olio di oggi.</p>
+    </section>
+
+    <section class="s-bott" id="bottiglia">
+      <div class="fermo">
+        <h2 class="s-bott__h"><span>Tutto</span> <span>qui</span> <span>dentro</span></h2>
+        <img class="solo-fermo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="media/fermo-bottiglia.webp" alt="Una bottiglia di vetro piena d’olio verde con l’etichetta Frantuma" width="900" height="1125" loading="lazy">
+        <div class="s-bott__fine" id="fine">
+          <p id="fineT">L’hai fatto tu.</p>
+          <button class="rifallo" id="rifallo" type="button">Rifallo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">FRANTUMA è un frantoio di fantasia: nomi, testi e immagini sono inventati per questo concept, nessun olio è in vendita. Foto e video generati con Higgsfield. Musica di chatblanc, suoni di prosoundfx (Envato Elements). Caratteri Gasoek One e Familjen Grotesk (SIL Open Font License).</footer>
+</body>
+</html>

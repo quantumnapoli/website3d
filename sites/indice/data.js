@@ -55,6 +55,13 @@ window.INDICE = {
           "meta": "Treno notte",
           "color": "#c79a4b",
           "img": "media/vagone.jpg"
+        },
+        {
+          "name": "FRANTUMA",
+          "url": "https://frantuma-concept.netlify.app",
+          "meta": "Frantoio",
+          "color": "#a9b80a",
+          "img": "media/frantuma.jpg"
         }
       ]
     },

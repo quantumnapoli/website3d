@@ -690,6 +690,23 @@
       },
       "siteId": "e4040f30-d94e-40e4-b964-b98fe074608c",
       "url": "https://vagone-concept.netlify.app"
+    },
+    {
+      "slug": "frantuma",
+      "netlify": "frantuma-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "FRANTUMA",
+      "sector": "food",
+      "category": "frantoio · brand di fantasia",
+      "concept": "Tieni premuto e la macina schiaccia le olive: l'olio invade lo schermo, deforma i testi e alla fine riempie la bottiglia.",
+      "colors": {
+        "bg": "#f3f1ea",
+        "fg": "#1d2410",
+        "accent": "#a9b80a"
+      },
+      "siteId": "7440597d-155a-4552-8aa7-450ce94a9c00",
+      "url": "https://frantuma-concept.netlify.app"
     }
   ]
 }
