@@ -49,3 +49,9 @@ Note tecniche:
   sequenza resta nello stesso ordine.
 - Verifica: `scripts/test-sites.mjs --only=porcobrado` e contact sheet dello scroll (un frame ogni 3% di progresso)
   su desktop 1440×900 e iPhone 13, con Chrome (H.264) e un server con supporto Range (lo scrub del video lo richiede).
+
+## Musica (Envato Elements)
+
+- Traccia: **Smoky Soul** di SnowMusicStudio, Envato Elements, licenza di progetto «Porcobrado concept» (ID `30e53dae-f54b-4a64-b416-f8323932cdf5`).
+- `media/music.mp3`: loop senza giunture (coda sfumata nell'inizio), volume 0.16 (`data-volume`), `data-loop` pari alla durata del loop.
+- Sostituisce il vecchio loop sintetico condiviso; non vanno usate tracce generate con l'AI.

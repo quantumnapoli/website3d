@@ -167,3 +167,9 @@ https://puok-landing-202606.netlify.app/ Dovresti inserire questo all'interno de
   misura e la stessa posizione del primo fotogramma del video. Da rifinire, eventualmente:
   - in `explode` la camera arretra più del previsto (vedi le note di regia);
   - le foto ufficiali dei panini sono a 682 px: nelle card più grandi si vede il limite di risoluzione.
+
+## Musica (Envato Elements)
+
+- Traccia: **Cosmic** di alexshulgin, Envato Elements, licenza di progetto «Puok concept» (ID `6c5e8a80-93ab-413b-9870-c88d34a1bed8`).
+- `media/music.mp3`: loop senza giunture (coda sfumata nell'inizio), volume 0.16 (`data-volume`), `data-loop` pari alla durata del loop.
+- Sostituisce il vecchio loop sintetico condiviso; non vanno usate tracce generate con l'AI.

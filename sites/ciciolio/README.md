@@ -62,3 +62,9 @@ Scroll dell'hero (parole FARINA / ACQUA / TEMPO, condensazione nell'impasto) e s
 Registrazioni Playwright, desktop 1440×900 e iPhone 13 (un fotogramma ogni 0,3 s da 0 a 5 s, più gli scroll
 dell'hero): nessun frame bianco o nero. Il video si vede dal primo paint e i testi sono leggibili sugli scrim.
 Testati anche movimento ridotto e scroll durante l'intro.
+
+## Musica (Envato Elements)
+
+- Traccia: **Feel Good** di SFmusic, Envato Elements, licenza di progetto «Ciciolio concept» (ID `e65b062c-9b64-409d-9606-713dd06abbd4`).
+- `media/music.mp3`: loop senza giunture (coda sfumata nell'inizio), volume 0.16 (`data-volume`), `data-loop` pari alla durata del loop.
+- Sostituisce il vecchio loop sintetico condiviso; non vanno usate tracce generate con l'AI.
