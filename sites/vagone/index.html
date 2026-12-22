@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VAGONE, treno notte</title>
+  <meta name="description" content="Il treno corre, la fiancata si alza e si vedono dentro le carrozze. Scegline una, entra e guarda il finestrino passare dal tramonto all'alba.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2a0a10">
+  <meta property="og:title" content="VAGONE, treno notte">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="168.196" data-volume="0.14" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%234a0a14'/><rect x='10' y='18' width='44' height='22' rx='8' fill='none' stroke='%23d9a24e' stroke-width='4'/><path d='M8 48h48' stroke='%23d9a24e' stroke-width='4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=Stint+Ultra+Condensed&family=Stint+Ultra+Expanded&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <div class="attesa" id="attesa" role="status" aria-label="Caricamento">
+    <div class="attesa__tab" aria-hidden="true">
+      <p class="attesa__riga"><span>19:40</span><span class="attesa__dest">ALTABRINA</span><span>Bin. 3</span></p>
+      <div class="attesa__binario"><i id="attesaBarra"></i></div>
+      <p class="attesa__nota" id="attesaNota">Treno in composizione</p>
+    </div>
+  </div>
+
+  <div class="film" id="film"><video id="video" muted playsinline preload="auto" poster="media/treno-poster.jpg" aria-hidden="true" tabindex="-1"></video></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a class="testa__nome" href="#partenza">VAGONE</a>
+    <div class="ora" aria-hidden="true">
+      <svg viewBox="0 0 100 100" id="quadrante"><circle cx="50" cy="50" r="46" fill="#f3ead8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#c8954a" stroke-width="5"/><g id="tacche" stroke="#23110f"></g><path id="lancettaH" d="M50 56V26" stroke="#23110f" stroke-width="7" stroke-linecap="round"/><path id="lancettaM" d="M50 58V14" stroke="#23110f" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="50" r="5" fill="#8d1626"/></svg>
+      <span class="ora__cifre" id="cifre">19:40</span>
+    </div>
+  </header>
+
+  <nav class="linea" aria-label="Fermate">
+    <div class="linea__filo"><i id="lineaFatta"></i><b id="lineaTreno"></b></div>
+    <ol id="fermate">
+      <li><a href="#partenza" data-f="0"><span>19:40</span> Portomiglio</a></li>
+      <li><a href="#treno" data-f="1"><span>20:15</span> Cala Brace</a></li>
+      <li><a href="#ristorante" data-f="2"><span>21:05</span> Pian delle Vele</a></li>
+      <li><a href="#bar" data-f="3"><span>00:40</span> Valdilume</a></li>
+      <li><a href="#cabina" data-f="4"><span>06:05</span> Lago Cenere</a></li>
+      <li><a href="#arrivo" data-f="5"><span>07:12</span> Altabrina</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="partenza" id="partenza">
+      <div class="partenza__fisso">
+        <h1 class="titolo" id="titolo" aria-label="VAGONE"><span aria-hidden="true">V</span><span aria-hidden="true">A</span><span aria-hidden="true">G</span><span aria-hidden="true">O</span><span aria-hidden="true">N</span><span aria-hidden="true">E</span></h1>
+        <div class="partenza__sotto" id="sotto">
+          <p class="partenza__frase">Treno notte. Parte al tramonto da Portomiglio e arriva ad Altabrina quando fa giorno.</p>
+          <p class="partenza__scorri" aria-hidden="true">Scorri per partire</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="treno" id="treno" aria-label="Il treno in sezione">
+      <div class="treno__fisso" id="presa">
+        <h2 class="durata" id="durata"><span>Undici ore</span> <span>e trentadue minuti</span></h2>
+        <div class="cartello" id="cartello">
+          <p class="cartello__num" id="cNum">Carrozza 1</p>
+          <h3 id="cNome">Corridoio</h3>
+          <p class="cartello__testo" id="cTesto">Passatoia, passamano d'ottone, cinque porte numerate.</p>
+          <button type="button" class="tasto" id="cEntra">Entra</button>
+        </div>
+        <p class="gesto" id="gesto"><i aria-hidden="true"></i>Trascina il treno. Tocca una carrozza per entrare.</p>
+        <div class="sceltacar" id="sceltacar" role="group" aria-label="Carrozze">
+          <button type="button" data-c="0">Corridoio</button><button type="button" data-c="1">Cabine</button><button type="button" data-c="2">Bar</button><button type="button" data-c="3">Ristorante</button>
+        </div>
+      </div>
+      <div class="statica"><img src="media/sezione.jpg" alt="Il treno di profilo con le fiancate alzate: si vedono le carrozze ammobiliate" loading="lazy" width="1600" height="900"></div>
+    </section>
+
+    <section class="dentro" id="dentro" aria-label="Dentro le carrozze">
+      <div class="ancora" id="ristorante"></div><div class="ancora" id="bar"></div><div class="ancora" id="cabina"></div>
+      <div class="dentro__fisso">
+        <button type="button" class="tirante" id="tirante" role="slider" aria-label="Tendina" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></button>
+        <button type="button" class="presalamp" data-l="0" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="presalamp" data-l="1" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="presalamp" data-l="2" tabindex="-1" aria-hidden="true"></button>
+
+        <article class="talloncino" data-stanza="ristorante">
+          <div class="statica finta" style="--p:url(media/tramonto.webp)"><img src="media/ristorante.webp" alt="Tavolo apparecchiato davanti al finestrino, fuori il mare al tramonto" loading="lazy" width="1920" height="1086"></div>
+          <p class="talloncino__sopra">Carrozza 4 <span>21:05</span></p>
+          <h2>Ristorante</h2>
+          <p>Quattro tavoli, uno per finestrino. Si cena con il sole che scende in mare.</p>
+        </article>
+        <article class="talloncino" data-stanza="bar">
+          <div class="statica finta" style="--p:url(media/notte.webp)"><img src="media/bar.webp" alt="Banco bar in marmo verde, bottiglie ai lati del finestrino, fuori la luna sulle colline" loading="lazy" width="1920" height="1086"></div>
+          <p class="talloncino__sopra">Carrozza 3 <span>00:40</span></p>
+          <h2>Bar</h2>
+          <p>Cinque sgabelli e un pianoforte. Spegni le lampade: resta la luna.</p>
+        </article>
+        <article class="talloncino" data-stanza="cabina">
+          <div class="statica finta" style="--p:url(media/alba.webp)"><img src="media/cabina.webp" alt="Cabina con letto e poltrona, fuori le montagne innevate all'alba" loading="lazy" width="1920" height="1086"></div>
+          <p class="talloncino__sopra">Carrozza 2 <span>06:05</span></p>
+          <h2>Cabina</h2>
+          <p>Il letto guarda il finestrino. Alza la tendina quando vuoi svegliarti.</p>
+        </article>
+        <div class="comandi" id="comandi">
+          <button type="button" id="cLampada" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l3 8H5zM12 12v7M8 20h8"/></svg><span>Lampada</span></button>
+          <button type="button" id="cTenda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M6 4v9h12V4M12 13v4"/><circle cx="12" cy="19" r="1.8"/></svg><span>Tendina</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="arrivo" id="arrivo" aria-labelledby="arrivoT">
+      <div class="arrivo__fisso">
+        <h2 id="arrivoT" class="arrivo__t">Altabrina, 07:12</h2>
+        <div class="feritoia" aria-hidden="true"></div>
+        <div class="stampa" id="stampa">
+          <div class="biglietto" id="biglietto" tabindex="0" role="button" aria-label="Biglietto: premi Invio per obliterarlo">
+            <div class="biglietto__carta" id="carta">
+              <div class="bg__testa"><strong>VAGONE</strong><span>Treno notte</span><span>N. 0712</span></div>
+              <div class="bg__tratta"><p><small>Da</small><b>Portomiglio</b><em>19:40</em></p><p><small>A</small><b>Altabrina</b><em>07:12</em></p></div>
+              <dl class="bg__posto"><div><dt>Carrozza</dt><dd id="bCar">2</dd></div><div><dt>Ambiente</dt><dd id="bAmb">Cabina</dd></div><div><dt>Posto</dt><dd id="bPos">21</dd></div></dl>
+              <p class="bg__nota">Biglietto dimostrativo, non valido per il viaggio.</p>
+              <p class="bg__timbro" id="timbro" aria-hidden="true">Obliterato<br><span>07:12</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="banco">
+          <div class="banco__riga" role="radiogroup" aria-label="Carrozza" id="bCarrozze">
+            <button type="button" role="radio" aria-checked="true" data-a="cabina">Cabina</button><button type="button" role="radio" aria-checked="false" data-a="ristorante">Ristorante</button><button type="button" role="radio" aria-checked="false" data-a="bar">Bar</button>
+          </div>
+          <div class="banco__posti" role="radiogroup" aria-label="Posto" id="bPosti"></div>
+          <button type="button" class="tasto tasto--pieno" id="oblitera">Oblitera</button>
+        </div>
+        <p class="sr-only" id="stato" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">VAGONE è un marchio di fantasia: treno, fermate, orari e biglietto sono inventati per questo progetto dimostrativo. Non si vendono viaggi e non si raccolgono dati.</footer>
+</body>
+</html>

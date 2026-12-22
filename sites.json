@@ -673,6 +673,23 @@
       },
       "siteId": "b7a5f0ac-04d6-4597-ac84-c2f5a0e97c4d",
       "url": "https://botto-concept.netlify.app"
+    },
+    {
+      "slug": "vagone",
+      "netlify": "vagone-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "VAGONE",
+      "sector": "travel",
+      "category": "treno notte · brand di fantasia",
+      "concept": "Il treno corre e si apre in sezione: scegli la carrozza, ci entri, e dal finestrino passa la notte, dal tramonto all'alba.",
+      "colors": {
+        "bg": "#2a0c14",
+        "fg": "#f2e6d2",
+        "accent": "#c79a4b"
+      },
+      "siteId": "e4040f30-d94e-40e4-b964-b98fe074608c",
+      "url": "https://vagone-concept.netlify.app"
     }
   ]
 }

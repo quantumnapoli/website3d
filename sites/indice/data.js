@@ -48,6 +48,13 @@ window.INDICE = {
           "meta": "Fuochi d'artificio",
           "color": "#e8a33d",
           "img": "media/botto.jpg"
+        },
+        {
+          "name": "VAGONE",
+          "url": "https://vagone-concept.netlify.app",
+          "meta": "Treno notte",
+          "color": "#c79a4b",
+          "img": "media/vagone.jpg"
         }
       ]
     },
