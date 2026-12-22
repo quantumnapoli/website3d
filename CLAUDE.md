@@ -10,6 +10,8 @@ Il settore e il brand non sono noti finché il committente non passa il progetto
 2. `sites/<slug>/README.md`: il prompt e i dati del singolo progetto (è la base di tutto per quel sito).
 3. `docs/BRIEF.md`: regole operative (brand, stack, asset Higgsfield, test, deploy, autovalutazione).
 
+Per l'ispirazione visiva consulta anche i siti elencati in `docs/ISPIRAZIONE.md` (tra cui https://vibeui.online).
+
 Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 
 ## Come nasce un nuovo sito
