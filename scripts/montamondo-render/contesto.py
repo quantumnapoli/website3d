@@ -79,11 +79,14 @@ elif ID=='tajmahal':
     for s in(-1,1): lastra(1.6*m_,86*m_,.02,.012,semplice('bo',(.86,.8,.8)),s*5.6*m_,-100*m_,0,.003) if 0 else lastra(1.6*m_,50*m_,.02,.012,BIA,s*5.6*m_,-80*m_,.003); lastra(50*m_,44*m_,.014,.008,PR,s*42*m_,-81*m_,.004)
     alberi([(s*10.5,-62-9*k) for s in(-1,1) for k in range(5)],[3],11,ALB); alberi([(s*(26+13*q),-66-14*k) for s in(-1,1) for q in range(4) for k in range(3)],[0,1,2],8,ALB)
     persone(70,lambda:(rnd.choice((-1,1))*rnd.uniform(6.5,14),-rnd.uniform(56,104)))
-    INQ=dict(d=8.1,z=1.05,y=-13*m_,el=.17,a0=.55,a1=-.22,f=1.1)
+    INQ=dict(d=8.8,z=1.05,y=-13*m_,el=.17,a0=.55,a1=-.22,f=1.1)
 else:
     lastra(218*m_,152*m_,.16,.004,acqua(lin('#a3dccf'),.06,12,.8)); ALB=semplice('alb',lin('#dcebe6'),.9)
     persone(70,lambda:(rnd.uniform(-60,75),rnd.choice((rnd.uniform(49,53),-rnd.uniform(49,53)))),4.0); persone(30,lambda:(rnd.uniform(-86,-60),rnd.uniform(-34,34)),9)
     VE=semplice('ve',(.9,.92,.91),.6)
     for x,y,a in((60,-66,.4),(-10,-69,.9),(98,-52,.2)):
         me=bpy.data.meshes.new('vl'); me.from_pydata([(0,-4,.6),(0,5,.6),(0,0,1.6),(0,0,17),(0,-5,2),(0,4,2),(1.6,0,.9),(-1.6,0,.9),(0,-6,1.2)],[],[(3,4,2),(3,2,5),(0,6,1),(0,1,7),(8,6,0),(8,0,7),(8,6,1,7)]); me.materials.append(VE); o=bpy.data.objects.new('vl',me); o.scale=(m_,)*3; o.rotation_euler[2]=a; o.location=(x*m_,y*m_,0); sc.collection.objects.link(o)
+    GENTE=[o for o in sc.collection.objects if o.name.startswith('pe')]
+    def vivo(t):
+        for o in GENTE: o.hide_render=bool(t/.7<(.12 if o.location.z<5*m_ else .26))
     INQ=dict(d=7.9,z=.62,el=.24,a0=-.75,a1=.2,f=1.1)

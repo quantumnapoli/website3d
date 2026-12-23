@@ -324,7 +324,7 @@ function sydney(m, n) {
   const pianta = [[-92, -48], [-60, -56], [40, -56], [86, -40], [92, -18], [92, 22], [84, 44], [40, 58], [-60, 58], [-92, 48]];
   const zolla = (k, y, h, f) => { const s = new THREE.Shape(); pianta.forEach(([x, z], j) => (j ? s.lineTo(x * k, z * k) : s.moveTo(x * k, z * k))); return new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(Math.PI / 2).translate(f, y + h, 0); };
   K.pezzo([[zolla(1, 0, 4, 0), 'pietra']], { f: 0, o: 0, off: V(0, -10, 0), rot: V(0, 0, 0) });
-  K.pezzo([[zolla(0.9, 4, 5, 3), 'chiaro'], ...[...Array(26).keys()].map((j) => [cassa(1.4, 2.4, 0.4, -48 + j * 4, 5.2, 52), 'vetro', 0])], { f: 0, o: 0.25, off: V(0, 26, 0), rot: V(0, 0, 0) });
+  K.pezzo([[zolla(0.9, 4.12, 4.88, 3), 'chiaro'], ...[...Array(26).keys()].map((j) => [cassa(1.4, 2.4, 0.4, -48 + j * 4, 5.2, 52), 'vetro', 0])], { f: 0, o: 0.25, off: V(0, 26, 0), rot: V(0, 0, 0) });
   for (let j = 0; j < 9; j++) K.pezzo([[cassa(3.2, 1 + j * 0.9, 78, -87 + j * 3.1, 4, 0), j % 2 ? 'chiaro' : 'pietra']], { f: 0, o: 0.5 + j * 0.05 });
   const sfera = (P, T, B) => { // centro della sfera di raggio RS che passa per i tre punti, dalla parte interna
     const a = T.clone().sub(P), b = B.clone().sub(P), nn = a.clone().cross(b), l2 = nn.lengthSq(), c = nn.clone().cross(a).multiplyScalar(b.lengthSq()).add(b.clone().cross(nn).multiplyScalar(a.lengthSq())).divideScalar(2 * l2);

@@ -14,7 +14,8 @@ for k,p in enumerate(J['P']):
         v=np.frombuffer(B,'f4',g['nv']*3,g['v']).reshape(-1,3).astype('f8')*SC; i=np.frombuffer(B,'u4',g['ni'],g['i']).reshape(-1,3); vs.append(np.c_[v[:,0],-v[:,2],v[:,1]]); fs.append(i+o); o+=len(v)
         if g['t'] not in ms: ms.append(g['t'])
         mi+=[ms.index(g['t'])]*len(i)
-    v=np.concatenate(vs); f=np.concatenate(fs); me=bpy.data.meshes.new(f'p{k}'); me.from_pydata(v.tolist(),[],f.tolist())
+    v=np.concatenate(vs); zb=v[:,2]; zb[zb<zb.min()+1e-5]+=.0012+.0007*(k%5);  # le basi non coincidono mai con ciò che sta sotto
+    f=np.concatenate(fs); me=bpy.data.meshes.new(f'p{k}'); me.from_pydata(v.tolist(),[],f.tolist())
     for t in ms: me.materials.append(MAT[t])
     me.polygons.foreach_set('material_index',mi); ob=bpy.data.objects.new(f'p{k}',me); sc.collection.objects.link(ob)
     bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=2e-6); bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=1e-6); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()

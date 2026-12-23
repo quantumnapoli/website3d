@@ -31,7 +31,7 @@ export const MONUMENTI = [
     frase: 'Tutto simmetrico: il basamento, i quattro portali, la grande cupola, i quattro minareti.',
     fatti: [['Lato del basamento', '95 m'], ['Minareti', 'oltre 40 m'], ['Rivestimento', 'marmo bianco']],
     c: '#e04a86', testo: '#b4225e', scuro: '#6d0f37', chiaro: '#fbd3e1', pietra: '#f7b9cf',
-    largo: 224, terra: 0.66, mob: 1.12, corpo: 0.86,
+    largo: 243, terra: 0.647, mob: 1.16, corpo: 0.8,
     fasi: [['Il basamento', 0], ['I portali', 0.12], ['La cupola', 0.45], ['I padiglioni', 0.6], ['I minareti', 0.75]],
   },
   {
