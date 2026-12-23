@@ -910,6 +910,23 @@
       },
       "siteId": "07299075-3d09-418b-ab0b-cae71efc2170",
       "url": "https://serrapiana-concept.netlify.app"
+    },
+    {
+      "slug": "solino",
+      "netlify": "solino-concept",
+      "collection": "vol-06",
+      "status": "live",
+      "name": "SOLINO",
+      "sector": "fashion",
+      "category": "camicie fatte a mano · brand di fantasia",
+      "concept": "Quattro camicie piegate scorrono in orizzontale; ne apri una, si spiega in 3D e finisce addosso al modello. Poi scrivi le tue iniziali e le vedi ricamate.",
+      "colors": {
+        "bg": "#c9793f",
+        "fg": "#14161c",
+        "accent": "#c9793f"
+      },
+      "siteId": "4cd7c01b-bfef-437c-821a-11f7b12a5741",
+      "url": "https://solino-concept.netlify.app"
     }
   ]
 }

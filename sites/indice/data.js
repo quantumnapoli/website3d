@@ -37,6 +37,21 @@ window.INDICE = {
   ],
   "groups": [
     {
+      "id": "vol6",
+      "short": "Marchi nuovi",
+      "title": "Marchi nuovi",
+      "lead": "Marchi inventati da zero: nome, prodotto, voce e sito.",
+      "sites": [
+        {
+          "name": "SOLINO",
+          "url": "https://solino-concept.netlify.app",
+          "meta": "Camicie fatte a mano",
+          "color": "#c9793f",
+          "img": "media/solino.jpg"
+        }
+      ]
+    },
+    {
       "id": "vol5",
       "short": "Dieci mestieri",
       "title": "Dieci mestieri",
