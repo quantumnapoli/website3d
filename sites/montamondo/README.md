@@ -12,11 +12,19 @@ Copiamo l'animazione di Valico, Almeno la presentazione dei prodotti Enni crea 5
 oguno avra un colore diverso
 ```
 
+Correzione del committente dopo la prima versione, testuale:
+
+```
+No, allora, devi togliere questo 3D dietro che fa veramente cagare. Le immagini devono essere molto più fighe, non devono esserci pezzi così volanti con la torre già creata.
+
+Sistemalo, però. Una buona base, ma devi fare un qualcosa di veramente eccezionale.
+```
+
 ## Dati del progetto
 
 - **Brand**: Montamondo (nome di fantasia, da confermare). **Settore**: `culture`. Nessun ente ufficiale coinvolto.
-- **Asset**: nessuno generato o acquistato. Tutto il 3D è codice. Font Archivo variabile (OFL), ospitato nel sito.
-- L'immagine di riferimento ha dato l'idea dei pezzi sospesi; impaginazione, testi e modelli sono originali.
+- **Asset**: nessuno comprato né generato con l'AI. I modelli sono disegnati in codice e fotografati con un motore di render (Cycles). Font Archivo variabile (OFL), ospitato nel sito.
+- L'immagine di riferimento ha dato l'idea del montaggio; impaginazione, testi e modelli sono originali.
 
 ### Dati verificati
 
@@ -32,18 +40,20 @@ Prima di un uso commerciale: verificare i diritti d'immagine (il Colosseo è ben
 
 ## Concept
 
-- **Da Valico**: nome gigante in lettere 3D che sale da sotto, soggetto davanti, dati ai lati, frecce e barra in basso.
-- **Di nuovo**: lo scroll monta il monumento. Puntini = il monumento che verrà; ogni pezzo che arriva spegne i suoi puntini. Gru e ponteggi lavorano e poi si smontano.
-- **Passaggio**: i pezzi si staccano, restano i puntini, che volano a disegnare il monumento successivo cambiando colore.
-- **Colori**: Eiffel rosso ferro, Colosseo ocra, Tower Bridge blu, Taj Mahal rosa, Opera House verde acqua.
-- **Gesti**: scorrere (avanti e indietro), «Tieni premuto per smontarlo», trascinare per girare, scegliere dalla barra.
+- **Modelli da vetrina**: ogni monumento è una miniatura su basetta con alberi, persone e acqua, fotografata su bianco. Un colore per monumento: Eiffel rosso ferro, Colosseo ocra, Tower Bridge blu, Taj Mahal rosa, Opera House verde acqua.
+- **Apertura**: i cinque modelli finiti, sospesi e in lieve movimento, con una frase che dice cosa si fa.
+- **Cantiere**: con lo scroll il terreno vuoto si riempie da terra verso l'alto. Nessun pezzo vola: niente parte prima di ciò che lo regge. Ponteggi che salgono e poi spariscono; alla fine il Tower Bridge si apre e passa un battello.
+- **Contatore**: i metri mostrati sono l'altezza costruita in quel fotogramma, calcolata dal modello (`quote.js`).
+- **Passaggio**: un modello esce di lato ed entra il terreno vuoto del successivo.
+- **Gesti**: scorrere avanti e indietro, «Tieni premuto per smontarlo», scegliere dalla barra.
 - **Finale**: i cinque insieme nella stessa scala.
 
 ## Tecnica
 
-- `monumenti.js`: geometrie in metri, raccolte in pezzi. `scena.js`: il moto dei pezzi è nel vertex shader (dati in una texture), un solo disegno per monumento. `main.js`: regia. `dati.js`: testi, colori, inquadrature.
-- Con `prefers-reduced-motion` o senza WebGL2 resta l'elenco illustrato (`?nowebgl` per provarlo). `?subito` salta l'entrata.
-- Le immagini in `media/` sono scatti del modello (`__M.foto(i)` in locale).
+- 64 fotogrammi per monumento: `media/g/` (1400 px) e `media/p/` (telefono, 860 px). Si scaricano un monumento alla volta e se ne decodifica solo una finestra intorno a quello mostrato.
+- `main.js`: regia. `dati.js`: testi, colori, misure. Nessun WebGL nella pagina.
+- I sorgenti dei modelli e dei render stanno in `scripts/montamondo-render/` (vedi il suo README).
+- Con `prefers-reduced-motion` resta l'elenco illustrato (`?fermo` per provarlo). `?subito` salta l'entrata.
 
 ## Verifiche
 
