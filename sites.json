@@ -893,6 +893,23 @@
       },
       "siteId": "625e6a3a-c087-4d36-b687-deac81a087e1",
       "url": "https://lentiggine-concept.netlify.app"
+    },
+    {
+      "slug": "serrapiana",
+      "netlify": "serrapiana-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "PASTIFICIO SERRAPIANA",
+      "sector": "food",
+      "category": "pastificio · brand di fantasia",
+      "concept": "Scegli il disco di bronzo, tieni premuto per far uscire la pasta e tagliala: la lunghezza decide formato, minuti e sugo.",
+      "colors": {
+        "bg": "#fdf8ea",
+        "fg": "#1b2d3f",
+        "accent": "#f3c04b"
+      },
+      "siteId": "07299075-3d09-418b-ab0b-cae71efc2170",
+      "url": "https://serrapiana-concept.netlify.app"
     }
   ]
 }

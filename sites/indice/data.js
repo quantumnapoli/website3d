@@ -104,6 +104,13 @@ window.INDICE = {
           "meta": "Occhiali da sole",
           "color": "#f27a1a",
           "img": "media/lentiggine.jpg"
+        },
+        {
+          "name": "PASTIFICIO SERRAPIANA",
+          "url": "https://serrapiana-concept.netlify.app",
+          "meta": "Pastificio",
+          "color": "#f3c04b",
+          "img": "media/serrapiana.jpg"
         }
       ]
     },
