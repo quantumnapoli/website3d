@@ -3,88 +3,212 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MANTECA — Gelato di stagione, sei mesi sei gusti</title>
-  <meta name="description" content="MANTECA, concept dimostrativo di una gelateria artigianale: sei gusti, uno per mese, mantecati con la spatola. Il mese si scioglie, arriva il gusto successivo.">
+  <title>Manteca, gelateria artigianale: gelato con ingredienti di stagione</title>
+  <meta name="description" content="Manteca, gelateria artigianale (sito dimostrativo): sei gusti di stagione, dalla fragola di aprile al fondente di gennaio, in cono, coppetta o vaschetta.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f4ead8">
-  <meta property="og:title" content="MANTECA — Sei mesi, sei gusti">
-  <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f6b7c1'/><path d='M14 30c0-10 8-16 18-16s18 6 18 16z' fill='%23fff7ea'/><path d='M17 32h30l-4 22H21z' fill='%234a1220'/></svg>">
-  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="_shared/vendor/gsap.min.js" defer></script>
-  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
-  <script src="_shared/vendor/lenis.min.js" defer></script>
-  <script type="module" src="main.js"></script>
+  <meta property="og:title" content="Manteca, gelateria artigianale: gelato con ingredienti di stagione">
+  <meta property="og:image" content="./media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f4ead8'/><circle cx='32' cy='23' r='15' fill='%23d92f47'/><path d='M17 28h30L32 60z' fill='%23d9a05b'/></svg>">
+  <link rel="preload" href="./fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./_shared/engine/base.css">
+  <link rel="stylesheet" href="./style.css">
+  <noscript><style>.loader{display:none}</style></noscript>
+  <script src="./_shared/vendor/gsap.min.js" defer></script>
+  <script src="./_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="./_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="./main.js"></script>
 </head>
-<body data-no-webgl>
-  <a class="skip" href="#gusti">Vai ai gusti</a>
+<body data-pagina="home" data-gusto="">
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
 
-  <!-- CARICAMENTO: il termometro della vetrina scende fino alla temperatura giusta -->
   <div class="loader" id="loader" aria-hidden="true">
-    <p class="loader__temp"><span id="ldT">+20</span><small>°</small></p>
+    <p class="loader__nome">manteca</p>
+    <p class="loader__msg">Gelateria artigianale</p>
     <div class="loader__bar"><i id="ldBar"></i></div>
-    <p class="loader__msg">La vetrina scende a temperatura</p>
   </div>
 
-  <!-- palco fisso: due fondi con la parola gigante (il secondo taglia il primo da destra), ingredienti e i sei coni -->
-  <div class="scena" id="scena" aria-hidden="true"></div>
+  <!-- onda di gelato (WebGL): #gl sta tra lo sfondo e i contenuti, #velo sopra tutto nei passaggi di pagina -->
+  <canvas id="gl" class="onda" aria-hidden="true"></canvas>
+  <canvas id="velo" class="onda" aria-hidden="true"></canvas>
+  <div id="volo" aria-hidden="true"></div>
+  <p class="sr-only" id="annuncio" aria-live="polite"></p>
 
   <header class="nav" id="nav">
-    <a class="nav__logo" href="#banco" aria-label="Manteca, torna su">manteca</a>
-    <nav class="nav__links" aria-label="Sezioni">
-      <a href="#banco">Il banco</a>
-      <a href="#gusti">I mesi</a>
+    <a class="nav__logo" href="./" data-inizio aria-label="Manteca, gelateria artigianale: pagina iniziale"><b>manteca</b><span>Gelateria artigianale</span></a>
+    <button class="nav__menu" id="menu" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav class="nav__voci" id="voci" aria-label="Menu principale">
+      <a href="./#gusti">I gusti</a>
+      <a href="./#come">Come lo facciamo</a>
+      <a href="./#formati">Cono, coppetta, vaschetta</a>
+      <a class="nav__cta" href="./#dove">Vieni a trovarci</a>
     </nav>
-    <p class="nav__note">Concept</p>
   </header>
 
-  <main id="top">
-    <!-- 1. BANCO: i sei coni in vetrina, a ventaglio -->
-    <section class="banco" id="banco" aria-label="Manteca">
-      <h1 class="sr-only">MANTECA, gelateria artigianale: il gelato si fa girando</h1>
-      <p class="banco__kicker">Gelateria artigianale · un gusto per mese</p>
-      <p class="banco__claim">Il gelato <em>si fa girando.</em></p>
-      <div class="banco__foot">
-        <p>Mantecare vuol dire lavorare la miscela mentre gela. Qui ogni mese ha il suo gusto e il suo cono: scorri e la vetrina si apre, uno alla volta.</p>
-        <a class="banco__down" href="#gusti"><span>Scorri i mesi</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-      </div>
-    </section>
-
-    <!-- 2-3. MESI: palco pinnato; lo scroll porta un cono al centro e lo scambia col successivo -->
-    <section class="gusti" id="gusti" aria-label="I gusti del calendario">
-      <div class="hud" id="hud">
-        <div class="hud__l">
-          <p class="hud__n"><span id="hMese">Aprile</span> · <b id="hN">01</b><span class="hud__of">/06</span></p>
-          <h2 class="hud__nome"><span class="mask"><span id="hNome">Fragola</span></span></h2>
-          <p class="hud__frase"><span class="mask"><span id="hFrase"></span></span></p>
-          <p class="hud__cono" id="hCono"></p>
-          <p class="hud__testo" id="hTesto"></p>
-          <ul class="hud__ingr" id="hIngr"></ul>
-        </div>
-        <div class="hud__r">
-          <div class="dial" id="dial">
-            <svg viewBox="0 0 200 200" class="dial__ring" aria-hidden="true">
-              <defs><path id="ringPath" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"/></defs>
-              <text><textPath href="#ringPath">Temperatura di vetrina · Mantecato oggi · Temperatura di vetrina · Mantecato oggi ·</textPath></text>
-            </svg>
-            <p class="dial__t"><span id="hTemp">-12</span>°</p>
+  <div id="vista">
+    <div class="sfondo" id="sfondo" aria-hidden="true"><p class="sfondo__w" id="parola"></p></div>
+    <div class="piano piano--dietro" id="dietro" aria-hidden="true"></div>
+    <div class="piano piano--davanti" id="davanti" aria-hidden="true"></div>
+    <main id="contenuto">
+      <div class="binario" id="binario">
+        <section class="hero" id="inizio" aria-label="Manteca, gelateria artigianale">
+          <div class="hero__testo">
+            <h1>Gelato artigianale con ingredienti di stagione</h1>
+            <p>Sei gusti, dalla fragola di aprile al cioccolato fondente di gennaio. In cono, coppetta o vaschetta.</p>
+            <p class="hero__azioni"><a class="btn" href="#gusti">Scopri i gusti <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a><a class="link" href="#dove">Vieni a trovarci</a></p>
           </div>
-          <p class="hud__base" id="hBase">Sorbetto</p>
-        </div>
-        <div class="hud__bar">
-          <button class="rbtn" type="button" id="prev" aria-label="Mese precedente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-          <ol class="mesi" id="mesi" aria-label="Scegli il mese"></ol>
-          <button class="rbtn" type="button" id="next" aria-label="Mese successivo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-        </div>
+          <div class="hero__coni" id="ventaglio">
+            <a href="gusti/fragola/" data-k="fragola" aria-label="Gelato alla fragola: apri la pagina"><img class="" src="./media/cono-fragola.webp" width="643" height="1400" alt="" decoding="async"></a>
+            <a href="gusti/albicocca/" data-k="albicocca" aria-label="Gelato all’albicocca: apri la pagina"><img class="" src="./media/cono-albicocca.webp" width="609" height="1400" alt="" decoding="async"></a>
+            <a href="gusti/menta/" data-k="menta" aria-label="Gelato alla menta: apri la pagina"><img class="" src="./media/cono-menta.webp" width="570" height="1400" alt="" decoding="async"></a>
+            <a href="gusti/fico/" data-k="fico" aria-label="Gelato al fico: apri la pagina"><img class="" src="./media/cono-fico.webp" width="492" height="1400" alt="" decoding="async"></a>
+            <a href="gusti/nocciola/" data-k="nocciola" aria-label="Gelato alla nocciola: apri la pagina"><img class="" src="./media/cono-nocciola.webp" width="662" height="1400" alt="" decoding="async"></a>
+            <a href="gusti/fondente/" data-k="fondente" aria-label="Gelato al fondente: apri la pagina"><img class="" src="./media/cono-fondente.webp" width="535" height="1400" alt="" decoding="async"></a>
+          </div>
+        </section>
+        <section class="gusti" id="gusti" aria-label="I gusti">
+          <div class="gusti__palco" id="palco">
+            <article class="gusto" data-i="0" style="--ink:#4a1220;--bg:#f6b7c1;--forte:#8f1d30">
+              <p class="gusto__mese">Aprile<span>Sorbetto</span></p>
+              <h2>Fragola</h2>
+              <p class="gusto__riga">Sorbetto di fragole mature, zucchero e limone. Senza latte.</p>
+              <a class="btn" href="gusti/fragola/" data-k="fragola">Scopri la fragola <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+            </article>
+            <article class="gusto" data-i="1" style="--ink:#3b1504;--bg:#f7a548;--forte:#a34a0c">
+              <p class="gusto__mese">Giugno<span>Sorbetto</span></p>
+              <h2>Albicocca</h2>
+              <p class="gusto__riga">Sorbetto di albicocche ben mature, passate con la buccia. Senza latte.</p>
+              <a class="btn" href="gusti/albicocca/" data-k="albicocca">Scopri l’albicocca <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+            </article>
+            <article class="gusto" data-i="2" style="--ink:#12331f;--bg:#bfe0c6;--forte:#174a2c">
+              <p class="gusto__mese">Luglio<span>Crema</span></p>
+              <h2>Menta fresca</h2>
+              <p class="gusto__riga">Latte e panna con foglie di menta in infusione e scaglie di fondente.</p>
+              <a class="btn" href="gusti/menta/" data-k="menta">Scopri la menta <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+            </article>
+            <article class="gusto" data-i="3" style="--ink:#fbe7f1;--bg:#5e2b4f;--forte:#3d1733">
+              <p class="gusto__mese">Agosto<span>Crema</span></p>
+              <h2>Fico</h2>
+              <p class="gusto__riga">Crema di latte con fichi neri cotti piano, serviti con un filo di miele.</p>
+              <a class="btn" href="gusti/fico/" data-k="fico">Scopri il fico <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+            </article>
+            <article class="gusto" data-i="4" style="--ink:#2c1808;--bg:#cda880;--forte:#6b3f1b">
+              <p class="gusto__mese">Ottobre<span>Crema</span></p>
+              <h2>Nocciola</h2>
+              <p class="gusto__riga">Crema di latte con pasta di nocciole tostate e macinate in laboratorio.</p>
+              <a class="btn" href="gusti/nocciola/" data-k="nocciola">Scopri la nocciola <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+            </article>
+            <article class="gusto" data-i="5" style="--ink:#1d130f;--bg:#cfe0ee;--forte:#2a1610">
+              <p class="gusto__mese">Gennaio<span>Sorbetto</span></p>
+              <h2>Cioccolato fondente</h2>
+              <p class="gusto__riga">Cacao e cioccolato fondente sciolti in acqua. Cremoso, ma senza latte.</p>
+              <a class="btn" href="gusti/fondente/" data-k="fondente">Scopri il fondente <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+            </article>
+            <ol class="mesi" id="mesi" aria-label="Vai a un gusto">
+              <li><button type="button" data-i="0" aria-label="Fragola, Aprile"><i style="background-image:url(media/macro-fragola.webp)"></i><span>Apr</span></button></li>
+              <li><button type="button" data-i="1" aria-label="Albicocca, Giugno"><i style="background-image:url(media/macro-albicocca.webp)"></i><span>Giu</span></button></li>
+              <li><button type="button" data-i="2" aria-label="Menta fresca, Luglio"><i style="background-image:url(media/macro-menta.webp)"></i><span>Lug</span></button></li>
+              <li><button type="button" data-i="3" aria-label="Fico, Agosto"><i style="background-image:url(media/macro-fico.webp)"></i><span>Ago</span></button></li>
+              <li><button type="button" data-i="4" aria-label="Nocciola, Ottobre"><i style="background-image:url(media/macro-nocciola.webp)"></i><span>Ott</span></button></li>
+              <li><button type="button" data-i="5" aria-label="Cioccolato fondente, Gennaio"><i style="background-image:url(media/macro-fondente.webp)"></i><span>Gen</span></button></li>
+            </ol>
+          </div>
+        </section>
       </div>
-    </section>
-  </main>
 
-  <footer class="foot">
-    <p class="concept-note">Concept dimostrativo: MANTECA è un marchio di fantasia, non una gelateria reale. I gusti seguono la stagione della frutta in Italia; coni e ingredienti sono immagini fotorealistiche generate con Higgsfield e scontornate, non foto di prodotti in vendita. Font Fraunces e Manrope (SIL Open Font License).</p>
-  </footer>
+      <section class="vetrina" id="vetrina" aria-labelledby="tVetrina">
+        <h2 id="tVetrina">Tutti i gusti</h2>
+        <ul class="vaschette">
+          <li><a class="carta" href="gusti/fragola/" data-k="fragola" style="--bg:#f6b7c1;--ink:#4a1220">
+            <span class="carta__gelato" style="background-image:url(media/macro-fragola.webp)"></span>
+            <img class="carta__cono" src="./media/cono-fragola.webp" width="643" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Fragola</b><small>Aprile, sorbetto</small></span>
+          </a></li>
+          <li><a class="carta" href="gusti/albicocca/" data-k="albicocca" style="--bg:#f7a548;--ink:#3b1504">
+            <span class="carta__gelato" style="background-image:url(media/macro-albicocca.webp)"></span>
+            <img class="carta__cono" src="./media/cono-albicocca.webp" width="609" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Albicocca</b><small>Giugno, sorbetto</small></span>
+          </a></li>
+          <li><a class="carta" href="gusti/menta/" data-k="menta" style="--bg:#bfe0c6;--ink:#12331f">
+            <span class="carta__gelato" style="background-image:url(media/macro-menta.webp)"></span>
+            <img class="carta__cono" src="./media/cono-menta.webp" width="570" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Menta fresca</b><small>Luglio, crema</small></span>
+          </a></li>
+          <li><a class="carta" href="gusti/fico/" data-k="fico" style="--bg:#5e2b4f;--ink:#fbe7f1">
+            <span class="carta__gelato" style="background-image:url(media/macro-fico.webp)"></span>
+            <img class="carta__cono" src="./media/cono-fico.webp" width="492" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Fico</b><small>Agosto, crema</small></span>
+          </a></li>
+          <li><a class="carta" href="gusti/nocciola/" data-k="nocciola" style="--bg:#cda880;--ink:#2c1808">
+            <span class="carta__gelato" style="background-image:url(media/macro-nocciola.webp)"></span>
+            <img class="carta__cono" src="./media/cono-nocciola.webp" width="662" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Nocciola</b><small>Ottobre, crema</small></span>
+          </a></li>
+          <li><a class="carta" href="gusti/fondente/" data-k="fondente" style="--bg:#cfe0ee;--ink:#1d130f">
+            <span class="carta__gelato" style="background-image:url(media/macro-fondente.webp)"></span>
+            <img class="carta__cono" src="./media/cono-fondente.webp" width="535" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Cioccolato fondente</b><small>Gennaio, sorbetto</small></span>
+          </a></li>
+        </ul>
+      </section>
+
+      <section class="come" id="come" aria-labelledby="tCome">
+        <div class="come__fermo">
+          <div class="come__testo">
+            <h2 id="tCome">Come lo facciamo</h2>
+            <ol class="passi">
+              <li><b>Si prepara la frutta</b><span>La laviamo, la tagliamo e la frulliamo. Per le creme si parte da latte e panna.</span></li>
+              <li><b>Si fa la miscela</b><span>Frutta e zucchero si mescolano. Qui il gelato è ancora un liquido freddo.</span></li>
+              <li><b>Si manteca</b><span>Una pala gira la miscela mentre gela: entra un po’ d’aria e il gelato diventa cremoso. Questo è mantecare.</span></li>
+              <li><b>Si serve</b><span>Va in vetrina a circa 13 gradi sotto zero e si serve con la spatola.</span></li>
+            </ol>
+          </div>
+          <div class="vasca" id="vasca" aria-hidden="true">
+            <canvas id="vascaGl"></canvas>
+            <i class="vasca__pala" id="pala"></i>
+            <img class="vasca__f" src="media/i-fragola.webp" alt="" loading="lazy"><img class="vasca__f" src="media/i-fragola-meta.webp" alt="" loading="lazy"><img class="vasca__f" src="media/i-fragola.webp" alt="" loading="lazy"><img class="vasca__f" src="media/i-fragola-meta.webp" alt="" loading="lazy"><img class="vasca__f" src="media/i-fragola.webp" alt="" loading="lazy">
+          </div>
+        </div>
+      </section>
+
+      <section class="formati" id="formati" aria-labelledby="tFormati">
+        <svg class="cola" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" style="color:#4a1220"><path fill="currentColor" d="M0 0H1200V22C1186 24 1180 30 1170 30 1156 30 1152 20 1138 22 1122 25 1126 58 1110 58 1095 58 1099 26 1082 23 1052 17 1032 32 1002 30 984 29 986 44 972 44 958 44 960 27 940 25 912 22 902 36 884 36 868 36 872 78 854 78 836 78 842 32 822 28 790 21 772 34 742 32 726 31 728 50 714 50 700 50 703 28 684 26 650 22 630 36 602 34 584 33 588 66 570 66 553 66 558 30 538 27 508 22 490 34 462 32 446 31 446 42 434 42 421 42 424 27 404 25 372 21 356 36 330 35 312 34 318 72 300 72 283 72 288 31 268 28 236 23 220 33 194 32 178 31 182 52 168 52 154 52 158 28 138 26 106 22 92 34 66 33 50 32 52 46 40 46 28 46 30 26 0 24Z"/></svg>
+        <h2 id="tFormati">Cono, coppetta o vaschetta</h2>
+        <div class="formati__tre">
+          <article class="formato">
+            <div class="formato__img formato__img--coni"><img class="" src="./media/cono-nocciola.webp" width="662" height="1400" alt="" decoding="async" loading="lazy"><img class="" src="./media/cono-menta.webp" width="570" height="1400" alt="" decoding="async" loading="lazy"><img class="" src="./media/cono-albicocca.webp" width="609" height="1400" alt="" decoding="async" loading="lazy"></div>
+            <h3>Cono</h3><p>Cialda classica, al cacao, nera o con il bordo di cioccolato.</p>
+          </article>
+          <article class="formato">
+            <div class="formato__img formato__img--coppetta"><span class="palla palla--menta"></span><span class="palla palla--fragola"></span><svg viewBox="0 0 300 190" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#e3cfae"/><stop offset=".22" stop-color="#fffaf0"/><stop offset=".7" stop-color="#f7ead2"/><stop offset="1" stop-color="#cdb48e"/></linearGradient><clipPath id="cc"><path d="M12 14Q150 44 288 14L256 170Q150 192 44 170Z"/></clipPath></defs><g clip-path="url(#cc)"><rect width="300" height="190" fill="url(#cg)"/><path d="M0 104Q150 136 300 104V200H0Z" fill="#d92f47" opacity=".94"/><path d="M0 104Q150 136 300 104V200H0Z" fill="url(#cg)" opacity=".22" style="mix-blend-mode:multiply"/><text x="150" y="98" text-anchor="middle" class="cup">manteca</text></g><path d="M12 14Q150 44 288 14" fill="none" stroke="#fffdf8" stroke-width="9" stroke-linecap="round"/><path d="M12 19Q150 49 288 19" fill="none" stroke="#b99b70" stroke-opacity=".45" stroke-width="1.5"/></svg></div>
+            <h3>Coppetta</h3><p>Due gusti vicini, da mangiare con la paletta.</p>
+          </article>
+          <article class="formato">
+            <div class="formato__img formato__img--vaschetta"><div class="vaschetta"><i style="background-image:url(media/macro-fragola.webp)"></i><i style="background-image:url(media/macro-nocciola.webp)"></i><i style="background-image:url(media/macro-fondente.webp)"></i></div></div>
+            <h3>Vaschetta</h3><p>Più gusti insieme, da portare a casa.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="dove" id="dove" aria-labelledby="tDove">
+        <div class="dove__testo">
+          <h2 id="tDove">Vieni a trovarci</h2>
+          <p>Scegli un gusto e te lo teniamo da parte al banco.</p>
+          <form class="ordine" id="ordine">
+            <fieldset><legend class="sr-only">Scegli il gusto</legend>
+              <div class="ordine__gusti"><label><input type="radio" name="gusto" value="fragola" checked><span><i style="background-image:url(media/macro-fragola.webp)"></i>Fragola</span></label><label><input type="radio" name="gusto" value="albicocca"><span><i style="background-image:url(media/macro-albicocca.webp)"></i>Albicocca</span></label><label><input type="radio" name="gusto" value="menta"><span><i style="background-image:url(media/macro-menta.webp)"></i>Menta</span></label><label><input type="radio" name="gusto" value="fico"><span><i style="background-image:url(media/macro-fico.webp)"></i>Fico</span></label><label><input type="radio" name="gusto" value="nocciola"><span><i style="background-image:url(media/macro-nocciola.webp)"></i>Nocciola</span></label><label><input type="radio" name="gusto" value="fondente"><span><i style="background-image:url(media/macro-fondente.webp)"></i>Fondente</span></label></div>
+            </fieldset>
+            <button class="btn" type="submit">Prova la prenotazione</button>
+            <p class="ordine__esito" id="esito" role="status">Pulsante dimostrativo: non inviamo nessun dato.</p>
+          </form>
+          <dl class="dove__dati"><div><dt>Indirizzo</dt><dd>Qui va quello della gelateria</dd></div><div><dt>Orari</dt><dd>Qui vanno i giorni e le ore di apertura</dd></div></dl>
+        </div>
+        <div class="dove__cono" id="doveCono" aria-hidden="true"><img class="" src="./media/cono-fragola.webp" width="643" height="1400" alt="" decoding="async" loading="lazy"></div>
+        <div class="dove__gelato" id="doveGelato" aria-hidden="true" style="background-image:url(media/macro-fragola.webp)"></div>
+      </section>
+    </main>
+    <footer class="foot"><p class="concept-note">Sito dimostrativo: Manteca è una gelateria di fantasia. Gusti, ingredienti e allergeni sono esempi. Le immagini di coni e ingredienti sono generate, non sono foto di prodotti in vendita. Font Fraunces e Manrope (SIL Open Font License).</p></footer>
+  </div>
 </body>
 </html>

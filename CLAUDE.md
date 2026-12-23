@@ -43,7 +43,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `docs/COLLECTION-VOL3.md`: **Flat Depth Collection Vol. 03** (VANO, PILA, TONDO, ECO, NUVOLA, MAZZO, FUCINA, ORBITA, LUME, PIEGA, BRINA, MINIMA):
   siti piatti con profondità simulata a partire da riferimenti del committente. Deroghe: niente video, 3D simulato (WebGL solo dove
   serve), brand di fantasia, immagini generate con Higgsfield quando servono.
-- `docs/COLLECTION-VOL4.md`: **Collection Vol. 04 «Lo fai tu»** (FRANTUMA, BOTTO, VAGONE, SPARECCHIA): siti in cui il visitatore compie
+- `docs/COLLECTION-VOL4.md`: **Collection Vol. 04 «Lo fai tu»** (FRANTUMA, PIROTECNICA SANTELMO, NOTTE EXPRESS, BIRILLANDO): siti in cui il visitatore compie
   il gesto (preme, tocca, sceglie, lancia). Brand di fantasia; contiene la regola su come usare i riferimenti di Scrolltide.
 - `shared/engine/flat/`: motore della collezione Vol. 03 (puntatore con variante touch, piani `[data-depth]`, inclinazione,
   progresso di sezione, loader). Non importa Three.js; i siti senza canvas WebGL mettono `data-no-webgl` su `<body>`.
@@ -69,6 +69,8 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 
 ## Regole fisse
 
+- **Regola dei tre secondi** (`docs/BRIEF.md` §13): la prima schermata fa capire subito che attività è e cosa vende, con una frase
+  concreta, il prodotto grande e gli elementi che fluttuano. Niente slogan enigmatici. Vale più di ogni effetto.
 - Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.
 - Musica ed effetti sonori: **solo da Envato Elements** tramite il suo MCP, royalty-free e con licenza intestata al
   progetto (`download_stock_item` con `project_name`). Mai generati con l'AI. Dettagli in `docs/BRIEF.md` §5bis.
