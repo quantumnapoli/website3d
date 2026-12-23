@@ -38,7 +38,7 @@ qui non c'è galleria, c'è un prodotto solo che si trasforma.
 | Apertura | Le quattro camicie piegate si aprono a ventaglio e fluttuano, con bottoni sospesi. Una frase dice che cosa si vende. |
 | Orizzontale | Fusione dei nostri due migliori: **Tondo** (prodotto più veloce del foglio, gira mentre scorre) e **Valico** (nome gigante, il mondo cambia colore). In più: bordo delle stanze a punta di colletto e una cucitura che si cuce, con l'ago, man mano che si scorre. |
 | Apertura della camicia | La camicia si volta di 90°, poi si spiega davvero in 3D: prima il fondo, poi le maniche. |
-| Addosso | La camicia va sul modello e la foto si apre dal petto. Gli altri tre colori entrano dal centro, come una fila di bottoni. |
+| Addosso | La camicia va sul modello e la ripresa si apre dal petto. Quattro video reali, uno per colore, avanzano con lo scorrimento: il bianco si infila e si abbottona, il celeste si chiude davanti all’obiettivo, il nero si sistema, il blu è già in ufficio. Gli altri tre colori entrano dal centro, come una fila di bottoni. |
 | A mano | Taglio con le forbici; bottone cucito in macro, legato allo scorrimento. |
 | Iniziali | Chi guarda scrive le sue iniziali e le vede ricamate: due caratteri, cinque fili, quattro tele. |
 | Misure, ordine | Cinque misure disegnate sulla camicia; ordine dimostrativo. |
@@ -47,7 +47,14 @@ Da ogni stanza «Apri la camicia» porta all'apertura con quel colore. Senza Web
 
 **Tecnica**: `scena.js`, maglia fitta con la foto sopra; il vertex shader l'avvolge su cilindri lungo tre linee di piega. I quattro colori
 derivano da **una sola foto** bianca, ritinta: stessa piega, stessa luce. Il taschino dell'originale è stato tolto per coerenza con la piegata.
-Le etichette nel collo erano vuote: il marchio è stato inserito dopo. I modelli indossano camicie già di quel colore: **nessuna foto di persona è stata ritoccata**.
+Le etichette nel collo erano vuote: il marchio è stato inserito dopo. I modelli indossano camicie già di quel colore: **nessuna ripresa di persona è stata ritoccata**, solo tagliata nel formato.
+
+## Richiesta successiva del committente
+
+> Usa video Envato
+
+Fatto per il passaggio «addosso». Per la camicia che si apre da sola Envato non ha riprese adatte (solo mani che piegano camicie a quadri o magliette):
+lì resta l’apertura 3D. Il testo che segue vale solo se un giorno si vorranno riprese generate.
 
 ## Quando ci saranno i crediti: 2 generazioni per camicia, poi il 3D
 
@@ -61,23 +68,28 @@ Da fare **solo dopo il via del committente**. Preventivo da chiedere allo strume
    and settles the collar, then looks at the camera. Plain <room colour> studio, soft side light. No cuts, no text, no logo.*
 3. **3D**: modello della camicia piegata da `piegata-<colore>`, da far girare con il dito nelle quattro stanze al posto dell'immagine.
 
-Le due clip prendono il posto di `scena.disegna` tra il 42% e il 73% del palco (`FA` in `main.js`); nastro, foto e testi restano come sono.
+Le due clip prendono il posto di `scena.disegna` tra il 33% e il 58% del palco (`FA` in `main.js`); nastro, foto e testi restano come sono.
 
 ## Materiali e licenze (Envato Elements, progetto «Solino», 23/12/2026)
 
 | File | Elemento | Licenza |
 |---|---|---|
 | `piegata-*`, `aperta-*`, `polso-*`, `dettaglio-*`, `bottone.webp` | foto 7a9a3b58-237d-444f-95f2-1f75b7269559 | 350bbd32-4e70-4bb5-8095-85fe2640e0a3 |
-| `uomo-bianco*` | foto c4110b3e-8f3d-49e6-a521-f4110a2c59d3 | fc8dca04-a064-4f57-91d9-714e98ee6b84 |
-| `uomo-blu*` | foto 739d120d-649e-44cc-8b47-3e3a9190db9d | d6d0fe2f-0448-417e-9545-79f330209f62 |
-| `uomo-celeste*` | foto f268a453-2882-4590-8d1c-593ed7743c1c | 67f76072-e19d-43d3-b2ab-e60924f27a69 |
-| `uomo-nero*` | foto 38ed0d16-4341-439d-bf8e-78d07f7556f3 | 1e38823e-83ce-4afd-8a62-f525a6eac480 |
+| `uomo-bianco*` (video e fermi immagine) | video 4107bb20-6ad3-4e7e-a369-4f1f051dfe69 | 569a19e8-3025-475a-9949-d23b7a61a7c3 |
+| `uomo-blu*` (video e fermi immagine) | video 88584d2c-0986-47d7-ba6e-a9a7b473bad0 | 136152fc-eeb7-4e34-947d-46d8bf51e796 |
+| `uomo-celeste*` (video e fermi immagine) | video 46749dcd-fcf6-4c4b-aefa-3b423fa3863e | fc1f44b8-16af-4d9f-b798-f1dc92327a96 |
+| `uomo-nero*` (video e fermi immagine) | video c52c93ac-07d4-493c-8880-184dfff61cde | 4083b3e4-e954-45b5-846a-0e37caa0daa1 |
 | `bottone*.mp4` | video 8abf076b-12b0-45e8-8edf-2fdf655a2180 | 718e00bf-005d-471b-872f-fcef2152cc16 |
 | `taglio.mp4` | video 1a6aded3-695a-4ba3-a1f9-e72d1f19f7ea | c5b7eab6-b182-415b-831f-7e8a78ec024e |
 | `music.mp3` | «Italian Luxury Deep» 3ebf894d-0645-468f-b18f-7c31930ea8fb | 3f9f4cf6-10b4-4fe5-be37-2c93f436a4da |
 | `sfx-apri.mp3` | «Short Sleeve Shirt Unfold» 3fc924c1-5085-44fe-b156-0558c392eca5 | 22ac732e-2650-498b-9c08-c3361513f3a8 |
 
+Le quattro foto dei modelli usate nella prima versione (licenze dello stesso progetto) non sono più nel sito.
+
 ## Verifiche
+
+Video dei modelli: `scripts/check-video.sh` non trova tagli né dissolvenze; l’unico salto segnalato, a 2 s nel bianco, è la manica che passa davanti
+all’obiettivo, controllato fotogramma per fotogramma. Provati nel browser partendo da ognuno dei quattro colori, su desktop e telefono emulato.
 
 Test automatico superato su desktop e mobile; aperture, scelte colore, iniziali e ordine provati nel browser. Nessun fotogramma fuori posto durante l’apertura.
 Non verificati: fluidità su telefono reale, Safari/iOS, ascolto dell’audio.
