@@ -48,6 +48,13 @@ window.INDICE = {
           "meta": "Acquario",
           "color": "#ff8a66",
           "img": "media/abissea.jpg"
+        },
+        {
+          "name": "CAFFÈ PORTANERA",
+          "url": "https://portanera-concept.netlify.app",
+          "meta": "Torrefazione",
+          "color": "#a5461a",
+          "img": "media/portanera.jpg"
         }
       ]
     },

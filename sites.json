@@ -757,6 +757,23 @@
       },
       "siteId": "051152ce-ead1-4c79-9817-6fb74382782d",
       "url": "https://abissea-concept.netlify.app"
+    },
+    {
+      "slug": "portanera",
+      "netlify": "portanera-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "CAFFÈ PORTANERA",
+      "sector": "coffee",
+      "category": "torrefazione · brand di fantasia",
+      "concept": "I chicchi cadono al rallentatore, poi tieni premuto e li tosti tu, dal verde al quasi nero: al rilascio scopri che gusto hanno e come berli.",
+      "colors": {
+        "bg": "#f3f0e7",
+        "fg": "#1b1511",
+        "accent": "#a5461a"
+      },
+      "siteId": "d4861512-c210-4bd7-8379-5ecacb2cdaf2",
+      "url": "https://portanera-concept.netlify.app"
     }
   ]
 }
