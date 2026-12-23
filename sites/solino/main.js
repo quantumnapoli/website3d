@@ -6,7 +6,7 @@ const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [..
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mor = (t) => t * t * (3 - 2 * t), tra = (a, b, v) => lim((v - a) / (b - a));
 const stretto = () => innerWidth / innerHeight < 0.8;
 
-/* t/b: testo e fondo della stanza; d: tinta della tela; r: proporzioni del video (desktop, telefono);
+/* t/b: testo e fondo della stanza; d: tinta della tela;
    m: dove cadono collo (x, top) e spalle (in larghezze) nel primo fotogramma; cap: quando compare il testo, in parte di video */
 const CAMICIE = {
   bianco: { nome: 'Bianco', la: 'bianca', hex: '#f4f5f7', b: '#174438', t: '#ffffff', d: '#eef0f3', titolo: 'La prima da avere.', testo: 'Sta sotto la giacca, con la cravatta o con il collo aperto.', lente: 'Collo alla francese, con le punte larghe', uomo: 'Va bene con qualsiasi giacca.', ct: '#fff', vel: '#12201f', cap: 0.12, m: [[0.69, 0.4, 0.42], [0.47, 0.4, 0.9]] },
@@ -14,7 +14,7 @@ const CAMICIE = {
   celeste: { nome: 'Celeste', la: 'celeste', hex: '#96c1e8', b: '#6d1f2c', t: '#ffffff', d: '#8fbbe2', titolo: 'Quella che metti più spesso.', testo: 'Facile con tutto: giacca blu, maglione, maniche arrotolate.', lente: 'Polso tondo, chiuso da un bottone', uomo: 'Un bottone aperto, senza cravatta.', ct: '#14161c', vel: '#8fb0d6', cap: 0.5, m: [[0.55, 0.05, 1], [0.55, 0.05, 2]] },
   nero: { nome: 'Nero', la: 'nera', hex: '#1c1d21', b: '#c3cbd0', t: '#14161c', d: '#18191d', titolo: 'Per la sera.', testo: 'Senza cravatta. Chiusa fino in cima, oppure con un bottone aperto.', lente: 'Bottoni grigi, cuciti a mano uno per uno', uomo: 'Tutta nera, dal collo ai polsi.', ct: '#fff', vel: '#4d1a17', cap: 0.06, m: [[0.455, 0.25, 0.33], [0.47, 0.26, 0.76]] },
 };
-const NOMI = Object.keys(CAMICIE), BASE = ['nero', 'celeste', 'blu', 'bianco'];
+const NOMI = Object.keys(CAMICIE);
 
 /* suono della camicia che si apre */
 const suono = new Audio('media/sfx-apri.mp3'); suono.preload = 'auto'; suono.volume = 0.55; let ultimo = 0;
@@ -59,9 +59,10 @@ function punto(k) { // k 0..1 lungo il nastro
   c.rect.setAttribute('width', a.x); gsap.set(c.ago, { x: a.x + c.ago.offsetWidth, y: base + a.y, rotation: Math.atan2(b.y - a.y, b.x - a.x) * 57.3 - 7, transformOrigin: '0% 50%' });
 }
 
-/* palco: un solo progresso muove nastro, apertura e uomini */
-const FA = { nastro: 0.334, apri: 0.524, veste: 0.579 }; // confini delle fasi
-let ordine = [...BASE], scena = null, stato = { p: 0, q: 0, vel: 0, px: 0, py: 0, tpx: 0, tpy: 0, on: false }, stPalco = null, sfregato = false;
+/* palco: quattro capitoli in fila, uno per colore. In ognuno la camicia arriva di lato, si ferma, si apre, viene indossata.
+   FA: confini delle fasi dentro il capitolo; il primo salta l'arrivo, perché la stanza è già lì */
+const FA = { arriva: 0.18, sosta: 0.29, apri: 0.55, veste: 0.63 }, TOT = 4 - FA.arriva, prog = (i, f) => (i + f - FA.arriva) / TOT;
+let scena = null, stato = { p: 0, q: 0, vel: 0, px: 0, py: 0, tpx: 0, tpy: 0, on: false }, stPalco = null, sfregato = false;
 const lettere = $$('.stanza', dietro).map((s) => $$('.stanza__nome i', s)), lenti = $$('.lente'), figure = Object.fromEntries($$('.uomo').map((u) => [u.dataset.c, u]));
 const px = (p) => stPalco.start + (stPalco.end - stPalco.start) * p;
 function meta(n) { // dove deve arrivare la camicia aperta per cadere addosso all'uomo della foto
@@ -73,40 +74,41 @@ const film = Object.fromEntries(NOMI.map((n) => [n, { v: figure[n].querySelector
 const vesti = (n) => { const f = film[n]; f.v.poster = `media/uomo-${n}${stretto() ? '-m' : ''}.webp`; };
 const carica = (n) => { const f = film[n]; if (f.su) return; f.su = true; f.v.src = `media/uomo-${n}${stretto() ? '-m' : ''}.mp4`; f.v.preload = 'auto'; f.v.load(); const pr = f.v.play(); if (pr) pr.then(() => f.v.pause()).catch(() => {}); }; // play e pausa: su iPhone serve per avere i fotogrammi
 const proietta = () => NOMI.forEach((n) => { const { v, t, vivo } = film[n]; if (!vivo || v.seeking || v.readyState < 2) return; const d = v.duration - 0.05, x = t * d; if (Math.abs(v.currentTime - x) > 0.02) v.currentTime = x; });
+const stanzeD = $$('.stanza', dietro), stanzeA = $$('.stanza', davanti);
 function palco(p) {
-  const A = innerWidth; stato.p = p;
-  if (p < FA.nastro - 0.004 && ordine[0] !== 'nero') ordine = [...BASE];
-  /* nastro: ogni stanza si ferma un attimo al centro */
-  const k = tra(0, FA.nastro, p) * 3, i = Math.min(2, Math.floor(k)), f = k - i, q = p >= FA.nastro ? 3 : i + mor(tra(0.2, 0.86, f)) * 0.92 + f * 0.08; stato.q = q;
-  gsap.set([dietro, davanti], { x: -q * A });
-  lettere.forEach((ll, n) => { const d = n - q; if (Math.abs(d) < 1.2) ll.forEach((l, j) => gsap.set(l, { x: d * A * (0.1 + j * 0.055), y: Math.abs(d) * (j % 2 ? -1 : 1) * innerHeight * 0.16, rotation: d * (j % 2 ? 14 : -10) })); });
-  lenti.forEach((l, n) => gsap.set(l, { x: (n - q) * A * 0.35, rotation: (n - q) * 60 }));
-  if (cuc) punto(lim((q + 0.26 + 0.5 * tra(0, 1, q / 3)) / 4 + 0.02));
-  const c = ordine[0], C = CAMICIE[c], ap = tra(FA.nastro, FA.apri, p), ve = tra(FA.apri, FA.veste, p);
-  tinta.style.background = C.b; tinta.style.opacity = c === 'nero' ? tra(0, 0.12, ap) : (ap > 0 ? 1 : 0);
-  gsap.set(davanti, { autoAlpha: c !== 'nero' && p >= FA.nastro ? 0 : 1 - tra(0, 0.12, ap) }); // aprendo un'altra camicia la stanza nera non deve lampeggiare
-  gsap.set(aprendo, { autoAlpha: tra(0.3, 0.42, ap) * (1 - tra(0, 0.25, ve)), y: (1 - tra(0.3, 0.42, ap)) * 30 }); aprendo.style.setProperty('--ap', C.t);
-  /* uomini: la prima foto si apre dal petto, le altre dal centro come una fila di bottoni */
-  const r = tra(FA.veste, 1, p) * 4; let attivo = c;
-  if (p > FA.nastro * 0.35) carica(c); if (ap > 0.2) carica(ordine[1]); if (r > 0.1) { carica(ordine[2]); carica(ordine[3]); }
-  ordine.forEach((n, j) => { const u = figure[n], f = film[n], g = r - j; let v;
-    if (j === 0) { v = mor(ve); const m = meta(n); u.style.clipPath = v >= 1 ? 'none' : `circle(${(v * 135).toFixed(1)}% at ${(50 + m.x / (innerWidth / innerHeight) * 100).toFixed(1)}% ${(62 - m.y * 30).toFixed(1)}%)`; }
-    else { v = mor(tra(-0.06, 0.26, g)); u.style.clipPath = v >= 1 ? 'none' : `inset(0px ${Math.round((0.5 - v * 0.5) * A)}px)`; if (v > 0.5) attivo = n; }
-    f.t = tra(j ? 0.04 : -0.02, 0.93, g); f.vivo = v > 0.001 && g < 1.3;
-    u.style.zIndex = j + 1; u.style.visibility = f.vivo ? 'visible' : 'hidden'; gsap.set(f.v, { scale: 1.07 - 0.07 * v }); });
-  ordine.forEach((n) => { const k = CAMICIE[n].cap; gsap.set(figure[n].lastElementChild, { autoAlpha: n === attivo ? tra(0.7, 1, n === c ? ve : 1) * tra(k, k + 0.09, film[n].t) : 0 }); });
-  gsap.set(gettoni, { autoAlpha: tra(0.6, 1, ve) }); $$('button', gettoni).forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === attivo));
-  stato.ap = ap; stato.ve = ve; stato.c = c;
-  if (stato.on) { const chi = ve > 0.55 ? attivo : ap > 0 ? c : NOMI[Math.round(q)], su = ve > 0.55 ? (stretto() && chi !== 'celeste' ? '#fff' : CAMICIE[chi].ct) : CAMICIE[chi].t; $('.barra').classList.toggle('su-video', ve > 0.55); barra(su.startsWith('#fff')); }
+  const A = innerWidth, u = FA.arriva + lim(p) * TOT, i = Math.min(3, Math.floor(u)), f = u - i, n = NOMI[i], C = CAMICIE[n]; stato.p = p;
+  const e = i ? tra(0, FA.arriva, f) : 1, entra = e < 1, q = i - 1 + (i ? mor(e) : 1), ap = tra(FA.sosta, FA.apri, f), ve = tra(FA.apri, FA.veste, f); stato.q = q;
+  /* arrivo: la stanza nuova scorre da destra e copre chi indossa la camicia precedente, che si sposta più piano nella stessa direzione */
+  const margine = (i - q) * A * (stretto() ? 0.17 : 0.1); // il bordo a colletto sporge: all'inizio deve stare fuori campo
+  gsap.set([dietro, davanti], { x: -q * A + margine }); dietro.style.zIndex = entra ? 4 : 1;
+  stanzeD.forEach((s, j) => { const v = j === i ? 'visible' : 'hidden'; s.style.visibility = v; stanzeA[j].style.visibility = v === 'visible' ? '' : v; });
+  lettere[i].forEach((l, j) => { const d = i - q; gsap.set(l, { x: d * A * (0.1 + j * 0.055), y: Math.abs(d) * (j % 2 ? -1 : 1) * innerHeight * 0.16, rotation: d * (j % 2 ? 14 : -10) }); });
+  gsap.set(lenti[i], { x: (i - q) * A * 0.35, rotation: (i - q) * 60 });
+  if (cuc) { punto(lim((q + 0.26 + 0.5 * q / 3) / 4 + 0.02)); gsap.set([cuc.svg, cuc.ago], { opacity: i ? tra(0, 0.25, e) : 1 }); }
+  tinta.style.background = C.b; tinta.style.opacity = tra(0, 0.12, ap);
+  gsap.set(davanti, { autoAlpha: 1 - tra(0, 0.12, ap) });
+  gsap.set(aprendo, { autoAlpha: i ? 0 : tra(0.3, 0.42, ap) * (1 - tra(0, 0.25, ve)), y: (1 - tra(0.3, 0.42, ap)) * 30 }); aprendo.style.setProperty('--ap', C.t);
+  /* uomini: il video si apre dal petto e avanza con lo scorrimento, anche mentre esce */
+  if (p > 0) { carica(n); if (f > 0.4 && i < 3) carica(NOMI[i + 1]); }
+  NOMI.forEach((m, j) => { const g = figure[m], z = film[m], via = j === i - 1 && entra; z.vivo = (j === i && ve > 0) || via; g.style.visibility = z.vivo ? 'visible' : 'hidden'; if (!z.vivo) return;
+    const v = via ? 1 : mor(ve); if (v < 1) { const k = meta(m); g.style.clipPath = `circle(${(v * 135).toFixed(1)}% at ${(50 + k.x / (A / innerHeight) * 100).toFixed(1)}% ${(62 - k.y * 30).toFixed(1)}%)`; } else g.style.clipPath = 'none';
+    z.t = tra(FA.apri, j === 3 ? 0.97 : 1.08, via ? 1 + f : f); gsap.set(g, { x: via ? -lim((mor(e) - 0.15) / 0.85) * A * 0.4 : 0 }); gsap.set(z.v, { scale: 1.07 - 0.07 * v });
+    const k = CAMICIE[m].cap; gsap.set(g.lastElementChild, { autoAlpha: tra(0.7, 1, v) * tra(k, k + 0.09, z.t) }); });
+  $$('button', gettoni).forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === (e < 0.5 ? NOMI[i - 1] : n)));
+  stato.ap = ap; stato.ve = ve; stato.c = n;
+  if (stato.on) { const via = entra && e < 0.52, video = via || ve > 0.55, chi = via ? NOMI[i - 1] : n, su = video ? (stretto() && chi !== 'celeste' ? '#fff' : CAMICIE[chi].ct) : CAMICIE[chi].t; $('.barra').classList.toggle('su-video', video); barra(su.startsWith('#fff'));
+    $('.marchio').style.color = entra && e < 0.88 ? (stretto() ? (NOMI[i - 1] === 'celeste' ? '#14161c' : '#fff') : CAMICIE[NOMI[i - 1]].ct) : ''; } // il logo sta a sinistra: è l'ultimo a essere coperto
   if (ap > 0.42 && !sfregato) { sfregato = true; if (!stato.muto) fruscio(); } if (ap < 0.3) sfregato = false;
 }
-function apriCamicia(n) {
-  ordine = [n, ...BASE.filter((x) => x !== n)]; const a = px(FA.nastro + 0.002), b = px(FA.apri);
-  if (lenis) { lenis.scrollTo(a, { immediate: true, force: true }); requestAnimationFrame(() => lenis.scrollTo(b, { duration: 3, easing: (t) => t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2 })); } else scrollTo(0, b);
+const vai = (t, o) => { if (lenis) lenis.scrollTo(t, o); else scrollTo(0, t); };
+function apriCamicia(n) { vai(px(prog(NOMI.indexOf(n), 0.8)), { duration: 3.4, easing: (t) => t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2 }); }
+function saltaA(n) { // da un colore all'altro con una dissolvenza breve: niente capitoli attraversati di corsa
+  const j = NOMI.indexOf(n), f = stato.ve > 0.5 ? 0.92 : (FA.arriva + FA.sosta) / 2; carica(n);
+  gsap.timeline().to('#fisso', { opacity: 0, duration: 0.22, ease: 'power1.in', onComplete: () => vai(px(prog(j, f)), { immediate: true, force: true }) }).to('#fisso', { opacity: 1, duration: 0.45, delay: 0.12, ease: 'power1.out' });
 }
 davanti.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) apriCamicia(b.dataset.c); });
-davanti.addEventListener('focusin', (e) => { const b = e.target.closest('button'); if (b && b.matches(':focus-visible')) { $('#fisso').scrollLeft = 0; const t = px(FA.nastro * NOMI.indexOf(b.dataset.c) / 3); if (lenis) lenis.scrollTo(t, { duration: 0.8 }); else scrollTo(0, t); } });
-gettoni.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const j = ordine.indexOf(b.dataset.c), t = px(FA.veste + (1 - FA.veste) * (j + 0.9) / 4); if (lenis) lenis.scrollTo(t, { duration: 1.8 }); else scrollTo(0, t); });
+davanti.addEventListener('focusin', (e) => { const b = e.target.closest('button'); if (b && b.matches(':focus-visible')) { $('#fisso').scrollLeft = 0; vai(px(prog(NOMI.indexOf(b.dataset.c), (FA.arriva + FA.sosta) / 2)), { duration: 0.8 }); } });
+gettoni.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.c !== stato.c) saltaA(b.dataset.c); });
 
 NOMI.forEach(vesti);
 
@@ -154,8 +156,8 @@ boot(passi, { onReady() {
     let lg = innerWidth; addEventListener('resize', () => { if (innerWidth === lg) return; lg = innerWidth; cucitura(); NOMI.forEach((n) => { if (!film[n].su) vesti(n); }); palco(stato.p); });
     gsap.ticker.add((t) => { stato.px += (stato.tpx - stato.px) * 0.06; stato.py += (stato.tpy - stato.py) * 0.06; if (vis) proietta(); if (!vis || !scena) return; const v = lim((stato.q - qv) * 26, -1.5, 1.5); qv = stato.q; stato.vel += (v - stato.vel) * 0.12;
       const op = 1 - tra(0.4, 0.8, stato.ve || 0); if (stato.ve >= 1 && stato.fermo) return; stato.fermo = stato.ve >= 1;
-      scena.disegna({ q: stato.q, vel: stato.vel, apri: stato.ap || 0, uomo: tra(0, 0.5, stato.ve || 0), colore: stato.c || 'nero', meta: meta(stato.c || 'nero'), op, t, px: stato.px, py: stato.py }); });
-    ScrollTrigger.create({ trigger: '#camicie', start: 'top 60px', end: 'bottom 60px', onToggle: (s) => { stato.on = s.isActive; if (s.isActive) palco(stPalco.progress); else { barra(false); $('.barra').classList.remove('su-video'); } } });
+      scena.disegna({ q: stato.q, vel: stato.vel, apri: stato.ap || 0, uomo: tra(0, 0.5, stato.ve || 0), colore: stato.c || 'bianco', meta: meta(stato.c || 'bianco'), op, t, px: stato.px, py: stato.py }); });
+    ScrollTrigger.create({ trigger: '#camicie', start: 'top 60px', end: 'bottom 60px', onToggle: (s) => { stato.on = s.isActive; if (s.isActive) palco(stPalco.progress); else { barra(false); $('.barra').classList.remove('su-video'); $('.marchio').style.color = ''; } } });
   } else gsap.ticker.add(() => { stato.px += (stato.tpx - stato.px) * 0.06; stato.py += (stato.tpy - stato.py) * 0.06; });
   ['.cuci', '.inizi', '.piede'].forEach((q) => ScrollTrigger.create({ trigger: q, start: 'top 60px', end: 'bottom 60px', onToggle: (s) => barra(s.isActive) }));
   /* bottone: il video segue lo scorrimento */

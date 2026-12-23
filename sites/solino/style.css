@@ -36,7 +36,7 @@ h1 { font-size: clamp(42px, 4.9vw, 96px); }
 .sciolti img:nth-child(1) { left: 47%; top: 15%; } .sciolti img:nth-child(2) { left: 52%; top: 80%; width: 3vw; } .sciolti img:nth-child(3) { left: 94%; top: 78%; width: 6.4vw; } .sciolti img:nth-child(4) { left: 91%; top: 12%; width: 3.4vw; } .sciolti img:nth-child(5) { left: 30%; top: 89%; width: 2.6vw; }
 
 /* 2. palco */
-.palco { position: relative; height: 1335vh; background: var(--verde); }
+.palco { position: relative; height: 1480vh; background: var(--verde); }
 .palco__fisso { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; }
 .nastro { position: absolute; inset: 0 auto 0 0; display: flex; height: 100%; will-change: transform; } .nastro--dietro { z-index: 1; } .nastro--davanti { z-index: 5; pointer-events: none; }
@@ -44,6 +44,7 @@ h1 { font-size: clamp(42px, 4.9vw, 96px); }
 /* il bordo d'ingresso di ogni stanza è la punta di un colletto */
 .stanza__fondo { position: absolute; inset: 0 -1px 0 -9vw; background: var(--b); clip-path: polygon(9vw 0, 100% 0, 100% 100%, 0 100%, 5.500vw 58%); }
 .stanza:first-child .stanza__fondo { left: 0; clip-path: none; }
+.nastro--dietro .stanza { isolation: isolate; } .nastro--dietro .stanza + .stanza::before { z-index: -1; content: ''; position: absolute; inset: 0 auto 0 -19vw; width: 19vw; background: linear-gradient(97deg, transparent 30%, rgb(0 0 0 / .42)); }
 .stanza__nome { position: absolute; left: var(--lato); top: 11svh; font-size: min(17.5vw, 40svh); line-height: .95; letter-spacing: -.05em; font-weight: 400; white-space: nowrap; }
 .stanza__nome i { display: inline-block; font-style: normal; will-change: transform; }
 .stanza__testo { position: absolute; left: var(--lato); bottom: 15svh; width: min(28vw, 440px); pointer-events: auto; }
@@ -62,7 +63,7 @@ h1 { font-size: clamp(42px, 4.9vw, 96px); }
 .uomo figcaption { font-size: 1.12em; }
 @media (min-width: 761px) and (min-aspect-ratio: 4/5) { .menu { position: relative; isolation: isolate; } .menu::before { content: ''; position: absolute; inset: 1px -20px; z-index: -1; border-radius: 999px; background: rgb(255 255 255 / .9); opacity: 0; transition: opacity .3s; } .su-video .menu { color: var(--notte); } .su-video .menu::before { opacity: 1; } }
 .aprendo { position: absolute; z-index: 6; left: var(--lato); bottom: 15svh; font-size: clamp(22px, 2vw, 34px); line-height: 1.25; visibility: hidden; color: var(--ap); }
-.gettoni { position: absolute; z-index: 7; right: var(--lato); bottom: 26px; display: flex; gap: 6px; visibility: hidden; padding: 7px; border-radius: 999px; background: rgb(255 255 255 / .9); }
+.gettoni { position: absolute; z-index: 7; right: var(--lato); bottom: 26px; display: flex; gap: 6px; padding: 7px; border-radius: 999px; background: rgb(255 255 255 / .9); }
 .gettoni button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 999px; color: var(--notte); } .gettoni i, .fili span { width: 24px; height: 24px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .22); }
 .gettoni button[aria-pressed=true] { background: var(--notte); color: #fff; } .gettoni button[aria-pressed=true] i { box-shadow: 0 0 0 1.500px rgb(255 255 255 / .6); }
 
@@ -115,7 +116,7 @@ h1 { font-size: clamp(42px, 4.9vw, 96px); }
   .apre { align-items: end; } .apre__testo { width: auto; padding: 0 20px 92px; } .apre__testo p { margin-top: .8em; font-size: 1em; } h1 { font-size: clamp(35px, 10vw, 60px); } .apre__az { gap: 4px 22px; }
   .vola { top: 30%; left: 50%; height: min(44svh, 92vw); }
   .sciolti img:nth-child(1) { left: 7%; top: 13%; } .sciolti img:nth-child(2) { left: 84%; top: 53%; width: 34px; min-width: 0; } .sciolti img:nth-child(3) { left: 85%; top: 12%; width: 48px; } .sciolti img:nth-child(4), .sciolti img:nth-child(5) { display: none; }
-  .palco { height: 1165vh; } .stanza__nome { top: 9svh; left: 16px; font-size: min(23vw, 13svh); } .stanza__testo { left: 20px; right: 20px; bottom: 11svh; width: auto; } .stanza__testo h3 { font-size: 1.35em; } .stanza__testo .bott { margin-top: 14px; } .lente { display: none; } .cucitura { height: 9svh; } .ago { width: 84px; margin-left: -84px; }
+  .palco { height: 1300vh; } .stanza__nome { top: 9svh; left: 16px; font-size: min(23vw, 13svh); } .stanza__testo { left: 20px; right: 20px; bottom: 11svh; width: auto; } .stanza__testo h3 { font-size: 1.35em; } .stanza__testo .bott { margin-top: 14px; } .lente { display: none; } .cucitura { height: 9svh; } .ago { width: 84px; margin-left: -84px; }
   .stanza__fondo { inset: 0 -1px 0 -16vw; clip-path: polygon(16vw 0, 100% 0, 100% 100%, 0 100%, 10vw 58%); }
   .uomo video { position: absolute; top: 68px; height: 66%; } .uomo::after, .uomo[data-c=bianco]::after { content: ''; position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, var(--vel) 45%); } .uomo figcaption, .uomo[data-c] figcaption { z-index: 1; top: auto; bottom: 96px; left: 20px; right: 20px; width: auto; color: #fff; } .uomo[data-c=celeste] figcaption { color: var(--notte); } .uomo figcaption b { font-size: 54px; margin-bottom: .1em; }
   .aprendo { left: 20px; bottom: 104px; } .gettoni { left: 76px; right: 16px; bottom: 16px; justify-content: space-between; padding: 4px; gap: 0; } .gettoni button { padding: 0 8px 0 6px; gap: 5px; font-size: 14px; min-height: 44px; } .gettoni i { width: 15px; height: 15px; }

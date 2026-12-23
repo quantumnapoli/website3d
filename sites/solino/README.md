@@ -38,12 +38,15 @@ qui non c'è galleria, c'è un prodotto solo che si trasforma.
 | Apertura | Le quattro camicie piegate si aprono a ventaglio e fluttuano, con bottoni sospesi. Una frase dice che cosa si vende. |
 | Orizzontale | Fusione dei nostri due migliori: **Tondo** (prodotto più veloce del foglio, gira mentre scorre) e **Valico** (nome gigante, il mondo cambia colore). In più: bordo delle stanze a punta di colletto e una cucitura che si cuce, con l'ago, man mano che si scorre. |
 | Apertura della camicia | La camicia si volta di 90°, poi si spiega davvero in 3D: prima il fondo, poi le maniche. |
-| Addosso | La camicia va sul modello e la ripresa si apre dal petto. Quattro video reali, uno per colore, avanzano con lo scorrimento: il bianco si infila e si abbottona, il celeste si chiude davanti all’obiettivo, il nero si sistema, il blu è già in ufficio. Gli altri tre colori entrano dal centro, come una fila di bottoni. |
+| Addosso | La camicia va sul modello e la ripresa si apre dal petto. Quattro video reali, uno per colore, avanzano con lo scorrimento: il bianco si infila e si abbottona, il blu è già in ufficio, il celeste si chiude davanti all’obiettivo, il nero si sistema. |
+| Passaggio al colore dopo | La stanza nuova scorre da destra e copre l’uomo con il bordo a punta di colletto; lui si sposta più piano nella stessa direzione. |
 | A mano | Taglio con le forbici; bottone cucito in macro, legato allo scorrimento. |
 | Iniziali | Chi guarda scrive le sue iniziali e le vede ricamate: due caratteri, cinque fili, quattro tele. |
 | Misure, ordine | Cinque misure disegnate sulla camicia; ordine dimostrativo. |
 
-Da ogni stanza «Apri la camicia» porta all'apertura con quel colore. Senza WebGL o con movimento ridotto c'è un elenco fermo.
+**Ordine**: ogni camicia fa tutta la sua storia (arriva, si ferma, si apre, viene indossata) e poi tocca alla successiva: bianco, blu, celeste, nero.
+Prima scorrevano le quattro piegate e poi le quattro indossate al contrario; il committente l’ha bocciato («torniamo indietro anziché andare avanti»).
+Le pastiglie dei colori restano sempre visibili e portano allo stesso punto della storia di un altro colore. Senza WebGL o con movimento ridotto c’è un elenco fermo.
 
 **Tecnica**: `scena.js`, maglia fitta con la foto sopra; il vertex shader l'avvolge su cilindri lungo tre linee di piega. I quattro colori
 derivano da **una sola foto** bianca, ritinta: stessa piega, stessa luce. Il taschino dell'originale è stato tolto per coerenza con la piegata.
@@ -68,7 +71,7 @@ Da fare **solo dopo il via del committente**. Preventivo da chiedere allo strume
    and settles the collar, then looks at the camera. Plain <room colour> studio, soft side light. No cuts, no text, no logo.*
 3. **3D**: modello della camicia piegata da `piegata-<colore>`, da far girare con il dito nelle quattro stanze al posto dell'immagine.
 
-Le due clip prendono il posto di `scena.disegna` tra il 33% e il 58% del palco (`FA` in `main.js`); nastro, foto e testi restano come sono.
+Le due clip prendono il posto di `scena.disegna` nelle fasi `apri` e `veste` di ogni capitolo (`FA` in `main.js`); nastro, foto e testi restano come sono.
 
 ## Materiali e licenze (Envato Elements, progetto «Solino», 23/12/2026)
 

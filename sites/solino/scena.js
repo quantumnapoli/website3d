@@ -49,9 +49,9 @@ export async function creaScena(canvas, nomi, { leggera = false } = {}) {
     const hP = stretto ? Math.min(0.49, (0.76 * asp) / RP) : Math.min(0.87, (0.4 * asp) / RP), sP = hP / ALT_P, cx = stretto ? 0.03 * asp : 0.115 * asp, cy = stretto ? 0.05 : -0.035;
     const inNastro = s.apri <= 0;
     P.forEach((p, i) => {
-      const d = i - s.q; p.g.visible = inNastro ? Math.abs(d) < 1.15 : (nomi[i] === s.colore && s.apri < 0.3); if (!p.g.visible) return;
+      const d = i - s.q; p.g.visible = nomi[i] === s.colore && (inNastro ? Math.abs(d) < 1.15 : s.apri < 0.3); if (!p.g.visible) return;
       const e = inNastro ? d : 0, a = tra(0, 0.3, s.apri);
-      p.g.position.set((cx * (1 - a)) + e * asp * 1.28, cy * (1 - a) + Math.sin(s.t * 0.9 + i) * 0.006 - Math.abs(e) * 0.05, (1 - Math.min(1, Math.abs(e))) * 0.02);
+      p.g.position.set((cx * (1 - a)) + e * asp * 1.06, cy * (1 - a) + Math.sin(s.t * 0.9 + i) * 0.006 - Math.abs(e) * 0.05, (1 - Math.min(1, Math.abs(e))) * 0.02);
       p.g.rotation.set(-0.05 + s.py * 0.1 + Math.sin(s.t * 0.7 + i) * 0.012, e * -1.15 + s.px * 0.16 + a * Math.PI / 2, e * -0.16 + (stretto ? -0.03 : -0.055) * (1 - a) + s.vel * 0.05);
       p.g.scale.setScalar(sP); p.m.material.uniforms.uT.value = s.t; p.m.material.uniforms.uOnda.value = Math.min(0.02, Math.abs(s.vel) * 0.02); p.o.material.opacity = 0.42 * (1 - a);
     });
