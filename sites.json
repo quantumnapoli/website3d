@@ -740,6 +740,23 @@
         "fg": "#ffffff",
         "accent": "#e61d2b"
       }
+    },
+    {
+      "slug": "abissea",
+      "netlify": "abissea-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "ABISSEA",
+      "sector": "aquarium",
+      "category": "acquario · brand di fantasia",
+      "concept": "La pagina è una discesa: dalla tartaruga in superficie agli abissi, dove una torcia accende gli animali luminosi, poi si risale verso la luce.",
+      "colors": {
+        "bg": "#020f34",
+        "fg": "#eef8f8",
+        "accent": "#ff8a66"
+      },
+      "siteId": "051152ce-ead1-4c79-9817-6fb74382782d",
+      "url": "https://abissea-concept.netlify.app"
     }
   ]
 }

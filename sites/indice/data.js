@@ -37,6 +37,21 @@ window.INDICE = {
   ],
   "groups": [
     {
+      "id": "vol5",
+      "short": "Dieci mestieri",
+      "title": "Dieci mestieri",
+      "lead": "Dieci categorie, dieci marchi di fantasia: acquario, parco divertimenti, torrefazione, vela, pasta e altro. Video vero in apertura e un gesto da fare.",
+      "sites": [
+        {
+          "name": "ABISSEA",
+          "url": "https://abissea-concept.netlify.app",
+          "meta": "Acquario",
+          "color": "#ff8a66",
+          "img": "media/abissea.jpg"
+        }
+      ]
+    },
+    {
       "id": "vol4",
       "short": "Lo fai tu",
       "title": "Lo fai tu",
