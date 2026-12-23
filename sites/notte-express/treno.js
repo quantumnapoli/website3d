@@ -1,5 +1,5 @@
-// VAGONE — il treno, costruito in codice: locomotiva aerodinamica (superficie a sezioni), quattro carrozze ammobiliate
-// con la fiancata che si solleva e una carrozza di coda chiusa. Tutto ciò che ha lo stesso materiale viene unito in una
+// NOTTE EXPRESS — il treno, costruito in codice: locomotiva aerodinamica (superficie a sezioni), quattro carrozze ammobiliate
+// con la fiancata che si solleva. Tutto ciò che ha lo stesso materiale viene unito in una
 // sola geometria per carrozza; le ruote sono istanze. Unità: metri. Il treno corre verso -x.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -131,6 +131,12 @@ export function creaTreno({ tex, lite = false }) {
     liquore: new THREE.MeshStandardMaterial({ color: 0x9a4208, roughness: 0.06, emissive: 0xc05008, emissiveIntensity: 0.42, envMapIntensity: 1.6 }),
     bottiglia: new THREE.MeshStandardMaterial({ color: 0x07130c, roughness: 0.05, metalness: 0.1, envMapIntensity: 2 }),
   };
+  // locomotiva: fughe tra i pannelli, chiodi, vetri scuri che specchiano il tramonto, lamelle
+  M.fuga = std({ color: 0x160205, roughness: 0.9 });
+  M.chiodo = std({ color: 0xa8683c, roughness: 0.34, metalness: 0.55, envMapIntensity: 1.6, emissive: 0x3a0a0c });
+  M.vetroL = std({ color: 0x1a222c, roughness: 0.05, metalness: 0.92, envMapIntensity: 1.35, emissive: 0x5a2c0c, emissiveIntensity: 0.32 });
+  M.lamella = std({ color: 0x5c5a5c, roughness: 0.34, metalness: 0.9, envMapIntensity: 1.2 });
+  M.fanale = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 0.16, 0.08) }); M.fanale.userData.noCast = true;
   ['luce', 'paralume', 'satinato'].forEach((k) => { M[k].userData.noCast = true; });
   M.passatoia = std({
     map: tela(256, 256, (g, w, h) => {
@@ -215,7 +221,7 @@ export function creaTreno({ tex, lite = false }) {
   }
 
   /* ── fiancata apribile: cardine sotto la gronda ── */
-  const insegna = scritta('VAGONE', { sp: 0.62 });
+  const insegna = scritta('NOTTE EXPRESS', { sp: 0.42 });
   const insMat = new THREE.MeshStandardMaterial({ color: 0xf0c27a, metalness: 1, roughness: 0.28, emissive: 0x8a5a20, emissiveIntensity: 0.42, alphaMap: null, map: null, transparent: true, envMapIntensity: 1.7, polygonOffset: true, polygonOffsetFactor: -3 });
   insMat.alphaMap = insegna.t; insMat.alphaTest = 0.02;
   function fiancata(nome) {
@@ -321,7 +327,7 @@ export function creaTreno({ tex, lite = false }) {
         B.add(M.legnoS, RB(0.98, 1.92, 0.07, 0.02), x, 2.17, -0.38).add(M.ottone, cornice(0.98, 1.92, 0.03, 0.022, 0.03), x, 2.17, -0.37);
         B.add(M.satinato, RB(0.56, 0.86, 0.03, 0.09, 4), x, 2.52, -0.335).add(M.ottone, cornice(0.54, 0.84, 0.09, 0.022, 0.025), x, 2.52, -0.33);
         B.add(M.ottone, cornice(0.6, 0.5, 0.03, 0.01, 0.012), x, 1.64, -0.34).add(M.ottone, RB(0.035, 0.24, 0.05, 0.015), x + 0.38, 2.12, -0.32);
-        const n = scritta(String(21 + i), { px: 64, sp: 0.05 }); const me = new THREE.Mesh(new THREE.PlaneGeometry(0.13 * n.a, 0.13), Object.assign(insMat.clone(), { alphaMap: n.t })); me.position.set(x, 3.2, -0.38); me.renderOrder = 2; B.extra = B.extra || []; B.extra.push(me);
+        const n = scritta(String(11 + i), { px: 64, sp: 0.05 }); const me = new THREE.Mesh(new THREE.PlaneGeometry(0.13 * n.a, 0.13), Object.assign(insMat.clone(), { alphaMap: n.t })); me.position.set(x, 3.2, -0.38); me.renderOrder = 2; B.extra = B.extra || []; B.extra.push(me);
         plafoniera(B, x, 0.35);
         B.add(M.velo, PL, x, 3.02, -0.336, 0, 0, 0, 1, 0.2, 1);
       });
@@ -429,7 +435,12 @@ export function creaTreno({ tex, lite = false }) {
     root.add(g); return g;
   }
   NOMI.forEach((n, i) => carrozze.push(carrozza(i, n)));
-  const coda = carrozza(4, ''); carrozze.push(coda);
+  { // coda del treno: fanali rossi sull'ultima carrozza
+    const B = new Sacco(), x = 7.33;
+    B.add(M.lacca, RB(0.06, 2.5, 2.6, 0.03), x, 2.2, -0.05).add(M.carrello, RB(0.12, 0.2, 2.5, 0.03), x, 0.95, 0);
+    for (const z of [-0.95, 0.95]) B.add(M.ottone, new THREE.TorusGeometry(0.11, 0.02, 8, 20), x + 0.05, 1.35, z, 0, Math.PI / 2).add(M.fanale, new THREE.SphereGeometry(0.09, 14, 10), x + 0.04, 1.35, z);
+    B.posa(carrozze[3]);
+  }
 
   /* ── locomotiva: superficie a sezioni ── */
   const loco = new THREE.Group(); loco.position.x = -14.9; root.add(loco);
@@ -454,10 +465,25 @@ export function creaTreno({ tex, lite = false }) {
     // tre fili d'ottone che partono dal muso e corrono sul fianco
     [0.33, 0.40, 0.47].forEach((a, i) => { for (const m of [a, Math.PI - a]) { const pts = []; for (let k = 0; k <= 46; k++) { const u = cor(k / 46); pts.push(S(LX0 + 0.02 + (LX1 - LX0 - 0.04) * u, m, 0.008)); } B.add(M.ottone, tubo(pts, i === 1 ? 0.022 : 0.012, seg(150), 6)); } });
     { const pts = []; for (let k = 0; k <= 40; k++) pts.push(S(LX0 + 0.05 + (LX1 - LX0) * cor(k / 40), 0.12, 0.006)); B.add(M.ottone, tubo(pts, 0.012, seg(120), 6)); }
-    // parabrezza a fascia, vetri laterali, griglie
-    const vb = M.nero;
-    B.add(vb, pelle(-5.55, -4.55, 0.93, Math.PI - 0.93, 10, 40, 0.012)); B.add(vb, pelle(-4.3, -3.35, 0.68, 0.98, 10, 8, 0.012)).add(vb, pelle(-3.1, -2.3, 0.68, 0.98, 10, 8, 0.012));
-    for (let i = 0; i < 9; i++) B.add(M.nero, pelle(-1.4 + i * 0.86, -1.4 + i * 0.86 + 0.66, 0.62, 0.86, 3, 8, 0.012)).add(M.ottone, pelle(-1.4 + i * 0.86, -1.4 + i * 0.86 + 0.66, 0.735, 0.745, 3, 1, 0.02));
+    // telaio d'ottone attorno a un vetro o a una griglia
+    const telaioP = (m, x0, x1, a0, a1, t, o) => { const ta = t / 2.2; const nx = 10, na = 12; B.add(m, pelle(x0 - t, x1 + t, a0 - ta, a0, nx, 2, o)).add(m, pelle(x0 - t, x1 + t, a1, a1 + ta, nx, 2, o)).add(m, pelle(x0 - t, x0, a0, a1, 2, na, o)).add(m, pelle(x1, x1 + t, a0, a1, 2, na, o)); };
+    // parabrezza in due vetri con montante e tergicristalli
+    for (const [p, q] of [[0.93, Math.PI / 2 - 0.022], [Math.PI / 2 + 0.022, Math.PI - 0.93]]) { B.add(M.vetroL, pelle(-5.55, -4.55, p, q, 12, 24, 0.012)); telaioP(M.ottone, -5.55, -4.55, p, q, 0.035, 0.022); }
+    for (const m of [1, -1]) { const pts = []; for (let k = 0; k <= 8; k++) pts.push(S(-5.62 + 0.78 * (k / 8), Math.PI / 2 - m * (0.09 + 0.26 * (k / 8)), 0.05)); B.add(M.nero, tubo(pts, 0.014, 16, 6)); }
+    // vetri della cabina di guida e porta con mancorrente
+    for (const [p, q] of [[-4.22, -3.42], [-3.04, -2.36]]) { B.add(M.vetroL, pelle(p, q, 0.69, 0.95, 10, 8, 0.012)); telaioP(M.ottone, p, q, 0.69, 0.95, 0.035, 0.022); }
+    telaioP(M.fuga, -3.16, -2.24, 0.03, 1.0, 0.014, 0.004);
+    for (const x of [-3.3, -2.1]) { const pts = [0.13, 0.16, 0.24, 0.32, 0.42, 0.45].map((v, i) => S(x, v, i === 0 || i === 5 ? 0 : 0.07)); B.add(M.ottone, tubo(pts, 0.011, 26, 8)); }
+    B.add(M.ottone, RB(0.16, 0.03, 0.05, 0.012), -2.42, 1.86, S(-2.42, 0.2)[2] + 0.05);
+    for (const y of [0.32, 0.55]) B.add(M.carrello, RB(0.7, 0.04, 0.2, 0.012), -2.7, y, 1.44).add(M.ottone, RB(0.7, 0.012, 0.012, 0.004), -2.7, y + 0.024, 1.54);
+    // fughe tra i pannelli e file di chiodi
+    const chiodo = new THREE.SphereGeometry(0.0145, 6, 4), metti = (x, v) => { const q = S(x, v, 0.001); B.add(M.chiodo, chiodo, q[0], q[1], q[2]); };
+    const lungo = (x, v0, v1, passo) => { let u = S(x, v0), acc = passo; for (let v = v0; v < v1; v += 0.004) { const q = S(x, v); acc += Math.hypot(q[1] - u[1], q[2] - u[2]); u = q; if (acc >= passo) { acc = 0; metti(x, v); } } };
+    for (const x of [-4.42, -1.75, 0.72, 3.3, 5.95]) { const tutto = x < -1 || x > 5; for (const [p, q] of tutto ? [[0.015, Math.PI - 0.015]] : [[0.015, 0.105], [0.275, Math.PI - 0.3]]) B.add(M.fuga, pelle(x, x + 0.016, p, q, 1, tutto ? 70 : 34, 0.003)); for (const d of [-0.07, 0.086]) { lungo(x + d, 0.02, tutto ? 1.25 : 0.1, lite ? 0.2 : 0.115); if (!tutto) lungo(x + d, 0.29, 1.25, lite ? 0.2 : 0.115); } }
+    B.add(M.fuga, pelle(-1.75, 5.95, 0.548, 0.553, 40, 1, 0.003)).add(M.fuga, pelle(-1.75, 5.95, 0.925, 0.93, 40, 1, 0.003));
+    for (let x = -1.6; x < 5.9; x += lite ? 0.24 : 0.14) { metti(x, 0.575); metti(x, 0.905); } for (let x = -5.6; x < 6.9; x += lite ? 0.3 : 0.17) metti(x, 0.03);
+    // prese d'aria: vano scuro, sei lamelle inclinate, cornice
+    for (let i = 0; i < 8; i++) { const x0 = -1.42 + i * 0.905, x1 = x0 + 0.68; B.add(M.nero, pelle(x0, x1, 0.62, 0.865, 3, 8, 0.004)); for (let k = 0; k < 6; k++) { const v = 0.628 + k * 0.04; const g = pelle(x0, x1, v, v + 0.026, 3, 1, 0.022), q = g.attributes.position, l = pelle(x0, x1, v, v + 0.026, 3, 1, 0.006).attributes.position; for (let c = 0; c < q.count; c++) if (c % 2 === 1) q.setXYZ(c, l.getX(c), l.getY(c), l.getZ(c)); g.computeVertexNormals(); B.add(M.lamella, g); } telaioP(M.ottone, x0, x1, 0.62, 0.865, 0.016, 0.026); }
     // tetto: griglie e pantografo
     for (let i = 0; i < 4; i++) B.add(M.tetto, RB(1.3, 0.14, 1.1, 0.05, 3), -0.6 + i * 2.1, 3.96, 0);
     const pt = (x, s) => { for (const z of [-0.45, 0.45]) B.add(M.acciaio, CY(0.022, 0.022, 1.15, 8), x + s * 0.42, 4.45, z, 0, 0, s * 0.9).add(M.acciaio, CY(0.017, 0.017, 1.25, 8), x + s * 0.4, 5.2, z * 0.6, 0, 0, -s * 0.78); B.add(M.acciaio, RB(0.12, 0.03, 1.5, 0.01), x + s * -0.05, 5.62, 0).add(M.acciaio, RB(0.12, 0.05, 1.1, 0.01), x + s * 0.85, 4.8, 0); };
@@ -468,10 +494,19 @@ export function creaTreno({ tex, lite = false }) {
     const yF = 2.0, xF = cerca((x) => S(x, Math.PI / 2)[1] > yF), xf = cerca((x) => S(x, 0.12)[2] > 0.66), P = [xF, yF + 0.42];
     B.add(M.ottone, CY(0.235, 0.25, 0.34, 32), P[0] + 0.1, yF, 0, 0, 0, Math.PI / 2).add(M.ottone, new THREE.TorusGeometry(0.225, 0.028, 10, 36), P[0] - 0.07, yF, 0, 0, Math.PI / 2).add(M.luce, new THREE.SphereGeometry(0.2, 22, 14), P[0] + 0.02, yF, 0);
     for (const z of [-0.62, 0.62]) B.add(M.luce, new THREE.SphereGeometry(0.075, 14, 10), xf - 0.02, 1.0, z).add(M.ottone, new THREE.TorusGeometry(0.095, 0.018, 8, 22), xf - 0.05, 1.0, z, 0, Math.PI / 2);
-    B.add(M.carrello, RB(0.7, 0.16, 2.3, 0.05), -6.6, 0.5, 0);
+    // muso: griglia, targa, respingenti e gancio. xM = ascissa della carrozzeria a una data altezza e larghezza
+    const xM = (y, z) => cerca((x) => { const q = S(x, Math.PI / 2), w = S(x, 0)[2]; return w > 0.001 && Math.pow((y - 0.62) / (q[1] - 0.62), 3.3) + Math.pow(Math.abs(z) / w, 3.3) < 1; });
+    const fronte = (y0, y1, zz, o, n = 22) => { const pos = [], uv = [], idx = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= 2; j++) { const z = -zz + (2 * zz * i) / n, y = y0 + ((y1 - y0) * j) / 2; pos.push(xM(y, z) - o, y, z); uv.push(i / n, j / 2); } for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const a = i * 3 + j, b = a + 3; idx.push(a, b, a + 1, b, b + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+    B.add(M.nero, fronte(0.8, 1.36, 0.44, 0.012));
+    for (let i = 0; i < 6; i++) { const y = 0.84 + i * 0.095, pts = []; for (let k = 0; k <= 14; k++) { const z = -0.45 + (0.9 * k) / 14; pts.push([xM(y, z) - 0.03, y, z]); } B.add(i % 2 ? M.lamella : M.ottone, tubo(pts, 0.017, 26, 6)); }
+    { const c = tela(512, 128, (g, w, h) => { g.fillStyle = '#23060b'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e0ad5c'; g.lineWidth = 7; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#f0c67c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '78px "Stint Ultra Expanded", serif'; g.fillText('NE 712', w / 2, h / 2 + 6); }); const g = fronte(1.44, 1.66, 0.42, 0.05); { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i)); } const me = new THREE.Mesh(g, std({ map: c, roughness: 0.35, metalness: 0.3, emissive: 0xffffff, emissiveMap: c, emissiveIntensity: 0.25 })); me.material.side = THREE.DoubleSide; loco.add(me); for (const z of [-0.38, 0.38]) B.add(M.ottone, new THREE.SphereGeometry(0.018, 8, 6), xM(1.55, z) - 0.055, 1.55, z); }
+    B.add(M.carrello, RB(0.7, 0.2, 2.4, 0.05), -6.6, 0.5, 0);
+    for (const z of [-0.88, 0.88]) B.add(M.carrello, CY(0.085, 0.1, 0.34, 18), -7.08, 0.52, z, 0, 0, Math.PI / 2).add(M.ottone, new THREE.TorusGeometry(0.1, 0.018, 8, 20), -6.98, 0.52, z, 0, Math.PI / 2).add(M.acciaio, LA([[0, 0.05], [0.12, 0.04], [0.19, 0.012], [0.19, -0.012], [0, -0.012]], 28), -7.27, 0.52, z, 0, 0, Math.PI / 2);
+    B.add(M.acciaio, new THREE.TorusGeometry(0.075, 0.026, 8, 18, Math.PI * 1.45), -7.12, 0.5, 0, 0, 0, 2.2).add(M.carrello, RB(0.28, 0.1, 0.1, 0.02), -6.98, 0.55, 0);
+    for (const z of [-0.36, 0.36]) B.add(M.nero, tubo([[-6.95, 0.52, z], [-7.12, 0.44, z], [-7.14, 0.3, z * 0.9], [-7.0, 0.2, z * 0.7]], 0.026, 18, 7));
     carrello(B, -3.6); carrello(B, 4.3); B.add(M.carrello, RB(3.6, 0.46, 0.4, 0.05), 0.4, 0.6, 1.05).add(M.carrello, RB(4.6, 0.4, 2.2, 0.1), 0.4, 0.55, 0);
     B.posa(loco);
-    const t = scritta('VAGONE', { sp: 0.5, px: lite ? 180 : 330 }); const gg = pelle(-1.2, 5.2, 0.115, 0.26, 24, 6, 0.014); const me = new THREE.Mesh(gg, Object.assign(insMat.clone(), { alphaMap: t.t })); me.renderOrder = 2; loco.add(me);
+    const t = scritta('NOTTE EXPRESS', { sp: 0.42, px: lite ? 180 : 330 }); const gg = pelle(-1.3, 5.6, 0.118, 0.262, 24, 6, 0.014); const me = new THREE.Mesh(gg, Object.assign(insMat.clone(), { alphaMap: t.t })); me.renderOrder = 2; loco.add(me);
     // alone e fascio del faro
     const al = new THREE.Sprite(new THREE.SpriteMaterial({ map: alT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.95, color: 0xffd9a0 })); al.scale.set(3.4, 3.4, 1); al.position.set(P[0] - 0.12, P[1] - 0.42, 0); loco.add(al); loco.userData.alone = al;
   }
@@ -538,17 +573,21 @@ export function creaTerreno(lite) {
   const alpha = (() => { const q = document.createElement('canvas'); q.width = 4; q.height = 128; const z = q.getContext('2d'), gr = z.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#000'); gr.addColorStop(0.14, '#fff'); gr.addColorStop(1, '#fff'); z.fillStyle = gr; z.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(q); })();
   const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, metalness: 0, alphaMap: alpha, transparent: true, envMapIntensity: 0.7 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(L, ZR[1] - ZR[0]), mat); m.rotation.x = -Math.PI / 2; m.position.set(20, -0.17, (ZR[0] + ZR[1]) / 2); m.receiveShadow = true; m.renderOrder = -10; g.add(m);
+  { // prato davanti ai binari, per le viste dall'alto: riusa la fascia d'erba della stessa immagine
+    const p = new THREE.PlaneGeometry(L, 48, 1, 8), u = p.attributes.uv; for (let i = 0; i < u.count; i++) { const r = Math.round((1 - u.getY(i)) * 8); u.setY(i, r % 2 ? 0.24 : 0.004); }
+    const m2 = new THREE.Mesh(p, new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, envMapIntensity: 0.7 })); m2.rotation.x = -Math.PI / 2; m2.position.set(20, -0.172, ZR[1] + 24); m2.renderOrder = -11; g.add(m2);
+  }
   const rot = new THREE.MeshStandardMaterial({ color: 0x8c8784, roughness: 0.16, metalness: 1, envMapIntensity: 1.4 }), fia = new THREE.MeshStandardMaterial({ color: 0x3c261c, roughness: 0.7, metalness: 0.4 });
   for (const z of [-0.8, 0.8]) { const a = new THREE.Mesh(new THREE.BoxGeometry(L, 0.035, 0.07), rot); a.position.set(20, -0.018, z); const b = new THREE.Mesh(new THREE.BoxGeometry(L, 0.12, 0.05), fia); b.position.set(20, -0.09, z); a.receiveShadow = b.receiveShadow = true; g.add(a, b); }
   // ombra di contatto sotto il treno
   const ao = document.createElement('canvas'); ao.width = 8; ao.height = 64; const q = ao.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.28, 'rgba(0,0,0,.9)'); gr.addColorStop(0.66, 'rgba(0,0,0,.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = gr; q.fillRect(0, 0, 8, 64);
-  const om = new THREE.Mesh(new THREE.PlaneGeometry(87, 5.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ao), transparent: true, depthWrite: false, opacity: 0.85 })); om.rotation.x = -Math.PI / 2; om.position.set(21.2, -0.155, 0.1); om.renderOrder = -9; g.add(om);
+  const om = new THREE.Mesh(new THREE.PlaneGeometry(74, 5.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ao), transparent: true, depthWrite: false, opacity: 0.85 })); om.rotation.x = -Math.PI / 2; om.position.set(14.2, -0.155, 0.1); om.renderOrder = -9; g.add(om);
   // luce dei finestrini a terra: macchie calde, più lunghe quando la fiancata è alzata
   const lt = document.createElement('canvas'); lt.width = 128; lt.height = 128; const lk = lt.getContext('2d'); const id = lk.createImageData(128, 128);
   for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const v = y / 127, sp = 0.3 + v * 0.16, d = Math.abs(x / 127 - 0.5), e = clamp((sp - d) / (0.05 + v * 0.16)); const a = smooth(e) * smooth(clamp(v / 0.12)) * Math.pow(1 - v, 1.3) * 255; const i = (y * 128 + x) * 4; id.data[i] = id.data[i + 1] = id.data[i + 2] = a; id.data[i + 3] = 255; }
   lk.putImageData(id, 0, 0); const ltx = new THREE.CanvasTexture(lt);
   const macchie = [];
-  for (let car = 0; car < 5; car++) { const mm = new THREE.MeshBasicMaterial({ map: ltx, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, color: 0xff9a45, opacity: 0.3 }); const gs = WX.map((x) => { const p = new THREE.PlaneGeometry(3.6, 4.6); p.rotateX(-Math.PI / 2); p.translate(x, 0, 2.3); return p; }); const me = new THREE.Mesh(mergeGeometries(gs), mm); me.position.set(car * PASSO, -0.15, 1.5); me.renderOrder = -8; g.add(me); macchie.push(me); }
+  for (let car = 0; car < 4; car++) { const mm = new THREE.MeshBasicMaterial({ map: ltx, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, color: 0xff9a45, opacity: 0.3 }); const gs = WX.map((x) => { const p = new THREE.PlaneGeometry(3.6, 4.6); p.rotateX(-Math.PI / 2); p.translate(x, 0, 2.3); return p; }); const me = new THREE.Mesh(mergeGeometries(gs), mm); me.position.set(car * PASSO, -0.15, 1.5); me.renderOrder = -8; g.add(me); macchie.push(me); }
   g.userData = { t, mat, macchie, tile };
   return g;
 }

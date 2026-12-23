@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Notte Express | Treno notte con cabina privata, ristorante e bar</title>
+  <meta name="description" content="Il treno notte con cabina privata, ristorante e bar. Parti alle 19:40 dal mare e ti svegli alle 07:12 in montagna. Guarda le carrozze dentro e scegli la cabina.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2a0a10">
+  <meta property="og:title" content="Notte Express, il treno notte con cabina privata">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="168.196" data-volume="0.14" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%234a0a14'/><path fill='%23e9b765' d='M38 6a13 13 0 1 0 9.5 19.5A10.5 10.5 0 0 1 38 6z'/><path d='M27 36 16 60M37 36l11 24M23 44h18M18 54h28M4 35h56' fill='none' stroke='%23e9b765' stroke-width='4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=Stint+Ultra+Condensed&family=Stint+Ultra+Expanded&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <div class="attesa" id="attesa" role="status" aria-label="Caricamento">
+    <div class="attesa__tab" aria-hidden="true">
+      <p class="attesa__logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path fill="currentColor" d="M37.5 8.5a11.5 11.5 0 1 0 8.3 17.2A9.2 9.2 0 0 1 37.5 8.5z"/><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2.2" d="M7 34.5h50"/><path stroke-width="3.2" d="M28.5 35L18 57.5M35.5 35L46 57.5"/><path stroke-width="2.6" d="M26 41.5h12M22.5 48h19M18 55.5h28"/></g></svg><span>Notte Express</span></p>
+      <p class="attesa__riga"><span>19:40</span><span class="attesa__dest">ALTABRINA</span><span>Bin. 3</span></p>
+      <div class="attesa__binario"><i id="attesaBarra"></i></div>
+      <p class="attesa__nota" id="attesaNota">Il treno notte è in arrivo</p>
+    </div>
+  </div>
+
+  <div class="film" id="film"><video id="video" muted playsinline preload="auto" poster="media/treno-poster.jpg" aria-hidden="true" tabindex="-1"></video></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a class="marchio" href="#partenza" aria-label="Notte Express, torna all’inizio"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path fill="currentColor" d="M37.5 8.5a11.5 11.5 0 1 0 8.3 17.2A9.2 9.2 0 0 1 37.5 8.5z"/><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2.2" d="M7 34.5h50"/><path stroke-width="3.2" d="M28.5 35L18 57.5M35.5 35L46 57.5"/><path stroke-width="2.6" d="M26 41.5h12M22.5 48h19M18 55.5h28"/></g></svg><span>Notte Express</span></a>
+    <nav class="menu" id="menu" aria-label="Menu">
+      <a href="#treno-intero">Il treno</a>
+      <a href="#ristorante">A bordo</a>
+      <a href="#viaggio">Il viaggio</a>
+      <a href="#cabine">Cabine</a>
+    </nav>
+    <a class="tasto tasto--pieno testa__cta" href="#cabine">Scegli la cabina</a>
+    <button type="button" class="testa__apri" id="apriMenu" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span class="sr-only">Menu</span></button>
+  </header>
+
+  <div class="mappa" id="mappa" role="group" aria-label="Dove sei nel treno">
+    <div class="mappa__treno">
+      <span class="mappa__loco"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path class="mp-c" d="M4 32C4 14 26 4 54 4h57q6 0 6 5v23z"/><path class="mp-t" d="M5 28h112"/><path class="mp-f" d="M27 19q7-8 17-8v8zM50 11h12v8H50z"/><g class="mp-r"><circle cx="28" cy="37" r="4.5"/><circle cx="40" cy="37" r="4.5"/><circle cx="88" cy="37" r="4.5"/><circle cx="100" cy="37" r="4.5"/></g></svg></span><button type="button" data-c="0" aria-label="Carrozza 1: Corridoio"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path class="mp-c" d="M3 9q0-5 6-5h102q6 0 6 5v23H3z"/><path class="mp-t" d="M3 28h114"/><rect class="mp-f" x="15" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="40" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="65" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="90" y="12" width="17" height="10" rx="2.5"/><g class="mp-r"><circle cx="20" cy="37" r="4.5"/><circle cx="32" cy="37" r="4.5"/><circle cx="88" cy="37" r="4.5"/><circle cx="100" cy="37" r="4.5"/></g></svg><span><b>1</b> Corridoio</span></button><button type="button" data-c="1" aria-label="Carrozza 2: Cabine"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path class="mp-c" d="M3 9q0-5 6-5h102q6 0 6 5v23H3z"/><path class="mp-t" d="M3 28h114"/><rect class="mp-f" x="15" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="40" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="65" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="90" y="12" width="17" height="10" rx="2.5"/><g class="mp-r"><circle cx="20" cy="37" r="4.5"/><circle cx="32" cy="37" r="4.5"/><circle cx="88" cy="37" r="4.5"/><circle cx="100" cy="37" r="4.5"/></g></svg><span><b>2</b> Cabine</span></button><button type="button" data-c="2" aria-label="Carrozza 3: Bar"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path class="mp-c" d="M3 9q0-5 6-5h102q6 0 6 5v23H3z"/><path class="mp-t" d="M3 28h114"/><rect class="mp-f" x="15" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="40" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="65" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="90" y="12" width="17" height="10" rx="2.5"/><g class="mp-r"><circle cx="20" cy="37" r="4.5"/><circle cx="32" cy="37" r="4.5"/><circle cx="88" cy="37" r="4.5"/><circle cx="100" cy="37" r="4.5"/></g></svg><span><b>3</b> Bar</span></button><button type="button" data-c="3" aria-label="Carrozza 4: Ristorante"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path class="mp-c" d="M3 9q0-5 6-5h102q6 0 6 5v23H3z"/><path class="mp-t" d="M3 28h114"/><rect class="mp-f" x="15" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="40" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="65" y="12" width="17" height="10" rx="2.5"/><rect class="mp-f" x="90" y="12" width="17" height="10" rx="2.5"/><g class="mp-r"><circle cx="20" cy="37" r="4.5"/><circle cx="32" cy="37" r="4.5"/><circle cx="88" cy="37" r="4.5"/><circle cx="100" cy="37" r="4.5"/></g></svg><span><b>4</b> Ristorante</span></button>
+    </div>
+    <p class="mappa__ora"><span id="cifre">19:40</span><small id="luogo">Portomiglio</small></p>
+  </div>
+
+  <main>
+    <section class="partenza" id="partenza">
+      <div class="partenza__fisso">
+        <div class="hero" id="hero">
+          <h1>Il treno notte con cabina privata, ristorante e bar</h1>
+          <p class="hero__tratta">Parti alle <b>19:40</b> dal mare di Portomiglio, ti svegli alle <b>07:12</b> tra le montagne di Altabrina.</p>
+          <div class="hero__tasti"><a class="tasto tasto--pieno" href="#cabine">Scegli la cabina</a><a class="tasto tasto--vetro" href="#treno-dentro">Guarda il treno dentro</a></div>
+        </div>
+        <img class="hero__ferma" src="media/oggetti.webp" alt="Biglietto, chiave della cabina 21, lampada da tavolo, valigia, campanello e tazza" width="1280" height="720" loading="lazy">
+      </div>
+    </section>
+
+    <section class="treno" id="treno" aria-labelledby="trenoT">
+      <div class="ancora" id="treno-intero"></div><div class="ancora" id="treno-dentro"></div>
+      <div class="treno__fisso" id="presa">
+        <div class="intero" id="intero"><h2 id="trenoT">Com’è fatto il treno</h2><p>Una locomotiva e quattro carrozze collegate: ceni, bevi qualcosa e torni a dormire senza scendere mai.</p></div>
+        <div class="statica"><img src="media/treno-intero.jpg" alt="Il treno intero visto di tre quarti: locomotiva e quattro carrozze" loading="lazy" width="1600" height="900"></div>
+        <ol class="etichette" id="etichette">
+          <li data-e="-1"><strong>Locomotiva</strong><span>Elettrica, silenziosa</span></li>
+          <li data-e="0"><b class="eti__n">1</b><strong>Corridoio</strong><span>Singole e bagagli</span></li>
+          <li data-e="1"><b class="eti__n">2</b><strong>Cabine</strong><span>Doppie e suite</span></li>
+          <li data-e="2"><b class="eti__n">3</b><strong>Bar</strong><span>Banco e pianoforte</span></li>
+          <li data-e="3"><b class="eti__n">4</b><strong>Ristorante</strong><span>Cena al tavolo</span></li>
+        </ol>
+        <div class="cartello" id="cartello">
+          <p class="cartello__num" id="cNum">Carrozza 1 di 4</p>
+          <h3 id="cNome">Corridoio</h3>
+          <p class="cartello__testo" id="cTesto">Cinque cabine singole, il posto per i bagagli e il personale di bordo.</p>
+          <button type="button" class="tasto" id="cEntra">Entra</button>
+        </div>
+        <p class="gesto" id="gesto"><i aria-hidden="true"></i>Trascina il treno di lato, tocca una carrozza per entrare</p>
+      </div>
+      <div class="statica"><img src="media/sezione.jpg" alt="Il treno di profilo con le fiancate alzate: si vedono le carrozze ammobiliate" loading="lazy" width="1600" height="900"></div>
+    </section>
+
+    <section class="dentro" id="dentro" aria-label="A bordo: ristorante, bar e cabina">
+      <div class="ancora" id="ristorante"></div><div class="ancora" id="bar"></div><div class="ancora" id="cabina"></div>
+      <div class="dentro__fisso">
+        <button type="button" class="tirante" id="tirante" role="slider" aria-label="Tendina" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></button>
+        <button type="button" class="presalamp" data-l="0" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="presalamp" data-l="1" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="presalamp" data-l="2" tabindex="-1" aria-hidden="true"></button>
+
+        <article class="talloncino" data-stanza="ristorante">
+          <div class="statica finta" style="--p:url(media/tramonto.webp)"><img src="media/ristorante.webp" alt="Tavolo apparecchiato davanti al finestrino, fuori il mare al tramonto" loading="lazy" width="1920" height="1086"></div>
+          <p class="talloncino__sopra">Carrozza 4</p>
+          <h2>Ristorante</h2>
+          <p>Cena servita al tavolo mentre il sole scende in mare. Al mattino, qui trovi la colazione.</p>
+          <ul><li>Quattro tavoli, tutti al finestrino</li><li>Cena dalle 20:30 alle 23</li></ul>
+        </article>
+        <article class="talloncino" data-stanza="bar">
+          <div class="statica finta" style="--p:url(media/notte.webp)"><img src="media/bar.webp" alt="Banco bar in marmo verde, bottiglie ai lati del finestrino, fuori la luna sulle colline" loading="lazy" width="1920" height="1086"></div>
+          <p class="talloncino__sopra">Carrozza 3</p>
+          <h2>Bar</h2>
+          <p>Un aperitivo prima di cena o un ultimo bicchiere prima di dormire, con il pianoforte dal vivo.</p>
+          <ul><li>Banco in marmo con cinque posti</li><li>Aperto dalle 19:40 all’una</li></ul>
+        </article>
+        <article class="talloncino" data-stanza="cabina">
+          <div class="statica finta" style="--p:url(media/alba.webp)"><img src="media/cabina.webp" alt="Cabina con letto e poltrona, fuori le montagne innevate all'alba" loading="lazy" width="1920" height="1086"></div>
+          <p class="talloncino__sopra">Carrozza 2</p>
+          <h2>Cabina</h2>
+          <p>Un letto vero accanto al finestrino, una poltrona e la porta che si chiude a chiave. La colazione arriva in cabina.</p>
+          <ul><li>Letto già fatto con lenzuola di lino</li><li>Bagno privato nelle doppie e nelle suite</li></ul>
+        </article>
+        <div class="comandi" id="comandi">
+          <button type="button" id="cLampada" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l3 8H5zM12 12v7M8 20h8"/></svg><span>Lampada</span></button>
+          <button type="button" id="cTenda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M6 4v9h12V4M12 13v4"/><circle cx="12" cy="19" r="1.8"/></svg><span>Tendina</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="viaggio" id="viaggio" aria-labelledby="viaggioT">
+      <div class="viaggio__fisso">
+        <div class="viaggio__testa"><h2 id="viaggioT">Una notte di viaggio, dal mare alla montagna</h2><p>Sei fermate. Tu sali alla prima e scendi all’ultima.</p></div>
+        <div class="orario" id="orario">
+          <div class="orario__filo" aria-hidden="true"><i id="vgFatto"></i><b id="vgTreno"></b></div>
+          <ol><li data-v="0"><span class="vg-ora">19:40</span><b class="vg-nome">Portomiglio</b><span class="vg-dove">Partenza dal mare</span><p>Sali a bordo, lasci i bagagli in cabina.</p></li><li data-v="1"><span class="vg-ora">20:15</span><b class="vg-nome">Cala Brace</b><span class="vg-dove">Costa</span><p>Aperitivo al bar mentre il sole tocca il mare.</p></li><li data-v="2"><span class="vg-ora">21:05</span><b class="vg-nome">Pian delle Vele</b><span class="vg-dove">Pianura</span><p>Cena servita al tavolo, nella carrozza ristorante.</p></li><li data-v="3"><span class="vg-ora">00:40</span><b class="vg-nome">Valdilume</b><span class="vg-dove">Colline</span><p>Il letto è pronto. Il personale resta sveglio tutta la notte.</p></li><li data-v="4"><span class="vg-ora">06:05</span><b class="vg-nome">Lago Cenere</b><span class="vg-dove">Lago</span><p>Colazione in cabina o al ristorante.</p></li><li data-v="5"><span class="vg-ora">07:12</span><b class="vg-nome">Altabrina</b><span class="vg-dove">Arrivo in montagna</span><p>Scendi tra le montagne dopo una notte di sonno.</p></li></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="cabine" id="cabine" aria-labelledby="cabineT">
+      <div class="cabine__in">
+        <div class="cabine__testa"><h2 id="cabineT">Scegli la cabina</h2><p>Tre tipi di cabina, tutte con letto, finestrino e porta con chiave. Biancheria e colazione sono comprese.</p></div>
+        <div class="cabine__lista">
+          <article class="cab" data-cab="singola">
+            <div class="cab__pianta"><svg class="pianta" viewBox="0 0 136 120" role="img" aria-label="Pianta della cabina singola vista dall’alto"><g class="pn-m"><path d="M6 6h124v108H6z"/></g><path class="pn-v" d="M38 6h60"/><rect class="pn-l" x="12" y="14" width="88" height="34" rx="4"/><path class="pn-s" d="M44 14v34"/><rect class="pn-s" x="17" y="20" width="15" height="22" rx="4"/><rect class="pn-s" x="104" y="90" width="20" height="15" rx="3"/><ellipse class="pn-s" cx="114" cy="98" rx="6" ry="4.5"/><rect class="pn-p" x="12" y="80" width="24" height="24" rx="6"/><path class="pn-s" d="M16 87h16"/><path class="pn-a" d="M56 114h22"/><path class="pn-s" d="M56 114v-22a22 22 0 0 1 22 22"/></svg></div>
+            <h3>Singola</h3>
+            <p class="cab__per">Per chi viaggia da solo</p>
+            <ul><li>Un letto singolo</li><li>Lavabo in cabina, bagno nel corridoio</li><li>Colazione inclusa, in cabina</li></ul>
+            <button type="button" class="tasto" data-scegli="singola">Scegli la singola</button>
+          </article>
+          <article class="cab" data-cab="doppia">
+            <div class="cab__pianta"><svg class="pianta" viewBox="0 0 196 120" role="img" aria-label="Pianta della cabina doppia vista dall’alto"><g class="pn-m"><path d="M6 6h184v108H6z"/></g><path class="pn-v" d="M38 6h70"/><rect class="pn-l" x="12" y="14" width="96" height="52" rx="4"/><path class="pn-s" d="M47 14v52"/><rect class="pn-s" x="17" y="18" width="15" height="20" rx="4"/><rect class="pn-s" x="17" y="42" width="15" height="20" rx="4"/><path class="pn-m" d="M136 6v62M136 90v24"/><rect class="pn-s" x="158" y="12" width="26" height="26" rx="2"/><path class="pn-s" d="M158 12l26 26M184 12l-26 26"/><rect class="pn-s" x="164" y="48" width="20" height="15" rx="3"/><ellipse class="pn-s" cx="174" cy="56" rx="6" ry="4.5"/><rect class="pn-s" x="170" y="76" width="14" height="5" rx="1.5"/><ellipse class="pn-s" cx="177" cy="88" rx="6" ry="7"/><rect class="pn-p" x="12" y="82" width="24" height="24" rx="6"/><path class="pn-s" d="M16 89h16"/><path class="pn-a" d="M66 114h22"/><path class="pn-s" d="M66 114v-22a22 22 0 0 1 22 22"/></svg></div>
+            <h3>Doppia</h3>
+            <p class="cab__per">Per due persone</p>
+            <ul><li>Letto matrimoniale</li><li>Bagno privato con doccia</li><li>Colazione e cena incluse</li></ul>
+            <button type="button" class="tasto" data-scegli="doppia">Scegli la doppia</button>
+          </article>
+          <article class="cab" data-cab="suite">
+            <div class="cab__pianta"><svg class="pianta" viewBox="0 0 280 120" role="img" aria-label="Pianta della cabina suite vista dall’alto"><g class="pn-m"><path d="M6 6h268v108H6z"/></g><path class="pn-v" d="M34 6h70"/><path class="pn-v" d="M132 6h66"/><rect class="pn-l" x="12" y="14" width="100" height="60" rx="4"/><path class="pn-s" d="M48 14v60"/><rect class="pn-s" x="17" y="20" width="15" height="22" rx="4"/><rect class="pn-s" x="17" y="46" width="15" height="22" rx="4"/><path class="pn-m" d="M212 6v62M212 90v24"/><rect class="pn-s" x="242" y="12" width="26" height="26" rx="2"/><path class="pn-s" d="M242 12l26 26M268 12l-26 26"/><rect class="pn-s" x="248" y="50" width="20" height="15" rx="3"/><ellipse class="pn-s" cx="258" cy="58" rx="6" ry="4.5"/><rect class="pn-s" x="256" y="78" width="14" height="5" rx="1.5"/><ellipse class="pn-s" cx="263" cy="90" rx="6" ry="7"/><rect class="pn-p" x="134" y="20" width="24" height="24" rx="6"/><path class="pn-s" d="M138 27h16"/><rect class="pn-p" x="176" y="20" width="24" height="24" rx="6"/><path class="pn-s" d="M180 27h16"/><circle class="pn-s" cx="167" cy="58" r="9"/><rect class="pn-p" x="12" y="84" width="24" height="24" rx="6"/><path class="pn-s" d="M16 91h16"/><path class="pn-a" d="M100 114h22"/><path class="pn-s" d="M100 114v-22a22 22 0 0 1 22 22"/></svg></div>
+            <h3>Suite</h3>
+            <p class="cab__per">Per due persone, con più spazio</p>
+            <ul><li>Letto matrimoniale</li><li>Salottino con due poltrone</li><li>Bagno privato con doccia</li><li>Colazione e cena incluse, anche in cabina</li></ul>
+            <button type="button" class="tasto" data-scegli="suite">Scegli la suite</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="arrivo" id="arrivo" aria-labelledby="arrivoT">
+      <div class="arrivo__fisso">
+        <div class="arrivo__testa" id="arrivoTesta"><h2 id="arrivoT">Il tuo biglietto</h2><p>Toccalo per obliterarlo, come farebbe il controllore.</p></div>
+        <div class="feritoia" aria-hidden="true"></div>
+        <div class="stampa" id="stampa">
+          <div class="biglietto" id="biglietto" tabindex="0" role="button" aria-label="Biglietto: premi Invio per obliterarlo">
+            <div class="biglietto__carta" id="carta">
+              <div class="bg__testa"><strong><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path fill="currentColor" d="M37.5 8.5a11.5 11.5 0 1 0 8.3 17.2A9.2 9.2 0 0 1 37.5 8.5z"/><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2.2" d="M7 34.5h50"/><path stroke-width="3.2" d="M28.5 35L18 57.5M35.5 35L46 57.5"/><path stroke-width="2.6" d="M26 41.5h12M22.5 48h19M18 55.5h28"/></g></svg>Notte Express</strong><span>Treno notte</span></div>
+              <div class="bg__tratta"><p><small>Da</small><b>Portomiglio</b><em>19:40</em></p><p><small>A</small><b>Altabrina</b><em>07:12</em></p></div>
+              <dl class="bg__posto"><div><dt>Sistemazione</dt><dd id="bAmb">Doppia</dd></div><div><dt>Carrozza</dt><dd id="bCar">2</dd></div><div><dt>Cabina</dt><dd id="bPos">21</dd></div></dl>
+              <p class="bg__nota">Biglietto dimostrativo: non è una prenotazione e non vale per viaggiare.</p>
+              <p class="bg__timbro" id="timbro" aria-hidden="true">Obliterato<br><span>19:40</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="banco">
+          <div class="banco__riga" role="radiogroup" aria-label="Tipo di cabina" id="bCarrozze">
+            <button type="button" role="radio" aria-checked="false" data-a="singola">Singola</button><button type="button" role="radio" aria-checked="true" data-a="doppia">Doppia</button><button type="button" role="radio" aria-checked="false" data-a="suite">Suite</button>
+          </div>
+          <div class="banco__posti" role="radiogroup" aria-label="Numero di cabina" id="bPosti"></div>
+          <button type="button" class="tasto tasto--pieno" id="oblitera">Oblitera</button>
+        </div>
+        <p class="sr-only" id="stato" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="marchio"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path fill="currentColor" d="M37.5 8.5a11.5 11.5 0 1 0 8.3 17.2A9.2 9.2 0 0 1 37.5 8.5z"/><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2.2" d="M7 34.5h50"/><path stroke-width="3.2" d="M28.5 35L18 57.5M35.5 35L46 57.5"/><path stroke-width="2.6" d="M26 41.5h12M22.5 48h19M18 55.5h28"/></g></svg><span>Notte Express</span></p>
+    <nav aria-label="Pagine"><a href="#treno-intero">Il treno</a><a href="#ristorante">A bordo</a><a href="#viaggio">Il viaggio</a><a href="#cabine">Cabine</a></nav>
+    <p class="concept-note">Notte Express è un marchio di fantasia: treno, fermate, orari, cabine e biglietto sono inventati per questo sito dimostrativo. Non si vendono viaggi e nessun dato viene inviato o raccolto.</p>
+  </footer>
+</body>
+</html>

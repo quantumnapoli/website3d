@@ -1,4 +1,4 @@
-// VAGONE — il paesaggio che corre.
+// NOTTE EXPRESS — il paesaggio che corre.
 // Ogni panorama è diviso in tre piani (preparati fuori linea dalle foto in media/): "far" = cielo, sole o luna, mare,
 // montagne: sta fermo, come succede davvero dal treno; "mid" = pini, case, colline o abeti, con trasparenza e giunta già
 // risolta; "near" = siepi e neve in primo piano, già mosse. A questi lo shader aggiunge pali, fili e gallerie.

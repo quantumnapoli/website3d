@@ -1,10 +1,14 @@
-// VAGONE — regia. Lo scroll è la notte: 19:40 → 07:12.
-//  1. partenza: video in scrub, il nome esce da dietro la scogliera (profilo del cielo estratto dal video, fotogramma per fotogramma)
-//  2. treno:    la locomotiva 3D attraversa lo schermo e si porta via il video; le fiancate si alzano una dopo l'altra
-//  3. dentro:   la fiancata si richiude, la camera entra da un finestrino e si trova nell'interno fotografico
-//  4. arrivo:   la camera esce dal finestrino all'alba, il treno frena, si stampa il biglietto
+// NOTTE EXPRESS — regia. Lo scroll è la notte: 19:40 → 07:12.
+//  1. partenza: il video del treno in scrub; davanti fluttuano sei oggetti di bordo in 3D (oggetti.js)
+//  2. treno:    la locomotiva attraversa lo schermo e trascina via video e oggetti; vista del treno intero con etichette, ogni
+//               oggetto scende nella carrozza a cui appartiene; poi di profilo, le fiancate si alzano una dopo l'altra
+//  3. dentro:   la camera entra da un finestrino: ristorante, bar, cabina. La mappa in basso dice sempre dove sei
+//  4. viaggio:  il paesaggio riparte dal mare e arriva in montagna mentre il treno scorre sulla linea degli orari
+//  5. cabine:   confronto fra tre sistemazioni; la scelta finisce sul biglietto
+//  6. arrivo:   il treno frena, si stampa il biglietto
 import { THREE, gsap, ScrollTrigger, createStage, smoothScroll, scrubVideo, loadTexture, dotTexture, webglAvailable, noWebGLFallback, reducedMotion, isMobile } from './_shared/engine/core.js';
 import { creaTreno, creaTerreno, PASSO, WX, WIN, ZP } from './treno.js';
+import { creaOggetti } from './oggetti.js';
 import { U, ORE, caricaOre, usaOra, oraAttuale, corri, creaFondo, creaStanza, FOTO, FW, FH } from './paesaggio.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,29 +24,22 @@ video.addEventListener('error', () => video.remove());
 // il filmato si scarica intero e si legge dalla memoria: ogni spostamento è immediato, anche dove il server non serve intervalli
 if (!ferma) { const f = isMobile ? 'media/treno-mobile.mp4' : 'media/treno.mp4'; fetch(f).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => { video.src = URL.createObjectURL(b); }).catch(() => { video.src = f; }); }
 
-/* ───────── orologio e linea ───────── */
-(() => {
-  let h = ''; for (let i = 0; i < 12; i++) { const a = i * 30 * RAD, r = i % 3 ? 36 : 31; h += `<path d="M${50 + Math.sin(a) * r} ${50 - Math.cos(a) * r}L${50 + Math.sin(a) * 41} ${50 - Math.cos(a) * 41}" stroke-width="${i % 3 ? 3 : 5}"/>`; }
-  $('#tacche').innerHTML = h;
-})();
-let minuti = -1;
+/* ───────── ora, mappa del treno, menu ───────── */
+let minuti = -1; const LUOGHI = [[0, 'Portomiglio'], [1215, 'Cala Brace'], [1265, 'Pian delle Vele'], [1480, 'Valdilume'], [1805, 'Lago Cenere'], [1872, 'Altabrina']];
 function mostraOra(m) {
   const q = Math.round(m); if (q === minuti) return; minuti = q;
   const hh = Math.floor(q / 60) % 24, mm = q % 60;
   $('#cifre').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  $('#lancettaH').setAttribute('transform', `rotate(${(q / 720) * 360} 50 50)`);
-  $('#lancettaM').setAttribute('transform', `rotate(${mm * 6} 50 50)`);
+  $('#luogo').textContent = LUOGHI.filter((l) => l[0] <= q).pop()[1];
 }
-const voci = $$('#fermate a');
-let fermata = -1;
-function mostraFermata(p) {        // p = 0..5 con decimali
-  $('#lineaFatta').style.transform = `scaleX(${p / 5})`; $('#lineaTreno').style.left = p * 20 + '%';
-  const i = Math.round(p); if (i === fermata) return; fermata = i;
-  voci.forEach((a, k) => { a.classList.toggle('is-on', k === i); k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); });
-}
+const vociMappa = $$('#mappa button'); let qui = -2;
+function mostraQui(i) { if (i === qui) return; qui = i; vociMappa.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); }
+const menu = $('#menu'), apriMenu = $('#apriMenu'), chiudi = (v) => { menu.classList.toggle('is-aperto', v); apriMenu.setAttribute('aria-expanded', String(v)); };
+apriMenu.addEventListener('click', () => chiudi(!menu.classList.contains('is-aperto')));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudi(false); });
 
 /* ───────── biglietto (funziona anche senza WebGL) ───────── */
-const AMB = { cabina: ['2', 'Cabina', ['21', '22', '23', '24']], ristorante: ['4', 'Ristorante', ['1A', '1B', '2A', '2B', '3A']], bar: ['3', 'Bar', ['1', '2', '3', '4', '5']] };
+const AMB = { singola: ['1', 'Singola', ['11', '12', '13', '14', '15']], doppia: ['2', 'Doppia', ['21', '22', '23']], suite: ['2', 'Suite', ['24']] };
 const big = { fori: [], x: 0, y: 0, stampato: -1 };
 function biglietto() {
   const carta = $('#carta'), el = $('#biglietto'), posti = $('#bPosti'), timbro = $('#timbro');
@@ -53,9 +50,10 @@ function biglietto() {
     $$('#bCarrozze button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.a === a)));
     const [c, n, ps] = AMB[a]; scrivi('#bCar', c); scrivi('#bAmb', n);
     posti.innerHTML = ''; ps.forEach((p) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = p; b.addEventListener('click', () => scegliPosto(p)); posti.appendChild(b); });
-    scegliPosto(ps[Math.min(1, ps.length - 1)]);
+    scegliPosto(ps[0]); $$('.cab').forEach((c2) => c2.classList.toggle('is-scelta', c2.dataset.cab === a));
   }
   $$('#bCarrozze button').forEach((b) => b.addEventListener('click', () => scegli(b.dataset.a)));
+  $$('[data-scegli]').forEach((b) => b.addEventListener('click', () => { scegli(b.dataset.scegli); $('#stato').textContent = `Hai scelto: ${AMB[b.dataset.scegli][1]}.`; vaiA(big.y1 ? big.y1() : $('#arrivo').offsetTop); }));
   function fora(x, y) {                                   // coordinate dentro la carta: foro vero, si vede il lago attraverso
     if (big.fori.length >= 3) big.fori.shift();
     big.fori.push([x, y]);
@@ -68,7 +66,7 @@ function biglietto() {
     gsap.fromTo(el, { scale: 0.965 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1, .4)' });
     gsap.fromTo(timbro, { opacity: 0, scale: 1.7 }, { opacity: 0.86, scale: 1, duration: 0.24, delay: 0.12, ease: 'power3.in' });
     $('#oblitera').textContent = 'Nuovo biglietto';
-    $('#stato').textContent = 'Biglietto obliterato alle 07:12.';
+    $('#stato').textContent = 'Biglietto obliterato. È dimostrativo: nessuna prenotazione è stata fatta.';
   }
   $('#oblitera').addEventListener('click', () => { if (big.fori.length) { pulisci(); $('#stato').textContent = 'Nuovo biglietto pronto.'; if (!ferma) gsap.fromTo('#stampa .biglietto', { y: -carta.offsetHeight - 40 }, { y: 0, duration: 1.1, ease: 'steps(16)', onUpdate: () => { big.y = +gsap.getProperty(el, 'y'); } }); } else fora(carta.offsetWidth * 0.86, carta.offsetHeight * 0.24); });
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fora(carta.offsetWidth * (0.3 + 0.4 * Math.random()), carta.offsetHeight * 0.24); } });
@@ -87,15 +85,26 @@ function biglietto() {
     if (fermo) { const r = carta.getBoundingClientRect(); fora(clamp((e.clientX - r.left) * (carta.offsetWidth / r.width), 14, carta.offsetWidth - 14), clamp((e.clientY - r.top) * (carta.offsetHeight / r.height), 14, carta.offsetHeight - 14)); } else { big.x = big.y = 0; gsap.to(el, { x: 0, y: 0, rotation: 0, duration: 1.2, ease: 'elastic.out(1, .45)', overwrite: true }); }
   };
   window.addEventListener('pointerup', fine); window.addEventListener('pointercancel', fine);
-  scegli('cabina');
+  scegli('doppia');
 }
 biglietto();
 
-if (ferma) paginaFerma(); else avvia().catch((e) => { console.warn('VAGONE: scena non disponibile', e); paginaFerma(); });
+/* ───────── spostamenti lunghi: si chiude la porta della carrozza, si salta, si riapre ───────── */
+function vaiA(y) {
+  const L = window.__lenis, salta = () => (L ? L.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y));
+  if (ferma || reducedMotion) { window.scrollTo(0, y); return; }
+  if (Math.abs(y - scrollY) < innerHeight * 1.6) { L ? L.scrollTo(y, { duration: 1.2 }) : window.scrollTo({ top: y, behavior: 'smooth' }); return; }
+  if ($('.porta')) return;
+  const p = document.createElement('div'); p.className = 'porta'; p.innerHTML = '<i></i><i></i>'; document.body.appendChild(p);
+  gsap.timeline({ onComplete: () => p.remove() }).fromTo(p.children, { xPercent: (i) => (i ? 101 : -101) }, { xPercent: 0, duration: 0.42, ease: 'power3.in' }).add(salta).to(p.children, { xPercent: (i) => (i ? 101 : -101), duration: 0.62, ease: 'power3.inOut' }, '+=0.28');
+}
+document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'), t = a && $(a.getAttribute('href')); if (!t) return; e.preventDefault(); e.stopPropagation(); chiudi(false); vaiA(t.getBoundingClientRect().top + scrollY); }, true);
+
+if (ferma) paginaFerma(); else avvia().catch((e) => { console.warn('NOTTE EXPRESS: scena non disponibile', e); paginaFerma(); });
 
 function paginaFerma() {
   noWebGLFallback(); root.classList.add('ferma'); root.classList.remove('in-hero');
-  mostraOra(19 * 60 + 40); $('#attesa')?.remove();
+  $('#attesa')?.remove();
 }
 
 /* ═════════════════════════ scena ═════════════════════════ */
@@ -110,16 +119,16 @@ async function avvia() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   const an = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-  const fonti = conta(Promise.all(['40px "Stint Ultra Expanded"', '40px "Stint Ultra Condensed"', '600 16px "Schibsted Grotesk"'].map((f) => document.fonts.load(f, 'VAGONE').catch(() => {}))));
+  const fonti = conta(Promise.all(['40px "Stint Ultra Expanded"', '40px "Stint Ultra Condensed"', '600 16px "Schibsted Grotesk"'].map((f) => document.fonts.load(f, 'NOTTE EXPRESS').catch(() => {}))));
   const oreP = caricaOre(['tramonto', 'notte', 'alba'], suf, (u) => T(u), an);
-  const [legno, velluto, marmo, prof, fRis, fBar, fCab, profilo] = await Promise.all([
+  const [legno, velluto, marmo, prof, fRis, fBar, fCab] = await Promise.all([
     T('media/t-legno.jpg'), T('media/t-velluto.jpg'), T('media/t-marmo.jpg'), T('media/t-profondita.png', { srgb: false }),
     T('media/ristorante.webp'), T('media/bar.webp'), T('media/cabina.webp'),
-    conta(fetch('media/profilo.json').then((r) => r.json()).catch(() => null)), fonti,
+    fonti,
     conta(new Promise((r) => { if (video.readyState >= 2) return r(); video.addEventListener('loadeddata', r, { once: true }); video.addEventListener('error', r, { once: true }); setTimeout(r, 4500); })),
   ]);
   const ore = await oreP;
-  $('#attesaNota').textContent = 'In carrozza';
+  $('#attesaNota').textContent = 'In carrozza, si parte';
   usaOra(ore, 'tramonto');
 
   /* ── mondo ── */
@@ -150,6 +159,7 @@ async function avvia() {
   scene.add(sole, sole.target, fronte, fronte.target);
 
   const treno = creaTreno({ tex: { legno, velluto, marmo }, lite }); scene.add(treno.root);
+  const og = creaOggetti({ renderer, lite });
   const terra = creaTerreno(lite); scene.add(terra);
   // il video resta visibile a sinistra della locomotiva: fondo e terreno si disegnano solo a destra del suo taglio
   const taglio = { value: -1e5 };
@@ -167,7 +177,7 @@ async function avvia() {
     m.position.set(x, y + h / 2, -6.4); m.renderOrder = -7; m.userData.y = y + h / 2; m.userData.h = h; sfondoScritte.add(m); return m;
   }
   const scritte = [];
-  ['CORRIDOIO', 'CABINE', 'BAR', 'RISTORANTE'].forEach((n, i) => scritte.push(insegna(n, !vert() && (i === 1 || i === 2) ? 'Stint Ultra Expanded' : 'Stint Ultra Condensed', i * PASSO, vert() ? [7, 5.6, 3.6, 7.2][i] : [10.8, 13, 7.6, 11.6][i], 4.62)));
+  ['CORRIDOIO', 'CABINE', 'BAR', 'RISTORANTE'].forEach((n, i) => scritte.push(insegna(n, !vert() && (i === 1 || i === 2) ? 'Stint Ultra Expanded' : 'Stint Ultra Condensed', i * PASSO, vert() ? [7, 5.6, 3.6, 7.2][i] : [8.9, 12.6, 7.2, 9.8][i], 4.62)));
 
   // scintille e polvere che passano davanti all'obiettivo
   const NS = lite ? 40 : 110, sg = new THREE.InstancedBufferGeometry(); { const p = new THREE.PlaneGeometry(1, 1); sg.index = p.index; sg.setAttribute('position', p.attributes.position); sg.setAttribute('uv', p.attributes.uv); const s = new Float32Array(NS * 4); for (let i = 0; i < NS * 4; i++) s[i] = Math.random(); sg.setAttribute('s', new THREE.InstancedBufferAttribute(s, 4)); sg.instanceCount = NS; }
@@ -182,12 +192,12 @@ async function avvia() {
 
   /* ── stanze fotografiche in fila: ristorante, bar, cabina (verso la testa del treno) ── */
   const PASSO_S = 4.72, ZF = ZP - 0.045 - 0.345, NOMI_S = ['ristorante', 'bar', 'cabina'], CAR_S = [3, 2, 1];
-  const vagoni = new THREE.Group(); scene.add(vagoni);
-  const stanze = NOMI_S.map((n, k) => { const s = creaStanza(n, [fRis, fBar, fCab][k], prof, lite); s.position.x = -k * PASSO_S; vagoni.add(s); return s; });
+  const interni = new THREE.Group(); scene.add(interni);
+  const stanze = NOMI_S.map((n, k) => { const s = creaStanza(n, [fRis, fBar, fCab][k], prof, lite); s.position.x = -k * PASSO_S; interni.add(s); return s; });
   const XF = (k) => CAR_S[k] * PASSO + WX[1];                      // finestrino d'ingresso di ogni carrozza
-  function agganciaA(k) { const u = stanze[k].userData; vagoni.position.set(XF(k) - u.cx + k * PASSO_S, WIN.y - u.cy, ZF); vagoni.userData.k = k; }
+  function agganciaA(k) { const u = stanze[k].userData; interni.position.set(XF(k) - u.cx + k * PASSO_S, WIN.y - u.cy, ZF); interni.userData.k = k; }
   agganciaA(0);
-  const paratie = new THREE.Group(); vagoni.add(paratie);
+  const paratie = new THREE.Group(); interni.add(paratie);
   { // paratie tra una stanza e l'altra: passano davanti alla camera
     const w = PASSO_S - FW + 0.05, gL = treno.M.legnoS.clone(); gL.emissiveIntensity = 0.16; gL.userData = {};
     const ott = treno.M.ottone.clone(); ott.color.set(0xf2cd8c); ott.metalness = 0.75; ott.emissive.set(0x9c7a44); ott.userData = {};
@@ -201,32 +211,35 @@ async function avvia() {
     }
   }
   const pul = new THREE.Points((() => { const g = new THREE.BufferGeometry(), n = lite ? 50 : 130, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = -PASSO_S * 2 - 1.8 + Math.random() * (PASSO_S * 2 + 3.6); p[i * 3 + 1] = (Math.random() - 0.5) * 1.7; p[i * 3 + 2] = 0.2 + Math.random() * 0.8; } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return g; })(), new THREE.PointsMaterial({ map: dotTexture(), size: 0.011, transparent: true, opacity: 0.42, depthWrite: false, color: 0xffd9a0, blending: THREE.AdditiveBlending }));
-  pul.renderOrder = 9; vagoni.add(pul);
+  pul.renderOrder = 9; interni.add(pul);
 
   /* ── linee del tempo ── */
   const cam = { x: 0, y: 2.3, z: 6.6, tx: 0, ty: 2.3, tz: 0, f: 28, r: 0 };
   const ap = { a0: 0, a1: 0, a2: 0, a3: 0, vetro: 0.34, testo: 0, targa: 0 };
+  const TT = 11.9, OF = 1.9, INT0 = 4.05, INT1 = 5.35;              // T totale della sezione treno; ritardo dovuto alla vista intera
   const FIN = { H: 0.55 }, F1 = 43.6, TF = Math.tan((F1 / 2) * RAD), ZIN = ZF + FIN.H / TF;
-  let tlT, tlD; const X0 = 0.4, X1 = PASSO * 3, TA = 4.7, TB = 8.05;           // tratto percorso a velocità costante
+  let tlT, tlD; const X0 = 0.4, X1 = PASSO * 3, TA = 6.6, TB = 9.95;           // tratto percorso a velocità costante
   const R = { x: 0, y: 0, H: 1, l0: 0, l1: 1, l2: 1, b0: 0, b1: 0, b2: 0 };
   function componi() {
     const v = vert(), a = innerWidth / innerHeight;
     Object.assign(cam, { x: -27.6, y: 2.3, z: 6.6, tx: -27.6, ty: 2.3, tz: 0, f: 28, r: 0 }); Object.assign(ap, { a0: 0, a1: 0, a2: 0, a3: 0, vetro: 0.34, testo: 0, targa: 0 });
     tlT = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-    const P = v ? { q: { x: -31.2, y: 1.6, z: 7.2, tx: -19.9, ty: 2.95, tz: -0.8, f: 54 }, q2: { x: -30.6, y: 1.9, z: 8.0, tx: -19.4, ty: 3.05, tz: -0.8, f: 54 }, dx: -6.2, y: 3.5, z: 11.2, tx: 1.0, ty: 2.75, f: 50, r: 0 }
-      : { q: { x: -30.6, y: 1.35, z: 7.4, tx: -17.2, ty: 2.55, tz: -0.6, f: 34 }, q2: { x: -29.6, y: 1.6, z: 8.2, tx: -16.6, ty: 2.6, tz: -0.6, f: 34 }, dx: 0, y: 2.75, z: a < 1.5 ? 17.5 : 15.2, tx: 0, ty: 2.72, f: 28, r: 0 };
+    const P = v ? { q: { x: -31.2, y: 1.6, z: 7.2, tx: -19.9, ty: 3.55, tz: -0.8, f: 54 }, q2: { x: -30.6, y: 1.9, z: 8.0, tx: -19.4, ty: 3.65, tz: -0.8, f: 54 }, i: { x: -58, y: 23, z: 7, tx: 2, ty: 3.6, tz: 4.1, f: 42 }, i2: { x: -57, y: 22.8, z: 7.2, tx: 3, ty: 3.5, tz: 4.2, f: 42 }, dx: -6.2, y: 3.5, z: 11.2, tx: 1.0, ty: 2.75, f: 50 }
+      : { q: { x: -30.6, y: 1.35, z: 7.4, tx: -17.2, ty: 2.75, tz: -0.6, f: 34 }, q2: { x: -29.6, y: 1.6, z: 8.2, tx: -16.6, ty: 2.8, tz: -0.6, f: 34 }, i: { x: -14.4, y: 6.0, z: 34.5, tx: 1.2, ty: 8.4, tz: 0, f: 51 }, i2: { x: -13.4, y: 6.0, z: 35, tx: 2.0, ty: 8.4, tz: 0, f: 51 }, dx: 0, y: 2.75, z: a < 1.5 ? 17.5 : 15.2, tx: 0, ty: 2.72, f: 28 };
     tlT.to(cam, { x: -10.5, tx: -10.5, duration: 1.45, ease: 'power1.inOut' }, 0.1)
       .to(cam, { ...P.q, duration: 1.15, ease: 'power2.inOut' }, 1.55)
-      .to(cam, { ...P.q2, duration: 0.75, ease: 'sine.inOut' }, 2.7)
-      .to(cam, { x: X0 + P.dx, y: P.y, z: P.z, tx: X0 + P.tx, ty: P.ty, tz: 0, f: P.f, duration: TA - 3.45, ease: 'power2.inOut' }, 3.45)
+      .to(cam, { ...P.q2, duration: 0.5, ease: 'sine.inOut' }, 2.7)
+      .to(cam, { ...P.i, duration: 0.9, ease: 'power2.inOut' }, 3.2)
+      .to(cam, { ...P.i2, duration: 1.25, ease: 'sine.inOut' }, 4.1)
+      .to(cam, { x: X0 + P.dx, y: P.y, z: P.z, tx: X0 + P.tx, ty: P.ty, tz: 0, f: P.f, duration: TA - 5.35, ease: 'power2.inOut' }, 5.35)
       .to(cam, { x: X1 + P.dx, tx: X1 + P.tx, duration: TB - TA }, TA)
       .to(cam, { x: XF(0), y: WIN.y, z: v ? 9 : 9.6, tx: XF(0), ty: WIN.y, tz: 0, f: v ? 40 : 28, duration: 0.95, ease: 'power2.inOut' }, TB)
-      .to(cam, { z: ZIN, f: F1, duration: 1.0, ease: 'power2.inOut' }, 9.0)
-      .to(ap, { a0: 1, duration: 1.0, ease: 'power2.inOut' }, 3.9).to(ap, { a1: 1, duration: 0.95, ease: 'power2.inOut' }, 4.55).to(ap, { a2: 1, duration: 0.95, ease: 'power2.inOut' }, 5.45).to(ap, { a3: 1, duration: 0.95, ease: 'power2.inOut' }, 6.55)
+      .to(cam, { z: ZIN, f: F1, duration: 1.0, ease: 'power2.inOut' }, 9.0 + OF)
+      .to(ap, { a0: 1, duration: 1.0, ease: 'power2.inOut' }, 4.05 + OF).to(ap, { a1: 1, duration: 0.95, ease: 'power2.inOut' }, 4.65 + OF).to(ap, { a2: 1, duration: 0.95, ease: 'power2.inOut' }, 5.45 + OF).to(ap, { a3: 1, duration: 0.95, ease: 'power2.inOut' }, 6.55 + OF)
       .to(ap, { a3: 0, duration: 0.72, ease: 'power2.in' }, TB + 0.05)
-      .to(ap, { vetro: 0.82, duration: 0.4 }, 8.35).to(ap, { vetro: 0, duration: 0.6 }, 9.0)
-      .to(ap, { testo: 1, duration: 0.25 }, 2.45).to(ap, { testo: 0, duration: 0.25 }, 3.5)
-      .to(ap, { targa: 1, duration: 0.12 }, 4.35).to(ap, { targa: 0, duration: 0.12 }, TB - 0.05).to(ap, { duration: 0.001 }, 9.999);
+      .to(ap, { vetro: 0.82, duration: 0.4 }, 8.35 + OF).to(ap, { vetro: 0, duration: 0.6 }, 9.0 + OF)
+      .to(ap, { testo: 1, duration: 0.25 }, 2.2).to(ap, { testo: 0, duration: 0.2 }, 5.3)
+      .to(ap, { targa: 1, duration: 0.12 }, 4.4 + OF).to(ap, { targa: 0, duration: 0.12 }, TB - 0.05).to(ap, { duration: 0.001 }, TT - 0.001);
     // interni: coordinate della foto (metri), H = metà altezza inquadrata
     const H = Math.min(0.93, 1.69 / a), lim = Math.max(0, FW / 2 - H * a - 0.07), u = stanze.map((s) => s.userData), S = PASSO_S;
     const px = (k, v2) => -k * S + clamp(v2, -lim, lim);
@@ -244,25 +257,17 @@ async function avvia() {
   componi();
 
   /* ── avanzamento delle sezioni ── */
-  const st = { h: 0, t: 0, d: 0, a: 0, T: 0, D: 0, A: 0 };
+  const st = { h: 0, t: 0, d: 0, v: 0, a: 0, T: 0, D: 0, V: 0, A: 0 };
   window.__lenis = smoothScroll();
   const tr = (el, start, end, k) => ScrollTrigger.create({ trigger: el, start, end, onUpdate: (s) => { st[k] = s.progress; }, onRefresh: (s) => { st[k] = s.progress; } });
-  const sH = tr('#partenza', 'top top', 'bottom bottom', 'h'), sT = tr('#treno', 'top bottom', 'bottom bottom', 't'), sD = tr('#dentro', 'top bottom', 'bottom bottom', 'd'), sA = tr('#arrivo', 'top bottom', 'bottom bottom', 'a');
-  const yT = (T) => sT.start + (sT.end - sT.start) * (T / 10), yD = (D) => sD.start + (sD.end - sD.start) * (D / 9);
-  function ancore() { const top = $('#dentro').offsetTop; [['ristorante', 1.25], ['bar', 4.0], ['cabina', 7.2]].forEach(([id, D]) => { $('#' + id).style.top = yD(D) - top + 'px'; }); }
+  const sH = tr('#partenza', 'top top', 'bottom bottom', 'h'), sT = tr('#treno', 'top bottom', 'bottom bottom', 't'), sD = tr('#dentro', 'top bottom', 'bottom bottom', 'd'), sV = tr('#viaggio', 'top bottom', 'bottom bottom', 'v'), sA = tr('#arrivo', 'top bottom', 'bottom bottom', 'a');
+  const yT = (T) => sT.start + (sT.end - sT.start) * (T / TT), yD = (D) => sD.start + (sD.end - sD.start) * (D / 9);
+  function ancore() { const top = $('#dentro').offsetTop; [['ristorante', 1.25], ['bar', 4.0], ['cabina', 7.2]].forEach(([id, D]) => { $('#' + id).style.top = yD(D) - top + 'px'; }); const t0 = $('#treno').offsetTop; $('#treno-intero').style.top = yT(5.12) - t0 + 'px'; $('#treno-dentro').style.top = yT(TA + 0.5) - t0 + 'px'; }
+  big.y1 = () => sA.start + (sA.end - sA.start) * 0.9;
   ScrollTrigger.addEventListener('refresh', ancore);
   if (video.isConnected) scrubVideo(video, '#partenza', { start: 'top top', end: 'bottom top' });
 
-  /* ── titolo dietro la scogliera ── */
-  const tit = $('#titolo'), posVideo = (h) => (vert() ? lerp(0.6, 0.78, ss(0, 1, h)) : 0.5); let ultimoF = -1;
-  function mascheraTitolo() {
-    if (!profilo) return;
-    const f = clamp(video.currentTime * profilo.fps, 0, profilo.n - 1.001), q = Math.round(f * 3) / 3, chiave = q + posVideo(clamp(st.h)); if (chiave === ultimoF) return; ultimoF = chiave;
-    const i = Math.floor(q), t = q - i, a = profilo.p[i], b = profilo.p[i + 1] || a, w = innerWidth, h = innerHeight, k = Math.max(w / 1600, h / 900), ox = (w - 1600 * k) * posVideo(clamp(st.h)), oy = (h - 900 * k) / 2;
-    const pts = a.map((v, j) => { const y = v > 195 && b[j] > 195 ? 1200 : lerp(v, b[j], t) * 4.5; return `${(ox + ((j * 1600) / a.length) * k).toFixed(1)}px ${(oy + y * k + 2).toFixed(1)}px`; });
-    $('#velo-titolo').style.clipPath = `polygon(0 -10px, 100% -10px, 100% 120%, ${w}px ${h * 1.3}px, ${pts.reverse().join(',')})`;
-  }
-  { const d = document.createElement('div'); d.id = 'velo-titolo'; d.style.cssText = 'position:absolute;inset:0'; tit.before(d); d.appendChild(tit); }
+  const posVideo = (h) => (vert() ? lerp(0.52, 0.70, ss(0, 1, h)) : 0.5);
 
   /* ── stato delle stanze ── */
   const mano = [{ l: null, b: null }, { l: null, b: null }, { l: null, b: null }];
@@ -289,36 +294,49 @@ async function avvia() {
   }
 
   /* ── cartello, scelta e presa del treno ── */
-  const INFO = [['Corridoio', 'Passatoia, passamano d’ottone, cinque porte numerate.'], ['Cabine', 'Quattro cabine, quattro finestrini. Il letto è già fatto.'], ['Bar', 'Banco in marmo verde, cinque sgabelli e un pianoforte.'], ['Ristorante', 'Quattro tavoli apparecchiati, una lampada per tavolo.']];
-  const presa = $('#presa'), cart = $('#cartello'), scelte = $$('#sceltacar button'), gesto = $('#gesto'); let att = -1;
+  const INFO = [['Corridoio', 'Le porte delle cabine singole, il posto per i bagagli e il personale di bordo.'], ['Cabine', 'Tre doppie e una suite: letto già fatto, bagno privato e un finestrino per ciascuna.'], ['Bar', 'Aperitivo e ultimo bicchiere al banco di marmo, con il pianoforte dal vivo.'], ['Ristorante', 'Quattro tavoli al finestrino. Cena servita e colazione al mattino.']];
+  const VISTE = ['Guarda da vicino', 'Entra in cabina', 'Entra al bar', 'Entra al ristorante'];
+  const presa = $('#presa'), cart = $('#cartello'), gesto = $('#gesto'); let att = -1;
   function attiva(i) {
     if (i === att) return; att = i; const [n, t] = INFO[i];
     const el = [$('#cNome'), $('#cTesto'), $('#cNum')];
-    gsap.timeline({ overwrite: true }).to(el, { yPercent: -30, opacity: 0, duration: 0.14, stagger: 0.02 }).add(() => { el[0].textContent = n; el[1].textContent = t; el[2].textContent = `Carrozza ${i + 1}`; $('#cEntra').hidden = i === 0; }).fromTo(el, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.32, stagger: 0.03, ease: 'power3.out' });
-    scelte.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    gsap.timeline({ overwrite: true }).to(el, { yPercent: -30, opacity: 0, duration: 0.14, stagger: 0.02 }).add(() => { el[0].textContent = n; el[1].textContent = t; el[2].textContent = `Carrozza ${i + 1} di 4: ${n}`; $('#cEntra').textContent = VISTE[i]; zoom.v = 0; }).fromTo(el, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.32, stagger: 0.03, ease: 'power3.out' });
   }
-  $('#cEntra').addEventListener('click', () => entra(att));
+  const zoom = { v: 0, s: 0 };            // il corridoio non ha una stanza fotografica: ci si avvicina alla carrozza 3D
+  $('#cEntra').addEventListener('click', () => { if (att === 0) { zoom.v = zoom.v ? 0 : 1; $('#cEntra').textContent = zoom.v ? 'Torna al treno' : VISTE[0]; } else entra(att); });
   const vaiCar = (i) => { const T = TA + (TB - TA) * clamp((i * PASSO - X0) / (X1 - X0)); const L = window.__lenis; L ? L.scrollTo(yT(T), { duration: 1.4 }) : window.scrollTo({ top: yT(T), behavior: 'smooth' }); };
-  scelte.forEach((b) => b.addEventListener('click', () => vaiCar(+b.dataset.c)));
-  window.addEventListener('keydown', (e) => { if (st.T > 4.3 && st.T < TB && !tuffo && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest?.('[role=slider],[role=radiogroup]')) { e.preventDefault(); vaiCar(clamp(att + (e.key === 'ArrowRight' ? 1 : -1), 0, 3)); } });
+  vociMappa.forEach((b) => b.addEventListener('click', () => { const c = +b.dataset.c, k = CAR_S.indexOf(c); if (tuffo) return; if (st.D > 0.4) { k < 0 ? vaiA(yT(TA + 0.1)) : window.__lenis ? window.__lenis.scrollTo(yD([1.4, 4.0, 7.2][k]), { duration: 1.8 }) : window.scrollTo(0, yD([1.4, 4.0, 7.2][k])); } else vaiCar(c); }));
+  window.addEventListener('keydown', (e) => { if (st.T > 6.2 && st.T < TB && !tuffo && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest?.('[role=slider],[role=radiogroup]')) { e.preventDefault(); vaiCar(clamp(att + (e.key === 'ArrowRight' ? 1 : -1), 0, 3)); } });
   const ray = new THREE.Raycaster(), pv = new THREE.Vector2(), pianoZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1.3), hit = new THREE.Vector3();
   const suTreno = (cx, cy) => { pv.set((cx / innerWidth) * 2 - 1, 1 - (cy / innerHeight) * 2); ray.setFromCamera(pv, camera); if (!ray.ray.intersectPlane(pianoZ, hit) || hit.y < 0.3 || hit.y > 4.4) return -1; const i = Math.round(hit.x / PASSO); return i >= 0 && i <= 3 ? i : -1; };
   { let g = null, inerzia = null;
     const metri = () => { ray.setFromCamera(pv.set(0, 0), camera); const a = ray.ray.intersectPlane(pianoZ, new THREE.Vector3()); ray.setFromCamera(pv.set(0.2, 0), camera); const b = ray.ray.intersectPlane(pianoZ, new THREE.Vector3()); return a && b ? Math.abs(b.x - a.x) / (0.1 * innerWidth) : 0.01; };
-    const sposta = (dx, m) => { const dT = (-dx * m) / ((X1 - X0) / (TB - TA)); const T = clamp(g ? g.T + dT : st.t * 10 + dT, TA, TB - 0.06); vai(yT(T)); return T; };
-    presa.addEventListener('pointerdown', (e) => { if (e.target.closest('button') || e.button) return; inerzia?.kill(); if (st.t * 10 < 4.2 || st.t * 10 > TB + 0.05) return; g = { id: e.pointerId, x: e.clientX, y: e.clientY, T: clamp(st.t * 10, TA, TB), m: metri(), mosso: 0, v: 0, lx: e.clientX, lt: performance.now(), orizz: e.pointerType === 'mouse' }; });
+    const sposta = (dx, m) => { const dT = (-dx * m) / ((X1 - X0) / (TB - TA)); const T = clamp(g ? g.T + dT : st.t * TT + dT, TA, TB - 0.06); vai(yT(T)); return T; };
+    presa.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a') || e.button) return; inerzia?.kill(); if (st.t * TT < 6.1 || st.t * TT > TB + 0.05) return; g = { id: e.pointerId, x: e.clientX, y: e.clientY, T: clamp(st.t * TT, TA, TB), m: metri(), mosso: 0, v: 0, lx: e.clientX, lt: performance.now(), orizz: e.pointerType === 'mouse' }; });
     window.addEventListener('pointermove', (e) => {
-      if (!g || g.id !== e.pointerId) { if (e.pointerType === 'mouse' && st.T > 4.3 && st.T < TB) presa.classList.toggle('is-su', suTreno(e.clientX, e.clientY) > 0); return; }
+      if (!g || g.id !== e.pointerId) { if (e.pointerType === 'mouse' && st.T > 6.2 && st.T < TB) presa.classList.toggle('is-su', suTreno(e.clientX, e.clientY) > 0); return; }
       const dx = e.clientX - g.x, dy = e.clientY - g.y; g.mosso = Math.max(g.mosso, Math.hypot(dx, dy));
       if (!g.orizz) { if (g.mosso < 9) return; if (Math.abs(dx) > Math.abs(dy) * 1.2) g.orizz = true; else { g = null; return; } }
       if (g.mosso < 5) return; presa.classList.add('is-presa'); gesto.dataset.fatto = '1';
       const n = performance.now(); g.v = lerp(g.v, (e.clientX - g.lx) / Math.max(1, n - g.lt), 0.5); g.lx = e.clientX; g.lt = n; sposta(dx, g.m);
     });
     const su = (e) => { if (!g || g.id !== e.pointerId) return; const q = g; g = null; presa.classList.remove('is-presa');
-      if (q.mosso < 7 && e.type === 'pointerup') { const c = suTreno(e.clientX, e.clientY); if (c > 0) entra(c); else if (c === 0) vaiCar(0); return; }
-      if (performance.now() - q.lt < 90 && Math.abs(q.v) > 0.15) { const o = { d: 0 }; const T0 = clamp(st.t * 10, TA, TB); inerzia = gsap.to(o, { d: q.v * 420, duration: 0.95, ease: 'power3.out', onUpdate: () => vai(yT(clamp(T0 - (o.d * q.m) / ((X1 - X0) / (TB - TA)), TA, TB - 0.06))) }); } };
+      if (q.mosso < 7 && e.type === 'pointerup') { const c = suTreno(e.clientX, e.clientY); if (c === att && c === 0) $('#cEntra').click(); else if (c > 0) entra(c); else if (c === 0) vaiCar(0); return; }
+      if (performance.now() - q.lt < 90 && Math.abs(q.v) > 0.15) { const o = { d: 0 }; const T0 = clamp(st.t * TT, TA, TB); inerzia = gsap.to(o, { d: q.v * 420, duration: 0.95, ease: 'power3.out', onUpdate: () => vai(yT(clamp(T0 - (o.d * q.m) / ((X1 - X0) / (TB - TA)), TA, TB - 0.06))) }); } };
     window.addEventListener('pointerup', su); window.addEventListener('pointercancel', su);
     window.addEventListener('wheel', () => inerzia?.kill(), { passive: true });
+  }
+
+  $('#partenza').addEventListener('click', (e) => { if (!e.target.closest('a,button') && og.tocca((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)) window.w3dAudio?.on && window.w3dAudio.sfx?.('tick'); });
+
+  /* ── vista intera: etichette ancorate al tetto, oggetti che scendono nelle carrozze ── */
+  const eti = $$('#etichette li'), CX = [-15.2, 0, PASSO, PASSO * 2, PASSO * 3];
+  const tScende = (e) => INT0 + 0.05 + e * 0.13, DUR = 0.62;
+  const ndc = new THREE.Vector3(), ndc2 = new THREE.Vector3();
+  function discesa(i, o) {
+    if (st.T < 1.7 || tuffo) return null; const e = o.car + 1, p = clamp((st.T - tScende(e) - (o.id === 'tazza' ? 0.1 : 0)) / DUR); if (st.T > INT1 + 0.25) return { p: 1, x: 0, y: 0, s: 0, alto: 0 };
+    ndc.set(CX[e] + (o.id === 'tazza' ? 3 : 0), 3.9, 0).project(camera); ndc2.set(CX[e], 1.0, 0).project(camera); const hN = Math.abs(ndc.y - ndc2.y);
+    return { p, x: ndc.x, y: ndc.y - hN * 0.25, s: hN * (vert() ? 1.5 : 2.3), alto: hN * 1.05 };
   }
 
   /* ── rumore del treno ── */
@@ -333,44 +351,51 @@ async function avvia() {
   }
 
   /* ── ciclo ── */
-  const v3 = new THREE.Vector3(), nasoX = -22.33; let ombraX = 1e9, ombraA = '', galleriaT = -99, qualita = 0, mediaMs = 16, conta60 = 0, W = innerWidth, Hh = innerHeight;
+  const v3 = new THREE.Vector3(), nasoX = -22.33; let ombraX = 1e9, ombraL = false, galleriaT = -99, qualita = 0, mediaMs = 16, conta60 = 0, W = innerWidth, Hh = innerHeight;
   const aperto = [0, 0, 0, 0];
   const proietta = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x * 0.5 + 0.5) * W, (0.5 - v3.y * 0.5) * Hh]; };
   const vis = (el, v) => { const q = v > 0.01; if (q !== el._v) { el._v = q; el.style.visibility = q ? 'visible' : 'hidden'; } if (q) { const o = Math.round(v * 100) / 100; if (o !== el._o) { el._o = o; el.style.opacity = o; } } };
   function camEsterno(c) {
     camera.fov = c.f; camera.position.set(c.x, c.y, c.z); camera.up.set(Math.sin(c.r), Math.cos(c.r), 0); camera.lookAt(c.tx, c.ty, c.tz);
   }
-  function camInterno(x, y, H, trem) { const vx = vagoni.position.x, vy = vagoni.position.y; camera.fov = F1; camera.up.set(0, 1, 0); camera.position.set(vx + x + trem[0], vy + y + trem[1], ZF + H / TF); camera.rotation.set(0, 0, trem[2]); }
+  function camInterno(x, y, H, trem) { const vx = interni.position.x, vy = interni.position.y; camera.fov = F1; camera.up.set(0, 1, 0); camera.position.set(vx + x + trem[0], vy + y + trem[1], ZF + H / TF); camera.rotation.set(0, 0, trem[2]); }
+
+  // gli oggetti si disegnano dopo la scena principale, sullo stesso canvas
+  let disegna = false, soloOggetti = true, coperto = false;
+  gsap.ticker.add(() => { if (!disegna || coperto || document.hidden) return; renderer.autoClear = false; if (soloOggetti) renderer.clear(); renderer.clearDepth(); renderer.render(og.scene, og.camera); renderer.autoClear = true; });
+  const secC = $('#cabine'), heroEl = $('#hero'), fissoP = $('.partenza__fisso'), intero = $('#intero'), mappaEl = $('#mappa'), vgT = $('.viaggio__testa'), vgO = $('#orario'), vgLi = $$('#orario li'), vociMenu = $$('#menu a'); let vgAtt = -9, menuAtt = -9, t0 = -1, suCarta = null; const testa = $('.testa');
 
   let pronto = false;
   stage.onFrame((t, dt) => {
     if (!pronto) return;
     const k = par.has('fermo') ? 1 : 1 - Math.exp(-dt * 14);
-    st.T += (st.t * 10 - st.T) * k; st.D += (st.d * 9 - st.D) * k; st.A += (st.a - st.A) * k;
-    if (Math.abs(st.T - st.t * 10) < 0.0005) st.T = st.t * 10;
+    st.T += (st.t * TT - st.T) * k; st.V += (st.v - st.V) * k; st.D += (st.d * 9 - st.D) * k; st.A += (st.a - st.A) * k;
+    if (Math.abs(st.T - st.t * TT) < 0.0005) st.T = st.t * TT;
     const inHero = st.T < 0.02 && !tuffo;
     root.classList.toggle('in-hero', st.T < 1.2);
-    const D = clamp(st.D, 0, 9), nT = Math.min(st.T, 10);
+    const D = clamp(st.D, 0, 9), nT = Math.min(st.T, TT);
 
     /* partenza */
-    if (st.T < 2) {
-      const h = clamp(st.h), e = vert() ? 1 : lerp(0.47, 0.655, ss(0.02, 0.95, h)), fuori = st.T;
-      tit.style.transform = `translate3d(${fuori > 0.15 ? -(ss(0.15, 1.6, fuori)) * W * 0.5 : 0}px, ${vert() ? 0 : lerp(-0.035, -0.015, h) * Hh}px, 0) scale(${e})`;
-      mascheraTitolo(); vis($('#sotto'), 1 - ss(0.55, 0.9, h)); vis(tit, 1 - ss(1.0, 1.4, st.T));
-      if (vert() && video.isConnected) video.style.objectPosition = posVideo(h) * 100 + '% 50%';
-    }
+    if (t0 < 0) t0 = t; const h = clamp(st.h);
+    if (st.T < 2) { const m = 1 - ss(0.3, 0.72, h); vis(heroEl, m); heroEl.style.transform = `translate3d(0, ${(-h * Hh * 0.22).toFixed(1)}px, 0)`; fissoP.style.setProperty('--velo', m.toFixed(2)); if (vert() && video.isConnected) video.style.objectPosition = posVideo(h) * 100 + '% 50%'; }
+    { const r = secC.getBoundingClientRect(); coperto = r.top <= 0 && r.bottom >= Hh; const c = r.top < 46 && r.bottom > 46; if (c !== suCarta) { suCarta = c; testa.classList.toggle('su-carta', c); if (c) { menuAtt = 3; vociMenu.forEach((a, i) => a.classList.toggle('is-on', i === 3)); } } }
+    if (st.T < INT1 + 0.4 && !coperto) disegna = og.muovi(t, Math.min(dt, 0.033), { h, entra: par.has('fermo') ? 9 : (t - t0 - 0.75) / 1.7, vento: ss(0.1, 1.45, st.T), discesa, pointer, touch: lite }) > 0; else disegna = false;
+    soloOggetti = inHero;
     film.style.visibility = st.T > 1.75 ? 'hidden' : 'visible';
-    canvas.style.visibility = inHero ? 'hidden' : 'visible'; stage.setActive(!inHero);
+    stage.setActive(!inHero && !coperto); if (inHero) { camEsterno(cam); mostraOra(1180); mostraQui(-1); vis(mappaEl, 0); vis(intero, 0); suono(); return; } canvas.style.visibility = coperto ? 'hidden' : 'visible'; if (coperto) { suono(); return; }
 
     /* camera */
     tlT.time(nT); tlD.time(D);
     vel = st.A > 0.12 ? 1 - ss(0.12, 0.55, st.A) : 1;
-    let dentro = nT >= 9.995, foto = false, buio = 0, tun = 0, ora = 'tramonto', kR = -1;
+    let dentro = nT >= TT - 0.005, foto = false, buio = 0, tun = 0, ora = 'tramonto', kR = -1;
     const sc = 0.5 + 0.5 * Math.min(1, vel), trem = [Math.sin(t * 7.3) * 0.0022 * sc + pointer.sx * 0.045, (Math.sin(t * 11.7) + Math.sin(t * 23.0) * 0.6) * 0.0024 * vel + pointer.sy * 0.022, Math.sin(t * 3.1) * 0.0011 * vel];
     aperto[0] = ap.a0; aperto[1] = ap.a1; aperto[2] = ap.a2; aperto[3] = ap.a3; let vetro = ap.vetro, kv = 0;
     // galleria tra una stanza e l'altra
     const g1 = clamp((D - 2.45) / 1.35) * 3, g2 = clamp((D - 4.95) / 1.35) * 3; tun = g1 > 0 && g1 < 3 ? g1 : g2 > 0 && g2 < 3 ? g2 : 0;
     ora = D < 3.12 ? 'tramonto' : D < 5.62 ? 'notte' : 'alba';
+    // il viaggio riparte dal mare: tre gallerie portano dall'alba al tramonto, poi alla notte e di nuovo all'alba
+    const V = st.V, vp = clamp((V - 0.29) / 0.63) * 5;
+    if (V > 0 && D > 8.9) { const g0 = clamp((V - 0.03) / 0.2) * 3, g3 = clamp((vp - 2.05) / 0.7) * 3, g4 = clamp((vp - 3.25) / 0.7) * 3; tun = [g0, g3, g4].find((q) => q > 0 && q < 3) || 0; ora = g0 < 1.5 ? 'alba' : g3 < 1.5 ? 'tramonto' : g4 < 1.5 ? 'notte' : 'alba'; }
 
     if (tuffo) {
       const q = tuffo; q.t += dt; const A = 2.9, B = 1.5, a = clamp(q.t / A), c = cam;
@@ -381,7 +406,7 @@ async function avvia() {
         q.ap.forEach((v, i) => { aperto[i] = i === q.car ? v * (1 - ss(0.04, 0.42, a)) : v; });
         vetro = a < 0.42 ? lerp(0.34, 0.85, ss(0.1, 0.4, a)) : 0.85 * (1 - ss(0.46, 0.86, a)); foto = a > 0.43;
         if (oraK !== 'tramonto') { tun = a * 1.7; ora = a > 0.62 ? oraK : 'tramonto'; } else { tun = 0; ora = 'tramonto'; }
-        if (a >= 1) { q.fase = 1; q.t = 0; document.body.style.overflow = ''; vai(yD(D_IN(q.k))); st.D = D_IN(q.k); st.d = st.D / 9; st.T = 10; st.t = 1; ScrollTrigger.update(); }
+        if (a >= 1) { q.fase = 1; q.t = 0; document.body.style.overflow = ''; vai(yD(D_IN(q.k))); st.D = D_IN(q.k); st.d = st.D / 9; st.T = TT; st.t = 1; ScrollTrigger.update(); }
         dentro = false;
       }
       if (q.fase === 1) { dentro = true; ora = oraK; const b = clamp(q.t / B); tun = oraK === 'tramonto' ? 0 : 1.7 + b * 1.3; if (b >= 1) tuffo = null; }
@@ -394,11 +419,13 @@ async function avvia() {
       if (tuffo) { const b = ss(0, 1, tuffo.t / 1.5), u = stanze[tuffo.k].userData; x = lerp(-tuffo.k * PASSO_S + u.cx, x, b); y = lerp(u.cy, y, b); H = lerp(FIN.H, H, b); }
       camInterno(x, y, H, trem); kR = clamp(Math.round(-x / PASSO_S), 0, 2); foto = true;
     } else {
-      if (!tuffo) { agganciaA(0); if (nT > 8.76) foto = true; }
-      camera.near = 0.05; const c = cam, z = ss(9, 10, nT);
+      if (!tuffo) { agganciaA(0); if (nT > 8.76 + OF) foto = true; }
+      camera.near = 0.05; const c = cam, z = ss(9 + OF, TT, nT);
+      zoom.s += ((nT > TA - 0.5 && nT < TA + 1.4 && !tuffo ? zoom.v : 0) - zoom.s) * Math.min(1, dt * 3.2); if (zoom.s > 0.001) { const q = zoom.s * zoom.s * (3 - 2 * zoom.s); c.z = lerp(c.z, vert() ? 5.4 : 6.1, q); c.y = lerp(c.y, 2.35, q); c.ty = lerp(c.ty, 2.3, q); const m = (Math.sin(t * 0.22) * 2.2 + pointer.sx * 1.2) * q; c.x = lerp(c.x, m, q); c.tx = lerp(c.tx, m * 0.8, q); c.f = lerp(c.f, vert() ? 58 : 36, q); }
       c.x += (pointer.sx * 0.5) * (1 - z) * (tuffo ? 0 : 1); c.y += pointer.sy * 0.22 * (1 - z) * (tuffo ? 0 : 1);
       if (tuffo || z > 0) { c.x += trem[0] * (tuffo ? ss(0.6, 1, tuffo.t / 2.9) : z); c.y += trem[1] * (tuffo ? ss(0.6, 1, tuffo.t / 2.9) : z); }
       c.y += Math.sin(t * 9.0) * 0.004;
+      FU.uYaw.value = -Math.atan2(c.tx - c.x, c.z - c.tz) * 0.82;                 // il panorama gira meno della camera: il bordo specchiato del cielo resta sempre fuori campo
       camEsterno(c); kR = tuffo ? tuffo.k : 0;
     }
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -406,20 +433,21 @@ async function avvia() {
 
     /* esterno */
     treno.root.visible = terra.visible = fondo.visible = scie.visible = !dentro;
-    sfondoScritte.visible = !dentro && nT > 1.7;
-    vagoni.visible = foto; paratie.visible = dentro;
+    sfondoScritte.visible = !dentro && nT > 5.4;
+    interni.visible = foto; paratie.visible = dentro;
     if (!dentro) {
       buio = tun > 0 ? (tun < 1 ? ss(0.35, 1, tun) : 1 - ss(2, 2.7, tun)) : 0;
-      const sera = ss(4.2, 9, nT) * 0.45;       // il sole scende mentre si guardano le carrozze
+      const sera = ss(4.2 + OF, 9 + OF, nT) * 0.45;       // il sole scende mentre si guardano le carrozze
       U.uTint.value.setRGB(1 - sera * 0.45, 1 - sera * 0.62, 1 - sera * 0.4);
       scene.environmentIntensity = (1 - sera * 0.4) * (1 - buio * 0.88); sole.intensity = 3.4 * (1 - sera * 0.9) * (1 - buio); fronte.intensity = 0.55 * (1 - buio * 0.7);
-      const cxS = Math.round((tuffo ? tuffo.car * PASSO : cam.tx) / 3) * 3; if (Math.abs(cxS - ombraX) > 2.5) { ombraX = cxS; sole.target.position.set(cxS, 1.5, 0); sole.position.set(cxS - 9, 13, -20); sole.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
+      const largaV = nT > 3.4 && nT < 5.9 && !tuffo; if (largaV !== ombraL) { ombraL = largaV; const q = largaV ? 44 : 13; Object.assign(sole.shadow.camera, { left: -q, right: q }); sole.shadow.camera.updateProjectionMatrix(); ombraX = 1e9; }
+      const cxS = largaV ? 15 : Math.round((tuffo ? tuffo.car * PASSO : cam.tx) / 3) * 3; if (Math.abs(cxS - ombraX) > 2.5) { ombraX = cxS; sole.target.position.set(cxS, 1.5, 0); sole.position.set(cxS - 9, 13, -20); sole.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
       treno.illumina(cx + (cam.tx - cam.x) * 0.9, aperto);
       treno.vetroMat.opacity = vetro; treno.lampo.value = 0.5 * vel * (1 - buio); treno.lampX.value += dt * 26 * vel;
       treno.gira(dt * 15 * vel);
       terra.userData.t.offset.x = (terra.userData.t.offset.x - (dt * 24 * vel) / terra.userData.tile) % 1;
-      terra.userData.macchie.forEach((m, i) => { m.material.opacity = i < 4 ? lerp(0.2, 0.62, aperto[i]) : 0.2; });
-      treno.carrozze.forEach((c2, i) => { if (c2.userData.interno) c2.userData.interno.visible = Math.abs(c2.position.x - cx) < 34 && !(foto && i === (tuffo ? tuffo.car : 3)); });
+      terra.userData.macchie.forEach((m, i) => { m.material.opacity = lerp(0.2, 0.62, aperto[i]); });
+      treno.carrozze.forEach((c2, i) => { if (c2.userData.interno) c2.userData.interno.visible = (Math.abs(c2.position.x - cx) < 34 || aperto[i] > 0) && !(foto && i === (tuffo ? tuffo.car : 3)); });
       pU.uT.value = t; pU.uX.value = cx; pU.uA.value = 0.55 * vel;
       // taglio dietro il muso
       if (nT < 1.75 && !tuffo) { const p = v3.set(nasoX + 3.0, 2.3, 1.45).project(camera).x; FU.uClip.value = p; taglio.value = (p * 0.5 + 0.5) * renderer.domElement.width; } else { FU.uClip.value = -9; taglio.value = -1e5; }
@@ -433,60 +461,70 @@ async function avvia() {
     if (foto) {
       const scuro = tun > 0 ? (tun < 1 ? ss(0.3, 0.95, tun) : 1 - ss(2.05, 2.7, tun)) : 0;
       stanze.forEach((s, i) => {
-        const v = Math.abs(i - (-(camera.position.x - vagoni.position.x) / PASSO_S)) < 0.95; s.visible = v; if (!v) return;
+        const v = Math.abs(i - (-(camera.position.x - interni.position.x) / PASSO_S)) < 0.95; s.visible = v; if (!v) return;
         const u = s.userData, o = ORE[ora];
         vivo[i].l += (lampadaDi(i) - vivo[i].l) * Math.min(1, dt * 9); vivo[i].b += (tendaDi(i) - vivo[i].b) * Math.min(1, dt * 5.5);
         const tremola = vivo[i].l > 0.02 && vivo[i].l < 0.9 ? 0.75 + 0.25 * Math.sin(t * 70) : 1 - 0.012 * Math.sin(t * 19) * vel;
         u.su.uL.value = vivo[i].l * tremola; u.gu.uB.value = vivo[i].b < 0.004 ? 0 : vivo[i].b;
         u.su.uCielo.value.setRGB(...o.cielo); u.su.uLuce.value = (1 - scuro) * (1 - vivo[i].b * 0.75) * (ora === 'notte' ? 0.8 : 1) * (1 - 0.1 * (0.5 + 0.5 * Math.sin(t * 8.3)) * vel); if (scuro) u.su.uCielo.value.multiplyScalar(1 - scuro * 0.9);
-        u.gu.uRefl.value = o.refl; v3.set(u.cx, u.cy, -0.012).add(s.position).add(vagoni.position); u.gu.uC.value.copy(v3);
-        const lx = camera.position.x - vagoni.position.x - s.position.x; u.su.uPar.value.set(-clamp(lx, -0.6, 0.6) * 0.016, -(camera.position.y - vagoni.position.y) * 0.03);
+        u.gu.uK.value = lerp(0.66, 0.5, ss(7.9, 9, D)); u.gu.uRefl.value = o.refl * (1 - ss(8.4, 9, D)); v3.set(u.cx, u.cy, -0.012).add(s.position).add(interni.position); u.gu.uC.value.copy(v3);
+        const lx = camera.position.x - interni.position.x - s.position.x; u.su.uPar.value.set(-clamp(lx, -0.6, 0.6) * 0.016, -(camera.position.y - interni.position.y) * 0.03);
       });
       pul.position.x = Math.sin(t * 0.2) * 0.05; pul.position.y = Math.sin(t * 0.13) * 0.06; pul.material.opacity = 0.4 * vivo[kR].l;
     }
 
     /* testi e comandi */
-    vis($('#durata'), ap.testo * (tuffo ? 0 : 1)); const tg = ap.targa * (tuffo ? 0 : 1); vis(cart, tg); vis(gesto, gesto.dataset.fatto ? 0 : tg); vis($('#sceltacar'), tg);
-    if (ap.testo > 0) { const s = $$('#durata span'), e = ap.testo; s[0].style.transform = `translate3d(${(1 - e) * 60}px,0,0)`; s[1].style.transform = `translate3d(${(1 - e) * 130}px,0,0)`; }
+    const tg = ap.targa * (tuffo ? 0 : 1); vis(intero, ap.testo * (tuffo ? 0 : 1)); vis(cart, tg); vis(gesto, gesto.dataset.fatto || zoom.v ? 0 : tg);
+    if (ap.testo > 0 && ap.testo < 1) intero.style.transform = `translate3d(${(1 - ap.testo) * (nT < 4 ? 60 : -60)}px,0,0)`;
+    { const on = nT > INT0 - 0.05 && nT < INT1 + 0.3 && !tuffo, v = vert(); let yPrec = 1e4; eti.forEach((el, i) => { const a = on ? ss(tScende(i) + 0.12, tScende(i) + 0.36, nT) * (1 - ss(INT1 - 0.03, INT1 + 0.12, nT)) : 0; vis(el, a); if (!a) return; const [px, py] = proietta(CX[i], v ? 3.2 : 4.15, v ? 1.4 : 0);
+      if (v) { const lx = W - 156, ly = Math.min(py, i ? yPrec - 58 : 1e4); yPrec = ly; el.style.setProperty('--l', Math.hypot(lx - px, ly - py).toFixed(0) + 'px'); el.style.setProperty('--r', Math.atan2(ly - py, lx - px).toFixed(3) + 'rad'); el.style.transform = `translate3d(${lx.toFixed(1)}px, ${(ly - 16).toFixed(1)}px, 0)`; }
+      else { const y0 = LD[i] * Hh; el.style.setProperty('--h', Math.max(70, py - y0).toFixed(0) + 'px'); el.style.transform = `translate3d(calc(${px.toFixed(1)}px - ${i === 4 ? 100 : 0}%), ${y0.toFixed(1)}px, 0)`; } }); }
     attiva(clamp(Math.round(cam.tx / PASSO), 0, 3));
+    const inD = dentro || D > 0; vis(mappaEl, tuffo ? 1 : inD ? 1 - ss(8.0, 8.4, D) : ss(5.45, 5.8, nT)); mostraQui(tuffo ? tuffo.car : inD ? CAR_S[kR] : nT > 5.9 ? att : -1);
     const AT = [[1.0, 2.55], [3.45, 5.05], [6.0, 7.75]]; let nuova = -1; const pronta = dentro && !(tuffo && tuffo.t < 1.1);
     AT.forEach(([a, b], i) => { const v = pronta ? ss(a - 0.2, a, D) * (1 - ss(b, b + 0.2, D)) : 0; vis(tall[i], v); if (v > 0) tall[i].style.transform = `translate3d(0, ${(1 - v) * 40}px, 0)`; if (v > 0.5) nuova = i; });
     if (nuova !== stanza) { if (stanza >= 0) { mano[stanza].l = mano[stanza].b = null; } stanza = nuova; }
     vis(comandi, nuova >= 0 ? 1 : 0); const inV = nuova >= 0 ? 'visible' : 'hidden'; if (tirante._s !== inV) { tirante._s = inV; tirante.style.visibility = inV; }
     if (nuova >= 0) {
-      const u = stanze[nuova].userData, ox = vagoni.position.x + stanze[nuova].position.x, oy = vagoni.position.y; const [, ya] = proietta(ox + u.cx, oy + u.cy + u.wh / 2, ZF), [, yb] = proietta(ox + u.cx, oy + u.cy - u.wh / 2, ZF); altezzaVetro = yb - ya;
+      const u = stanze[nuova].userData, ox = interni.position.x + stanze[nuova].position.x, oy = interni.position.y; const [, ya] = proietta(ox + u.cx, oy + u.cy + u.wh / 2, ZF), [, yb] = proietta(ox + u.cx, oy + u.cy - u.wh / 2, ZF); altezzaVetro = yb - ya;
       const [r0] = proietta(ox + u.cx, oy, ZF), mpx = altezzaVetro / u.wh, rx = clamp(r0, 64, W - 64); u.gu.uAn.value = (rx - r0) / mpx; tirante.style.transform = `translate3d(${rx}px, ${ya + altezzaVetro * (vivo[nuova].b + 0.066)}px, 0)`;
       const lOn = lampadaDi(nuova) > 0.5, bOn = tendaDi(nuova) > 0.4; $('#cLampada').setAttribute('aria-pressed', String(lOn)); $('#cTenda').setAttribute('aria-pressed', String(bOn)); tirante.setAttribute('aria-valuenow', String(Math.round(tendaDi(nuova) * 100)));
       prese.forEach((p, i) => { const l = u.lampade[i]; if (!l || (nuova === 2 && i === 1)) { p.style.visibility = 'hidden'; return; } const [lx, ly] = proietta(ox + l[0], oy + l[1], ZF); p.style.visibility = 'visible'; p.style.transform = `translate3d(${lx}px, ${ly}px, 0)`; });
     } else prese.forEach((p) => { if (p.style.visibility !== 'hidden') p.style.visibility = 'hidden'; });
 
+    /* viaggio */
+    const vv = ss(0.04, 0.12, V) * (st.A > 0 ? 0 : 1); vis(vgT, vv); vis(vgO, ss(0.04, 0.1, V)); if (V > 0 && V < 1.01) { fissoV.style.setProperty('--vg', ss(0.05, 0.24, V).toFixed(2)); vgO.style.transform = `translate3d(0, ${((1 - ss(0.03, 0.15, V)) * 100).toFixed(1)}%, 0)`;
+      if (W <= 760) { $('#vgFatto').style.transform = `scaleY(${vp / 5})`; $('#vgTreno').style.top = vp * 20 + '%'; } else { const w = vp * 20; $('#vgFatto').style.transform = `scaleX(${w / 100})`; $('#vgTreno').style.left = w + '%'; }
+      const i = Math.floor(vp + 0.12); if (i !== vgAtt) { vgAtt = i; vgLi.forEach((l, k2) => { l.classList.toggle('is-fatta', k2 <= i); l.classList.toggle('is-on', k2 === i); }); } }
+
     /* arrivo */
-    const s = ss(0.42, 0.78, st.A); vis($('#arrivoT'), ss(0.3, 0.42, st.A)); $('#arrivoT').style.transform = `translate3d(${(1 - ss(0.3, 0.44, st.A)) * -80}px,0,0)`; vis($('.feritoia'), ss(0.36, 0.42, st.A)); vis($('.banco'), ss(0.76, 0.84, st.A));
-    if (s !== big.stampato) { big.stampato = s; const h = $('#carta').offsetHeight + 40, n = 22; $('#stampa').style.setProperty('visibility', s > 0 ? 'visible' : 'hidden'); $('#stampa').style.transform = ''; $('#carta').parentElement.style.translate = `0 ${-h * (1 - Math.floor(s * n + 0.0001) / n)}px`; }
+    const s = ss(0.2, 0.56, st.A), at = $('#arrivoTesta'); vis(at, ss(0.1, 0.2, st.A)); at.style.transform = `translate3d(0,${(1 - ss(0.1, 0.22, st.A)) * -40}px,0)`; vis($('.feritoia'), ss(0.13, 0.19, st.A)); vis($('.banco'), ss(0.46, 0.56, st.A));
+    if (s !== big.stampato) { big.stampato = s; const h2 = $('#carta').offsetHeight + 40, n = 22; $('#stampa').style.setProperty('visibility', s > 0 ? 'visible' : 'hidden'); $('#carta').parentElement.style.translate = `0 ${-h2 * (1 - Math.floor(s * n + 0.0001) / n)}px`; }
 
     /* ora e linea */
-    let mi, fe; const oreD = [[0, 1258], [0.8, 1265], [2.5, 1310], [3.45, 1480], [5.0, 1500], [6.0, 1805], [7.7, 1850], [9, 1868]];
-    if (dentro || D > 0) { let i = 0; while (i < oreD.length - 2 && D > oreD[i + 1][0]) i++; mi = lerp(oreD[i][1], oreD[i + 1][1], clamp((D - oreD[i][0]) / (oreD[i + 1][0] - oreD[i][0]))); mi = lerp(mi, 1872, ss(0, 0.6, st.A)); fe = D < 1.2 ? 1 + ss(0, 1, D) : D < 4 ? 2 + ss(2.4, 3.6, D) : D < 7 ? 3 + ss(4.9, 6.1, D) : 4 + ss(8.2, 9, D) * 0.5 + st.A * 0.5; } else { mi = nT < 1 ? 1180 + st.h * 12 + nT * 8 : lerp(1200, 1258, (nT - 1) / 9); fe = clamp(st.h * 0.35 + ss(0, 1.6, nT) * 0.65, 0, 1); }
-    mostraOra(mi); mostraFermata(clamp(fe, 0, 5));
+    let mi; const oreD = [[0, 1258], [0.8, 1265], [2.5, 1310], [3.45, 1480], [5.0, 1500], [6.0, 1805], [7.7, 1850], [9, 1868]];
+    if (inD) { let i = 0; while (i < oreD.length - 2 && D > oreD[i + 1][0]) i++; mi = lerp(oreD[i][1], oreD[i + 1][1], clamp((D - oreD[i][0]) / (oreD[i + 1][0] - oreD[i][0]))); } else mi = lerp(1188, 1258, clamp((nT - 1) / (TT - 1)));
+    mostraOra(mi); { const m = V > 0.2 ? (st.A > 0 || suCarta ? 3 : 2) : inD ? 1 : nT > 1.5 ? 0 : -1; if (m !== menuAtt) { menuAtt = m; vociMenu.forEach((a, i) => a.classList.toggle('is-on', i === m)); } }
     suono();
 
     /* qualità adattiva */
     if (!par.has('fermo')) { mediaMs += (dt * 1000 - mediaMs) * 0.05; if (++conta60 > 70) { conta60 = 0; if (mediaMs > 25 && qualita < 3) { qualita++; renderer.setPixelRatio([1.5, 1.15, 0.9, 0.7][qualita] * (lite ? 0.9 : 1) > devicePixelRatio ? Math.min(devicePixelRatio, 1.5) * [1, 0.85, 0.7, 0.6][qualita] : [1.5, 1.15, 0.9, 0.7][qualita]); stage.resize(); if (qualita === 3) scie.visible = false; } } }
   });
+  // altezza delle etichette (frazione dello schermo)
+  const LD = [0.46, 0.46, 0.46, 0.515, 0.40], fissoV = $('.viaggio__fisso');
   const ORE_S = ['tramonto', 'notte', 'alba'], D_IN = (k) => [1.3, 4.0, 6.5][k];
   let largo = innerWidth;
-  stage.onResize((w, h) => { W = w; Hh = h; ultimoF = -1; if (Math.abs(w - largo) > 2 || !lite) { largo = w; componi(); } });
+  stage.onResize((w, h) => { W = w; Hh = h; og.misura(w, h); if (Math.abs(w - largo) > 2 || !lite) { largo = w; componi(); } });
 
   /* ── primo disegno di tutto (compila gli shader prima di aprire) ── */
-  vagoni.visible = true; camEsterno({ x: 14, y: 2.6, z: 15, tx: 14, ty: 2.6, tz: 0, f: 40, r: 0 }); camera.updateProjectionMatrix(); sole.position.set(5, 13, -20); renderer.shadowMap.needsUpdate = true; renderer.compile(scene, camera); renderer.render(scene, camera);
+  interni.visible = true; camEsterno({ x: 14, y: 2.6, z: 15, tx: 14, ty: 2.6, tz: 0, f: 40, r: 0 }); camera.updateProjectionMatrix(); sole.position.set(5, 13, -20); renderer.shadowMap.needsUpdate = true; renderer.compile(scene, camera); renderer.render(scene, camera); renderer.render(og.scene, og.camera);
   ombraX = 1e9; pronto = true;
-  ScrollTrigger.refresh(); [sH, sT, sD, sA].forEach((s, i) => { st['htda'[i]] = s.progress; }); st.T = st.t * 10; st.D = st.d * 9; st.A = st.a; ancore();
+  ScrollTrigger.refresh(); [sH, sT, sD, sV, sA].forEach((s, i) => { st['htdva'[i]] = s.progress; }); st.T = st.t * TT; st.V = st.v; st.D = st.d * 9; st.A = st.a; ancore();
   root.classList.add('is-ready');
   // il tabellone si apre come una porta di carrozza: il binario pieno diventa la linea del treno
   gsap.timeline({ onComplete: () => $('#attesa')?.remove() })
     .to('.attesa__tab', { y: -30, opacity: 0, duration: 0.35, ease: 'power2.in', delay: 0.25 })
     .fromTo('#attesa', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 100%)', duration: 0.95, ease: 'power3.inOut' }, 0.45)
-    .fromTo('#titolo span', { xPercent: -140, opacity: 1 }, { xPercent: 0, duration: 1.5, stagger: { each: 0.06, from: 'end' }, ease: 'power3.out' }, 0.8)
-    .from('#sotto > *', { y: 30, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out' }, 1.5);
-  window.__vagone = { st, cam, ap, R, yT, yD, yA: (a) => sA.start + (sA.end - sA.start) * a, entra, ricomponi: componi, pronto: () => pronto, stage, treno, vagoni, stanze, vivo, tuffo: () => tuffo, renderer };
+    .from('#hero > *', { y: 36, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' }, 0.75);
+  window.__notte = { st, cam, ap, R, yT, yD, yV: (v) => sV.start + (sV.end - sV.start) * v, og, P: () => componi, yA: (a) => sA.start + (sA.end - sA.start) * a, entra, ricomponi: componi, pronto: () => pronto, stage, treno, interni, stanze, vivo, tuffo: () => tuffo, renderer };
 }

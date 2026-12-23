@@ -26,7 +26,7 @@ Chi sviluppa **non apre** i template, i video o le anteprime di Scrolltide: lavo
 - Nessun link esterno, nessun link al portfolio, `noindex`, testi in italiano.
 - Musica ed effetti da Envato Elements (già in `media/`), licenze nel README del sito. Musica bassa (`data-volume` 0.14-0.18),
   `data-sfx="off"`: gli effetti sintetizzati del motore non si usano, i suoni del sito sono i file `sfx-*.mp3`.
-- Video: un piano sequenza MAGI-2 per FRANTUMA e VAGONE. **Deroga** per BOTTO e SPARECCHIA: nessun video, il 3D interattivo lo sostituisce.
+- Video: un piano sequenza MAGI-2 per FRANTUMA e NOTTE EXPRESS. **Deroga** per PIROTECNICA SANTELMO e BIRILLANDO: nessun video, il 3D interattivo lo sostituisce.
 - Ogni gesto ha la variante touch, una variante da tastiera (pulsante vero) e non blocca mai lo scroll verticale.
 - Il gesto è un premio, non un cancello: chi scorre e basta vede comunque succedere tutto.
 - Loader con avanzamento reale, che diventa parte della prima scena.

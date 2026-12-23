@@ -631,7 +631,7 @@
       "collection": "vol-03",
       "status": "live",
       "category": "gelateria · brand di fantasia",
-      "concept": "Sei gusti, sei mesi: cono e gelato in 3D vero costruiti in codice. Lo scroll gira il cono, lancia via la pallina e fa cadere la nuova, scaglia fuori l'anello di ingredienti e sfuma il colore; dietro scorrono due fasce di testo gigante.",
+      "concept": "Sei coni giganti piantati nel gelato: scorrendo ogni gusto riempie lo schermo e cola via per scoprire il successivo. Ogni gusto apre la sua pagina.",
       "colors": {
         "bg": "#f4ead8",
         "fg": "#2a1a14",
@@ -658,38 +658,38 @@
       "url": "https://telaio-flat-depth-concept.netlify.app"
     },
     {
-      "slug": "botto",
-      "netlify": "botto-concept",
+      "slug": "santelmo",
+      "netlify": "santelmo-concept",
       "collection": "vol-04",
       "status": "live",
-      "name": "BOTTO",
+      "name": "PIROTECNICA SANTELMO",
       "sector": "events",
       "category": "fuochi d'artificio · brand di fantasia",
-      "concept": "Tocchi il cielo e parte un fuoco che si specchia nel golfo. Sette colpi guidati dallo scroll, parole scritte in fuoco e una partitura per comporre lo spettacolo.",
+      "concept": "Il logo di un'azienda di fuochi d'artificio si accende, esplode e si riscrive in cielo. Poi servizi, sette fuochi guidati dallo scroll, nomi scritti in fuoco e uno spettacolo da comporre.",
       "colors": {
         "bg": "#0a0d2e",
         "fg": "#f3e9cf",
         "accent": "#e8a33d"
       },
       "siteId": "b7a5f0ac-04d6-4597-ac84-c2f5a0e97c4d",
-      "url": "https://botto-concept.netlify.app"
+      "url": "https://santelmo-concept.netlify.app"
     },
     {
-      "slug": "vagone",
-      "netlify": "vagone-concept",
+      "slug": "notte-express",
+      "netlify": "notte-express-concept",
       "collection": "vol-04",
       "status": "live",
-      "name": "VAGONE",
+      "name": "NOTTE EXPRESS",
       "sector": "travel",
       "category": "treno notte · brand di fantasia",
-      "concept": "Il treno corre e si apre in sezione: scegli la carrozza, ci entri, e dal finestrino passa la notte, dal tramonto all'alba.",
+      "concept": "Il treno notte con cabina privata, ristorante e bar: gli oggetti del viaggio fluttuano nella hero e si posano sulle carrozze, poi le fiancate si alzano e si entra. Dal tramonto sul mare all'alba in montagna, fino al biglietto da obliterare.",
       "colors": {
         "bg": "#2a0c14",
         "fg": "#f2e6d2",
         "accent": "#c79a4b"
       },
       "siteId": "e4040f30-d94e-40e4-b964-b98fe074608c",
-      "url": "https://vagone-concept.netlify.app"
+      "url": "https://notte-express-concept.netlify.app"
     },
     {
       "slug": "frantuma",
@@ -709,21 +709,37 @@
       "url": "https://frantuma-concept.netlify.app"
     },
     {
-      "slug": "sparecchia",
-      "netlify": "sparecchia-concept",
+      "slug": "birillando",
+      "netlify": "birillando-concept",
       "collection": "vol-04",
       "status": "live",
-      "name": "SPARECCHIA",
+      "name": "BIRILLANDO",
       "sector": "leisure",
       "category": "bowling · brand di fantasia",
-      "concept": "Dieci lettere, dieci birilli: lanci la palla contro il titolo e lo abbatti con fisica vera. Ogni sezione è un tiro.",
+      "concept": "Bowling con cucina e feste: birilli, palle e scarpe fluttuano, poi lanci la palla contro le dieci lettere del nome con fisica vera. Ogni sezione si apre con un tiro.",
       "colors": {
         "bg": "#f6ead6",
         "fg": "#2b1a17",
         "accent": "#e4533f"
       },
       "siteId": "c380d6ab-b5ed-46cb-8993-7a82cb2fb23a",
-      "url": "https://sparecchia-concept.netlify.app"
+      "url": "https://birillando-concept.netlify.app"
+    },
+    {
+      "slug": "tuffo",
+      "name": "COCA-COLA (concept non ufficiale)",
+      "sector": "beverage",
+      "netlify": "tuffo-3d-concept",
+      "siteId": "0470e0cd-ccca-4e92-87c8-d24c8cdb66ca",
+      "url": "https://tuffo-3d-concept.netlify.app",
+      "status": "live",
+      "category": "bibite · concept non ufficiale",
+      "concept": "Le cinque lattine Coca-Cola si tuffano in acqua: ogni versione cambia colore e luce, poi la cola sommerge tutto.",
+      "colors": {
+        "bg": "#e61d2b",
+        "fg": "#ffffff",
+        "accent": "#e61d2b"
+      }
     }
   ]
 }
