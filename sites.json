@@ -919,11 +919,11 @@
       "name": "SOLINO",
       "sector": "fashion",
       "category": "camicie fatte a mano · brand di fantasia",
-      "concept": "Quattro camicie piegate scorrono in orizzontale; ne apri una, si spiega in 3D e finisce addosso al modello. Poi scrivi le tue iniziali e le vedi ricamate.",
+      "concept": "Quattro camicie in fila: quella che tocchi colora tutta la pagina. Scorrendo entri nella tela fino al bottone e ne esci con la camicia addosso a un uomo. Poi scrivi le tue iniziali e le vedi ricamate.",
       "colors": {
-        "bg": "#c9793f",
-        "fg": "#14161c",
-        "accent": "#c9793f"
+        "bg": "#1b3cf2",
+        "fg": "#ffffff",
+        "accent": "#1b3cf2"
       },
       "siteId": "4cd7c01b-bfef-437c-821a-11f7b12a5741",
       "url": "https://solino-concept.netlify.app"

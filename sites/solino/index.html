@@ -6,14 +6,14 @@
   <title>Solino | Camicie da uomo cucite a mano</title>
   <meta name="description" content="Solino fa solo camicie da uomo, tagliate e cucite a mano sulle tue misure. Quattro colori: bianco, blu, celeste e nero.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#c9793f">
+  <meta name="theme-color" content="#1b3cf2">
   <meta property="og:title" content="Solino, camicie da uomo cucite a mano">
   <meta property="og:image" content="media/thumb.jpg">
   <meta name="w3d-music" content="media/music.mp3" data-loop="127.5" data-volume="0.15" data-sfx="off">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2314161c'/><circle cx='32' cy='32' r='20' fill='none' stroke='white' stroke-width='4'/><g fill='white'><circle cx='26' cy='26' r='3.500'/><circle cx='38' cy='26' r='3.500'/><circle cx='26' cy='38' r='3.500'/><circle cx='38' cy='38' r='3.500'/></g></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.classList.add('js');</script>
@@ -24,7 +24,7 @@
   <script type="module" src="main.js"></script>
   <script type="module" src="_shared/engine/audio.js"></script>
 </head>
-<body>
+<body data-no-webgl>
   <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><symbol id="bott" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="13"/><g fill="currentColor"><circle cx="37" cy="37" r="6.500"/><circle cx="63" cy="37" r="6.500"/><circle cx="37" cy="63" r="6.500"/><circle cx="63" cy="63" r="6.500"/></g></symbol></svg>
 
   <!-- attesa: il filo passa nei quattro fori del bottone man mano che la pagina si carica -->
@@ -46,48 +46,46 @@
   </header>
 
   <main>
-    <!-- 1. apertura: le quattro camicie piegate fluttuano -->
+    <!-- 1. apertura: le quattro camicie piegate in fila; il fondo prende il colore di quella che si alza -->
     <section class="apre" id="inizio" aria-labelledby="titolo">
       <div class="apre__testo">
-        <h1 id="titolo">Camicie da uomo cucite a mano, una alla volta.</h1>
-        <p>Facciamo solo camicie, sulle tue misure. In quattro colori: bianco, blu, celeste e nero.</p>
-        <p class="apre__az"><a class="bott" href="#camicie">Guarda le quattro camicie</a><a class="riga" href="#iniziali">Aggiungi le iniziali</a></p>
+        <h1 id="titolo"><span class="linea">Camicie <span class="linea--m">da uomo</span></span> <span class="linea">cucite a mano</span></h1>
+        <div class="apre__lato">
+          <p>Facciamo solo camicie, sulle tue misure. In quattro colori: bianco, blu, celeste e nero.</p>
+          <p class="apre__az"><a class="bott" href="#camicie">Guarda le camicie</a><a class="riga" href="#iniziali">Aggiungi le iniziali</a></p>
+        </div>
       </div>
       <div class="mazzo" id="mazzo">
-        <div class="vola" data-p=".35" style="--i:3"><img src="media/piegata-nero.webp" width="898" height="1500" alt="Camicia nera piegata"></div>
-        <div class="vola" data-p=".55" style="--i:2"><img src="media/piegata-celeste.webp" width="898" height="1500" alt="Camicia celeste piegata"></div>
-        <div class="vola" data-p=".8" style="--i:1"><img src="media/piegata-blu.webp" width="898" height="1500" alt="Camicia blu piegata"></div>
-        <div class="vola" data-p="1.1" style="--i:0"><img src="media/piegata-bianco.webp" width="898" height="1500" alt="Camicia bianca piegata, con l’etichetta Solino nel collo"></div>
+        <button class="vola" type="button" data-c="bianco" style="z-index:4" aria-label="Vai alla camicia bianca"><img src="media/piegata-bianco.webp" width="898" height="1500" alt=""></button>
+        <button class="vola" type="button" data-c="blu" style="z-index:3" aria-label="Vai alla camicia blu"><img src="media/piegata-blu.webp" width="898" height="1500" alt=""></button>
+        <button class="vola" type="button" data-c="celeste" style="z-index:2" aria-label="Vai alla camicia celeste"><img src="media/piegata-celeste.webp" width="898" height="1500" alt=""></button>
+        <button class="vola" type="button" data-c="nero" style="z-index:1" aria-label="Vai alla camicia nera"><img src="media/piegata-nero.webp" width="898" height="1500" alt=""></button>
       </div>
       <div class="sciolti" aria-hidden="true"><img src="media/bottone.webp" data-p="1.7" alt=""><img src="media/bottone.webp" data-p=".9" alt=""><img src="media/bottone.webp" data-p="2.3" alt=""><img src="media/bottone.webp" data-p="1.3" alt=""><img src="media/bottone.webp" data-p=".6" alt=""></div>
     </section>
 
-    <!-- 2. orizzontale → apertura in 3D → indossata -->
+    <!-- 2. ogni camicia: arriva, l’inquadratura entra nella tela, è addosso a un uomo; poi la pellicola scorre alla successiva -->
     <section class="palco" id="camicie" aria-label="Le quattro camicie">
       <div class="palco__fisso" id="fisso">
-        <div class="nastro nastro--dietro" id="dietro" aria-hidden="true"></div>
-        <div class="tinta" id="tinta" aria-hidden="true"></div>
+        <div class="stanze" id="stanze"></div>
         <div class="uomini" id="uomini"></div>
-        <canvas id="gl" aria-hidden="true"></canvas>
-        <div class="nastro nastro--davanti" id="davanti"></div>
-        <p class="aprendo" id="aprendo">Arriva piegata a mano.<br>La apri e la metti: è già stirata.</p>
         <div class="gettoni" id="gettoni" role="group" aria-label="Cambia colore"></div>
       </div>
     </section>
 
     <!-- 3. a mano -->
     <section class="mano" id="amano" aria-labelledby="t-mano">
-      <div class="mano__testa">
-        <h2 id="t-mano">La stessa persona la&nbsp;taglia, la&nbsp;cuce e la&nbsp;piega.</h2>
+      <div class="mano__fisso">
+        <h2 id="t-mano">La stessa persona <span class="fessura" id="fessura"></span> la taglia, la cuce e la piega.</h2>
         <video class="mano__video" id="taglio" src="media/taglio.mp4" poster="media/taglio.jpg" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Un sarto taglia con le forbici una tela blu"></video>
       </div>
-      <ol class="fasi">
+    </section>
+    <ol class="fasi" aria-label="Come nasce una camicia">
         <li><h3>Misure</h3><p>Ne servono cinque. Le prendiamo noi, o ce le mandi da una camicia che ti sta bene.</p></li>
         <li><h3>Taglio</h3><p>Con le forbici, un pezzo di tela alla volta. Le righe si allineano a occhio, sul tavolo.</p></li>
         <li><h3>Cucitura</h3><p>Collo, spalle e maniche si attaccano a mano, così la camicia segue il braccio quando lo alzi.</p></li>
         <li><h3>Stiro e piega</h3><p>Si stira, si piega intorno al collo e si chiude. È come la vedi in cima alla pagina.</p></li>
-      </ol>
-    </section>
+    </ol>
     <section class="cuci" id="bottoni" aria-labelledby="t-cuci">
       <div class="cuci__fisso">
         <img class="cuci__poster" src="media/bottone.jpg" alt="Una mano con il ditale cuce un bottone di madreperla su una camicia bianca" width="1440" height="760">
@@ -107,8 +105,8 @@
         <p>Scrivile qui: le vedi ricamate subito.</p>
         <label class="campo"><span>Iniziali</span><input id="lettere" type="text" maxlength="3" value="AS" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
         <fieldset class="scelta"><legend>Carattere</legend><div class="righe" id="stile"><label><input type="radio" name="stile" value="dritto"><span>Stampatello</span></label><label><input type="radio" name="stile" value="corsivo" checked><span>Corsivo</span></label></div></fieldset>
-        <fieldset class="scelta"><legend>Filo</legend><div class="fili" id="fili"></div></fieldset>
-        <fieldset class="scelta"><legend>Camicia</legend><div class="fili" id="tele"></div></fieldset>
+        <div class="inizi__due"><fieldset class="scelta"><legend>Filo</legend><div class="fili" id="fili"></div></fieldset>
+        <fieldset class="scelta"><legend>Camicia</legend><div class="fili" id="tele"></div></fieldset></div>
       </form>
     </section>
 
@@ -148,7 +146,7 @@
   </main>
 
   <footer class="piede">
-    <p class="piede__marchio" aria-label="Solino"><span aria-hidden="true">solin<svg><use href="#bott"/></svg></span></p>
+    <p class="piede__marchio" aria-label="Solino"><span aria-hidden="true"><i>solin</i><svg><use href="#bott"/></svg></span></p>
     <p>Il solino è il colletto della camicia. Da lì abbiamo preso il nome.</p>
     <p class="concept-note">Solino è un marchio di fantasia: sito dimostrativo, nessun ordine viene inviato. Foto, video, musica e suoni con licenza Envato Elements.</p>
   </footer>
