@@ -42,9 +42,9 @@ html.oltre .w3d-snd__tip { opacity: 0 !important; }
 
 /* 1. il calice */
 .apertura { height: 520vh; z-index: 2; position: relative; pointer-events: none; } .scena { position: sticky; top: 0; height: 100vh; overflow: hidden; } .presa, .titolo, .versa { pointer-events: auto; } .dentro > * { pointer-events: none !important; }
-.quadro { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gl.quadro { position: absolute; inset: 0; width: 100%; height: 100%; z-index: auto; pointer-events: auto; }
 .ferma { display: none; } .no-webgl .ferma { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; }
-.no-webgl .apertura { height: 100vh; } .no-webgl :is(.quadro, .bottiglie, .versa, .indizio, .presa) { display: none; }
+.no-webgl .apertura { height: 100vh; } .no-webgl :is(#gl.quadro, .bottiglie, .versa, .indizio, .presa) { display: none; }
 .bottiglie { position: absolute; inset: 0; pointer-events: none; } .bottiglie img { position: absolute; left: 0; top: 0; width: 450px; height: 1500px; max-width: none; transform-origin: 0 0; will-change: transform; visibility: hidden; }
 .presa { position: absolute; inset: 0 0 0 46%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .presa.giu { cursor: grabbing; }
 .titolo { position: absolute; left: var(--lato); top: 17vh; width: min(41vw, 660px); }
