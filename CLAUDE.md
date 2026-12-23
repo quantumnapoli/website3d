@@ -59,6 +59,7 @@ Installati a livello di progetto, quindi disponibili a ogni sessione che apre la
 | **img2threejs** | `.claude/skills/img2threejs` | Ricostruire in Three.js procedurale (solo codice) il prodotto eroe partendo da una foto di riferimento. |
 | **playwright-cli** (skill) | `.claude/skills/playwright-cli` | Guidare il browser per verifiche manuali: navigazione, screenshot, snapshot, console. Si affianca a `scripts/test-sites.mjs`. |
 | **awesome-design-md** | `docs/design-md/<brand>/DESIGN.md` | 84 sistemi di design di brand noti (colori, tipografia, componenti): riferimenti di qualità e di metodo, **non** da copiare per il brand del cliente. |
+| **hallmark** (skill, solo su richiesta) | `.claude/skills/hallmark` | Secondo parere anti «fatto con l'AI» e 50 temi come spunto. Parte **solo** quando il committente la nomina: `/hallmark audit <path>` (solo rapporto), `/hallmark redesign <path>`. Controllo statico: `node .claude/skills/hallmark/scripts/sloplint.mjs <cartella>`; gli esiti si valutano, non bloccano. |
 
 Precedenza: queste skill **non** prevalgono sulle regole della repo. In particolare taste-skill dice di usare scene 3D
 e shader "solo su siti tech/gaming": qui vale `docs/PROMPT-BASE.md`, quindi 3D, video scroll-driven e motion restano
