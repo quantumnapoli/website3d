@@ -859,6 +859,23 @@
       },
       "siteId": "ae375c83-faeb-4847-b1fe-639fcec08ca7",
       "url": "https://vallombrina-concept.netlify.app"
+    },
+    {
+      "slug": "sonnolento",
+      "netlify": "sonnolento-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "SONNOLENTO",
+      "sector": "home",
+      "category": "materassi · brand di fantasia",
+      "concept": "Una persona si lascia cadere sul letto, poi premi tu sul materasso: la mano affonda e l'impronta torna su. Il materasso si apre a strati e si disegna sulla misura del tuo letto.",
+      "colors": {
+        "bg": "#1b1816",
+        "fg": "#f3ebdf",
+        "accent": "#e3a44f"
+      },
+      "siteId": "34f27460-eff4-4017-8991-b68266eb3a4d",
+      "url": "https://sonnolento-concept.netlify.app"
     }
   ]
 }

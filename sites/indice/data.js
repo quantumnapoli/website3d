@@ -90,6 +90,13 @@ window.INDICE = {
           "meta": "Cantina",
           "color": "#a8122c",
           "img": "media/vallombrina.jpg"
+        },
+        {
+          "name": "SONNOLENTO",
+          "url": "https://sonnolento-concept.netlify.app",
+          "meta": "Materassi",
+          "color": "#e3a44f",
+          "img": "media/sonnolento.jpg"
         }
       ]
     },
