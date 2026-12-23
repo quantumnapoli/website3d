@@ -48,6 +48,13 @@ window.INDICE = {
           "meta": "Camicie fatte a mano",
           "color": "#1b3cf2",
           "img": "media/solino.jpg"
+        },
+        {
+          "name": "MONTAMONDO",
+          "url": "https://montamondo-concept.netlify.app",
+          "meta": "Monumenti del mondo",
+          "color": "#c5391d",
+          "img": "media/montamondo.jpg"
         }
       ]
     },

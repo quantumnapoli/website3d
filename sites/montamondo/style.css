@@ -1,0 +1,112 @@
+/* MONTAMONDO — foglio bianco puntinato, un colore per monumento. Archivo variabile: la larghezza cambia con il nome. */
+@font-face { font-family: 'Archivo'; src: url('fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --c: #c5391d; --testo: #ab2c12; --chiaro: #f0c4b8; --ink: #16181d; --grigio: #575d68; --linea: #dfe2e7; --carta: #fff; --pad: clamp(20px, 2.6vw, 44px); --curva: cubic-bezier(.22, .8, .24, 1); --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
+html { background: var(--carta); overflow-x: clip; }
+body { margin: 0; font: 400 17px/1.45 var(--font); color: var(--ink); background: var(--carta); overflow-x: clip; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--testo); outline-offset: 4px; border-radius: 4px; }
+.salta { position: fixed; z-index: 60; left: 12px; top: -80px; padding: 12px 16px; border-radius: 8px; background: var(--ink); color: #fff; }
+.salta:focus { top: 12px; }
+
+.testa { position: fixed; z-index: 30; inset: 0 0 auto; height: 72px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.testa { transition: transform .4s var(--curva), visibility .4s; }
+.testa.via { transform: translateY(-100%); visibility: hidden; }
+.fermo .testa { position: absolute; }
+.testa > * { pointer-events: auto; }
+.logo { font-weight: 700; font-size: 22px; font-stretch: 112%; letter-spacing: -.02em; text-decoration: none; color: var(--testo); transition: color .6s; }
+.testa__d { margin: 0; font-size: 16px; color: var(--ink); }
+
+.viaggio { position: relative; height: 1750vh; }
+.palco { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+#gl:active { cursor: grabbing; }
+
+.carica { position: absolute; left: var(--pad); bottom: 118px; display: grid; font-size: 17px; color: var(--grigio); transition: opacity .5s; }
+.carica span:first-child { font-weight: 600; font-size: clamp(72px, 8vw, 128px); line-height: .9; letter-spacing: -.05em; color: var(--testo); font-variant-numeric: tabular-nums; }
+.is-ready .carica { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+.is-boot .scheda, .is-boot .lavori, .is-boot .tappe, .is-boot .invito { opacity: 0; }
+
+.scheda { position: absolute; left: var(--pad); bottom: 124px; width: min(290px, 21vw); }
+.metri { margin: 0 0 10px; display: flex; align-items: baseline; gap: 6px; font-weight: 600; font-size: clamp(72px, 8vw, 128px); line-height: .86; letter-spacing: -.05em; color: var(--testo); font-variant-numeric: tabular-nums; transition: color .6s; }
+.metri small { font-size: .3em; letter-spacing: 0; }
+.scheda h2 { margin: 0; font-weight: 600; font-size: clamp(26px, 2.2vw, 34px); line-height: 1.05; letter-spacing: -.02em; }
+.dove { margin: 4px 0 0; color: var(--grigio); }
+.frase { margin: 12px 0 0; }
+
+.lavori { position: absolute; right: var(--pad); bottom: 124px; width: min(270px, 23vw); display: grid; gap: 16px; }
+.lavori > ol, .lavori > dl { grid-area: 1 / 1; align-self: end; }
+.fasi { list-style: none; margin: 0; padding: 0; }
+.fasi li { position: relative; display: flex; justify-content: space-between; padding: 6px 0; font-size: 16px; color: var(--grigio); border-bottom: 1px solid var(--linea); transition: color .3s; }
+.fasi li::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--c); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.fasi li.on { color: var(--ink); font-weight: 600; }
+.fatti { margin: 0; display: grid; grid-template-columns: auto auto; width: 100%; opacity: 0; }
+.fatti dt, .fatti dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--linea); }
+.fatti dt { color: var(--grigio); }
+.fatti dd { text-align: right; font-weight: 600; }
+.smonta { position: relative; display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 18px; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--testo); color: var(--testo); font-weight: 600; font-size: 16px; white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; transition: color .25s, border-color .6s; }
+.smonta i { position: absolute; inset: 0; background: var(--testo); transform: scaleX(var(--k, 0)); transform-origin: left; }
+.smonta span { position: relative; }
+.smonta.giu { color: #fff; }
+
+.tappe { position: absolute; left: var(--pad); right: var(--pad); bottom: 26px; display: flex; align-items: center; gap: 20px; transition: opacity .5s; }
+.tappe ol { flex: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.tappe li button { position: relative; display: block; width: 100%; padding: 14px 0 8px; text-align: left; font-size: 16px; color: var(--grigio); transition: color .3s; }
+.tappe li button::before, .tappe li button::after { content: ''; position: absolute; left: 0; top: 4px; width: 100%; height: 3px; border-radius: 2px; background: var(--linea); }
+.tappe li button::after { background: var(--mc); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.tappe li button:hover, .tappe li.on button { color: var(--ink); }
+.tappe li.on button { font-weight: 600; }
+.freccia { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; transition: background-color .25s, color .25s; }
+.freccia svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.freccia:hover { background: var(--ink); color: #fff; }
+.invito { position: absolute; left: 50%; bottom: 92px; margin: 0; transform: translateX(-50%); padding: 8px 16px; border-radius: 99px; background: #fff; font-weight: 600; color: var(--testo); white-space: nowrap; transition: opacity .4s; }
+
+.insieme { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; }
+.insieme h2 { margin: 0; position: absolute; right: var(--pad); top: 104px; max-width: 9em; text-align: right; font-weight: 600; font-size: clamp(34px, 4.4vw, 68px); line-height: 1; letter-spacing: -.035em; }
+.targa { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; line-height: 1.2; }
+.targa b { display: block; font-weight: 600; }
+.targa span { color: var(--mc); font-weight: 600; }
+
+.elenco { padding: clamp(70px, 9vw, 140px) var(--pad); }
+.elenco h2 { margin: 0 0 36px; font-weight: 600; font-size: clamp(34px, 4.4vw, 68px); line-height: 1; letter-spacing: -.035em; }
+.elenco__g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+.opera { display: block; text-align: left; width: 100%; }
+.opera img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #fff; transition: transform .6s var(--curva); }
+.opera__f { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--linea); }
+.opera:hover img { transform: scale(1.05); }
+.opera b { display: block; margin-top: 12px; font-weight: 600; font-size: 19px; color: var(--mc); }
+.opera span { color: var(--grigio); font-size: 16px; }
+
+.piede { padding: 34px var(--pad) 44px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; border-top: 1px solid var(--linea); }
+.piede .concept-note { font-family: var(--font); margin: 0; padding: 0; text-align: left; opacity: 1; letter-spacing: 0; max-width: 62ch; color: var(--grigio); font-size: 16px; }
+.piede button { flex: none; min-height: 50px; padding: 0 24px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; }
+
+/* senza WebGL o con movimento ridotto: solo l'elenco illustrato */
+.fermo .viaggio { display: none; }
+.fermo .elenco { padding-top: 120px; }
+.fermo .opera { cursor: default; }
+.fermo .piede button { display: none; }
+
+@media (max-width: 1000px) and (min-width: 761px) { .elenco__g { grid-template-columns: repeat(3, minmax(0, 1fr)); } .scheda { width: 30vw; } .lavori { width: 29vw; } .smonta { font-size: 16px; white-space: normal; line-height: 1.15; padding: 8px 14px; } .tappe li button { font-size: 16px; } }
+@media (max-width: 760px) {
+  .viaggio { height: 1350vh; }
+  .testa { height: 60px; }
+  .testa__d { font-size: 16px; line-height: 1.15; max-width: 11em; text-align: right; }
+  .scheda { left: var(--pad); right: var(--pad); width: auto; bottom: 158px; }
+  .metri { position: absolute; right: 0; top: 2px; margin: 0; font-size: 58px; }
+  .scheda h2 { font-size: 28px; }
+  .dove { margin-top: 2px; }
+  .frase { margin-top: 10px; font-size: 16px; line-height: 1.38; min-height: 2.8em; }
+  .lavori { left: var(--pad); right: var(--pad); width: auto; bottom: 88px; gap: 0; }
+  .fasi, .fatti { display: none; }
+  .smonta { min-height: 48px; }
+  .tappe { bottom: 20px; gap: 14px; }
+  .tappe ol { gap: 6px; }
+  .tappe li button { height: 44px; font-size: 0; padding: 0; }
+  .tappe li button::before, .tappe li button::after { top: 20px; }
+  .freccia { width: 44px; height: 44px; }
+  .invito { display: none; }
+  .insieme h2 { top: 84px; left: var(--pad); right: auto; text-align: left; }
+  .elenco__g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .piede { flex-direction: column; align-items: flex-start; }
+}
+@media (max-height: 720px) and (min-width: 761px) { .metri { font-size: 76px; } .fasi li { padding: 3px 0; } .scheda, .lavori { bottom: 106px; } .lavori { gap: 10px; } .smonta { min-height: 44px; } }

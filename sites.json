@@ -927,6 +927,22 @@
       },
       "siteId": "4cd7c01b-bfef-437c-821a-11f7b12a5741",
       "url": "https://solino-concept.netlify.app"
+    },
+    {
+      "slug": "montamondo",
+      "name": "MONTAMONDO",
+      "sector": "culture",
+      "netlify": "montamondo-concept",
+      "status": "live",
+      "category": "monumenti del mondo · concept",
+      "concept": "Torre Eiffel, Colosseo, Tower Bridge, Taj Mahal e Opera House si montano pezzo per pezzo con lo scroll: puntini che diventano pezzi, gru e ponteggi, un colore per monumento, fondo bianco. Tenendo premuto si smontano.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#16181d",
+        "accent": "#c5391d"
+      },
+      "siteId": "d349d0a8-61a1-425b-90d8-f97e5a3483f1",
+      "url": "https://montamondo-concept.netlify.app"
     }
   ]
 }
