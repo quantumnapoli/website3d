@@ -876,6 +876,23 @@
       },
       "siteId": "34f27460-eff4-4017-8991-b68266eb3a4d",
       "url": "https://sonnolento-concept.netlify.app"
+    },
+    {
+      "slug": "lentiggine",
+      "netlify": "lentiggine-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "LENTIGGINE",
+      "sector": "fashion",
+      "category": "occhiali da sole · brand di fantasia",
+      "concept": "Indossi gli occhiali e il mondo dietro cambia: sei lenti, sei montature in acetato e un video che risponde alla lente scelta.",
+      "colors": {
+        "bg": "#f3c648",
+        "fg": "#23180a",
+        "accent": "#f27a1a"
+      },
+      "siteId": "625e6a3a-c087-4d36-b687-deac81a087e1",
+      "url": "https://lentiggine-concept.netlify.app"
     }
   ]
 }

@@ -97,6 +97,13 @@ window.INDICE = {
           "meta": "Materassi",
           "color": "#e3a44f",
           "img": "media/sonnolento.jpg"
+        },
+        {
+          "name": "LENTIGGINE",
+          "url": "https://lentiggine-concept.netlify.app",
+          "meta": "Occhiali da sole",
+          "color": "#f27a1a",
+          "img": "media/lentiggine.jpg"
         }
       ]
     },

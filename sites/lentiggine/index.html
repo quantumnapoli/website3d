@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lentiggine | Occhiali da sole in acetato</title>
+  <meta name="description" content="Occhiali da sole in acetato, con lenti che cambiano la luce che vedi. Sei montature, sei acetati, sei lenti: indossale e guarda cosa cambia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fff6dd">
+  <meta property="og:title" content="Lentiggine, occhiali da sole in acetato">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="120.03" data-volume="0.15" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23f3c648'/><circle cx='19' cy='34' r='12' fill='%23e85d04'/><circle cx='45' cy='34' r='12' fill='%23e85d04'/><path d='M29 31q3-4 6 0' fill='none' stroke='%23e85d04' stroke-width='4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <div class="attesa" id="attesa" role="status" aria-label="Caricamento">
+    <svg viewBox="0 0 320 120" aria-hidden="true" id="attesaPunti"></svg>
+  </div>
+
+  <a class="salta" href="#collezione">Vai alla collezione</a>
+  <header class="barra">
+    <a class="marchio" href="#inizio" aria-label="Lentiggine occhiali da sole, torna all’inizio"><span class="segno" aria-hidden="true">lent<b>ı</b>gg<b>ı</b>ne</span><span class="marchio__cosa">Occhiali da sole</span></a>
+    <nav class="menu" id="menu" aria-label="Menu">
+      <a href="#collezione">Collezione</a>
+      <a href="#lenti">Lenti</a>
+      <a href="#forme">Forme e viso</a>
+      <a href="#lavorazione">Come nascono</a>
+      <a href="#cura">Cura</a>
+    </nav>
+    <a class="bott bott--barra" href="#negozio">Provali in negozio</a>
+    <button class="apri" id="apri" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+  </header>
+
+  <main>
+    <section class="scena" id="inizio" aria-labelledby="titolo">
+      <span class="scena__ancora" id="prova-lenti"></span>
+      <div class="scena__fissa" id="fissa">
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="media/hero-mobile-poster.jpg"><img class="scena__poster" src="media/hero-poster.jpg" width="1600" height="900" alt="Occhiali da sole arancioni su un blocco di pietra al sole, con un cappello di paglia e una foglia di palma"></picture>
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <video id="video" width="1600" height="900" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <div class="volano" id="volano"></div>
+        <div class="apertura" id="apertura">
+          <h1 id="titolo"><span>Occhiali da sole in acetato, </span><span>con lenti che cambiano </span><span>la luce che vedi.</span></h1>
+          <p class="apertura__az"><a class="bott" href="#prova-lenti">Indossa le lenti</a><a class="riga" href="#collezione">Vedi la collezione</a></p>
+        </div>
+        <div class="presa" id="presa" tabindex="0" role="group" aria-label="Occhiali sulla scena. Usa le frecce per spostarli."></div>
+        <div class="quadro" id="quadro">
+          <div class="quadro__testo">
+            <h2>Scegli una lente e muovila sulla scena</h2>
+            <p id="lenteDice" aria-live="polite"></p>
+          </div>
+          <div class="quadro__scelte" id="scelte" role="radiogroup" aria-label="Lente"></div>
+          <button class="bott bott--linea" id="giro" type="button">Fai il giro da solo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="collezione" id="collezione" aria-labelledby="coll-t">
+      <header class="testata">
+        <h2 id="coll-t">La collezione</h2>
+        <p>Sei montature in acetato, tutte unisex. Scegli il colore, poi provale sulla scena con le lenti che vuoi.</p>
+      </header>
+      <ul class="parete" id="parete"></ul>
+    </section>
+
+    <section class="lenti" id="lenti" aria-labelledby="lenti-t">
+      <header class="testata">
+        <h2 id="lenti-t">Quale lente per quale luce</h2>
+        <p>Il numero stampato all’interno dell’asta dice quanta luce passa. Più è alto, più la lente è scura.</p>
+      </header>
+      <ol class="fasce" id="fasce">
+        <li style="--b:.05"><div><b>0</b><span>passa l’80-100%</span><p>Quasi trasparente. Per la sera e gli interni.</p></div></li>
+        <li style="--b:.21"><div><b>1</b><span>passa il 43-80%</span><p>Sole debole, cielo velato.</p></div></li>
+        <li style="--b:.42"><div><b>2</b><span>passa il 18-43%</span><p>Sole medio, passeggiate in città.</p></div></li>
+        <li style="--b:.6"><div><b>3</b><span>passa l’8-18%</span><p>Sole forte: mare, campagna, estate piena.</p></div></li>
+        <li style="--b:.74"><div><b>4</b><span>passa il 3-8%</span><p>Ghiacciai e alta quota. <strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 19v-4l3-6h12l3 6v4zM9 19v3M23 19v3M7.5 15h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 28 28 4" stroke="currentColor" stroke-width="2.4"/></svg>Mai per guidare.</strong></p></div></li>
+      </ol>
+      <p class="nota">La stessa foto vista attraverso le cinque categorie. Una lente scura non filtra per forza di più i raggi UV: sono due caratteristiche diverse, controllale entrambe sull’etichetta. Di notte e al crepuscolo si guida senza lenti da sole.</p>
+      <h3 class="lenti__sotto">Poi c’è il colore</h3>
+      <ul class="vetri" id="vetri"></ul>
+    </section>
+
+    <section class="forme" id="forme" aria-labelledby="forme-t">
+      <div class="forme__in">
+        <div class="ritratto" id="ritratto"></div>
+        <div class="forme__testo">
+          <h2 id="forme-t">Quale forma per quale viso</h2>
+          <p>Non c’è una forma sbagliata. Puoi scegliere una montatura che riprende le linee del viso, oppure una che va in direzione opposta.</p>
+          <fieldset class="scelta"><legend>Il viso somiglia più a</legend><div id="visi"></div></fieldset>
+          <fieldset class="scelta"><legend>Mi piace una montatura che</legend><div id="intento"></div></fieldset>
+          <p class="forme__dice" id="formeDice" aria-live="polite"></p>
+          <div class="mini" id="miniForme" role="group" aria-label="Montature da provare sul disegno"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lavoro" id="lavorazione" aria-labelledby="lav-t">
+      <div class="lavoro__fissa" id="lavFissa">
+        <div class="lavoro__testo">
+          <h2 id="lav-t">Come nasce un occhiale in acetato</h2>
+          <ol id="passi">
+            <li><h3>La lastra</h3><p>L’acetato di cellulosa si ricava da fibre vegetali, come cotone e legno. Arriva in lastre già colorate: le venature attraversano tutto lo spessore.</p></li>
+            <li><h3>Il taglio</h3><p>La fresa segue il disegno e stacca il frontale dalla lastra. Le venature cadono ogni volta in un punto diverso.</p></li>
+            <li><h3>La burattatura</h3><p>I pezzi girano a lungo in botti con cubetti di legno e paste sempre più fini. Entrano opachi, escono lucidi.</p></li>
+            <li><h3>Aste e cerniere</h3><p>Le aste ricevono un’anima di metallo, poi si montano sul frontale con le cerniere.</p></li>
+            <li><h3>Le lenti</h3><p>Il frontale si scalda, si allarga appena e accoglie le lenti. Quando si raffredda, le tiene ferme.</p></li>
+          </ol>
+        </div>
+        <div class="banco" id="banco"></div>
+      </div>
+    </section>
+
+    <section class="cura" id="cura" aria-labelledby="cura-t">
+      <img src="media/sulla-pietra.webp" width="900" height="650" loading="lazy" decoding="async" alt="Occhiali da sole arancioni appoggiati sulla pietra, visti da vicino">
+      <div class="cura__testo">
+        <h2 id="cura-t">Come tenerli bene</h2>
+        <ul>
+          <li><h3>Prima l’acqua, poi il panno</h3><p>Sciacquali con acqua tiepida e una goccia di sapone neutro. A secco, la sabbia graffia.</p></li>
+          <li><h3>Lontani dal cruscotto</h3><p>In un’auto al sole l’acetato si scalda e può deformarsi.</p></li>
+          <li><h3>Due mani</h3><p>Infilali e toglili con due mani: le aste restano dritte.</p></li>
+          <li><h3>Lenti in su</h3><p>Quando li appoggi, le lenti guardano in alto. Ancora meglio nell’astuccio.</p></li>
+          <li><h3>Una regolata ogni tanto</h3><p>Se scivolano, passa in negozio: l’ottico scalda le aste e le rimette in forma.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="negozio" id="negozio" aria-labelledby="neg-t">
+      <div class="negozio__vista"><div class="posa" id="negVista"></div><p id="negNome"></p></div>
+      <form class="modulo" id="modulo">
+        <h2 id="neg-t">Provali in negozio</h2>
+        <p>Scegli cosa vuoi trovare pronto sul banco e quando ti andrebbe di passare.</p>
+        <fieldset class="scelta"><legend>Montatura</legend><div id="fMont"></div></fieldset>
+        <fieldset class="scelta scelta--tondi"><legend>Acetato</legend><div id="fAce"></div></fieldset>
+        <fieldset class="scelta scelta--tondi"><legend>Lente</legend><div id="fLen"></div></fieldset>
+        <fieldset class="scelta"><legend>Quando</legend><div>
+          <label><input type="radio" name="quando" value="una mattina" checked><span>Mattina</span></label>
+          <label><input type="radio" name="quando" value="un pomeriggio"><span>Pomeriggio</span></label>
+          <label><input type="radio" name="quando" value="un sabato"><span>Sabato</span></label>
+        </div></fieldset>
+        <button class="bott" type="submit">Prepara la prova</button>
+        <p class="modulo__nota">Modulo dimostrativo: il negozio non esiste e nessun dato viene inviato o salvato.</p>
+        <p class="modulo__ok" id="modOk" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="fondo" id="fondo">
+    <canvas id="puntini" aria-hidden="true"></canvas>
+    <p class="fondo__segno" aria-hidden="true">lent<b>ı</b>gg<b>ı</b>ne</p>
+    <p class="fondo__cosa">Occhiali da sole in acetato</p>
+    <p class="concept-note">Lentiggine è un marchio di fantasia: sito dimostrativo, nessuna azienda, negozio o prodotto reale. Ripresa video, musica ed effetti da Envato Elements con licenza.</p>
+  </footer>
+</body>
+</html>
