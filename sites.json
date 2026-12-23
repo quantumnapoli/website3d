@@ -791,6 +791,23 @@
       },
       "siteId": "353e88d2-9f4e-4980-ac57-9867d77a4053",
       "url": "https://velalunga-concept.netlify.app"
+    },
+    {
+      "slug": "capogiro",
+      "netlify": "capogiro-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "CAPOGIRO",
+      "sector": "entertainment",
+      "category": "parco divertimenti · brand di fantasia",
+      "concept": "Parti in prima fila sulle montagne russe, poi disegni il tuo giro: la linea che tracci diventa una montagna russa 3D da percorrere, con altezza e velocità vere.",
+      "colors": {
+        "bg": "#cdeaf8",
+        "fg": "#0f2b42",
+        "accent": "#ff6148"
+      },
+      "siteId": "b7be0dde-306c-4c8d-9bf0-49746852c04e",
+      "url": "https://capogiro-concept.netlify.app"
     }
   ]
 }

@@ -62,6 +62,13 @@ window.INDICE = {
           "meta": "Vacanze in barca a vela",
           "color": "#ff5b1f",
           "img": "media/velalunga.jpg"
+        },
+        {
+          "name": "CAPOGIRO",
+          "url": "https://capogiro-concept.netlify.app",
+          "meta": "Parco divertimenti",
+          "color": "#ff6148",
+          "img": "media/capogiro.jpg"
         }
       ]
     },
