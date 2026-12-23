@@ -774,6 +774,23 @@
       },
       "siteId": "d4861512-c210-4bd7-8379-5ecacb2cdaf2",
       "url": "https://portanera-concept.netlify.app"
+    },
+    {
+      "slug": "velalunga",
+      "netlify": "velalunga-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "VELALUNGA",
+      "sector": "travel",
+      "category": "vacanze in barca a vela · brand di fantasia",
+      "concept": "Una settimana in barca a vela con lo skipper: prendi il timone, trovi il vento giusto e raggiungi l'isola, poi segui le rotte giorno per giorno sulla carta nautica.",
+      "colors": {
+        "bg": "#f8fafa",
+        "fg": "#06303d",
+        "accent": "#ff5b1f"
+      },
+      "siteId": "353e88d2-9f4e-4980-ac57-9867d77a4053",
+      "url": "https://velalunga-concept.netlify.app"
     }
   ]
 }

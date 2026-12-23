@@ -55,6 +55,13 @@ window.INDICE = {
           "meta": "Torrefazione",
           "color": "#a5461a",
           "img": "media/portanera.jpg"
+        },
+        {
+          "name": "VELALUNGA",
+          "url": "https://velalunga-concept.netlify.app",
+          "meta": "Vacanze in barca a vela",
+          "color": "#ff5b1f",
+          "img": "media/velalunga.jpg"
         }
       ]
     },
