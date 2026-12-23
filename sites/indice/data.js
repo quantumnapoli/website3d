@@ -46,7 +46,7 @@ window.INDICE = {
           "name": "SOLINO",
           "url": "https://solino-concept.netlify.app",
           "meta": "Camicie fatte a mano",
-          "color": "#c9793f",
+          "color": "#1b3cf2",
           "img": "media/solino.jpg"
         }
       ]
