@@ -62,6 +62,13 @@ window.INDICE = {
           "meta": "Frantoio",
           "color": "#a9b80a",
           "img": "media/frantuma.jpg"
+        },
+        {
+          "name": "SPARECCHIA",
+          "url": "https://sparecchia-concept.netlify.app",
+          "meta": "Bowling",
+          "color": "#e4533f",
+          "img": "media/sparecchia.jpg"
         }
       ]
     },

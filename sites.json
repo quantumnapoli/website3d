@@ -707,6 +707,23 @@
       },
       "siteId": "7440597d-155a-4552-8aa7-450ce94a9c00",
       "url": "https://frantuma-concept.netlify.app"
+    },
+    {
+      "slug": "sparecchia",
+      "netlify": "sparecchia-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "SPARECCHIA",
+      "sector": "leisure",
+      "category": "bowling · brand di fantasia",
+      "concept": "Dieci lettere, dieci birilli: lanci la palla contro il titolo e lo abbatti con fisica vera. Ogni sezione è un tiro.",
+      "colors": {
+        "bg": "#f6ead6",
+        "fg": "#2b1a17",
+        "accent": "#e4533f"
+      },
+      "siteId": "c380d6ab-b5ed-46cb-8993-7a82cb2fb23a",
+      "url": "https://sparecchia-concept.netlify.app"
     }
   ]
 }
