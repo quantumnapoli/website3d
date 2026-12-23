@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vallombrina: vini rossi, bianchi e spumanti, visite e degustazioni in cantina</title>
+  <meta name="description" content="Vallombrina è una cantina in collina: vini rossi, bianchi e spumanti, visite tra i filari e degustazioni guidate. Versa il primo calice e scegli la tua visita.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#141c1e">
+  <meta property="og:title" content="Vallombrina, cantina: vini, visite e degustazioni">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="120" data-volume="0.15" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23141c1e'/><g transform='translate(0 32)' fill='none' stroke='%23d8455a' stroke-width='3.4' stroke-linecap='round'><path d='M24.5 18.9L23.1 23.2L20.4 27.3L16.8 31.1L12.5 34.7L7.5 37.8L2.0 40.0M27.6 16.0L26.6 21.2L24.7 26.2L22.1 30.9L19.1 35.3L15.5 39.0L11.6 41.8M30.7 13.5L30.1 19.6L29.0 25.3L27.5 30.7L25.6 35.7L23.5 40.0L21.2 43.2M33.8 11.7L33.6 18.3L33.3 24.6L32.8 30.5L32.2 36.0L31.5 40.7L30.8 44.2M36.9 10.5L37.1 17.5L37.5 24.1L38.1 30.4L38.8 36.1L39.5 41.1L40.4 44.8M40.0 10.0L40.6 17.1L41.8 23.9L43.4 30.3L45.3 36.1L47.5 41.3L50.0 45.0M43.1 10.5L44.1 17.5L46.1 24.1L48.7 30.4L51.9 36.1L55.5 41.1L59.6 44.8M46.2 11.7L47.6 18.3L50.4 24.6L54.1 30.5L58.5 36.0L63.5 40.7L69.2 44.2M49.3 13.5L51.1 19.6L54.7 25.3L59.4 30.7L65.0 35.7L71.5 40.0L78.8 43.2M52.4 16.0L54.6 21.2L59.0 26.2L64.7 30.9L71.6 35.3L79.5 39.0L88.4 41.8M55.5 18.9L58.1 23.2L63.2 27.3L70.0 31.1L78.2 34.7L87.5 37.8L98.0 40.0'/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#vini">Vai ai vini</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="collina" viewBox="0 12 100 34" overflow="visible"><path d="M24.5 18.9L23.1 23.2L20.4 27.3L16.8 31.1L12.5 34.7L7.5 37.8L2.0 40.0M27.6 16.0L26.6 21.2L24.7 26.2L22.1 30.9L19.1 35.3L15.5 39.0L11.6 41.8M30.7 13.5L30.1 19.6L29.0 25.3L27.5 30.7L25.6 35.7L23.5 40.0L21.2 43.2M33.8 11.7L33.6 18.3L33.3 24.6L32.8 30.5L32.2 36.0L31.5 40.7L30.8 44.2M36.9 10.5L37.1 17.5L37.5 24.1L38.1 30.4L38.8 36.1L39.5 41.1L40.4 44.8M40.0 10.0L40.6 17.1L41.8 23.9L43.4 30.3L45.3 36.1L47.5 41.3L50.0 45.0M43.1 10.5L44.1 17.5L46.1 24.1L48.7 30.4L51.9 36.1L55.5 41.1L59.6 44.8M46.2 11.7L47.6 18.3L50.4 24.6L54.1 30.5L58.5 36.0L63.5 40.7L69.2 44.2M49.3 13.5L51.1 19.6L54.7 25.3L59.4 30.7L65.0 35.7L71.5 40.0L78.8 43.2M52.4 16.0L54.6 21.2L59.0 26.2L64.7 30.9L71.6 35.3L79.5 39.0L88.4 41.8M55.5 18.9L58.1 23.2L63.2 27.3L70.0 31.1L78.2 34.7L87.5 37.8L98.0 40.0" fill="none" stroke="currentColor" stroke-linecap="round"/></symbol></svg>
+
+  <!-- il caricamento è il primo filo di vino che scende -->
+  <div class="attesa" role="status" aria-label="Caricamento"><i><b></b></i><span>Vallombrina</span></div>
+
+  <header class="testa">
+    <a class="marchio" href="#top" aria-label="Vallombrina, torna all’inizio"><svg aria-hidden="true"><use href="#collina"/></svg><span>Vallombrina</span></a>
+    <nav class="menu" aria-label="Sezioni"><a href="#vini">I vini</a><a href="#vigna">La vigna</a><a href="#cantina">In cantina</a><a href="#visite">Visite e degustazioni</a></nav>
+    <a class="btn btn--testa" href="#prenota">Prenota</a>
+  </header>
+
+  <main id="top">
+    <section class="apertura" id="calice" aria-label="Versa il vino nel calice">
+      <div class="scena">
+        <canvas class="quadro" aria-hidden="true"></canvas>
+        <img class="ferma" src="media/hero-poster.jpg" alt="Un calice di vino rosso e una bottiglia Vallombrina" width="1600" height="900">
+        <div class="bottiglie" aria-hidden="true">
+          <img data-v="rosso" src="media/versa-rosso.webp" width="450" height="1500" alt="">
+          <img data-v="bianco" src="media/versa-bianco.webp" width="450" height="1500" alt="">
+          <img data-v="spumante" src="media/versa-spumante.webp" width="450" height="1500" alt="">
+        </div>
+        <div class="presa" aria-hidden="true"></div>
+        <div class="titolo">
+          <h1>Vini rossi, bianchi e&nbsp;spumanti della nostra collina, con visita e&nbsp;degustazione.</h1>
+          <p class="titolo__az"><a class="btn" href="#prenota">Prenota una visita</a><a class="btn btn--linea" href="#vini">Guarda i vini</a></p>
+        </div>
+        <div class="versa">
+          <fieldset><legend class="sr-only">Che vino versiamo?</legend>
+            <label><input type="radio" name="vino" value="rosso" checked><span>Rosso</span></label>
+            <label><input type="radio" name="vino" value="bianco"><span>Bianco</span></label>
+            <label><input type="radio" name="vino" value="spumante"><span>Spumante</span></label>
+          </fieldset>
+          <button class="btn btn--versa" type="button"><i aria-hidden="true"></i><span>Tieni premuto e versa</span></button>
+          <button class="svuota" type="button" hidden>Svuota il calice</button>
+        </div>
+        <p class="indizio" aria-hidden="true"><svg viewBox="0 0 60 26"><path d="M58 4C44 20 22 24 4 14M4 14l9-5M4 14l6 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Inclina la bottiglia</p>
+        <p class="sr-only" aria-live="polite" id="voce"></p>
+      </div>
+    </section>
+
+    <section class="vini" aria-label="I nostri vini">
+      <span class="ancora" id="vini"></span>
+      <div class="vini__fermo">
+        <div class="vini__luce" aria-hidden="true"></div>
+        <header><h2>I nostri vini</h2><p>Due rossi, due bianchi e due spumanti, fatti solo con la nostra uva.</p></header>
+        <div class="schede" aria-live="polite">
+          <article class="scheda on" data-i="0">
+            <p class="scheda__tipo">Rosso</p>
+            <h3>Rovaia</h3>
+            <p class="scheda__d">Rosso fresco e scorrevole, con profumo di ciliegia e viola. Il vino di tutti i giorni.</p>
+            <dl><div><dt>Vitigno</dt><dd>Sangiovese</dd></div><div><dt>Si abbina con</dt><dd>Pasta al ragù, salumi, carni bianche</dd></div><div><dt>Servire a</dt><dd>Da 16 a 18 gradi</dd></div><div><dt>Bicchiere</dt><dd>Calice medio</dd></div></dl>
+          </article>
+          <article class="scheda" data-i="1">
+            <p class="scheda__tipo">Rosso</p>
+            <h3>Nerofondo</h3>
+            <p class="scheda__d">Rosso pieno, maturato in botti di legno. Sa di mora, prugna e spezie.</p>
+            <dl><div><dt>Vitigno</dt><dd>Merlot e Cabernet Sauvignon</dd></div><div><dt>Si abbina con</dt><dd>Arrosti, brasati, formaggi stagionati</dd></div><div><dt>Servire a</dt><dd>18 gradi, aperto un’ora prima</dd></div><div><dt>Bicchiere</dt><dd>Calice ampio</dd></div></dl>
+          </article>
+          <article class="scheda" data-i="2">
+            <p class="scheda__tipo">Bianco</p>
+            <h3>Chiaria</h3>
+            <p class="scheda__d">Bianco secco e profumato, con note di agrumi, erbe e un finale sapido.</p>
+            <dl><div><dt>Vitigno</dt><dd>Vermentino</dd></div><div><dt>Si abbina con</dt><dd>Pesce, verdure, primi leggeri</dd></div><div><dt>Servire a</dt><dd>Da 8 a 10 gradi</dd></div><div><dt>Bicchiere</dt><dd>Calice stretto</dd></div></dl>
+          </article>
+          <article class="scheda" data-i="3">
+            <p class="scheda__tipo">Bianco</p>
+            <h3>Ventofermo</h3>
+            <p class="scheda__d">Bianco morbido, con una parte maturata in legno. Sa di pera e nocciola.</p>
+            <dl><div><dt>Vitigno</dt><dd>Chardonnay</dd></div><div><dt>Si abbina con</dt><dd>Risotti, crostacei, carni bianche</dd></div><div><dt>Servire a</dt><dd>Da 10 a 12 gradi</dd></div><div><dt>Bicchiere</dt><dd>Calice medio</dd></div></dl>
+          </article>
+          <article class="scheda" data-i="4">
+            <p class="scheda__tipo">Spumante</p>
+            <h3>Galaverna</h3>
+            <p class="scheda__d">Spumante secco con seconda fermentazione in bottiglia. Bollicine fini, profumo di pane e mela.</p>
+            <dl><div><dt>Vitigno</dt><dd>Chardonnay e Pinot Nero</dd></div><div><dt>Si abbina con</dt><dd>Aperitivo, fritti, ostriche</dd></div><div><dt>Servire a</dt><dd>Da 6 a 8 gradi</dd></div><div><dt>Bicchiere</dt><dd>Calice a tulipano</dd></div></dl>
+          </article>
+          <article class="scheda" data-i="5">
+            <p class="scheda__tipo">Spumante rosato</p>
+            <h3>Rosabrina</h3>
+            <p class="scheda__d">Spumante rosato secco. Il colore viene da poche ore di contatto con le bucce.</p>
+            <dl><div><dt>Vitigno</dt><dd>Pinot Nero</dd></div><div><dt>Si abbina con</dt><dd>Salumi, crudi di pesce, pizza</dd></div><div><dt>Servire a</dt><dd>Da 6 a 8 gradi</dd></div><div><dt>Bicchiere</dt><dd>Calice a tulipano</dd></div></dl>
+          </article>
+        </div>
+        <div class="fila" role="group" aria-label="Scegli una bottiglia">
+          <button class="bott" type="button" data-i="0" data-tipo="rosso" aria-pressed="true">
+            <img src="media/bottiglia-rovaia.webp" width="450" height="1500" alt="Bottiglia di Rovaia, rosso" fetchpriority="low" decoding="async">
+            <span>Rovaia</span>
+          </button>
+          <button class="bott" type="button" data-i="1" data-tipo="rosso" aria-pressed="false">
+            <img src="media/bottiglia-nerofondo.webp" width="450" height="1500" alt="Bottiglia di Nerofondo, rosso" fetchpriority="low" decoding="async">
+            <span>Nerofondo</span>
+          </button>
+          <button class="bott" type="button" data-i="2" data-tipo="bianco" aria-pressed="false">
+            <img src="media/bottiglia-chiaria.webp" width="450" height="1500" alt="Bottiglia di Chiaria, bianco" fetchpriority="low" decoding="async">
+            <span>Chiaria</span>
+          </button>
+          <button class="bott" type="button" data-i="3" data-tipo="bianco" aria-pressed="false">
+            <img src="media/bottiglia-ventofermo.webp" width="450" height="1500" alt="Bottiglia di Ventofermo, bianco" fetchpriority="low" decoding="async">
+            <span>Ventofermo</span>
+          </button>
+          <button class="bott" type="button" data-i="4" data-tipo="spumante" aria-pressed="false">
+            <img src="media/bottiglia-galaverna.webp" width="450" height="1500" alt="Bottiglia di Galaverna, spumante" fetchpriority="low" decoding="async">
+            <span>Galaverna</span>
+          </button>
+          <button class="bott" type="button" data-i="5" data-tipo="spumante" aria-pressed="false">
+            <img src="media/bottiglia-rosabrina.webp" width="450" height="1500" alt="Bottiglia di Rosabrina, spumante rosato" fetchpriority="low" decoding="async">
+            <span>Rosabrina</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="vigna" id="vigna">
+      <div class="vigna__fermo">
+        <canvas class="collina" aria-hidden="true"></canvas><div class="collina-ferma" aria-hidden="true"></div>
+        <header><h2>La vigna nelle quattro stagioni</h2></header>
+        <div class="stagioni">
+          <article class="stagione on"><p>Da dicembre a febbraio</p><h3>La potatura</h3><p class="stagione__d">La vigna riposa. Tagliamo i tralci uno a uno e decidiamo quanta uva porterà ogni pianta.</p></article>
+          <article class="stagione"><p>Da marzo a maggio</p><h3>I germogli e il fiore</h3><p class="stagione__d">Le gemme si aprono e i filari tornano verdi. Leghiamo i tralci ai fili e teniamo l’erba bassa.</p></article>
+          <article class="stagione"><p>Da giugno ad agosto</p><h3>L’uva prende colore</h3><p class="stagione__d">I grappoli crescono al riparo delle foglie. Ne togliamo una parte, così gli altri maturano meglio.</p></article>
+          <article class="stagione"><p>Da settembre a novembre</p><h3>La vendemmia</h3><p class="stagione__d">Raccogliamo a mano: prima le uve per lo spumante, poi le bianche, per ultime le rosse.</p></article>
+        </div>
+        <div class="mesi" role="group" aria-label="Scegli la stagione"><button type="button" data-i="0" aria-pressed="true">Inverno</button><button type="button" data-i="1" aria-pressed="false">Primavera</button><button type="button" data-i="2" aria-pressed="false">Estate</button><button type="button" data-i="3" aria-pressed="false">Autunno</button></div>
+      </div>
+    </section>
+
+    <section class="cantina" id="cantina">
+      <header><h2>Come nasce il vino</h2><p>L’uva viene dalla stessa collina. Rosso, bianco e spumante prendono poi tre strade diverse.</p></header>
+      <div class="strade">
+        <article class="strada strada--rosso">
+          <figure><img src="media/macro-rosso.webp" width="940" height="1240" alt="Vino rosso che gira nel calice, visto da vicino" loading="lazy" decoding="async"></figure>
+          <div class="strada__t"><h3>Il rosso</h3><p>Fermenta con le bucce</p></div>
+          <ol><i class="filo" aria-hidden="true"></i><li><h4>La raccolta</h4><p>I grappoli maturi arrivano in cantina in cassette e gli acini si staccano dai raspi.</p></li><li><h4>Le bucce</h4><p>Il mosto fermenta insieme alle bucce, che gli danno il colore rosso e i tannini.</p></li><li><h4>La botte</h4><p>Il vino matura in legno: diventa più morbido e prende profumo di spezie.</p></li><li><h4>La bottiglia</h4><p>Riposa ancora in bottiglia, al buio, prima di uscire dalla cantina.</p></li></ol>
+        </article>
+        <article class="strada strada--bianco">
+          <figure><img src="media/macro-bianco.webp" width="940" height="1240" alt="Vino bianco che gira nel calice, visto da vicino" loading="lazy" decoding="async"></figure>
+          <div class="strada__t"><h3>Il bianco</h3><p>Fermenta senza bucce</p></div>
+          <ol><i class="filo" aria-hidden="true"></i><li><h4>La raccolta</h4><p>Si comincia la mattina presto: l’uva fresca conserva i profumi.</p></li><li><h4>La pressa</h4><p>Gli acini si schiacciano piano e il succo si separa subito dalle bucce.</p></li><li><h4>L’acciaio</h4><p>Il mosto fermenta al fresco in vasche di acciaio e resta chiaro e profumato.</p></li><li><h4>La bottiglia</h4><p>Si imbottiglia giovane. Il Ventofermo passa prima dal legno.</p></li></ol>
+        </article>
+        <article class="strada strada--spumante">
+          <figure><img src="media/macro-spumante.webp" width="940" height="1240" alt="Spumante con le bollicine, visto da vicino" loading="lazy" decoding="async"></figure>
+          <div class="strada__t"><h3>Lo spumante</h3><p>Fermenta due volte</p></div>
+          <ol><i class="filo" aria-hidden="true"></i><li><h4>La raccolta</h4><p>L’uva si raccoglie per prima, quando è ancora fresca e acida.</p></li><li><h4>Il vino base</h4><p>Pressatura leggera e prima fermentazione in vasca, come per un bianco.</p></li><li><h4>Le bollicine</h4><p>In bottiglia si aggiungono zucchero e lieviti: il vino fermenta di nuovo e nascono le bollicine.</p></li><li><h4>L’attesa</h4><p>Riposa sui lieviti, poi il deposito si toglie e si mette il tappo a fungo.</p></li></ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="visite" id="visite">
+      <header><h2>Visite e degustazioni</h2><p>Si viene su prenotazione, in piccoli gruppi. Scegli da dove cominciare.</p></header>
+      <div class="visite__g">
+        <article class="visita">
+          <div class="visita__img"><img src="media/calice-bianco.webp" width="800" height="1080" alt="Calice di bianco" loading="lazy" decoding="async"></div>
+          <div class="visita__t"><h3>Passeggiata in vigna</h3><p>Camminiamo tra i filari con chi li coltiva e vediamo cosa succede in quella stagione.</p><ul><li>Giro a piedi sulla collina</li><li>Un calice di bianco alla fine</li><li>Adatta anche ai bambini, con succo d’uva</li></ul><a class="btn btn--linea" href="#prenota" data-scegli="vigna">Scegli questa visita</a></div>
+        </article>
+        <article class="visita">
+          <div class="visita__img"><img src="media/calice-rosso.webp" width="800" height="1080" alt="Calice di rosso" loading="lazy" decoding="async"></div>
+          <div class="visita__t"><h3>Visita in cantina</h3><p>Dalla pressa alle botti: seguiamo la strada dell’uva fino alla bottiglia.</p><ul><li>Vasche, botti e bottiglie a riposo</li><li>Un calice di rosso spillato dalla botte</li><li>Al coperto, si fa anche con la pioggia</li></ul><a class="btn btn--linea" href="#prenota" data-scegli="cantina">Scegli questa visita</a></div>
+        </article>
+        <article class="visita">
+          <div class="visita__img"><img src="media/calice-spumante.webp" width="800" height="1080" alt="Calice di spumante" loading="lazy" decoding="async"></div>
+          <div class="visita__t"><h3>Degustazione guidata</h3><p>Seduti al tavolo, impariamo a guardare, annusare e assaggiare un vino.</p><ul><li>Un bianco, un rosso e uno spumante</li><li>Pane, formaggi e salumi</li><li>Riservata ai maggiorenni</li></ul><a class="btn btn--linea" href="#prenota" data-scegli="degustazione">Scegli questa visita</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="prenota" id="prenota">
+      <div class="prenota__t"><h2>Prenota la tua visita</h2><p>Dicci cosa ti interessa, quando e in quanti siete. La cantina risponde per confermare il giorno e l’ora.</p><p class="prenota__n">Questo modulo è una dimostrazione: i dati restano nel tuo browser e non vengono inviati a nessuno.</p></div>
+      <form novalidate>
+        <fieldset class="scelte"><legend>Che visita ti interessa?</legend>
+          <label><input type="radio" name="visita" value="vigna"><span>Passeggiata in vigna</span></label>
+          <label><input type="radio" name="visita" value="cantina" checked><span>Visita in cantina</span></label>
+          <label><input type="radio" name="visita" value="degustazione"><span>Degustazione guidata</span></label>
+        </fieldset>
+        <div class="campo"><label for="giorno">Giorno</label><input id="giorno" name="giorno" type="date" required aria-describedby="e-giorno"><p class="errore" id="e-giorno"></p></div>
+        <div class="campo"><label for="persone">Persone</label><div class="conta"><button type="button" data-d="-1" aria-label="Una persona in meno">−</button><input id="persone" name="persone" type="number" min="1" max="12" value="2" inputmode="numeric"><button type="button" data-d="1" aria-label="Una persona in più">+</button></div></div>
+        <div class="campo campo--l"><label for="nome">Nome</label><input id="nome" name="nome" type="text" autocomplete="off" required aria-describedby="e-nome"><p class="errore" id="e-nome"></p></div>
+        <div class="campo campo--l"><label for="note">Note <small>(allergie, bambini, lingua)</small></label><textarea id="note" name="note" rows="2"></textarea></div>
+        <div class="campo campo--l"><label class="spunta"><input type="checkbox" name="eta" required aria-describedby="e-eta"><span>Chi assaggia il vino ha compiuto 18 anni.</span></label><p class="errore" id="e-eta"></p></div>
+        <button class="btn btn--pieno" type="submit">Richiedi la visita</button>
+        <p class="esito" role="status" tabindex="-1"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="fondo">
+    <svg class="fondo__c" aria-hidden="true"><use href="#collina"/></svg>
+    <p class="fondo__m">Vallombrina</p>
+    <nav aria-label="Piè di pagina"><a href="#vini">I vini</a><a href="#vigna">La vigna</a><a href="#cantina">In cantina</a><a href="#visite">Visite e degustazioni</a><a href="#prenota">Prenota</a></nav>
+    <div class="fondo__r"><p><strong>Bevi responsabilmente.</strong> Se devi guidare o sei in gravidanza, non bere.</p><p><strong>Solo per maggiorenni.</strong> La vendita e l’assaggio di vino sono riservati a chi ha compiuto 18 anni.</p></div>
+    <p class="concept-note">Sito dimostrativo. Vallombrina, i suoi vini e le sue visite sono inventati: non c’è nulla in vendita e non si raccolgono dati.</p>
+  </footer>
+</body>
+</html>

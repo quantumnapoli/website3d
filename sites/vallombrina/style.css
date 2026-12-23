@@ -1,0 +1,155 @@
+/* Vallombrina: la luce fredda della ripresa (grigio verde, brina) e il rosso rubino del vino. */
+:root {
+  --notte: #141c1e; --ombra: #1e292b; --salvia: #5b6f71; --brina: #dbe4e2; --gelo: #eef3f2; --inchiostro: #152022;
+  --rubino: #a8122c; --rubino-c: #d8455a; --riga: rgba(219,228,226,.2);
+  --lato: clamp(80px, 5.6vw, 96px); /* il pulsante audio (16-64 px) resta fuori dai testi */ --cursor: #fff;
+}
+html { background: var(--notte); }
+body { background: var(--notte); color: var(--gelo); font: 400 clamp(17px, 1.25vw, 19px)/1.5 "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; } ul, ol { list-style: none; } fieldset { border: 0; min-width: 0; }
+h1, h2, h3 { font-weight: 300; letter-spacing: -.012em; line-height: 1.06; text-wrap: balance; }
+h2 { font-size: clamp(38px, 5vw, 76px); }
+p { text-wrap: pretty; }
+a { text-decoration: none; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 3px; }
+::selection { background: var(--rubino); color: #fff; }
+.salta { position: fixed; left: 16px; top: -60px; z-index: 60; background: var(--gelo); color: var(--inchiostro); padding: 12px 18px; } .salta:focus { top: 12px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 11px 24px 12px; border-radius: 2px; background: var(--rubino); color: #fff; font-weight: 500; font-size: 17px; line-height: 1.2; position: relative; overflow: hidden; isolation: isolate; transition: color .35s, border-color .35s; }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #7d0a1e; transform: translateY(101%); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+@media (hover: hover) { .btn:hover::before { transform: none; } }
+.btn--linea { background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; }
+@media (hover: hover) { .btn--linea:hover { color: #fff; } }
+
+/* caricamento: un filo di vino */
+.attesa { position: fixed; inset: 0; z-index: 100; background: var(--notte); transition: opacity .9s .35s, visibility 0s 1.3s; }
+.attesa i { position: absolute; top: 0; left: 61.5%; width: 3px; height: 100%; } .attesa b { display: block; height: 100%; background: linear-gradient(90deg, #5a0716, #d02440 55%, #7d0a1e); border-radius: 0 0 3px 3px; transform: scaleY(.06); transform-origin: top; transition: transform .5s ease-out; }
+.attesa span { position: absolute; left: var(--lato); bottom: 12vh; font-size: clamp(34px, 5vw, 72px); font-weight: 300; }
+.attesa.via { opacity: 0; visibility: hidden; } .attesa.via i { transform: scaleX(3); transition: transform .5s; }
+
+/* testata */
+.testa { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; gap: 28px; padding: 16px var(--lato); transition: background .4s, color .4s; }
+.testa.scesa { background: rgba(20,28,30,.9); } .testa.chiara { color: var(--inchiostro); background: rgba(228,235,233,.94); }
+.marchio { display: flex; align-items: center; gap: 11px; margin-right: auto; font-size: 25px; line-height: 1; letter-spacing: .01em; min-height: 44px; } .marchio svg { width: 44px; height: 16px; stroke-width: 1.6; overflow: visible; color: var(--rubino-c); } .chiara .marchio svg { color: var(--rubino); }
+.menu { display: flex; gap: clamp(16px, 2.2vw, 34px); } .menu a { padding: 10px 0; position: relative; } .menu a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.2,.8,.2,1); } .menu a:hover::after { transform: none; }
+.btn--testa { min-height: 44px; padding: 9px 20px 10px; }
+
+/* il suggerimento dell'audio sta sopra il pulsante, non sui comandi */
+.w3d-snd__tip { left: 0 !important; bottom: 60px; font-family: inherit !important; }
+
+html.oltre .w3d-snd__tip { opacity: 0 !important; }
+.testa::before { content: ""; position: absolute; inset: 0 0 -46px; z-index: -1; background: linear-gradient(rgba(14,20,22,.82), rgba(14,20,22,.5) 55%, transparent); transition: opacity .4s; pointer-events: none; } .testa.scesa::before { opacity: 0; }
+
+/* 1. il calice */
+.apertura { height: 520vh; z-index: 2; position: relative; pointer-events: none; } .scena { position: sticky; top: 0; height: 100vh; overflow: hidden; } .presa, .titolo, .versa { pointer-events: auto; } .dentro > * { pointer-events: none !important; }
+.quadro { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ferma { display: none; } .no-webgl .ferma { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; }
+.no-webgl .apertura { height: 100vh; } .no-webgl :is(.quadro, .bottiglie, .versa, .indizio, .presa) { display: none; }
+.bottiglie { position: absolute; inset: 0; pointer-events: none; } .bottiglie img { position: absolute; left: 0; top: 0; width: 450px; height: 1500px; max-width: none; transform-origin: 0 0; will-change: transform; visibility: hidden; }
+.presa { position: absolute; inset: 0 0 0 46%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .presa.giu { cursor: grabbing; }
+.titolo { position: absolute; left: var(--lato); top: 17vh; width: min(41vw, 660px); }
+.titolo h1 { font-size: clamp(34px, min(3.9vw, 7.2vh), 66px); line-height: 1.08; }
+.titolo__az { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(22px, 3.6vh, 38px); }
+.versa { position: absolute; left: var(--lato); bottom: clamp(18px, 3.4vh, 34px); display: flex; align-items: center; gap: 22px; }
+.versa fieldset { display: flex; gap: 20px; } .versa label { cursor: pointer; position: relative; } .versa input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.versa label span { display: flex; align-items: center; min-height: 48px; font-size: 19px; color: #c3cfcd; transition: color .3s; } .versa label span::before { content: ""; width: 12px; height: 12px; margin-right: 8px; border-radius: 50% 50% 50% 0; transform: rotate(135deg) scale(.75); background: #c01c38; transition: transform .4s; }
+.versa label:nth-of-type(2) span::before { background: #ecd98a; } .versa label:nth-of-type(3) span::before { background: #f6eed6; }
+.versa input:checked + span { color: #fff; } .versa input:checked + span::before { transform: rotate(135deg) scale(1.25); } .versa input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+.btn--versa { background: rgba(10,15,16,.72); box-shadow: inset 0 0 0 1px rgba(238,243,242,.5); min-width: 252px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.btn--versa::before { display: none; } .btn--versa i { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #6f0a1c, #b0152f); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.btn--versa.giu { box-shadow: inset 0 0 0 1px #fff; } .btn--versa.pieno { cursor: default; }
+.svuota { min-height: 48px; padding: 0 4px; color: #dbe4e2; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+@media (min-width: 761px) { .svuota { position: absolute; left: 0; bottom: calc(100% + 2px); } }
+.indizio { position: absolute; right: calc(12.5vw + 112px); top: 15vh; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; transition: opacity .5s; } .indizio svg { width: 58px; } .indizio.via { opacity: 0; }
+.carica .versa label input:checked + span { opacity: .6; }
+
+/* 2. i vini */
+/* la stanza dei vini sta gia' sotto: si scopre mentre il livello del vino scende */
+.vini { height: calc(430vh + var(--cala, 0px)); margin-top: calc(-100vh - var(--cala, 0px)); position: relative; z-index: 1; } .no-webgl .vini { margin-top: 0; } .ancora { position: absolute; top: calc(var(--cala, 0px) + 24px); } .vini__fermo { position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden; background: linear-gradient(#141c1e, #1c2628 55%, #263335 78%, #11181a 78.2%, #0e1415); }
+.vini__luce { position: absolute; left: 0; top: 0; width: 0; height: 100%; transition: transform 1s cubic-bezier(.3,.7,.1,1); } .vini__luce::before { content: ""; position: absolute; width: 62vw; height: 110%; left: -31vw; top: -12%; background: radial-gradient(closest-side, rgba(190,212,214,.50), rgba(130,156,160,.20) 45%, transparent); }
+.vini__luce::after { content: ""; position: absolute; width: 24vw; left: -12vw; top: 76%; height: 9%; background: radial-gradient(closest-side, rgba(200,220,222,.42), transparent); }
+.vini header { position: absolute; left: var(--lato); top: 13vh; width: 30vw; } .vini header p { margin-top: 12px; color: #c3cfcd; max-width: 27ch; }
+.fila { position: absolute; right: calc(var(--lato) * .55); left: 33vw; bottom: 17.5%; display: flex; align-items: flex-end; justify-content: space-between; }
+.bott { flex: 1; padding: 0; position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.bott img { height: min(58vh, 38vw); width: auto; max-width: none; transform-origin: 50% 99%; margin-bottom: -.4vh; filter: brightness(.34) saturate(.7); transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .8s; }
+.bott span { position: absolute; top: calc(100% + 18px); font-size: 18px; color: #aebcba; transition: color .4s; white-space: nowrap; }
+.bott.on img { transform: scale(1.22); filter: none; } .bott.on span { color: #fff; } @media (hover: hover) { .bott:not(.on):hover img { filter: brightness(.62) saturate(.9); } }
+.schede { position: absolute; left: var(--lato); top: 38vh; width: min(27vw, 400px); } .scheda { position: absolute; inset: 0 0 auto; opacity: 0; visibility: hidden; transform: translateY(18px); transition: opacity .35s, transform .6s, visibility 0s .35s; } .scheda.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .15s, transform .7s .15s cubic-bezier(.2,.8,.2,1); }
+.scheda__tipo { color: #ef8b99; font-weight: 500; } [data-tipo="bianco"] .scheda__tipo { color: #e6d896; } [data-tipo="spumante"] .scheda__tipo { color: #efe6cb; }
+.scheda h3 { font-size: clamp(40px, 4.2vw, 64px); margin: 2px 0 10px; } .scheda dl { margin-top: 18px; border-top: 1px solid var(--riga); } .scheda dl div { display: grid; grid-template-columns: 108px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--riga); line-height: 1.3; } .scheda dt { color: #b3c0be; }
+
+/* 3. la vigna */
+.vigna { height: 460vh; color: var(--inchiostro); background: #cfdad8; } .vigna__fermo { position: sticky; top: 0; height: 100vh; min-height: 600px; overflow: hidden; background: linear-gradient(#dfe7e6, #b9c7c5 60%, #7f918d); }
+.collina { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vigna header { position: absolute; left: var(--lato); top: 13vh; width: min(46vw, 720px); }
+.stagioni { position: absolute; right: var(--lato); top: 14.5vh; width: min(31vw, 420px); } .stagione { position: absolute; inset: 0 0 auto; opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .35s, transform .6s, visibility 0s .35s; } .stagione.on { opacity: 1; visibility: visible; transform: none; transition: opacity .6s .15s, transform .8s .15s cubic-bezier(.2,.8,.2,1); }
+.stagione h3 { font-size: clamp(28px, 2.7vw, 42px); margin: 2px 0 8px; } .stagione > p:first-child { color: #7f0c20; font-weight: 500; }
+.mesi { position: absolute; left: var(--lato); right: var(--lato); bottom: clamp(18px, 3.4vh, 34px); display: flex; background: rgba(226,234,232,.92); border-radius: 2px; } .mesi button { flex: 1; min-height: 52px; font-size: 19px; position: relative; } .mesi button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--rubino); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.2,.8,.2,1); } .mesi button[aria-pressed="true"]::after { transform: none; } .mesi button[aria-pressed="true"] { font-weight: 500; }
+
+/* 4. come nasce il vino */
+.cantina { background: var(--brina); color: var(--inchiostro); padding: clamp(90px, 15vh, 170px) var(--lato) clamp(90px, 14vh, 160px); }
+.cantina > header, .visite > header { display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: end; } .cantina > header p, .visite > header p { max-width: 40ch; font-size: 1.12em; padding-bottom: .5em; }
+.strade { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 40px); margin-top: clamp(40px, 7vh, 80px); } .strada--bianco { margin-top: 9vh; } .strada--spumante { margin-top: 18vh; }
+.strada figure { overflow: hidden; aspect-ratio: 3 / 3.7; background: #b9c7c5; } .strada img { width: 100%; height: 100%; object-fit: cover; }
+.strada__t { padding: 20px 0 26px; } .strada__t h3 { font-size: clamp(34px, 3.4vw, 52px); } .strada__t p { color: #37494b; margin-top: 4px; }
+.strada ol { position: relative; padding-left: 30px; } .strada ol::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; background: #9aacaa; }
+.filo { position: absolute; left: 4px; top: -26px; bottom: 0; width: 4px; margin-left: -.5px; border-radius: 2px; transform-origin: top; background: var(--v); }
+.strada--rosso { --v: linear-gradient(90deg, #6a0819, #bd1b38, #6a0819); --n: #a8122c; } .strada--bianco { --v: linear-gradient(90deg, #a8923a, #e6d27a, #a8923a); --n: #b59c3c; } .strada--spumante { --v: linear-gradient(90deg, #b5a67c, #fbf4de, #b5a67c); --n: #f7efd8; }
+.strada li { position: relative; padding-bottom: 28px; } .strada li:last-child { padding-bottom: 0; } .strada li::before { content: ""; position: absolute; left: -31px; top: 7px; width: 13px; height: 13px; border-radius: 50%; background: var(--brina); box-shadow: inset 0 0 0 1.5px #7e9391; z-index: 1; transition: background .5s, box-shadow .5s, transform .5s; } .strada li.on::before { background: var(--n); box-shadow: inset 0 0 0 1.5px rgba(21,32,34,.55); transform: scale(1.2); }
+.strada h4 { font-weight: 500; font-size: 1.16em; line-height: 1.3; } .strada li p { color: #2b3b3d; max-width: 34ch; }
+
+/* 5. visite */
+.visite { background: var(--notte); padding: clamp(90px, 15vh, 170px) 0 0; } .visite > header { padding: 0 var(--lato); } .visite > header p { color: #c3cfcd; }
+.visite__g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: clamp(36px, 6vh, 70px); }
+.visita { position: relative; display: flex; flex-direction: column; background: #0f1617; } .visita__img { overflow: hidden; aspect-ratio: 1 / 1.16; } .visita__img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
+.visita__img { position: relative; } .visita__img::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, #0f1617); }
+.visita__t { padding: 4px clamp(20px, 2.6vw, 44px) clamp(40px, 7vh, 72px); display: flex; flex-direction: column; flex: 1; align-items: flex-start; } .visita:first-child .visita__t { padding-left: var(--lato); } .visita:last-child .visita__t { padding-right: var(--lato); }
+.visita h3 { font-size: clamp(30px, 2.9vw, 46px); } .visita p { margin-top: 10px; color: #d3dddb; } .visita ul { margin: 16px 0 26px; width: 100%; border-top: 1px solid var(--riga); } .visita li { padding: 8px 0; border-bottom: 1px solid var(--riga); color: #c3cfcd; } .visita .btn { margin-top: auto; }
+
+/* 6. prenota */
+.prenota { background: var(--brina); color: var(--inchiostro); display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(30px, 7vw, 130px); padding: clamp(90px, 15vh, 170px) var(--lato); }
+.prenota__t p { margin-top: 18px; max-width: 38ch; font-size: 1.12em; } .prenota__t .prenota__n { font-size: 1em; color: #37494b; padding-left: 16px; box-shadow: inset 2px 0 var(--rubino); }
+.prenota form { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; align-content: start; } .prenota legend, .campo > label { font-weight: 500; } .scelte, .campo--l, .btn--pieno, .esito { grid-column: 1 / -1; }
+.scelte { display: grid; grid-template-columns: repeat(3, 1fr); } .scelte legend { margin-bottom: 10px; } .scelte label { position: relative; } .scelte input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; } .scelte span { display: grid; place-items: center; text-align: center; min-height: 64px; padding: 8px 12px; line-height: 1.2; box-shadow: inset 0 0 0 1px #6f8583; margin-right: -1px; transition: background .3s, color .3s; } .scelte input:checked + span { background: var(--inchiostro); color: #fff; box-shadow: none; } .scelte input:focus-visible + span { outline: 2px solid var(--rubino); outline-offset: 3px; }
+.campo input:not([type="checkbox"]), .campo textarea { width: 100%; font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px solid #546a69; border-radius: 0; padding: 9px 0; min-height: 48px; } .campo textarea { resize: vertical; display: block; } .campo input:focus-visible, .campo textarea:focus-visible { outline: 0; border-bottom-color: var(--rubino); box-shadow: 0 1px 0 var(--rubino); } .campo small { font-size: 1em; font-weight: 400; color: #37494b; }
+.conta { display: flex; align-items: stretch; } .conta input { text-align: center; appearance: textfield; -moz-appearance: textfield; } .conta input::-webkit-inner-spin-button { display: none; } .conta button { width: 52px; flex: none; min-height: 48px; font-size: 24px; box-shadow: inset 0 0 0 1px #6f8583; }
+.spunta { display: flex; gap: 12px; align-items: center; cursor: pointer; min-height: 44px; } .spunta input { width: 24px; height: 24px; accent-color: var(--rubino); flex: none; margin: 0; } .campo > label.spunta { font-weight: 400; }
+.errore { color: #930d24; font-weight: 500; } .btn--pieno { min-height: 58px; font-size: 20px; } .esito { font-size: 1.15em; outline: 0; } .esito.on { padding: 18px 20px; background: var(--gelo); }
+
+/* piè di pagina */
+.fondo { background: #3a0610; color: #f3dfe2; padding: clamp(60px, 11vh, 120px) var(--lato) 20px; position: relative; overflow: hidden; } .fondo__c { position: absolute; right: -4vw; top: 14%; width: 52vw; height: auto; aspect-ratio: 100 / 34; color: #b32c42; opacity: .6; overflow: visible; stroke-width: .35; }
+.fondo__m { font-size: clamp(56px, 12.5vw, 200px); font-weight: 300; line-height: .95; letter-spacing: -.02em; position: relative; } .fondo nav { display: flex; flex-wrap: wrap; gap: 6px 30px; margin: 30px 0 40px; position: relative; } .fondo nav a { padding: 10px 0; } .fondo nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.fondo__r { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(24px, 5vw, 80px); border-top: 1px solid rgba(243,223,226,.3); padding: 22px 0; position: relative; } .fondo__r strong { font-weight: 500; display: block; font-size: 1.2em; color: #fff; }
+.concept-note { font: inherit; font-size: 16px; text-align: left; opacity: 1; padding: 18px 0 20px; color: #e2c6ca; }
+
+/* tablet e finestre basse */
+@media (max-width: 1100px) and (min-width: 761px) { .menu { display: none; } .versa { gap: 14px; flex-wrap: wrap; right: var(--lato); } .titolo { width: 44vw; } .schede { width: 29vw; } .bott span { font-size: 16px; } .visita__t { padding-left: 20px !important; padding-right: 20px !important; } }
+@media (max-height: 700px) and (min-width: 761px) { .schede { top: 33vh; } .scheda dl { margin-top: 10px; } .scheda dl div { padding: 5px 0; } .vini header p { display: none; } .scheda h3 { font-size: 40px; margin-bottom: 4px; } }
+
+/* senza WebGL: quattro fotogrammi fermi della stessa collina */
+.collina-ferma { display: none; } .no-webgl .collina-ferma { display: block; position: absolute; inset: 0; background: url(media/collina-0.webp) 40% 100% / cover; }
+.no-webgl [data-s="1"] .collina-ferma { background-image: url(media/collina-1.webp); } .no-webgl [data-s="2"] .collina-ferma { background-image: url(media/collina-2.webp); } .no-webgl [data-s="3"] .collina-ferma { background-image: url(media/collina-3.webp); }
+
+/* telefono */
+@media (max-width: 760px) {
+  :root { --lato: 20px; }
+  .menu { display: none; } .testa { padding: 10px 16px; } .marchio { font-size: 23px; } .marchio svg { width: 38px; }
+  .apertura { height: 430svh; } .scena { height: 100svh; }
+  .titolo { top: 76px; width: auto; right: 20px; } .titolo h1 { font-size: clamp(29px, 8.9vw, 38px); line-height: 1.08; } .titolo__az { display: none; }
+  .presa { inset: 36% 0 0 0; }
+  .versa::before { content: ""; position: absolute; inset: -54px -16px -20px; z-index: -1; background: linear-gradient(transparent, rgba(16,23,25,.86) 42%, #10171a); } .versa { left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 6px 12px; } .versa fieldset { width: 100%; justify-content: space-between; gap: 0; padding: 0 6px; } .btn--versa { flex: 1; min-width: 0; margin-left: 60px; padding: 11px 12px 12px; } .svuota { font-size: 16px; }
+  .no-webgl .ferma { top: 24svh; height: 76svh; object-position: 62% 50%; -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
+  /* oltre la hero il pulsante audio si ritira mentre si scende, per non coprire il testo, e torna appena si risale */
+  .w3d-snd { transition: opacity .3s, visibility .3s; } html.oltre.giu .w3d-snd:not(:focus-within) { opacity: 0; visibility: hidden; }
+  .w3d-snd__tip { display: none; } .attesa i { left: 41%; } .indizio { right: 20px; top: 30svh; }
+  .vini { height: auto; margin-top: calc(-100svh - var(--cala, 0px)); } .vini::after { content: ""; display: block; height: var(--cala, 0px); } .vini__fermo { position: sticky; top: 0; height: auto; min-height: 0; padding: 84px 0 56px; display: flex; flex-direction: column; background: linear-gradient(#141c1e, #263335 58%, #10171a 58.2%); } .vini header { position: static; width: auto; padding: 0 20px; } .vini header p { max-width: none; }
+  .vini__luce { left: 50%; transform: none; } .vini__luce::before { width: 130vw; left: -65vw; height: 60%; top: 8%; } .vini__luce::after { display: none; }
+  .fila { position: static; order: 1; overflow-x: auto; scroll-snap-type: x mandatory; justify-content: flex-start; padding: 18px 28vw 46px; scrollbar-width: none; margin-top: 8px; } .fila::-webkit-scrollbar { display: none; } .bott { flex: 0 0 44vw; scroll-snap-align: center; } .bott img { height: 46svh; transform: scale(.82); } .bott.on img { transform: scale(1.04); } .bott span { top: calc(100% + 12px); }
+  .schede { position: relative; order: 2; left: auto; top: auto; width: auto; margin: 6px 20px 0; display: grid; } .scheda { position: static; grid-area: 1 / 1; } .scheda h3 { font-size: 46px; }
+  .vigna { height: 400svh; } .vigna__fermo { height: 100svh; } .vigna header { top: 78px; right: 20px; width: auto; } .vigna h2 { font-size: 35px; } .stagioni { top: auto; bottom: 146px; left: 16px; right: 16px; width: auto; height: 166px; background: rgba(226,234,232,.93); } .stagione { padding: 14px 18px; } .stagione h3 { font-size: 27px; margin: 0 0 4px; } .stagione__d { font-size: 17px; line-height: 1.38; } .mesi { left: 16px; right: 16px; bottom: 80px; } .mesi button { font-size: 17px; }
+  .cantina { padding: 84px 20px 90px; } .cantina > header, .visite > header { grid-template-columns: 1fr; gap: 14px; } .strade { grid-template-columns: 1fr; gap: 64px; } .strada { margin-top: 0 !important; } .strada figure { aspect-ratio: 1 / .92; margin: 0 -20px; }
+  .visite { padding-top: 84px; } .visite__g { grid-template-columns: 1fr; gap: 0; } .visita__t { padding: 0 20px 56px !important; } .visita h3 { font-size: 36px; }
+  .prenota { grid-template-columns: 1fr; padding: 84px 20px 90px; } .scelte { grid-template-columns: 1fr; } .scelte span { min-height: 52px; margin: 0 0 -1px; } .prenota form { gap: 24px 18px; }
+  .fondo__r { grid-template-columns: 1fr; } .fondo__c { width: 120vw; right: -30vw; top: 4%; } .concept-note { padding: 18px 0 28px 60px; }
+}
+@media (prefers-reduced-motion: reduce) { .apertura { height: 260vh; } }

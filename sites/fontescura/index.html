@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Terme di Fontescura | Piscine termali, sauna e massaggi</title>
+  <meta name="description" content="Piscine termali calde, sauna e massaggi, di giorno e sotto le stelle. Scopri le vasche, le saune, i trattamenti e il percorso per mezza giornata, giornata intera o sera.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c2238">
+  <meta property="og:title" content="Terme di Fontescura">
+  <meta property="og:description" content="Piscine termali calde, sauna e massaggi, di giorno e sotto le stelle.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="0" data-volume="0.16" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230c2238'/><g fill='none' stroke='%2341dfe0' stroke-width='4.5' stroke-linecap='round'><path d='M20 34c-6-7 6-11 0-19M32 34c-6-7 6-11 0-19M44 34c-6-7 6-11 0-19'/><path d='M12 46c7-5 13-5 20 0s13 5 20 0'/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <a class="salta" href="#piscine">Vai alle piscine</a>
+
+  <div class="attesa" id="attesa" role="status">
+    <p>L'acqua si sta scaldando</p>
+    <div class="attesa__barra" aria-hidden="true"><i id="attesaBarra"></i></div>
+  </div>
+
+  <div class="riserva" id="riserva" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa" id="testa">
+    <a class="marchio" href="#inizio" aria-label="Terme di Fontescura, torna all'inizio">
+      <svg viewBox="0 0 44 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 23c-4.500-5.200 4.500-8.300 0-14.500M22 23c-4.500-5.200 4.500-8.300 0-14.500M32 23c-4.500-5.200 4.500-8.300 0-14.500"/><path d="M4 33c6-4.600 12-4.600 18 0s12 4.600 18 0"/></g></svg>
+      <span>Terme di Fontescura</span>
+    </a>
+    <nav class="menu" id="menu" aria-label="Menu principale">
+      <a href="#piscine">Piscine</a>
+      <a href="#saune">Saune</a>
+      <a href="#massaggi">Massaggi</a>
+      <a href="#percorsi">Percorsi</a>
+      <a href="#prima">Cosa portare</a>
+    </nav>
+    <a class="tasto tasto--pieno testa__cta" href="#prenota">Prenota</a>
+    <button type="button" class="testa__apri" id="apriMenu" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span class="sr-only">Menu</span></button>
+  </header>
+
+  <main>
+    <!-- 1. PRIMA SCHERMATA -->
+    <section class="inizio" id="inizio">
+      <div class="fermo">
+        <div class="inizio__testo" data-testo>
+          <h1>Piscine termali calde, sauna e massaggi, di giorno e sotto le stelle.</h1>
+        </div>
+        <div class="gocce" id="gocce">
+          <a class="goccia goccia--a" href="#piscine"><i></i><span><b>36°</b> Piscine</span></a>
+          <a class="goccia goccia--b" href="#saune"><i></i><span><b>85°</b> Sauna</span></a>
+          <a class="goccia goccia--c" href="#piscine" data-passo="3"><i></i><span><b>16°</b> Vasca fredda</span></a>
+        </div>
+        <div class="gesto" id="gesto">
+          <p>Togli il vapore con la mano<span id="gestoSotto">: sotto c'è la notte.</span></p>
+          <button type="button" class="tasto tasto--vetro" id="cambia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ico-luna" d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/><g class="ico-sole"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></g></svg><span id="cambiaTesto">Guarda di notte</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PISCINE -->
+    <section class="palco" id="piscine" data-passi="4">
+      <div class="fermo">
+        <h2 class="sr-only">Le piscine</h2>
+        <article class="passo" data-testo>
+          <p class="passo__gradi">36°</p>
+          <h3>Piscina esterna</h3>
+          <p>All'aperto tutto l'anno. Fuori fa freddo, l'acqua è calda e il vapore sale dalla superficie: ci si appoggia al bordo e si guarda la montagna.</p>
+        </article>
+        <article class="passo" data-testo>
+          <p class="passo__gradi">37°</p>
+          <h3>Piscina sotto le stelle</h3>
+          <p>La stessa calma, con il buio intorno. Le luci sono sott'acqua e il giardino resta in penombra, così il cielo si vede bene.</p>
+        </article>
+        <article class="passo" data-testo>
+          <p class="passo__gradi">33°</p>
+          <h3>Vasca con i gradini</h3>
+          <p>Si scende un gradino alla volta, tenendosi al corrimano. L'acqua è tiepida: è la vasca giusta per cominciare e per restare di più.</p>
+        </article>
+        <article class="passo" data-testo>
+          <p class="passo__gradi">16°</p>
+          <h3>Vasca fredda</h3>
+          <p>Un'immersione breve dopo la sauna, pochi secondi e si esce. Se non te la senti, basta una doccia fresca.</p>
+        </article>
+        <nav class="scelta" aria-label="Le quattro piscine">
+          <button type="button" data-vai="0"><b>36°</b><span>Esterna</span></button>
+          <button type="button" data-vai="1"><b>37°</b><span>Sotto le stelle</span></button>
+          <button type="button" data-vai="2"><b>33°</b><span>Con i gradini</span></button>
+          <button type="button" data-vai="3"><b>16°</b><span>Fredda</span></button>
+        </nav>
+        <p class="esempio">Temperature indicative, di esempio.</p>
+      </div>
+    </section>
+
+    <!-- 3. SAUNE E BAGNO DI VAPORE -->
+    <section class="palco palco--caldo" id="saune" data-passi="3">
+      <div class="fermo">
+        <h2 class="sr-only">Saune e bagno di vapore</h2>
+        <article class="passo" data-testo>
+          <p class="passo__gradi">85°</p>
+          <h3>Sauna finlandese</h3>
+          <p>Legno, stufa e aria asciutta. È la più calda: 8 o 10 minuti bastano, seduti sul telo, poi si esce all'aria aperta.</p>
+        </article>
+        <article class="passo" data-testo>
+          <p class="passo__gradi">60°</p>
+          <h3>Biosauna</h3>
+          <p>Meno calda e un po' più umida, con le luci basse. Si resta 15 minuti e si suda con calma: buona per chi è alla prima sauna.</p>
+        </article>
+        <article class="passo" data-testo>
+          <p class="passo__gradi">45°</p>
+          <h3>Bagno di vapore</h3>
+          <p>L'aria è piena d'acqua e si vede appena chi è seduto di fronte. Il calore è dolce, la pelle resta bagnata. 10 minuti.</p>
+        </article>
+        <nav class="scelta" aria-label="Saune e bagno di vapore">
+          <button type="button" data-vai="0"><b>85°</b><span>Finlandese</span></button>
+          <button type="button" data-vai="1"><b>60°</b><span>Biosauna</span></button>
+          <button type="button" data-vai="2"><b>45°</b><span>Bagno di vapore</span></button>
+        </nav>
+        <p class="esempio">Temperature e tempi indicativi, di esempio.</p>
+      </div>
+    </section>
+
+    <!-- 4. CAPITOLI SUL VAPORE CHIARO -->
+    <div class="banco" id="banco">
+      <section class="massaggi" id="massaggi">
+        <div class="massaggi__capo">
+          <h2>Massaggi e trattamenti</h2>
+          <p>Si fanno in cabina, prima o dopo le piscine. Scegli quelli che ti interessano: li ritrovi nella richiesta di prenotazione.</p>
+        </div>
+        <div class="finestra finestra--a" data-finestra="massaggi" aria-hidden="true"></div>
+        <ul class="listino" id="listino">
+          <li><button type="button" aria-pressed="false" data-t="Massaggio rilassante"><span class="listino__n">Massaggio rilassante</span><span class="listino__d">Movimenti lenti su schiena, gambe e collo, con olio tiepido.</span><span class="listino__m">50 min</span><i aria-hidden="true"></i></button></li>
+          <li><button type="button" aria-pressed="false" data-t="Massaggio con pietre calde"><span class="listino__n">Massaggio con pietre calde</span><span class="listino__d">Pietre lisce scaldate in acqua, appoggiate e fatte scorrere sulla schiena.</span><span class="listino__m">70 min</span><i aria-hidden="true"></i></button></li>
+          <li><button type="button" aria-pressed="false" data-t="Massaggio di coppia"><span class="listino__n">Massaggio di coppia</span><span class="listino__d">Due lettini nella stessa cabina, due operatori, stesso orario.</span><span class="listino__m">50 min</span><i aria-hidden="true"></i></button></li>
+          <li><button type="button" aria-pressed="false" data-t="Scrub al sale"><span class="listino__n">Scrub al sale</span><span class="listino__d">Sale fino e olio per levigare la pelle. Meglio prima delle piscine.</span><span class="listino__m">30 min</span><i aria-hidden="true"></i></button></li>
+          <li><button type="button" aria-pressed="false" data-t="Impacco di fango caldo"><span class="listino__n">Impacco di fango caldo</span><span class="listino__d">Fango tiepido su schiena e gambe, avvolti nel telo, poi la doccia.</span><span class="listino__m">40 min</span><i aria-hidden="true"></i></button></li>
+          <li><button type="button" aria-pressed="false" data-t="Trattamento viso"><span class="listino__n">Trattamento viso</span><span class="listino__d">Pulizia, maschera e un massaggio breve su viso e collo.</span><span class="listino__m">45 min</span><i aria-hidden="true"></i></button></li>
+        </ul>
+        <p class="nota">Elenco e durate di esempio.</p>
+      </section>
+
+      <section class="percorsi" id="percorsi">
+        <div class="percorsi__capo">
+          <h2>Il percorso consigliato</h2>
+          <p>Si alternano caldo, freddo e riposo. Scegli quanto tempo hai: questo è l'ordine che ti consigliamo.</p>
+          <div class="tempi" role="group" aria-label="Quanto tempo hai">
+            <button type="button" data-p="mezza" aria-pressed="true">Mezza giornata</button>
+            <button type="button" data-p="intera" aria-pressed="false">Giornata intera</button>
+            <button type="button" data-p="sera" aria-pressed="false">Sera</button>
+          </div>
+        </div>
+        <div class="curva" id="curva">
+          <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="cal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a14e"/><stop offset=".45" stop-color="#17b9c4"/><stop offset="1" stop-color="#2b6fae"/></linearGradient>
+            <linearGradient id="sotto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a14e" stop-opacity=".34"/><stop offset=".5" stop-color="#17b9c4" stop-opacity=".20"/><stop offset="1" stop-color="#2b6fae" stop-opacity="0"/></linearGradient></defs>
+            <path id="curvaArea" fill="url(#sotto)"/><path id="curvaLinea" fill="none" stroke="url(#cal)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+          </svg>
+          <div class="curva__punti" id="punti" aria-hidden="true"></div>
+        </div>
+        <ol class="tappe" id="tappe"></ol>
+        <p class="nota" id="totale" aria-live="polite"></p>
+      </section>
+
+      <section class="prima" id="prima">
+        <h2>Prima di venire</h2>
+        <div class="finestra finestra--b" data-finestra="gradini" aria-hidden="true"></div>
+        <div class="prima__col">
+          <h3>Cosa portare</h3>
+          <ul>
+            <li>Costume da bagno, meglio due: uno resta asciutto</li>
+            <li>Ciabatte di gomma per camminare a bordo vasca</li>
+            <li>Accappatoio e due teli, uno per la sauna</li>
+            <li>Elastico o cuffia per i capelli lunghi</li>
+            <li>Una borraccia d'acqua, non di vetro</li>
+            <li>Un berretto, d'inverno, per le piscine all'aperto</li>
+          </ul>
+        </div>
+        <div class="prima__col">
+          <h3>Buone regole</h3>
+          <ul>
+            <li>Fai la doccia prima di entrare in acqua o in sauna</li>
+            <li>Bevi spesso, anche se non hai sete</li>
+            <li>Esci dall'acqua calda ogni 20 minuti e riposa</li>
+            <li>Parla piano e tieni il telefono nell'armadietto</li>
+            <li>In sauna siediti sempre sul telo</li>
+            <li>Se ti gira la testa, esci e avvisa il personale</li>
+          </ul>
+        </div>
+        <p class="prima__salute">Acqua calda e sauna non sono adatte a tutti. In gravidanza, con problemi di cuore, di pressione o di circolazione, o se hai un dubbio, chiedi prima al tuo medico.</p>
+      </section>
+    </div>
+
+    <!-- 5. PRENOTA -->
+    <section class="prenota" id="prenota">
+      <div class="prenota__testo" data-testo>
+        <h2>Prenota la tua giornata alle terme</h2>
+        <p>Scegli il giorno e quanto vuoi restare. Per la sera, l'ora migliore è quando fa buio.</p>
+      </div>
+      <form class="modulo" id="modulo" novalidate>
+        <fieldset><legend>Quanto vuoi restare</legend>
+          <div class="modulo__tempi">
+            <label><input type="radio" name="tempo" value="Mezza giornata" checked><span>Mezza giornata</span></label>
+            <label><input type="radio" name="tempo" value="Giornata intera"><span>Giornata intera</span></label>
+            <label><input type="radio" name="tempo" value="Sera"><span>Sera</span></label>
+          </div>
+        </fieldset>
+        <div class="modulo__riga">
+          <label class="campo"><span>Giorno</span><input type="date" name="giorno" required aria-describedby="errore"></label>
+          <div class="campo" role="group" aria-label="Persone"><span>Persone</span><div class="conta"><button type="button" data-d="-1" aria-label="Una persona in meno">−</button><output id="persone" aria-live="polite">2</output><button type="button" data-d="1" aria-label="Una persona in più">+</button></div></div>
+        </div>
+        <div class="modulo__scelti"><span>Trattamenti</span><p id="scelti">Nessuno, per ora. <a href="#massaggi">Guarda l'elenco</a></p></div>
+        <p class="modulo__errore" id="errore" role="alert"></p>
+        <button class="tasto tasto--pieno" type="submit">Vedi il riepilogo</button>
+        <p class="modulo__demo">Modulo dimostrativo: nessun dato viene inviato o salvato.</p>
+      </form>
+      <div class="riepilogo" id="riepilogo" tabindex="-1" hidden>
+        <h3>Ecco la tua richiesta</h3>
+        <dl id="riepilogoDati"></dl>
+        <p>Era una prova: non abbiamo inviato né salvato nulla.</p>
+        <button type="button" class="tasto tasto--vetro" id="modifica">Modifica</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="piede__marchio">Terme di Fontescura</p>
+    <nav aria-label="Piè di pagina"><a href="#piscine">Piscine</a><a href="#saune">Saune</a><a href="#massaggi">Massaggi</a><a href="#percorsi">Percorsi</a><a href="#prima">Cosa portare</a><a href="#prenota">Prenota</a></nav>
+    <p class="concept-note">Terme di Fontescura è un marchio di fantasia creato per un concept dimostrativo: non esistono una sede, orari o listini. Temperature, durate e trattamenti sono esempi. Riprese, musica ed effetti sonori con licenza Envato Elements; le stelle e la neve sono aggiunte al computer.</p>
+  </footer>
+</body>
+</html>

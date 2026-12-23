@@ -808,6 +808,57 @@
       },
       "siteId": "b7be0dde-306c-4c8d-9bf0-49746852c04e",
       "url": "https://capogiro-concept.netlify.app"
+    },
+    {
+      "slug": "brezzamara",
+      "netlify": "brezzamara-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "BREZZAMARA",
+      "sector": "beauty",
+      "category": "profumi · brand di fantasia",
+      "concept": "Premi e spruzzi: la nuvola si separa in agrumi, mare e legni, e le stesse gocce disegnano i cinque profumi della collezione.",
+      "colors": {
+        "bg": "#3a2416",
+        "fg": "#fff1d6",
+        "accent": "#f2cf4a"
+      },
+      "siteId": "e0823ea8-6816-4b76-a32f-749eee5dfcb2",
+      "url": "https://brezzamara-concept.netlify.app"
+    },
+    {
+      "slug": "fontescura",
+      "netlify": "fontescura-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "TERME DI FONTESCURA",
+      "sector": "wellness",
+      "category": "terme · brand di fantasia",
+      "concept": "Togli il vapore con la mano: sotto la giornata sulla neve appare la piscina di notte, e viceversa. Il vapore si richiude piano da solo.",
+      "colors": {
+        "bg": "#0c2238",
+        "fg": "#eef4f7",
+        "accent": "#41dfe0"
+      },
+      "siteId": "c10750a4-9b4b-484c-82c9-41b56ac21fe7",
+      "url": "https://fontescura-concept.netlify.app"
+    },
+    {
+      "slug": "vallombrina",
+      "netlify": "vallombrina-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "VALLOMBRINA",
+      "sector": "wine",
+      "category": "cantina · brand di fantasia",
+      "concept": "Inclini la bottiglia e versi il primo calice: se smetti, il vino resta sospeso. Poi le bottiglie, la vigna nelle quattro stagioni e la visita.",
+      "colors": {
+        "bg": "#141c1e",
+        "fg": "#eef3f2",
+        "accent": "#a8122c"
+      },
+      "siteId": "ae375c83-faeb-4847-b1fe-639fcec08ca7",
+      "url": "https://vallombrina-concept.netlify.app"
     }
   ]
 }

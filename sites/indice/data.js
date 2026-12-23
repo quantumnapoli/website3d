@@ -69,6 +69,27 @@ window.INDICE = {
           "meta": "Parco divertimenti",
           "color": "#ff6148",
           "img": "media/capogiro.jpg"
+        },
+        {
+          "name": "BREZZAMARA",
+          "url": "https://brezzamara-concept.netlify.app",
+          "meta": "Profumi",
+          "color": "#f2cf4a",
+          "img": "media/brezzamara.jpg"
+        },
+        {
+          "name": "TERME DI FONTESCURA",
+          "url": "https://fontescura-concept.netlify.app",
+          "meta": "Terme",
+          "color": "#41dfe0",
+          "img": "media/fontescura.jpg"
+        },
+        {
+          "name": "VALLOMBRINA",
+          "url": "https://vallombrina-concept.netlify.app",
+          "meta": "Cantina",
+          "color": "#a8122c",
+          "img": "media/vallombrina.jpg"
         }
       ]
     },
