@@ -119,7 +119,7 @@ function apri() { root.classList.add('is-ready'); miccia.classList.add('via'); s
 async function avvia() {
   if (!webglAvailable()) { senza(); return; }
   const tex = conta(loadTexture('media/golfo.webp', { srgb: false })), tp = conta(loadTexture('media/platea.webp', { srgb: false }));
-  const caratteri = conta(Promise.race([document.fonts ? Promise.all([document.fonts.load('400 40px Ultra'), document.fonts.load('600 18px "Sofia Sans Condensed"')]).catch(() => {}) : Promise.resolve(), attesa(3500)]));
+  const caratteri = conta(Promise.race([document.fonts ? Promise.all([document.fonts.load('500 40px Jost'), document.fonts.load('400 18px Jost')]).catch(() => {}) : Promise.resolve(), attesa(3500)]));
   conta(attesa(500));
   const golfo = await tex, platea = await tp; await caratteri; // le etichette dei fuochi sono stampate con il carattere del marchio
   if (!golfo) { senza(); return; }

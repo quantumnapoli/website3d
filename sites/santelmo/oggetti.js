@@ -23,8 +23,8 @@ const spirale = (cols) => tela(256, 512, (x, w, h) => { x.fillStyle = cols[0]; x
 function etichetta(fondo, scritta, bordo) { // fascia stampata: filetti, nome della ditta e stelle
   return tela(2048, 256, (x, w, h) => {
     x.fillStyle = fondo; x.fillRect(0, 0, w, h); x.fillStyle = bordo; x.fillRect(0, 0, w, 20); x.fillRect(0, h - 20, w, 20); x.fillRect(0, 30, w, 5); x.fillRect(0, h - 35, w, 5);
-    x.textBaseline = 'middle'; x.font = '400 104px Ultra, serif'; x.fillStyle = scritta; const L = x.measureText('SANTELMO').width;
-    for (let i = 0; i < 2; i++) { const c = w * (0.25 + i * 0.5); x.textAlign = 'center'; x.fillText('SANTELMO', c, h / 2 + 6, 700); for (const s of [-1, 1]) stella(x, c + (s * w) / 4, h / 2, 48, bordo); void L; }
+    x.textBaseline = 'middle'; x.font = '500 128px Jost, Futura, sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '14px'; x.fillStyle = scritta; const L = x.measureText('SANTELMO').width;
+    for (let i = 0; i < 2; i++) { const c = w * (0.25 + i * 0.5); x.textAlign = 'center'; x.fillText('SANTELMO', c + 7, h / 2 + 8, 790); for (const s of [-1, 1]) stella(x, c + (s * w) / 4, h / 2, 48, bordo); void L; }
     fibre(x, w, h, 2600, 0.1);
   });
 }

@@ -693,8 +693,9 @@ window.INDICE = {
         {
           "name": "PILA",
           "url": "https://pila-flat-depth-concept.netlify.app",
-          "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b2709ad3fb98f920992ca97/screenshot_2026-12-19-22-48-17-0000_otfwyofk20mn0qegyttb1l8df.webp"
+          "meta": "Studio di siti web",
+          "img": "media/pila.jpg",
+          "color": "#ff8a2a"
         },
         {
           "name": "TONDO",

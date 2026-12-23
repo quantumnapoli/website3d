@@ -15,7 +15,7 @@ non ridisegnato). Mascotte ufficiale `Con-Mollica-o-Senza.webp` (`media/brand/ma
 | # | Scena (id) | Scroll | Cosa succede | Asset |
 |---|---|---|---|---|
 | 0 | Loader | — | Schermo diviso arancio/azzurro, logo ufficiale, la linea gialla cresce dall'alto come barra di caricamento. | logo |
-| 1 | **La domanda** `#domanda` | 380vh sticky | Wow < 2 s: i due mondi entrano da lati opposti, la linea cade dall'alto e "taglia": flash, briciole (canvas 2D). Il Donato è un **render Cycles da Blender** (modello procedurale in `raw/conmollicaosenza/blender/donato.py`: pane superellissoide con rumore, crosta/mollica/crudo/burrata/crema di pistacchio con texture PBR generate su Higgsfield dalla foto ufficiale): 72 fotogrammi WebP con alpha disegnati su un canvas 2D in base allo scroll (1-20 ruota intero, 20-26 il taglio, 26-54 le metà si aprono a libro: sezione CON mollica a sinistra, SENZA svuotata a destra, 54-72 la camera si avvicina). Parola gigante MOLLICA/SENZA che cambia attraversando la linea (maschera via transform). Pointer: parallax + la linea segue un poco il mouse e si trascina. Uscita: le metà si richiudono e la linea spazza tutto a sinistra → il mondo SENZA (azzurro) riempie lo schermo. | `media/seq/d` (desktop), `media/seq/m` (mobile) |
+| 1 | **La domanda** `#domanda` | sticky | Video MAGI-2 in piano sequenza guidato dallo scroll (16:9 su computer, 9:16 su telefono): il Donato intero fluttua tra arancio e azzurro con briciole, pistacchio e crudo; la linea gialla cade, il panino si taglia, le metà si girano verso camera: CON mollica a sinistra, SENZA (solo crosta e più ripieno) a destra. Sotto, la frase «Panini farciti, con la mollica o senza» e le città. Uscita: la linea trascina l'azzurro su tutto lo schermo. | `hero.mp4`, `hero-m.mp4` |
 | 2 | **Il taglio** `#taglio` | 300vh sticky | Match-cut sullo stesso azzurro: video MAGI-2 scrubbato, il Donato si scompone in strati sospesi. Titolo DONATO char-split, ingredienti dal menù, callout con linea che disegna verso crudo / burrata / crema di pistacchio. Uscita: tendina diagonale arancio. | `taglio.mp4` (k0 → k1) |
 | 3 | **Il menù** `#menu` | GSAP pin +420% | Banco a due colori: sfondo diviso arancio/azzurro con la linea al centro, la fila di panini (foto ufficiali scontornate dal fondo azzurro) scorre orizzontalmente; quello che attraversa la linea si ingrandisce, nome gigante + ingredienti + allergeni come sul sito. Tilt 3D al puntatore. Ultima card "Crea il tuo panino — Massimo 3 ingredienti". | 14 foto ufficiali `media/official/p-*`, `c-*` |
 | 4 | **Culetto** `#culetto` | 260vh sticky | La linea scappa a destra: mondo arancio pieno. Video scrubbato del culetto (push-in, vapore), marquee "CULETTO" che accelera con la velocità di scroll, i quattro culetti del menù. Uscita: iride verso il nero. | `culetto.mp4` (k7) |
@@ -68,3 +68,15 @@ Upscale logo: `bytedance_image_upscale` 2k.
   preload metadata fino all'avvicinamento.
 - CTA: "Trova la sede" sempre in nav (→ /location/), banda gialla dopo il menù ("Scopri il nostro menù" + sedi),
   finale con CTA grande, 8 indirizzi, Instagram e TikTok indicati dal sito ufficiale.
+
+## Fase 3 (23/12/2026): hero in video
+
+Richiesta del committente: «per Mollica devi assolutamente migliorare quel 3D iniziale. Fa schifo. Cioè, o lo rifai in chiave video
+oppure quello là non va bene.» La sequenza Blender (`media/seq/`, `blender/`) è stata tolta: resta nella storia di git.
+
+| Clip | Modello | Durata | Taglio | Sezioni frontali |
+|---|---|---|---|---|
+| `hero.mp4` 1600x900 | `magi_2`, solo fotogramma iniziale | 8,08 s | 1,4 s | da 6,1 s |
+| `hero-m.mp4` 720x1280 | `magi_2`, stesso prompt in 9:16 | 8,08 s | 1,3 s | da 6 s |
+
+Tutti i fotogrammi sono chiave (scrub fluido). La mollica della metà destra è stata tolta in post-produzione. Crediti spesi: 71,25.

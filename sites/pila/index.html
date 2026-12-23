@@ -2,360 +2,123 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PILA — studio di web design</title>
-  <meta name="description" content="PILA è uno studio di web design di fantasia: dieci siti impilati come fogli, da sfogliare uno a uno.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pila · Studio di siti web in 3D</title>
+  <meta name="description" content="Pila progetta siti web in 3D per ristoranti, hotel, negozi e marchi. Guarda i siti nelle schede, aprili e scegli da quale partire. Studio e clienti di fantasia.">
   <meta name="robots" content="noindex">
-  <meta property="og:title" content="PILA — studio di web design">
+  <meta name="theme-color" content="#FFC21A">
+  <meta property="og:title" content="Pila · Studio di siti web in 3D">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='10' y='34' width='44' height='20' fill='%230b0b0b'/><rect x='10' y='22' width='44' height='8' fill='%23c9b8ff'/><rect x='10' y='10' width='44' height='8' fill='%23ff8a3d'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23FFB300'/><g fill='%232a0714'><rect x='12' y='36' width='40' height='16' rx='4'/><rect x='12' y='24' width='40' height='8' rx='4'/><rect x='12' y='12' width='40' height='8' rx='4'/></g></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Unbounded:wght@500..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
-  <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('is-in')},9000);</script>
+  <script>document.documentElement.classList.add('js')</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <link rel="modulepreload" href="scene3d.js">
+  <link rel="modulepreload" href="cards.js">
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="skip" href="#studio">Salta la pila</a>
+  <a class="skip" href="#lavori">Vai ai siti</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
 
-  <header class="nav" data-in>
-    <a class="nav__logo" href="#pila" aria-label="PILA, torna in cima">
-      <svg viewBox="0 0 26 20" aria-hidden="true"><rect x="0" y="12" width="26" height="8"/><rect x="0" y="6" width="26" height="3"/><rect x="0" y="0" width="26" height="3"/></svg>
-      <span>PILA</span>
+  <header class="nav">
+    <a class="logo" href="#top" aria-label="Pila, torna all’inizio">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect y="22" width="40" height="18" rx="4.5"/><rect y="11" width="40" height="8" rx="4"/><rect width="40" height="8" rx="4"/></svg>
+      <span>Pila</span><small>Studio di siti web</small>
     </a>
-    <nav class="nav__links" aria-label="Sezioni">
-      <a href="#pila">Lavori</a><a href="#studio">Studio</a><a href="#formati">Formati</a><a href="#metodo">Metodo</a><a href="#chiusura">Contatti</a>
+    <nav aria-label="Sezioni">
+      <a href="#lavori">I siti</a><a href="#servizi">Cosa facciamo</a><a href="#metodo">Come lavoriamo</a>
     </nav>
-    <a class="nav__cta" href="#chiusura" data-magnet>Parliamone</a>
-    <!-- la linea dell'intestazione: nell'apertura è la percentuale di caricamento srotolata, poi segna quanto hai letto -->
-    <i class="nav__rule" aria-hidden="true"></i>
+    <a class="btn btn--dark nav__cta" href="#contatti">Che sito ti serve?</a>
   </header>
 
   <main id="top">
-
-    <!-- 1. LA PILA: dieci schermate impilate, una alla volta si ribalta verso chi guarda -->
-    <section class="hero" id="pila" aria-label="Lavori: dieci siti impilati">
-      <i class="hero__table" aria-hidden="true"></i>
-      <div class="hero__word" aria-hidden="true" data-in><span>P</span><span>I</span><span>L</span><span>A</span></div>
-      <!-- apertura: il contatore dei fogli caricati; a 100 le due cifre ruotano e diventano la P e la A di PILA -->
-      <div class="hero__counter" aria-hidden="true"><b>0</b><b>0</b></div>
-      <p class="hero__load mono" role="status"><span class="hero__loadtxt">Impilo i lavori</span><span class="hero__pct">0%</span></p>
-      <p class="hero__skip mono" aria-hidden="true"><span class="only-fine">Clic per saltare</span><span class="only-touch">Tocca per saltare</span></p>
-
-      <div class="hero__intro">
-        <h1 class="hero__title"><span class="ln"><span>Dieci siti,</span></span> <span class="ln"><span>un foglio alla volta.</span></span></h1>
-        <p class="hero__lead ln"><span>Studio di web design. Scorri, trascina, lancia: la pila si sfoglia.</span></p>
+    <section class="hero" id="hero" aria-label="Pila, studio di siti web">
+      <div class="hero__in">
+        <h1 class="hero__t"><span class="ln"><i>Progettiamo</i></span> <span class="ln"><i>siti web in 3D</i></span> <span class="ln"><i>che la gente</i></span> <span class="ln"><i>si ricorda.</i></span></h1>
+        <p class="hero__p">Per ristoranti, hotel, negozi e marchi. Chi apre il sito capisce subito cosa vendi, e ha voglia di toccarlo.</p>
+        <p class="hero__b"><a class="btn btn--dark" href="#lavori">Guarda i siti</a><a class="btn btn--line" href="#servizi">Cosa facciamo</a></p>
       </div>
+      <div class="hero__flat" aria-hidden="true"></div>
+    </section>
 
-      <div class="hero__meta hero__meta--l" aria-live="polite">
-        <span class="mono hero__cat">Negozio online</span>
-        <strong class="hero__name">Forno Brusco</strong>
-      </div>
-      <div class="hero__meta hero__meta--r">
-        <span class="mono">Progetto</span>
-        <strong class="hero__count"><b>01</b> / 10</strong>
-      </div>
+    <section class="volo" id="volo" aria-label="Sei siti da vicino"><div class="pin" id="voloPin"></div></section>
 
-      <div class="deck">
-        <div class="deck__rig">
-          <i class="deck__shadow" aria-hidden="true"></i>
-
-          <article class="sheet ms-forno" data-name="Forno Brusco" data-cat="Negozio online" role="img" aria-label="Schermata del sito di Forno Brusco, panificio di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Forno Brusco</b><i>Pane</i><i>Dolci</i><i>Orari</i><em>Ordina</em></div>
-              <p class="ms__h">Pane che fa <i>rumore</i>.</p>
-              <div class="ms__art"><span></span><span></span><span></span><span></span></div>
-              <p class="ms__p">Lievito madre, forno a legna, consegna prima delle otto.</p>
-              <div class="ms__row"><u>Filone 3,20</u><u>Segale 4,10</u><u>Ciambella 2,60</u></div>
-            </div>
-          </article>
-
-          <article class="sheet ms-lince" data-name="Ottica Lince" data-cat="Identità e sito" role="img" aria-label="Schermata del sito di Ottica Lince, negozio di occhiali di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>LINCE</b><i>Vista</i><i>Sole</i><i>Prova a casa</i><em>Prenota</em></div>
-              <p class="ms__h">Vederci chiaro</p>
-              <div class="ms__art"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="ms__p">Quattro montature a casa tua, sette giorni per scegliere.</p>
-            </div>
-          </article>
-
-          <article class="sheet ms-cantiere" data-name="Cantiere Nove" data-cat="Portfolio" role="img" aria-label="Schermata del sito di Cantiere Nove, studio di architettura di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Cantiere Nove</b><i>Progetti</i><i>Studio</i><i>Diario</i><em>IT / EN</em></div>
-              <p class="ms__h">Case che invecchiano bene.</p>
-              <div class="ms__art"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="ms__p">N. 014 · Casa sul crinale<br>Pianta piano terra, scala 1:100</p>
-            </div>
-          </article>
-
-          <article class="sheet ms-tegola" data-name="Radio Tegola" data-cat="Web app" role="img" aria-label="Schermata del sito di Radio Tegola, web radio di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Radio Tegola</b><i>Palinsesto</i><i>Archivio</i><i>Voci</i><em>● In onda</em></div>
-              <p class="ms__h">In onda<br>dal tetto</p>
-              <div class="ms__art"><span></span><span></span><span></span></div>
-              <p class="ms__p">Adesso: Mattino Storto, con le voci del terzo piano.</p>
-              <div class="ms__row"><u>Mattino Storto</u><u>Ora di Punta</u><u>Notte Bassa</u><u>Domenica Lenta</u></div>
-            </div>
-          </article>
-
-          <article class="sheet ms-falda" data-name="Vivaio Falda" data-cat="Negozio online" role="img" aria-label="Schermata del sito di Vivaio Falda, vivaio di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Vivaio Falda</b><i>Da interno</i><i>Da balcone</i><i>Cura</i><em>Carrello 2</em></div>
-              <p class="ms__h">Piante che <i>perdonano</i>.</p>
-              <div class="ms__art"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="ms__p">Scelte per chi parte spesso e annaffia quando si ricorda.</p>
-            </div>
-          </article>
-
-          <article class="sheet ms-minuta" data-name="Banca Minuta" data-cat="Prodotto digitale" role="img" aria-label="Schermata del sito di Banca Minuta, conto digitale di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>minuta</b><i>Conto</i><i>Carta</i><i>Salvadanai</i><em>Apri il conto</em></div>
-              <p class="ms__h">Il conto che sta in una mano.</p>
-              <div class="ms__art"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="ms__p">Niente filiali, niente moduli. Una carta e sei salvadanai.</p>
-            </div>
-          </article>
-
-          <article class="sheet ms-lana" data-name="Lana Storta" data-cat="Vetrina" role="img" aria-label="Schermata del sito di Lana Storta, maglieria di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Lana Storta</b><i>Maglie</i><i>Filati</i><i>Su misura</i><em>Atelier</em></div>
-              <p class="ms__h">Fatta a mano, <i>storta</i> apposta.</p>
-              <div class="ms__art"><span></span><span></span><span></span></div>
-              <p class="ms__p">Trentasei maglioni l'anno. Nessuno uguale.</p>
-            </div>
-          </article>
-
-          <article class="sheet ms-vento" data-name="Museo del Vento" data-cat="Sito editoriale" role="img" aria-label="Schermata del sito del Museo del Vento, museo di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Museo del Vento</b><i>Mostre</i><i>Visita</i><i>Scuole</i><em>Biglietti</em></div>
-              <p class="ms__h">Museo<br>del Vento</p>
-              <div class="ms__art"><span></span><span></span><span></span><span></span></div>
-              <p class="ms__p">Sala 3 · Le cose che si muovono da sole.</p>
-            </div>
-          </article>
-
-          <article class="sheet ms-raggio" data-name="Officina Raggio" data-cat="Vetrina" role="img" aria-label="Schermata del sito di Officina Raggio, ciclofficina di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Officina Raggio</b><i>Riparazioni</i><i>Ruote</i><i>Listino</i><em>Passa in officina</em></div>
-              <p class="ms__h">Ripariamo tutto ciò che gira</p>
-              <div class="ms__art"><span></span><span></span><span></span></div>
-              <div class="ms__row"><u>Foratura 9</u><u>Centratura 18</u><u>Revisione 45</u></div>
-            </div>
-          </article>
-
-          <article class="sheet ms-brina" data-name="Scuola Brina" data-cat="Prenotazioni" role="img" aria-label="Schermata del sito di Scuola Brina, scuola di sci di fantasia">
-            <div class="ms" aria-hidden="true">
-              <div class="ms__nav"><b>Scuola Brina</b><i>Lezioni</i><i>Maestri</i><i>Piste</i><em>Prenota</em></div>
-              <p class="ms__h">La prima curva è la più bella.</p>
-              <div class="ms__art"><span></span><span></span><span></span><span></span></div>
-              <p class="ms__p">Lezioni singole e di gruppo, dai quattro anni in su.</p>
-            </div>
-          </article>
-
-          <!-- undicesimo foglio, bianco: cresce fino a diventare la pagina della scena dopo -->
-          <div class="sheet sheet--blank" aria-hidden="true"><div class="ms"></div></div>
+    <section class="wall" id="lavori" aria-labelledby="hLav">
+      <div class="pin wall__pin" id="wallPin">
+        <div class="wall__top">
+          <h2 id="hLav">I siti che abbiamo fatto</h2>
+          <div class="chips" id="filters" role="group" aria-label="Filtra per settore"></div>
         </div>
+        <div class="wall__info" id="wallInfo">
+          <button class="rnd" id="prev" aria-label="Sito precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="wall__txt" aria-live="polite"><p class="kick" id="wWhat"></p><h3 id="wName"></h3><p id="wLine"></p><button class="btn btn--dark" id="wOpen">Apri la scheda</button></div>
+          <button class="rnd" id="next" aria-label="Sito successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <p class="wall__hint">Trascina le schede e lanciale.<span class="fine"> Con la tastiera, usa le frecce.</span></p>
       </div>
+      <div class="flatgrid" id="flatgrid"></div>
+    </section>
 
-      <p class="hero__hint mono"><span class="only-fine">Scorri o lancia la pila · trascina di lato il foglio per girarlo</span><span class="only-touch">Scorri per sfogliare · striscia di lato per girare</span></p>
-      <div class="hero__ctrl" data-in>
-        <button type="button" class="ctrl" data-dir="-1" aria-label="Progetto precedente">↑</button>
-        <button type="button" class="ctrl" data-dir="1" aria-label="Progetto successivo">↓</button>
+    <section class="svc" id="servizi" aria-labelledby="hSvc">
+      <div class="pin side">
+        <h2 id="hSvc">Cosa facciamo</h2>
+        <ol class="list" id="svcList">
+          <li><h3>Siti che presentano la tua attività</h3><p>Chi sei, cosa vendi, dove sei e come si prenota. Tutto chiaro dalla prima schermata.</p></li>
+          <li><h3>Prodotti in 3D da girare</h3><p>Il cliente li guarda da ogni lato, si avvicina ai dettagli e li vede aprirsi.</p></li>
+          <li><h3>Configuratori</h3><p>Colore, materiale, misura: ognuno compone il suo e vede subito il risultato.</p></li>
+          <li><h3>Siti pensati per il telefono</h3><p>Testi, gesti e immagini studiati per il pollice. Non una versione rimpicciolita.</p></li>
+        </ol>
+        <p class="eg" id="svcEg" aria-live="polite"></p>
       </div>
     </section>
 
-    <!-- 2. STUDIO: blocchi pastello che si sollevano dal foglio -->
-    <section class="studio" id="studio">
-      <div class="grid">
-        <div class="studio__head">
-          <span class="tag">Studio</span>
-          <h2 class="h2" data-split="words">Uno studio piccolo, per siti che reggono.</h2>
-        </div>
-        <div class="studio__text">
-          <p class="big" data-split="words">Siamo in sette, tra chi disegna e chi scrive codice. Lavoriamo su pochi progetti alla volta, perché un sito fatto bene chiede attenzione, non riunioni.</p>
-          <p class="body" data-reveal>Ti affianchiamo dall'idea alla messa online, oppure entriamo solo dove serve: una revisione, un negozio da rifare, una pagina che non converte. Niente miracoli, solo fogli messi in ordine.</p>
-        </div>
-      </div>
-
-      <div class="strati" aria-label="Cosa facciamo">
-        <article class="strato strato--lilla">
-          <i class="strato__sh" aria-hidden="true"></i>
-          <div class="strato__body"><i class="strato__csh" aria-hidden="true"></i><span class="strato__chip mono">01</span><h3>Strategia</h3><p>Capire a chi parli e cosa deve succedere quando arriva sulla pagina.</p></div>
-        </article>
-        <article class="strato strato--menta">
-          <i class="strato__sh" aria-hidden="true"></i>
-          <div class="strato__body"><i class="strato__csh" aria-hidden="true"></i><span class="strato__chip mono">02</span><h3>Identità</h3><p>Nome, segno, caratteri, colori. Poche regole, usate sempre.</p></div>
-        </article>
-        <article class="strato strato--rosa">
-          <i class="strato__sh" aria-hidden="true"></i>
-          <div class="strato__body"><i class="strato__csh" aria-hidden="true"></i><span class="strato__chip mono">03</span><h3>Design</h3><p>Prototipi veri nel browser, non tavole da ammirare.</p></div>
-        </article>
-        <article class="strato strato--azzurro">
-          <i class="strato__sh" aria-hidden="true"></i>
-          <div class="strato__body"><i class="strato__csh" aria-hidden="true"></i><span class="strato__chip mono">04</span><h3>Sviluppo</h3><p>Codice leggero, pagine rapide, un pannello che sai usare da solo.</p></div>
-        </article>
-        <article class="strato strato--arancio">
-          <i class="strato__sh" aria-hidden="true"></i>
-          <div class="strato__body"><i class="strato__csh" aria-hidden="true"></i><span class="strato__chip mono">05</span><h3>Cura</h3><p>Dopo il lancio restiamo: misure, correzioni, pagine nuove.</p></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 3. FORMATI: schede in fila, quella al centro si alza -->
-    <section class="formati" id="formati">
-      <div class="formati__pin">
-        <div class="formati__head grid">
-          <div><span class="tag">Formati</span><h2 class="h2">Cinque misure di sito.</h2></div>
-          <p class="body formati__note">Prezzi di partenza, tempi indicativi. Il preventivo vero lo scriviamo dopo la prima chiacchierata.</p>
-        </div>
-        <div class="formati__track">
-          <article class="card">
-            <i class="card__sh" aria-hidden="true"></i>
-            <div class="card__body">
-              <div class="card__thumb th-1" aria-hidden="true"><span></span><span></span><span></span></div>
-              <h3>Vetrina</h3><p>Una pagina lunga che dice chi sei e come trovarti.</p>
-              <dl><div><dt>Da</dt><dd>4.800 €</dd></div><div><dt>Tempi</dt><dd>4 settimane</dd></div></dl>
-            </div>
-          </article>
-          <article class="card">
-            <i class="card__sh" aria-hidden="true"></i>
-            <div class="card__body">
-              <div class="card__thumb th-2" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <h3>Negozio</h3><p>Catalogo, carrello, pagamenti, spedizioni. Tutto tuo.</p>
-              <dl><div><dt>Da</dt><dd>9.500 €</dd></div><div><dt>Tempi</dt><dd>8 settimane</dd></div></dl>
-            </div>
-          </article>
-          <article class="card">
-            <i class="card__sh" aria-hidden="true"></i>
-            <div class="card__body">
-              <div class="card__thumb th-3" aria-hidden="true"><span></span><span></span><span></span></div>
-              <h3>Rivista</h3><p>Articoli, archivio, newsletter. Fatta per essere letta.</p>
-              <dl><div><dt>Da</dt><dd>7.200 €</dd></div><div><dt>Tempi</dt><dd>6 settimane</dd></div></dl>
-            </div>
-          </article>
-          <article class="card">
-            <i class="card__sh" aria-hidden="true"></i>
-            <div class="card__body">
-              <div class="card__thumb th-4" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <h3>Web app</h3><p>Prenotazioni, aree riservate, strumenti su misura.</p>
-              <dl><div><dt>Da</dt><dd>14.000 €</dd></div><div><dt>Tempi</dt><dd>12 settimane</dd></div></dl>
-            </div>
-          </article>
-          <article class="card">
-            <i class="card__sh" aria-hidden="true"></i>
-            <div class="card__body">
-              <div class="card__thumb th-5" aria-hidden="true"><span></span><span></span><span></span></div>
-              <h3>Campagna</h3><p>Una pagina sola, un obiettivo solo, online in fretta.</p>
-              <dl><div><dt>Da</dt><dd>2.900 €</dd></div><div><dt>Tempi</dt><dd>2 settimane</dd></div></dl>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. METODO: il quadrato nero gira su sé stesso come una moneta -->
-    <section class="metodo" id="metodo">
-      <div class="metodo__pin">
-        <div class="metodo__l">
-          <span class="tag tag--dark">Metodo</span>
-          <p class="metodo__num mono"><b>01</b> / 04</p>
-          <h2 class="metodo__title" data-vel>Ascolto</h2>
-        </div>
-        <div class="coin-wrap">
-          <i class="coin__floor" aria-hidden="true"></i>
-          <div class="coin" aria-hidden="true">
-            <i class="coin__slice"></i><i class="coin__slice"></i><i class="coin__slice"></i><i class="coin__slice"></i><i class="coin__slice"></i>
-            <div class="coin__face coin__face--a"><span class="mono">01</span><strong>Ascolto</strong></div>
-            <div class="coin__face coin__face--b"><span class="mono">02</span><strong>Struttura</strong></div>
-            <i class="coin__corner c1"></i><i class="coin__corner c2"></i><i class="coin__corner c3"></i><i class="coin__corner c4"></i>
-          </div>
-        </div>
-        <div class="metodo__r">
-          <p class="metodo__desc body">Una settimana di domande: a chi parli, cosa vendi, cosa non ha funzionato finora.</p>
-          <div class="metodo__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        </div>
-        <ol class="metodo__list">
-          <li><strong>Ascolto.</strong> Una settimana di domande: a chi parli, cosa vendi, cosa non ha funzionato finora.</li>
-          <li><strong>Struttura.</strong> Mappa delle pagine e testi veri, prima di qualsiasi colore.</li>
-          <li><strong>Disegno.</strong> Prototipo navigabile: lo provi sul tuo telefono e ci dici dove inciampi.</li>
-          <li><strong>Codice.</strong> Costruzione, prove, messa online. Poi le chiavi sono tue.</li>
+    <section class="met" id="metodo" aria-labelledby="hMet">
+      <div class="pin side">
+        <h2 id="hMet">Come lavoriamo</h2>
+        <ol class="list list--n" id="metList">
+          <li><h3>Ci racconti la tua attività</h3><p>Cosa vendi, a chi, e cosa deve succedere quando qualcuno apre il sito. Noi prendiamo appunti.</p></li>
+          <li><h3>Ti mostriamo una prova</h3><p>Disegniamo la prima schermata. La guardi, la correggiamo insieme, poi si va avanti.</p></li>
+          <li><h3>Lo costruiamo</h3><p>Mettiamo in piedi le pagine e i modelli 3D, e li proviamo su computer e telefoni diversi.</p></li>
+          <li><h3>Va online</h3><p>Il sito è pubblico. Ti facciamo vedere come cambiare testi e foto.</p></li>
         </ol>
       </div>
+      <div class="flatsteps" aria-hidden="true"></div>
     </section>
 
-    <!-- 5. PAROLE: pillole colorate che seguono il puntatore -->
-    <section class="parole" id="parole">
-      <div class="parole__pills" aria-hidden="true">
-        <span class="pill p-lilla">veloce</span>
-        <span class="pill p-menta">leggibile</span>
-        <span class="pill p-rosa">accessibile</span>
-        <span class="pill p-azzurro">misurabile</span>
-        <span class="pill p-arancio">senza template</span>
-        <span class="pill p-nero">tuo</span>
-      </div>
-      <div class="parole__text">
-        <span class="tag">Cosa promettiamo</span>
-        <h2 class="parole__h" data-split="words" data-vel>Un sito che si capisce al primo sguardo e si apre prima che tu perda la pazienza.</h2>
-        <p class="mono parole__hint"><span class="only-fine">Muovi il puntatore: le parole ti seguono</span><span class="only-touch">Tocca lo schermo: le parole ti seguono</span></p>
-      </div>
-    </section>
-
-    <!-- 6. ORA: il disco nero -->
-    <section class="ora" id="ora">
-      <div class="ora__side ora__side--l">
-        <span class="mono">Adesso in studio</span>
-        <strong class="ora__time" aria-live="off">--:--</strong>
-      </div>
-      <div class="disc-wrap" aria-hidden="true">
-        <i class="disc__shadow" data-depth="-1.4"></i>
-        <div class="disc" data-depth="0.5"><div class="disc__ticks"></div></div>
-        <i class="disc__ring" data-depth="1.3"></i>
-        <div class="disc__hands" data-depth="2"><i class="hand hand--h"></i><i class="hand hand--m"></i><i class="hand hand--s"></i></div>
-        <i class="disc__cap" data-depth="2.8"></i>
-      </div>
-      <div class="ora__side ora__side--r">
-        <span class="mono ora__state">Studio aperto</span>
-        <p class="body">Dal lunedì al venerdì, dalle nove alle diciotto. Rispondiamo entro un giorno lavorativo.</p>
-      </div>
-    </section>
-
-    <!-- 7. CHIUSURA: fasce piene che arrivano come fogli sovrapposti -->
-    <section class="chiusura" id="chiusura">
-      <div class="chiusura__pin">
-        <div class="fascia fascia--bianca">
-          <p class="chiusura__lead">Hai un sito da fare, o uno da rifare?</p>
-        </div>
-        <div class="fascia fascia--menta">
-          <i class="fascia__sh" aria-hidden="true"></i>
-          <div class="fascia__row"><span class="mono">Scrivici</span><strong>ciao@pila.example</strong><span class="mono fascia__x">indirizzo di fantasia</span></div>
-        </div>
-        <div class="fascia fascia--arancio">
-          <i class="fascia__sh" aria-hidden="true"></i>
-          <div class="fascia__row"><span class="mono">Passa</span><strong>Via dei Fogli 10, terzo piano</strong><span class="mono fascia__x">via di fantasia</span></div>
-        </div>
-        <div class="fascia fascia--lilla">
-          <i class="fascia__sh" aria-hidden="true"></i>
-          <div class="fascia__row"><span class="mono">Tempi</span><strong>Nuovi progetti da marzo</strong><span class="mono fascia__x">prima chiacchierata gratuita</span></div>
-        </div>
-        <div class="fascia fascia--nera">
-          <i class="fascia__sh" aria-hidden="true"></i>
-          <div class="fascia__word" aria-hidden="true"><span>P</span><span>I</span><span>L</span><span>A</span></div>
-          <div class="fascia__end">
-            <p>Studio di web design.<br>Un foglio alla volta.</p>
-            <a class="btn" href="#pila" data-magnet>Rimetti in ordine la pila ↑</a>
-          </div>
+    <section class="end" id="contatti" aria-labelledby="hEnd">
+      <div class="end__in">
+        <h2 id="hEnd">Che sito ti serve?</h2>
+        <p class="end__p">Scegli la tua attività: ti mostriamo il sito da cui partiremmo.</p>
+        <div class="chips chips--big" id="needs" role="group" aria-label="La tua attività"></div>
+        <div class="end__a" id="answer" aria-live="polite" hidden>
+          <h3 id="aName"></h3><p id="aTxt"></p>
+          <p class="hero__b"><button class="btn btn--dark" id="ask">Voglio un sito così</button><button class="btn btn--line" id="aOpen">Apri la scheda</button></p>
+          <p class="note" id="demo" role="status"></p>
         </div>
       </div>
+      <p class="concept-note">Pila è uno studio di fantasia, creato a scopo dimostrativo. Anche i clienti nelle schede sono marchi di fantasia; i siti invece esistono e le schermate sono le loro. Nessun dato viene inviato.</p>
     </section>
   </main>
 
-  <footer class="concept-note">Concept dimostrativo. PILA è un brand di fantasia: prodotti, nomi e prezzi non esistono.</footer>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sName" hidden>
+    <div class="sheet__slot" id="slotCard"></div>
+    <div class="sheet__phone" id="slotPhone"></div>
+    <div class="sheet__txt">
+      <p class="kick" id="sWhat"></p><h2 id="sName"></h2><p class="sheet__line" id="sLine"></p>
+      <ul id="sFacts"></ul>
+      <p class="sheet__nav"><button class="rnd" id="sPrev" aria-label="Scheda precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="rnd" id="sNext" aria-label="Scheda successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span>Marchio di fantasia</span></p>
+    </div>
+    <button class="btn btn--dark sheet__x" id="sClose">Chiudi</button>
+  </div>
+
+  <div class="load" id="load" role="status"><span class="load__n"><b>0</b> schede su 12</span></div>
 </body>
 </html>

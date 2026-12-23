@@ -68,7 +68,7 @@
       "url": "https://conmollicaosenza-3d-concept.netlify.app",
       "status": "live",
       "category": "Panini · Napoli, Milano, Roma e altre città",
-      "concept": "Mollica / Senza — una linea taglia il panino e il mondo in due",
+      "concept": "Con mollica o senza: un panino sospeso tra arancio e azzurro viene tagliato in due dallo scroll e mostra le due versioni.",
       "colors": {
         "bg": "#1899f0",
         "fg": "#ffffff",
@@ -354,14 +354,14 @@
     {
       "slug": "pila",
       "name": "PILA",
-      "sector": "design",
+      "sector": "web",
       "netlify": "pila-flat-depth-concept",
       "siteId": "59f60b74-6327-41ca-afe3-1d0c97df14d5",
       "url": "https://pila-flat-depth-concept.netlify.app",
       "collection": "vol-03",
       "status": "live",
-      "category": "studio di web design · brand di fantasia",
-      "concept": "Una pila di dieci schermate in prospettiva che si ribaltano una a una verso chi guarda, tra blocchi pastello che si staccano dal foglio.",
+      "category": "studio di siti web",
+      "concept": "Studio di siti web: un mazzo di schede 3D con schermate e filmati di siti veri viene lanciato in aria, vola incontro, diventa un muro da trascinare e mostra come nasce un sito, dagli appunti alla pagina online.",
       "colors": {
         "bg": "#ffffff",
         "fg": "#0b0b0b",

@@ -1,373 +1,400 @@
-// PILA — oggetti 3D reali (Three.js r170): la pila di lastre stampate, la moneta del Metodo, l'orologio di Ora.
-// Mondo in pixel CSS: la camera riproduce la prospettiva CSS (distanza P, punto di fuga), così le stesse trasformazioni
-// CSS (stringhe) guidano sia le lastre nel canvas sia il foglio HTML vivo sopra di esse: il passaggio canvas → DOM non scatta.
+// Pila · la scena: una sola camera ferma nell'origine, le schede si muovono intorno a lei.
+// Ogni sezione della pagina è una "figura" (nuvola, volo, muro, spirale, mazzo, corona) che calcola dove sta ogni scheda;
+// lo scroll fonde una figura nella successiva, scheda per scheda, quindi non esistono stacchi.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeCard, makeBackdrop, makeChips, CARD_W, PHONE_W, PHONE_H } from './cards.js';
 
-const mob = window.matchMedia('(max-width: 760px)').matches;
-const DPR = Math.min(window.devicePixelRatio || 1, mob ? 1.5 : 2);
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const span = (v, a, b) => clamp((v - a) / (b - a));
+const smooth = (t) => t * t * (3 - 2 * t);
+const outCubic = (t) => 1 - Math.pow(1 - t, 3);
+const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const wrapA = (a) => a - TAU * Math.round(a / TAU);
+const lerpA = (a, b, t) => a + wrapA(b - a) * t;
+const hash = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const color = (hex) => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
 
-/** Stringa di trasformazione CSS → Matrix4 di three (asse y capovolto: CSS scende, three sale). */
-const _m = new THREE.Matrix4();
-function cssToMatrix(str, target = _m) {
-  const a = new DOMMatrix(str).toFloat32Array();
-  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) if ((r === 1) !== (c === 1)) a[c * 4 + r] = -a[c * 4 + r];
-  return target.fromArray(a);
-}
-
-function makeRenderer(canvas, { shadows = true } = {}) {
-  const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(DPR);
-  r.outputColorSpace = THREE.SRGBColorSpace;
-  r.toneMapping = THREE.ACESFilmicToneMapping;
-  r.toneMappingExposure = 1.05;
-  r.setClearColor(0x000000, 0);
-  if (shadows) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; }
-  const pm = new THREE.PMREMGenerator(r);
-  const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  pm.dispose();
-  return { r, env };
-}
-
-/** Camera che coincide con `perspective: P` e `perspective-origin: ox oy` su un riquadro w×h. */
-function cssCamera(cam, P, ox, oy, w, h) {
-  const fw = 2 * Math.max(ox, w - ox), fh = 2 * Math.max(oy, h - oy);
-  cam.fov = 2 * Math.atan(fh / 2 / P) * 180 / Math.PI;
-  cam.aspect = fw / fh;
-  cam.near = 10; cam.far = P + 6000;
-  cam.position.set(ox, -oy, P);
-  cam.lookAt(ox, -oy, 0);
-  cam.setViewOffset(fw, fh, fw / 2 - ox, fh / 2 - oy, w, h);
-  cam.updateProjectionMatrix();
-}
-
-function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  // ridisegna quando i font sono pronti (il primo disegno può usare il font di riserva)
-  if (document.fonts) document.fonts.ready.then(() => { draw(c.getContext('2d'), w, h); t.needsUpdate = true; });
-  return t;
-}
-
-/* =========================================================================================
-   LA PILA: dieci lastre di forex stampato (cartoncino espanso spesso), più una bianca
-   ========================================================================================= */
-export function createDeck3D({ host, sheets, urls, onTexture }) {
-  const canvas = document.createElement('canvas');
-  canvas.id = 'gl'; canvas.className = 'deck__gl'; canvas.setAttribute('aria-hidden', 'true');
-  host.prepend(canvas);
-  const { r, env } = makeRenderer(canvas);
+export function createScene(canvas, { projects, flight, method, mobile, pointer }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const dprMax = mobile ? 1.25 : 1.5;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, dprMax));
   const scene = new THREE.Scene();
-  scene.environment = env; scene.environmentIntensity = 0.5;
-  const cam = new THREE.PerspectiveCamera();
-  const sun = new THREE.DirectionalLight(0xffffff, 1.25);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(mob ? 1024 : 2048, mob ? 1024 : 2048);
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.2;
-  scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4da, 0.12));
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.12, 40);
+  const TAN = Math.tan((40 * Math.PI) / 360);
+  let W = 1, H = 1, asp = 1.7;
 
-  // bordo: anima di schiuma bianca leggermente calda, opaca
-  const edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xf3f0e8, roughness: 0.82, sheen: 0.4, sheenRoughness: 0.8, sheenColor: 0xffffff });
-  const loader = new THREE.TextureLoader();
-  const items = sheets.map((s, i) => {
-    const face = s.blank
-      // il foglio bianco diventa la pagina dopo: mentre cresce la sua faccia si accende fino al bianco pieno della pagina
-      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, clearcoat: 0.3, emissive: 0xffffff, emissiveIntensity: 0, toneMapped: false })
-      : new THREE.MeshPhysicalMaterial({ color: 0x111111, roughness: 0.46, clearcoat: 0.55, clearcoatRoughness: 0.32 });
-    const back = new THREE.MeshPhysicalMaterial({ roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.35, color: 0xffffff });
-    back.map = canvasTex(1024, 640, (g, w, h) => {
-      g.fillStyle = s.fg || '#0b0b0b'; g.fillRect(0, 0, w, h);
-      g.fillStyle = s.bg || '#ffffff';
-      if (s.blank) return;
-      g.font = '500 26px "DM Mono", monospace'; g.textBaseline = 'top';
-      g.fillText(`PILA · FOGLIO ${String(i + 1).padStart(2, '0')} DI 10`, 52, 48);
-      g.fillText((s.cat || '').toUpperCase(), 52, h - 74);
-      g.font = '700 150px Archivo, sans-serif'; g.textBaseline = 'alphabetic';
-      try { g.fontStretch = 'condensed'; } catch (e) { /* non supportato */ }
-      const words = (s.name || '').split(' ');
-      words.forEach((wd, k) => g.fillText(wd, 46, h - 120 - (words.length - 1 - k) * 128));
-    });
-    const mesh = new THREE.Mesh(undefined, [edgeMat, edgeMat, edgeMat, edgeMat, face, back]);
-    mesh.matrixAutoUpdate = false; mesh.castShadow = true; mesh.receiveShadow = true; mesh.visible = false;
-    mesh.userData.i = i;
-    scene.add(mesh);
-    const it = { mesh, face, ready: !!s.blank, key: '' };
-    if (s.blank) face.color.set(0xffffff);
-    else if (urls[i]) {
-      loader.load(urls[i], (t) => {
-        t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-        face.map = t; face.color.set(0xffffff); face.needsUpdate = true;
-        r.initTexture(t);
-        it.ready = true; dirty = true;
-        onTexture && onTexture(i);
-      }, undefined, () => { it.ready = true; onTexture && onTexture(i); });
-    }
-    return it;
+  const shared = { fog: { value: color('#FFB300') }, time: { value: 0 }, shadowInk: { value: color('#4a1002') } };
+  const backdrop = makeBackdrop(shared); scene.add(backdrop.mesh);
+  const chips = makeChips(mobile ? 14 : 34, ['#fff6e6', '#ffe08a', '#ff7a45', '#fff6e6', '#ffb27a'], shared);
+  scene.add(chips.mesh);
+
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const texLoader = new THREE.TextureLoader();
+  const load = (url) => new Promise((res) => texLoader.load(url, (t) => {
+    t.anisotropy = Math.min(8, maxAniso); t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.NoColorSpace; res(t);
+  }, undefined, () => res(null)));
+  const canvasTex = (cv) => { const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; return t; };
+
+  // ---------------------------------------------------------------- schede
+  const N = projects.length;
+  const mk = () => ({ x: 0, y: 0, z: -8, rx: 0, ry: 0, rz: 0, s: 1, b: 0, sh: 1, a: 1, bend: 0 });
+  const cards = projects.map((p, i) => {
+    const isM = p.slug === method;
+    const c = makeCard({ edge: p.edge || '#fff4e4', live: !!p.loop, steps: isM, shared });
+    scene.add(c.shadow, c.root);
+    return { ...c, i, p, cur: null, open: 0, pick: 0, spin: 0, video: null, vid: 0, rate: 7 + hash(i, 3) * 5, ph: null, view: mk(), hover: 0 };
   });
+  const phones = projects.map((p, i) => {
+    const c = makeCard({ kind: 'phone', edge: '#2b2230', shared });
+    c.root.visible = c.shadow.visible = false; scene.add(c.shadow, c.root);
+    return { ...c, i, cur: null, rate: 8, asked: false, amt: 0 };
+  });
+  const askPhone = (i) => { const f = phones[i]; if (f.asked) return f.asked; return (f.asked = load(`media/siti/${projects[i].slug}-tel.webp`).then((t) => { if (t) { f.u.tMap.value = t; renderer.initTexture(t); } f.ready = true; })); };
 
-  // tavolo dell'apertura: riceve solo l'ombra (la pagina bianca resta il tavolo)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.22, transparent: true }));
-  floor.matrixAutoUpdate = false; floor.receiveShadow = true; floor.visible = false;
-  scene.add(floor);
-
-  let dirty = true, V = null, rigKey = '', floorKey = '';
-  const rig = new THREE.Matrix4(), tmp = new THREE.Matrix4();
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-
-  function setView({ vw, vh, P, ox, oy, W, H, T }) {
-    V = { vw, vh, P, ox, oy, W, H, T };
-    r.setSize(vw, vh, false);
-    cssCamera(cam, P, ox, oy, vw, vh);
-    cam.updateMatrixWorld();
-    const g = new RoundedBoxGeometry(W, H, T, 3, Math.min(T * 0.42, 6));
-    g.translate(W / 2, -H / 2, -T / 2);     // origine come in CSS: spigolo alto-sinistro della faccia, faccia a z = 0
-    items.forEach((it) => { if (it.mesh.geometry) it.mesh.geometry.dispose(); it.mesh.geometry = g; });
-    floor.geometry.dispose();
-    floor.geometry = new THREE.PlaneGeometry(W * 3.2, H * 4).translate(W / 2, -H * 0.9, -T - 0.5);
-    // luce dall'alto a sinistra, davanti: l'ombra cade in basso a destra, dietro ai fogli
-    sun.position.set(vw * 0.5 - 900, -vh * 0.5 + 1300, 1800);
-    sun.target.position.set(vw * 0.5, -vh * 0.5, -300);
-    const S = Math.max(vw, vh) * 1.05;
-    Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 100, far: 6000 });
-    sun.shadow.camera.updateProjectionMatrix();
-    rigKey = ''; items.forEach((it) => { it.key = ''; });
-    dirty = true;
+  function backTexture(p) {
+    const cv = document.createElement('canvas'); cv.width = 800; cv.height = 500;
+    const g = cv.getContext('2d');
+    g.fillStyle = p.color; g.fillRect(0, 0, 800, 500);
+    g.fillStyle = p.on;
+    let fs = 190; g.font = `800 ${fs}px "Funnel Display", sans-serif`;
+    while (g.measureText(p.name).width > 690 && fs > 40) { fs -= 4; g.font = `800 ${fs}px "Funnel Display", sans-serif`; }
+    g.textBaseline = 'alphabetic'; g.fillText(p.name, 50, 440);
+    g.font = '500 34px "Funnel Sans", sans-serif'; g.fillText(p.what, 54, 86);
+    [0, 1, 2].forEach((k) => { g.globalAlpha = 1 - k * 0.28; g.beginPath(); g.roundRect(668, 88 - k * 18, 78, 12, 5); g.fill(); });
+    return canvasTex(cv);
   }
 
-  /** frame: rig = stringa CSS del contenitore (origine al centro), list[i] = stringa CSS del foglio o null. */
-  function frame(rigTf, list, floorTf, floorOp, blankK = 0) {
-    if (!V) return;
-    const bf = items[items.length - 1].face;
-    if (Math.abs(bf.emissiveIntensity - blankK) > 0.001) { bf.emissiveIntensity = blankK; dirty = true; }
-    const { vw, vh, W, H } = V;
-    if (rigTf !== rigKey) {
-      rigKey = rigTf;
-      cssToMatrix(`translate(${vw / 2}px, ${vh / 2}px) ${rigTf} translate(${-vw / 2}px, ${-vh / 2}px)`, rig);
-      items.forEach((it) => { it.key = ''; }); floorKey = ''; dirty = true;
-    }
-    const bx = vw / 2 - W / 2;
-    list.forEach((tf, i) => {
-      const it = items[i];
-      const vis = !!tf && it.ready;
-      if (it.mesh.visible !== vis) { it.mesh.visible = vis; dirty = true; }
-      if (!vis || tf === it.key) return;
-      it.key = tf;
-      cssToMatrix(`translate(${bx + W / 2}px, ${H}px) ${tf} translate(${-W / 2}px, ${-H}px)`, tmp);
-      // in CSS la scatola parte da (bx, 0): la traslazione sopra porta l'origine al centro del bordo inferiore
-      it.mesh.matrix.multiplyMatrices(rig, tmp);
-      it.mesh.matrixWorldNeedsUpdate = true;
-      dirty = true;
-    });
-    const fv = floorOp > 0.002;
-    if (floor.visible !== fv) { floor.visible = fv; dirty = true; }
-    if (fv) {
-      const k = floorTf + floorOp.toFixed(3);
-      if (k !== floorKey) {
-        floorKey = k; floor.material.opacity = floorOp;
-        cssToMatrix(`translate(${bx + W / 2}px, ${H}px) ${floorTf} translate(${-W / 2}px, ${-H}px)`, tmp);
-        floor.matrix.multiplyMatrices(rig, tmp); floor.matrixWorldNeedsUpdate = true; dirty = true;
-      }
-    }
-    if (dirty) { dirty = false; r.render(scene, cam); }
-  }
+  // ---------------------------------------------------------------- posizioni relative allo schermo
+  const halfH = (d) => d * TAN, halfW = (d) => d * TAN * asp;
+  /** Mette la scheda nel punto (nx, ny) dello schermo, a distanza d, larga `w` volte lo schermo. */
+  const at = (o, nx, ny, d, w) => { o.x = nx * halfW(d); o.y = ny * halfH(d); o.z = -d; if (w) o.s = (w * halfW(d) * 2) / CARD_W; return o; };
 
-  function pick(cx, cy) {
-    const b = canvas.getBoundingClientRect();
-    ndc.set(((cx - b.left) / b.width) * 2 - 1, -((cy - b.top) / b.height) * 2 + 1);
-    ray.setFromCamera(ndc, cam);
-    const hit = ray.intersectObjects(items.map((it) => it.mesh).filter((m) => m.visible), false)[0];
-    return hit ? hit.object.userData.i : -1;
-  }
-  /** riquadro a schermo della faccia del foglio i (per far nascere l'interfaccia dai suoi bordi) */
-  function rect(i) {
-    const it = items[i];
-    if (!V || !it || !it.mesh.visible) return null;
-    const b = canvas.getBoundingClientRect();
-    const xs = [], ys = [];
-    [[0, 0], [V.W, 0], [0, -V.H], [V.W, -V.H]].forEach(([x, y]) => {
-      const q = new THREE.Vector3(x, y, 0).applyMatrix4(it.mesh.matrix).project(cam);
-      xs.push(b.left + (q.x + 1) / 2 * b.width); ys.push(b.top + (1 - q.y) / 2 * b.height);
-    });
-    const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
-    return { left, right, top, bottom, width: right - left, height: bottom - top };
-  }
-  return { canvas, items, cam, scene, r, setView, frame, pick, rect, invalidate: () => { dirty = true; } };
-}
+  const S = { stage: 0, hero: 0, fly: 0, wall: 0, wallV: 0, helix: 0, svc: 0, step: 0, crown: 0, intro: 0, t: 0, veil: 0 };
+  const state = S;
 
-/* =========================================================================================
-   LA MONETA del Metodo: un quadrato nero spesso fatto di cinque strati pastello, con due facce stampate
-   ========================================================================================= */
-export function createCoin3D({ host }) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'metodo__gl'; canvas.setAttribute('aria-hidden', 'true');
-  host.appendChild(canvas);
-  const { r, env } = makeRenderer(canvas);
-  const scene = new THREE.Scene();
-  scene.environment = env; scene.environmentIntensity = 0.9;
-  const cam = new THREE.PerspectiveCamera();
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 1;
-  scene.add(sun, sun.target);
-  const coin = new THREE.Group(); coin.matrixAutoUpdate = false; scene.add(coin);
-  const pastel = [0xc9b8ff, 0xa8f0c6, 0xff9fd6, 0x8fd3ff, 0xff8a3d];
-  const faceCv = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = c.height = 1024; return c; });
-  const faceTex = faceCv.map((c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
-  const faceMat = faceTex.map((t) => new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.18 }));
-  const blankMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.4, clearcoat: 0.5, emissive: 0xffffff, emissiveIntensity: 0, toneMapped: false });
-  const plateEdge = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0b, roughness: 0.35, clearcoat: 0.6 });
-  let parts = [], corners = [], plates = [], floor, CS = 0;
-  function drawFace(k, num, name, blank) {
-    const c = faceCv[k], g = c.getContext('2d'), w = c.width;
-    g.fillStyle = blank ? '#ffffff' : '#0b0b0b'; g.fillRect(0, 0, w, w);
-    if (!blank) {
-      g.fillStyle = '#ffffff'; g.font = '400 44px "DM Mono", monospace'; g.textBaseline = 'top';
-      g.fillText(num, 80, 80);
-      g.font = '600 172px Archivo, sans-serif'; g.textBaseline = 'alphabetic';
-      try { g.fontStretch = 'condensed'; } catch (e) { /* */ }
-      g.fillText(name, 72, w - 84);
-    }
-    faceTex[k].needsUpdate = true;
-  }
-  function build(cs) {
-    CS = cs;
-    [...parts, ...corners, ...plates].forEach((m) => { coin.remove(m); m.geometry.dispose(); });
-    parts = []; corners = []; plates = [];
-    const t = cs * 0.022;     // spessore di uno strato
-    pastel.forEach((col, i) => {
-      const m = new THREE.Mesh(new RoundedBoxGeometry(cs * 0.985, cs * 0.985, t, 2, t * 0.4), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.55, sheen: 0.5, sheenColor: 0xffffff }));
-      m.position.z = (i - 2) * t; m.castShadow = true; m.receiveShadow = true; coin.add(m); parts.push(m);
-    });
-    // piastre nere davanti e dietro, con la faccia stampata
-    [1, -1].forEach((s, k) => {
-      const g = new RoundedBoxGeometry(cs, cs, t * 0.9, 3, t * 0.4);
-      const mats = [plateEdge, plateEdge, plateEdge, plateEdge, k === 0 ? faceMat[0] : plateEdge, k === 0 ? plateEdge : faceMat[1]];
-      const m = new THREE.Mesh(g, mats);
-      m.position.z = s * (2.5 * t + t * 0.45); m.castShadow = true; m.receiveShadow = true; coin.add(m); plates.push(m);
-    });
-    const cc = [[-1, 1, 0x8fd3ff, 1], [1, 1, 0xff9fd6, 1], [-1, -1, 0xc9b8ff, -1], [1, -1, 0xff8a3d, -1]];
-    cc.forEach(([x, y, col, z]) => {
-      const s = cs * 0.13;
-      const m = new THREE.Mesh(new RoundedBoxGeometry(s, s, s * 0.5, 2, s * 0.12), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.5, clearcoat: 0.3 }));
-      m.userData.p = new THREE.Vector3(x * (cs / 2), y * (cs / 2), z * 54);
-      m.castShadow = true; coin.add(m); corners.push(m);
-    });
-    if (floor) { scene.remove(floor); floor.geometry.dispose(); }
-    floor = new THREE.Mesh(new THREE.PlaneGeometry(cs * 4, cs * 2.4), new THREE.ShadowMaterial({ opacity: 0.2, transparent: true }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, -cs * 0.68, 0); floor.receiveShadow = true; scene.add(floor);
-    sun.position.set(-cs * 0.6, cs * 2.4, cs * 1.4); sun.target.position.set(0, 0, 0);
-    const S = cs * 1.6;
-    Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 10, far: cs * 8 });
-    sun.shadow.camera.updateProjectionMatrix();
-  }
-  let view = null;
-  function setView({ w, h, cx, cy, cs, P = 1100 }) {
-    view = { w, h, cx, cy };
-    r.setSize(w, h, false);
-    cssCamera(cam, P, cx, cy, w, h);
-    cam.position.set(0, 0, P); cam.lookAt(0, 0, 0);
-    const fw = 2 * Math.max(cx, w - cx), fh = 2 * Math.max(cy, h - cy);
-    cam.setViewOffset(fw, fh, fw / 2 - cx, fh / 2 - cy, w, h); cam.updateProjectionMatrix();
-    if (Math.abs(cs - CS) > 1) build(cs);
-  }
-  let key = '';
-  function frame(tf, cornerK, floorK, blankK) {
-    const kk = tf + cornerK.toFixed(3) + floorK.toFixed(3) + blankK.toFixed(3) + faceV;
-    if (kk === key) return;
-    key = kk;
-    cssToMatrix(tf, coin.matrix); coin.matrixWorldNeedsUpdate = true;
-    corners.forEach((m) => { m.position.copy(m.userData.p); m.scale.setScalar(Math.max(0.001, cornerK)); m.visible = cornerK > 0.01; });
-    if (floor) floor.material.opacity = 0.2 * floorK;
-    blankMat.emissiveIntensity = blankK;
-    r.render(scene, cam);
-  }
-  let faceV = 0;
-  function setFace(k, num, name, blank) {
-    faceV++;
-    drawFace(k, num, name, blank);
-    if (plates[k]) { const mats = plates[k].material; mats[k === 0 ? 4 : 5] = blank ? blankMat : faceMat[k]; }
-  }
-  return { canvas, setView, frame, setFace };
-}
-
-/* =========================================================================================
-   L'OROLOGIO di Ora: disco nero spesso con smusso, tacche in rilievo, anello lilla, lancette a tre altezze
-   ========================================================================================= */
-export function createClock3D({ host }) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'disc__gl'; canvas.setAttribute('aria-hidden', 'true');
-  host.appendChild(canvas);
-  const { r, env } = makeRenderer(canvas);
-  r.setPixelRatio(Math.min(DPR, 1.5));     // il canvas è grande il doppio del disco: basta una densità più bassa
-  const scene = new THREE.Scene();
-  scene.environment = env; scene.environmentIntensity = 0.45;
-  const cam = new THREE.PerspectiveCamera(24, 1, 1, 100);
-  cam.position.set(0, 0, 9.6); cam.lookAt(0, 0, 0);
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-  sun.position.set(-3.2, 4.2, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
-  Object.assign(sun.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 1, far: 20 });
-  scene.add(sun);
-  const clock = new THREE.Group(); scene.add(clock);
-  // disco: profilo tornito con smusso arrotondato sul bordo
-  const R = 1, Hd = 0.16, b = 0.05;
-  const prof = [new THREE.Vector2(0, -Hd / 2), new THREE.Vector2(R - b, -Hd / 2)];
-  for (let k = 0; k <= 8; k++) { const a = -Math.PI / 2 + (k / 8) * Math.PI; prof.push(new THREE.Vector2(R - b + Math.cos(a) * b, Math.sin(a) * (Hd / 2))); }
-  prof.push(new THREE.Vector2(0, Hd / 2));
-  const discG = new THREE.LatheGeometry(prof, 96); discG.rotateX(Math.PI / 2);
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0b, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 });
-  const disc = new THREE.Mesh(discG, black); disc.castShadow = true; disc.receiveShadow = true; clock.add(disc);
-  // tacche: 60, in rilievo sul piano del disco (le quarte arancio)
-  const ticks = new THREE.Group(); clock.add(ticks);
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.4 });
-  const orange = new THREE.MeshPhysicalMaterial({ color: 0xff8a3d, roughness: 0.45, clearcoat: 0.3 });
-  // due InstancedMesh (48 tacche bianche, 12 arancio): due chiamate di disegno invece di sessanta
-  const tW = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, 0.09, 0.02), white, 48);
-  const tQ = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.09, 0.03), orange, 12);
-  const o3 = new THREE.Object3D();
-  for (let i = 0, w = 0, q = 0; i < 60; i++) {
-    const a = (i / 60) * Math.PI * 2;
-    o3.position.set(Math.sin(a) * 0.87, Math.cos(a) * 0.87, Hd / 2 + 0.01); o3.rotation.set(0, 0, -a); o3.updateMatrix();
-    if (i % 5 === 0) tQ.setMatrixAt(q++, o3.matrix); else tW.setMatrixAt(w++, o3.matrix);
-  }
-  ticks.add(tW, tQ);
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 72).rotateX(Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xc9b8ff, roughness: 0.55 }));
-  ring.position.z = Hd / 2 + 0.03; ring.castShadow = true; ring.receiveShadow = true; clock.add(ring);
-  const hand = (w, l, z, mat) => {
-    const piv = new THREE.Group(); piv.position.z = z;
-    const m = new THREE.Mesh(new RoundedBoxGeometry(w, l, 0.025, 2, Math.min(w, 0.025) * 0.45), mat);
-    m.position.y = l / 2 - w * 0.4; m.castShadow = true; piv.add(m); clock.add(piv); return piv;
+  // 0 · NUVOLA (hero). nx, ny, distanza, imbardata, rollio
+  const HERO_D = [
+    [0.47, -0.03, 4.15, -0.28, 0.05], [0.95, -0.66, 3.9, -0.42, -0.10], [0.22, -0.94, 4.9, -0.10, 0.10], [0.90, 0.58, 5.6, -0.34, 0.12],
+    [0.37, 0.60, 6.6, -0.12, -0.08], [-0.86, -1.36, 3.4, 0.40, 0.12], [-0.26, -1.04, 6.6, 0.2, -0.12], [-0.30, 1.06, 5.6, 0.30, -0.10],
+    [1.12, -0.02, 8.6, -0.5, 0.05], [0.62, -0.60, 9.5, -0.2, 0.2], [0.66, 0.50, 11.0, 0.1, 0.15], [-1.12, 0.16, 8.0, 0.5, 0.08],
+  ];
+  const HERO_M = [
+    [0.12, -0.31, 5.7, -0.26, 0.05], [0.86, -0.66, 6.2, -0.40, -0.12], [-0.70, -0.60, 5.7, 0.30, 0.10], [0.20, -0.92, 4.9, -0.12, -0.06],
+    [1.0, 0.02, 9.5, -0.3, 0.14], [-1.12, -0.12, 8.6, 0.4, -0.1], [-0.92, -1.0, 9.0, 0.2, 0.1], [0.75, 0.97, 8.4, -0.3, 0.12],
+    [-0.8, 1.02, 9.4, 0.3, -0.12], [1.1, -1.0, 9.6, -0.2, 0.2], [0.1, 1.08, 12.0, 0.1, 0.1], [-0.2, -0.62, 12.5, 0.2, 0.0],
+  ];
+  const heroPose = (o, i, t) => {
+    const L = (mobile ? HERO_M : HERO_D)[i % 12];
+    at(o, L[0], L[1], L[2]);
+    const f = 0.5 + hash(i, 1) * 0.5, k = hash(i, 2) * TAU;
+    o.y += Math.sin(t * f * 0.9 + k) * 0.075; o.x += Math.cos(t * f * 0.6 + k) * 0.04;
+    o.rx = Math.sin(t * f * 0.7 + k) * 0.06 - 0.04; o.ry = L[3] + Math.cos(t * f * 0.5 + k) * 0.08; o.rz = L[4] + Math.sin(t * f * 0.4 + k) * 0.03;
+    o.s = 1; o.focus = mobile ? 5.6 : 4.5; o.range = mobile ? 5.5 : 5; o.sh = 1; o.a = 1; o.bend = 0;
+    // uscendo dalla hero la nuvola avanza verso la camera
+    const e = S.hero * S.hero; o.z += e * 2.2; o.x *= 1 + e * 0.5; o.y *= 1 + e * 0.35;
+    return o;
   };
-  const hH = hand(0.08, 0.36, Hd / 2 + 0.09, new THREE.MeshPhysicalMaterial({ color: 0x0b0b0b, roughness: 0.4, clearcoat: 0.5 }));
-  const hM = hand(0.05, 0.6, Hd / 2 + 0.13, white);
-  const hS = hand(0.018, 0.76, Hd / 2 + 0.17, orange);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.07, 40).rotateX(Math.PI / 2), white);
-  cap.position.z = Hd / 2 + 0.2; cap.castShadow = true; clock.add(cap);
-  // la pagina dietro: riceve l'ombra del disco
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.16, transparent: true }));
-  wall.position.z = -0.42; wall.receiveShadow = true; scene.add(wall);
-  const T = { h: 0, m: 0, s: 0 };
-  function setSize(px) { r.setSize(px, px, false); }
-  function setTime(h, m, s) { T.h = h; T.m = m; T.s = s; }
-  /** rx, ry in gradi (inclinazione), tick = rotazione corona, wind = giri extra delle lancette, k = presenza dei dettagli */
-  let key = '';
-  function frame({ rx, ry, tick, wind, k }) {
-    const kk = [rx, ry, tick, wind, k].map((v) => v.toFixed(2)).join() + T.s + T.m;
-    if (kk === key) return;            // si ridisegna solo se qualcosa è cambiato
-    key = kk;
-    clock.rotation.set(rx * Math.PI / 180, ry * Math.PI / 180, 0);
-    ticks.rotation.z = -tick * Math.PI / 180;
-    const w = wind * Math.PI / 180;
-    hH.rotation.z = -(((T.h % 12) * 30 + T.m * 0.5) * Math.PI / 180) - w;
-    hM.rotation.z = -((T.m * 6 + T.s * 0.1) * Math.PI / 180) - w;
-    hS.rotation.z = -((T.s * 6) * Math.PI / 180) - w;
-    const v = k > 0.01;
-    [ticks, ring, hH, hM, hS, cap].forEach((o) => { o.visible = v; o.scale.setScalar(Math.max(0.001, k)); });
-    wall.material.opacity = 0.16 * k;
-    r.render(scene, cam);
+
+  // 1 · VOLO: le schede scelte arrivano una alla volta, le altre scorrono sullo sfondo
+  const rank = new Map(flight.map((s, k) => [projects.findIndex((p) => p.slug === s), k]));
+  const others = projects.map((_, i) => i).filter((i) => !rank.has(i));
+  const stepF = (f) => { const b = Math.floor(f), r = f - b; return b + smooth(span(r, 0.22, 0.78)); };
+  const flyPose = (o, i, t) => {
+    const f = stepF(S.fly);
+    if (rank.has(i)) {
+      const k = rank.get(i), rel = k - f, side = mobile ? 0 : (k % 2 ? -1 : 1);
+      const D0 = mobile ? 5.0 : 3.1;
+      if (rel >= 0) {
+        const d = D0 + rel * 3.6;
+        at(o, mobile ? 0 : side * 0.40, mobile ? 0.30 : 0.02, D0, mobile ? 0.86 : 0.52);
+        const e = Math.min(rel, 1);
+        o.x = lerp(o.x, -side * 1.15 * Math.cos(Math.PI * Math.max(0, rel - 1)) + Math.sin(k * 2.1) * 0.2, smooth(e)) + 0;
+        o.y = lerp(o.y, (k % 3 === 1 ? (mobile ? 1.7 : -1.45) : 1.2), smooth(e)) + (rel > 1 ? Math.cos(k * 2.3) * (rel - 1) * 0.5 : 0);
+        o.z = -d; o.s = lerp(o.s, 1.15, smooth(e));
+        o.ry = lerp(-side * 0.24, side * 0.7 + Math.sin(k) * 0.5, smooth(e)); o.rz = lerp(side * 0.02, Math.sin(k * 3.3) * 0.28, smooth(e)); o.rx = lerp(0.02, 0.25, smooth(e));
+      } else { // passa accanto alla camera
+        const e = Math.min(-rel, 1.6), sd = mobile ? (k % 2 ? -1 : 1) : side;
+        at(o, mobile ? 0 : side * 0.40, mobile ? 0.30 : 0.02, D0, mobile ? 0.86 : 0.52);
+        o.x += sd * e * (mobile ? 2.2 : 2.6); o.y += e * (mobile ? 0.9 : 0.35); o.z += e * (D0 + 0.4);
+        o.ry = -side * 0.24 - sd * e * 0.9; o.rz = sd * e * 0.22; o.rx = 0.02;
+      }
+      o.y += Math.sin(t * 0.8 + k) * 0.025;
+      o.focus = D0; o.range = 6.5;
+    } else {
+      const j = others.indexOf(i), z = ((j * 2.9 + 40 - f * 2.4) % (others.length * 2.9));
+      const d = 8 + z * 0.55, a = j * 2.4;
+      at(o, Math.cos(a) * 0.9, (mobile ? 0.66 : Math.sin(a) >= 0 ? 0.56 : -0.80) + Math.sin(a) * 0.14, d);
+      o.s = 1; o.rx = Math.sin(t * 0.3 + j) * 0.2; o.ry = Math.cos(a) * -0.5; o.rz = Math.sin(a * 2 + t * 0.12) * 0.3; o.focus = 3.1; o.range = 6;
+    }
+    o.sh = 0.7; o.a = 1; o.bend = 0; return o;
+  };
+
+  // 2 · MURO curvo: anello attorno a chi guarda, con le schede filtrate in fila davanti
+  let order = projects.map((_, i) => i), shown = order.length;
+  const wallSlot = (i) => order.indexOf(i);
+  const wallPose = (o, i, t) => {
+    let slot = wallSlot(i);
+    if (slot < shown) {
+      let rel = slot - S.wall;
+      if (shown === N) rel -= N * Math.round(rel / N);
+      const R = mobile ? 4.6 : 4.5, st = mobile ? 0.33 : 0.41, a = rel * st;
+      const near = Math.exp(-rel * rel * 2.2);
+      o.x = Math.sin(a) * R; o.z = -Math.cos(a) * R + near * (mobile ? 0.25 : 1.12); o.y = (mobile ? 0.30 : -0.02 + (1 - near) * 0.06) + Math.sin(t * 0.7 + i) * 0.015;
+      o.ry = -a; o.rx = 0; o.rz = 0; o.s = mobile ? 0.80 : 1.0; o.sh = 0.9;
+      if (Math.abs(rel) > 3.6) o.s *= 0.98;
+      o.focus = 4.2; o.range = 9; o.bend = 0.05; o.a = 1;
+    } else { // escluse dal filtro: mazzo lontano, in alto
+      const k = slot - shown, m = N - shown;
+      at(o, lerp(-0.95, 0.95, m > 1 ? k / (m - 1) : 0.5), (mobile ? 0.28 : 0.02) + (k % 2 ? 0.13 : -0.13), mobile ? 14 : 11 + (k % 3));
+      o.rx = 0.2; o.ry = Math.sin(t * 0.4 + k) * 0.3; o.rz = (k % 2 ? 1 : -1) * 0.1; o.s = 1; o.focus = 3.8; o.range = 11; o.sh = 0.4; o.a = 0.9; o.bend = 0;
+    }
+    return o;
+  };
+
+  // 3 · SPIRALE, con la scheda dell'esempio in primo piano
+  let svcCards = [0, 1, 2, 3];
+  const helixPose = (o, i, t) => {
+    const k = S.svc;
+    const lead = svcCards[k];
+    if (i === lead) {
+      at(o, mobile ? 0.0 : 0.44, mobile ? 0.42 : 0.03, mobile ? 4.6 : 3.7, mobile ? 0.80 : 0.46);
+      o.ry = mobile ? -0.1 : -0.26; o.rx = 0.03; o.rz = 0.02; o.y += Math.sin(t * 0.8) * 0.02; o.sh = 1.2;
+    } else {
+      const a = i * 0.72 + S.helix * 5.2 + t * 0.06, R = mobile ? 1.5 : 2.3;
+      const cx = (mobile ? 0.0 : 0.46) * halfW(8.2);
+      o.x = cx + Math.sin(a) * R; o.z = -8.2 + Math.cos(a) * R; o.y = (((i * 0.72 + S.helix * 4) % (N * 0.72)) - N * 0.36) * (mobile ? 0.28 : 0.6) + (mobile ? 1.35 : -0.1);
+      o.ry = a; o.rx = 0.05; o.rz = 0.10; o.s = 0.92; o.sh = 0.6;
+    }
+    o.focus = mobile ? 4.6 : 4.0; o.range = 7; o.a = 1; o.bend = 0; return o;
+  };
+
+  // 4 · MAZZO: la scheda del metodo davanti, le altre impilate dietro
+  const mIdx = projects.findIndex((p) => p.slug === method);
+  const deckPose = (o, i, t) => {
+    const D = mobile ? 4.8 : 3.9;
+    at(o, mobile ? 0 : 0.36, mobile ? 0.36 : -0.06, D, mobile ? 0.86 : 0.54);
+    o.ry = mobile ? -0.06 : -0.2 + Math.sin(t * 0.4) * 0.02; o.rx = 0.05; o.rz = 0.0;
+    if (i !== mIdx) {
+      const k = 1 + ((i - mIdx + N) % N);
+      o.y += k * 0.078 + 0.03; o.z -= k * 0.23; o.x += k * 0.012; o.s *= 1; o.rx = 0.05 - 0.012 * k; o.rz = (hash(i, 7) - 0.5) * 0.05;
+      o.a = 1;
+    }
+    o.sh = 0.8; o.focus = D; o.range = 5.5; o.bend = 0; return o;
+  };
+
+  // 5 · CORONA: tutte in orbita attorno alla domanda finale
+  const crownPose = (o, i, t) => {
+    const a = (i / N) * TAU + t * 0.09 + S.crown * 1.2;
+    const d = (mobile ? 12 : 7.6) + Math.sin(a) * 2.4;
+    at(o, mobile ? Math.cos(a) * 1.0 : 0.62 + Math.cos(a) * 0.46, mobile ? 0.64 + Math.sin(a) * 0.19 : -0.10 + Math.sin(a) * 0.72, d);
+    o.ry = Math.cos(a) * -0.5; o.rx = Math.sin(a) * 0.18; o.rz = Math.cos(a) * 0.16; o.s = 1.05; o.sh = 0.8; o.focus = 5; o.range = 7; o.a = 1; o.bend = 0;
+    return o;
+  };
+  const pickPose = (o, t) => {
+    at(o, mobile ? 0 : 0.45, mobile ? 0.56 : 0.04, mobile ? 4.6 : 3.4, mobile ? 0.76 : 0.47);
+    o.ry = mobile ? -0.08 : -0.24; o.rx = 0.03; o.rz = 0.02; o.y += Math.sin(t * 0.8) * 0.02; o.focus = 3.4; o.range = 7; o.sh = 1.2; o.a = 1; o.bend = 0; return o;
+  };
+
+  const FIG = [heroPose, flyPose, wallPose, helixPose, deckPose, crownPose];
+
+  // scheda aperta: posizione letta dagli spazi HTML, così testo e 3D sono sempre allineati
+  let openSlot = null, phoneSlot = null;
+  const slotPose = (o, r, d) => { at(o, ((r.x + r.w / 2) / W) * 2 - 1, 1 - ((r.y + r.h / 2) / H) * 2, d, r.w / W); return o; };
+
+  const A = mk(), B = mk(), O = mk(), Pp = mk();
+  const keys = ['x', 'y', 'z', 's', 'b', 'sh', 'a', 'bend'];
+  const mix = (o, a, b, t) => { for (const k of keys) o[k] = lerp(a[k], b[k], t); o.rx = lerpA(a.rx, b.rx, t); o.ry = lerpA(a.ry, b.ry, t); o.rz = lerpA(a.rz, b.rz, t); return o; };
+  const blurOf = (o) => clamp((Math.abs(-o.z - o.focus) - 0.5) / o.range);
+
+  // ---------------------------------------------------------------- mazzo di partenza (ingresso)
+  const introPose = (o, i) => {
+    at(o, mobile ? 0 : 0.18, mobile ? -0.62 : -0.62, 5.2);
+    o.y += i * 0.05; o.rx = -1.12; o.ry = 0; o.rz = (hash(i, 9) - 0.5) * 0.16; o.s = mobile ? 0.8 : 1; return o;
+  };
+
+  let pickI = -1, openI = -1, t0 = 0, first = true;
+  const pal = { a: color('#FFC21A'), b: color('#FF8A1F'), ta: color('#FFC21A'), tb: color('#FF8A1F') };
+  const openPal = { a: color('#fff'), b: color('#fff') };
+  const tmpC = new THREE.Color(), tmpD = new THREE.Color();
+
+  function compose(c, i, t, dt) {
+    const st = S.stage, base = Math.min(FIG.length - 1, Math.floor(st)), fr = st - base;
+    FIG[base](A, i, t); A.b = blurOf(A);
+    let o = A;
+    if (fr > 0.0005 && base + 1 < FIG.length) {
+      const e = inOut(span(fr, hash(i, 5) * 0.28, 0.72 + hash(i, 5) * 0.28));
+      FIG[base + 1](B, i, t); B.b = blurOf(B);
+      mix(c.view, A, B, e); o = c.view;
+      const arc = Math.sin(e * Math.PI);
+      o.y += arc * (hash(i, 11) - 0.35) * 0.9; o.z -= arc * 1.1 * hash(i, 12); o.rx += arc * (hash(i, 13) - 0.5) * 0.9; o.rz += arc * (hash(i, 14) - 0.5) * 0.8;
+    } else { Object.assign(c.view, A); o = c.view; }
+    if (c.pick > 0.001) { pickPose(B, t); B.b = 0; mix(o, { ...o }, B, inOut(c.pick)); }
+    // ingresso: lancio del mazzo in aria
+    if (S.intro < 1) {
+      const e0 = span(S.intro, (i / N) * 0.36, (i / N) * 0.36 + 0.64), e = outCubic(e0);
+      introPose(B, i); B.b = 0.05; B.sh = 0.3; B.a = 1; B.bend = 0;
+      const h = { ...o }; mix(o, B, h, e);
+      const arc = Math.sin(Math.min(1, e0 * 1.05) * Math.PI);
+      o.y += arc * (0.8 + hash(i, 15) * 0.9); o.z += arc * 0.7; c.spin = (1 - e) * (hash(i, 16) > 0.5 ? 1 : -1) * TAU * 0.75; c.tw = (1 - e) * (hash(i, 17) - 0.5) * 3;
+    } else { c.spin = 0; c.tw = 0; }
+    // smorzamento: ogni scheda ha il suo peso
+    const cur = c.cur;
+    if (!cur || first || S.intro < 1) { c.cur = Object.assign(cur || mk(), o); } else {
+      const k = 1 - Math.exp(-dt * c.rate * (S.snap || 1));
+      for (const q of keys) cur[q] += (o[q] - cur[q]) * k;
+      cur.rx += wrapA(o.rx - cur.rx) * k; cur.ry += wrapA(o.ry - cur.ry) * k; cur.rz += wrapA(o.rz - cur.rz) * k;
+    }
   }
-  return { canvas, setSize, setTime, frame };
+
+  const px = { x: 0, y: 0 };
+  function place(c, o, spinY, twist) {
+    const r = c.root, d = -o.z, par = clamp(6 / Math.max(d, 1.5), 0.25, 2.2) * (mobile ? 0.03 : 0.055);
+    r.position.set(o.x - px.x * par, o.y + px.y * par, o.z);
+    r.rotation.set(o.rx + px.y * 0.07 + (twist || 0), o.ry + px.x * 0.11 + spinY, o.rz);
+    r.scale.setScalar(o.s);
+    r.visible = o.z < -0.15 && o.a > 0.01;
+  }
+
+  function frame(dt) {
+    dt = Math.min(dt, 0.1);
+    S.t += dt; const t = S.t; shared.time.value = t;
+    px.x += (pointer.x - px.x) * (1 - Math.exp(-dt * 5)); px.y += (pointer.y - px.y) * (1 - Math.exp(-dt * 5));
+    // colori
+    pal.a.lerp(pal.ta, 1 - Math.exp(-dt * 4)); pal.b.lerp(pal.tb, 1 - Math.exp(-dt * 4));
+    const ov = Math.max(...cards.map((c) => c.open));
+    tmpC.copy(pal.a).lerp(openPal.a, smooth(ov)); tmpD.copy(pal.b).lerp(openPal.b, smooth(ov));
+    backdrop.u.uA.value.copy(tmpC); backdrop.u.uB.value.copy(tmpD);
+    shared.fog.value.copy(tmpC).lerp(tmpD, 0.5);
+    backdrop.u.uL.value.set((mobile ? 0.0 : 0.35) + px.x * 0.25, 0.15 - px.y * 0.2); backdrop.u.uGlow.value = 0.42 * (1 - ov * 0.7);
+    chips.u.uTravel.value += (S.stage * 5 + S.fly * 1.6 - chips.u.uTravel.value) * (1 - Math.exp(-dt * 6));
+    chips.u.uBurst.value = S.intro; chips.u.uOp.value = 1 - ov;
+
+    for (let i = 0; i < N; i++) {
+      const c = cards[i];
+      c.pick += ((i === pickI ? 1 : 0) - c.pick) * (1 - Math.exp(-dt * 5));
+      compose(c, i, t, dt);
+      let o = c.cur, spin = c.spin, blur, dim = 0;
+      if (c.open > 0.0005 && openSlot) {
+        const e = inOut(c.open);
+        slotPose(B, openSlot, 3.4); B.b = 0; B.sh = 1; B.a = 1; B.bend = 0; B.rx = 0.0; B.ry = mobile ? 0 : 0.10; B.rz = 0;
+        mix(O, o, B, e); O.z += Math.sin(e * Math.PI) * 0.35; spin += (e < 1 ? e * TAU : 0); o = O;
+        blur = o.b;
+      } else { blur = clamp(o.b + ov * 0.55); dim = ov * 0.35; }
+      place(c, o, spin, c.tw);
+      const d = -o.z, near = clamp((1.5 - d) / 1.2);
+      blur = Math.max(blur, near * 0.9);
+      const fog = clamp((d - 6) / 13) * 0.75 * (1 - c.open);
+      c.set(blur, fog, dim, o.a * (1 - ov * (i === openI || c.open > 0.02 ? 0 : 0.92)) * (1 - span(1.05 - d, 0, 0.6)), o.bend);
+      c.setShadow(0.42, 0.12 + blur * 0.3, 0.30 * o.sh * (1 - fog) * (1 - near) * (1 - ov * (c.open > 0.5 ? 0.35 : 1)) * o.a);
+      // la scheda viva: il filmato parte solo quando è a fuoco e grande
+      if (c.p.loop) {
+        const want = c.root.visible && blur < 0.16 && d * 1 < 5.6 && Math.abs(o.x) < halfW(d) * 0.98 && (S.stage < 1.6 || Math.abs(o.x) < halfW(d) * 0.4 || c.open > 0.5) && !S.still;
+        live(c, want, dt);
+      }
+      if (c.p.slug === method) c.u.uStep.value = S.stage > 3.02 && S.stage < 4.98 && c.open < 0.01 ? S.step : 3;
+    }
+    // telefoni
+    for (let i = 0; i < N; i++) {
+      const f = phones[i], c = cards[i];
+      const hk = heroPhones.indexOf(i);
+      let vis = false;
+      if (c.open > 0.02 && phoneSlot && f.ready) {
+        const e = smooth(span(c.open, 0.55, 1));
+        slotPose(Pp, phoneSlot, 3.0); const s = (phoneSlot.w / W) * halfW(3.0) * 2 / PHONE_W; Pp.s = s * lerp(0.6, 1, e);
+        const k = 1 - e; f.root.position.set(lerp(Pp.x, c.root.position.x, k), lerp(Pp.y, c.root.position.y, k), lerp(-3.0, c.root.position.z - 0.12, k));
+        f.root.rotation.set(px.y * 0.07, -0.14 + px.x * 0.12 - k * 1.2, 0.02); f.root.scale.setScalar(Pp.s);
+        f.set(0, 0, 0, e > 0.01 ? 1 : 0, 0); vis = e > 0.01; f.root.visible = vis; f.setShadow(0.2, 0.08, 0.4 * e);
+      } else if (hk >= 0 && f.ready && S.stage < 0.98) {
+        const L = (mobile ? PH_M : PH_D)[hk];
+        const e = outCubic(span(S.intro, 0.35 + hk * 0.06, 1)), out = S.stage;
+        at(Pp, L[0], L[1], L[2]);
+        const z = Pp.z + out * out * 5.5;
+        f.root.position.set(Pp.x * (1 + out * 1.2) - px.x * 0.09, lerp(-3.2, Pp.y, e) + Math.sin(t * 0.7 + hk * 2) * 0.07 + px.y * 0.09, z);
+        f.root.rotation.set(-0.05 + px.y * 0.1, L[3] + px.x * 0.16 + (1 - e) * 5 + Math.sin(t * 0.5 + hk) * 0.08, L[4]); f.root.scale.setScalar(1.12);
+        const b = clamp((Math.abs(-z - (mobile ? 5.4 : 4.4)) - 0.6) / 5) + ov * 0.5; f.set(b, clamp((-z - 6) / 13) * 0.7, ov * 0.35, z < -0.9 ? 1 : 0, 0);
+        vis = z < -0.6 && e > 0; f.root.visible = vis; f.setShadow(0.4, 0.12 + b * 0.3, 0.28 * (1 - ov));
+      }
+      if (!vis && i === svcCards[3] && S.stage > 2.6 && S.stage < 3.7 && f.ready) {
+        f.amt += ((S.svc === 3 && c.open < 0.01 ? 1 : 0) - f.amt) * (1 - Math.exp(-dt * 5));
+        if (f.amt > 0.02) {
+          const e = f.amt, D = mobile ? 3.9 : 3.1; at(Pp, mobile ? 0.62 : 0.86, mobile ? 0.30 : -0.22, D);
+          f.root.position.set(lerp(c.root.position.x, Pp.x, e) - px.x * 0.08, lerp(c.root.position.y, Pp.y, e) + Math.sin(t) * 0.02 + px.y * 0.08, lerp(c.root.position.z - 0.2, -D, e));
+          f.root.rotation.set(0.02, (mobile ? -0.2 : -0.36) + px.x * 0.14 - (1 - e) * 1.4, 0.03); f.root.scale.setScalar(mobile ? 0.86 : 1.12);
+          f.set(0, 0, 0, smooth(span(e, 0.05, 0.4)), 0); vis = f.root.visible = true; f.setShadow(0.3, 0.1, 0.36 * e);
+        }
+      }
+      if (!vis) { f.root.visible = false; f.shadow.visible = false; }
+    }
+    first = false;
+    renderer.render(scene, camera);
+  }
+
+  const PH_D = [[0.15, 0.13, 3.75, 0.32, 0.10], [1.03, 0.20, 4.6, -0.5, -0.12], [0.60, -1.02, 4.6, 0.3, -0.14]];
+  const PH_M = [[-0.72, -0.37, 5.0, 0.38, 0.12], [0.80, -0.92, 5.4, -0.4, 0.12]];
+  let heroPhones = [];
+
+  function live(c, want, dt) {
+    if (want && !c.video) {
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('aria-hidden', 'true');
+      v.src = `media/loop/${c.p.slug}.mp4`; c.video = v;
+      const tx = new THREE.VideoTexture(v); tx.colorSpace = THREE.NoColorSpace; c.u.tVid.value = tx;
+    }
+    if (!c.video) return;
+    if (want && c.video.paused && !c.starting) { c.starting = true; c.video.play().catch(() => {}).finally(() => { c.starting = false; }); }
+    const on = want && c.video.readyState >= 2 && c.video.currentTime > 0.03;
+    c.vid = clamp(c.vid + (on ? 1 : -1) * dt * 2.6); c.u.uVid.value = smooth(c.vid);
+    if (!want && c.vid === 0 && !c.video.paused) c.video.pause();
+  }
+
+  function resize(w, h) {
+    W = w; H = h; asp = w / h; camera.aspect = asp; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+    backdrop.u.uAsp.value = asp; chips.u.uAsp.value = asp;
+  }
+
+  // ---------------------------------------------------------------- puntamento
+  const inv = new THREE.Matrix4(), ro = new THREE.Vector3(), rd = new THREE.Vector3();
+  function hit(cx, cy) {
+    let best = -1, bz = -1e9;
+    for (const c of cards) {
+      if (!c.root.visible || c.cur.b > 0.5) continue;
+      c.root.updateMatrixWorld(); inv.copy(c.root.matrixWorld).invert();
+      ro.set(0, 0, 0).applyMatrix4(inv); rd.set(((cx / W) * 2 - 1) * halfW(1), (1 - (cy / H) * 2) * halfH(1), -1).applyMatrix4(inv).sub(ro);
+      const k = -ro.z / rd.z; if (k < 0) continue;
+      if (Math.abs(ro.x + rd.x * k) < c.w / 2 && Math.abs(ro.y + rd.y * k) < c.h / 2 && c.root.position.z > bz) { bz = c.root.position.z; best = c.i; }
+    }
+    return best;
+  }
+
+  // adatta la densità se il computer fatica
+  let slow = 0, dpr = Math.min(devicePixelRatio || 1, dprMax);
+  function adapt(dt) {
+    slow = dt > 0.028 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 50 && dpr > 0.8) { dpr = Math.max(0.8, dpr - 0.25); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); slow = 0; }
+  }
+
+  return {
+    S: state, cards, frame, resize, hit, adapt, askPhone, renderer,
+    async loadAll(onStep) {
+      const jobs = projects.map(async (p, i) => {
+        const t = await load(`media/siti/${p.slug}.webp`);
+        if (t) { cards[i].u.tMap.value = t; renderer.initTexture(t); }
+        cards[i].uBack.tMap.value = backTexture(p); onStep && onStep();
+      });
+      await Promise.all(jobs);
+    },
+    setHeroPhones(slugs) { heroPhones = slugs.slice(0, mobile ? 2 : 3).map((s) => projects.findIndex((p) => p.slug === s)); return Promise.all(heroPhones.map(askPhone)); },
+    async loadSteps(urls) { const [a, b, c] = await Promise.all(urls.map(load)); const u = cards[mIdx].u; if (a) u.tNote.value = a; if (b) u.tSketch.value = b; if (c) u.tWire.value = c; },
+    setPalette(a, b) { pal.ta.copy(color(a)); pal.tb.copy(color(b)); },
+    setOrder(list, n) { order = list; shown = n; },
+    get shown() { return shown; }, get order() { return order; },
+    setServices(slugs) { svcCards = slugs.map((s) => projects.findIndex((p) => p.slug === s)); },
+    pick(i) { pickI = i; },
+    open(i, slot, phone, a, b) { openI = i; openSlot = slot; phoneSlot = phone; if (a) { openPal.a.copy(color(a)); openPal.b.copy(color(b)); } askPhone(i); },
+    setSlots(slot, phone) { openSlot = slot; phoneSlot = phone; },
+    jump() { first = true; },
+  };
 }
