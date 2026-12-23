@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pirotecnica Santelmo: spettacoli di fuochi d’artificio per matrimoni, feste e concerti</title>
+  <meta name="description" content="Pirotecnica Santelmo progetta e realizza spettacoli di fuochi d’artificio per matrimoni, feste patronali, concerti ed eventi. Guarda i fuochi, componi il tuo spettacolo e raccontaci la tua festa.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050a1c">
+  <meta property="og:title" content="Pirotecnica Santelmo, spettacoli di fuochi d’artificio">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="200.63" data-volume="0.14" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23050a1c'/><g stroke='%23f3b14a' stroke-width='6' stroke-linecap='round'><path d='M32 20V8M18 26l-7-9M46 26l7-9'/></g><circle cx='32' cy='42' r='15' fill='%23d8371f'/><path d='M32 32l2.900 6.500 7 .7-5.300 4.700 1.500 6.900L32 47.200l-6.100 3.600 1.500-6.900-5.300-4.700 7-.7z' fill='%23f3e8cf'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400;600;800&family=Ultra&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- il caricamento è una miccia: brucia lungo la linea dell'orizzonte e poi il buio si apre -->
+  <div class="miccia" role="status" aria-label="Caricamento"><i class="miccia__su"></i><i class="miccia__giu"></i><b class="miccia__filo"><span></span></b></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="mira" aria-hidden="true"><span></span></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="emblema" viewBox="-32.2 -75.3 64.4 48.8"><path fill="#d8371f" d="M-12.4,-39.4C-12.4,-46.3 -6.8,-51.8 0,-51.8C6.8,-51.8 12.4,-46.3 12.4,-39.4C12.4,-32.5 6.8,-26.9 0,-26.9C-6.8,-26.9 -12.4,-32.5 -12.4,-39.4Z"/><path fill="#f3e8cf" d="M0,-46.5L1.8,-41.4L7.1,-41.3L2.9,-38L4.4,-32.8L0,-35.9L-4.4,-32.8L-2.9,-38L-7.1,-41.3L-1.8,-41.4ZM-15.6,-39.4C-19,-39 -20.8,-38 -22.5,-38C-23.3,-38 -23.9,-38.6 -23.9,-39.4C-23.9,-40.1 -23.3,-40.7 -22.5,-40.7C-20.8,-40.7 -19,-39.7 -15.6,-39.4ZM-7.8,-52.9C-11.6,-58.6 -14.5,-60.9 -16.2,-63.9C-16.7,-64.8 -16.4,-65.9 -15.6,-66.4C-14.7,-66.9 -13.6,-66.6 -13.1,-65.7C-11.3,-62.7 -10.8,-59.1 -7.8,-52.9ZM7.8,-52.9C10.8,-59.1 11.3,-62.7 13.1,-65.7C13.6,-66.6 14.7,-66.9 15.6,-66.4C16.4,-65.9 16.7,-64.8 16.2,-63.9C14.5,-60.9 11.6,-58.6 7.8,-52.9ZM15.6,-39.4C19,-39.7 20.8,-40.7 22.5,-40.7C23.3,-40.7 23.9,-40.1 23.9,-39.4C23.9,-38.6 23.3,-38 22.5,-38C20.8,-38 19,-39 15.6,-39.4Z"/><path fill="#f3b14a" d="M-13.5,-47.2C-18.4,-49.5 -21.3,-49.8 -23.7,-51.2C-24.5,-51.7 -24.7,-52.6 -24.3,-53.4C-23.8,-54.2 -22.9,-54.4 -22.1,-54C-19.7,-52.6 -18,-50.2 -13.5,-47.2ZM0,-55C-0.5,-63.8 -2.1,-68.2 -2.1,-72.6C-2.1,-73.8 -1.2,-74.7 0,-74.7C1.2,-74.7 2.1,-73.8 2.1,-72.6C2.1,-68.2 0.5,-63.8 0,-55ZM13.5,-47.2C18,-50.2 19.7,-52.6 22.1,-54C22.9,-54.4 23.8,-54.2 24.3,-53.4C24.7,-52.6 24.5,-51.7 23.7,-51.2C21.3,-49.8 18.4,-49.5 13.5,-47.2Z"/></symbol>
+      <symbol id="parola-santelmo" viewBox="-50.200 -15.2 100.400 15.5"><path fill="currentColor" d="M-40.3,-9.5L-42.6,-9.5Q-42.7,-10 -42.9,-10.4Q-43.1,-10.9 -43.4,-11.2Q-43.7,-11.5 -44,-11.7Q-44.4,-11.9 -44.7,-11.9Q-45.2,-11.9 -45.5,-11.6Q-45.7,-11.4 -45.7,-11Q-45.7,-10.5 -45.5,-10.3Q-45.2,-10 -44.8,-9.8Q-44.4,-9.6 -43.9,-9.5Q-43.4,-9.3 -42.8,-9Q-42.3,-8.8 -41.8,-8.4Q-41.3,-8.1 -40.9,-7.5Q-40.5,-7 -40.2,-6.1Q-40,-5.3 -40,-4.2Q-40,-3 -40.3,-2.1Q-40.7,-1.3 -41.3,-0.7Q-41.9,-0.2 -42.7,0Q-43.5,0.2 -44.4,0.2Q-45.2,0.2 -46,0Q-46.7,-0.2 -47.5,-0.8L-47.5,0L-49.9,0L-49.9,-5.5L-47.5,-5.5Q-47.3,-4.3 -46.7,-3.6Q-46.1,-2.9 -45.3,-2.9Q-44.8,-2.9 -44.5,-3.2Q-44.3,-3.5 -44.3,-3.8Q-44.3,-4.4 -44.7,-4.7Q-45.1,-5 -45.7,-5.2Q-46.4,-5.5 -47.1,-5.8Q-47.8,-6.1 -48.5,-6.6Q-49.1,-7.2 -49.5,-8.1Q-50,-9 -50,-10.5Q-50,-11.6 -49.6,-12.5Q-49.3,-13.3 -48.7,-13.9Q-48.2,-14.5 -47.4,-14.8Q-46.7,-15.1 -45.9,-15.1Q-44.7,-15.1 -43.9,-14.7Q-43.1,-14.4 -42.6,-13.9L-42.6,-14.9L-40.3,-14.9ZM-33.4,-5.2L-35.7,-5.2L-35.8,-4.7Q-35.9,-4.3 -35.8,-4Q-35.6,-3.7 -35.2,-3.7L-34.8,-3.7L-34.8,0L-39.3,0L-39.3,-3.7L-39,-3.7Q-38.5,-3.7 -38.3,-4Q-38.1,-4.3 -38,-4.9L-36.5,-10Q-36.3,-10.6 -36.4,-10.8Q-36.5,-11.1 -37.1,-11.1L-37.2,-11.1L-37.2,-14.9L-29.9,-14.9L-29.9,-11.1L-30,-11.1Q-30.5,-11.1 -30.6,-10.8Q-30.7,-10.5 -30.6,-10L-29.1,-4.9Q-29,-4.6 -29,-4.4Q-28.9,-4.2 -28.8,-4Q-28.7,-3.9 -28.5,-3.8Q-28.4,-3.7 -28.1,-3.7L-27.8,-3.7L-27.8,0L-34.3,0L-34.3,-3.7L-33.9,-3.7Q-33.5,-3.7 -33.4,-4Q-33.2,-4.3 -33.3,-4.7ZM-35.3,-6.7L-33.8,-6.7L-34.5,-9.9L-34.6,-9.9ZM-14.4,-14.9L-14.4,-11.1Q-15,-11.1 -15.2,-10.8Q-15.4,-10.5 -15.4,-10L-15.4,0L-19.7,0L-23.4,-8.2L-23.4,-4.7Q-23.4,-4.1 -23.2,-3.9Q-22.9,-3.7 -22.3,-3.7L-22.3,0L-27.2,0L-27.2,-3.7Q-26.6,-3.7 -26.3,-4Q-26,-4.2 -26,-4.9L-26,-10Q-26,-10.6 -26.3,-10.9Q-26.6,-11.1 -27.2,-11.1L-27.2,-14.9L-21.6,-14.9L-18,-7L-18,-10Q-18,-10.6 -18.2,-10.9Q-18.4,-11.1 -19,-11.1L-19,-14.9ZM-2.4,-14.9L-2.4,-8.9L-4.8,-8.9Q-4.8,-9.6 -4.8,-10.1Q-4.8,-10.6 -4.9,-10.9Q-5,-11.2 -5.2,-11.4Q-5.3,-11.5 -5.6,-11.5L-6.1,-11.5L-6.1,-4.9Q-6.1,-4.2 -5.8,-4Q-5.5,-3.7 -4.9,-3.7L-4.9,0L-11.5,0L-11.5,-3.7Q-10.8,-3.7 -10.6,-4Q-10.3,-4.2 -10.3,-4.9L-10.3,-11.5L-10.7,-11.5Q-11,-11.5 -11.2,-11.4Q-11.4,-11.2 -11.5,-10.9Q-11.6,-10.6 -11.6,-10.1Q-11.6,-9.6 -11.6,-8.9L-13.9,-8.9L-13.9,-14.9ZM4.8,-3.7Q5.1,-3.7 5.3,-3.8Q5.5,-3.9 5.6,-4.1Q5.7,-4.3 5.7,-4.6Q5.8,-4.9 5.8,-5.5L8.3,-5.5L8.3,0L-1.8,0L-1.8,-3.7Q-1.2,-3.7 -0.9,-4Q-0.6,-4.2 -0.6,-4.9L-0.6,-10Q-0.6,-10.6 -0.9,-10.9Q-1.2,-11.1 -1.8,-11.1L-1.8,-14.9L8.3,-14.9L8.3,-9.4L5.8,-9.4Q5.8,-9.9 5.7,-10.2Q5.7,-10.6 5.6,-10.8Q5.5,-11 5.3,-11Q5.1,-11.1 4.8,-11.1L3.5,-11.1L3.5,-8.4L5.8,-8.4L5.8,-6.6L3.5,-6.6L3.5,-3.7ZM15.6,-11.1Q15,-11.1 14.7,-10.9Q14.4,-10.6 14.4,-10L14.4,-3.7L15.8,-3.7Q16.1,-3.7 16.3,-3.8Q16.5,-3.9 16.7,-4.1Q16.8,-4.4 16.8,-4.9Q16.9,-5.3 16.9,-6.1L19.4,-6.1L19.4,0L9,0L9,-3.7Q9.7,-3.7 9.9,-4Q10.2,-4.2 10.2,-4.9L10.2,-10Q10.2,-10.6 9.9,-10.9Q9.7,-11.1 9,-11.1L9,-14.9L15.6,-14.9ZM30.4,0L30.4,-3.7Q31,-3.7 31.2,-4Q31.4,-4.2 31.4,-4.9L31.4,-10.7L28.9,0L26.2,0L23.7,-10.1L23.7,-4.7Q23.7,-4.4 23.8,-4.2Q23.8,-4 23.9,-3.9Q24,-3.8 24.2,-3.7Q24.4,-3.7 24.7,-3.7L24.7,0L20.1,0L20.1,-3.7Q20.7,-3.7 21,-4Q21.3,-4.2 21.3,-4.9L21.3,-10Q21.3,-10.6 21,-10.9Q20.7,-11.1 20.1,-11.1L20.1,-14.9L26.9,-14.9L28.6,-7.9L30,-14.9L36.7,-14.9L36.7,-11.1Q36.1,-11.1 35.8,-10.9Q35.5,-10.6 35.5,-10L35.5,-4.9Q35.5,-4.2 35.8,-4Q36.1,-3.7 36.7,-3.7L36.7,0ZM37.5,-7.4Q37.5,-9.4 38,-10.8Q38.4,-12.3 39.3,-13.3Q40.1,-14.3 41.2,-14.8Q42.4,-15.3 43.7,-15.3Q45.1,-15.3 46.3,-14.8Q47.4,-14.3 48.2,-13.3Q49,-12.3 49.5,-10.8Q50,-9.4 50,-7.4Q50,-5.5 49.5,-4Q49,-2.5 48.2,-1.5Q47.4,-0.5 46.3,-0Q45.1,0.4 43.7,0.4Q42.4,0.4 41.2,-0Q40.1,-0.5 39.3,-1.5Q38.4,-2.5 38,-4Q37.5,-5.5 37.5,-7.4ZM42.3,-7.4Q42.3,-6.2 42.4,-5.4Q42.5,-4.5 42.6,-4Q42.8,-3.5 43,-3.3Q43.3,-3.1 43.7,-3.1Q44.2,-3.1 44.4,-3.3Q44.7,-3.5 44.9,-4Q45,-4.5 45.1,-5.4Q45.2,-6.2 45.2,-7.4Q45.2,-8.6 45.1,-9.5Q45,-10.3 44.9,-10.8Q44.7,-11.3 44.4,-11.5Q44.2,-11.8 43.7,-11.8Q43.3,-11.8 43,-11.5Q42.8,-11.3 42.6,-10.8Q42.5,-10.3 42.4,-9.5Q42.3,-8.6 42.3,-7.4Z"/></symbol>
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <symbol id="k0" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.500 15.500l2.900 2.900M18.400 5.600l-2.900 2.900M8.500 15.500l-2.900 2.900M12 11.900v.2"/></symbol>
+      <symbol id="k1" viewBox="0 0 24 24"><path d="M12 5v16M12 5C9 4.500 7.500 8 7.300 19M12 5c3-.5 4.500 3 4.700 14M12 5C7 3 3.500 7 3 15M12 5c5-2 8.500 2 9 10"/></symbol>
+      <symbol id="k2" viewBox="0 0 24 24"><path d="M12 10v11M12 10C10 5 6 4 3 7M12 10c2-5 6-6 9-3M12 10c-4-1-7 1-8 5M12 10c4-1 7 1 8 5M12 10V3"/></symbol>
+      <symbol id="k3" viewBox="0 0 24 24"><path d="M12 12l5-5M12 12L7 7M12 12l5 5M12 12l-5 5M17 7l3.500 .5M17 7l-.5-3.500M7 7l-3.500 .5M7 7l.5-3.500M17 17l3.500-.5M17 17l-.5 3.500M7 17l-3.500-.5M7 17l.5 3.500"/></symbol>
+      <symbol id="k4" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.500" ry="4.200" transform="rotate(-22 12 12)"/><ellipse cx="12" cy="12" rx="5" ry="8.500" transform="rotate(-22 12 12)"/></symbol>
+      <symbol id="k5" viewBox="0 0 24 24"><path d="M2.500 4h19M4.500 7.500v12M8.200 7.500v8M12 7.500v13M15.800 7.500v9M19.500 7.500v12"/></symbol>
+      <symbol id="k6" viewBox="0 0 24 24"><path d="M12 12c0-5 4-7 8-5M12 12c5 0 7 4 5 8M12 12c0 5-4 7-8 5M12 12c-5 0-7-4-5-8"/></symbol>
+    </g>
+  </svg>
+
+  <header class="testa">
+    <a class="testa__marchio" href="#inizio" aria-label="Pirotecnica Santelmo, torna all’inizio"><svg class="em" aria-hidden="true"><use href="#emblema"/></svg><span><small>Pirotecnica</small><svg class="pa" aria-hidden="true"><use href="#parola-santelmo"/></svg></span></a>
+    <nav aria-label="Sezioni"><a href="#servizi">Servizi</a><a href="#fuochi">I fuochi</a><a class="solo-largo solo-gl" href="#componi">Componi</a><a class="solo-largo" href="#come-funziona">Come funziona</a><a class="testa__cta" href="#contatti">Contatti</a></nav>
+  </header>
+
+  <main>
+    <section class="inizio" id="inizio" aria-labelledby="titolo">
+      <div class="fermo">
+        <div class="marchio-piatto" aria-hidden="true"><svg class="em"><use href="#emblema"/></svg><b>Pirotecnica</b><svg class="pa"><use href="#parola-santelmo"/></svg></div>
+        <div class="inizio__testo">
+          <h1 id="titolo"><span class="sr-only">Pirotecnica Santelmo. </span>Spettacoli di fuochi d’artificio per matrimoni, feste patronali e concerti</h1>
+          <div class="pulsanti">
+            <a class="talloncino talloncino--rosso" href="#fuochi" id="guarda">Guarda i fuochi</a>
+            <a class="talloncino" href="#componi" id="prepara">Prepara il tuo spettacolo</a>
+          </div>
+        </div>
+        <p class="scorri solo-gl" aria-hidden="true">Scorri per accendere la miccia</p>
+        <p class="firma">Progettiamo, montiamo e accendiamo noi. <br>Tu scegli la festa.</p>
+      </div>
+    </section>
+
+    <section class="servizi" id="servizi" aria-labelledby="servizi-t">
+      <div class="fermo">
+        <div class="servizi__testo">
+          <h2 class="occhiello" id="servizi-t">Fuochi d’artificio per ogni festa</h2>
+          <div class="servizi__pila">
+          <article class="servizio" id="s-matrimoni">
+            <h3>Matrimoni</h3>
+            <p>Accendiamo il cielo sopra la villa, il lago o la spiaggia: al taglio della torta, per il primo ballo o a fine serata. Dove serve più quiete proponiamo fuochi a basso rumore.</p>
+            <ul><li>Fuochi a basso rumore per ville e agriturismi</li><li>I nomi o le iniziali degli sposi scritti in cielo</li><li>Colori scelti insieme a fiori e allestimento</li></ul>
+          </article>
+          <article class="servizio" id="s-feste">
+            <h3>Feste patronali</h3>
+            <p>Lo spettacolo per la sera del santo, in piazza, al porto o sulla collina. Concordiamo programma e orari con il comitato, dai primi colpi al gran finale.</p>
+            <ul><li>Programma costruito con il comitato</li><li>Fuochi aerei a colori e girandole a terra</li><li>Gran finale pensato per tutta la piazza</li></ul>
+          </article>
+          <article class="servizio" id="s-concerti">
+            <h3>Concerti ed eventi</h3>
+            <p>Ventagli e fontane ai lati del palco, fuochi alti sopra il pubblico. Ogni accensione è programmata sulla musica, brano per brano.</p>
+            <ul><li>Accensioni a tempo di musica</li><li>Effetti da palco e fuochi aerei</li><li>Anche per inaugurazioni, sport e aziende</li></ul>
+          </article>
+          </div>
+          <div class="servizi__voci" role="group" aria-label="Scegli il servizio"><button type="button" data-servizio="0">Matrimoni</button><button type="button" data-servizio="1">Feste patronali</button><button type="button" data-servizio="2">Concerti ed eventi</button></div>
+        </div>
+        <figure class="cornice"><img src="media/matrimoni.webp" width="1200" height="1500" loading="lazy" decoding="async" alt="Una coppia di sposi e gli invitati guardano i fuochi d’oro sul lago da una terrazza apparecchiata."><img src="media/feste.webp" width="1200" height="1500" loading="lazy" decoding="async" alt="Una famiglia in piazza guarda fuochi rossi e verdi sopra la chiesa e le luminarie."><img src="media/concerti.webp" width="1200" height="1500" loading="lazy" decoding="async" alt="Il pubblico di un concerto davanti al palco, con due ventagli di scintille bianche e blu ai lati."></figure>
+      </div>
+    </section>
+
+    <section class="colpi" id="fuochi" aria-labelledby="colpi-t">
+      <div class="fermo">
+        <div class="colpi__t"><h2 id="colpi-t">I sette fuochi dei nostri spettacoli</h2><p>Scorri per accenderli uno a uno. Se risali, tornano indietro.</p></div>
+        <div class="schede"></div>
+      </div>
+    </section>
+
+    <section class="cielo solo-gl" id="cielo" aria-labelledby="cielo-t">
+      <div class="fermo">
+        <div class="cielo__testo">
+          <h2 id="cielo-t">Tocca il cielo</h2>
+          <p>Dove tocchi parte un fuoco, ogni volta di un tipo diverso.</p>
+          <button class="talloncino" type="button" id="lancia">Lancia un fuoco</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="scritta" id="scritta" aria-labelledby="scritta-t">
+      <div class="fermo">
+        <form class="bolla" id="modulo" autocomplete="off">
+          <h2 id="scritta-t">I vostri nomi, scritti in cielo</h2>
+          <p id="scritta-p">Scrivi un nome, due nomi o un augurio (fino a 12 caratteri) e guarda come appare.</p>
+          <div class="bolla__riga">
+            <label class="sr-only" for="parola">Testo da scrivere in cielo</label>
+            <input id="parola" type="text" maxlength="12" value="ANNA &amp; LUCA" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-describedby="scritta-p">
+            <button class="talloncino talloncino--rosso" type="submit">Scrivi in cielo</button>
+          </div>
+          <div class="bolla__forme" role="group" aria-label="Oppure una forma">
+            <button type="button" data-forma="cuore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7C10.500 2.500 3 3 3 9c0 5 6 8 9 11 3-3 9-6 9-11 0-6-7.500-6.500-9-2z"/></svg>Cuore</button>
+            <button type="button" data-forma="stella"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.200 6.300 6.800.2-5.400 4.100 2 6.500L12 16.200 6.400 20.100l2-6.500L3 9.500l6.800-.2z"/></svg>Stella</button>
+            <button type="button" data-forma="luna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.500a9 9 0 1 0 5 13.500A8 8 0 0 1 15 3.500z"/></svg>Luna</button>
+            <button type="button" data-forma="pesce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c4-7 11-7 15 0-4 7-11 7-15 0zM16 11l6-5v12l-6-5M6.500 10.500v.6"/></svg>Pesce</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="mani" id="laboratorio" aria-labelledby="mani-t">
+      <div class="fermo mani__foglio">
+        <figure><img src="media/mani.webp" width="1200" height="1500" loading="lazy" decoding="async" alt="Mani che legano con lo spago una sfera di carta marrone, su un banco di legno sotto una lampada."></figure>
+        <div class="mani__testo">
+          <h2 id="mani-t">Confezionati a mano</h2>
+          <p>Nel nostro laboratorio ogni fuoco viene confezionato e controllato pezzo per pezzo, prima di partire per la tua festa.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="partitura" id="componi" aria-labelledby="part-t">
+      <div class="foglio">
+        <div class="foglio__testa">
+          <h2 id="part-t">Componi il tuo spettacolo</h2>
+          <p>Tocca una casella per aggiungere un fuoco in quel secondo. Al gran finale pensiamo noi.</p>
+        </div>
+        <div class="griglia" role="group" aria-label="Il tuo spettacolo: sette tipi di fuoco per dodici secondi. Usa le frecce per spostarti."></div>
+        <div class="foglio__piede">
+          <button class="talloncino talloncino--rosso" type="button" id="accendi">Guarda lo spettacolo</button>
+          <button class="testuale" type="button" id="mescola">Proponi un esempio</button>
+          <button class="testuale" type="button" id="svuota">Svuota</button>
+          <button class="testuale" type="button" id="copia">Copia il link</button>
+          <span class="foglio__conta" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="platea solo-gl" id="spettacolo" aria-label="Il tuo spettacolo visto dal pubblico">
+      <div class="fermo">
+        <div class="nastro"><p>Il tuo spettacolo, visto dal pubblico</p><div class="nastro__segni" aria-hidden="true"></div><i class="nastro__ago" aria-hidden="true"></i></div>
+        <div class="fine" hidden>
+          <p>Ti è piaciuto?<br>Lo facciamo dal vivo.</p>
+          <div class="pulsanti"><a class="talloncino talloncino--rosso" href="#contatti">Raccontaci la tua festa</a><button class="talloncino" type="button" id="rifai">Rivedi lo spettacolo</button></div>
+          <a class="testuale" href="#componi">Cambia i fuochi</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="come" id="come-funziona" aria-labelledby="come-t">
+      <div class="come__in">
+        <h2 id="come-t">Come funziona</h2>
+        <p class="come__sotto">Ci pensiamo noi, dalla prima visita all’ultimo fuoco.</p>
+        <div class="come__cose" aria-hidden="true"><img src="media/oggetto-sfera.webp" width="640" height="640" loading="lazy" decoding="async" alt=""><img src="media/oggetto-sfera-righe.webp" width="640" height="640" loading="lazy" decoding="async" alt=""><img src="media/oggetto-girandola.webp" width="640" height="640" loading="lazy" decoding="async" alt=""><img src="media/oggetto-razzo.webp" width="640" height="640" loading="lazy" decoding="async" alt=""></div>
+        <div class="come__via" aria-hidden="true"><svg preserveAspectRatio="none"><path/></svg><i></i></div>
+        <ol><li><h3>Sopralluogo</h3><p>Veniamo a vedere il posto: spazi, distanze, vento, punti da cui guarderà il pubblico.</p></li><li><h3>Progetto</h3><p>Prepariamo la scaletta dei fuochi, con colori, durata e musica, e la rivediamo insieme.</p></li><li><h3>Permessi</h3><p>Seguiamo le pratiche e le autorizzazioni con Comune e autorità.</p></li><li><h3>Spettacolo</h3><p>Montiamo, accendiamo e a fine serata ripuliamo l’area.</p></li></ol>
+      </div>
+    </section>
+
+    <section class="contatti" id="contatti" aria-labelledby="cont-t">
+      <div class="contatti__in">
+        <div class="contatti__testo">
+          <h2 id="cont-t">Raccontaci la tua festa</h2>
+          <p>Bastano il tipo di evento, il luogo e la data. Ti rispondiamo con una prima idea di spettacolo.</p>
+        </div>
+        <form class="modulo" id="richiesta" novalidate>
+          <fieldset><legend>Che festa è?</legend><div class="scelte"><label><input type="radio" name="tipo" value="Matrimonio" checked><span>Matrimonio</span></label><label><input type="radio" name="tipo" value="Festa patronale"><span>Festa patronale</span></label><label><input type="radio" name="tipo" value="Concerto"><span>Concerto</span></label><label><input type="radio" name="tipo" value="Altro evento"><span>Altro evento</span></label></div></fieldset>
+          <div class="due"><label>Dove<input type="text" name="luogo" placeholder="Comune o struttura" autocomplete="off"></label><label>Quando<input type="date" name="data"></label></div>
+          <label>Come te la immagini?<textarea name="idea" rows="2" placeholder="Quanti invitati, all’aperto o sul mare, con musica…"></textarea></label>
+          <div class="modulo__piede"><button class="talloncino talloncino--rosso" type="submit">Invia la richiesta</button><p>Modulo dimostrativo: non invia e non salva nessun dato.</p></div>
+          <p class="modulo__ok" role="status" hidden></p>
+        </form>
+      </div>
+      <footer class="concept-note">Pirotecnica Santelmo è un marchio di fantasia: sito dimostrativo, nessuna azienda, spettacolo o contatto reale. Immagini generate, musica ed effetti da Envato Elements.</footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Tuffo — soda botanica frizzante (prototipo)</title>
-  <meta name="description" content="Prototipo dimostrativo: quattro lattine che galleggiano, si tuffano e cambiano gusto. Brand di fantasia.">
-  <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23f2900f'/></svg>">
+  <title>Concept non ufficiale: le lattine Coca-Cola in 3D</title>
+  <meta name="description" content="Concept dimostrativo indipendente, non ufficiale: le cinque lattine Coca-Cola italiane in 3D, da tuffare in acqua, srotolare, confrontare e mettere in confezione.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#e4000f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23e4000f'/><path d='M0 40c14 14 26 10 36 2s18-12 28-6v8c-10-4-18 0-28 8S14 62 0 50z' fill='%23fff'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="media/label-arancia.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
@@ -18,81 +18,105 @@
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body>
-  <div class="loader" id="loader"><span>tuffo<i>.</i></span><div class="loader__bar"><b id="loadbar"></b></div></div>
+<body data-tone="light">
+  <div class="loader" id="loader"><i class="marchio" aria-hidden="true"></i><div class="loader__bar"><b id="loadbar"></b></div><p>Concept non ufficiale</p></div>
 
-  <div class="ghost" id="ghost" aria-hidden="true"><span id="ghostw">Arancia</span></div>
   <canvas id="gl" aria-hidden="true"></canvas>
-  <div id="grab" role="img" aria-label="La lattina: trascinala per agitarla"></div>
+  <div id="grab" role="img" aria-label="La lattina in primo piano: cliccala per farla tuffare"></div>
 
   <header class="top">
-    <a class="logo" href="#" aria-label="Tuffo, torna in cima">tuffo<i>.</i></a>
-    <nav class="top__nav">
-      <a href="#anatomy">Com'è fatta</a>
-      <a href="#fridge" class="bag">Frigo <b id="bagN">0</b></a>
+    <a class="top__logo" href="#top" aria-label="Coca-Cola, concept non ufficiale: torna in cima"><i class="marchio" aria-hidden="true"></i></a>
+    <span class="badge">Concept non ufficiale</span>
+    <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Sezioni">
+      <a href="#versioni">Le versioni</a>
+      <a href="#lattina">Com'è fatta</a>
+      <a href="#confronto">Confronto</a>
+      <a href="#confezione">Confezione da 12</a>
     </nav>
   </header>
 
-  <section class="ui" aria-live="polite">
-    <p class="kick hui"><i></i>N°<b id="num">01</b> <span>/ 04 — soda botanica frizzante</span></p>
-    <div class="title hui">
-      <h1 id="name">Arancia amara</h1>
-      <p class="amp" id="amp">&amp; rosmarino</p>
-    </div>
+  <!-- selettore delle versioni, fisso per tutto il percorso delle lattine -->
+  <div class="dock" role="group" aria-label="Scegli la versione">
+    <button type="button" aria-pressed="true"><img src="media/lattina-original.webp" alt="" width="60" height="150"><span>Original Taste</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-zero.webp" alt="" width="60" height="150"><span>Zero Zuccheri</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-senza.webp" alt="" width="60" height="150"><span>Senza Caffeina</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-zerozero.webp" alt="" width="60" height="150"><span>Zero Zuccheri Zero Caffeina</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-lime.webp" alt="" width="60" height="150"><span>Gusto Lime</span></button>
+  </div>
 
-    <dl class="card hui">
-      <div class="card__row card__row--wide"><dt>Botanici</dt><dd id="bot">Arancia amara · Rosmarino · Fiori d'arancio</dd></div>
-      <div class="card__row"><dt>Formato</dt><dd>330 ml</dd></div>
-      <div class="card__row"><dt>Bollicine</dt><dd id="fizzW">Vivaci</dd></div>
-    </dl>
+  <!-- testi delle versioni, fissi sopra la scena -->
+  <div class="vcopy" id="vcopy" aria-live="polite">
+    <p id="vnum">1 di 5</p>
+    <h2 id="vname"><span>Original</span> <span>Taste</span></h2>
+    <p id="vtext">La Coca-Cola dal gusto originale. Lattina rossa, logo bianco e onda bianca.</p>
+  </div>
 
-    <div class="gauge hui" aria-hidden="true">
-      <svg viewBox="0 0 200 120"><path class="gauge__track" d="M20 105 A80 80 0 0 1 180 105"/><path class="gauge__fill" id="gfill" d="M20 105 A80 80 0 0 1 180 105"/><g id="ticks"></g><g id="needle"><line x1="100" y1="105" x2="100" y2="40"/><circle cx="100" cy="105" r="7"/></g></svg>
-      <div class="gauge__lbl"><span>piatta</span><span>selvaggia</span></div>
-      <p class="gauge__v"><span>Frizzantezza</span><b id="fizzN">0.0</b></p>
-      <p class="gauge__hint">Afferra la lattina e agitala, poi lasciala cadere.</p>
-    </div>
+  <main>
+    <section class="hero" id="top">
+      <div class="hero__copy">
+        <h1>Le lattine <span>Coca-Cola:</span> cinque versioni, a&nbsp;ognuno la&nbsp;sua.</h1>
+        <p>Scorri per vederle tutte. Clicca la lattina e si tuffa.</p>
+      </div>
+      <p class="hero__note">Concept dimostrativo non ufficiale, non affiliato a The&nbsp;Coca-Cola Company.</p>
+    </section>
 
-    <p class="desc hui" id="desc">Scorza amara, rosmarino appena colto e tante bollicine.</p>
-    <p class="hint hui">afferra · agita · lascia cadere</p>
+    <section class="versioni" id="versioni" aria-label="Le cinque versioni"></section>
 
-    <nav class="picker hui" aria-label="Scegli il gusto" id="picker"></nav>
-    <a class="cta hui" href="#fridge">Riempi il frigo <i>+</i></a>
-  </section>
+    <section class="cola" id="cola">
+      <div class="cola__pin">
+        <h2>Dentro c'è la&nbsp;cola.</h2>
+        <p>Scura, frizzante, con il ghiaccio. Contro luce diventa color ambra.</p>
+      </div>
+    </section>
 
-  <div class="hero-space" aria-hidden="true"></div>
+    <section class="anatomy" id="lattina" aria-label="Com'è fatta la lattina">
+      <div class="anatomy__pin">
+        <h2 class="cap-kicker">Com'è fatta la lattina</h2>
+        <article class="cap" data-a="0.05" data-b="0.52"><h3>La grafica</h3><p>È stampata tutto intorno al cilindro di alluminio. Qui la srotoliamo, così la vedi intera.</p></article>
+        <article class="cap" data-a="0.53" data-b="0.67"><h3>Coperchio e linguetta</h3><p>Il coperchio è un disco di alluminio agganciato al bordo. La linguetta è fissata con un rivetto e fa leva per aprire.</p></article>
+        <article class="cap" data-a="0.66" data-b="0.82"><h3>Corpo e fondo</h3><p>Nella lattina vera sono un pezzo solo. Qui li separiamo per mostrare la cupola, che aiuta a reggere la pressione delle bollicine.</p></article>
+        <article class="cap" data-a="0.82" data-b="1.2"><h3>Di nuovo intera</h3><p>I pezzi si richiudono e la grafica torna al suo posto.</p></article>
+        <div class="part" aria-hidden="true"><i></i><span>Linguetta</span></div>
+        <div class="part" aria-hidden="true"><i></i><span>Coperchio</span></div>
+        <div class="part" aria-hidden="true"><i></i><span>Corpo in alluminio</span></div>
+        <div class="part" aria-hidden="true"><i></i><span>Fondo a cupola</span></div>
+      </div>
+    </section>
 
-  <section class="anatomy" id="anatomy" aria-label="Com'è fatta la lattina">
-    <div class="anatomy__pin">
-      <p class="cap-kicker">Com'è fatta · scorri</p>
-      <article class="cap" data-a="0.07" data-b="0.47"><span>01</span><h2>L'etichetta</h2><p>Stampata tutto intorno, senza un punto in cui finisce. Srotolata, è un'unica illustrazione botanica lunga quanto il giro della lattina.</p></article>
-      <article class="cap" data-a="0.47" data-b="0.67"><span>02</span><h2>Coperchio e linguetta</h2><p>Il coperchio si aggancia al collo della lattina; la linguetta fa leva sul rivetto e apre con un dito.</p></article>
-      <article class="cap" data-a="0.65" data-b="1.01"><span>03</span><h2>Il fondo bombato</h2><p>La cupola verso l'interno regge la pressione delle bollicine. Poi si richiude tutto e si torna in acqua.</p></article>
-      <div class="part" aria-hidden="true"><i></i><span>Linguetta e rivetto</span></div>
-      <div class="part" aria-hidden="true"><i></i><span>Coperchio</span></div>
-      <div class="part" aria-hidden="true"><i></i><span>Corpo in alluminio</span></div>
-      <div class="part" aria-hidden="true"><i></i><span>Fondo bombato</span></div>
-    </div>
-  </section>
+    <section class="confronto" id="confronto" aria-labelledby="cft">
+      <div class="confronto__pin">
+        <div class="cfstage" id="cfstage"></div>
+        <div class="cfhead"><h2 id="cft">Mettile a confronto</h2><p>Scegli una lattina, poi trascina per girarla.</p></div>
+        <div class="cfcard" id="cfcard" aria-live="polite"><h3></h3><p></p><button type="button" id="cfclose">Rimettila in fila</button></div>
+        <div class="cfnames" id="cfnames" role="group" aria-label="Lattine da guardare da vicino">
+          <button type="button" aria-pressed="false">Original Taste</button><button type="button" aria-pressed="false">Zero Zuccheri</button><button type="button" aria-pressed="false">Senza Caffeina</button><button type="button" aria-pressed="false">Zero Zuccheri Zero Caffeina</button><button type="button" aria-pressed="false">Gusto Lime</button>
+        </div>
+      </div>
+    </section>
 
-  <section class="fridge" id="fridge">
-    <div class="fridge__in">
-      <p class="eyebrow">Il tuo frigo</p>
-      <h2>Riempi una scatola da 12.</h2>
-      <p class="lede">Scegli quanti di ogni gusto. Il resto lo riempiamo a caso, se vuoi.</p>
-      <div class="tray" id="tray" role="img" aria-label="Scatola da 12 lattine"></div>
-      <div class="mix" id="mix"></div>
-      <div class="mix__actions"><button class="ghostbtn" id="rand">Riempi a caso</button><button class="ghostbtn" id="clear">Svuota</button><button class="solid" id="add" disabled>Aggiungi al frigo</button></div>
-      <p class="mix__msg" id="msg" role="status">0 / 12</p>
-    </div>
-  </section>
+    <section class="pacco" id="confezione" aria-labelledby="pkt">
+      <div class="pacco__pin">
+        <div class="pacco__head"><h2 id="pkt">Componi la tua confezione da&nbsp;12</h2><p>È un gioco: qui non si vende nulla.</p></div>
+        <div class="pacco__ctl">
+          <ul class="mix" id="mix"></ul>
+          <p class="conto"><b id="quante">0</b> lattine su 12</p>
+          <div class="acts"><button type="button" class="solid" id="chiudi" disabled>Chiudi la confezione</button><button type="button" class="line" id="misto">Mista</button><button type="button" class="line" id="svuota">Svuota</button></div>
+          <p class="msg" id="msg" role="status"></p>
+        </div>
+      </div>
+    </section>
 
-  <section class="outro">
-    <h2>Pronto a tuffarti?</h2>
-    <button class="solid" id="again">Rivedi il tuffo</button>
-    <p class="outro__note">Prototipo dimostrativo con brand di fantasia: nessun prodotto reale, nessun ordine.</p>
-  </section>
+    <section class="finale" id="finale" aria-labelledby="fin">
+      <div class="finale__pin"><h2 id="fin">Cinque lattine, tutte in acqua.</h2><button type="button" class="solid" id="ancora">Torna alla prima</button></div>
+    </section>
+  </main>
 
-  <noscript><p class="nojs">Serve JavaScript per vedere le lattine. Gusti: Arancia amara &amp; rosmarino, Mirtillo &amp; limone, Cetriolo &amp; menta, Lampone &amp; rosa.</p></noscript>
+  <footer class="note" id="note">
+    <p class="note__main">Concept dimostrativo indipendente, non ufficiale. Non affiliato, sponsorizzato o approvato da The Coca-Cola Company. Coca-Cola è un marchio registrato di The Coca-Cola Company.</p>
+    <p>Le lattine sono ricostruite in 3D a scopo illustrativo e possono differire da quelle in commercio. Questa pagina non vende prodotti e non raccoglie dati.</p>
+  </footer>
+
+  <noscript><p class="nojs">Serve JavaScript per vedere le lattine in 3D. Le cinque versioni: Original Taste, Zero Zuccheri, Senza Caffeina, Zero Zuccheri Zero Caffeina, Gusto Lime. Concept non ufficiale.</p></noscript>
 </body>
 </html>

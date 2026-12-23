@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Birillando · Bowling, cucina e feste di compleanno</title>
+  <meta name="description" content="Bowling con cucina: piste per amici e famiglie, scarpe a noleggio, hamburger e patatine al tavolo, feste di compleanno organizzate. Dalla home tiri davvero la palla.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#df3f2d">
+  <meta property="og:title" content="Birillando · Bowling, cucina e feste di compleanno">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="192" data-volume="0.14" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231c4f7c'/><circle cx='24' cy='20' r='5' fill='%23f6e7cb'/><circle cx='39' cy='19' r='5' fill='%23f6e7cb'/><circle cx='32' cy='33' r='6' fill='%23f6e7cb'/></svg>">
+  <link rel="preload" href="fonts/PassionOne-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <a class="salta" href="#cosa">Salta il gioco e leggi</a>
+
+  <div class="carica" id="carica" role="status" aria-label="Caricamento">
+    <div class="carica__pista"><span class="carica__palla" id="caricaPalla"><i></i><i></i><i></i></span></div>
+    <p class="carica__testo">Birillando Bowling, apro la pista: <span id="caricaNum">0</span>%</p>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="menu" id="menu">
+    <a class="logo" href="#top" aria-label="Birillando Bowling, torna in cima"><svg class="birillo" viewBox="0 0 24 62" aria-hidden="true"><path d="M12 1c-3.4 0-5.3 2.6-5.3 5.6 0 3.6 1.6 5.6 1.6 9.4 0 5.6-6.1 11-6.1 22.6 0 9 3.3 15.4 5.1 22.400h9.400c1.8-7 5.1-13.4 5.1-22.4 0-11.6-6.1-17-6.1-22.6 0-3.8 1.6-5.8 1.6-9.400C17.3 3.6 15.4 1 12 1z" fill="#fff"/><path d="M8 13.200h8v2.600H8zM7.5 18h9v2.600h-9z" fill="#df3f2d"/></svg><b>Birillando</b><span>Bowling</span></a>
+    <button class="menu__apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav class="menu__voci" id="voci" aria-label="Menu principale">
+      <a href="#piste">Piste</a><a href="#cucina">Cucina</a><a href="#compleanni">Compleanni</a><a href="#serate">Serate</a><a class="menu__prenota" href="#prenota">Prenota</a>
+    </nav>
+  </header>
+
+  <div class="tabellone" id="tabellone" role="group" aria-label="Segnapunti">
+    <ol class="tabellone__frame" id="frame"></ol>
+    <p class="tabellone__tot"><span class="sr-only">Totale: </span><b id="totale">0</b></p>
+    <p class="tabellone__spiega"><span>Il tuo punteggio, con le regole vere. </span>X = tutti giù al primo tiro, / = tutti giù in due.<span> In celeste i turni tirati da noi.</span></p>
+  </div>
+
+  <div class="cartello" id="cartello" aria-live="polite"><p class="cartello__num" id="cartelloNum"></p><p class="cartello__frase" id="cartelloFrase"></p></div>
+
+  <main id="top">
+    <section class="tiro tiro--hero" data-tiro="0" id="tiro-1">
+      <div class="tiro__fermo">
+        <div class="hero">
+          <h1>Bowling, cucina e feste di&nbsp;compleanno</h1>
+          <p>Piste per amici e famiglie, scarpe a noleggio, hamburger e patatine al tavolo accanto alla pista.</p>
+        </div>
+        <div class="presa" aria-hidden="true"><svg class="presa__mano" viewBox="0 0 60 120"><path d="M30 112V16M12 36 30 14l18 22"/></svg></div>
+        <p class="comandi__nota">Trascina la palla in avanti e lasciala: le dieci lettere sono birilli.</p>
+        <div class="comandi"><button class="tira" type="button">Tira la palla</button><a class="tira tira--panna" href="#compleanni">Organizza una festa</a></div>
+      </div>
+    </section>
+
+    <section class="foglio foglio--panna" id="cosa">
+      <div class="cosa">
+        <h2>Cosa si fa al&nbsp;Birillando</h2>
+        <ul class="cosa__lista">
+          <li><a href="#piste"><b>Giocare</b><span>Una pista per il tuo gruppo, con palle di tutti i pesi e scarpe a noleggio.</span><i></i></a></li>
+          <li><a href="#cucina"><b>Mangiare</b><span>Hamburger, patatine e bibite, serviti al tavolo accanto alla pista.</span><i></i></a></li>
+          <li><a href="#compleanni"><b>Festeggiare</b><span>Compleanni per bambini, ragazzi e adulti: pista, tavolo e merenda.</span><i></i></a></li>
+          <li><a href="#serate"><b>Fare serata</b><span>Tornei tra amici, squadre di colleghi, addii al celibato e al nubilato.</span><i></i></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="tiro" data-tiro="1" id="tiro-2"><div class="tiro__fermo">
+      <p class="tiro__titolo">Le piste</p><p class="tiro__testo">Butta giù il titolo.<br>Poi ti diciamo come si gioca.</p>
+      <div class="presa" aria-hidden="true"></div><div class="comandi"><button class="tira" type="button">Tira la palla</button></div>
+    </div></section>
+
+    <section class="foglio foglio--foto" id="piste">
+      <div class="oblo"><div class="oblo__fermo">
+        <h2>Le piste</h2>
+        <div class="oblo__foto"><img src="media/pista.webp" alt="Pista di bowling in legno d’acero lucido, con i birilli bianchi in fondo sotto un grande arco panna su parete corallo" width="1920" height="1086" loading="lazy" decoding="async"></div>
+        <div class="misure">
+          <p class="misura"><b>Fino a 6</b><span>giocatori per pista. Se siete di più, si gioca su due piste vicine.</span></p>
+          <p class="misura"><b>1 ora</b><span>circa per una partita in quattro. In due si finisce prima, in sei ci vuole di più.</span></p>
+          <p class="misura"><b>Sponde</b><span>su richiesta: chiudono i canali ai lati, così anche i bambini colpiscono i birilli.</span></p>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="foglio foglio--panna foglio--attaccato" id="come-si-gioca">
+      <div class="regole">
+        <h2>Come si gioca</h2>
+        <p class="regole__intro">Una partita ha dieci turni. A ogni turno hai due tiri per buttare giù dieci birilli: tutti al primo tiro è uno <b>strike</b>, tutti in due tiri è uno <b>spare</b>. I punti li conta il segnapunti, qui come in pista.</p>
+        <div class="pianta" aria-hidden="true">
+          <svg viewBox="0 0 1200 330" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="22" width="1200" height="34" rx="17" fill="#1c4f7c"/><rect x="0" y="274" width="1200" height="34" rx="17" fill="#1c4f7c"/>
+            <rect x="0" y="62" width="1200" height="206" fill="#e9bd80"/>
+            <g stroke="#c98f4c" stroke-width="1.5"><path d="M0 91H1200M0 120H1200M0 150H1200M0 180H1200M0 209H1200M0 238H1200"/></g>
+            <path d="M190 62V268" stroke="#df3f2d" stroke-width="5"/>
+            <g class="pianta__birilli" fill="#fffaf0" stroke="#df3f2d" stroke-width="4"><circle cx="980" cy="165" r="13"/><circle cx="1025" cy="139" r="13"/><circle cx="1025" cy="191" r="13"/><circle cx="1070" cy="113" r="13"/><circle cx="1070" cy="165" r="13"/><circle cx="1070" cy="217" r="13"/><circle cx="1115" cy="88" r="13"/><circle cx="1115" cy="139" r="13"/><circle cx="1115" cy="191" r="13"/><circle cx="1115" cy="242" r="13"/></g>
+            <path class="pianta__via" data-via="0" d="M70 165H962" stroke="#1c4f7c"/>
+            <path class="pianta__via" data-via="1" d="M70 205C480 330 760 262 968 184" stroke="#df3f2d"/>
+            <path class="pianta__via" data-via="2" d="M70 150C330 120 520 70 700 39H1180" stroke="#7c5a2c"/>
+            <g class="pianta__palle"><circle r="21" fill="#1c4f7c"/><circle r="21" fill="#df3f2d"/><circle r="21" fill="#7c5a2c"/></g>
+          </svg>
+        </div>
+        <ul class="regole__colpi">
+          <li data-colpo="0"><b>Tiro dritto</b> Il più facile per cominciare: mira alla freccia centrale e accompagna la palla.</li>
+          <li data-colpo="1"><b>Tiro a effetto</b> Se ruoti la mano al rilascio, la palla curva verso i birilli nell’ultimo tratto.</li>
+          <li data-colpo="2"><b>Nel canale</b> La palla è uscita di lato: zero punti, e si riprova al tiro dopo.</li>
+        </ul>
+      </div>
+      <div class="scarpe" id="scarpe">
+        <div class="scarpe__foto"><img src="media/scarpe.webp" alt="Scarpe da bowling a noleggio, rosse e blu con la punta panna, allineate sul parquet" width="1200" height="1500" loading="lazy" decoding="async"></div>
+        <div class="scarpe__testo">
+          <h2>Scarpe a noleggio</h2>
+          <p>In pista si entra solo con scarpe da bowling: la suola liscia fa scivolare l’ultimo passo e non rovina il legno.</p>
+          <dl class="fatti">
+            <div><dt>Numeri</dt><dd>dal 25 al 48</dd></div>
+            <div><dt>Dove si prendono</dt><dd>al banco, prima di giocare</dd></div>
+            <div><dt>Cosa portare</dt><dd>un paio di calzini</dd></div>
+          </dl>
+          <p class="esempio">Numeri e servizi sono esempi: Birillando è un locale inventato.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiro" data-tiro="2" id="tiro-3"><div class="tiro__fermo">
+      <p class="tiro__titolo">La cucina</p><p class="tiro__testo">Ancora un tiro,<br>poi si mangia.</p>
+      <div class="presa" aria-hidden="true"></div><div class="comandi"><button class="tira" type="button">Tira la palla</button></div>
+    </div></section>
+
+    <section class="foglio foglio--tavolo" id="cucina">
+      <div class="cucina">
+        <h2>La cucina</h2>
+        <p>Hamburger, patatine e bibite arrivano al tavolo accanto alla pista: mangi tra un tiro e l’altro, senza perdere il turno.</p>
+      </div>
+      <div class="tavolo" id="tavolo">
+        <div class="tavolo__sotto">
+          <h3>Nel menu</h3>
+          <ul class="piatti"><li>Hamburger classico</li><li>Hamburger vegetale</li><li>Patatine e crocchette</li><li>Cola, birra e bibite</li><li>Gelato e torta</li></ul>
+          <p class="esempio">Menu di esempio.</p>
+        </div>
+        <div class="tavolo__roba" id="roba"></div>
+        <span class="tavolo__braccio" id="tavoloBraccio" aria-hidden="true"></span>
+        <div class="tavolo__comandi"><button class="tira tira--panna" type="button" id="sparecchia">Sparecchia</button><p id="tavoloNota">Trascina via i piatti: sotto c’è il menu.</p></div>
+      </div>
+    </section>
+
+    <section class="tiro" data-tiro="3" id="tiro-4"><div class="tiro__fermo">
+      <p class="tiro__titolo">Compleanni</p><p class="tiro__testo">Tira la palla<br>e libera i palloncini.</p>
+      <div class="presa" aria-hidden="true"></div><div class="comandi"><button class="tira" type="button">Tira la palla</button></div>
+    </div></section>
+
+    <section class="foglio foglio--celeste" id="compleanni">
+      <div class="festa">
+        <div class="festa__foto"><img src="media/compleanno.webp" alt="Tavolo apparecchiato per un compleanno accanto alle piste: torta con le candeline, palloncini colorati, piatti e bicchieri di carta" width="1200" height="1500" loading="lazy" decoding="async"></div>
+        <div class="festa__testo">
+          <h2>Compleanni in&nbsp;pista</h2>
+          <p class="grande">Tu porti gli invitati e la torta. Al resto pensiamo noi: pista, scarpe, tavolo e merenda.</p>
+          <ul class="lista">
+            <li><svg class="birillo" viewBox="0 0 24 62" aria-hidden="true"><path d="M12 1c-3.4 0-5.3 2.6-5.3 5.6 0 3.6 1.6 5.6 1.6 9.4 0 5.6-6.1 11-6.1 22.6 0 9 3.3 15.4 5.1 22.400h9.400c1.8-7 5.1-13.4 5.1-22.4 0-11.6-6.1-17-6.1-22.6 0-3.8 1.6-5.8 1.6-9.400C17.3 3.6 15.4 1 12 1z" fill="#fff"/><path d="M8 13.200h8v2.600H8zM7.5 18h9v2.600h-9z" fill="#df3f2d"/></svg><span><b>Pista riservata</b> al vostro gruppo per tutta la festa, con le sponde per i più piccoli.</span></li>
+            <li><svg class="birillo" viewBox="0 0 24 62" aria-hidden="true"><path d="M12 1c-3.4 0-5.3 2.6-5.3 5.6 0 3.6 1.6 5.6 1.6 9.4 0 5.6-6.1 11-6.1 22.6 0 9 3.3 15.4 5.1 22.400h9.400c1.8-7 5.1-13.4 5.1-22.4 0-11.6-6.1-17-6.1-22.6 0-3.8 1.6-5.8 1.6-9.400C17.3 3.6 15.4 1 12 1z" fill="#fff"/><path d="M8 13.200h8v2.600H8zM7.5 18h9v2.600h-9z" fill="#df3f2d"/></svg><span><b>Scarpe per tutti</b> gli invitati, già pronte con i numeri che ci mandi.</span></li>
+            <li><svg class="birillo" viewBox="0 0 24 62" aria-hidden="true"><path d="M12 1c-3.4 0-5.3 2.6-5.3 5.6 0 3.6 1.6 5.6 1.6 9.4 0 5.6-6.1 11-6.1 22.6 0 9 3.3 15.4 5.1 22.400h9.400c1.8-7 5.1-13.4 5.1-22.4 0-11.6-6.1-17-6.1-22.6 0-3.8 1.6-5.8 1.6-9.400C17.3 3.6 15.4 1 12 1z" fill="#fff"/><path d="M8 13.200h8v2.600H8zM7.5 18h9v2.600h-9z" fill="#df3f2d"/></svg><span><b>Tavolo apparecchiato</b> accanto alla pista, con merenda o cena.</span></li>
+            <li><svg class="birillo" viewBox="0 0 24 62" aria-hidden="true"><path d="M12 1c-3.4 0-5.3 2.6-5.3 5.6 0 3.6 1.6 5.6 1.6 9.4 0 5.6-6.1 11-6.1 22.6 0 9 3.3 15.4 5.1 22.400h9.400c1.8-7 5.1-13.4 5.1-22.4 0-11.6-6.1-17-6.1-22.6 0-3.8 1.6-5.8 1.6-9.400C17.3 3.6 15.4 1 12 1z" fill="#fff"/><path d="M8 13.200h8v2.600H8zM7.5 18h9v2.600h-9z" fill="#df3f2d"/></svg><span><b>Il nome del festeggiato</b> sul segnapunti.</span></li>
+          </ul>
+          <a class="tira" href="#prenota" data-tipo="Compleanno">Organizza una festa</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiro" data-tiro="4" id="tiro-5"><div class="tiro__fermo">
+      <p class="tiro__titolo">Le serate</p><p class="tiro__testo">Tornei, amici, colleghi:<br>tira e scopri le serate.</p>
+      <div class="presa" aria-hidden="true"></div><div class="comandi"><button class="tira" type="button">Tira la palla</button></div>
+    </div></section>
+
+    <section class="foglio foglio--panna" id="serate">
+      <div class="serate">
+        <div class="serate__foto"><img src="media/amici.webp" alt="Una ragazza tira la palla sulla pista mentre tre amici esultano" width="1200" height="1500" loading="lazy" decoding="async"></div>
+        <h2>Serate tra amici</h2>
+        <div class="serate__righe">
+          <p class="grande">Una pista, due squadre e qualcosa da bere. Si prenota per il gruppo e si gioca finché dura la partita.</p>
+          <dl class="fatti">
+            <div><dt>Torneo tra amici</dt><dd>squadre, turni e classifica sul segnapunti</dd></div>
+            <div><dt>Serata tra colleghi</dt><dd>piste vicine e cena al tavolo per tutto l’ufficio</dd></div>
+            <div><dt>Addio al celibato e al nubilato</dt><dd>una partita prima di uscire, con il brindisi in pista</dd></div>
+          </dl>
+          <a class="tira" href="#prenota" data-tipo="Serata tra amici">Prenota per il gruppo</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiro tiro--ultimo" data-tiro="5" id="tiro-6"><div class="tiro__fermo">
+      <p class="tiro__titolo">Prenota ora</p><p class="tiro__testo">Ultimo turno. Con uno strike<br>o uno spare, i tiri sono tre.</p>
+      <div class="presa" aria-hidden="true"></div><div class="comandi"><button class="tira" type="button">Tira la palla</button></div>
+    </div></section>
+
+    <section class="foglio foglio--corallo foglio--fine" id="fine">
+      <div class="fine">
+        <div class="fine__punti">
+          <p class="fine__eti">Il tuo punteggio</p>
+          <p class="fine__num" id="fineNum">0</p>
+          <h2 class="fine__frase" id="fineFrase">Stiamo tirando i turni che mancano.</h2>
+          <p class="fine__banco" id="fineBanco"></p>
+          <button class="tira tira--panna" type="button" id="rigioca">Rigioca</button>
+        </div>
+        <form class="prenota" id="prenota" novalidate>
+          <h2>Prenota una pista</h2>
+          <fieldset><legend>Per cosa</legend><div class="scelte" id="preTipo">
+            <label><input type="radio" name="tipo" value="Partita" checked><span>Partita</span></label><label><input type="radio" name="tipo" value="Compleanno"><span>Compleanno</span></label><label><input type="radio" name="tipo" value="Serata tra amici"><span>Serata tra amici</span></label></div></fieldset>
+          <div class="prenota__due">
+          <fieldset><legend>Quante persone</legend><div class="persone"><button type="button" id="meno" aria-label="Una persona in meno">−</button><output id="quante">4</output><button type="button" id="piu" aria-label="Una persona in più">+</button></div></fieldset>
+          <fieldset><legend>Quando</legend><div class="scelte">
+            <label><input type="radio" name="ora" value="nel pomeriggio"><span>Pomeriggio</span></label><label><input type="radio" name="ora" value="di sera" checked><span>Sera</span></label></div></fieldset>
+          </div>
+          <fieldset><legend>Che giorno</legend><div class="scelte scelte--giorni" id="preGiorno"></div></fieldset>
+          <div class="prenota__via"><button class="tira" type="submit">Prenota la pista</button><span class="persone__fila" id="fila" aria-hidden="true"></span></div>
+          <p class="prenota__esito" id="preEsito" role="status">Modulo dimostrativo: non invia e non salva nessun dato.</p>
+        </form>
+      </div>
+      <footer class="concept-note">Birillando è un brand di fantasia: il locale, le piste e la cucina non esistono, e i servizi descritti sono esempi. Sito dimostrativo.</footer>
+    </section>
+  </main>
+</body>
+</html>

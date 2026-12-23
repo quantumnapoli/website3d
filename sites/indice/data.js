@@ -43,11 +43,11 @@ window.INDICE = {
       "lead": "Siti in cui il gesto lo compie chi guarda: si preme, si tocca, si sceglie, si lancia. Brand di fantasia.",
       "sites": [
         {
-          "name": "BOTTO",
-          "url": "https://botto-concept.netlify.app",
+          "name": "PIROTECNICA SANTELMO",
+          "url": "https://santelmo-concept.netlify.app",
           "meta": "Fuochi d'artificio",
           "color": "#e8a33d",
-          "img": "media/botto.jpg"
+          "img": "media/santelmo.jpg"
         },
         {
           "name": "VAGONE",
@@ -64,11 +64,11 @@ window.INDICE = {
           "img": "media/frantuma.jpg"
         },
         {
-          "name": "SPARECCHIA",
-          "url": "https://sparecchia-concept.netlify.app",
-          "meta": "Bowling",
+          "name": "BIRILLANDO",
+          "url": "https://birillando-concept.netlify.app",
+          "meta": "Bowling e feste",
           "color": "#e4533f",
-          "img": "media/sparecchia.jpg"
+          "img": "media/birillando.jpg"
         }
       ]
     },
@@ -632,8 +632,9 @@ window.INDICE = {
         {
           "name": "MANTECA",
           "url": "https://manteca-flat-depth-concept.netlify.app",
-          "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b285821b38d83187d8e9139/screenshot_2026-12-20-22-35-15-0000_wqkxk0rjwtpb09et084hf9p90.webp"
+          "meta": "Gelateria",
+          "img": "media/manteca.jpg",
+          "color": "#c5203e"
         },
         {
           "name": "CALIBRO",
@@ -866,10 +867,11 @@ window.INDICE = {
           "img": "https://d33wubrfki0l68.cloudfront.net/6b2909345deddb683ccd4069/screenshot_2026-12-21-11-10-50-0000_aqzcq2ux7ptp5ppckob0x98b7.webp"
         },
         {
-          "name": "Tuffo",
+          "name": "COCA-COLA",
           "url": "https://tuffo-3d-concept.netlify.app",
-          "meta": "",
-          "img": "https://d33wubrfki0l68.cloudfront.net/6b2910be2530f41e22d48d1e/screenshot_2026-12-21-11-42-55-0000_tbk92tqfhgxt7t7fhb7kll8qe.webp"
+          "meta": "Bibite · concept non ufficiale",
+          "img": "media/tuffo.jpg",
+          "color": "#e61d2b"
         },
         {
           "name": "Website3d Tipologie",
