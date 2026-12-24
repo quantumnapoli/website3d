@@ -153,6 +153,13 @@ window.INDICE = {
           "meta": "Palestra di arrampicata",
           "color": "#ffd21f",
           "img": "media/presasicura.jpg"
+        },
+        {
+          "name": "STUDIO DENTECHIARO",
+          "url": "https://dentechiaro-concept.netlify.app",
+          "meta": "Studio dentistico",
+          "color": "#ff9cc2",
+          "img": "media/dentechiaro.jpg"
         }
       ]
     },

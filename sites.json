@@ -1167,6 +1167,36 @@
       "status": "live",
       "siteId": "60d362aa-102b-4a34-bb75-b54bca27bb56",
       "url": "https://presasicura-concept.netlify.app"
+    },
+    {
+      "slug": "dentechiaro",
+      "name": "STUDIO DENTECHIARO",
+      "sector": "health",
+      "category": "studio dentistico · concept",
+      "concept": "Uno studio dentistico coperto di schiuma: spazzola lo schermo, scopri il nome sui denti e segui la prima visita lungo una striscia di dentifricio.",
+      "colors": {
+        "bg": "#14a870",
+        "fg": "#07301f",
+        "accent": "#ff9cc2"
+      },
+      "netlify": "dentechiaro-concept",
+      "status": "live",
+      "siteId": "cd189a86-cccc-43d8-9e0e-1a3c3a64531d",
+      "url": "https://dentechiaro-concept.netlify.app"
+    },
+    {
+      "slug": "tendalucciola",
+      "name": "TENDALUCCIOLA",
+      "sector": "travel",
+      "category": "glamping · concept",
+      "concept": "Glamping in tende a campana con letti veri. La giornata passa scorrendo e, quando fa buio, sei tu ad accendere le lucciole.",
+      "colors": {
+        "bg": "#16351f",
+        "fg": "#fdfaf0",
+        "accent": "#ffb52e"
+      },
+      "netlify": "tendalucciola-concept",
+      "status": "draft"
     }
   ]
 }
