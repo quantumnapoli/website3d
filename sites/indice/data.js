@@ -83,6 +83,13 @@ window.INDICE = {
           "meta": "Conserve di pomodoro",
           "color": "#dc2c16",
           "img": "media/rossacampagna.jpg"
+        },
+        {
+          "name": "PISCINE LUNAZZURRA",
+          "url": "https://lunazzurra-concept.netlify.app",
+          "meta": "Costruzione di piscine",
+          "color": "#0a7291",
+          "img": "media/lunazzurra.jpg"
         }
       ]
     },

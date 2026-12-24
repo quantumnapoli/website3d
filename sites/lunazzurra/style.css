@@ -1,0 +1,136 @@
+/* PISCINE LUNAZZURRA: aria chiara, acqua, notte. Kumbh Sans: tondi pieni come la luna del marchio. */
+@font-face { font-family: 'Kumbh Sans'; src: url('fonts/kumbh.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --aria: #eef6f7; --ink: #0d2b36; --tenue: #3f5f6a; --acqua: #0a7291; --chiara: #bfe6ec; --notte: #0a1930; --linea: #c9dce0; --pad: clamp(20px, 3.2vw, 56px); --curva: cubic-bezier(.2, .8, .2, 1); --font: 'Kumbh Sans', 'Avenir Next', 'Segoe UI', sans-serif; }
+html { background: var(--aria); }
+body { background: var(--aria); color: var(--ink); font: 400 17px/1.55 var(--font); overflow-x: clip; }
+h1, h2, h3, p, dl, dd, ol, fieldset { margin: 0; padding: 0; border: 0; } ol { list-style: none; }
+h1, h2 { font-weight: 600; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
+h2 { font-size: clamp(34px, 4.3vw, 66px); }
+h3 { font-weight: 600; font-size: clamp(22px, 2vw, 30px); letter-spacing: -.02em; line-height: 1.15; }
+a { text-decoration: none; }
+:focus-visible { outline: 3px solid var(--fuoco, var(--ink)); outline-offset: 3px; border-radius: 8px; }
+.salta { position: fixed; left: 16px; top: -80px; z-index: 60; padding: 14px 20px; background: var(--ink); color: #fff; border-radius: 99px; } .salta:focus { top: 12px; }
+.tasto { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; position: relative; overflow: hidden; isolation: isolate; white-space: nowrap; }
+.tasto::before { content: ''; position: absolute; z-index: -1; left: -10%; width: 120%; aspect-ratio: 1; top: 100%; border-radius: 42%; background: var(--acqua); transition: transform .8s var(--curva); } /* si riempie d'acqua */
+@media (hover: hover) { .tasto:hover::before { transform: translateY(-62%) rotate(50deg); } }
+
+/* testata */
+.testa { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 14px var(--pad); color: var(--ink); transition: color .5s, transform .5s var(--curva); }
+.testa.via { transform: translateY(-110%); }
+.testa.chiaro { color: #fff; }
+.logo { white-space: nowrap; display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 19px; letter-spacing: -.02em; } .logo svg { width: 30px; height: 30px; }
+.testa nav { display: flex; align-items: center; gap: 4px; } .testa nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 500; font-size: 16px; }
+.testa nav a:not(.tasto) { background: linear-gradient(currentColor, currentColor) 14px calc(50% + 13px) / 0 1.5px no-repeat; transition: background-size .4s var(--curva); } .testa nav a:not(.tasto):hover { background-size: calc(100% - 28px) 1.5px; }
+.testa nav .tasto { margin-left: 10px; padding: 0 20px; font-weight: 600; } .testa.chiaro nav .tasto { background: #fff; color: var(--ink); } .testa.chiaro .tasto::before { background: var(--chiara); }
+
+/* il viaggio */
+.viaggio { height: 1080vh; position: relative; }
+.palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.palco > * { position: absolute; }
+.alto { inset: 0; will-change: transform; background: #efebe1; }
+.alto__f, .alto canvas { position: absolute; max-width: none; }
+.alto__f { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.alto canvas { inset: 0; width: 100%; height: 100%; opacity: 0; } .alto canvas.on { opacity: 1; }
+.galle img { position: absolute; left: 0; top: 0; max-width: none; height: auto; will-change: transform; }
+.apre { position: absolute; left: var(--pad); top: 50%; width: min(36vw, 640px); translate: 0 -50%; }
+.apre h1 { font-size: clamp(52px, 7.1vw, 128px); line-height: .92; letter-spacing: -.055em; margin-left: -.05em; }
+.r { display: block; overflow: hidden; padding: 0 .06em .14em; margin: 0 -.06em -.14em; } .r > span { display: block; }
+.apre p { margin-top: 26px; font-size: clamp(18px, 1.55vw, 25px); line-height: 1.4; max-width: 25em; text-wrap: pretty; }
+.apre__t { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 30px; }
+.filo { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.cielo { inset: 0; background: linear-gradient(#cfe7f0, #f1f8f8 62%); opacity: 0; }
+.notte { position: absolute; inset: 0; background: linear-gradient(#071327, #143252 60%, #23506b); opacity: 0; }
+.notte::after { content: ''; position: absolute; inset: 0 0 45%; background: radial-gradient(circle, #fff 0 1px, transparent 1.6px) 0 0 / 173px 131px, radial-gradient(circle, #cfe6ff 0 .8px, transparent 1.4px) 61px 47px / 97px 149px, radial-gradient(circle, #fff 0 .7px, transparent 1.2px) 23px 88px / 127px 83px; opacity: .55; mask: linear-gradient(#000, transparent); }
+.luna { position: absolute; width: clamp(80px, 9vw, 150px); height: auto; border-radius: 50%; box-shadow: 0 0 60px 12px #8fc4ff40, 0 0 180px 60px #6aa9ff26; }
+.cielo .luna { left: 55.5%; top: 11%; width: clamp(72px, 7.6vw, 140px); opacity: 0; }
+#film { left: 0; top: 0; width: 100%; height: 100%; will-change: transform; }
+.quote { inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; font: 600 16px/1 var(--font); }
+.quote circle { fill: #fff; stroke: var(--ink); stroke-width: 2; } .quote path { fill: none; stroke: #fff; stroke-width: 1.5; } .quote rect { fill: #fff; } .quote text { fill: var(--ink); }
+.fase { left: 23vw; top: clamp(64px, 9.5vh, 130px); width: min(31vw, 600px); opacity: 0; transition: color .5s; }
+.fase h2 { font-size: clamp(26px, min(3.1vw, 5.4vh), 56px); } .fase .riga { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; } .fase .riga > span { display: inline-block; }
+.fase p { text-wrap: pretty; margin-top: 12px; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.4; max-width: 34em; color: var(--tenue); transition: color .5s; } .buio .fase, .buio .fase p { color: #fff; }
+.scelta { inset: auto var(--pad) clamp(16px, 3vh, 34px); display: flex; justify-content: space-between; align-items: flex-end; opacity: 0; visibility: hidden; pointer-events: none; }
+.scelta > * { pointer-events: auto; }
+.riv { display: flex; gap: 6px; padding: 6px; background: #fff; border-radius: 22px; width: max-content; }
+.riv label { position: relative; display: grid; justify-items: center; gap: 6px; width: 92px; padding: 8px 4px 7px; border-radius: 17px; cursor: pointer; font-size: 14px; font-weight: 500; line-height: 1.15; text-align: center; transition: background .3s; }
+.riv input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; width: 100%; height: 100%; }
+.riv i { width: 46px; height: 46px; border-radius: 50%; box-shadow: inset 0 2px 5px #0d2b3640; transition: transform .5s var(--curva); } .riv label:hover i { transform: scale(1.08) rotate(12deg); }
+.riv label:has(:checked) { background: #dcEff2; } .riv label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ora { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 24px 8px 10px; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 600; font-size: 17px; }
+.ora__b { width: 82px; height: 44px; border-radius: 99px; background: linear-gradient(90deg, #7cc6de, #bfe6ec); position: relative; overflow: hidden; transition: background .6s; } .ora__b i { position: absolute; left: 5px; top: 5px; width: 34px; height: 34px; border-radius: 50%; background: #ffc53a; transition: transform .7s var(--curva), background .6s, box-shadow .6s; }
+.ora[aria-checked=true] .ora__b { background: linear-gradient(90deg, #0a1930, #1c4a6d); } .ora[aria-checked=true] i { transform: translateX(38px); background: #cfe2f7; box-shadow: inset -7px -3px 0 #9fbfe0; }
+.tuffo { inset: 0; background: var(--acqua); opacity: 0; pointer-events: none; }
+
+/* misure: il foglio blu del progetto */
+.misure { --fuoco: #fff; position: relative; background: var(--acqua); color: #fff; display: grid; grid-template-columns: minmax(300px, 4fr) 7fr; gap: 30px clamp(30px, 5vw, 90px); align-items: center; min-height: 100svh; padding: 110px var(--pad) 170px; }
+.misure p { margin-top: 18px; max-width: 26em; }
+.forme { display: flex; flex-wrap: wrap; gap: 8px; margin: 30px 0 26px; } .forme label { position: relative; display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 99px; border: 1.5px solid #ffffff8c; font-weight: 600; cursor: pointer; transition: background .3s, color .3s; } .forme input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; } .forme label:has(:checked) { background: #fff; color: var(--ink); } .forme label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.cursori { display: grid; gap: 12px; max-width: 460px; } .cursori label { display: grid; grid-template-columns: 1fr auto; font-weight: 500; } .cursori output { font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type=range] { grid-column: 1 / -1; appearance: none; width: 100%; height: 44px; margin: 0; background: linear-gradient(#ffffff73, #ffffff73) center / 100% 2px no-repeat; cursor: grab; } input[type=range]::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 8px solid #f4583a; } input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 8px solid #f4583a; }
+#pianta { width: 100%; height: auto; max-height: 62vh; overflow: visible; touch-action: pan-y; font: 600 19px/1 var(--font); }
+#pianta .maniglia { cursor: grab; touch-action: none; } #pianta .maniglia:active { cursor: grabbing; }
+.conti { display: grid; grid-template-columns: repeat(3, auto) 1.4fr; gap: 10px clamp(20px, 3vw, 48px); margin-top: 22px; } .conti dt { font-size: 15px; line-height: 1.25; } .conti > div { display: flex; flex-direction: column; justify-content: space-between; } .conti dd { font-size: clamp(22px, 2.3vw, 36px); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.misure .nota { margin-top: 12px; font-size: 15px; max-width: none; }
+.onda { position: absolute; left: 0; bottom: -1px; width: 100%; height: 120px; fill: var(--aria); }
+
+/* case e agriturismi */
+.dove { padding: clamp(70px, 9vw, 140px) var(--pad); }
+.dove h2 { max-width: 14em; }
+.dove__g { display: flex; gap: 12px; height: min(74vh, 720px); min-height: 480px; margin-top: 46px; }
+.posto { position: relative; flex: 1 1 0; overflow: hidden; border-radius: 28px; color: #fff; transition: flex-grow .9s var(--curva); isolation: isolate; min-width: 0; } .posto.on { flex-grow: 2.3; }
+.posto img { position: absolute; inset: 0; width: 100%; height: 112%; object-fit: cover; will-change: transform; }
+.posto:last-child img { object-position: 78% 60%; } .posto:first-child img { object-position: 40% 60%; }
+.posto::after { content: ''; position: absolute; inset: 0 0 34%; background: linear-gradient(#06202be6, #06202bb3 48%, transparent); z-index: 0; }
+.posto button { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; padding: 30px; text-align: left; font-weight: 600; font-size: clamp(26px, 2.7vw, 44px); letter-spacing: -.03em; line-height: 1.05; --fuoco: #fff; } .posto button span { position: absolute; left: 30px; top: 30px; } .posto button:focus-visible { outline-offset: -8px; border-radius: 28px; }
+.posto__t { position: absolute; left: 30px; top: calc(44px + clamp(26px, 2.7vw, 44px)); z-index: 1; width: min(560px, calc(62vw - 120px)); opacity: 0; transform: translateY(-20px); transition: opacity .35s, transform .8s var(--curva); font-size: 18px; } .posto.on .posto__t { opacity: 1; transform: none; transition-delay: .25s; }
+
+/* metodo */
+.metodo { padding: 30px var(--pad) clamp(70px, 9vw, 140px); display: grid; grid-template-columns: 5fr 8fr; gap: 40px clamp(30px, 6vw, 110px); }
+.metodo h2 { position: sticky; top: 14vh; align-self: start; }
+.metodo__l li { position: relative; display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px 30px; padding: 30px 26px; border-radius: 26px; overflow: hidden; isolation: isolate; } .metodo__l li + li { margin-top: 10px; }
+.metodo__l li { background: #fff; } .metodo__l li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--chiara); transform: translateY(calc((1 - var(--pieno, 0)) * 101%)); }
+.metodo__l p { color: var(--ink); }
+
+.domande { padding: 0 var(--pad) clamp(90px, 11vw, 170px); display: grid; grid-template-columns: 5fr 8fr; gap: 30px clamp(30px, 6vw, 110px); }
+details { border-top: 1.5px solid var(--linea); } details:last-child { border-bottom: 1.5px solid var(--linea); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 76px; cursor: pointer; font-weight: 600; font-size: clamp(19px, 1.6vw, 24px); letter-spacing: -.015em; line-height: 1.2; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::after { content: ''; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) center / 18px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 18px no-repeat; transition: rotate .4s var(--curva); } details[open] summary::after { rotate: 45deg; }
+details p { padding: 0 50px 28px 0; max-width: 44em; color: var(--tenue); }
+
+/* contatti: il giardino di notte */
+.contatti { --fuoco: #fff; position: relative; background: linear-gradient(#071327, #143252 46%, #1b4059); color: #fff; min-height: 128svh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 40px 40px 0 0; }
+.contatti__c { position: absolute; inset: 0; } .contatti__c .luna { left: 60%; top: 9%; } .contatti__c picture { position: absolute; left: 0; right: 0; bottom: 0; } .contatti__f { width: 100%; height: auto; }
+.contatti form { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; width: min(620px, 100% - 2 * var(--pad)); margin: clamp(70px, 10vh, 120px) var(--pad) 0; }
+.contatti h2, .riepilogo, .largo, .esito { grid-column: 1 / -1; } .riepilogo { color: #cfe6f2; }
+.contatti label { display: grid; gap: 6px; font-weight: 500; font-size: 16px; } .contatti input, .contatti textarea { width: 100%; min-height: 54px; padding: 13px 18px; border-radius: 16px; border: 1.5px solid #7fa6bd; background: #0b2038; color: #fff; font: 400 17px/1.4 var(--font); resize: vertical; } .contatti ::placeholder { color: #a9c3d3; opacity: 1; } .contatti [aria-invalid=true] { border-color: #ff9c86; }
+.contatti .tasto { background: #fff; color: var(--ink); justify-self: start; } .contatti .tasto::before { background: var(--chiara); } .esito { min-height: 1.5em; font-weight: 500; }
+.piede { z-index: 2; margin-top: 62vh; background: linear-gradient(transparent, #050d18e6 40%); } .concept-note { max-width: 860px; margin: 0 auto !important; opacity: 1; font: 400 14px/1.5 var(--font); color: #dbe7ee; padding-top: 50px !important; padding-bottom: 26px !important; }
+
+/* movimento ridotto */
+.fermo .viaggio { height: auto; } .fermo .palco { position: relative; height: auto; overflow: visible; } .fermo .alto { position: relative; height: 100svh; } .fermo .palco > :not(.alto):not(.fermi) { display: none; } .fermi { position: relative !important; } .fermi figure { margin: 0; padding: 60px var(--pad) 0; } .fermi figcaption { max-width: 40em; margin-bottom: 10px; } .fermi img { width: 100%; height: auto; border-radius: 0 0 28px 28px; } .fermi h2 { margin-bottom: 10px; } .fermo .galle, .fermo #acqua { display: none; } .fermo .testa { position: absolute; }
+
+@media (max-width: 1080px) { .testa nav a:not(.tasto) { display: none; } .misure, .metodo, .domande { grid-template-columns: 1fr; } .metodo h2 { position: static; } .misure { padding-top: 90px; } }
+@media (max-aspect-ratio: 19/20) {
+  .apre { top: clamp(84px, 12svh, 130px); translate: none; width: auto; right: var(--pad); } .apre h1 { font-size: clamp(50px, 15.5vw, 116px); } .apre p { margin-top: 14px; font-size: clamp(18px, 2.6vw, 25px); } .apre__t { margin-top: 18px; }
+  .fase { left: var(--pad); right: var(--pad); width: auto; top: 84px; } .fase h2 { font-size: clamp(32px, 6.4vw, 56px); }
+  .scelta { flex-direction: column; align-items: stretch; gap: 10px; inset: auto 14px max(14px, env(safe-area-inset-bottom)); } .riv { width: auto; } .riv label { flex: 1; width: auto; } .ora { align-self: center; }
+  .cielo .luna { left: 24%; top: 27%; } .contatti__c .luna { left: auto; right: 14%; top: auto; bottom: 122vw; } .contatti { min-height: 0; } .piede { margin-top: 112vw; }
+}
+@media (max-width: 760px) {
+  body { font-size: 17px; } .testa { padding: 10px var(--pad); } .testa nav .tasto { min-height: 44px; padding: 0 16px; font-size: 15px; } .logo { font-size: 17px; } 
+  .viaggio { height: 900vh; } .riv i { width: 40px; height: 40px; } .riv label { font-size: 13.5px; } .quote { font-size: 14px; }
+  .misure { padding: 80px var(--pad) 150px; min-height: 0; } .conti { grid-template-columns: 1fr 1fr; gap: 18px 20px; } .conti dd { font-size: 25px; }
+  .dove__g { flex-direction: column; height: auto; } .posto { height: 190px; transition: height .8s var(--curva); flex: none; background: #0d2b36; } .posto.on { height: 560px; } .posto img { inset: auto 0 -38px; height: 380px; } .posto:not(.on) img { height: 124%; } .posto::after { inset: 0 0 auto; height: 290px; background: linear-gradient(#0d2b36 72%, transparent); } .posto:not(.on)::after { background: linear-gradient(#0d2b36cc, transparent); } .posto button span { left: 22px; top: 22px; } .posto__t { left: 22px; right: 22px; top: 62px; width: auto; font-size: 17px; line-height: 1.45; } #pianta { font-size: 34px; } .apre__t .filo { display: none; }
+  .metodo__l li { grid-template-columns: 1fr; padding: 24px 22px; } details p { padding-right: 0; } .contatti form { grid-template-columns: 1fr; } .contatti { border-radius: 28px 28px 0 0; }
+}
+h2 .w { padding-bottom: .2em; margin-bottom: -.2em; }
+.solo-p { display: none; } @media (max-width: 760px) { .solo-g { display: none; } .solo-p { display: inline; } }
+.testa nav a:not(.tasto) { transition: background-size .4s var(--curva), opacity .4s, visibility .4s; } .testa.solo nav a:not(.tasto) { opacity: 0; visibility: hidden; }
+@media (max-height: 700px) and (min-aspect-ratio: 19/20) { .fase { top: 14px; width: min(32vw, 600px); } .fase p { margin-top: 5px; font-size: 16px; line-height: 1.32; } }
+@media (max-aspect-ratio: 19/20) { .alto__f { object-position: 50% 0; } }
+@media (max-aspect-ratio: 19/20) and (max-height: 740px) { .scelta { gap: 7px; } .riv label { padding-block: 5px; } .riv i { width: 36px; height: 36px; } }
+/* le voci del menu stanno su una lastra chiara: sotto passano pianta e lettini */
+@media (min-width: 1081px) {
+  .testa nav::before { content: ''; position: absolute; z-index: -1; top: 14px; bottom: 14px; left: -6px; right: -6px; border-radius: 999px; background: rgb(246 243 236 / .86); transition: opacity .4s; }
+  .testa nav { position: relative; margin-right: 6px; padding: 14px 0; margin-block: -14px; } .testa.solo nav::before, .testa.chiaro nav::before { opacity: 0; }
+}

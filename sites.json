@@ -1007,6 +1007,22 @@
       "status": "live",
       "siteId": "b5989735-dab8-493e-996e-81e659aff64e",
       "url": "https://rossacampagna-concept.netlify.app"
+    },
+    {
+      "slug": "lunazzurra",
+      "name": "PISCINE LUNAZZURRA",
+      "sector": "pools",
+      "category": "costruzione di piscine · concept",
+      "concept": "Dal prato allo scavo, al mosaico, all'acqua che sale fino al bordo. Scegli il rivestimento e accendi le luci di notte.",
+      "colors": {
+        "bg": "#eef6f7",
+        "fg": "#0d2b36",
+        "accent": "#0a7291"
+      },
+      "netlify": "lunazzurra-concept",
+      "status": "live",
+      "siteId": "f50f4c78-73aa-4954-860f-0989e60220b7",
+      "url": "https://lunazzurra-concept.netlify.app"
     }
   ]
 }
