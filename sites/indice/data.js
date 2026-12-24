@@ -90,6 +90,13 @@ window.INDICE = {
           "meta": "Costruzione di piscine",
           "color": "#0a7291",
           "img": "media/lunazzurra.jpg"
+        },
+        {
+          "name": "APICOLTURA CERACHIARA",
+          "url": "https://cerachiara-concept.netlify.app",
+          "meta": "Miele e apicoltura",
+          "color": "#eda32f",
+          "img": "media/cerachiara.jpg"
         }
       ]
     },

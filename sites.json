@@ -1023,6 +1023,22 @@
       "status": "live",
       "siteId": "f50f4c78-73aa-4954-860f-0989e60220b7",
       "url": "https://lunazzurra-concept.netlify.app"
+    },
+    {
+      "slug": "cerachiara",
+      "name": "APICOLTURA CERACHIARA",
+      "sector": "food",
+      "category": "miele e apicoltura · concept",
+      "concept": "Il miele cola dal cucchiaio, riempie lo schermo e scopre l'arnia, telaino per telaino. Scegli il fiore, tieni premuto e riempi il tuo vasetto.",
+      "colors": {
+        "bg": "#cdc5f1",
+        "fg": "#2b1a3d",
+        "accent": "#eda32f"
+      },
+      "netlify": "cerachiara-concept",
+      "status": "live",
+      "siteId": "64f76a7d-236c-4518-bdbb-1d3d3d4fb52e",
+      "url": "https://cerachiara-concept.netlify.app"
     }
   ]
 }
