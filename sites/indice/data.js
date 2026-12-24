@@ -174,6 +174,13 @@ window.INDICE = {
           "meta": "Vivaio e piante",
           "color": "#2c47f0",
           "img": "media/serrafiorita.jpg"
+        },
+        {
+          "name": "VETRERIA SOFFIOLENTO",
+          "url": "https://soffiolento-concept.netlify.app",
+          "meta": "Vetreria artigiana",
+          "color": "#f4581c",
+          "img": "media/soffiolento.jpg"
         }
       ]
     },

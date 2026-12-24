@@ -1212,7 +1212,9 @@
         "accent": "#f4581c"
       },
       "netlify": "soffiolento-concept",
-      "status": "draft"
+      "status": "live",
+      "siteId": "4d231076-a2ee-4d3f-a69f-8d7797400b94",
+      "url": "https://soffiolento-concept.netlify.app"
     },
     {
       "slug": "serrafiorita",
