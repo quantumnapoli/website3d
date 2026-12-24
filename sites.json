@@ -1055,6 +1055,22 @@
       "status": "live",
       "siteId": "cde90c73-23eb-46eb-84b1-634d6a3cbb5f",
       "url": "https://lucespina-concept.netlify.app"
+    },
+    {
+      "slug": "nerobosco",
+      "name": "NEROBOSCO TARTUFI",
+      "sector": "food",
+      "category": "tartufi freschi · concept",
+      "concept": "Si scende sotto terra con una torcia, si scava e ogni tartufo dice la sua specie e i suoi mesi. Poi prodotti e uscite nel bosco con il cane.",
+      "colors": {
+        "bg": "#0f2d24",
+        "fg": "#f3f8ea",
+        "accent": "#cbe56a"
+      },
+      "netlify": "nerobosco-concept",
+      "status": "live",
+      "siteId": "3ab5c11b-37e5-43bc-8c85-2132a4c87b96",
+      "url": "https://nerobosco-concept.netlify.app"
     }
   ]
 }

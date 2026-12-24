@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nerobosco: tartufi freschi di stagione, prodotti al tartufo e uscite nel bosco</title>
+  <meta name="description" content="Nerobosco cerca e vende tartufi freschi nella loro stagione, prepara prodotti al tartufo e accompagna le persone nel bosco con il cane.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f2d24">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M33 4c15 0 27 9 27 27 0 17-11 29-28 29C15 60 4 49 4 33 4 16 16 4 33 4z' fill='%230f2d24'/><path d='M14 28c9-8 12 4 20-3s9-7 14 0M12 40c8-6 13 5 21-2s11-3 17 2M22 50c6-5 11 2 19-3M24 15c5 4 10-1 16 2' fill='none' stroke='%23cbe56a' stroke-width='4' stroke-linecap='round'/></svg>">
+  <link rel="preload" href="fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+<a class="salta" href="#cerca">Vai al contenuto</a>
+
+<header class="testa" id="testa">
+  <a class="logo" href="#inizio" aria-label="Nerobosco, torna all’inizio"><i aria-hidden="true"></i><span>Nerobosco</span></a>
+  <nav id="menu" aria-label="Principale">
+    <a href="#stagione">Stagione</a><a href="#cerca">Cerca</a><a href="#prodotti">Prodotti</a><a href="#uscite">Uscite nel bosco</a><a href="#contatti">Contatti</a>
+  </nav>
+  <button class="apri" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+</header>
+
+<main>
+<section class="percorso" id="inizio" aria-label="Nerobosco, tartufi freschi e uscite nel bosco">
+  <div class="palco">
+    <canvas id="tela" role="img" aria-label="Tartufi neri e bianchi, interi e tagliati, nel bosco. Scendendo si passa sotto terra, fra radici e strati, fino a un tartufo che viene affettato."></canvas>
+    <div class="apre" id="apre">
+      <h1>Nerobosco</h1>
+      <p>Tartufi freschi nella loro stagione, prodotti al tartufo e uscite nel bosco con il cane.</p>
+      <div class="apre__b"><a class="bt" href="#stagione">Tartufi di questo mese</a><a class="bt bt--due" href="#uscite">Vieni nel bosco</a></div>
+    </div>
+    <div class="strato s-sx" data-u=".78 1.38"><h2>Sotto le foglie</h2><p>Il tartufo è un fungo che cresce e matura sotto terra, di solito a pochi centimetri dalle foglie.</p></div>
+    <div class="strato s-dx" data-u="1.4 2.02"><h2>Attaccato alle radici</h2><p>Vive insieme a quercia, nocciolo, tiglio, carpino e pioppo. Passa all’albero acqua e minerali, in cambio riceve zuccheri.</p></div>
+    <div class="strato s-sx" data-u="2.04 2.78"><h2>La terra gli dà la forma</h2><p>Nel terreno morbido viene tondo. Fra i sassi si adatta e diventa bitorzoluto.</p></div>
+    <div class="strato s-sx s-eccolo" data-u="3.05 4.3"><h2>Qui il cane si ferma</h2><p>L’odore esce quando il tartufo è maturo. Il cane lo sente, noi scaviamo solo in quel punto e poi richiudiamo la buca.</p></div>
+    <div class="strato s-sx s-taglio" data-u="4.95 6.3"><h2>Si affetta all’ultimo</h2><p>Lamelle sottili, crude, sul piatto già caldo. Qui è una fonduta: il calore basta a far uscire il profumo.</p></div>
+  </div>
+</section>
+
+<section class="stagione" id="stagione" aria-labelledby="t-stagione">
+  <div class="quadrante" id="quadrante">
+    <svg viewBox="0 0 600 600" aria-hidden="true" id="archi"></svg>
+    <img id="fetta" src="media/t/l1.webp" width="800" height="662" alt="">
+    <div class="mesi" id="mesi" role="group" aria-label="Scegli il mese"></div>
+  </div>
+  <div class="stagione__t">
+    <h2 id="t-stagione">Ogni tartufo ha i suoi mesi</h2>
+    <p class="mese" id="mese" aria-live="polite"></p>
+    <ul class="elenco" id="elenco"></ul>
+    <p class="nota">Periodi della legge nazionale. Ogni regione ha il suo calendario e può anticipare, accorciare o sospendere la raccolta: prima di venderli controlliamo quello del posto.</p>
+  </div>
+</section>
+
+<div class="fossa">
+<section class="cerca" id="cerca" aria-labelledby="t-cerca">
+  <canvas id="campo" aria-hidden="true"></canvas>
+  <div class="cerca__t"><h2 id="t-cerca">Trova i quattro tartufi</h2><p id="come">Muovi la torcia sul terreno. Quando ne vedi uno, scava.</p></div>
+  <div class="prato" id="prato" tabindex="0" role="application" aria-label="Terreno da esplorare. Usa le frecce per muovere la torcia e Invio o Spazio per scavare." aria-describedby="come"></div>
+  <button class="torcia" id="torcia" type="button" tabindex="-1" aria-hidden="true"></button>
+  <div class="cerca__b"><p id="indizio" aria-live="polite">Qui non c’è odore</p><button class="bt" id="scava" type="button">Scava qui</button><div class="trovati" id="trovati" aria-live="polite"></div></div>
+  <div class="scheda" id="scheda" role="dialog" aria-modal="false" aria-labelledby="s-nome" hidden>
+    <div class="scheda__f"><img id="s-img" src="media/t/intero.webp" alt="Tartufo intero"><img id="s-fetta" src="media/t/l1.webp" alt="Lamella di tartufo"></div>
+    <div class="scheda__t"><h3 id="s-nome"></h3><p class="lat" id="s-lat"></p><p class="quando" id="s-quando"></p><p id="s-com"></p><p class="ora" id="s-ora"></p><button class="bt" id="s-avanti" type="button">Continua a cercare</button></div>
+  </div>
+</section>
+</div>
+
+<section class="prodotti" id="prodotti" aria-labelledby="t-prodotti">
+  <h2 id="t-prodotti">Quando non è stagione, c’è la dispensa</h2>
+  <div class="ripiano" id="ripiano" tabindex="0" role="group" aria-roledescription="carosello" aria-label="Prodotti al tartufo. Trascina oppure usa le frecce."></div>
+  <div class="dati" id="dati" aria-live="polite"></div>
+  <div class="scelte" id="scelte" role="group" aria-label="Scegli il prodotto"></div>
+</section>
+
+<section class="uscite" id="uscite" aria-labelledby="t-uscite">
+  <div class="uscite__p">
+    <div class="oblo" id="oblo"><canvas id="film" role="img" aria-label="Nel bosco un cane fulvo annusa ai piedi di un albero, una mano scava con il vanghetto accanto e alza un tartufo nero."></canvas></div>
+    <div class="uscite__t" data-q="0 .3"><h2 id="t-uscite">Nel bosco con il cane</h2><p>Si cammina piano e si guarda lui. Quando torna due volte sullo stesso punto, ci siamo.</p></div>
+    <div class="uscite__t" data-q=".36 .62"><h3>Si scava poco</h3><p>Prima il vanghetto, poi le dita. La buca si richiude subito, così le radici possono dare altri tartufi.</p></div>
+    <div class="uscite__t" data-q=".8 1.1"><h3>Eccolo</h3><p>Lo pulisci con noi, impari a riconoscerlo e lo assaggi a fine giro.</p><a class="bt" href="#contatti" data-tipo="uscita">Chiedi una data</a></div>
+  </div>
+</section>
+
+<section class="casa" id="casa" aria-labelledby="t-casa">
+  <div class="casa__p">
+    <div class="piatto" id="piatto"><img src="media/ciotola.webp" width="1200" height="968" alt="Piatto di fonduta visto dall’alto" loading="lazy"></div>
+    <div class="casa__q">
+      <h2 id="t-casa">Quanto te ne serve</h2>
+      <label for="persone">Siamo in <output id="n-pers">4</output></label>
+      <input id="persone" type="range" min="1" max="12" value="4">
+      <p class="grammi"><b id="grammi">40 g</b><span>di tartufo fresco, contando circa 10 grammi a testa. È una misura di massima: con lo scorzone puoi abbondare, con il bianco ne basta meno.</span></p>
+    </div>
+  </div>
+  <div class="cura">
+    <h2>Appena arrivi a casa</h2>
+    <dl>
+      <div><dt>Conserva</dt><dd>Avvolgilo in carta da cucina, chiudilo in un barattolo e tienilo in frigo. Cambia la carta quando è umida e usalo entro pochi giorni.</dd></div>
+      <div><dt>Pulisci</dt><dd>Solo prima di usarlo, con uno spazzolino di media durezza e un panno umido. La terra che resta attaccata lo protegge fino a quel momento.</dd></div>
+      <div><dt>Affetta</dt><dd>Con un affettatartufi, molto sottile. Bianco sempre crudo, nero anche scaldato piano nel burro o nell’olio.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="contatti" id="contatti" aria-labelledby="t-contatti">
+  <canvas id="fondo" aria-hidden="true"></canvas>
+  <div class="contatti__i">
+    <div class="contatti__s"><h2 id="t-contatti">Dicci che cosa cerchi</h2><p>Un tartufo per domenica, i vasetti per la bottega o una mattina nel bosco. Se hai un ristorante, scrivi quanti coperti fai: prepariamo le quantità su quelli.</p></div>
+    <form id="modulo" novalidate>
+      <fieldset><legend>Mi interessa</legend>
+        <div class="tipi"><label><input type="radio" name="tipo" value="fresco" checked><span>Tartufi freschi</span></label><label><input type="radio" name="tipo" value="prodotti"><span>Prodotti</span></label><label><input type="radio" name="tipo" value="uscita"><span>Uscita nel bosco</span></label><label><input type="radio" name="tipo" value="ristorante"><span>Ristorante</span></label></div>
+      </fieldset>
+      <div class="riga"><p><label for="c-mese">Quando</label><select id="c-mese" name="mese"></select></p><p><label for="c-quanti" id="l-quanti">Persone</label><input id="c-quanti" name="quanti" type="number" min="1" max="200" value="4" inputmode="numeric"></p></div>
+      <p class="puoi" id="puoi" aria-live="polite"></p>
+      <div class="riga"><p><label for="c-nome">Nome</label><input id="c-nome" name="nome" autocomplete="name" required></p><p><label for="c-mail">Email</label><input id="c-mail" name="mail" type="email" autocomplete="email" required></p></div>
+      <button class="bt" type="submit">Prepara la richiesta</button>
+      <p class="esito" id="esito" role="status"></p>
+    </form>
+  </div>
+  <footer>
+    <p class="piede"><i aria-hidden="true"></i>Nerobosco, tartufi e bosco</p>
+    <p class="concept-note">Sito dimostrativo: Nerobosco è un marchio di fantasia, prodotti e uscite sono esempi e il modulo non invia nulla. Foto e ripresa con licenza Envato Elements, confezioni e affettatartufi ricostruiti in 3D.</p>
+  </footer>
+</section>
+</main>
+</body>
+</html>

@@ -104,6 +104,13 @@ window.INDICE = {
           "meta": "Finestre su misura",
           "color": "#26527a",
           "img": "media/lucespina.jpg"
+        },
+        {
+          "name": "NEROBOSCO TARTUFI",
+          "url": "https://nerobosco-concept.netlify.app",
+          "meta": "Tartufi freschi",
+          "color": "#cbe56a",
+          "img": "media/nerobosco.jpg"
         }
       ]
     },
