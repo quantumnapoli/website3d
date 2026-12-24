@@ -45,6 +45,8 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   serve), brand di fantasia, immagini generate con Higgsfield quando servono.
 - `docs/COLLECTION-VOL4.md`: **Collection Vol. 04 «Lo fai tu»** (FRANTUMA, PIROTECNICA SANTELMO, NOTTE EXPRESS, BIRILLANDO): siti in cui il visitatore compie
   il gesto (preme, tocca, sceglie, lancia). Brand di fantasia; contiene la regola su come usare i riferimenti di Scrolltide.
+- `docs/COLLECTION-VOL7.md`: **Collection Vol. 07 «Un oggetto, un colore»** (SORDINA, CORSIA, TINTAUNITA): un oggetto 3D dello stesso colore del fondo pieno,
+  titoli piccoli, un gesto. È la direzione di design preferita dal committente.
 - `shared/engine/flat/`: motore della collezione Vol. 03 (puntatore con variante touch, piani `[data-depth]`, inclinazione,
   progresso di sezione, loader). Non importa Three.js; i siti senza canvas WebGL mettono `data-no-webgl` su `<body>`.
 

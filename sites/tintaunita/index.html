@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tintaunita, sneaker di tela di un colore solo</title>
+  <meta name="description" content="Sneaker di tela tinte in un colore solo, dalla suola ai lacci. Trascina e scegli la tua tinta.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ff9ec4">
+  <meta property="og:title" content="Tintaunita, sneaker di un colore solo">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ff9ec4' d='M0 0h32v32H0z'/></svg>">
+  <link rel="preload" href="fonts/wix-madefor-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#pezzi">Vai al contenuto</a>
+  <div id="fondo" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <header class="testa"><a href="#cima" class="nome">tintaunita</a></header>
+  <main>
+    <section class="s" id="cima"><h1 data-t>Sneaker di tela di un colore solo</h1></section>
+    <section class="s s--tela" id="tela"><div><h2 data-t>Anche il filo</h2><p data-e>Tela, cuciture e gomma prendono la stessa tinta.</p></div></section>
+    <section class="s s--pezzi" id="pezzi"><h2 data-t>Cinque pezzi, una tinta</h2><ul id="nomi"><li data-p="laces">Lacci</li><li data-p="tongue">Linguetta</li><li data-p="middle">Tomaia</li><li data-p="insole">Soletta</li><li data-p="outsole">Suola</li></ul></section>
+    <section class="s s--paio" id="paio"><div><h2 data-t>Il tuo paio</h2><form id="modulo" data-e><div class="num" id="num" role="radiogroup" aria-label="Numero"></div><button type="submit">Tingile così</button><p id="esito" role="status">Marchio di fantasia: il modulo non invia nulla.</p></form></div></section>
+  </main>
+  <div id="tinta" role="slider" tabindex="0" aria-label="Tinta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="nometinta">Rosa</span><i></i></div>
+  <div id="attesa" aria-hidden="true"><i></i></div>
+</body>
+</html>

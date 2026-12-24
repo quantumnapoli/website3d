@@ -1,0 +1,25 @@
+@font-face { font-family: "Rethink Sans"; src: url(fonts/rethink-sans.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+:root { --ink: #12100c; --m: clamp(20px, 2.8vw, 48px); --piede: 72px; }
+html { background: #ffc21a; }
+body { font: 500 18px/1.4 "Rethink Sans", system-ui, sans-serif; color: var(--ink); }
+#fondo, #fondo2 { position: fixed; inset: 0; z-index: 0; background: #ffc21a; } #fondo2 { clip-path: inset(0 0 0 100%); }
+#gl, #fermo { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; z-index: 1; } #fermo { object-fit: contain; }
+[hidden] { display: none !important; }
+main { z-index: 2; height: 900vh; } #telaio { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+#nastro { display: flex; height: 100%; width: 500vw; will-change: transform; }
+.p { position: relative; width: 100vw; height: 100%; padding: var(--m); flex: none; pointer-events: none; } .p button { pointer-events: auto; }
+h1, h2 { margin: 0; font-weight: 500; font-size: clamp(32px, 3.5vw, 60px); line-height: 1.06; letter-spacing: -.03em; max-width: 8.2em; text-wrap: balance; }
+p { margin: 14px 0 0; max-width: 24ch; }
+#giro { position: absolute; left: 50%; top: 8%; bottom: 14%; width: min(46vw, 640px); transform: translateX(-50%); cursor: grab; touch-action: pan-y; } #giro:active { cursor: grabbing; } #giro:focus-visible { outline: 2px solid; }
+#quote { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; opacity: 0; font-size: 18px; } #quote li { position: absolute; left: 0; top: 0; display: grid; place-items: center; }
+#quote li::before { content: ""; position: absolute; background: currentColor; } #quote li:first-child::before { width: 1.5px; height: 100%; left: 0; } #quote li:last-child::before { height: 1.5px; width: 100%; top: 0; }
+#quote li:first-child { justify-content: start; padding-left: 14px; white-space: nowrap; } #quote li:last-child { align-content: start; padding-top: 10px; }
+.tinte { display: flex; margin: 18px 0 26px -9px; } .tinte button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; } .tinte button::before { content: ""; width: 28px; height: 28px; background: var(--c); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink); transition: transform .4s cubic-bezier(.2, .8, .2, 1); } .tinte button:hover::before { transform: scale(1.18); } .tinte [aria-checked=true]::before { box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 8px var(--ink); }
+#ordine { background: var(--ink); color: #fff; font-weight: 600; font-size: 18px; min-height: 56px; padding: 0 30px; border-radius: 28px; transition: transform .4s cubic-bezier(.2, .8, .2, 1); } #ordine:hover { transform: scale(1.04); } #esito { min-height: 1.4em; }
+.piede { position: fixed; inset: auto 0 0; z-index: 5; height: var(--piede); padding: 0 var(--m); display: flex; align-items: center; justify-content: space-between; } .piede p { margin: 0; font-size: 15px; max-width: none; }
+.piede a { text-decoration: none; padding: 12px 0; display: inline-block; } .nome { font-weight: 700; font-size: 22px; letter-spacing: -.03em; } .piede nav { display: flex; gap: clamp(20px, 2.6vw, 44px); } .piede nav a { transition: opacity .3s; opacity: .62; } .piede nav a:hover, .piede nav a:focus-visible, .piede nav a[aria-current] { opacity: 1; }
+.salta { position: fixed; left: var(--m); top: -80px; z-index: 20; background: var(--ink); color: #fff; padding: 12px 16px; } .salta:focus { top: 12px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; } section:focus { outline: 0; }
+#attesa { position: fixed; inset: 0 0 auto; height: 3px; z-index: 30; } #attesa i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; transition: transform .5s; } html:not(.attesa) #attesa { opacity: 0; transition: opacity .4s .3s; }
+.attesa main, .attesa .piede { visibility: hidden; } .senza #gl { display: none; }
+@media (max-width: 760px) { body { font-size: 17px; } h1, h2 { font-size: clamp(32px, 9.2vw, 46px); } .piede p { display: none; } .piede nav { gap: 16px; font-size: 16px; } .nome { font-size: 20px; } #giro { width: 88vw; top: 34%; } main { height: 760vh; } .p { padding-top: 26px; } }

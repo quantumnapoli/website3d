@@ -307,6 +307,27 @@ window.INDICE = {
           "meta": "Torte su misura",
           "color": "#b5122f",
           "img": "media/montezucchero.jpg"
+        },
+        {
+          "name": "SORDINA",
+          "url": "https://sordina-concept.netlify.app",
+          "meta": "Cuffie",
+          "color": "#1c1512",
+          "img": "media/sordina.jpg"
+        },
+        {
+          "name": "CORSIA",
+          "url": "https://corsia-concept.netlify.app",
+          "meta": "Trolley da cabina",
+          "color": "#a9c4ff",
+          "img": "media/corsia.jpg"
+        },
+        {
+          "name": "TINTAUNITA",
+          "url": "https://tintaunita-concept.netlify.app",
+          "meta": "Sneaker di tela",
+          "color": "#74cfe8",
+          "img": "media/tintaunita.jpg"
         }
       ]
     },

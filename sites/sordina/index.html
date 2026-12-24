@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sordina, cuffie che spengono il rumore</title>
+  <meta name="description" content="Cuffie senza fili con cancellazione del rumore. Tieni premuto e senti la differenza, poi scegli il colore.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ff5630">
+  <meta property="og:title" content="Sordina, cuffie che spengono il rumore">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ff5630' d='M0 0h32v32H0z'/><path stroke='%23170a06' stroke-width='3' d='M5 16h22'/></svg>">
+  <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#silenzio">Vai al contenuto</a>
+  <div id="fondo" aria-hidden="true"></div><div id="fondo2" aria-hidden="true"></div>
+  <canvas id="onda" aria-hidden="true"></canvas>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Sordina</a>
+    <nav aria-label="Sezioni"><a href="#dentro">Dentro</a><a href="#colori">Colori</a><a href="#prova">Prova</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s s--cima">
+      <h1 data-t>Cuffie che spengono il rumore</h1>
+      <div class="premi" data-e>
+        <button id="premi" type="button" aria-pressed="false"><i></i><span>Tieni premuto</span></button>
+        <p id="stato" role="status">Con il volume acceso senti la strada sparire.</p>
+      </div>
+    </section>
+
+    <section id="silenzio" class="s s--dx">
+      <div><h2 data-t>Il mondo resta fuori</h2><p data-e>Il cuscinetto chiude intorno all’orecchio. Quello che passa, lo cancellano i microfoni.</p></div>
+    </section>
+
+    <section id="dentro" class="s s--dentro">
+      <h2 data-t>Si apre, si ripara</h2>
+      <ul id="nomi" aria-label="Parti delle cuffie"><li data-p="belt">Archetto in tessuto</li><li data-p="left_speaker">Guscio</li><li data-p="left_speaker_filter">Filtro</li><li data-p="left_foam">Cuscinetto</li></ul>
+    </section>
+
+    <section id="colori" class="s s--colori">
+      <h2 id="nomecolore" aria-live="polite">Cielo</h2>
+      <div class="tinte" id="tinte" role="radiogroup" aria-label="Colore delle cuffie"></div>
+    </section>
+
+    <section id="prova" class="s s--prova">
+      <div>
+        <h2 data-t>Provale per trenta giorni</h2>
+        <form id="modulo" novalidate data-e><label for="mail">La tua email</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Prenota</button></div><p id="esito" role="status"></p></form>
+      </div>
+      <footer>Sordina è un marchio di fantasia. Il modulo è una prova e non invia nulla.</footer>
+    </section>
+  </main>
+  <div id="attesa" aria-hidden="true"><i></i></div>
+</body>
+</html>
