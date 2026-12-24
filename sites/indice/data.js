@@ -99,13 +99,6 @@ window.INDICE = {
           "img": "media/lucespina.jpg"
         },
         {
-          "name": "NEROBOSCO TARTUFI",
-          "url": "https://nerobosco-concept.netlify.app",
-          "meta": "Tartufi freschi",
-          "color": "#cbe56a",
-          "img": "media/nerobosco.jpg"
-        },
-        {
           "name": "MONTAMONDO",
           "url": "https://montamondo-concept.netlify.app",
           "meta": "Monumenti del mondo",
@@ -181,6 +174,13 @@ window.INDICE = {
           "meta": "Vetreria artigiana",
           "color": "#f4581c",
           "img": "media/soffiolento.jpg"
+        },
+        {
+          "name": "NEROBOSCO TARTUFI",
+          "url": "https://nerobosco-concept.netlify.app",
+          "meta": "Tartufi freschi",
+          "color": "#cbe56a",
+          "img": "media/nerobosco.jpg"
         }
       ]
     },

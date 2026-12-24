@@ -64,7 +64,7 @@ Le pagine istituzionali non erano apribili dall'ambiente di lavoro: i dati vengo
 - Terreno: cielo tolto, colori scuriti; dalla stessa foto vengono bordo di humus, zolle e foglie.
 - Sfondo dell'apertura: verde sfocato e tronco con muschio presi dalla ripresa.
 - Ripresa: 56 fotogrammi, lievi correzioni di luce; volto mai inquadrato, nessun ritocco alla persona. `check-video.sh`: nessun taglio né dissolvenza; segnala «salti sospetti» a 11,9–12,9 s, che guardando i fotogrammi sono il gesto rapido della mano.
-- Vasetti, olio, affettatartufi e piatto con fonduta sono ricostruiti in 3D (Blender Cycles, `scripts/v6-render/nerobosco/`), una sola immagine per oggetto. Etichette nostre. Le immagini in uso sono **prove a 700 px** (12 campioni con riduzione del rumore): la coda dei render finali era occupata. Per sostituirle: `rend.sh finale scena.py salsa <cartella>/fin 900x1180 22` (il primo lancia anche gli altri cinque), poi `oggetti.py`.
+- Vasetti, olio, affettatartufi e piatto con fonduta sono ricostruiti in 3D (Blender Cycles, `scripts/v6-render/nerobosco/`), una sola immagine per oggetto. Etichette nostre. Le immagini in uso sono i render finali a 22 campioni. Per rifarle: `rend.sh finale scena.py salsa <cartella>/fin 900x1180 22` (il primo lancia anche gli altri cinque), poi `oggetti.py`.
 - Nessuna musica.
 
 ## Verifiche
