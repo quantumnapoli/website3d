@@ -188,6 +188,13 @@ window.INDICE = {
           "meta": "Miele e apicoltura",
           "color": "#eda32f",
           "img": "media/cerachiara.jpg"
+        },
+        {
+          "name": "MANEGGIO CRINIERA",
+          "url": "https://criniera-concept.netlify.app",
+          "meta": "Maneggio e scuola di equitazione",
+          "color": "#35b4c4",
+          "img": "media/criniera.jpg"
         }
       ]
     },

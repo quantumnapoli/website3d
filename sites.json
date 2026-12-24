@@ -1247,6 +1247,22 @@
       "status": "live",
       "siteId": "b80dfe79-9307-4204-9fa5-4d3bcb3c4c02",
       "url": "https://bolleverde-concept.netlify.app"
+    },
+    {
+      "slug": "criniera",
+      "name": "MANEGGIO CRINIERA",
+      "sector": "sport",
+      "category": "maneggio e scuola di equitazione · concept",
+      "concept": "Un cavallo bianco vero corre con il tuo scroll: piano va al passo, più svelto trotta, veloce galoppa. Scuola di equitazione, passeggiate e pensione per cavalli.",
+      "colors": {
+        "bg": "#f2602e",
+        "fg": "#0d2b33",
+        "accent": "#35b4c4"
+      },
+      "netlify": "criniera-concept",
+      "status": "live",
+      "siteId": "9eefef61-4b91-4ecc-bcbe-6dd10b810519",
+      "url": "https://criniera-concept.netlify.app"
     }
   ]
 }
