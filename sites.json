@@ -1311,6 +1311,22 @@
       "status": "live",
       "siteId": "d1218def-75b9-4d46-8192-7a9bdef7de0a",
       "url": "https://passolegno-concept.netlify.app"
+    },
+    {
+      "slug": "lattazzurra",
+      "name": "CONSERVE LATTAZZURRA",
+      "sector": "food",
+      "category": "conserve di pesce · concept",
+      "concept": "Un banco di alici nuota nello schermo e si sistema in fila nella latta. Arrotola il coperchio e guarda cosa c'è dentro.",
+      "colors": {
+        "bg": "#ff5b3a",
+        "fg": "#0b1a4a",
+        "accent": "#1677ff"
+      },
+      "netlify": "lattazzurra-concept",
+      "status": "live",
+      "siteId": "86638568-ff12-46d7-a7ce-69b55c3c0127",
+      "url": "https://lattazzurra-concept.netlify.app"
     }
   ]
 }

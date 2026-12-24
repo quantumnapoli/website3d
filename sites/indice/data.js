@@ -216,6 +216,13 @@ window.INDICE = {
           "meta": "Candele artigianali",
           "color": "#27408f",
           "img": "media/lumecera.jpg"
+        },
+        {
+          "name": "CONSERVE LATTAZZURRA",
+          "url": "https://lattazzurra-concept.netlify.app",
+          "meta": "Conserve di pesce",
+          "color": "#1677ff",
+          "img": "media/lattazzurra.jpg"
         }
       ]
     },
