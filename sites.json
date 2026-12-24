@@ -1420,7 +1420,9 @@
         "accent": "#ff5a1f"
       },
       "netlify": "biancacava-concept",
-      "status": "draft"
+      "status": "live",
+      "siteId": "b841e392-814c-4ef3-b997-985fb8dc72e6",
+      "url": "https://biancacava-concept.netlify.app"
     },
     {
       "slug": "terramossa",

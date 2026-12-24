@@ -279,6 +279,13 @@ window.INDICE = {
           "meta": "Lampade e luce per la casa",
           "color": "#ffc23d",
           "img": "media/lucemorbida.jpg"
+        },
+        {
+          "name": "BIANCACAVA MARMI",
+          "url": "https://biancacava-concept.netlify.app",
+          "meta": "Marmi e pietre",
+          "color": "#ff5a1f",
+          "img": "media/biancacava.jpg"
         }
       ]
     },
