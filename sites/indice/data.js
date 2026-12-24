@@ -76,6 +76,13 @@ window.INDICE = {
           "meta": "Club di padel",
           "color": "#dfec2f",
           "img": "media/quattropareti.jpg"
+        },
+        {
+          "name": "ROSSACAMPAGNA",
+          "url": "https://rossacampagna-concept.netlify.app",
+          "meta": "Conserve di pomodoro",
+          "color": "#dc2c16",
+          "img": "media/rossacampagna.jpg"
         }
       ]
     },

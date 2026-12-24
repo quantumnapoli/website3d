@@ -991,6 +991,22 @@
       },
       "siteId": "9767887c-15f4-46b5-85bf-c6fbb297fa61",
       "url": "https://quattropareti-concept.netlify.app"
+    },
+    {
+      "slug": "rossacampagna",
+      "name": "ROSSACAMPAGNA",
+      "sector": "food",
+      "category": "conserve di pomodoro · concept",
+      "concept": "Conserve di pomodoro: i pomodori cadono, il rosso riempie lo schermo e finisce in bottiglia. Poi tocca a te: schiacciane nove e riempi il barattolo.",
+      "colors": {
+        "bg": "#c6ebce",
+        "fg": "#0b3a26",
+        "accent": "#dc2c16"
+      },
+      "netlify": "rossacampagna-concept",
+      "status": "live",
+      "siteId": "b5989735-dab8-493e-996e-81e659aff64e",
+      "url": "https://rossacampagna-concept.netlify.app"
     }
   ]
 }
