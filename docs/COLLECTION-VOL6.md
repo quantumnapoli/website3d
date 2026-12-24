@@ -44,7 +44,7 @@ Gli altri sono proposte: si cercano **prima** di costruire il sito e si cambiano
 | 24 | E | `lucemorbida` | LUCEMORBIDA | Lampade | Stanza che cambia con la luce | Muove la lampada e la regola |
 | 25 | E | `bracecalda` | BRACECALDA STUFE | Stufe e camini | La stufa in sezione, il giro del calore | Aggiunge legna e accende |
 | 26 | F | `nodofitto` | NODOFITTO TAPPETI | Tappeti | Il telaio annoda fila dopo fila | Disegna il suo motivo |
-| 27 | F | `serrafiorita` | VIVAIO SERRAFIORITA | Piante e fiori | La serra si costruisce e fiorisce | Annaffia e fa sbocciare |
+| 27 | F | `serrafiorita` | VIVAIO FIORAPERTO | Piante e fiori | La serra si costruisce e fiorisce | Annaffia e fa sbocciare |
 | 28 | F | `solelargo` | SOLELARGO | Pannelli solari | La casa si copre di pannelli, il giorno gira | Sposta il sole |
 | 29 | F | `scatolone` | TRASLOCHI SCATOLONE | Traslochi | La casa si imballa nel furgone | Carica il furgone a incastro |
 | 30 | F | `dentechiaro` | STUDIO DENTECHIARO | Dentista | Il sorriso si allinea | Trascina il prima e il dopo |
