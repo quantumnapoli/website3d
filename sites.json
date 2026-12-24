@@ -1199,6 +1199,36 @@
       "status": "live",
       "siteId": "639761a9-2c1a-43df-9919-f0aa36652e7b",
       "url": "https://tendalucciola-concept.netlify.app"
+    },
+    {
+      "slug": "soffiolento",
+      "name": "VETRERIA SOFFIOLENTO",
+      "sector": "glass",
+      "category": "vetreria artigiana · concept",
+      "concept": "Vasi, bicchieri e lampade in vetro soffiato. La bolla incandescente del nome cresce, si raffredda e diventa trasparente; poi si soffia il proprio vaso.",
+      "colors": {
+        "bg": "#eef2f2",
+        "fg": "#221b3a",
+        "accent": "#f4581c"
+      },
+      "netlify": "soffiolento-concept",
+      "status": "draft"
+    },
+    {
+      "slug": "serrafiorita",
+      "name": "VIVAIO FIORAPERTO",
+      "sector": "garden",
+      "category": "vivaio e piante · concept",
+      "concept": "Un seme germoglia, cresce e sboccia a tutto schermo mentre scorri. Poi prendi l'annaffiatoio e fai fiorire tu l'aiuola.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0c2f1e",
+        "accent": "#2c47f0"
+      },
+      "netlify": "serrafiorita-concept",
+      "status": "live",
+      "siteId": "37e121d6-f32d-4031-b671-62073a5001b2",
+      "url": "https://serrafiorita-concept.netlify.app"
     }
   ]
 }

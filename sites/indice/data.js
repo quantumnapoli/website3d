@@ -167,6 +167,13 @@ window.INDICE = {
           "meta": "Glamping",
           "color": "#ffb52e",
           "img": "media/tendalucciola.jpg"
+        },
+        {
+          "name": "VIVAIO FIORAPERTO",
+          "url": "https://serrafiorita-concept.netlify.app",
+          "meta": "Vivaio e piante",
+          "color": "#2c47f0",
+          "img": "media/serrafiorita.jpg"
         }
       ]
     },
