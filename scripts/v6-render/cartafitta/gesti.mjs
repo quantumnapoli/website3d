@@ -1,0 +1,19 @@
+import {createRequire} from 'node:module'; const {chromium}=createRequire('/opt/')('playwright'); const D=process.argv[2];
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+for(const [n,w,h,t] of [['d',1440,810,0],['m',390,844,1]]){ const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!t,isMobile:!!t}); const p=await c.newPage(); p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall/i.test(m.text()))console.log('CON',m.text())}); p.on('pageerror',e=>console.log('ERR',e.message));
+ const k=()=>p.evaluate(()=>[...document.querySelectorAll('.pag.su')].map(e=>e.dataset.p).join()+' y'+Math.round(scrollY)); const a=(ms)=>p.waitForTimeout(ms);
+ await p.goto('http://127.0.0.1:8840/sites/cartafitta/'); await p.waitForSelector('html[data-pronto]'); await a(800);
+ await p.click('text=Sfoglia'); await a(3500); console.log(n,'sfoglia',await k());
+ // trascina l'angolo
+ if(!t){ await p.mouse.move(w-50,h-60); await p.mouse.down(); for(let i=1;i<=12;i++){await p.mouse.move(w-50-i*45,h-60-i*8); await a(40);} await a(300); console.log('a meta',await k()); await p.screenshot({path:D+'/tr-d.png'}); await p.mouse.up(); }
+ else { const s=await c.newCDPSession(p); await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:w-40,y:h-60}]}); for(let i=1;i<=12;i++){await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:w-40-i*4,y:h-60-i*28}]}); await a(40);} await a(300); console.log('a meta',await k()); await p.screenshot({path:D+'/tr-m.png'}); await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); }
+ await a(2500); console.log('rilascio',await k());
+ // piccolo trascinamento: torna
+ if(!t){ await p.mouse.move(w-50,h-60); await p.mouse.down(); for(let i=1;i<=5;i++){await p.mouse.move(w-50-i*20,h-60); await a(90);} await a(500); await p.mouse.move(w-151,h-60); await a(200); await p.mouse.up(); await a(2200); console.log('poco',await k()); }
+ await p.click('#avanti'); await a(2600); console.log('clic avanti',await k()); await p.click('#indietro'); await a(2600); console.log('clic indietro',await k());
+ if(!t){ await p.keyboard.press('ArrowRight'); await a(2600); console.log('freccia',await k()); await p.click('.linguette a:nth-child(6)'); await a(3600); console.log('linguetta scatole',await k()); await p.click('[data-m=Altezza][data-d="1"]'); await p.click('[data-m=Altezza][data-d="1"]'); console.log(await p.textContent('#misure')); await p.evaluate(()=>scrollBy(0,innerHeight*.55)); await a(2600); console.log('posa',await k()); }
+ else { await p.click('#apriIndice'); await a(400); await p.screenshot({path:D+'/ind-m.png'}); await p.click('#indice a:nth-child(7)'); await a(3800); console.log('indice corsi',await k()); await p.click('.pag.su .lembo'); await a(3500); console.log('corso->contatti',await p.evaluate(()=>document.querySelector('input[name=tipo]:checked').value+' '+document.querySelector('#contatti').getBoundingClientRect().top)); }
+ await p.evaluate(()=>document.querySelector('#quaderno').scrollIntoView()); await a(1600);
+ await p.click('#sTela .campione:nth-child(2)'); await p.click('#sFilo .campione:nth-child(4)'); await p.click('#sCarta .campione:nth-child(3)'); await a(1600); await p.screenshot({path:D+`/tuo-${n}.png`});
+ await p.click('#sTela .campione:nth-child(3)'); await a(1600); await p.screenshot({path:D+`/tuo2-${n}.png`}); await p.click('#chiedi'); await a(2500); console.log(await p.inputValue('textarea')); await p.click('#modulo button'); console.log(await p.textContent('#esito')); await p.fill('[name=nome]','Prova'); await p.fill('[name=email]','a@b.it'); await p.click('#modulo button'); await a(300); console.log(await p.textContent('#esito')); await p.screenshot({path:D+`/con-${n}.png`}); await c.close(); }
+await b.close();

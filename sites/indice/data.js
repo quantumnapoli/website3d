@@ -293,6 +293,13 @@ window.INDICE = {
           "meta": "Planetario",
           "color": "#ffd58a",
           "img": "media/voltastella.jpg"
+        },
+        {
+          "name": "LEGATORIA CARTAFITTA",
+          "url": "https://cartafitta-concept.netlify.app",
+          "meta": "Legatoria artigianale",
+          "color": "#a5e01e",
+          "img": "media/cartafitta.jpg"
         }
       ]
     },
