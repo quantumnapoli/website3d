@@ -1071,6 +1071,22 @@
       "status": "live",
       "siteId": "3ab5c11b-37e5-43bc-8c85-2132a4c87b96",
       "url": "https://nerobosco-concept.netlify.app"
+    },
+    {
+      "slug": "filabianca",
+      "name": "CASEIFICIO FILABIANCA",
+      "sector": "food",
+      "category": "mozzarella e formaggi freschi · concept",
+      "concept": "Mozzarella, trecce e burrata: la pasta fila a tutto schermo, il latte cola da una sezione all'altra e la treccia la intrecci tu.",
+      "colors": {
+        "bg": "#d8391b",
+        "fg": "#fdfcfa",
+        "accent": "#f6bd1b"
+      },
+      "netlify": "filabianca-concept",
+      "status": "live",
+      "siteId": "22c84816-4eed-44b7-9c10-d0aecc384cfe",
+      "url": "https://filabianca-concept.netlify.app"
     }
   ]
 }

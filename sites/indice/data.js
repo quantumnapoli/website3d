@@ -111,6 +111,13 @@ window.INDICE = {
           "meta": "Monumenti del mondo",
           "color": "#c5391d",
           "img": "media/montamondo.jpg"
+        },
+        {
+          "name": "CASEIFICIO FILABIANCA",
+          "url": "https://filabianca-concept.netlify.app",
+          "meta": "Mozzarella e formaggi freschi",
+          "color": "#f6bd1b",
+          "img": "media/filabianca.jpg"
         }
       ]
     },
