@@ -17,8 +17,8 @@ e allontanandosi diventa la fetta. Il taglio scelto si ritrova nella prenotazion
 - **Gesto**: `pane.js`. Il tratto diventa un campo di distanze; lo shader sposta la crosta ai lati, scava il solco e scopre l'interno. Mouse, dito
   (tratto che parte di lato; in verticale la pagina scorre), quattro tagli pronti da tastiera. Se nessuno incide, il taglio a croce si fa da solo.
 - **Cottura**: ripresa Envato in un'unica inquadratura fissa, 56 fotogrammi scelti a movimento costante.
-- **Pagnotta da incidere**: render Cycles visto dall'alto (cruda e cotta), con la crosta presa dalla fotografia vera. Sono a 700 px:
-  i finali a 1200 px (`pagnotta.py cruda|cotta uscita 1200 24`) non sono stati fatti, la coda dei render era occupata.
+- **Pagnotta da incidere**: render Cycles visto dall'alto (cruda e cotta), con la crosta presa dalla fotografia vera. Sono i render finali a 1200 px
+  (`pagnotta.py cruda|cotta uscita 1200 24`).
 - **Tipografia**: Familjen Grotesk (OFL), variabile, usata intorno a due pesi. Motivo: le lettere hanno piccole tacche, come incisioni.
 - **Colori**: fondo `#f5aebe`, testo `#1c1210`, accento brace `#ec4c24`, farina `#ffffff`.
 - **Bordo spezzato** fra le sezioni: la stessa rottura irregolare della crosta.

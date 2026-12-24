@@ -57,13 +57,6 @@ window.INDICE = {
           "img": "media/cantaluppo.jpg"
         },
         {
-          "name": "FORNO CROSTANERA",
-          "url": "https://crostanera-concept.netlify.app",
-          "meta": "Panificio",
-          "color": "#ec4c24",
-          "img": "media/crostanera.jpg"
-        },
-        {
           "name": "PADEL QUATTROPARETI",
           "url": "https://quattropareti-concept.netlify.app",
           "meta": "Club di padel",
@@ -181,6 +174,13 @@ window.INDICE = {
           "meta": "Tartufi freschi",
           "color": "#cbe56a",
           "img": "media/nerobosco.jpg"
+        },
+        {
+          "name": "FORNO CROSTANERA",
+          "url": "https://crostanera-concept.netlify.app",
+          "meta": "Panificio",
+          "color": "#ec4c24",
+          "img": "media/crostanera.jpg"
         }
       ]
     },
