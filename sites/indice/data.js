@@ -160,6 +160,13 @@ window.INDICE = {
           "meta": "Studio dentistico",
           "color": "#ff9cc2",
           "img": "media/dentechiaro.jpg"
+        },
+        {
+          "name": "TENDALUCCIOLA",
+          "url": "https://tendalucciola-concept.netlify.app",
+          "meta": "Glamping",
+          "color": "#ffb52e",
+          "img": "media/tendalucciola.jpg"
         }
       ]
     },

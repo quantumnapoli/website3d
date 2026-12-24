@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tendalucciola: glamping con letti veri tra il prato e il bosco</title>
+  <meta name="description" content="Tende a campana con letti veri per due, quattro o sei persone, tra il prato e il bosco. Colazione portata alla tenda. Scorri: la giornata passa, poi accendi le lucciole.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16351f">
+  <meta property="og:title" content="Tendalucciola, glamping tra il prato e il bosco">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2316351f'/><path d='M32 10 6 46h6l4 8h32l4-8h6z' fill='%23fdfaf0'/><path d='M32 28 22 54h20z' fill='%23ffb52e'/></svg>">
+  <link rel="preload" href="fonts/livvic-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#tende">Vai alle tende</a>
+  <header class="testa" id="testa" data-tono="chiaro">
+    <a class="marchio" href="#cima" aria-label="Tendalucciola, torna in cima"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M32 2 2 38l5 1 3 11h44l3-11 5-1z"/><path class="porta" d="M32 20 21 50h22z"/></svg><span>Tendalucciola</span></a>
+    <nav id="menu" aria-label="Sezioni"><a href="#dentro">Dentro la tenda</a><a href="#colazione">Colazione</a><a href="#tende">Tende e letti</a><a href="#intorno">Come arrivare</a></nav>
+    <a class="telo" href="#quando"><span>Date libere</span></a>
+    <button class="apri" id="apri" aria-expanded="false" aria-controls="menu">Menu</button>
+  </header>
+
+  <main id="cima">
+    <section class="giornata" id="giornata" aria-label="Una giornata al campo, dal mattino alla notte">
+      <div class="scena" id="scena">
+        <picture class="riserva" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="media/bosco-p.webp"><img src="media/bosco.webp" alt=""></picture>
+        <picture class="riserva" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="media/campo-p.webp"><img src="media/campo.webp" alt=""></picture>
+        <canvas id="luce" role="img" aria-label="Tenda a campana bianca su una pedana di legno con due poltrone, tra il prato e il bosco"></canvas>
+        <div class="nome" id="nome"><h1 aria-label="Tendalucciola, glamping"><span class="falda s" aria-hidden="true">tenda</span><span class="falda d" aria-hidden="true">lucciola</span></h1></div>
+        <canvas id="volo" aria-hidden="true"></canvas>
+        <canvas id="dentroTela" role="img" aria-label="Interno della tenda di sera: letto matrimoniale, lampade sui comodini, tappeto e tavolino"></canvas>
+
+        <div class="fasi">
+          <div class="fase apre" data-a="-1" data-b=".07">
+            <p>Glamping tra il prato e il bosco: tende a campana con letti veri, da due a sei persone, e la colazione portata alla tenda.</p>
+            <a class="telo ambra" href="#quando"><span>Chiedi le date libere</span></a>
+          </div>
+          <div class="fase" data-a=".105" data-b=".225"><h2>Una pedana tutta vostra</h2><p>Ogni tenda ha due poltrone di legno, un tavolino e il suo pezzo di prato. Il bosco comincia subito dietro.</p></div>
+          <div class="fase destra" data-a=".265" data-b=".37"><h2>La cena si fa all’aperto</h2><p>Griglia, legna e stoviglie sono già lì. Voi portate solo quello che volete mangiare.</p></div>
+          <div class="fase notte" id="gesto" data-a=".455" data-b=".715">
+            <h2>Accendete le lucciole</h2><p id="come">Passate il mouse o il dito sul prato.</p>
+            <button class="telo lume" id="accendi"><span>Accendine qualcuna</span></button>
+            <p class="stato" id="stato" role="status"></p>
+          </div>
+        </div>
+        <div class="note" id="note"></div>
+      </div>
+      <div id="dentro" class="ancora"></div>
+    </section>
+
+    <section class="colazione" aria-label="Colazione">
+      <div id="colazione" class="ancora"></div>
+      <div class="palco" id="palco">
+        <div class="tavolo" id="tavolo"><img src="media/tavola.webp" alt="Tavolo di legno visto dall’alto con cornetti, arance, caffè, latte e marmellata" width="2000" height="1340" loading="lazy"></div>
+        <div class="cesta"><h2>La colazione arriva alla tenda</h2><p id="cosa" aria-live="polite">La sera scegliete l’ora, la mattina trovate la cesta sul tavolo.</p><div class="scelte" id="scelte" role="group" aria-label="Cosa c’è nella cesta"></div></div>
+      </div>
+    </section>
+
+    <section class="tende" id="tende">
+      <div class="creste" id="creste" aria-hidden="true"></div>
+      <div class="cornice">
+        <div class="domanda"><h2>In quanti siete?</h2><div class="quanti" id="quanti" role="radiogroup" aria-label="Numero di persone"></div>
+          <div class="esito" aria-live="polite"><h3 id="tNome"></h3><p id="tTesto"></p><dl id="tDati"></dl></div></div>
+        <div class="misura" id="misura"><div class="asta" id="asta" aria-hidden="true"><i></i><b id="alta"></b></div><img id="telo" src="media/tenda.webp" alt="Tenda a campana di tela chiara" width="1193" height="732" loading="lazy"><div class="prato" aria-hidden="true"></div></div>
+        <figure class="pianta"><svg id="pianta" viewBox="-330 -330 660 660" role="img" aria-label="Pianta della tenda con i letti"></svg><figcaption id="tPianta"></figcaption></figure>
+      </div>
+    </section>
+
+    <section class="intorno" id="intorno">
+      <div class="mappa" id="mappa">
+        <div class="terra" id="terra"><img src="media/mappa.webp" alt="Il campo visto dall’alto: parcheggio, casa, sei tende, prato, bosco e ruscello" width="2000" height="1500" loading="lazy">
+          <svg viewBox="0 0 2000 1500" aria-hidden="true"><path id="scia" d="M400 1240C450 1210 500 1160 560 1090S610 1000 640 960 700 895 760 880 860 860 900 850 970 820 1010 780 1035 740 1050 700C1110 690 1180 725 1240 730S1360 742 1420 740 1520 752 1590 760C1640 700 1500 640 1400 600S1210 540 1150 470 1100 370 1040 330 930 262 860 260 720 255 640 270 510 320 500 380 505 480 520 520 580 590 640 610 740 650 760 700 770 830 800 850 960 830 1010 800 1040 860 1060 900 1080 970 1090 1000"/></svg>
+          <div class="buio" id="buio"></div><div class="lumi" id="lumi"></div><i class="passo" id="passo"></i></div>
+        <div class="tappe" id="tappe"></div>
+      </div>
+    </section>
+
+    <section class="quando" id="quando">
+      <div class="modulo">
+        <h2>Quando venite?</h2>
+        <p class="aiuto" id="aiuto">Toccate il giorno di arrivo, poi quello di partenza.</p>
+        <div class="mese"><button class="giro" id="prima" aria-label="Mese precedente">‹</button><h3 id="mese" aria-live="polite"></h3><button class="giro" id="dopo" aria-label="Mese successivo">›</button></div>
+        <div class="fili" id="fili"></div>
+        <form id="richiesta" novalidate>
+          <label>Persone<select id="fQuanti"></select></label>
+          <label>Colazione<select id="fOra"><option>alle 8</option><option selected>alle 9</option><option>alle 10</option><option>non serve</option></select></label>
+          <label>Il vostro nome<input id="fNome" autocomplete="name" placeholder="Come vi chiamate"></label>
+          <button class="telo ambra" type="submit"><span>Chiedi se è libera</span></button>
+        </form>
+        <p class="risposta" id="risposta" role="status"></p>
+      </div>
+      <footer class="piede">
+        <div class="firma"><strong>Tendalucciola</strong><span>Glamping tra il prato e il bosco</span></div>
+        <p>Le lucciole vere si vedono nelle sere calde tra maggio e luglio. Qui le lampade restano basse per non disturbarle.</p>
+        <a href="#cima">Torna al mattino</a>
+        <p class="concept-note">Sito dimostrativo di un marchio di fantasia. Misure, servizi, distanze e date sono esempi. Le richieste non vengono inviate.</p>
+      </footer>
+    </section>
+  </main>
+  <noscript><style>html.is-boot .fase{opacity:1}</style></noscript>
+</body>
+</html>

@@ -1196,7 +1196,9 @@
         "accent": "#ffb52e"
       },
       "netlify": "tendalucciola-concept",
-      "status": "draft"
+      "status": "live",
+      "siteId": "639761a9-2c1a-43df-9919-f0aa36652e7b",
+      "url": "https://tendalucciola-concept.netlify.app"
     }
   ]
 }
