@@ -300,6 +300,13 @@ window.INDICE = {
           "meta": "Miele e apicoltura",
           "color": "#eda32f",
           "img": "media/cerachiara.jpg"
+        },
+        {
+          "name": "PASTICCERIA MONTEZUCCHERO",
+          "url": "https://montezucchero-concept.netlify.app",
+          "meta": "Torte su misura",
+          "color": "#b5122f",
+          "img": "media/montezucchero.jpg"
         }
       ]
     },

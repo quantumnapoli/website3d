@@ -1,0 +1,128 @@
+/* MONTEZUCCHERO: un fondo pieno, una torta, un titolo piccolo. Due colori per schermata: --f fondo, --i inchiostro. */
+@font-face { font-family: 'Afacad'; src: url('fonts/afacad.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+:root { --f: #5e3c9c; --i: #fff; --pad: clamp(20px, 2.8vw, 52px); --curva: cubic-bezier(.22, .8, .24, 1); --font: 'Afacad', 'Trebuchet MS', sans-serif; }
+html { background: #5e3c9c; overflow-x: clip; }
+body { margin: 0; font: 400 20px/1.35 var(--font); color: #25143f; background: #5e3c9c; overflow-x: clip; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-weight: 600; font-size: clamp(30px, 2.5vw, 44px); line-height: 1.05; letter-spacing: -.012em; text-wrap: balance; }
+p { text-wrap: pretty; }
+input, select, button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+section { position: relative; }
+.salta { position: fixed; z-index: 60; left: 12px; top: -90px; padding: 12px 18px; background: #25143f; color: #fff; }
+.salta:focus { top: 12px; }
+.filo { display: inline-flex; align-items: center; min-height: 44px; font-size: 21px; color: inherit; text-underline-offset: 7px; text-decoration-thickness: 1px; transition: text-underline-offset .35s var(--curva); }
+.filo:hover { text-underline-offset: 11px; }
+.rett { min-height: 54px; padding: 0 30px 2px; background: var(--i); color: var(--f); border: 0; border-radius: 0; font-weight: 600; font-size: 20px; cursor: pointer; transition: opacity .25s; }
+.rett:hover { opacity: .86; }
+
+/* le torte: una per schermata */
+.torte { height: 640vh; }
+.palco { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; background: var(--f); color: var(--i); }
+.testata { position: absolute; z-index: 9; inset: 0 0 auto; height: 72px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; }
+.testata a { display: inline-flex; align-items: center; min-height: 44px; font-size: 20px; color: inherit; text-decoration: none; transition: color .3s; }
+.testata > a { font-weight: 600; }
+.testata nav { display: flex; gap: clamp(20px, 2.6vw, 44px); }
+.testata nav a { background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 8px) / 0 1px; transition: background-size .35s var(--curva); }
+.testata nav a:hover, .testata nav a:focus-visible { background-size: 100% 1px; }
+.schermo { position: absolute; inset: 0; visibility: hidden; pointer-events: none; color: var(--mio, inherit); }
+.schermo.vivo { pointer-events: auto; }
+.testo { position: absolute; z-index: 3; left: var(--pad); bottom: 7vh; width: min(24vw, 380px); }
+.testo p { margin: 10px 0 0; font-size: clamp(20px, 1.5vw, 24px); }
+.testo .filo { margin-top: 12px; }
+.torta { position: absolute; inset: 0; z-index: 2; pointer-events: none; will-change: clip-path; }
+.pezzo { position: absolute; left: 60%; bottom: 7vh; will-change: transform; transform-origin: 50% 100%; }
+.pezzo img { position: relative; display: block; width: 100%; height: auto; max-width: none; }
+.taglio { width: min(52vw, 92vh); margin-left: calc(min(52vw, 92vh) / -2); }
+.alta { height: calc(93vh - 84px); translate: -50% 0; }
+.alta img { height: 100%; width: auto; }
+.larga { width: min(54vw, 98vh); translate: -50% 0; }
+.taglio .sez, .taglio .davanti { position: absolute; }
+.taglio .sez { left: 3.4%; width: 93.4%; top: 14.6%; }
+.taglio .davanti { left: 0; top: 0; clip-path: polygon(-2% 102.3%, -2% 24.4%, 4% 22.1%, 5.5% 17.4%, 7.5% 15.3%, 11% 15.3%, 14% 17.4%, 15.8% 22.1%, 17.5% 26.2%, 20% 23.3%, 22.5% 19.8%, 24% 17.0%, 25.5% 20.3%, 29% 22.7%, 31.8% 24.4%, 33% 21.9%, 35% 20.7%, 39% 21.0%, 41.5% 25.3%, 44% 27.3%, 47% 24.4%, 49.5% 22.7%, 50.8% 19.5%, 52.2% 22.7%, 56% 25.0%, 58% 28.5%, 60% 24.4%, 64% 21.5%, 66.5% 18.8%, 68.2% 21.5%, 71.5% 23.8%, 73% 26.2%, 73.5% 19.5%, 76% 16.7%, 80.5% 17.3%, 83.5% 20.7%, 84% 23.3%, 86.5% 22.1%, 89% 17.4%, 90.8% 11.0%, 92.5% 15.1%, 96% 19.8%, 98.5% 23.8%, 102% 27.9%, 102% 102.3%); will-change: transform; }
+.ombra { position: absolute; left: -2%; right: -2%; bottom: -3.5%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgb(20 6 24 / .5), rgb(20 6 24 / 0)); }
+.alta .ombra { bottom: -2.6%; height: 9%; }
+
+/* componi */
+.componi { height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; background: var(--f); color: var(--i); }
+.intesta { position: absolute; z-index: 3; left: var(--pad); top: calc(var(--pad) + 4px); width: min(24vw, 380px); }
+.intesta p { margin-top: 10px; font-size: clamp(20px, 1.5vw, 24px); }
+.banco { position: absolute; inset: 30px 0 172px; }
+.strato { position: absolute; inset: -30px 0 -40px; }
+.strato > div { position: absolute; left: 60%; bottom: 46px; height: calc(100% - 76px); translate: -50% 0; transform-origin: 50% 100%; transition: transform .8s var(--curva); }
+.strato img { position: relative; display: block; height: 100%; width: auto; max-width: none; }
+.strato .bassa { height: min(calc(100% - 76px), 48vw); }
+.scelte { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: 26px; display: grid; grid-template-columns: auto auto auto minmax(180px, 1fr) auto; gap: clamp(26px, 4.2vw, 84px); align-items: start; padding-top: 18px; border-top: 1px solid currentColor; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend, .persone label, .campi label { padding: 0; font-weight: 400; font-size: 18px; }
+.voci { display: flex; gap: clamp(14px, 1.5vw, 26px); }
+.op { position: relative; display: block; cursor: pointer; }
+.op input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.op span { display: flex; align-items: center; justify-content: center; min-width: 26px; min-height: 48px; font-size: 24px; background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 7px) / 0 1.5px; transition: background-size .4s var(--curva); }
+.op:hover span { background-size: 45% 1.5px; }
+.op input:checked + span { font-weight: 600; background-size: 100% 1.5px; }
+.op input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 4px; }
+.persone { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.persone output { font-weight: 600; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.persone input { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: linear-gradient(currentColor, currentColor) no-repeat center / 100% 1.5px; cursor: pointer; }
+.persone input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: currentColor; }
+.persone input::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: currentColor; }
+.porzioni { min-width: 158px; text-align: right; }
+.porzioni b { font-weight: 600; font-size: 38px; line-height: .8; font-variant-numeric: tabular-nums; }
+
+/* ordina */
+.ordina { --f: #dfe5a9; --i: #25143f; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; min-height: 100svh; align-items: center; background: var(--f); color: var(--i); }
+.tua { position: relative; height: 100%; min-height: 80vh; display: grid; place-items: end center; padding: 0 0 12vh; box-sizing: border-box; }
+.tua img { max-width: 78%; max-height: 76vh; width: auto; height: auto; }
+.ordine { padding: 8vh var(--pad) 6vh 0; max-width: 620px; }
+.ordine > p { margin-top: 10px; font-size: clamp(20px, 1.5vw, 24px); }
+.campi { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 34px; margin: 34px 0 0; }
+.campi input, .campi select { display: block; width: 100%; min-height: 48px; padding: 0; background-color: transparent; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; font-size: 22px; }
+.campi select { cursor: pointer; }
+.campi option { color: #25143f; background: #fff; }
+.campi [aria-invalid="true"] { border-bottom-width: 3px; }
+.ordine .nota { font-size: 18px; margin: 20px 0 26px; }
+.ordine .esito { font-size: 18px; min-height: 2.8em; margin-top: 16px; }
+.piede { background: #dfe5a9; color: #25143f; padding: 0 var(--pad) 30px; }
+.piede .concept-note { text-align: left; font: 400 17px/1.4 var(--font); opacity: 1; max-width: 70em; padding: 0; color: inherit; }
+
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  h1, h2 { font-size: clamp(30px, 5vw, 48px); }
+  .testata { height: 64px; }
+  .testo { bottom: auto; top: 84px; width: auto; right: var(--pad); max-width: 30em; }
+  .testo p, .intesta p { font-size: clamp(20px, 2.9vw, 26px); margin-top: 6px; }
+  .testo .filo { margin-top: 4px; }
+  .pezzo { left: 50%; bottom: 6vh; }
+  .taglio { width: min(92vw, 64vh); margin-left: calc(min(92vw, 64vh) / -2); }
+  .larga { width: min(92vw, 66vh); }
+  .alta { height: calc(94svh - 262px); }
+  .componi { height: auto; min-height: 0; overflow: visible; }
+  .intesta { position: relative; left: 0; top: 0; width: auto; padding: 34px var(--pad) 0; min-height: 172px; box-sizing: border-box; }
+  .banco { position: relative; inset: 0; height: 50svh; min-height: 320px; }
+  .strato { inset: 0; }
+  .strato > div { left: 50%; bottom: 20px; height: calc(100% - 34px); }
+  .strato .bassa { height: min(calc(100% - 34px), 68vw); }
+  .scelte { position: relative; left: 0; right: 0; bottom: 0; margin: 14px var(--pad) 0; padding: 18px 0 40px; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+  .scelte fieldset:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .persone { grid-column: 1 / -1; }
+  .porzioni { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+  .voci { justify-content: flex-start; gap: 22px; }
+  .op span { font-size: 23px; }
+  .ordina { display: block; padding-bottom: 20px; }
+  .tua { height: auto; min-height: 0; padding: 44px 0 0; }
+  .tua img { max-height: 56svh; max-width: 80vw; }
+  .ordine { padding: 26px var(--pad) 30px; max-width: none; }
+}
+@media (max-width: 760px) {
+  .testata nav { gap: 15px; } .testata a { font-size: 18px; }
+  .testata > a span { display: none; }
+  .campi { gap: 18px 22px; } .campi input, .campi select { font-size: 19px; }
+}
+@media (min-width: 761px) and (max-width: 1180px) and (min-aspect-ratio: 1/1) { .scelte { gap: 24px; } .op span { font-size: 21px; } }
+
+/* movimento ridotto: una schermata sotto l'altra, ferme */
+.fermo .torte { height: auto; }
+.fermo .palco { position: relative; height: auto; overflow: visible; }
+.fermo .schermo { position: relative; height: 100vh; height: 100svh; min-height: 540px; visibility: visible; overflow: hidden; background: var(--sf); color: var(--si); pointer-events: auto; }
+.fermo .strato > div { transition: none; }
+.fermo .testo { opacity: 1; }

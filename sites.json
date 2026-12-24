@@ -1503,6 +1503,22 @@
       "status": "live",
       "siteId": "ed367a54-ff0f-4cd5-a764-b73fdfeaee6a",
       "url": "https://nodofitto-concept.netlify.app"
+    },
+    {
+      "slug": "montezucchero",
+      "name": "PASTICCERIA MONTEZUCCHERO",
+      "sector": "bakery",
+      "category": "torte su misura · concept",
+      "concept": "Torte su misura per compleanni, matrimoni e feste. La torta cresce strato dopo strato con lo scroll, poi componi la tua e vedi quante porzioni vengono.",
+      "colors": {
+        "bg": "#4c7393",
+        "fg": "#ffffff",
+        "accent": "#b5122f"
+      },
+      "netlify": "montezucchero-concept",
+      "status": "live",
+      "siteId": "2b9c93ee-13eb-4cdf-b481-303839cd129f",
+      "url": "https://montezucchero-concept.netlify.app"
     }
   ]
 }
