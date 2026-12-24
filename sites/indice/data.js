@@ -132,6 +132,13 @@ window.INDICE = {
           "meta": "Planetario",
           "color": "#ffd58a",
           "img": "media/voltastella.jpg"
+        },
+        {
+          "name": "TIPOGRAFIA QUATTROINCHIOSTRI",
+          "url": "https://quattroinchiostri-concept.netlify.app",
+          "meta": "Tipografia e stampa",
+          "color": "#e6007c",
+          "img": "media/quattroinchiostri.jpg"
         }
       ]
     },
