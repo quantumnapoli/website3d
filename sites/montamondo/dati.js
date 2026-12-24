@@ -39,7 +39,7 @@ export const MONUMENTI = [
     frase: 'Vele di cemento ricoperte di piastrelle, tutte ritagliate dalla stessa sfera.',
     fatti: [['Spicchi prefabbricati', '2.194'], ['Piastrelle', 'oltre 1 milione'], ['Cantiere', '14 anni']],
     c: '#0fa891', testo: '#067060', scuro: '#04463d', chiaro: '#c4ece4', pietra: '#a9d9cf',
-    largo: 267, terra: 0.595, mob: 1.06, corpo: 0.93,
+    largo: 282, terra: 0.59, mob: 1.11, corpo: 0.88,
     fasi: [['Il podio', 0], ['Le vele del teatro', 0.2], ['Le vele della sala grande', 0.4], ['Il ristorante', 0.6], ['Le vetrate', 0.8]],
   },
 ];

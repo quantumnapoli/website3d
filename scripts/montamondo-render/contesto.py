@@ -89,4 +89,4 @@ else:
     GENTE=[o for o in sc.collection.objects if o.name.startswith('pe')]
     def vivo(t):
         for o in GENTE: o.hide_render=bool(t/.7<(.12 if o.location.z<5*m_ else .26))
-    INQ=dict(d=7.9,z=.62,el=.24,a0=-.75,a1=.2,f=1.1)
+    INQ=dict(d=8.35,z=.62,el=.24,a0=-.75,a1=.2,f=1.1)
