@@ -237,6 +237,13 @@ window.INDICE = {
           "meta": "Stufe e caminetti",
           "color": "#c7341a",
           "img": "media/bracecalda.jpg"
+        },
+        {
+          "name": "SOLELARGO",
+          "url": "https://solelargo-concept.netlify.app",
+          "meta": "Pannelli solari",
+          "color": "#ffd23c",
+          "img": "media/solelargo.jpg"
         }
       ]
     },

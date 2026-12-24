@@ -1372,7 +1372,9 @@
         "accent": "#ffd23c"
       },
       "netlify": "solelargo-concept",
-      "status": "draft"
+      "status": "live",
+      "siteId": "38a82363-9a7f-4140-820b-da29d6b188cc",
+      "url": "https://solelargo-concept.netlify.app"
     }
   ]
 }
