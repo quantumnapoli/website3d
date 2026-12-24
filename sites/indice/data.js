@@ -286,6 +286,13 @@ window.INDICE = {
           "meta": "Marmi e pietre",
           "color": "#ff5a1f",
           "img": "media/biancacava.jpg"
+        },
+        {
+          "name": "NODOFITTO TAPPETI",
+          "url": "https://nodofitto-concept.netlify.app",
+          "meta": "Tappeti annodati a mano",
+          "color": "#e0246f",
+          "img": "media/nodofitto.jpg"
         }
       ]
     },

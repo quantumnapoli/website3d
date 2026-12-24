@@ -1485,6 +1485,22 @@
       "status": "live",
       "siteId": "d243744a-c6ff-45ec-a189-fb9e255f0ded",
       "url": "https://lucemorbida-concept.netlify.app"
+    },
+    {
+      "slug": "nodofitto",
+      "name": "NODOFITTO TAPPETI",
+      "sector": "home",
+      "category": "tappeti annodati a mano · concept",
+      "concept": "Un tappeto annodato a mano si srotola fino a riempire lo schermo, poi si scende nel pelo e i nodi diventano un altro disegno. Lo pettini con il dito e ne annodi uno tu.",
+      "colors": {
+        "bg": "#ffc914",
+        "fg": "#17224a",
+        "accent": "#e0246f"
+      },
+      "netlify": "nodofitto-concept",
+      "status": "live",
+      "siteId": "ed367a54-ff0f-4cd5-a764-b73fdfeaee6a",
+      "url": "https://nodofitto-concept.netlify.app"
     }
   ]
 }

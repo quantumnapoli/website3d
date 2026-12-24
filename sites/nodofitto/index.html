@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nodofitto Tappeti: tappeti di lana annodati a mano, nuovi e colorati</title>
+  <meta name="description" content="Tappeti di lana annodati a mano e tessuti piatti, con disegni nuovi e colorati, per case e hotel. Anche su misura, con prova a casa, lavaggio e riparazione.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#17224a">
+  <meta property="og:title" content="Nodofitto Tappeti">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='%231f4fc4' d='M0 0h32v32H0z'/><path fill='%23ffc914' d='M32 0h32v32H32z'/><path fill='%23e0246f' d='M0 32h32v32H0z'/><path fill='%23f3eee2' d='M32 32h32v32H32z'/></svg>">
+  <link rel="preload" href="fonts/figtree-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#tappeti">Vai ai tappeti</a>
+
+  <header class="cimosa" id="cimosa">
+    <a class="cimosa__logo" href="#cima">Nodofitto <span>Tappeti</span></a>
+    <nav id="menu" aria-label="Sezioni">
+      <a href="#tappeti" style="--f:var(--rosa);--t:var(--notte)">Tappeti</a>
+      <a href="#piatti" style="--f:var(--arancio);--t:var(--notte)">Tessuti piatti</a>
+      <a href="#misura" style="--f:var(--blu);--t:var(--latte)">Su misura</a>
+      <a href="#lane" style="--f:var(--cielo);--t:var(--notte)">Lane</a>
+      <a href="#stanza" style="--f:var(--menta);--t:var(--notte)">Misure</a>
+      <a href="#nodo" style="--f:var(--latte);--t:var(--notte)">Come si annoda</a>
+      <a href="#cura" style="--f:var(--bosco);--t:var(--latte)">Lavaggio</a>
+      <a href="#contatti" style="--f:var(--giallo);--t:var(--notte)">Contatti</a>
+    </nav>
+    <button class="cimosa__apri" id="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </header>
+
+  <main id="cima">
+    <section class="viaggio" id="viaggio" aria-label="Il tappeto si srotola">
+      <div class="palco" id="palco">
+        <canvas id="gl" tabindex="0" role="img" aria-label="Un tappeto annodato a mano con la scritta nodofitto si srotola su un pavimento giallo. Con le frecce pettini il pelo."></canvas>
+        <div class="gomitoli" id="gomitoli" aria-hidden="true">
+          <img class="g g1" src="media/gomitolo-magenta.webp" alt="" width="450" height="450">
+          <img class="g g2" src="media/gomitolo-indaco.webp" alt="" width="450" height="450">
+          <img class="g g3" src="media/gomitolo-corallo.webp" alt="" width="450" height="450">
+          <img class="g g4" src="media/gomitolo-righe.webp" alt="" width="450" height="450">
+        </div>
+        <div class="apre" id="apre">
+          <h1><span class="sr-only">Nodofitto: </span>Tappeti di lana annodati a&nbsp;mano, nuovi e coloratissimi, per case e&nbsp;hotel.</h1>
+          <p class="apre__b"><a class="btn" href="#tappeti">Guarda i tappeti</a><a class="btn btn--chiaro" href="#telaio">Annodane uno tu</a></p>
+        </div>
+
+        <div class="toppa" data-da=".205" data-a=".285"><h2>Il disegno è fatto di nodi</h2><p>Ogni punto di colore è un ciuffo di lana legato a mano. Più i nodi sono fitti, più il disegno è preciso.</p></div>
+        <div class="toppa" data-da=".365" data-a=".485"><h2>Sotto ci sono i fili di cotone</h2><p>Ogni nodo abbraccia due fili tesi sul telaio, poi si taglia. Cambi la lana e nasce un altro disegno.</p></div>
+        <div class="toppa toppa--gesto" data-da=".575" data-a=".715">
+          <h2>Pettina il pelo</h2><p id="comePettini">Passa il mouse sul tappeto: la lana si piega e cambia luce.</p>
+          <p class="toppa__b"><button class="btn btn--blu" type="button" data-pettina="1">Contropelo</button><button class="btn btn--blu" type="button" data-pettina="-1">Nel verso</button></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tappeti" id="tappeti">
+      <div class="testa2">
+        <h2>Tappeti annodati</h2>
+        <p>Sei disegni nostri, in lana, tutti annodati a mano. Ognuno si può rifare con altri colori e in un’altra misura.</p>
+      </div>
+      <div class="rastrello" id="rastrello" role="tablist" aria-label="Scegli il disegno"></div>
+      <div class="cartellino" id="cartellino" role="tabpanel" aria-live="polite"></div>
+      <div class="t-strisce" aria-hidden="true" id="tStrisce"></div>
+    </section>
+
+    <section class="piatti" id="piatti">
+      <div class="piatti__t">
+        <h2>Tessuti piatti</h2>
+        <p>Qui non c’è pelo: il colore è il filo di trama, battuto fitto tra i fili del telaio. Il tappeto resta sottile e leggero, si usa da tutti e due i lati.</p>
+        <p>Vanno bene sotto un tavolo, in corridoio, in cucina e dove si apre una porta.</p>
+      </div>
+      <div class="piatti__v"><video id="vTelaio" muted loop playsinline preload="none" poster="media/telaio.jpg" src="media/telaio.mp4" aria-label="Un tessitore lavora un tessuto piatto con lana rossa e bianca"></video></div>
+      <ul class="piatti__r">
+        <li><img src="media/piattoRighe.webp" alt="Tessuto piatto Righe, a fasce di blu, giallo, rosso e verde" width="760" height="1764" loading="lazy"><b>Righe</b></li>
+        <li><img src="media/piattoRombi.webp" alt="Tessuto piatto Rombi, su fondo arancio" width="760" height="1764" loading="lazy"><b>Rombi</b></li>
+        <li><img src="media/piattoScale.webp" alt="Tessuto piatto Scale, a zig zag di otto colori" width="760" height="1764" loading="lazy"><b>Scale</b></li>
+      </ul>
+    </section>
+
+    <section class="misura" id="misura">
+      <div class="srotola" data-rotolo="a">
+        <picture><source media="(max-width:760px)" srcset="media/stanza-m.webp"><img src="media/stanza.webp" alt="Soggiorno luminoso con divano bianco ad angolo e un tappeto a blocchi colorati" width="2200" height="1467" loading="lazy"></picture>
+        <img class="rotolo" src="media/rotolo-a.webp" alt="" aria-hidden="true" width="1900" height="128" loading="lazy">
+      </div>
+      <div class="misura__t">
+        <h2>Su misura, per case e hotel</h2>
+        <div><h3>Per casa</h3><p>Ci mandi la pianta e una foto della stanza. Ti rispondiamo con tre proposte di disegno, le lane da toccare e un campione annodato grande come un quaderno.</p></div>
+        <div><h3>Per hotel, ristoranti e uffici</h3><p>Lavoriamo con chi progetta: tappeti uguali per tutte le camere, corsie lunghe per i corridoi, pezzi unici per la hall, lana adatta al passaggio continuo.</p></div>
+      </div>
+      <div class="t-filo" id="tFilo" aria-hidden="true"><svg preserveAspectRatio="none" viewBox="0 0 1000 40"><path d="M0 34 C120 34 160 20 260 30 S420 38 520 30 S700 24 800 33 S940 34 1000 34"/></svg><img src="media/gomitolo-magenta.webp" alt="" width="450" height="450" loading="lazy"></div>
+    </section>
+
+    <section class="lane" id="lane">
+      <img class="lane__f" src="media/lane.webp" alt="Gomitoli di lana di tanti colori visti dall’alto" width="2400" height="1600" loading="lazy">
+      <div class="lane__t">
+        <h2>Lane e colori</h2>
+        <p>La lana è elastica: il pelo schiacciato da un mobile torna su. La tingiamo in matassa, prima di annodarla. Tocca un colore per vedere con cosa sta bene.</p>
+        <div class="campioni" id="campioni" role="group" aria-label="Le dodici lane"></div>
+        <p class="campioni__d" id="campioniD" aria-live="polite"></p>
+      </div>
+      <canvas class="t-nodi" data-colore="#8fdcc0" aria-hidden="true"></canvas>
+    </section>
+
+    <section class="stanza" id="stanza">
+      <div class="stanza__c">
+        <h2>Quale misura per la tua stanza</h2>
+        <div class="scelte" role="group" aria-label="Che stanza è" id="tipo">
+          <button type="button" data-tipo="soggiorno" aria-pressed="true">Soggiorno</button><button type="button" data-tipo="pranzo" aria-pressed="false">Pranzo</button><button type="button" data-tipo="camera" aria-pressed="false">Camera</button>
+        </div>
+        <label class="cursore"><span>Larghezza della stanza</span><output id="oL"></output><input type="range" id="rL" min="280" max="700" step="10" value="460"></label>
+        <label class="cursore"><span>Profondità della stanza</span><output id="oP"></output><input type="range" id="rP" min="260" max="600" step="10" value="400"></label>
+        <label class="cursore"><span id="nM">Larghezza del divano</span><output id="oM"></output><input type="range" id="rM" min="150" max="320" step="10" value="220"></label>
+        <p class="esito" id="esito" aria-live="polite"></p>
+      </div>
+      <div class="stanza__p"><svg id="pianta" role="img" aria-label="Pianta della stanza con il tappeto consigliato"></svg></div>
+      <div class="t-ordito" id="tOrdito" aria-hidden="true"></div>
+    </section>
+
+    <section class="nodo" id="nodo">
+      <div class="nodo__v"><video id="vNodi" muted loop playsinline preload="none" poster="media/nodi.jpg" src="media/nodi.mp4" aria-label="Due mani legano un nodo di lana ai fili del telaio e lo tagliano"></video></div>
+      <div class="nodo__t">
+        <h2>Come si annoda</h2>
+        <ul id="passi">
+          <li><h3>Si tende l’ordito</h3><p>Centinaia di fili di cotone, tutti alla stessa tensione, da un capo all’altro del telaio. In fondo diventeranno le frange.</p></li>
+          <li><h3>Si lega il nodo</h3><p>Un filo di lana gira attorno a due fili dell’ordito e si taglia. Si procede per file, seguendo il disegno a quadretti.</p></li>
+          <li><h3>Si batte la fila</h3><p>Dopo ogni fila passa la trama, poi un pettine pesante la stringe contro i nodi. Da qui dipende quanto dura il tappeto.</p></li>
+          <li><h3>Si rasa e si lava</h3><p>Il pelo si pareggia con le forbici, il tappeto si lava e si asciuga teso, così resta dritto.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="telaio" id="telaio" aria-labelledby="telT">
+      <div class="telaio__t"><h2 id="telT">Adesso annoda tu</h2>
+        <p id="telAiuto">Scegli un filo e passa sul telaio. Da tastiera: frecce per muoverti, spazio per annodare, numeri da 1 a 8 per cambiare filo.</p></div>
+      <div class="fili" id="fili" role="group" aria-label="Scegli il filo"></div>
+      <div class="telaio__q"><canvas id="telaioC" tabindex="0" role="application" aria-label="Telaio di 24 nodi per 14" aria-describedby="telAiuto"></canvas><i id="ago" aria-hidden="true"></i></div>
+      <div class="telaio__b"><button class="btn btn--blu" type="button" id="stendi">Stendi il tappeto finito</button><button class="btn btn--chiaro" type="button" id="esempio">Annodane uno da solo</button><button class="btn btn--chiaro" type="button" id="disfa">Disfa tutto</button></div>
+      <p class="sr-only" role="status" id="telStato"></p>
+    </section>
+
+    <section class="cura" id="cura">
+      <div class="srotola srotola--sfondo" data-rotolo="b"><div class="cura__in">
+        <div class="cura__t"><h2>Lavaggio e riparazione</h2>
+          <p>Anche per tappeti che non hai comprato da noi. Li guardiamo insieme, ti diciamo cosa si può fare e quanto tempo serve, poi decidi.</p>
+          <dl>
+            <div><dt>Lavaggio</dt><dd>Prima si toglie la polvere dal rovescio, poi acqua, sapone neutro e asciugatura in piano.</dd></div>
+            <div><dt>Buchi</dt><dd>Si rifanno i fili mancanti e si riannodano i nodi, uno per uno, con lana dello stesso colore.</dd></div>
+            <div><dt>Frange e bordi</dt><dd>Si fermano, si ricuciono o si rifanno da capo.</dd></div>
+          </dl></div>
+        <div class="primadopo" id="primadopo">
+          <img src="media/sano.webp" alt="Lo stesso tappeto lavato, con il buco riannodato" width="1400" height="1050" loading="lazy">
+          <img class="primadopo__p" src="media/rotto.webp" alt="Tappeto sporco con un buco: si vedono i fili di cotone" width="1400" height="1050" loading="lazy">
+          <span class="primadopo__e primadopo__e--a">Prima</span><span class="primadopo__e primadopo__e--b">Dopo</span>
+          <input type="range" min="0" max="100" value="58" aria-label="Confronta prima e dopo la riparazione"><i aria-hidden="true"></i>
+        </div>
+      </div><img class="rotolo" src="media/rotolo-b.webp" alt="" aria-hidden="true" width="1900" height="128" loading="lazy"></div>
+    </section>
+
+    <section class="prova" id="prova">
+      <div class="prova__f"><img src="media/angolo.webp" alt="Angolo di un tappeto a strisce colorate, sollevato sul pavimento di legno" width="1900" height="1267" loading="lazy"></div>
+      <div class="prova__t"><h2>Provalo a casa</h2>
+        <p>I colori cambiano con la luce di ogni stanza. Per questo te ne portiamo due o tre: li stendiamo sul tuo pavimento e li lasciamo qualche giorno.</p>
+        <p>Ci cammini, li guardi la sera, sposti i mobili. Poi tieni quello giusto e riprendiamo gli altri.</p>
+        <a class="btn" href="#contatti" data-motivo="prova">Chiedi una prova</a></div>
+      <canvas class="t-nodi" data-colore="#ffc914" aria-hidden="true"></canvas>
+    </section>
+
+    <section class="contatti" id="contatti">
+      <div class="contatti__n"><h2>Vieni in negozio</h2>
+        <p>I tappeti sono stesi a terra e appesi alle pareti: puoi toccarli, girarli e camminarci sopra. Porta le misure della stanza e, se ce l’hai, un cuscino o un pezzo di stoffa da abbinare.</p>
+        <p>In fondo c’è il telaio: di solito qualcuno sta annodando.</p></div>
+      <form class="modulo" id="modulo" novalidate>
+        <h3>Scrivici</h3>
+        <label>Nome<input name="nome" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Ti serve<select name="motivo"><option value="scelta">Un tappeto dei nostri</option><option value="misura">Un tappeto su misura</option><option value="prova">Una prova a casa</option><option value="cura">Un lavaggio o una riparazione</option><option value="hotel">Tappeti per hotel o uffici</option></select></label>
+        <label>Raccontaci la stanza<textarea name="testo" rows="3"></textarea></label>
+        <button class="btn btn--blu" type="submit">Prepara il messaggio</button>
+        <p class="modulo__e" id="moduloE" role="status">Modulo dimostrativo: non invia nessun dato.</p>
+      </form>
+      <div class="contatti__r" aria-hidden="true"><img src="media/insegna.webp" alt="" width="1800" height="800" loading="lazy"></div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p>Nodofitto Tappeti</p>
+    <p class="concept-note nota">Sito dimostrativo di un negozio di fantasia. Disegni, misure e servizi sono esempi; i tappeti del catalogo sono disegnati al computer, foto e riprese sono di repertorio.</p>
+    <a href="#cima">Torna su</a>
+  </footer>
+</body>
+</html>

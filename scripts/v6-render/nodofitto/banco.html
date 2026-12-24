@@ -1,0 +1,10 @@
+<!doctype html><style>@font-face{font-family:Figtree;src:url(../../../sites/nodofitto/fonts/figtree-600.woff2);font-weight:600}body{margin:0;background:#888}canvas{display:block}</style><canvas id=c></canvas><script type=module>
+import {Pelo} from '../../../sites/nodofitto/pelo.js'; import {insegna,DISEGNI} from '../../../sites/nodofitto/disegni.js';
+await document.fonts.load('600 20px Figtree');
+const im=new Image();im.src='../../../sites/nodofitto/media/pelo.jpg';await im.decode();
+window.fai=(o)=>{const w=o.w||328,h=o.h||132;const p=new Pelo(document.createElement('canvas'),{w,h,foto:im,asse:o.asse||'x',conserva:true,alfa:!!o.alfa});document.body.replaceChildren(p.tela);
+const da=o.campione?(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');o.campione.forEach((k,i)=>{x.fillStyle=k;x.fillRect(Math.round(i*w/o.campione.length),0,Math.ceil(w/o.campione.length)+1,h)});return c})():o.da?DISEGNI[o.da](w,h):insegna(w,h,40,62,4,'Figtree');
+if(o.buco){const x=da.getContext('2d');const d=x.getImageData(0,0,w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=i-w*.5,b=j-h*.52,r=Math.hypot(a*.8,b)+3*Math.sin(Math.atan2(b,a)*3+1)+Math.random()*2;const q=(j*w+i)*4;if(r<11)d.data[q+3]=Math.max(0,Math.min(255,(r-8)*85));else if(r<22)d.data[q+3]=255-(22-r)*7;const g=(d.data[q]+d.data[q+1]+d.data[q+2])/3;for(let t=0;t<3;t++)d.data[q+t]=(d.data[q+t]*.52+g*.30)*.86+[14,10,2][t]}p.dati('a',w,h,d.data);p.dati('b',w,h,d.data)}else{p.disegno('a',da);p.disegno('b',DISEGNI[o.db||'ritagli'](w,h))}
+p.misura(innerWidth,innerHeight,o.dpr||1);Object.assign(p.s,o.s);if(o.pett)for(let i=-60;i<60;i++)p.pettina(i,Math.sin(i/8)*12,1,Math.cos(i/8)*1.5,9,.8);const t=performance.now();p.disegna();p.gl.readPixels(0,0,1,1,6408,5121,new Uint8Array(4));window.P=p;return performance.now()-t};
+window.pronto=1;
+</script>
