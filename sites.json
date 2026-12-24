@@ -1293,6 +1293,22 @@
       "status": "live",
       "siteId": "849ea4f8-1028-40f8-a33f-17336d7438d6",
       "url": "https://scatolone-concept.netlify.app"
+    },
+    {
+      "slug": "passolegno",
+      "name": "PASSOLEGNO",
+      "sector": "home",
+      "category": "parquet e pavimenti in legno · concept",
+      "concept": "Le doghe volano dentro una stanza vera e si incastrano fino a fare il pavimento. Poi scegli legno, schema e parete, e lo posi tu.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#14213d",
+        "accent": "#ff7f66"
+      },
+      "netlify": "passolegno-concept",
+      "status": "live",
+      "siteId": "d1218def-75b9-4d46-8192-7a9bdef7de0a",
+      "url": "https://passolegno-concept.netlify.app"
     }
   ]
 }

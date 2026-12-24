@@ -1,0 +1,41 @@
+/* website3d — base condivisa. Ogni sito definisce i propri token in :root */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { margin: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img, video, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+main, header, footer { position: relative; z-index: 1; }
+
+/* split text */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.c { display: inline-block; will-change: transform; }
+
+/* loader */
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--loader-bg, #000); color: var(--loader-fg, #fff); }
+.loader__inner { display: grid; gap: 18px; justify-items: center; font: 600 13px/1 system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; }
+.loader__bar { width: 160px; height: 2px; background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
+.loader__bar i { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
+
+/* cursore */
+.cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--cursor, #fff); mix-blend-mode: difference; pointer-events: none; transition: width .3s, height .3s, margin .3s; }
+.cursor.is-hover { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+
+/* nota concept */
+.concept-note { position: relative; z-index: 2; padding: 18px 16px 26px; text-align: center; font: 400 12px/1.5 system-ui, sans-serif; opacity: .7; }
+.concept-note a { text-decoration: underline; }
+
+/* video di sfondo */
+.bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.no-webgl .webgl-only { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

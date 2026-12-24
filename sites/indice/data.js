@@ -202,6 +202,13 @@ window.INDICE = {
           "meta": "Traslochi e deposito",
           "color": "#ffd11a",
           "img": "media/scatolone.jpg"
+        },
+        {
+          "name": "PASSOLEGNO",
+          "url": "https://passolegno-concept.netlify.app",
+          "meta": "Parquet e pavimenti in legno",
+          "color": "#ff7f66",
+          "img": "media/passolegno.jpg"
         }
       ]
     },
