@@ -1,0 +1,6 @@
+import { createRequire } from 'module';
+const { chromium } = createRequire('/opt/')('playwright'); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 810 } });
+await p.goto('http://127.0.0.1:8840/sites/presasicura/'); await p.waitForTimeout(3500); await p.screenshot({ path: '/tmp/claude-0/s/628897985262/scratchpad/v6/presasicura/occhio/thumb.png' });
+const via = []; for (let i = 0; i < 62; i++) { await p.keyboard.press('Tab'); await p.waitForTimeout(i % 5 ? 90 : 3200); if (i % 5 === 0) { const v = await p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return a === document.body || (r.top > -20 && r.bottom < innerHeight + 20) ? '' : (a.className || a.textContent).slice(0, 30) + Math.round(r.top); }); if (v) via.push(i + v); } } console.log('fuori vista', via);
+const c = await p.context().newCDPSession(p); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(1500);
+console.log('ms per fotogramma', await p.evaluate(async () => { const t = []; let a = performance.now(); for (let i = 0; i < 240; i++) { scrollTo(0, i * 40); await new Promise(requestAnimationFrame); const n = performance.now(); t.push(n - a); a = n; } t.sort((x, y) => x - y); return [t[120], t[228]].map(Math.round); })); await b.close();

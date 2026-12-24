@@ -1,0 +1,14 @@
+// via verde presa per presa e raggiungibilità con le frecce; poi versione ferma
+import { createRequire } from 'module';
+const { chromium } = createRequire('/opt/')('playwright');
+const W = '/tmp/claude-0/s/628897985262/scratchpad/v6/presasicura/occhio/', U = 'http://127.0.0.1:8840/sites/presasicura/', b = await chromium.launch();
+for (const [w, h] of [[1440, 810], [1366, 640], [390, 844]]) { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.goto(U + '#via'); await p.waitForTimeout(4500); await p.click('.scelta [data-via=verde]');
+  for (let i = 0; i < 8; i++) { const r = await p.locator('.presa[data-c=verde]').nth(i).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; const su = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e?.closest('.presa')?.getAttribute('aria-label') || e?.className || e?.tagName; }, [x, y]); await p.mouse.click(x, y); await p.waitForTimeout(150); if (!/verde/.test(su)) console.log(w, i, 'sotto il puntatore:', su); }
+  console.log(w, 'verde', await p.textContent('#voce')); await p.waitForTimeout(900); await p.screenshot({ path: `${W}V-${w}.jpg`, type: 'jpeg', quality: 88 });
+  await p.click('.scelta [data-via=gialla]');
+  const cammini = await p.evaluate(() => { const m = [...document.querySelectorAll('.presa')], vis = new Map([[m[0], []]]), coda = [m[0]]; while (coda.length) { const a = coda.shift(); for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) { a.focus({ preventScroll: true }); a.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); const d = document.activeElement; if (!vis.has(d)) { vis.set(d, [...vis.get(a), k]); coda.push(d); } } } return m.filter((x) => !vis.has(x)).length; });
+  console.log(w, 'prese irraggiungibili con le frecce:', cammini);
+  for (const c of ['gialla', 'verde', 'rossa']) { await p.click(`.scelta [data-via=${c}]`); const n = await p.locator(`.presa[data-c=${c}]`).count(); for (let i = 0; i < n; i++) { await p.locator(`.presa[data-c=${c}]`).nth(i).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(60); } console.log(w, 'tastiera', c, await p.textContent('#voce')); }
+  await p.close(); }
+for (const [n, w, h] of [['d', 1440, 810], ['m', 390, 844]]) { const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await p.goto(U); await p.waitForTimeout(1500); await p.screenshot({ path: `${W}R0-${n}.jpg`, type: 'jpeg', quality: 85 }); await p.evaluate(async () => { document.querySelector('.materasso').style.position = 'static'; for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); }); console.log('ridotto', n, 'orizz', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); await p.screenshot({ path: `${W}R-${n}.jpg`, type: 'jpeg', quality: 80, fullPage: true }); }
+await b.close();

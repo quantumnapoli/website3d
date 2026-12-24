@@ -1151,6 +1151,22 @@
       "status": "live",
       "siteId": "da095b42-1beb-4ae2-94d9-ad59cb8d81e8",
       "url": "https://altaquieta-concept.netlify.app"
+    },
+    {
+      "slug": "presasicura",
+      "name": "PRESASICURA",
+      "sector": "sport",
+      "category": "palestra di arrampicata · concept",
+      "concept": "Scorri in giù e sali la parete insieme al climber, poi prova una via toccando le prese del colore giusto.",
+      "colors": {
+        "bg": "#eef0f1",
+        "fg": "#16181d",
+        "accent": "#ffd21f"
+      },
+      "netlify": "presasicura-concept",
+      "status": "live",
+      "siteId": "60d362aa-102b-4a34-bb75-b54bca27bb56",
+      "url": "https://presasicura-concept.netlify.app"
     }
   ]
 }

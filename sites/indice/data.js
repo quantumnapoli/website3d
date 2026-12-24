@@ -146,6 +146,13 @@ window.INDICE = {
           "meta": "Voli in mongolfiera",
           "color": "#f86035",
           "img": "media/altaquieta.jpg"
+        },
+        {
+          "name": "PRESASICURA",
+          "url": "https://presasicura-concept.netlify.app",
+          "meta": "Palestra di arrampicata",
+          "color": "#ffd21f",
+          "img": "media/presasicura.jpg"
         }
       ]
     },
