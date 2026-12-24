@@ -1276,7 +1276,9 @@
         "accent": "#27408f"
       },
       "netlify": "lumecera-concept",
-      "status": "draft"
+      "status": "live",
+      "siteId": "75c54e57-dcff-40a3-808d-930772097786",
+      "url": "https://lumecera-concept.netlify.app"
     },
     {
       "slug": "scatolone",

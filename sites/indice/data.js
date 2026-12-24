@@ -209,6 +209,13 @@ window.INDICE = {
           "meta": "Parquet e pavimenti in legno",
           "color": "#ff7f66",
           "img": "media/passolegno.jpg"
+        },
+        {
+          "name": "LUMECERA",
+          "url": "https://lumecera-concept.netlify.app",
+          "meta": "Candele artigianali",
+          "color": "#27408f",
+          "img": "media/lumecera.jpg"
         }
       ]
     },

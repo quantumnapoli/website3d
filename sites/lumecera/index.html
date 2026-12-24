@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumecera: candele profumate, da tavola e su misura</title>
+  <meta name="description" content="Candele profumate e da tavola colate a mano, anche su misura per matrimoni e locali, con le ricariche per i vasetti. Accendi un fiammifero e guarda come cambia la stanza.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ea5b40">
+  <meta property="og:title" content="Lumecera, candele colate a mano">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23ea5b40'/><path d='M14 64V38c0-4 36-4 36 0v26z' fill='%23ffe4b8'/><path d='M32 6c7 10 8 16 5 23-2 4-8 4-10 0-3-7 0-14 5-23z' fill='%23fffbe8'/></svg>">
+  <link rel="preload" href="fonts/overlock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#profumate">Vai alle candele</a>
+  <a class="marchio" id="marchio" href="#cima">Lumecera</a>
+  <button class="scatola menu" id="apri" aria-expanded="false" aria-controls="cassetto"><span>Menu</span></button>
+  <nav class="cassetto" id="cassetto" aria-label="Sezioni" inert>
+    <ul>
+      <li><a href="#stanza">Accendi la stanza</a></li>
+      <li><a href="#profumate">Candele profumate</a></li>
+      <li><a href="#nascono">Come nascono</a></li>
+      <li><a href="#durata">Durata e sicurezza</a></li>
+      <li><a href="#misura">Su misura</a></li>
+      <li><a href="#ricariche">Ricariche</a></li>
+      <li><a href="#bottega">Bottega</a></li>
+    </ul>
+  </nav>
+  <div class="segnatempo" id="segnatempo" aria-hidden="true"><i class="corpo"><b class="fiammella"></b></i></div>
+
+  <main id="cima">
+    <section class="eroe" id="eroe" aria-label="Lumecera, candele">
+      <div class="palco">
+        <canvas id="gl" role="img" aria-label="Una candela di cera color burro, grande quanto lo schermo, accesa davanti a un muro corallo"></canvas>
+        <div class="appese" id="appese" aria-hidden="true"></div>
+        <div class="famiglie" id="famiglie">
+          <a href="#profumate"><strong>Profumate</strong><span>Cinque profumi</span></a>
+          <a href="#durata"><strong>Da tavola</strong><span>Alte, basse, a lumino</span></a>
+          <a href="#misura"><strong>Su misura</strong><span>Per matrimoni e locali</span></a>
+          <a href="#ricariche"><strong>Ricariche</strong><span>Il vasetto si riusa</span></a>
+        </div>
+        <div class="sulcero" id="sulcero">
+          <h1><span class="sr-only">Lumecera </span><span class="frase">Candele profumate e da tavola, colate a mano. Anche su misura per matrimoni e locali.</span></h1>
+          <p class="gesti"><a class="scatola" href="#profumate"><span>Guarda le candele</span></a><a class="scatola chiara" href="#stanza"><span>Accendi la stanza</span></a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stanza" id="stanza" aria-label="Accendi la stanza">
+      <div class="cola su" data-cola="#fbd292"></div>
+      <div class="palco" id="scena">
+        <canvas id="foto" role="img" aria-label="Sei candele su un tavolo davanti a un muro: tre ceri rosa, uno avorio e due candele lilla su portacandele di ottone"></canvas>
+        <div class="stoppini" id="stoppini"></div>
+        <div class="stecco" id="stecco" aria-hidden="true"></div>
+        <div class="dida">
+          <h2>Si fa sera. Accendile.</h2>
+          <p id="come">Prendi un fiammifero e avvicinalo agli stoppini, oppure tocca una candela.</p>
+          <p class="gesti"><button class="scatola" id="fiammifero"><span>Prendi un fiammifero</span></button><button class="scatola chiara" id="tutte"><span>Accendile tutte</span></button></p>
+          <p class="stato" id="stato" role="status"></p>
+        </div>
+        <div class="vassoio" id="profumate">
+          <div class="striscia" aria-hidden="true"></div>
+          <div class="vasi" id="vasi" role="group" aria-label="Scegli il profumo"></div>
+          <div class="scheda">
+            <h2 id="pNome"></h2>
+            <div aria-live="polite" id="pTesto"><p class="dove" id="pDove"></p><p id="pNote"></p><p id="pVaso"></p></div>
+            <p class="gesti"><button class="scatola" id="pAccendi"><span>Accendila</span></button></p>
+            <p class="stato" id="pStato" role="status"></p>
+          </div>
+        </div>
+      </div>
+      <div class="ancora" id="ancoraVasi"></div>
+    </section>
+
+    <section class="nascono" id="nascono" aria-label="Come nascono">
+      <div class="palco">
+        <canvas id="colata" role="img" aria-label="La cera fusa viene versata in un bicchiere con lo stoppino al centro"></canvas>
+        <div class="passi" id="passi">
+          <article><h2>Come nasce una candela</h2><p>Si comincia dallo stoppino: di cotone, grosso quanto serve, fermato sul fondo del bicchiere.</p></article>
+          <article><h3>Cera di soia, sciolta piano</h3><p>Arriva in scaglie e fonde a bagnomaria, e il profumo entra solo alla fine, quando si è un poco raffreddata.</p></article>
+          <article><h3>Si versa in un colpo solo</h3><p>Una colata lenta e continua, senza bolle: così la superficie viene liscia e la fiamma scende dritta.</p></article>
+          <article><h3>Poi si aspetta</h3><p>Da liquida è gialla e trasparente, da fredda torna bianca. Riposa due settimane prima di essere accesa.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="durata" id="durata">
+      <div class="cola" data-cola="#f3f2f4"></div>
+      <div class="testo"><h2>Quanto dura una candela</h2><p>Sposta il fiammifero: le ore passano e le candele si consumano. Le altezze sono in proporzione.</p></div>
+      <div class="mensola"><canvas id="ore" role="img" aria-label="Quattro candele accese che si accorciano con il passare delle ore"></canvas></div>
+      <div class="etichette" id="etichette"></div>
+      <div class="passa"><label for="quante">Accese da <output id="quanteOre">0 ore</output></label><input id="quante" type="range" min="0" max="70" step="1" value="0"></div>
+
+      <div class="misure" id="sicurezza">
+        <h2>Usarle bene, in cinque misure</h2>
+        <ul>
+          <li style="--cm:.5"><strong>5 mm</strong><i aria-hidden="true"></i><p>La lunghezza dello stoppino prima di ogni accensione. Se è più lungo fa fumo: accorcialo.</p></li>
+          <li style="--cm:1"><strong>1 cm</strong><i aria-hidden="true"></i><p>La cera che deve restare sul fondo. Arrivati lì, spegni: il vaso si scalda troppo.</p></li>
+          <li style="--cm:10"><strong>10 cm</strong><i aria-hidden="true"></i><p>La distanza fra due candele accese, altrimenti si sciolgono a vicenda.</p></li>
+          <li style="--cm:30"><strong>30 cm</strong><i aria-hidden="true"></i><p>Lo spazio da tende, libri e rami. Sempre su un piano stabile, lontano da bambini e animali.</p></li>
+          <li class="tempo"><strong>4 ore</strong><i aria-hidden="true"></i><p>Il massimo per volta. Non lasciarla mai accesa da sola e spegnila prima di dormire.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="misura" id="misura">
+      <div class="colonne" id="colonne"><div class="palco">
+        <picture><source media="(max-aspect-ratio:4/5)" srcset="media/tavola-p.webp"><img id="tavola" src="media/tavola.webp" alt="Lunga tavola di nozze in giardino con candele alte accese, fiori gialli, viola e rosa" loading="lazy"></picture>
+        <div class="fiammelle" id="fiammelle" aria-hidden="true"></div>
+        <h2>Candele su misura per matrimoni e locali</h2>
+      </div></div>
+      <div class="prova">
+        <div class="banco"><canvas id="suMisura" role="img" aria-label="Le candele che hai scelto, in fila"></canvas></div>
+        <form class="scelte" id="scelte">
+          <fieldset><legend>Per che cosa?</legend><div class="riga">
+            <label><input type="radio" name="occasione" value="matrimonio" checked><span>Matrimonio</span></label><label><input type="radio" name="occasione" value="ristorante"><span>Ristorante</span></label><label><input type="radio" name="occasione" value="festa"><span>Festa</span></label></div></fieldset>
+          <fieldset><legend>Colore: <b id="cNome"></b></legend><div class="riga tinte" id="tinte"></div></fieldset>
+          <label class="corsa">Altezza <output id="aVal"></output><input type="range" id="aSel" min="8" max="40" step="1"></label>
+          <label class="corsa">Quante <output id="qVal"></output><input type="range" id="qSel" min="12" max="300" step="12"></label>
+          <p class="nota" id="oNota"></p>
+          <p class="riepilogo" id="riepilogo" aria-live="polite"></p>
+          <a class="scatola" href="#bottega" id="porta"><span>Chiedi un preventivo</span></a>
+        </form>
+      </div>
+    </section>
+
+    <section class="ricariche" id="ricariche">
+      <div class="palco">
+        <div class="vasetto" id="vasetto"><img src="media/vaso-latta.webp" alt="Barattolo di latta visto dall’alto" loading="lazy"><div class="vuoto"></div><div class="residuo"></div><div class="disco"><img src="media/vaso-latta.webp" alt=""></div><div class="chiaro"></div></div>
+        <div class="tappe" id="tappe">
+          <h2>Finita la candela, il vaso resta</h2>
+          <ol><li>Porti in bottega il vaso, anche con un fondo di cera.</li><li>Lo puliamo con acqua calda e controlliamo che sia sano.</li><li>Mettiamo una ricarica nuova, dello stesso profumo o di un altro.</li></ol>
+          <p>Chi abita lontano può comprare il disco di cera e lo stoppino e cambiarli in casa.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottega" id="bottega">
+      <div class="cola" data-cola="#c9b0f0"></div>
+      <div class="dentro">
+        <div class="invito"><h2>Passa in bottega</h2><p>Le candele si possono annusare, accendere e scegliere una per una. Il laboratorio è dietro il banco: se arrivi mentre si cola, si guarda.</p><p>Per matrimoni e locali conviene scriverci almeno sei settimane prima: due servono solo per far riposare la cera.</p></div>
+        <form class="modulo" id="modulo" novalidate>
+          <label>Il tuo nome<input id="fNome" autocomplete="name" required></label>
+          <label>Che cosa ti serve<select id="fCosa"><option>Candele su misura</option><option>Candele profumate</option><option>Una ricarica</option><option>Una visita in bottega</option></select></label>
+          <label>Per quando<input id="fQuando" type="date"></label>
+          <label class="largo">Due righe<textarea id="fTesto" rows="3"></textarea></label>
+          <button class="scatola" type="submit"><span>Scrivi alla bottega</span></button>
+          <p class="stato" id="risposta" role="status"></p>
+        </form>
+      </div>
+      <div class="fila" id="fila" aria-hidden="true"></div>
+      <footer class="piede">
+        <p class="firma"><strong>Lumecera</strong> Candele profumate, da tavola e su misura</p>
+        <button class="scatola chiara" id="spegni"><span>Spegni la candela</span></button>
+        <p class="concept-note">Sito dimostrativo di un marchio di fantasia. Profumi, misure, durate e tempi sono esempi. Le richieste non vengono inviate.</p>
+      </footer>
+    </section>
+  </main>
+  <div class="velo" id="velo" aria-hidden="true"></div>
+  <noscript><style>.sulcero,.famiglie{clip-path:none!important}</style></noscript>
+</body>
+</html>
