@@ -975,6 +975,22 @@
       },
       "siteId": "7fea21e0-4d51-4a7e-aa6b-a386f367b51b",
       "url": "https://crostanera-concept.netlify.app"
+    },
+    {
+      "slug": "quattropareti",
+      "name": "PADEL QUATTROPARETI",
+      "sector": "sport",
+      "netlify": "quattropareti-concept",
+      "status": "live",
+      "category": "club di padel · concept",
+      "concept": "Club di padel: il campo si monta da terra fino ai fari, poi colpisci tu la palla, che rimbalza sui vetri e ti porta alla prenotazione.",
+      "colors": {
+        "bg": "#a9dafa",
+        "fg": "#0a1b3d",
+        "accent": "#dfec2f"
+      },
+      "siteId": "9767887c-15f4-46b5-85bf-c6fbb297fa61",
+      "url": "https://quattropareti-concept.netlify.app"
     }
   ]
 }

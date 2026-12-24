@@ -69,6 +69,13 @@ window.INDICE = {
           "meta": "Monumenti del mondo",
           "color": "#c5391d",
           "img": "media/montamondo.jpg"
+        },
+        {
+          "name": "PADEL QUATTROPARETI",
+          "url": "https://quattropareti-concept.netlify.app",
+          "meta": "Club di padel",
+          "color": "#dfec2f",
+          "img": "media/quattropareti.jpg"
         }
       ]
     },
