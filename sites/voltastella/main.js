@@ -179,6 +179,6 @@ async function avvia() {
   gsap.to(st, { entra: 1, duration: 2.2, ease: 'power3.out', delay: 0.1 }); if (st.s > 0.3) st.entra = 1;
   // se il dispositivo fatica, si abbassa la risoluzione del cielo, non la fluidità
   let lenti = 0, conta = 0;
-  gsap.ticker.add(() => { const n = performance.now(), vero = (n - t0) / 1000, dt = Math.min(0.06, vero); t0 = n; if (!vista || document.hidden) return; quadro(n / 1000, dt); if (vero < 0.5) { conta++; if (vero > 0.027) lenti++; } if (conta >= 60) { if (lenti > 32 && qual > 0.6) { qual -= 0.2; misura(); } lenti = conta = 0; } });
+  gsap.ticker.add(() => { const n = performance.now(), vero = (n - t0) / 1000, dt = Math.min(0.06, vero); t0 = n; if (!vista || document.hidden) return; quadro(n / 1000, dt); if (vero < 0.5) { conta++; if (vero > 0.027) lenti++; } if (conta >= 60) { if (lenti > 32 && qual > 0.6) { qual -= 0.2; misura(); quadro(n / 1000, 0.001); } lenti = conta = 0; } });
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__V = { st, vai, figura, completa, cielo, TAPPE, quadro, K, get W() { return W; }, get H() { return H; } };
 }

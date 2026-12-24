@@ -106,13 +106,6 @@ window.INDICE = {
           "img": "media/velmara.jpg"
         },
         {
-          "name": "PLANETARIO VOLTASTELLA",
-          "url": "https://voltastella-concept.netlify.app",
-          "meta": "Planetario",
-          "color": "#ffd58a",
-          "img": "media/voltastella.jpg"
-        },
-        {
           "name": "TIPOGRAFIA QUATTROINCHIOSTRI",
           "url": "https://quattroinchiostri-concept.netlify.app",
           "meta": "Tipografia e stampa",
@@ -225,13 +218,6 @@ window.INDICE = {
           "img": "media/lattazzurra.jpg"
         },
         {
-          "name": "TEATRO CORVINO",
-          "url": "https://teatrocorvino-concept.netlify.app",
-          "meta": "Teatro",
-          "color": "#ffcf2e",
-          "img": "media/teatrocorvino.jpg"
-        },
-        {
           "name": "BRACECALDA STUFE",
           "url": "https://bracecalda-concept.netlify.app",
           "meta": "Stufe e caminetti",
@@ -293,6 +279,20 @@ window.INDICE = {
           "meta": "Tappeti annodati a mano",
           "color": "#e0246f",
           "img": "media/nodofitto.jpg"
+        },
+        {
+          "name": "TEATRO CORVINO",
+          "url": "https://teatrocorvino-concept.netlify.app",
+          "meta": "Teatro",
+          "color": "#ffcf2e",
+          "img": "media/teatrocorvino.jpg"
+        },
+        {
+          "name": "PLANETARIO VOLTASTELLA",
+          "url": "https://voltastella-concept.netlify.app",
+          "meta": "Planetario",
+          "color": "#ffd58a",
+          "img": "media/voltastella.jpg"
         }
       ]
     },

@@ -159,7 +159,7 @@ function regia() {
   }
   let tempo = 0, ferma = false; const passo = () => { if (document.hidden || ferma) { t0 = performance.now(); return; } const n = performance.now(), vero = (n - t0) / 1000, dt = Math.min(0.05, Math.max(0.001, vero)); t0 = n; tempo += dt; const reso = giro3(dt, tempo);
     // qualità: se i fotogrammi arrivano tardi si abbassa la risoluzione, mai il movimento
-    if (reso && tempo > 2 && !TEST) { if (vero > 0.026) { if (++lento > 40 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.82); S.R.setPixelRatio(dpr); S.R.setSize(W, H, false); lento = 0; } } else lento = Math.max(0, lento - 0.5); } void veloce; };
+    if (reso && tempo > 2 && !TEST) { if (vero > 0.026) { if (++lento > 40 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.82); S.R.setPixelRatio(dpr); S.R.setSize(W, H, false); giro3(0.001, tempo); lento = 0; } } else lento = Math.max(0, lento - 0.5); } void veloce; };
   giro3(0.016, 0); gsap.ticker.add(passo); requestAnimationFrame(() => { root.classList.remove('is-boot'); root.classList.add('is-ready'); });
   gsap.from('.apre__f, .apre__b', { y: 34, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out', delay: 0.35 });
   gsap.utils.toArray('.abbo h2, .bigl h2, .giro h2').forEach((h) => gsap.from(h, { y: 60, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 92%' } }));
