@@ -85,13 +85,6 @@ window.INDICE = {
           "img": "media/lucespina.jpg"
         },
         {
-          "name": "MONTAMONDO",
-          "url": "https://montamondo-concept.netlify.app",
-          "meta": "Monumenti del mondo",
-          "color": "#c5391d",
-          "img": "media/montamondo.jpg"
-        },
-        {
           "name": "CASEIFICIO FILABIANCA",
           "url": "https://filabianca-concept.netlify.app",
           "meta": "Mozzarella e formaggi freschi",
@@ -300,6 +293,13 @@ window.INDICE = {
           "meta": "Legatoria artigianale",
           "color": "#a5e01e",
           "img": "media/cartafitta.jpg"
+        },
+        {
+          "name": "MONTAMONDO",
+          "url": "https://montamondo-concept.netlify.app",
+          "meta": "Monumenti del mondo",
+          "color": "#c5391d",
+          "img": "media/montamondo.jpg"
         }
       ]
     },

@@ -4,7 +4,7 @@ import { gsap, ScrollTrigger, smoothScroll, createPointer, isMobile, reducedMoti
 import { MONUMENTI } from './dati.js';
 import { QUOTE } from './quote.js';
 
-const $ = (s) => document.querySelector(s), root = document.documentElement, N = MONUMENTI.length, NF = 64, PASSO = 2, RAP = 1.25;
+const $ = (s) => document.querySelector(s), root = document.documentElement, N = MONUMENTI.length, NF = 64, PASSO = 1, RAP = 1.25;
 const FINITO = 0.8, PESI = [0.55, 1, 1, 1, 1, 1, 0.8], TOT = PESI.reduce((a, b) => a + b, 0), liscia = (t) => t * t * (3 - 2 * t);
 const params = new URLSearchParams(location.search), fermo = reducedMotion || params.has('fermo');
 const foto = (m) => `media/${m.id}.webp`;
