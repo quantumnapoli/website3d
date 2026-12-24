@@ -230,6 +230,13 @@ window.INDICE = {
           "meta": "Teatro",
           "color": "#ffcf2e",
           "img": "media/teatrocorvino.jpg"
+        },
+        {
+          "name": "BRACECALDA STUFE",
+          "url": "https://bracecalda-concept.netlify.app",
+          "meta": "Stufe e caminetti",
+          "color": "#c7341a",
+          "img": "media/bracecalda.jpg"
         }
       ]
     },

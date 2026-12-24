@@ -1343,6 +1343,36 @@
       "status": "live",
       "siteId": "23301394-3af3-427c-9dd5-8b3e8effd998",
       "url": "https://teatrocorvino-concept.netlify.app"
+    },
+    {
+      "slug": "bracecalda",
+      "name": "BRACECALDA STUFE",
+      "sector": "home",
+      "category": "stufe e caminetti · concept",
+      "concept": "Una finestra gelata, una stufa accesa: aggiungi un ceppo, apri l'aria e il ghiaccio si scioglie. Poi lo sportello si apre e si entra nel fuoco.",
+      "colors": {
+        "bg": "#d9e7ee",
+        "fg": "#1b1e25",
+        "accent": "#c7341a"
+      },
+      "netlify": "bracecalda-concept",
+      "status": "live",
+      "siteId": "9c7f9c4f-9581-4d3f-8212-331c568f971b",
+      "url": "https://bracecalda-concept.netlify.app"
+    },
+    {
+      "slug": "solelargo",
+      "name": "SOLELARGO",
+      "sector": "energy",
+      "category": "pannelli solari · concept",
+      "concept": "Pannelli solari per case, aziende e campi. Sposta il sole sul tetto e guarda quanta energia arriva.",
+      "colors": {
+        "bg": "#14172b",
+        "fg": "#ffffff",
+        "accent": "#ffd23c"
+      },
+      "netlify": "solelargo-concept",
+      "status": "draft"
     }
   ]
 }

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bracecalda Stufe: a legna, a pellet, in maiolica e caminetti</title>
+  <meta name="description" content="Vendiamo e installiamo stufe a legna, a pellet, in maiolica e caminetti. Sopralluogo, canna fumaria, posa e pulizia ogni anno.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#c3d7e3">
+  <meta property="og:title" content="Bracecalda Stufe">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='10' y='4' width='44' height='56' rx='7' fill='%231b1e25'/><rect x='18' y='14' width='28' height='30' rx='3' fill='%23ffb531'/><path d='M18 44V32l7-9 6 9 7-13 8 14v11z' fill='%23d63a1c'/></svg>">
+  <link rel="preload" href="fonts/mplusrounded-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/stanza.webp" as="image">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#scelta">Vai alla scelta della stufa</a>
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima" aria-label="Bracecalda, torna all’inizio"><svg viewBox="0 0 26 32" aria-hidden="true"><rect x="1.500" y="1.500" width="23" height="29" rx="4"/><path d="M6 20V9.500A2.500 2.500 0 0 1 8.500 7h9A2.500 2.500 0 0 1 20 9.500V20z"/></svg><span>Bracecalda</span></a>
+    <nav aria-label="Sezioni"><a href="#stufe" data-vai="camino">Le stufe</a><a href="#scelta">Quale scegliere</a><a href="#canna">Canna fumaria</a><a href="#cura">Pulizia</a><a href="#sopralluogo">Sopralluogo</a></nav>
+  </header>
+
+  <main id="cima">
+    <section class="viaggio" id="viaggio" aria-label="Dalla finestra gelata alla stanza calda">
+      <div class="quadro" id="quadro">
+        <!-- quattro sportelli, uno dietro l’altro -->
+        <article class="porta p-maiolica" id="maiolica" aria-labelledby="maiT">
+          <div class="porta__t">
+            <h2 id="maiT">Stufe in&nbsp;maiolica</h2>
+            <p>Il fuoco dura poco, la stufa resta calda a lungo. Le piastrelle prendono il calore e lo lasciano andare piano.</p>
+            <dl><div><dt>La carichi</dt><dd>una o due volte al giorno</dd></div><div><dt>Scalda</dt><dd>per ore, anche a fuoco spento</dd></div><div><dt>Da controllare</dt><dd>quanto peso regge il pavimento</dd></div></dl>
+          </div>
+          <div class="stube" id="stube" role="img" aria-label="Stufa rivestita di piastrelle verdi in rilievo, con lo sportello di vetro acceso">
+            <i class="stube__o"></i><i class="stube__c"></i>
+            <div class="stube__p" id="piastre"><img src="media/maiolica.webp" alt="" width="926" height="1156" loading="lazy"></div>
+            <div class="stube__s"><video class="fiamma" muted loop playsinline preload="none" poster="media/fuoco.jpg" data-src="media/fuoco-p.mp4"></video><i></i></div>
+            <i class="stube__z"></i>
+          </div>
+        </article>
+        <article class="porta p-pellet" id="pellet" aria-labelledby="pelT">
+          <div class="porta__t">
+            <h2 id="pelT">Stufe a&nbsp;pellet</h2>
+            <p>Riempi il serbatoio, scegli l’ora e la temperatura. La stufa si accende da sola e si regola.</p>
+            <dl><div><dt>La carichi</dt><dd>con un sacco, quando il serbatoio è vuoto</dd></div><div><dt>Scalda</dt><dd>in fretta, con aria spinta da una ventola</dd></div><div><dt>Da controllare</dt><dd>una presa elettrica vicina</dd></div></dl>
+          </div>
+          <div class="pioggia" id="pioggia" aria-hidden="true"></div>
+          <img class="mucchio" src="media/pellet.webp" alt="Un mucchio di pellet di legno" width="2200" height="654" loading="lazy">
+        </article>
+        <article class="porta p-legna" id="legna" aria-labelledby="legT">
+          <div class="legna__f"><div class="legna__q"><img src="media/legna.webp" alt="Stufa a legna nera con il tubo che sale fino al soffitto e i ceppi nel vano sotto" width="1000" height="3096" loading="lazy"><video class="fiamma" muted loop playsinline preload="none" poster="media/fuoco.jpg" data-src="media/fuoco-p.mp4"></video></div></div>
+          <div class="porta__t">
+            <h2 id="legT">Stufe a&nbsp;legna</h2>
+            <p>Un fuoco vero dietro un vetro. Funziona anche quando manca la corrente.</p>
+            <dl><div><dt>La carichi</dt><dd>a mano, ogni ora o due</dd></div><div><dt>Scalda</dt><dd>subito, la stanza dove si trova</dd></div><div><dt>Da controllare</dt><dd>un posto asciutto per la legna, che va stagionata</dd></div></dl>
+          </div>
+        </article>
+        <article class="porta p-camino" id="stufe" aria-labelledby="camT">
+          <video id="caminoV" muted playsinline preload="none" poster="media/camino.jpg" aria-label="Un focolare chiuso acceso in una cucina luminosa"></video>
+          <div class="porta__t" id="camTx">
+            <h2 id="camT">Caminetti e&nbsp;inserti</h2>
+            <p>Un vetro davanti al fuoco e la stanza si scalda di più. Se hai già un camino aperto, l’inserto entra lì dentro.</p>
+            <dl><div><dt>Lo carichi</dt><dd>a mano, come una stufa a legna</dd></div><div><dt>Da controllare</dt><dd>misure del camino e stato della canna</dd></div></dl>
+          </div>
+        </article>
+
+        <!-- finestra, stanza, stufa -->
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <canvas id="scintille" aria-hidden="true"></canvas>
+        <video id="fuocoV" muted loop playsinline preload="auto" aria-hidden="true"></video>
+
+        <div class="tempi" id="tempi">
+          <div class="tempo" data-a="2.050" data-b="3"><h2>Si accende dall’alto</h2><p>I ceppi grossi sotto, i legnetti e l’accendifuoco sopra. All’avvio fa meno fumo.</p></div>
+          <div class="tempo d" data-a="3.300" data-b="4.200"><h2>Lo sportello si apre piano</h2><p>Prima l’aria, poi uno spiraglio, poi tutto. Così il fumo sale nella canna e non in casa.</p></div>
+          <div class="tempo" data-a="5.150" data-b="6.150"><h2>Si carica sulla brace</h2><p>Quando le fiamme si abbassano, il legno sotto è rosso. Quello è il momento per un altro ceppo.</p></div>
+        </div>
+
+        <div class="apre" id="apre">
+          <h1 class="nome" id="nome"><span>Bracecalda</span><span class="sr-only"> Stufe</span></h1>
+          <div class="apre__f"><p>Vendiamo e installiamo stufe a legna, a pellet, in maiolica e caminetti. Dal sopralluogo alla pulizia di ogni anno.</p>
+          <a class="leva" href="#sopralluogo"><span>Chiedi un sopralluogo</span><i aria-hidden="true"></i></a></div>
+          <div class="comandi" id="comandi" role="group" aria-label="Prova la stufa">
+            <p class="gradi"><b id="gradi">8°</b> <span id="gradiT">nella stanza</span></p>
+            <label class="aria" for="aria"><span>Aria</span><input id="aria" type="range" min="0" max="100" value="55" aria-describedby="ariaD"></label><span class="sr-only" id="ariaD">Più aria, fiamma più alta e legna che finisce prima</span>
+            <div class="ceppi" id="ceppi">
+              <button class="ceppo" type="button" aria-label="Metti un ceppo nella stufa"><img src="media/ceppo1.webp" alt="" width="420" height="363" draggable="false"></button>
+              <button class="ceppo" type="button" aria-label="Metti un altro ceppo nella stufa"><img src="media/ceppo2.webp" alt="" width="420" height="363" draggable="false"></button>
+              <span class="invito" id="invito">Metti un ceppo nel fuoco</span>
+            </div>
+          </div>
+          <p class="sr-only" role="status" id="stato"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scelta" id="scelta" aria-labelledby="sceT">
+      <h2 id="sceT">Quale per i tuoi metri quadri?</h2>
+      <div class="scelta__g">
+        <div class="pianta"><canvas id="pianta" aria-hidden="true"></canvas><button id="spostaStufa" type="button" aria-label="Sposta la stufa nella stanza: trascinala o usa le frecce"><i></i></button><p class="pianta__n">Sposta la stufa e guarda dove arriva il caldo.</p></div>
+        <form class="scelta__c" id="calcolo" onsubmit="return false">
+          <label class="metri" for="mq"><span>Da scaldare</span><output id="mqO" for="mq">60 m²</output><input id="mq" type="range" min="20" max="140" step="5" value="60"></label>
+          <fieldset><legend>La casa</legend><div class="voci" id="casa"></div></fieldset>
+          <fieldset><legend>Come la useresti</legend><div class="voci alte" id="uso"></div></fieldset>
+          <div class="esito" role="status"><p class="esito__k" id="kw"></p><p class="esito__n" id="tipo"></p><p id="perche"></p></div>
+          <p class="nota">Stima dimostrativa: volume della stanza per un coefficiente medio. La potenza giusta si calcola al sopralluogo.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="canna" id="canna" aria-labelledby="canT">
+      <div class="canna__cielo" aria-hidden="true"></div>
+      <h2 id="canT">Sopralluogo e canna fumaria</h2>
+      <p class="canna__p">Veniamo a casa e guardiamo tutto il percorso del fumo, dal tetto al pavimento.</p>
+      <div class="condotto" id="condotto">
+        <div class="tubo" aria-hidden="true"><i class="tubo__f" id="fumo"></i></div>
+        <ol>
+          <li><h3>Comignolo</h3><p>Sta sopra il colmo o ben lontano da lui, altrimenti il vento ricaccia giù il fumo.</p></li>
+          <li><h3>Tratto all’esterno</h3><p>Meglio isolato. Se il fumo si raffredda, lascia più fuliggine e condensa.</p></li>
+          <li><h3>Passaggio nel tetto e nel solaio</h3><p>Il foro resta lontano dal legno e si chiude con materiale che non brucia.</p></li>
+          <li><h3>Raccordo alla stufa</h3><p>Poche curve e un punto da cui far entrare la spazzola.</p></li>
+          <li><h3>Presa d’aria</h3><p>Il fuoco consuma aria. Con gli infissi nuovi serve un’apertura verso l’esterno.</p></li>
+        </ol>
+      </div>
+      <div class="arrivo" role="img" aria-label="La stufa installata in una stanza bianca, con la piastra nera sul pavimento di legno"><img src="media/stanza.webp" alt="" width="1500" height="2248" loading="lazy"><i></i></div>
+    </section>
+
+    <section class="posa" id="posa" aria-labelledby="posT">
+      <div class="posa__a"><h2 id="posT">Installazione</h2><p class="posa__g">La montiamo noi e la accendiamo insieme a te. Prima di andare via ti spieghiamo aria, carico e cenere.</p>
+      <ul class="fasi"><li><b>Proteggiamo</b> pavimento e mobili, poi portiamo dentro la stufa.</li><li><b>Colleghiamo</b> scarico dei fumi e presa d’aria.</li><li><b>Proviamo</b> il tiraggio e facciamo la prima accensione.</li><li><b>Consegniamo</b> libretto, documenti e data della prima pulizia.</li></ul></div>
+      <div class="carte"><h3>I documenti che ti restano</h3>
+        <dl>
+          <div><dt>Dichiarazione di conformità</dt><dd>La firma l’impresa abilitata a fine lavori e vale anche per lo scarico dei fumi.<small>Decreto 22 gennaio 2008, n. 37</small></dd></div>
+          <div><dt>Posa a regola d’arte</dt><dd>La norma dice come si installano, si controllano e si puliscono gli impianti domestici a legna e pellet.<small>UNI 10683, edizione 2022</small></dd></div>
+          <div><dt>Classe della stufa</dt><dd>Va da 1 a 5 stelle. In alcune Regioni sotto un certo numero non si può installare: lo verifichiamo prima dell’ordine.<small>Decreto 7 novembre 2017, n. 186</small></dd></div>
+        </dl><p class="nota">Riferimenti cercati il 24 dicembre 2026. Le regole regionali cambiano.</p></div>
+    </section>
+
+    <section class="cura" id="cura" aria-labelledby="curT">
+      <div class="vetro" id="vetro"><video class="fiamma" muted loop playsinline preload="none" poster="media/fuoco.jpg" data-src="media/fuoco-g.mp4" data-p="media/fuoco-p.mp4"></video><canvas id="fuliggine" aria-hidden="true"></canvas></div>
+      <div class="cura__t"><h2 id="curT">Pulizia e manutenzione</h2>
+        <p class="cura__i">Il vetro si annerisce. Strofinalo: basta un panno umido con un po’ di cenere fine.</p>
+        <button class="leva chiara" id="pulisci" type="button"><span>Pulisci il vetro</span><i aria-hidden="true"></i></button>
+        <dl><div><dt>Quando serve, tu</dt><dd>Togli la cenere solo da fredda e mettila in un secchio di metallo con il coperchio.</dd></div><div><dt>Nelle stufe a pellet, tu</dt><dd>Svuoti il braciere prima di riaccendere, con la frequenza scritta nel libretto.</dd></div><div><dt>Una volta l’anno, noi</dt><dd>Spazzoliamo la canna fumaria, controlliamo le guarnizioni dello sportello e il tiraggio.</dd></div></dl></div>
+    </section>
+
+    <section class="sopralluogo" id="sopralluogo" aria-labelledby="sopT">
+      <canvas id="ghiaccio" aria-hidden="true"></canvas>
+      <div class="sopralluogo__g"><div><h2 id="sopT">Chiedi un sopralluogo</h2><p>Dicci cosa vuoi scaldare. Ti richiamiamo per fissare il giorno.</p></div>
+      <form id="modulo" novalidate>
+        <label><span>Mi interessa</span><select id="fTipo"></select></label>
+        <label><span>Metri quadri</span><input id="fMq" type="number" inputmode="numeric" min="10" max="400" value="60"></label>
+        <label><span>Comune</span><input id="fCom" type="text" autocomplete="off"></label>
+        <label><span>Telefono o email</span><input id="fTel" type="text" autocomplete="off"></label>
+        <button class="leva" type="submit"><span>Invia la richiesta</span><i aria-hidden="true"></i></button>
+        <p id="esito" role="status">Modulo dimostrativo: non invia nulla.</p>
+      </form></div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="piede__n" aria-hidden="true">Bracecalda</p>
+    <div class="piede__r"><p>Negozio, telefono ed email vanno qui: li fornisce il cliente.</p><nav aria-label="A fondo pagina"><a href="#stufe" data-vai="camino">Caminetti</a><a href="#legna" data-vai="legna">Legna</a><a href="#pellet" data-vai="pellet">Pellet</a><a href="#maiolica" data-vai="maiolica">Maiolica</a><a href="#cura">Pulizia</a></nav></div>
+    <p class="concept-note">Sito dimostrativo. Bracecalda Stufe è un marchio di fantasia; modelli, stime e simulazione sono esempi. Fotografie e riprese: Envato Elements. La stufa in maiolica è un fotomontaggio di foto vere.</p>
+  </footer>
+</body>
+</html>
