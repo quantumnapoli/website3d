@@ -1407,6 +1407,36 @@
       "status": "live",
       "siteId": "adde4b6d-21d8-45c2-b215-88778e3e60fd",
       "url": "https://salidritto-concept.netlify.app"
+    },
+    {
+      "slug": "biancacava",
+      "name": "BIANCACAVA MARMI",
+      "sector": "marble",
+      "category": "marmi e pietre · concept",
+      "concept": "Un blocco esce dalla cava, si apre in lastre e diventa tavolo, lavabo, scala. Scegli tu dove tagliare e vedi il pezzo con le tue venature.",
+      "colors": {
+        "bg": "#222fd8",
+        "fg": "#f8f9fb",
+        "accent": "#ff5a1f"
+      },
+      "netlify": "biancacava-concept",
+      "status": "draft"
+    },
+    {
+      "slug": "terramossa",
+      "name": "TERRAMOSSA CERAMICHE",
+      "sector": "home",
+      "category": "ceramica artigianale · concept",
+      "concept": "Il tornio gira con lo scroll, il vaso cresce sotto le mani e passa nello smalto. Poi scegli forma e colore e lo smalti tu.",
+      "colors": {
+        "bg": "#1f3ee0",
+        "fg": "#ffffff",
+        "accent": "#f6bd12"
+      },
+      "netlify": "terramossa-concept",
+      "status": "live",
+      "siteId": "1dca1ae9-34e8-4499-b884-04bfe19a6d4e",
+      "url": "https://terramossa-concept.netlify.app"
     }
   ]
 }

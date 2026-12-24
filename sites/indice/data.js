@@ -258,6 +258,13 @@ window.INDICE = {
           "meta": "Ascensori e montascale",
           "color": "#ffc21c",
           "img": "media/salidritto.jpg"
+        },
+        {
+          "name": "TERRAMOSSA CERAMICHE",
+          "url": "https://terramossa-concept.netlify.app",
+          "meta": "Ceramica artigianale",
+          "color": "#f6bd12",
+          "img": "media/terramossa.jpg"
         }
       ]
     },
