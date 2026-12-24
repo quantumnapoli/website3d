@@ -55,6 +55,13 @@ window.INDICE = {
           "meta": "Monumenti del mondo",
           "color": "#c5391d",
           "img": "media/montamondo.jpg"
+        },
+        {
+          "name": "BIRRIFICIO CANTALUPPO",
+          "url": "https://cantaluppo-concept.netlify.app",
+          "meta": "Birrificio artigianale",
+          "color": "#0f8f56",
+          "img": "media/cantaluppo.jpg"
         }
       ]
     },

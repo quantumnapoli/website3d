@@ -1,0 +1,2 @@
+B=/tmp/claude-0/s/628897985262/scratchpad/v6/cantaluppo; S=/home/user/website3d/sites/cantaluppo/media/lattine
+for f in $B/lat/*_*.png; do b=$(basename $f .png); i=${b%_*}; n=$((10#${b#*_}/10)); d=$S/$i; mkdir -p $d; o=$d/$(printf %02d $n).webp; [ $o -nt $f ] && continue; convert $f -channel RGB -sigmoidal-contrast 3x46% +channel -modulate 101,112 -quality 82 -define webp:method=5 $o; [ $n = 0 ] && convert $f -channel RGB -sigmoidal-contrast 3x46% +channel -modulate 101,112 -crop 376x860+112+70 +repage -resize 260x -quality 82 $d/s.webp; done; ls $S/*

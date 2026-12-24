@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Birrificio Cantaluppo: birra artigianale, spaccio e visite</title>
+  <meta name="description" content="Birrificio Cantaluppo fa birra artigianale in lattina e alla spina: chiara, luppolata, rossa e scura. Spaccio in birrificio e visite con assaggio. Riservato ai maggiorenni.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#c3e4f2">
+  <meta property="og:title" content="Birrificio Cantaluppo: birra artigianale, spaccio e visite">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230c2a21'/><path d='M18 14h28l-3 40H21z' fill='%23ffcb2e'/><path d='M15 18c0-8 34-10 34 0 0 6-6 5-8 4-3 5-8 3-10 0-5 4-16 3-16-4z' fill='%23fff'/></svg>">
+  <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#birre">Vai alle birre</a>
+  <header class="testa">
+    <a class="logo" href="#cima" aria-label="Birrificio Cantaluppo, torna all’inizio"><svg viewBox="-60 -34 120 232" aria-hidden="true" id="logo"></svg><span>Cantaluppo</span></a>
+    <nav aria-label="Menu"><a href="#birre">Birre</a><a href="#spilla">Spilla</a><a href="#visite">Visite</a><a href="#spaccio">Spaccio</a><a href="#contatti">Contatti</a></nav>
+    <p class="eta"><b>18+</b> <span>Solo per maggiorenni</span></p>
+  </header>
+
+  <main id="cima">
+    <section class="percorso" id="percorso" aria-label="Birrificio Cantaluppo">
+      <div class="palco">
+        <canvas id="vetro" aria-hidden="true"></canvas>
+        <picture class="fisso" hidden><source media="(max-width: 760px), (max-aspect-ratio: 19/20)" srcset="media/fermo-p.webp"><img src="media/fermo.webp" alt="Bicchiere di birra chiara con la schiuma alta" width="1440" height="810" loading="lazy"></picture>
+
+        <div class="volo" id="volo" aria-hidden="true">
+          <img class="v ramo" src="media/ramo.webp" alt="" width="1200" height="1651">
+          <img class="v foglia" src="media/foglia.webp" alt="" width="520" height="336">
+          <img class="v c2" src="media/cono2.webp" alt="" width="440" height="638">
+          <img class="v c3" src="media/cono3.webp" alt="" width="470" height="688">
+          <img class="v m0" src="media/malto_0.webp" alt="" width="260" height="260"><img class="v m1" src="media/malto_1.webp" alt="" width="260" height="260"><img class="v m2" src="media/malto_2.webp" alt="" width="260" height="260"><img class="v m3" src="media/malto_3.webp" alt="" width="260" height="260"><img class="v m4" src="media/malto_4.webp" alt="" width="260" height="260"><img class="v m5" src="media/malto_5.webp" alt="" width="260" height="260">
+        </div>
+
+        <div class="apre" id="apre">
+          <h1><span class="r"><span>Birrificio</span></span> <span class="r"><span>Cantaluppo</span></span></h1>
+          <p>Facciamo birra artigianale, in lattina e alla spina. Allo spaccio la compri, in visita vedi come nasce e la assaggi.</p>
+          <div class="azioni"><a class="bt" href="#visite">Prenota una visita</a><a class="bt chiaro" href="#spaccio">Vai allo spaccio</a></div>
+        </div>
+        <div class="scelta" id="sceltaA" role="radiogroup" aria-label="Scegli la birra nel bicchiere"></div>
+
+        <div class="dentro" id="dentro">
+          <div class="pioggia" id="pioggia" aria-hidden="true"></div>
+          <article class="ing"><h2>Malto d’orzo</h2><p>Orzo germogliato e asciugato. Dà gli zuccheri, il corpo e il colore: più è tostato, più la birra è scura.</p></article>
+          <article class="ing"><h2>Luppolo</h2><p>Il fiore di una pianta rampicante. Mette l’amaro se bolle a lungo, il profumo se entra alla fine.</p></article>
+          <article class="ing"><h2>Acqua e lievito</h2><p>Il lievito mangia gli zuccheri del malto e fa due cose: l’alcol e le bollicine.</p></article>
+        </div>
+
+        <div class="rub rub1" id="rub1" aria-hidden="true"><i></i><img src="media/rubinetto.webp" alt="" width="1800" height="480"><img src="media/leva.webp" alt="" width="700" height="700"></div>
+        <div class="versa" id="versa">
+          <p><b>Bicchiere bagnato e freddo.</b> Si sciacqua sempre, prima di spillare.</p>
+          <p><b>La schiuma monta.</b> Fa da coperchio: tiene dentro il gas e i profumi.</p>
+          <p><b>Sotto diventa limpida.</b> Le bollicine salgono, la birra si schiarisce dal basso.</p>
+          <p><b>Un attimo di pazienza.</b> Scende un po’ di schiuma, il resto si compatta. Adesso si beve.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="birre" id="birre" aria-labelledby="birreT">
+      <div class="birre__p">
+        <h2 class="sr-only" id="birreT">Le nostre birre</h2>
+        <div class="bande" id="bande"></div>
+      </div>
+    </section>
+
+    <section class="spilla" id="spilla" aria-labelledby="spillaT">
+      <canvas id="vetro2" aria-hidden="true"></canvas>
+      <div class="rub" id="rub"><img class="rub__t" src="media/tubo.webp" alt="" width="8" height="480"><img class="rub__c" src="media/rubinetto.webp" alt="" width="1800" height="480"><button class="leva" id="leva" type="button" aria-label="Leva della spina: tieni premuto per versare"><img src="media/leva.webp" alt="" width="700" height="700" draggable="false"></button></div>
+      <div class="spilla__t">
+        <h2 id="spillaT">Spilla la tua</h2>
+        <p>Scegli la birra, poi tieni premuta la leva. Lasciala quando la schiuma supera il bordo: né prima, né troppo dopo.</p>
+        <div class="scelta" id="sceltaB" role="radiogroup" aria-label="Scegli la birra da spillare"></div>
+      </div>
+      <div class="spilla__e">
+        <p class="esito" id="esito" role="status">Il bicchiere è vuoto.</p>
+        <button class="bt premi" id="premi" type="button"><i aria-hidden="true"></i><span>Tieni premuto per versare</span></button>
+      </div>
+    </section>
+
+    <section class="visite" id="visite" aria-labelledby="visiteT">
+      <div class="visite__f"><picture><source media="(max-width: 760px), (max-aspect-ratio: 19/20)" srcset="media/impianto-p.webp"><img src="media/impianto.webp" alt="Fila di fermentatori in acciaio in un birrificio" width="1800" height="1200" loading="lazy" decoding="async"></picture></div>
+      <div class="visite__t">
+        <h2 id="visiteT">Visite con assaggio</h2>
+        <p>Un giro nell’impianto con chi fa la birra, dal sacco di malto alla lattina. Alla fine ci si siede e si assaggiano le quattro birre.</p>
+        <ul class="tappe">
+          <li><b>Macina e ammostamento</b><span>Il malto si rompe e si scalda con l’acqua.</span></li>
+          <li><b>Bollitura</b><span>Entra il luppolo, prima per l’amaro e poi per il profumo.</span></li>
+          <li><b>Fermentazione</b><span>I serbatoi della foto: qui il lievito lavora per giorni.</span></li>
+          <li><b>Assaggio</b><span>Quattro bicchieri piccoli, pane e acqua. Solo per maggiorenni.</span></li>
+        </ul>
+        <form class="modulo" id="modulo" novalidate>
+          <fieldset><legend>Quando</legend><label><input type="radio" name="g" value="venerdì sera" checked><span>Venerdì sera</span></label><label><input type="radio" name="g" value="sabato mattina"><span>Sabato mattina</span></label><label><input type="radio" name="g" value="sabato pomeriggio"><span>Sabato pomeriggio</span></label></fieldset>
+          <div class="quanti"><span id="qL">Persone</span><div role="group" aria-labelledby="qL"><button type="button" data-q="-1" aria-label="Una persona in meno">−</button><output id="quanti">4</output><button type="button" data-q="1" aria-label="Una persona in più">+</button></div></div>
+          <label class="spunta"><input type="checkbox" id="mag"><span>Siamo tutti maggiorenni</span></label>
+          <button class="bt" type="submit">Chiedi la visita</button>
+          <p class="nota" id="risp" role="status">Modulo dimostrativo: non parte nessun messaggio.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="spaccio" id="spaccio" aria-labelledby="spaccioT">
+      <div class="spaccio__t">
+        <h2 id="spaccioT">Allo spaccio, componi il tuo cartone</h2>
+        <p>Dodici lattine da 33 cl, mescolate come vuoi. Allo spaccio trovi anche i fusti per le feste e la spina a noleggio.</p>
+        <div class="agg" id="agg"></div>
+        <p class="conto" id="conto" role="status">Il cartone è vuoto: scegli le prime lattine.</p>
+        <div class="azioni"><button class="bt" type="button" id="ritiro" disabled>Prepara per il ritiro</button><button class="bt chiaro" type="button" id="svuota">Svuota</button></div>
+      </div>
+      <div class="cartone" id="cartone" aria-hidden="true"><div class="cart__d"></div><div class="cart__l" id="lattine"></div><div class="cart__f"><svg viewBox="-60 -34 120 232" id="logo2"></svg><b>Cantaluppo</b><span>12 lattine da 33 cl</span></div></div>
+    </section>
+  </main>
+
+  <footer class="piede" id="contatti">
+    <h2>Birrificio Cantaluppo</h2>
+    <div class="piede__g">
+      <p>Indirizzo, orari dello spaccio e telefono vanno qui. Per ora sono da inserire: il birrificio è un esempio.</p>
+      <p>Lo spaccio e le visite sono riservati a chi ha compiuto 18 anni. Bevi responsabilmente: se guidi, se sei incinta o se prendi farmaci, scegli altro.</p>
+      <a class="bt" href="#cima">Torna all’inizio</a>
+    </div>
+    <p class="concept-note">Sito dimostrativo. Birrificio Cantaluppo è un marchio di fantasia: birre, visite e spaccio sono esempi, le gradazioni sono quelle tipiche di ogni stile. Nessun ordine o messaggio viene inviato. Riprese e fotografie: Envato Elements. Lattine e spina: immagini create al computer.</p>
+  </footer>
+</body>
+</html>

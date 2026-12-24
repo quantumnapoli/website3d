@@ -943,6 +943,22 @@
       },
       "siteId": "d349d0a8-61a1-425b-90d8-f97e5a3483f1",
       "url": "https://montamondo-concept.netlify.app"
+    },
+    {
+      "slug": "cantaluppo",
+      "name": "BIRRIFICIO CANTALUPPO",
+      "sector": "beverage",
+      "netlify": "cantaluppo-concept",
+      "status": "live",
+      "category": "birrificio artigianale · concept",
+      "concept": "Birra artigianale con spaccio e visite: ti tuffi nel bicchiere, scegli lo stile e la spilli tu tenendo premuta la leva. Occhio alla schiuma.",
+      "colors": {
+        "bg": "#c3e4f2",
+        "fg": "#0c2a21",
+        "accent": "#0f8f56"
+      },
+      "siteId": "ff0c94cd-8405-43aa-9d21-1e397ec0e675",
+      "url": "https://cantaluppo-concept.netlify.app"
     }
   ]
 }
