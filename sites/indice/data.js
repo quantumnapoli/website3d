@@ -97,6 +97,13 @@ window.INDICE = {
           "meta": "Miele e apicoltura",
           "color": "#eda32f",
           "img": "media/cerachiara.jpg"
+        },
+        {
+          "name": "SERRAMENTI LUCESPINA",
+          "url": "https://lucespina-concept.netlify.app",
+          "meta": "Finestre su misura",
+          "color": "#26527a",
+          "img": "media/lucespina.jpg"
         }
       ]
     },

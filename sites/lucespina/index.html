@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serramenti Lucespina: finestre e porte finestre su misura, con posa</title>
+  <meta name="description" content="Finestre e porte finestre su misura in PVC, legno e alluminio. Rilievo, produzione, smontaggio delle vecchie finestre e posa. Scorri e guarda come è fatta una finestra.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f0cf80">
+  <meta property="og:title" content="Serramenti Lucespina: finestre su misura, con posa">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%2314283a'/><path d='M14 12h36v40H14z' fill='%23fff'/><path d='M19 17h11v30H19zM34 17h11v30H34z' fill='%234a9be0'/></svg>">
+  <link rel="preload" href="fonts/afacad.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#materiali">Vai a materiali e colori</a>
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima" aria-label="Serramenti Lucespina, inizio pagina"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 3h24v24H3z"/><path d="M15 3v24M3 3l12 4v16L3 27"/></svg><span>Lucespina</span></a>
+    <nav aria-label="Sezioni">
+      <a href="#comefatta" data-g="1.02">Come è fatta</a><a href="#stagioni" data-g="2.05">Stagioni</a><a href="#materiali">Materiali</a><a href="#aperture">Aperture</a><a href="#posa">Posa</a><a class="tasto" href="#preventivo">Preventivo</a>
+    </nav>
+  </header>
+
+  <main id="cima">
+    <section class="viaggio" id="viaggio" aria-label="La finestra">
+      <div class="palco" id="palco">
+        <picture class="fermo-img"><source media="(max-aspect-ratio: 19/20)" srcset="media/hero-p.webp"><img src="media/hero.webp" alt="Finestra bianca a due ante spalancata su un prato con un albero in fiore, in una stanza gialla" width="1400" height="860"></picture>
+        <canvas id="film" aria-hidden="true"></canvas>
+        <svg class="filo" id="filo" aria-hidden="true"><path/><circle r="5"/></svg>
+
+        <div class="strato apre" id="apre">
+          <h1><span class="r"><span>Serramenti</span></span><span class="r"><span>Lucespina</span></span></h1>
+          <p class="apre__p">Finestre e porte finestre su misura, in PVC, legno e alluminio. Le costruiamo e le montiamo noi.</p>
+          <p class="apre__b"><a class="tasto" href="#preventivo">Chiedi un preventivo</a></p>
+        </div>
+
+        <div class="strato parte" id="parte"><h2 id="parteT"></h2><p id="parteP"></p><ol class="tacche" id="tacche" aria-hidden="true"></ol></div>
+        <div class="strato montata" id="montata"><h2>La finestra è montata</h2><p>Lo spaccato che hai visto corre su tutti e quattro i lati. Noi la portiamo a casa già pronta, con i vetri dentro.</p></div>
+
+        <div class="strato stag" id="stag"><h2 id="stagT"></h2><p id="stagP"></p><div class="stag__b" id="stagB" role="group" aria-label="Scegli la stagione"></div></div>
+
+        <div class="strato apri" id="apri"><h2>Afferra la maniglia e apri</h2><p id="apriP">Trascina l’anta verso destra, oppure tocca la maniglia.</p></div>
+        <button class="maniglia" id="maniglia" type="button" aria-pressed="false" aria-label="Apri la finestra"><i aria-hidden="true"></i><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M2 10h38M32 3l8 7-8 7"/></svg></button>
+        <div class="velo" id="velo" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="mat" id="materiali" aria-labelledby="matT">
+      <div class="mat__s">
+        <div class="mat__f" id="matF"></div>
+        <div class="mat__t">
+          <h2 id="matT">Materiali e colori</h2>
+          <div class="mat__l" id="matL" role="radiogroup" aria-label="Scegli la finitura"></div>
+          <p class="mat__p" id="matP" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ape" id="aperture" aria-labelledby="apeT">
+      <div class="ape__s" id="apeS">
+        <div class="ape__h"><h2 id="apeT">Come vuoi che si apra?</h2><p>Tocca una finestra per aprirla e chiuderla.</p></div>
+        <div class="ape__v" id="apeV"><div class="ape__r" id="apeR"></div></div>
+        <i class="ape__m" id="apeM" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <section class="posa" id="posa" aria-labelledby="posaT">
+      <div class="posa__f" id="posaF">
+        <img src="media/officina.webp" alt="In officina: due mani montano la ferramenta sul bordo di un’anta" width="1400" height="1500" loading="lazy" decoding="async">
+        <img src="media/posa.webp" alt="In casa: un posatore avvita il telaio della finestra al muro" width="1400" height="1500" loading="lazy" decoding="async">
+        <i class="scuro sx" aria-hidden="true"></i><i class="scuro dx" aria-hidden="true"></i>
+      </div>
+      <div class="posa__t">
+        <h2 id="posaT">Dalla prima misura all’ultima regolazione</h2>
+        <dl id="posaL">
+          <div data-f="0"><dt>Rilievo</dt><dd>Veniamo a misurare ogni foro, guardiamo il muro e il cassonetto e scegliamo con te come si apre.</dd></div>
+          <div data-f="0"><dt>Produzione</dt><dd>Tagliamo i profili, montiamo ferramenta e vetri. La finestra esce dall’officina finita e provata.</dd></div>
+          <div data-f="1"><dt>Smontaggio</dt><dd>Copriamo pavimento e mobili, togliamo le vecchie finestre e le portiamo via.</dd></div>
+          <div data-f="1"><dt>Posa</dt><dd>Mettiamo il telaio a piombo, lo fissiamo e sigilliamo il giro con nastro e schiuma, perché l’aria non passi dal muro.</dd></div>
+          <div data-f="1"><dt>Regolazione</dt><dd>Registriamo le ante una per una e ti mostriamo come usarle e tenerle in ordine.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="prev" id="preventivo" aria-labelledby="prevT">
+      <div class="prev__m">
+        <div class="metro" id="metro">
+          <div class="metro__w" id="metroW"><div class="fin" id="metroF"></div><button type="button" class="metro__k" id="metroK" aria-label="Trascina per cambiare le misure. Con la tastiera usa le frecce."><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M8 6h6v6M12 14H6V8"/></svg></button>
+            <span class="quota q-l"><b id="qL"></b></span><span class="quota q-h"><b id="qH"></b></span></div>
+        </div>
+      </div>
+      <div class="prev__t">
+        <h2 id="prevT">Quanto è grande la tua finestra?</h2>
+        <p class="prev__p">Trascina l’angolo fino alla misura giusta, anche a occhio: quella precisa la prendiamo noi al rilievo.</p>
+        <form id="modulo" novalidate>
+          <div class="campi">
+            <label>Apertura<select id="fA"></select></label>
+            <label>Finitura<select id="fF"></select></label>
+            <label>Nome<input id="fN" name="nome" autocomplete="name" required></label>
+            <label>Telefono o email<input id="fC" name="contatto" autocomplete="email" required></label>
+          </div>
+          <p class="riga" id="riga" aria-live="polite"></p>
+          <button class="tasto" type="submit">Prepara la richiesta</button>
+          <p class="esito" id="esito" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="piede__n">Serramenti Lucespina</p>
+    <p class="concept-note">Progetto dimostrativo: l’azienda non esiste e il modulo non invia dati. La finestra e la stanza sono modelli al computer; lo spaccato mostra un profilo in PVC semplificato. Fotografie di Envato Elements.</p>
+    <a href="#cima" class="su">Torna alla finestra</a>
+  </footer>
+</body>
+</html>

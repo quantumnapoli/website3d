@@ -1039,6 +1039,22 @@
       "status": "live",
       "siteId": "64f76a7d-236c-4518-bdbb-1d3d3d4fb52e",
       "url": "https://cerachiara-concept.netlify.app"
+    },
+    {
+      "slug": "lucespina",
+      "name": "SERRAMENTI LUCESPINA",
+      "sector": "home",
+      "category": "finestre su misura · concept",
+      "concept": "Finestre su misura: il profilo si monta pezzo per pezzo, fuori passano le quattro stagioni e l'anta la apri tu.",
+      "colors": {
+        "bg": "#f0cf80",
+        "fg": "#14283a",
+        "accent": "#26527a"
+      },
+      "netlify": "lucespina-concept",
+      "status": "live",
+      "siteId": "cde90c73-23eb-46eb-84b1-634d6a3cbb5f",
+      "url": "https://lucespina-concept.netlify.app"
     }
   ]
 }
