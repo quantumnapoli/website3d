@@ -1567,6 +1567,22 @@
       "status": "live",
       "siteId": "d32270c8-80cb-476a-afa4-92fca6da5ac6",
       "url": "https://tintaunita-concept.netlify.app"
+    },
+    {
+      "slug": "timpano",
+      "name": "TIMPANO",
+      "sector": "audio",
+      "category": "auricolari · concept",
+      "concept": "Auricolari in 3D dello stesso colore della pagina. Il guscio si scioglie sotto il dito, una lama di luce lo toglie, gli undici pezzi si separano e si entra dal gommino fino alla membrana.",
+      "colors": {
+        "bg": "#06864f",
+        "fg": "#ffffff",
+        "accent": "#f3b877"
+      },
+      "netlify": "timpano-concept",
+      "siteId": "39a08283-549d-4024-8dcc-310e0ef43d84",
+      "url": "https://timpano-concept.netlify.app",
+      "status": "live"
     }
   ]
 }

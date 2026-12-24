@@ -328,6 +328,13 @@ window.INDICE = {
           "meta": "Sneaker di tela",
           "color": "#74cfe8",
           "img": "media/tintaunita.jpg"
+        },
+        {
+          "name": "TIMPANO",
+          "url": "https://timpano-concept.netlify.app",
+          "meta": "Auricolari",
+          "color": "#f3b877",
+          "img": "media/timpano.jpg"
         }
       ]
     },

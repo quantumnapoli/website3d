@@ -47,6 +47,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   il gesto (preme, tocca, sceglie, lancia). Brand di fantasia; contiene la regola su come usare i riferimenti di Scrolltide.
 - `docs/COLLECTION-VOL7.md`: **Collection Vol. 07 «Un oggetto, un colore»** (SORDINA, CORSIA, TINTAUNITA): un oggetto 3D dello stesso colore del fondo pieno,
   titoli piccoli, un gesto. È la direzione di design preferita dal committente.
+- `docs/COLLECTION-VOL8.md`: **Collection Vol. 08 «Dentro il prodotto»** (TIMPANO, pilota): prodotti di design in 3D che si aprono e mostrano gli interni.
 - `shared/engine/flat/`: motore della collezione Vol. 03 (puntatore con variante touch, piani `[data-depth]`, inclinazione,
   progresso di sezione, loader). Non importa Three.js; i siti senza canvas WebGL mettono `data-no-webgl` su `<body>`.
 
