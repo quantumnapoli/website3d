@@ -1404,7 +1404,9 @@
         "accent": "#ffc21c"
       },
       "netlify": "salidritto-concept",
-      "status": "draft"
+      "status": "live",
+      "siteId": "adde4b6d-21d8-45c2-b215-88778e3e60fd",
+      "url": "https://salidritto-concept.netlify.app"
     }
   ]
 }

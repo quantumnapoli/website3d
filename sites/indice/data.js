@@ -251,6 +251,13 @@ window.INDICE = {
           "meta": "Liuteria",
           "color": "#f5ec52",
           "img": "media/cordalunga.jpg"
+        },
+        {
+          "name": "ASCENSORI SALIDRITTO",
+          "url": "https://salidritto-concept.netlify.app",
+          "meta": "Ascensori e montascale",
+          "color": "#ffc21c",
+          "img": "media/salidritto.jpg"
         }
       ]
     },

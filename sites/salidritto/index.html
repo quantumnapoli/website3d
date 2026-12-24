@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ascensori Salidritto: ascensori per condomini, case, hotel e ospedali</title>
+  <meta name="description" content="Installiamo, rinnoviamo e curiamo ascensori per condomini, case, hotel e ospedali. Mini ascensori, montascale, piattaforme e montacarichi: premete un piano e salite a vedere.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#d92b19">
+  <meta property="og:title" content="Ascensori Salidritto">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23d92b19'/><path d='M14 10h15v44H14zM35 10h15v44H35z' fill='%23eef1f2'/><path d='M32 20l9 12H23z' fill='%2315181c'/></svg>">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#montascale">Salta la corsa in ascensore</a>
+  <header class="testa" id="testa">
+    <a class="marchio" href="#cima">Ascensori Salidritto</a>
+    <button class="apri" id="apri" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span>Menu</span></button>
+    <nav id="menu" aria-label="Sezioni">
+      <a href="#cima" data-vai="1">Condomini</a><a href="#cima" data-vai="0">Case</a><a href="#montascale">Montascale</a><a href="#misure">Montacarichi</a><a href="#rinnovo">Rinnovo</a><a href="#manutenzione">Manutenzione</a><a href="#lavoro">Come lavoriamo</a><a href="#preventivo">Preventivo</a>
+    </nav>
+  </header>
+
+  <main id="cima">
+    <section class="torre" id="torre" aria-label="La corsa: dalla casa alla terrazza">
+      <div class="scena" id="scena">
+        <canvas id="corsa" role="img" aria-label="Tre porte d’ascensore in acciaio su un muro rosso si aprono: dietro ci sono il corridoio a righe di un hotel, un salotto con il divano rosso e i palloncini, il corridoio di un ospedale"></canvas>
+        <h1 class="insegna"><span class="sr-only">Ascensori </span><span class="pav" aria-hidden="false">Salidritto</span></h1>
+        <p class="frase" id="frase">Installiamo e curiamo ascensori per condomini, case, hotel e ospedali.</p>
+        <div class="chiamata" id="chiamata">
+          <button class="tasto-riga" id="sali"><i class="tondo" aria-hidden="true"><b class="su"></b></i><span>Sali a vedere</span></button>
+          <a class="tasto-riga" href="#preventivo"><i class="tondo" aria-hidden="true"><b class="foglio"></b></i><span>Chiedi un preventivo</span></a>
+        </div>
+        <div id="cartelli"></div>
+        <div class="pulsantiera" id="pulsantiera" role="group" aria-label="Pulsantiera: premi un piano o trascina la cabina">
+          <output class="display" id="display" aria-live="off"><b id="dPiano">T</b><i id="dFreccia" aria-hidden="true"></i></output>
+          <div class="colonna" id="colonna">
+            <div class="cabina" id="cabina" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Cabina: tirala su o giù" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="Piano terra, casa"></div>
+          </div>
+        </div>
+        <p class="sr-only" id="annuncio" role="status"></p>
+      </div>
+    </section>
+
+    <section class="montascale" id="montascale">
+      <div class="gradini" id="gradini" aria-hidden="true"></div>
+      <div class="cornice">
+        <div class="testo">
+          <h2>Montascale e piattaforme</h2>
+          <p class="intro">Quando il vano per un ascensore non c’è, si sale lungo la scala o accanto.</p>
+          <div class="scelta" id="sceltaScale" role="group" aria-label="Tipo di impianto"></div>
+          <p class="spiega" id="testoScale" aria-live="polite"></p>
+        </div>
+        <div class="disegno" id="disegnoScale"></div>
+      </div>
+    </section>
+
+    <section class="misure" id="misure">
+      <div class="cornice">
+        <div class="testo">
+          <h2>Che cosa deve salire?</h2>
+          <p class="intro">Dal passeggino all’automobile. Scegliete il carico: la cabina prende la misura giusta.</p>
+          <div class="carichi" id="carichi" role="group" aria-label="Carico"></div>
+        </div>
+        <div class="pianta" id="pianta">
+          <div class="vano" id="vano"><span class="q larg" id="qL"></span><span class="q prof" id="qP"></span><div class="cab" id="cab"><svg id="sagoma" aria-hidden="true"></svg></div><i class="soglia"></i></div>
+        </div>
+        <div class="esito" aria-live="polite"><h3 id="tipo"></h3><p id="perche"></p></div>
+        <p class="legge">Cabine viste dall’alto, misure indicative. Le minime di legge per l’accessibilità sono nel DM 236/1989: 110 × 140 cm negli edifici nuovi non residenziali, 95 × 130 nei nuovi residenziali, 80 × 120 in quelli esistenti quando non si può fare di più. Informazione controllata il 24 dicembre 2026.</p>
+      </div>
+    </section>
+
+    <section class="rinnovo" id="rinnovo">
+      <div class="telaio">
+        <div class="testo">
+          <h2>Il vecchio ascensore, rimesso a nuovo</h2>
+          <p class="intro">Il vano resta, i muri anche. Cambia quello che si tocca, si sente e consuma.</p>
+          <div class="parti" id="parti"></div>
+        </div>
+        <div class="confronto" id="confronto">
+          <canvas id="vecchia" width="720" height="1040" role="img" aria-label="Pulsantiera vecchia in ottone, con tasti neri consumati"></canvas>
+          <canvas id="nuova" width="720" height="1040" role="img" aria-label="Pulsantiera nuova in acciaio, con tasti grandi e numeri luminosi"></canvas>
+          <label class="maniglia" id="maniglia"><span class="sr-only">Quanto rinnovare: da vecchia a nuova</span><input type="range" min="0" max="100" value="0" id="cursore"><i aria-hidden="true"></i></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="manutenzione" id="manutenzione">
+      <div class="telaio">
+        <div class="guasto" id="guasto">
+          <div class="luce"><div class="fondo" id="fondo"><img src="media/ospedale-t.webp" alt="" width="1000" height="1117" loading="lazy"><b class="trave"></b><b class="buio"></b></div><img class="anta s" src="media/anta-s.webp" alt="" width="300" height="1500" loading="lazy"><img class="anta d" src="media/anta-d.webp" alt="" width="300" height="1500" loading="lazy"></div>
+          <button class="allarme" id="allarme" aria-label="Premi l’allarme"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a3 3 0 0 1 3 3v1.4A12 12 0 0 1 36 22v9l4 5v2H8v-2l4-5v-9a12 12 0 0 1 9-11.6V9a3 3 0 0 1 3-3zM19 40h10a5 5 0 0 1-10 0z" fill="currentColor"/></svg></button>
+        </div>
+        <div class="testo">
+          <h2 id="titGuasto">Fermi fra due piani? Premete l’allarme</h2>
+          <ol class="soccorso" id="soccorso">
+            <li><b>Vi risponde una persona.</b> Chiede chi c’è in cabina e se state bene, e resta in linea.</li>
+            <li><b>Parte il tecnico di turno.</b> Sa già che impianto è: la scheda dell’ascensore è davanti a chi risponde.</li>
+            <li><b>La cabina arriva al piano.</b> Si livella, si apre la porta, si esce. Poi si cerca il guasto.</li>
+          </ol>
+          <div class="calendario">
+            <h3>E per non fermarsi, si passa prima</h3>
+            <p>Il DPR 162/1999 chiede la manutenzione dell’ascensore almeno ogni sei mesi e una verifica periodica ogni due anni, fatta da un ente abilitato e non da chi fa la manutenzione. Teniamo noi il calendario e avvisiamo l’amministratore. <small>Informazione controllata il 24 dicembre 2026.</small></p>
+            <div class="mesi" id="mesi" role="img" aria-label="Due anni a calendario: quattro visite di manutenzione, una ogni sei mesi, e una verifica periodica"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lavoro" id="lavoro">
+      <div class="telaio">
+        <h2>Dal sopralluogo al primo viaggio</h2>
+        <div class="fila" id="fila"></div>
+      </div>
+    </section>
+
+    <section class="preventivo" id="preventivo">
+      <form class="quadro" id="modulo" novalidate>
+        <div class="testo"><h2>Preparate il sopralluogo</h2><p class="intro">Premete i tasti come in cabina. Alla fine c’è la scheda che ci serve per venire preparati.</p></div>
+        <fieldset><legend>Dove siamo?</legend><div class="tasti" data-nome="luogo"></div></fieldset>
+        <fieldset><legend>Quante fermate?</legend><div class="tasti tondi" data-nome="fermate"></div></fieldset>
+        <fieldset><legend>Che cosa serve?</legend><div class="tasti" data-nome="lavoro"></div></fieldset>
+        <div class="scheda" aria-live="polite"><h3>La vostra scheda</h3><p id="scheda"></p><ul id="guardiamo"></ul>
+          <div class="campi"><label>Nome<input type="text" name="nome" autocomplete="off"></label><label>Telefono o email<input type="text" name="contatto" autocomplete="off"></label></div>
+          <button class="tasto-riga invia" type="submit"><i class="tondo" aria-hidden="true"><b class="su"></b></i><span>Chiedi il sopralluogo</span></button>
+          <p class="demo" id="demo">Modulo dimostrativo: non invia e non salva nulla.</p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="piede" id="piede">
+    <div class="chiusura" aria-hidden="true"><i class="s"></i><i class="d"></i></div>
+    <div class="dentro"><p class="grande">Salidritto</p><button class="tasto-riga" id="risali"><i class="tondo" aria-hidden="true"><b class="su"></b></i><span>Torna al piano terra</span></button></div>
+    <p class="concept-note">Ascensori Salidritto è un marchio di fantasia, creato come dimostrazione. Testi, misure e moduli sono esempi. Foto e riprese con licenza Envato Elements.</p>
+  </footer>
+</body>
+</html>
