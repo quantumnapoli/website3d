@@ -4,7 +4,7 @@ import { gsap, ScrollTrigger, smoothScroll, createPointer, isMobile, reducedMoti
 import { MONUMENTI } from './dati.js';
 import { QUOTE } from './quote.js';
 
-const $ = (s) => document.querySelector(s), root = document.documentElement, N = MONUMENTI.length, NF = 64, RAP = 1.25;
+const $ = (s) => document.querySelector(s), root = document.documentElement, N = MONUMENTI.length, NF = 64, PASSO = 2, RAP = 1.25;
 const FINITO = 0.8, PESI = [0.55, 1, 1, 1, 1, 1, 0.8], TOT = PESI.reduce((a, b) => a + b, 0), liscia = (t) => t * t * (3 - 2 * t);
 const params = new URLSearchParams(location.search), fermo = reducedMotion || params.has('fermo');
 const foto = (m) => `media/${m.id}.webp`;
@@ -27,7 +27,7 @@ function pellicola(i) {
     nuovo: false,
     carica() {
       if (avviata) return avviata;
-      const ord = []; for (const [a, p] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let k = a; k < NF; k += p) ord.push(k); ord.splice(1, 0, NF - 1);
+      const ord = []; for (const [a, p] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let k = a; k < NF; k += p) if (k % PASSO === 0) ord.push(k); ord.splice(1, 0, NF - 1);
       let j = 0; const uno = async () => { while (j < ord.length) { const k = ord[j++]; if (blob[k]) continue; try { const r = await fetch(`${dir}${String(k).padStart(3, '0')}.webp`); if (r.ok) { blob[k] = await r.blob(); if (Math.abs(k - qui) <= raggio) decodifica(k); } } catch { /* il fotogramma vicino lo sostituisce */ } } };
       return (avviata = Promise.all(Array.from({ length: 6 }, uno)));
     },
@@ -92,15 +92,15 @@ async function avvia() {
     // fila finale: stessi pixel per metro per tutti
     const corpi = MONUMENTI.map((m) => m.largo * m.corpo), tot = corpi.reduce((a, b) => a + b, 0), righe = mob ? [[1, 0], [3, 2], [4]] : [[1, 0, 2, 3, 4]];
     const k = mob ? Math.min((W * 1.0) / 480, H * 0.72 / 700) : Math.min((W * 1.02) / tot, (H * 0.62) / 330);
-    righe.forEach((r, n) => { const larg = r.map((i) => corpi[i] * k * 0.96), s = larg.reduce((a, b) => a + b, 0), terra = mob ? H * [0.5, 0.675, 0.835][n] : H * 0.725; let x = (W - s) / 2; r.forEach((i, j) => { const [d, p] = fila[i], w = MONUMENTI[i].largo * k, c = x + larg[j] / 2; x += larg[j]; d.style.width = `${w}px`; d.style.left = `${c - w / 2}px`; d.style.top = `${terra - (MONUMENTI[i].terra * w) / RAP}px`; p.style.left = `${c}px`; p.style.top = `${terra + (mob ? 36 : 0.03 * H + 48)}px`; }); });
+    righe.forEach((r, n) => { const larg = r.map((i) => corpi[i] * k * 0.96), s = larg.reduce((a, b) => a + b, 0), terra = mob ? H * [0.5, 0.675, 0.835][n] : Math.min(H * 0.725, H - 190); let x = (W - s) / 2; r.forEach((i, j) => { const [d, p] = fila[i], w = MONUMENTI[i].largo * k, c = x + larg[j] / 2; x += larg[j]; d.style.width = `${w}px`; d.style.left = `${c - w / 2}px`; d.style.top = `${terra - (MONUMENTI[i].terra * w) / RAP}px`; p.style.left = `${c}px`; p.style.top = `${terra + (mob ? 36 : 0.03 * H + (H < 700 ? 34 : 48))}px`; }); });
   }
   misura(); addEventListener('resize', () => { misura(); ScrollTrigger.refresh(); });
 
   /* un fotogramma sulla tela: due fotogrammi vicini si fondono, così il movimento resta continuo */
   const HD = MONUMENTI.map(() => null);
   function posaFilm(i, f, dx, dy, sc, op) {
-    const F = FILM[i], q = Q[i], l = q.l * sc, h = l / RAP, x = (q.x + dx - l / 2) * dpr, y = (q.y + dy - h / 2) * dpr, w = l * dpr, a = Math.floor(f), t = f - a;
-    F.punta(f); const A = F.ha(a) || F.vicino(f), B = t > 0.02 ? F.ha(a + 1) : null; if (!A) return;
+    const F = FILM[i], q = Q[i], l = q.l * sc, h = l / RAP, x = (q.x + dx - l / 2) * dpr, y = (q.y + dy - h / 2) * dpr, w = l * dpr, a = f >= NF - 1 ? NF - 1 : Math.floor(f / PASSO) * PASSO, b = Math.min(NF - 1, a + PASSO), t = b > a ? (f - a) / (b - a) : 0;
+    F.punta(f); const A = F.ha(a) || F.vicino(f), B = t > 0.02 ? F.ha(b) : null; if (!A) return;
     cx.globalAlpha = op; cx.drawImage(f > NF - 1.02 && HD[i] ? HD[i] : A, x, y, w, h * dpr); if (B && F.ha(a)) { cx.globalAlpha = op * t; cx.drawImage(B, x, y, w, h * dpr); } cx.globalAlpha = 1;
   }
 
@@ -116,7 +116,7 @@ async function avvia() {
       h1.forEach((s, k) => { s.style.transform = `translateY(${(-115 * liscia(span(u, k * 0.12, 0.6 + k * 0.12)) + (st.tit ? 0 : 115)).toFixed(2)}%)`; }); par.style.opacity = st.par ? 1 - span(u, 0, 0.35) : 0;
     }
     /* cantieri */
-    const m = MONUMENTI[i], c = span(q, 0.05, FINITO - 0.03), f = c * (NF - 1) * (1 - st.smonta), k = i < N - 1 ? liscia(span(q, 0.88, 1)) : 0, entra = i ? 1 : liscia(span(g, 0.55, 1)), esce = i === N - 1 ? liscia(span(q, 0.9, 1)) : 0;
+    const m = MONUMENTI[i], c = span(q, 0.05, FINITO - 0.03), f = c * (NF - 1) * (1 - st.smonta), k = i < N - 1 ? liscia(span(q, 0.88, 1)) : 0, entra = i ? 1 : liscia(span(g, 0.28, 0.74)), esce = i === N - 1 ? liscia(span(q, 0.9, 1)) : 0;
     const op = entra * (1 - esce), firma = [i, f.toFixed(2), k.toFixed(4), entra.toFixed(3), esce.toFixed(3), W, H].join();
     if (firma !== st.firma || FILM[i].nuovo || FILM[Math.min(N - 1, i + 1)].nuovo) {
       st.firma = firma; FILM[i].nuovo = FILM[Math.min(N - 1, i + 1)].nuovo = false; cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, cv.width, cv.height);
@@ -124,13 +124,13 @@ async function avvia() {
     }
     if (st.carico !== i) { st.carico = i; FILM.forEach((F, j) => { if (Math.abs(j - i) > 1) F.libera(); }); FILM[i].carica().then(() => FILM[i + 1]?.carica()); }
     /* interfaccia */
-    const ii = q > 0.945 && i < N - 1 ? i + 1 : i, v = g < 1 ? span(g, 0.86, 1) : g >= 6 ? 0 : 1 - span(q, 0.86, 0.92) + (i < N - 1 ? span(q, 0.945, 0.975) : 0);
-    if (g > 0.86) testi(ii); else st.i = -1; opa(scheda, v);
+    const ii = q > 0.945 && i < N - 1 ? i + 1 : i, v = g < 1 ? span(g, 0.72, 0.9) : g >= 6 ? 0 : 1 - span(q, 0.86, 0.92) + (i < N - 1 ? span(q, 0.945, 0.975) : 0);
+    if (g > 0.72) testi(ii); else st.i = -1; opa(scheda, v);
     const fatto = ii === i ? c * (1 - st.smonta) : 0, bb = clamp(fatto / 0.7), fin = span(fatto, 0.72, 0.84) , mm = MONUMENTI[ii]; let fs = 0; mm.fasi.forEach(([, a], j) => { if (bb >= a) fs = j; });
     const metri = QUOTE[mm.id][Math.round(fatto * (NF - 1))]; if (T.metri.textContent !== String(metri)) T.metri.textContent = metri;
     if (T.faseT.textContent !== mm.fasi[fs][0]) T.faseT.textContent = mm.fasi[fs][0]; T.fase.style.setProperty('--p', bb.toFixed(4)); opa(T.fase, 1 - span(fatto, 0.7, 0.77)); opa(T.fatti, fin); bt.style.setProperty('--k', st.smonta.toFixed(3)); opa(bt, Math.max(span(fatto, 0.72, 0.84), st.smonta > 0 || bt.classList.contains('giu') ? 1 : 0));
-    tacche.forEach(([l, b], j) => { b.style.setProperty('--p', g >= 6 || j < i ? 1 : j === i && g > 1 ? span(q, 0, FINITO).toFixed(4) : 0); l.classList.toggle('on', g > 0.86 && g < 6 && j === ii); });
-    if (st.cop !== g < 0.86) { st.cop = g < 0.86; $('#tappe').classList.toggle('inizio', st.cop); }
+    tacche.forEach(([l, b], j) => { b.style.setProperty('--p', g >= 6 || j < i ? 1 : j === i && g > 1 ? span(q, 0, FINITO).toFixed(4) : 0); l.classList.toggle('on', g > 0.72 && g < 6 && j === ii); });
+    if (st.cop !== g < 0.72) { st.cop = g < 0.72; $('#tappe').classList.toggle('inizio', st.cop); }
     /* tutti insieme */
     const z = g - 6; opa(insieme, z > 0 ? 1 : 0); if (z > 0) fila.forEach(([d, p], j) => { const e = liscia(span(z, 0.02 + j * 0.05, 0.4 + j * 0.05)); d.style.transform = `translate3d(0, ${((1 - e) * H * 0.12).toFixed(1)}px, 0)`; d.style.opacity = e; p.style.opacity = span(z, 0.3 + j * 0.05, 0.45 + j * 0.05); });
   }

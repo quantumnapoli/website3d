@@ -50,13 +50,6 @@ window.INDICE = {
           "img": "media/solino.jpg"
         },
         {
-          "name": "MONTAMONDO",
-          "url": "https://montamondo-concept.netlify.app",
-          "meta": "Monumenti del mondo",
-          "color": "#c5391d",
-          "img": "media/montamondo.jpg"
-        },
-        {
           "name": "BIRRIFICIO CANTALUPPO",
           "url": "https://cantaluppo-concept.netlify.app",
           "meta": "Birrificio artigianale",
@@ -69,6 +62,13 @@ window.INDICE = {
           "meta": "Panificio",
           "color": "#ec4c24",
           "img": "media/crostanera.jpg"
+        },
+        {
+          "name": "MONTAMONDO",
+          "url": "https://montamondo-concept.netlify.app",
+          "meta": "Monumenti del mondo",
+          "color": "#c5391d",
+          "img": "media/montamondo.jpg"
         }
       ]
     },
