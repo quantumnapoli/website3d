@@ -64,13 +64,6 @@ window.INDICE = {
           "img": "media/crostanera.jpg"
         },
         {
-          "name": "MONTAMONDO",
-          "url": "https://montamondo-concept.netlify.app",
-          "meta": "Monumenti del mondo",
-          "color": "#c5391d",
-          "img": "media/montamondo.jpg"
-        },
-        {
           "name": "PADEL QUATTROPARETI",
           "url": "https://quattropareti-concept.netlify.app",
           "meta": "Club di padel",
@@ -111,6 +104,13 @@ window.INDICE = {
           "meta": "Tartufi freschi",
           "color": "#cbe56a",
           "img": "media/nerobosco.jpg"
+        },
+        {
+          "name": "MONTAMONDO",
+          "url": "https://montamondo-concept.netlify.app",
+          "meta": "Monumenti del mondo",
+          "color": "#c5391d",
+          "img": "media/montamondo.jpg"
         }
       ]
     },
