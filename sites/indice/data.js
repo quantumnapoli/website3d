@@ -118,6 +118,13 @@ window.INDICE = {
           "meta": "Mozzarella e formaggi freschi",
           "color": "#f6bd1b",
           "img": "media/filabianca.jpg"
+        },
+        {
+          "name": "VELMARA GIOIELLI",
+          "url": "https://velmara-concept.netlify.app",
+          "meta": "Gioielli su misura",
+          "color": "#a8360f",
+          "img": "media/velmara.jpg"
         }
       ]
     },

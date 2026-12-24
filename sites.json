@@ -1087,6 +1087,22 @@
       "status": "live",
       "siteId": "22c84816-4eed-44b7-9c10-d0aecc384cfe",
       "url": "https://filabianca-concept.netlify.app"
+    },
+    {
+      "slug": "velmara",
+      "name": "VELMARA GIOIELLI",
+      "sector": "jewelry",
+      "category": "gioielli su misura · concept",
+      "concept": "Dall'oro in grani all'anello con la pietra, in una sola ripresa. Poi scegli metallo e gemma e lo giri con un dito.",
+      "colors": {
+        "bg": "#d1dcd3",
+        "fg": "#0d2f27",
+        "accent": "#a8360f"
+      },
+      "netlify": "velmara-concept",
+      "status": "live",
+      "siteId": "3c86cac7-73e6-4812-8ab3-238aa685f04b",
+      "url": "https://velmara-concept.netlify.app"
     }
   ]
 }
