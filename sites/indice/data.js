@@ -223,6 +223,13 @@ window.INDICE = {
           "meta": "Conserve di pesce",
           "color": "#1677ff",
           "img": "media/lattazzurra.jpg"
+        },
+        {
+          "name": "TEATRO CORVINO",
+          "url": "https://teatrocorvino-concept.netlify.app",
+          "meta": "Teatro",
+          "color": "#ffcf2e",
+          "img": "media/teatrocorvino.jpg"
         }
       ]
     },

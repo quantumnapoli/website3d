@@ -1327,6 +1327,22 @@
       "status": "live",
       "siteId": "86638568-ff12-46d7-a7ce-69b55c3c0127",
       "url": "https://lattazzurra-concept.netlify.app"
+    },
+    {
+      "slug": "teatrocorvino",
+      "name": "TEATRO CORVINO",
+      "sector": "culture",
+      "category": "teatro · concept",
+      "concept": "Tira il sipario di velluto e le scenografie cambiano davanti a te, una per spettacolo. Poi scegli la poltrona e guardi il palco da lì.",
+      "colors": {
+        "bg": "#1c2fe0",
+        "fg": "#ffc1dc",
+        "accent": "#ffcf2e"
+      },
+      "netlify": "teatrocorvino-concept",
+      "status": "live",
+      "siteId": "23301394-3af3-427c-9dd5-8b3e8effd998",
+      "url": "https://teatrocorvino-concept.netlify.app"
     }
   ]
 }

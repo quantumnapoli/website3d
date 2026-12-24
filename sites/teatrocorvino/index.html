@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teatro Corvino: prosa, danza e spettacoli per bambini</title>
+  <meta name="description" content="Il teatro con prosa, danza e spettacoli per bambini. Apri il sipario, guarda le scenografie, scegli la poltrona e controlla come si vede da lì.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1a24b8">
+  <meta property="og:title" content="Teatro Corvino: prosa, danza e spettacoli per bambini">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%231c2fe0'/><path d='M6 26 30 16c14-4 24 6 24 20v18H34c0-12-6-18-14-20l-14 4 14-8z' fill='%23ffc1dc'/><circle cx='34' cy='26' r='3' fill='%231c2fe0'/></svg>">
+  <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#stagione">Vai alla stagione</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima">Teatro Corvino</a>
+    <button class="apri-menu" id="apriMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Sezioni">
+      <a href="#stagione">Stagione</a>
+      <a href="#posto">Scegli il posto</a>
+      <a href="#abbonamenti">Abbonamenti</a>
+      <a href="#quinte">Dietro le quinte</a>
+      <a href="#biglietteria">Biglietteria</a>
+    </nav>
+  </header>
+
+  <main id="cima">
+    <section class="palco" id="palco" aria-label="Il palcoscenico">
+      <div class="scena" id="scena">
+        <h1 class="sr-only">Teatro Corvino</h1>
+        <picture class="fissa"><source media="(max-width: 760px)" srcset="media/apertura-m.webp"><img src="media/apertura.webp" alt="Il sipario blu di velluto del Teatro Corvino, con il nome dipinto sulla stoffa e un corvo in proscenio" width="1600" height="900"></picture>
+
+        <div class="apre" id="apre">
+          <p class="apre__f">Il teatro con prosa, danza e spettacoli per bambini, da gennaio a maggio.</p>
+          <div class="apre__b">
+            <button class="ovale pieno" type="button" id="alza">Apri il sipario</button>
+            <a class="ovale" href="#posto">Scegli il posto</a>
+          </div>
+        </div>
+        <p class="prendi" id="prendi" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M22 10H3m6-6-6 6 6 6M42 10h19m-6-6 6 6-6 6"/></svg><span>Prendi la stoffa e tira</span></p>
+
+        <div class="cartelli" id="cartelli"></div>
+
+        <div class="tiri" id="tiri" role="group" aria-label="Tira una corda e cambia scena"></div>
+        <p class="sr-only" role="status" id="stato"></p>
+      </div>
+    </section>
+
+    <section class="stagione" id="stagione" aria-labelledby="stT">
+      <div class="telo" id="telo">
+        <div class="stagione__t">
+          <h2 id="stT">La stagione, da gennaio a maggio</h2>
+          <div class="filtri" id="filtri" role="group" aria-label="Filtra per genere">
+            <button type="button" aria-pressed="true" data-f="">Tutto</button><button type="button" aria-pressed="false" data-f="Prosa">Prosa</button><button type="button" aria-pressed="false" data-f="Danza">Danza</button><button type="button" aria-pressed="false" data-f="Bambini">Bambini</button>
+          </div>
+        </div>
+        <ol class="righe" id="righe"></ol>
+        <p class="nota">Titoli, compagnie, date e orari sono segnaposto: si sostituiscono con il cartellone vero.</p>
+        <div class="spia" id="spia" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="posto" id="posto" aria-labelledby="poT">
+      <div class="posto__s">
+        <img class="posto__fissa" src="media/sala.webp" alt="Il palco visto dalle poltrone colorate della platea" width="1600" height="900" loading="lazy">
+        <div class="pianta" id="pianta">
+          <h2 id="poT">Scegli la poltrona, guarda da lì</h2>
+          <p class="pianta__p">Passa il dito o il mouse sulla pianta: la vista cambia con te.</p>
+          <div class="mappa" id="mappa" tabindex="0" role="application" aria-label="Pianta della sala. Usa le frecce per cambiare poltrona." aria-describedby="dove"></div>
+          <div class="scelta">
+            <p id="dove" role="status"></p>
+            <div class="inscena" id="inscena" role="group" aria-label="Spettacolo in scena"></div>
+          </div>
+          <a class="ovale pieno" href="#abbonamenti" id="tieni">Tieni questo posto</a>
+        </div>
+        <div class="spalle" aria-hidden="true"><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="abbo" id="abbonamenti" aria-labelledby="abT">
+      <div class="abbo__a">
+        <h2 id="abT">Componi il tuo abbonamento</h2>
+        <p>Tocca gli spettacoli che vuoi vedere. Da tre titoli in su diventa un carnet, con la stessa poltrona per tutte le sere.</p>
+        <div class="titoli" id="titoli" role="group" aria-label="Spettacoli da mettere nel carnet"></div>
+      </div>
+      <div class="abbo__b">
+        <div class="ventaglio" id="ventaglio" aria-hidden="true"></div>
+        <p class="formula" role="status" id="formula"></p>
+        <p class="nota">Prezzi e riduzioni li stabilisce il teatro: qui non ne trovi di finti.</p>
+      </div>
+    </section>
+
+    <section class="quinte" id="quinte" aria-labelledby="quT">
+      <div class="quinte__s">
+        <canvas id="corde" role="img" aria-label="Le corde di manovra a lato del palco, dalle leve rosse fino alla graticcia"></canvas>
+        <div class="giro">
+          <h2 id="quT">Visita dietro le quinte</h2>
+          <ol id="tappe">
+            <li><h3>Il palco vuoto</h3><p>Si entra dalla porta degli attori e si guarda la sala dal lato che di solito non si vede.</p></li>
+            <li><h3>I tiri</h3><p>Ogni leva rossa blocca una corda, ogni corda regge un pezzo di scena. Un macchinista ti fa provare.</p></li>
+            <li><h3>Sartoria e camerini</h3><p>Costumi, parrucche, specchi e il cambio d’abito in quaranta secondi.</p></li>
+            <li><h3>La graticcia</h3><p>Il pavimento a listelli sopra il palco, dove finiscono tutte le corde. Servono scarpe chiuse.</p></li>
+          </ol>
+          <a class="ovale chiaro" href="#biglietteria">Prenota la visita</a>
+          <p class="nota">Gruppi piccoli, su prenotazione. Giorni e orari sono segnaposto.</p>
+        </div>
+        <div class="salita" aria-hidden="true"><i id="salita"></i></div>
+      </div>
+    </section>
+
+    <section class="bigl" id="biglietteria" aria-labelledby="biT">
+      <div class="bigl__a">
+        <h2 id="biT">Biglietteria</h2>
+        <div class="voci">
+          <details open><summary>Orari e contatti</summary><p>Dal martedì al sabato, dalle 16 alle 19, e un’ora prima di ogni spettacolo. Orari segnaposto: telefono, indirizzo e email si inseriscono con quelli del teatro.</p></details>
+          <details><summary>Arrivare in ritardo</summary><p>A sipario aperto si entra dalla galleria, in silenzio, accompagnati dalla maschera. Al primo cambio di scena si torna al proprio posto.</p></details>
+          <details><summary>Posti per sedia a rotelle</summary><p>Si prenotano con un messaggio alla biglietteria, insieme alla poltrona di chi accompagna.</p></details>
+          <details><summary>Scuole e gruppi</summary><p>Gli spettacoli per bambini hanno anche una recita del mattino per le classi. Scrivici età e numero di alunni.</p></details>
+        </div>
+      </div>
+      <form class="modulo" id="modulo" novalidate>
+        <label for="mNome">Nome</label><input id="mNome" name="nome" autocomplete="name" required>
+        <label for="mPosta">Email</label><input id="mPosta" name="email" type="email" autocomplete="email" required>
+        <label for="mTesto">Che cosa ti serve?</label><textarea id="mTesto" name="testo" rows="4" required></textarea>
+        <button class="ovale pieno" type="submit">Scrivi alla biglietteria</button>
+        <p class="esito" role="status" id="esito">Modulo dimostrativo: non invia e non conserva nulla.</p>
+      </form>
+    </section>
+
+    <section class="fine" id="fine" aria-label="Chiusura del sipario">
+      <div class="fine__s">
+        <img class="fine__fissa" src="media/apertura.webp" alt="" width="1600" height="900" loading="lazy">
+        <footer class="piede">
+          <p class="saluto">Grazie di essere venuti a teatro.</p>
+          <p class="concept-note">Teatro Corvino è un marchio di fantasia, creato come dimostrazione. Spettacoli, compagnie, date e orari non sono reali.</p>
+          <button class="ovale chiaro" type="button" id="su">Riapri il sipario</button>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
