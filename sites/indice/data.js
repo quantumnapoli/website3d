@@ -139,6 +139,13 @@ window.INDICE = {
           "meta": "Tipografia e stampa",
           "color": "#e6007c",
           "img": "media/quattroinchiostri.jpg"
+        },
+        {
+          "name": "ALTAQUIETA MONGOLFIERE",
+          "url": "https://altaquieta-concept.netlify.app",
+          "meta": "Voli in mongolfiera",
+          "color": "#f86035",
+          "img": "media/altaquieta.jpg"
         }
       ]
     },

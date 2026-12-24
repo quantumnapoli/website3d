@@ -1135,6 +1135,22 @@
       "status": "live",
       "siteId": "5c922845-be46-4b4c-9e17-e0a0d6623dcf",
       "url": "https://quattroinchiostri-concept.netlify.app"
+    },
+    {
+      "slug": "altaquieta",
+      "name": "ALTAQUIETA MONGOLFIERE",
+      "sector": "travel",
+      "category": "voli in mongolfiera · concept",
+      "concept": "Voli in mongolfiera all'alba: scorri e sali dal prato al sole sopra la nebbia, tieni premuto e accendi il bruciatore.",
+      "colors": {
+        "bg": "#e8eef3",
+        "fg": "#12283c",
+        "accent": "#f86035"
+      },
+      "netlify": "altaquieta-concept",
+      "status": "live",
+      "siteId": "da095b42-1beb-4ae2-94d9-ad59cb8d81e8",
+      "url": "https://altaquieta-concept.netlify.app"
     }
   ]
 }

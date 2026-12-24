@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Altaquieta Mongolfiere: voli all’alba, anche privati e in coppia</title>
+  <meta name="description" content="Voli in mongolfiera all’alba sopra le colline: con altri passeggeri, privati o in due. Scorri e sali di quota, tieni premuto e accendi il bruciatore.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#c9d7e4">
+  <meta property="og:title" content="Altaquieta Mongolfiere: voli all’alba">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 3c15 0 24 10 24 22 0 11-11 20-17 26H25C19 45 8 36 8 25 8 13 17 3 32 3z' fill='%23f86035'/><path d='M26 54h12v8H26z' fill='%2312283c'/></svg>">
+  <link rel="preload" href="fonts/redhat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/giorno.webp" as="image">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#voli">Vai ai voli</a>
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 1c11 0 18 7.600 18 17 0 8.500-8 15.500-12.500 20.500h-11C10 33.500 2 26.500 2 18 2 8.600 9 1 20 1z"/><path d="M15 43h10v8H15z"/></svg><span>Altaquieta <i>Mongolfiere</i></span></a>
+    <nav aria-label="Sezioni"><a href="#voli">I voli</a><a href="#mattina">La mattina</a><a href="#sapere">Prima di salire</a><a href="#prenota">Prenota</a></nav>
+  </header>
+
+  <main id="cima">
+    <section class="volo" id="volo" aria-label="Il volo, dal prato alle nuvole e ritorno">
+      <div class="cielo" id="cielo">
+        <div class="fondo" aria-hidden="true">
+          <div class="alba"></div><div class="mattino" id="mattino"></div>
+          <img class="piano" id="colline" src="media/colline.webp" alt="" width="2000" height="1180">
+          <img class="piano" id="colline2" src="media/colline-sole.webp" alt="" width="2000" height="1180">
+          <canvas id="ripresa"></canvas>
+          <div class="altri" id="altri"><img src="media/altro1.webp" alt=""><img src="media/altro2.webp" alt=""><img src="media/altro3.webp" alt=""></div>
+          <img class="piano" id="campo" src="media/campo.webp" alt="" width="2000" height="694">
+          <img class="piano" id="campo2" src="media/campo-sole.webp" alt="" width="2000" height="694">
+          <div class="nebbie" id="dietro"></div>
+          <div class="velo" id="velo"></div>
+        </div>
+
+        <h1 class="nome" id="nome" aria-label="Altaquieta Mongolfiere"><span class="n1" aria-hidden="true"></span><span class="n2" aria-hidden="true"></span></h1>
+
+        <div class="pallone" id="pallone" role="img" aria-label="Mongolfiera arancione, gialla e blu con tre persone nella cesta">
+          <i class="ombra" id="ombra"></i>
+          <div class="corpo" id="corpo">
+            <canvas id="gonfia"></canvas>
+            <img id="giorno" src="media/giorno.webp" alt="" width="1000" height="1400">
+            <img id="controluce" src="media/controluce.webp" alt="" width="1000" height="1400">
+            <img id="acceso" src="media/fuoco.webp" alt="" width="1000" height="1400">
+            <img id="fiamma" src="media/fiamma.webp" alt="" width="286" height="838">
+          </div>
+        </div>
+
+        <div class="fondo sopra" aria-hidden="true">
+          <img class="piano" id="davanti" src="media/campo.webp" alt="" width="2000" height="694">
+          <img class="piano" id="davanti2" src="media/campo-sole.webp" alt="" width="2000" height="694">
+          <div class="nebbie" id="avanti"></div>
+          <div class="velo" id="velo2"></div>
+          <div class="arancio" id="arancio"></div>
+        </div>
+
+        <div class="apre" id="apre">
+          <p>Voli in mongolfiera all’alba, sopra le colline. Con altri passeggeri, privati o in due.</p>
+          <a class="manica" href="#prenota"><span>Prenota un volo</span></a>
+        </div>
+
+        <div class="tappe" id="tappe">
+          <div class="tappa d" data-a=".08" data-b=".235"><h2>Ci si stacca da terra piano</h2><p>Nessuno scossone e niente cinture. Il prato si allontana e la cesta resta ferma come un balcone.</p></div>
+          <div class="tappa d" data-a=".275" data-b=".355"><h2>Poi è tutto bianco</h2><p>Per qualche minuto si attraversa la nebbia. Il pilota scalda l’aria e il pallone continua a salire.</p></div>
+          <div class="tappa s chiaro" data-a=".42" data-b=".545"><h2>Sopra la nebbia è già giorno</h2><p>Si va alla velocità del vento, quindi in cesta l’aria sembra ferma. Con il bruciatore spento si sentono i galli dei paesi.</p></div>
+          <div class="tappa d chiaro" data-a=".60" data-b=".705"><h2>Si scende con meno fiamma</h2><p>L’aria si raffredda e il pallone cala da solo. Il pilota cerca un campo libero e avvisa la squadra a terra.</p></div>
+          <div class="tappa s" data-a=".825" data-b=".925"><h2>Si atterra dove porta il vento</h2><p>Il furgone ci segue da sotto e ci raggiunge. Si ripiega il pallone insieme, poi si brinda.</p></div>
+        </div>
+
+        <div class="altimetro" id="altimetro" aria-hidden="true"><div class="nastro" id="nastro"></div><div class="lettura"><b id="metri">0</b><span>metri</span></div></div>
+
+        <button class="fuoco" id="fuoco" type="button" aria-describedby="fuocoS">
+          <span class="fuoco__t" id="fuocoT">Tieni premuto<span class="solo-g"> e sali</span></span>
+          <span class="fuoco__b" aria-hidden="true"><svg class="giro" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" pathLength="1" id="giro"/></svg><svg class="icona" viewBox="0 0 24 24"><path d="M12.300 2c.6 3.600 5.700 6 5.700 11.600A6 6 0 0 1 12 20a6 6 0 0 1-6-6.200c0-2.600 1.400-4.100 2.500-5.600.3 1.500.9 2.300 1.700 2.700C10 7.700 10.700 4.500 12.300 2z"/></svg></span>
+        </button>
+        <span class="sr-only" id="fuocoS">Accende il bruciatore: il pallone si illumina e sale. Quando lasci, scende piano.</span>
+        <p class="sr-only" role="status" id="stato"></p>
+      </div>
+    </section>
+
+    <section class="voli" id="voli" aria-labelledby="voliT">
+      <figure class="voli__f"><img src="media/coppia.webp" alt="Una coppia nella cesta di vimini guarda la fiamma del bruciatore, sul prato, prima del decollo" width="1200" height="1798" loading="lazy" decoding="async"></figure>
+      <div class="voli__c">
+        <h2 id="voliT">Con chi vuoi volare?</h2>
+        <div class="scelta" id="scelta" role="radiogroup" aria-labelledby="voliT"></div>
+        <div class="cesta" id="cesta">
+          <svg id="pianta" viewBox="0 0 420 250" role="img" aria-label="La cesta vista dall’alto"></svg>
+          <div class="cesta__t"><p id="voloP"></p><dl id="voloD"></dl><a class="manica" href="#prenota"><span id="voloB">Prenota questo volo</span></a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mattina" id="mattina" aria-labelledby="matT">
+      <div class="gradini" data-c="#12283c" data-p="#ffc22e" data-s="#f86035"></div>
+      <figure class="mattina__f"><img src="media/bruciatore.webp" alt="La fiamma del bruciatore entra nella bocca del pallone arancione" width="1100" height="1650" loading="lazy" decoding="async"></figure>
+      <div class="mattina__c">
+        <h2 id="matT">La sveglia dipende dal&nbsp;sole</h2>
+        <p class="mattina__p" id="matP"></p>
+        <div class="anno"><svg id="curva" viewBox="0 0 720 230" preserveAspectRatio="none" aria-hidden="true"></svg><img id="segna" src="media/altro2.webp" alt="" width="300" height="420"><input id="mese" type="range" min="0" max="11" step="1" value="5" aria-label="Mese del volo"><ol id="mesi" aria-hidden="true"></ol></div>
+        <ol class="ore" id="ore"></ol>
+        <p class="nota">Alba calcolata per l’Italia centrale, a metà mese. La durata delle fasi è indicativa: la conferma il pilota la sera prima.</p>
+      </div>
+    </section>
+
+    <section class="sapere" id="sapere" aria-labelledby="sapT">
+      <div class="gradini" data-c="#e8eef3" data-p="#f86035" data-s="#ffc22e"></div>
+      <h2 id="sapT">Prima di salire</h2>
+      <dl class="righe" id="righe">
+        <div><dt>Decide il vento</dt><dd>Si vola con vento debole e cielo pulito, per questo si parte all’alba, quando l’aria è più calma. Il pilota guarda le previsioni la sera prima. Se non va bene si sposta il volo a un’altra mattina.</dd></div>
+        <div><dt>Come vestirsi</dt><dd>Come per una passeggiata in campagna: scarpe chiuse, pantaloni lunghi, uno strato in più. In quota non c’è vento addosso e il bruciatore scalda, quindi serve un cappello più che una sciarpa.</dd></div>
+        <div><dt>Chi può volare</dt><dd>Chi riesce a stare in piedi per un’ora e a scavalcare il bordo della cesta. I bambini salgono se arrivano a guardare fuori da soli. In gravidanza, o dopo un’operazione recente, è meglio aspettare.</dd></div>
+        <div><dt>Se soffri di vertigini</dt><dd>Molti di quelli che le hanno in terrazza, in cesta non le sentono: non c’è niente che ti colleghi al suolo. Il bordo arriva al petto e il pilota è sempre accanto.</dd></div>
+        <div><dt>Foto e telefono</dt><dd>Portali, con un laccio al polso. Lo zaino resta nel furgone e lo ritrovi all’atterraggio.</dd></div>
+      </dl>
+    </section>
+
+    <section class="prenota" id="prenota" aria-labelledby="preT">
+      <div class="gradini" data-c="#ffc22e" data-p="#12283c" data-s="#f86035"></div>
+      <h2 id="preT" class="sr-only">Prenota</h2>
+      <form id="modulo" novalidate>
+        <p class="frase">Vorrei volare <span class="campo"><label class="sr-only" for="fVolo">Tipo di volo</label><select id="fVolo"></select></span> a <span class="campo"><label class="sr-only" for="fMese">Mese</label><select id="fMese"></select></span>. Passeggeri: <span class="campo"><label class="sr-only" for="fQuanti">Persone</label><select id="fQuanti"></select></span>. Mi chiamo <span class="campo t"><label class="sr-only" for="fNome">Nome</label><input id="fNome" type="text" autocomplete="off" placeholder="nome"></span> e mi trovate a <span class="campo t"><label class="sr-only" for="fPosta">Email o telefono</label><input id="fPosta" type="text" autocomplete="off" placeholder="email o telefono"></span></p>
+        <div class="invia"><button class="manica scura" type="submit"><span>Chiedi una data</span></button><p id="esito" role="status">Rispondiamo con le prime mattine libere. È un modulo dimostrativo: non invia nulla.</p></div>
+      </form>
+      <img class="prenota__m" id="prenotaM" src="media/giorno.webp" alt="" width="1000" height="1400" loading="lazy">
+    </section>
+  </main>
+
+  <footer class="piede">
+    <img class="piede__c" src="media/colline-sole.webp" alt="" width="2000" height="1180" loading="lazy">
+    <img class="piede__a a1" src="media/altro1.webp" alt="" width="300" height="420" loading="lazy"><img class="piede__a a2" src="media/altro3.webp" alt="" width="300" height="420" loading="lazy">
+    <div class="piede__t"><p class="piede__n">Altaquieta</p><div class="piede__r"><p>Campo di volo, telefono ed email vanno qui.<br>Li fornisce il cliente: questo è un marchio di esempio.</p><button class="manica scura" id="su" type="button"><span>Torna a terra</span></button></div>
+    <p class="concept-note">Sito dimostrativo. Altaquieta Mongolfiere è un marchio di fantasia: voli, posti e durate sono esempi da confermare con l’operatore. Riprese e fotografie: Envato Elements. I palloni Altaquieta sono immagini create al computer.</p></div>
+  </footer>
+</body>
+</html>
