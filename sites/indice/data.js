@@ -169,13 +169,6 @@ window.INDICE = {
           "img": "media/bolleverde.jpg"
         },
         {
-          "name": "APICOLTURA CERACHIARA",
-          "url": "https://cerachiara-concept.netlify.app",
-          "meta": "Miele e apicoltura",
-          "color": "#eda32f",
-          "img": "media/cerachiara.jpg"
-        },
-        {
           "name": "MANEGGIO CRINIERA",
           "url": "https://criniera-concept.netlify.app",
           "meta": "Maneggio e scuola di equitazione",
@@ -300,6 +293,13 @@ window.INDICE = {
           "meta": "Monumenti del mondo",
           "color": "#c5391d",
           "img": "media/montamondo.jpg"
+        },
+        {
+          "name": "APICOLTURA CERACHIARA",
+          "url": "https://cerachiara-concept.netlify.app",
+          "meta": "Miele e apicoltura",
+          "color": "#eda32f",
+          "img": "media/cerachiara.jpg"
         }
       ]
     },

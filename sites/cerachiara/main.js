@@ -27,7 +27,7 @@ function sequenza(dir, N, raggio) {
 function regola(V) { let s = 0, n = 0; return (dt) => { s += dt; if (++n < 45) return; const m = s / n; s = n = 0; if (m > 0.026 && V.q > 0.5) { V.q = Math.max(0.5, V.q * 0.8); V.misura(); } }; }
 
 /* ---------- viaggio ---------- */
-const TEL = { g: [0.05, 0.2769, 0.9], p: [0.0233, 0.4051, 0.9535] }; // riquadro del telaino nell'ultimo fotogramma
+const TEL = { g: [0.05, 0.2766, 0.9], p: [0.0222, 0.4045, 0.9556] }; // riquadro del telaino nell'ultimo fotogramma
 const FAVO = [0.43317, 0.11314, 0.3031, 0.56934];
 async function viaggio() {
   const cv = $('#miele'), ca = $('#arnia'), cx = ca.getContext('2d'), sez = $('#viaggio'); let V; try { if (params.has('senza')) throw 0; V = new Miele(cv, mob ? 1.7 : 1.5); } catch (e) { return senza(e); }
@@ -90,7 +90,7 @@ async function viaggio() {
     /* fiori */
     const via = span(g, 0.05, 1.15); if (via < 1 || !voli.chiuso) { voli.chiuso = via >= 1; for (const v of voli) { const [px, py, , d, r] = v.p, on = Math.sin(t * (0.5 + v.i * 0.09) + v.i * 1.9), e = 1 - (1 - v.e) ** 3; v.el.style.transform = `translate3d(${(px * W - v.w / 2 + P.sx * 22 * d).toFixed(1)}px,${(py * H - v.h / 2 + on * 10 * d + P.sy * 14 * d - via * H * (0.35 + d * 0.62) - (1 - e) * H * 0.6).toFixed(1)}px,0) rotate(${(r + on * 4 + via * 30 * (v.i % 2 ? 1 : -1) + (1 - e) * 60).toFixed(2)}deg)`; v.el.style.opacity = Math.min(1, v.e * 3) * (via >= 1 ? 0 : 1); } }
     const va = span(g, 0.1, 0.5); vis(dice, en.d * (1 - va)); dice.style.transform = `translateY(${(-va * 60 + (1 - en.d) * 30).toFixed(1)}px)`; vis(pic, en.d * (1 - va)); apre.style.visibility = va < 1 ? 'visible' : 'hidden';
-    art.forEach((a, i) => { const [s, f] = T[i], e = span(g, s, s + 0.32), w = span(g, f - 0.22, f), on = e > 0 && w < 1; vis(a, on ? (i === 4 ? Math.min(1, e * 2) * (1 - w) : 1) : 0); if (!on) return; const n = a.pz.length; a.pz.forEach((c, j) => { c.style.transform = `translateY(${(112 * (1 - ease(span(e, j / n * 0.5, 0.5 + j / n * 0.5))) - 118 * ease(span(w, j / n * 0.4, 0.6 + j / n * 0.4))).toFixed(1)}%)`; }); a.par.style.opacity = span(e, 0.45, 1) * (1 - span(w, 0, 0.6)); });
+    art.forEach((a, i) => { const [s, f] = T[i], e = span(g, s, s + 0.32), w = span(g, f - 0.22, f), on = e > 0 && w < 1; vis(a, on ? (mob && (i === 1 || i === 2 || i === 4) ? span(e, 0.05, 0.4) * (1 - span(w, 0.2, 0.7)) : i === 4 ? Math.min(1, e * 2) * (1 - w) : 1) : 0); if (!on) return; const n = a.pz.length; a.pz.forEach((c, j) => { c.style.transform = `translateY(${(112 * (1 - ease(span(e, j / n * 0.5, 0.5 + j / n * 0.5))) - 118 * ease(span(w, j / n * 0.4, 0.6 + j / n * 0.4))).toFixed(1)}%)`; }); a.par.style.opacity = span(e, 0.45, 1) * (1 - span(w, 0, 0.6)); });
   }
   let t0 = performance.now(); root.classList.remove('is-boot'); root.classList.add('is-ready');
   gsap.ticker.add(() => { const n = performance.now(), dt = Math.min(0.08, (n - t0) / 1000); t0 = n; if (vivo && !document.hidden) quadro(n / 1000, dt); });
