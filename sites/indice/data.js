@@ -244,6 +244,13 @@ window.INDICE = {
           "meta": "Pannelli solari",
           "color": "#ffd23c",
           "img": "media/solelargo.jpg"
+        },
+        {
+          "name": "LIUTERIA CORDALUNGA",
+          "url": "https://cordalunga-concept.netlify.app",
+          "meta": "Liuteria",
+          "color": "#f5ec52",
+          "img": "media/cordalunga.jpg"
         }
       ]
     },

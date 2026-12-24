@@ -1375,6 +1375,36 @@
       "status": "live",
       "siteId": "38a82363-9a7f-4140-820b-da29d6b188cc",
       "url": "https://solelargo-concept.netlify.app"
+    },
+    {
+      "slug": "cordalunga",
+      "name": "LIUTERIA CORDALUNGA",
+      "sector": "music",
+      "category": "liuteria · concept",
+      "concept": "Un violino vero attraversa lo schermo: pizzichi le corde, suonano, e scorrendo lo scopri pezzo per pezzo. Violini, viole e violoncelli su misura, riparazioni e noleggio.",
+      "colors": {
+        "bg": "#17b9ae",
+        "fg": "#1d1233",
+        "accent": "#f5ec52"
+      },
+      "netlify": "cordalunga-concept",
+      "status": "live",
+      "siteId": "dd3c6fac-0042-4410-b531-e20eb84425f0",
+      "url": "https://cordalunga-concept.netlify.app"
+    },
+    {
+      "slug": "salidritto",
+      "name": "ASCENSORI SALIDRITTO",
+      "sector": "home",
+      "category": "ascensori e montascale · concept",
+      "concept": "Premi un piano o tira la cabina: le porte si aprono su una casa, un condominio, un hotel, un ospedale e una terrazza.",
+      "colors": {
+        "bg": "#d92b19",
+        "fg": "#ffffff",
+        "accent": "#ffc21c"
+      },
+      "netlify": "salidritto-concept",
+      "status": "draft"
     }
   ]
 }
