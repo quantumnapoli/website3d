@@ -1453,6 +1453,36 @@
       "status": "live",
       "siteId": "bd57369c-6c24-4723-bce2-8d3e1ea4248d",
       "url": "https://filotagliente-concept.netlify.app"
+    },
+    {
+      "slug": "cartafitta",
+      "name": "LEGATORIA CARTAFITTA",
+      "sector": "bookbinding",
+      "category": "legatoria artigianale · concept",
+      "concept": "Un libro cucito a mano che si apre e si sfoglia: ogni doppia pagina è una sezione. Trascini l’angolo per voltare pagina e scegli tela, filo e carta del tuo quaderno.",
+      "colors": {
+        "bg": "#ffb08a",
+        "fg": "#151833",
+        "accent": "#a5e01e"
+      },
+      "netlify": "cartafitta-concept",
+      "status": "draft"
+    },
+    {
+      "slug": "lucemorbida",
+      "name": "LUCEMORBIDA",
+      "sector": "lighting",
+      "category": "lampade e luce per la casa · concept",
+      "concept": "Lampade di ceramica pendono davanti a un muro lampone: tiri la cordicella, le sposti nella stanza e vedi dove cadono luce e ombre.",
+      "colors": {
+        "bg": "#a92a50",
+        "fg": "#fff1d6",
+        "accent": "#ffc23d"
+      },
+      "netlify": "lucemorbida-concept",
+      "status": "live",
+      "siteId": "d243744a-c6ff-45ec-a189-fb9e255f0ded",
+      "url": "https://lucemorbida-concept.netlify.app"
     }
   ]
 }

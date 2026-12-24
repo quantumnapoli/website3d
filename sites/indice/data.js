@@ -272,6 +272,13 @@ window.INDICE = {
           "meta": "Coltelli da cucina",
           "color": "#d5ee8c",
           "img": "media/filotagliente.jpg"
+        },
+        {
+          "name": "LUCEMORBIDA",
+          "url": "https://lucemorbida-concept.netlify.app",
+          "meta": "Lampade e luce per la casa",
+          "color": "#ffc23d",
+          "img": "media/lucemorbida.jpg"
         }
       ]
     },
