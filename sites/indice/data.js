@@ -62,6 +62,13 @@ window.INDICE = {
           "meta": "Birrificio artigianale",
           "color": "#0f8f56",
           "img": "media/cantaluppo.jpg"
+        },
+        {
+          "name": "FORNO CROSTANERA",
+          "url": "https://crostanera-concept.netlify.app",
+          "meta": "Panificio",
+          "color": "#ec4c24",
+          "img": "media/crostanera.jpg"
         }
       ]
     },

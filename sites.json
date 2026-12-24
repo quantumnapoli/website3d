@@ -959,6 +959,22 @@
       },
       "siteId": "ff0c94cd-8405-43aa-9d21-1e397ec0e675",
       "url": "https://cantaluppo-concept.netlify.app"
+    },
+    {
+      "slug": "crostanera",
+      "name": "FORNO CROSTANERA",
+      "sector": "food",
+      "netlify": "crostanera-concept",
+      "status": "live",
+      "category": "panificio · concept",
+      "concept": "Panificio con pane scuro a lievitazione naturale. Incidi il taglio sull'impasto, guardalo aprirsi in forno e prenota la tua pagnotta.",
+      "colors": {
+        "bg": "#f5aebe",
+        "fg": "#1c1210",
+        "accent": "#ec4c24"
+      },
+      "siteId": "7fea21e0-4d51-4a7e-aa6b-a386f367b51b",
+      "url": "https://crostanera-concept.netlify.app"
     }
   ]
 }
