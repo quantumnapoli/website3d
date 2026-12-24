@@ -195,6 +195,13 @@ window.INDICE = {
           "meta": "Maneggio e scuola di equitazione",
           "color": "#35b4c4",
           "img": "media/criniera.jpg"
+        },
+        {
+          "name": "TRASLOCHI SCATOLONE",
+          "url": "https://scatolone-concept.netlify.app",
+          "meta": "Traslochi e deposito",
+          "color": "#ffd11a",
+          "img": "media/scatolone.jpg"
         }
       ]
     },

@@ -1263,6 +1263,36 @@
       "status": "live",
       "siteId": "9eefef61-4b91-4ecc-bcbe-6dd10b810519",
       "url": "https://criniera-concept.netlify.app"
+    },
+    {
+      "slug": "lumecera",
+      "name": "LUMECERA",
+      "sector": "candles",
+      "category": "candele artigianali · concept",
+      "concept": "Candele profumate, da tavola e su misura. Una candela grande quanto lo schermo si consuma mentre scorri, poi prendi un fiammifero e accendi la stanza.",
+      "colors": {
+        "bg": "#ea5b40",
+        "fg": "#4a1236",
+        "accent": "#27408f"
+      },
+      "netlify": "lumecera-concept",
+      "status": "draft"
+    },
+    {
+      "slug": "scatolone",
+      "name": "TRASLOCHI SCATOLONE",
+      "sector": "services",
+      "category": "traslochi e deposito · concept",
+      "concept": "Uno scatolone si apre e dentro c'è una casa intera: scorrendo si svuota stanza per stanza. Poi si carica il camion con le proprie cose e si vede quanti metri cubi sono.",
+      "colors": {
+        "bg": "#2b3ae8",
+        "fg": "#ffffff",
+        "accent": "#ffd11a"
+      },
+      "netlify": "scatolone-concept",
+      "status": "live",
+      "siteId": "849ea4f8-1028-40f8-a33f-17336d7438d6",
+      "url": "https://scatolone-concept.netlify.app"
     }
   ]
 }
