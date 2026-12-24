@@ -1231,6 +1231,22 @@
       "status": "live",
       "siteId": "37e121d6-f32d-4031-b671-62073a5001b2",
       "url": "https://serrafiorita-concept.netlify.app"
+    },
+    {
+      "slug": "bolleverde",
+      "name": "SAPONIFICIO BOLLEVERDE",
+      "sector": "beauty",
+      "category": "saponificio artigiano · concept",
+      "concept": "Saponi colorati all'olio d'oliva. Una bolla enorme si gonfia, scoppia e cambia colore alla pagina; poi le bolle le fai tu, e tre profumi diventano il tuo sapone.",
+      "colors": {
+        "bg": "#00804a",
+        "fg": "#ffffff",
+        "accent": "#ffd02e"
+      },
+      "netlify": "bolleverde-concept",
+      "status": "live",
+      "siteId": "b80dfe79-9307-4204-9fa5-4d3bcb3c4c02",
+      "url": "https://bolleverde-concept.netlify.app"
     }
   ]
 }

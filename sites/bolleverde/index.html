@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saponificio Bolleverde: saponi colorati all’olio d’oliva</title>
+  <meta name="description" content="Saponificio Bolleverde fa saponi colorati a freddo con olio d’oliva: in pezzi, a peso e in ricarica. Per casa, hotel e negozi.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#00804a">
+  <meta property="og:title" content="Saponificio Bolleverde: saponi colorati all’olio d’oliva">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='31' fill='%2300804a'/><rect x='19' y='12' width='26' height='40' rx='5' fill='%23f0476f' transform='rotate(-14 32 32)'/><path d='M9 26a24 24 0 0 1 15-16' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#saponi">Vai ai saponi</a>
+
+  <nav class="menu" id="menu" aria-label="Menu">
+    <button class="menu__b" id="menuB" type="button" aria-expanded="false" aria-controls="menuL"><i aria-hidden="true"></i><span>Menu</span></button>
+    <ul id="menuL">
+      <li><a href="#saponi" style="--c:#f0476f"><span>Saponi</span><i></i></a></li>
+      <li><a href="#prova" style="--c:#8fe0ff"><span>Fai le bolle</span><i></i></a></li>
+      <li><a href="#nascono" style="--c:#ffc61a"><span>Come nascono</span><i></i></a></li>
+      <li><a href="#pelle" style="--c:#8a6fe0"><span>Per la tua pelle</span><i></i></a></li>
+      <li><a href="#ricariche" style="--c:#ff8b47"><span>Ricariche</span><i></i></a></li>
+      <li><a href="#hotel" style="--c:#8fb59a"><span>Hotel e negozi</span><i></i></a></li>
+      <li><a href="#contatti" style="--c:#ffffff"><span>Contatti</span><i></i></a></li>
+    </ul>
+  </nav>
+
+  <main id="cima">
+    <section class="viaggio" id="viaggio" aria-label="I saponi Bolleverde">
+      <span class="ancora" id="saponi"></span>
+      <div class="palco" id="palco">
+        <div class="mondo m0" data-m="0">
+          <div class="apre" id="apre">
+            <p>Facciamo saponi colorati con olio d’oliva, a freddo. In pezzi, a peso e in ricarica: per casa, hotel e negozi.</p>
+            <div class="azioni"><a class="bt" href="#saponi">Vedi i saponi</a><a class="bt chiaro" href="#prova">Fai le bolle</a></div>
+          </div>
+          <h1 class="nome"><span class="nome__s">Saponificio</span> <span class="nome__b">Bolleverde</span></h1>
+          <picture class="fermo"><source media="(max-width: 760px)" srcset="media/fermo-p.webp"><img src="media/fermo.webp" alt="Saponi colorati dentro una grande bolla di sapone" width="1440" height="810" loading="lazy"></picture>
+        </div>
+        <div id="mondi"></div>
+        <canvas id="bolle" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="prova" id="prova" aria-labelledby="provaT">
+      <canvas id="bolle2" aria-hidden="true"></canvas>
+      <div class="prova__a" id="area"></div>
+      <div class="prova__t">
+        <h2 id="provaT">Passa l’anello, scoppia tre bolle</h2>
+        <p>Ogni bolla porta un profumo. I primi tre che liberi diventano gli strati del tuo sapone.</p>
+        <div class="azioni"><button class="bt" type="button" id="soffia">Fai una bolla</button><button class="bt chiaro" type="button" id="scoppia">Scoppiane una</button></div>
+      </div>
+      <div class="ricetta" id="ricetta">
+        <canvas id="pezzo" width="360" height="560" role="img" aria-label="Il tuo sapone a strati"></canvas>
+        <div><p class="ricetta__t" id="mix" role="status">Il tuo sapone è ancora vuoto.</p>
+        <div class="azioni"><a class="bt" id="chiediMix" href="#contatti" hidden>Chiedi questa colata</a><button class="bt chiaro" type="button" id="daCapo" hidden>Da capo</button></div></div>
+      </div>
+    </section>
+
+    <section class="nascono" id="nascono" aria-labelledby="nasconoT">
+      <div class="nascono__p">
+        <h2 class="sr-only" id="nasconoT">Come nascono</h2>
+        <canvas id="olio" width="1280" height="1440" aria-hidden="true"></canvas>
+        <div class="vasca" id="vasca" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path id="onda" fill="currentColor"/></svg><i class="vasca__o"></i><i class="vasca__s"></i></div>
+        <div class="blocco" id="blocco" aria-hidden="true"></div>
+        <div class="fili" id="fili" aria-hidden="true"></div>
+        <ol class="passi" id="passi">
+          <li><h3>Si parte dall’olio</h3><p>Olio d’oliva, soprattutto. Poi cocco per la schiuma e un burro vegetale per la consistenza. Si scalda appena, senza cuocere.</p></li>
+          <li><h3>Entra la soda</h3><p>La soda caustica sciolta in acqua è corrosiva: si maneggia con guanti e occhiali. Mescolata agli oli reagisce e li trasforma in sapone e glicerina. La dose è calcolata perché nel pezzo finito non ne resti.</p></li>
+          <li><h3>Si cola nello stampo</h3><p>Quando l’impasto lascia il segno si aggiungono colore e profumo. Poi un giorno o due al coperto, finché il blocco è sodo.</p></li>
+          <li><h3>Si taglia a filo</h3><p>Un filo d’acciaio teso, un pezzo alla volta. I bordi non sono mai perfetti: è così che si riconosce un sapone tagliato a mano.</p></li>
+          <li><h3>Poi si aspetta</h3><p>I pezzi stanno all’aria da quattro a sei settimane. L’acqua evapora, il sapone diventa più duro e più dolce sulla pelle, e dura di più.</p></li>
+        </ol>
+        <p class="sett" id="sett" aria-hidden="true"><b>1</b><span>settimana all’aria</span></p>
+      </div>
+    </section>
+
+    <section class="pelle" id="pelle" aria-labelledby="pelleT">
+      <div class="pelle__t">
+        <h2 id="pelleT">Quale per la tua pelle</h2>
+        <form class="frase" id="frase">
+          <fieldset><legend>La mia pelle è</legend><label><input type="radio" name="pelle" value="normale" checked><span>normale</span></label><label><input type="radio" name="pelle" value="secca"><span>secca</span></label><label><input type="radio" name="pelle" value="grassa"><span>grassa</span></label></fieldset>
+          <fieldset><legend>lo uso per</legend><label><input type="radio" name="uso" value="mani" checked><span>le mani</span></label><label><input type="radio" name="uso" value="corpo"><span>la doccia</span></label><label><input type="radio" name="uso" value="viso"><span>il viso</span></label></fieldset>
+          <fieldset><legend>e lo voglio</legend><label><input type="radio" name="profumo" value="si" checked><span>profumato</span></label><label><input type="radio" name="profumo" value="no"><span>senza profumo</span></label></fieldset>
+        </form>
+      </div>
+      <div class="pelle__r">
+        <div class="pelle__i" id="pelleI" aria-hidden="true"></div>
+        <div class="pelle__d" role="status"><h3 id="pelleN">Pompelmo</h3><p id="pelleP"></p><a class="bt" id="pelleC" href="#contatti">Chiedi questo sapone</a></div>
+      </div>
+      <p class="pelle__n">Un sapone lava, non cura. Il sapone vero è leggermente alcalino: se la pelle è irritata, o hai allergie o una malattia della pelle, chiedi prima al medico o al farmacista.</p>
+    </section>
+
+    <section class="ricariche" id="ricariche" aria-labelledby="ricaricheT">
+      <div class="ricariche__i"><img src="media/ricariche.webp" alt="Tre flaconi di vetro con pompetta, pieni di sapone liquido verde, giallo e rosa" width="1400" height="1050" loading="lazy"></div>
+      <div class="ricariche__t">
+        <h2 id="ricaricheT">Riporta il flacone, lo riempiamo</h2>
+        <p>Il sapone liquido nasce dagli stessi oli, con la potassa al posto della soda. Lo versiamo nel flacone che hai già: il nostro o uno qualsiasi, pulito e asciutto.</p>
+        <div class="cosa" id="cosa">
+          <button type="button" aria-expanded="true"><b>Alla spina</b></button><div><p>Mani e corpo, da 250 ml a 5 litri. Paghi quello che pesa, non il contenitore.</p></div>
+          <button type="button" aria-expanded="false"><b>A peso</b></button><div><p>Il blocco intero, tagliato alla misura che chiedi. Avvolto in carta o nel tuo sacchetto.</p></div>
+          <button type="button" aria-expanded="false"><b>Ritagli</b></button><div><p>Le punte e i pezzi storti: stesso sapone, buoni per il bucato a mano e per il laboratorio dei bambini.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hotel" id="hotel" aria-labelledby="hotelT">
+      <div class="hotel__t">
+        <h2 id="hotelT">Per hotel e negozi, con il vostro nome sopra</h2>
+        <p>Scrivi il nome e guardalo sul pezzo. Lo stampiamo a pressione, senza etichetta e senza plastica.</p>
+        <label class="campo" for="timbro">Nome sul sapone</label>
+        <input id="timbro" type="text" maxlength="16" value="Hotel Riviera" autocomplete="off" spellcheck="false">
+        <div class="colori" id="colori" role="radiogroup" aria-label="Colore del sapone"></div>
+      </div>
+      <div class="hotel__p" id="hotelP"><img id="hotelI" src="media/limone.webp" alt="" width="585" height="880" loading="lazy"><b id="hotelN">Hotel Riviera</b></div>
+      <dl class="hotel__d">
+        <div><dt>Per le camere</dt><dd>Pezzi piccoli, dispenser che si riempiono e un solo profumo in tutta la struttura.</dd></div>
+        <div><dt>Per il banco</dt><dd>Blocchi da tagliare davanti al cliente, con il filo e la bilancia.</dd></div>
+        <div><dt>Per iniziare</dt><dd>Una scatola di prova con i sei saponi. Quantità e tempi si decidono insieme.</dd></div>
+      </dl>
+    </section>
+
+    <section class="lab" id="lab" aria-labelledby="labT">
+      <picture><source media="(max-width: 760px)" srcset="media/taglio-p.webp"><img id="labI" src="media/taglio.webp" alt="Mani con i guanti tagliano a filo un blocco di sapone alla lavanda" width="2000" height="1333" loading="lazy"></picture>
+      <div class="lab__t">
+        <h2 id="labT">Una mattina in laboratorio</h2>
+        <p>Si pesa, si mescola, si cola, si taglia. Torni a casa con un pezzo tagliato da te e la data in cui sarà pronto. La soda la usiamo noi; i bambini scelgono colori e profumi.</p>
+        <a class="bt" id="labC" href="#contatti">Chiedi una data</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede" id="contatti">
+    <div class="piede__g">
+      <div><h2>Scrivici cosa ti serve</h2><p>Indirizzo, orari e telefono del saponificio vanno qui: per ora sono da inserire, perché Bolleverde è un esempio.</p></div>
+      <form id="modulo" novalidate>
+        <label for="che">Mi interessa</label>
+        <select id="che"><option>Un sapone per casa</option><option>La mia colata a tre profumi</option><option>Ricariche e sapone a peso</option><option>Una fornitura per hotel o negozio</option><option>Una mattina in laboratorio</option></select>
+        <label for="msg">Messaggio</label>
+        <textarea id="msg" rows="3" placeholder="Quanti pezzi, quale profumo, per quando"></textarea>
+        <label for="mail">La tua email</label>
+        <input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it">
+        <button class="bt" type="submit">Invia la richiesta</button>
+        <p class="esito" id="esito" role="status">Modulo dimostrativo: non parte nessun messaggio.</p>
+      </form>
+    </div>
+    <p class="concept-note">Sito dimostrativo. Saponificio Bolleverde è un marchio di fantasia: saponi, ingredienti, ricariche e visite sono esempi. Nessun ordine o messaggio viene inviato. Fotografie e ripresa: Envato Elements. Flaconi: immagine creata al computer. Le bolle sono calcolate dal vivo.</p>
+  </footer>
+</body>
+</html>

@@ -181,6 +181,13 @@ window.INDICE = {
           "meta": "Panificio",
           "color": "#ec4c24",
           "img": "media/crostanera.jpg"
+        },
+        {
+          "name": "SAPONIFICIO BOLLEVERDE",
+          "url": "https://bolleverde-concept.netlify.app",
+          "meta": "Saponificio artigiano",
+          "color": "#ffd02e",
+          "img": "media/bolleverde.jpg"
         }
       ]
     },
