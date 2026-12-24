@@ -78,13 +78,6 @@ window.INDICE = {
           "img": "media/lunazzurra.jpg"
         },
         {
-          "name": "APICOLTURA CERACHIARA",
-          "url": "https://cerachiara-concept.netlify.app",
-          "meta": "Miele e apicoltura",
-          "color": "#eda32f",
-          "img": "media/cerachiara.jpg"
-        },
-        {
           "name": "SERRAMENTI LUCESPINA",
           "url": "https://lucespina-concept.netlify.app",
           "meta": "Finestre su misura",
@@ -188,6 +181,13 @@ window.INDICE = {
           "meta": "Saponificio artigiano",
           "color": "#ffd02e",
           "img": "media/bolleverde.jpg"
+        },
+        {
+          "name": "APICOLTURA CERACHIARA",
+          "url": "https://cerachiara-concept.netlify.app",
+          "meta": "Miele e apicoltura",
+          "color": "#eda32f",
+          "img": "media/cerachiara.jpg"
         }
       ]
     },
