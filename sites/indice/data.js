@@ -265,6 +265,13 @@ window.INDICE = {
           "meta": "Ceramica artigianale",
           "color": "#f6bd12",
           "img": "media/terramossa.jpg"
+        },
+        {
+          "name": "COLTELLERIA FILOTAGLIENTE",
+          "url": "https://filotagliente-concept.netlify.app",
+          "meta": "Coltelli da cucina",
+          "color": "#d5ee8c",
+          "img": "media/filotagliente.jpg"
         }
       ]
     },

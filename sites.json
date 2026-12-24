@@ -1437,6 +1437,22 @@
       "status": "live",
       "siteId": "1dca1ae9-34e8-4499-b884-04bfe19a6d4e",
       "url": "https://terramossa-concept.netlify.app"
+    },
+    {
+      "slug": "filotagliente",
+      "name": "COLTELLERIA FILOTAGLIENTE",
+      "sector": "knives",
+      "category": "coltelli da cucina · concept",
+      "concept": "Un coltello vero attraversa lo schermo e taglia la pagina in due. Poi tocca a te: trascini la lama e la verdura si divide dove sei passato.",
+      "colors": {
+        "bg": "#ffc61a",
+        "fg": "#10381f",
+        "accent": "#d5ee8c"
+      },
+      "netlify": "filotagliente-concept",
+      "status": "live",
+      "siteId": "bd57369c-6c24-4723-bce2-8d3e1ea4248d",
+      "url": "https://filotagliente-concept.netlify.app"
     }
   ]
 }

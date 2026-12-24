@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coltelleria Filotagliente: coltelli da cucina, affilatura e riparazione</title>
+  <meta name="description" content="Coltelleria Filotagliente fa coltelli da cucina, li affila su pietra e li ripara. Coltelli su misura per ristoranti, consigli su acciai, manici e cura.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffc61a">
+  <meta property="og:title" content="Coltelleria Filotagliente: coltelli da cucina">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23ffc61a'/><path d='M6 26h22v10H6zM30 22h10c10 0 15 6 18 14-8 5-18 8-28 8z' fill='%2310381f'/></svg>">
+  <link rel="preload" href="fonts/commissioner-flair.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/cuoco.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script>(r=>{r.add('js');setTimeout(()=>r.add('vivo'),5000)})(document.documentElement.classList)</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#coltelli">Vai ai coltelli</a>
+
+  <header class="testa">
+    <a class="marchio" href="#cima" aria-label="Coltelleria Filotagliente, torna all’inizio">Coltelleria Filotagliente</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="Sezioni">
+      <a href="#coltelli">I coltelli</a>
+      <a href="#lama">Come si fanno</a>
+      <a href="#affilatura">Affilatura</a>
+      <a href="#cura">Cura</a>
+      <a href="#ristoranti">Ristoranti</a>
+      <a href="#bottega">Bottega</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PRIMO ATTO: la lama taglia in due la prima schermata e sotto c'è il tagliere -->
+    <div class="atto" id="cima">
+      <section class="taglia" id="taglia" aria-labelledby="t-taglia">
+        <canvas id="tagliere" tabindex="0" role="img" aria-label="Verdura da tagliare. Trascina il mouse o il dito sopra la verdura; da tastiera sposta la lama con le frecce e taglia con la barra spaziatrice."></canvas>
+        <div class="taglia-testo">
+          <h2 id="t-taglia">Adesso taglia tu.</h2>
+          <p class="solo-mouse">Trascina il coltello attraverso la verdura: si divide dove passi. Da tastiera: frecce per spostarlo, spazio per tagliare.</p>
+          <p class="solo-dito">Passa il dito da un lato all’altro della verdura: si divide dove passi.</p>
+        </div>
+        <div class="taglia-comandi">
+          <div class="verdure" role="group" aria-label="Scegli la verdura">
+            <button type="button" data-verdura="cetriolo" aria-pressed="true">Cetriolo</button>
+            <button type="button" data-verdura="carota" aria-pressed="false">Carota</button>
+            <button type="button" data-verdura="peperone" aria-pressed="false">Peperone</button>
+            <button type="button" data-verdura="cipolla" aria-pressed="false">Cipolla</button>
+          </div>
+          <button type="button" class="lama-btn scura" id="fetta">Taglia una fetta</button>
+          <p class="conto" aria-live="polite"><span id="conto">Nessun taglio</span></p>
+        </div>
+      </section>
+
+      <section class="apertura" aria-labelledby="nome">
+        <div class="meta sopra">
+          <div class="meta-dentro">
+            <h1 id="nome" class="nome"><span class="sr">Coltelleria </span>Filotagliente</h1>
+            <img class="ortaggio" src="media/peperone.webp" alt="" width="1100" height="769">
+          </div>
+        </div>
+        <div class="meta sotto">
+          <div class="meta-dentro">
+            <div class="nome" aria-hidden="true">Filotagliente</div>
+            <img class="ortaggio" src="media/peperone.webp" alt="" width="1100" height="769">
+          </div>
+          <img class="faccia-pep" src="media/f-peperone.webp" alt="" width="560" height="534">
+        </div>
+        <div class="fluttua" aria-hidden="true">
+          <img class="fl a" data-p="34" src="media/f-cetriolo.webp" alt="" width="460" height="448">
+          <img class="fl b" data-p="-26" src="media/f-carota.webp" alt="" width="460" height="454">
+          <img class="fl c" data-p="52" src="media/f-cipolla.webp" alt="" width="460" height="451">
+          <img class="fl d" data-p="-44" src="media/spinacio.webp" alt="" width="340" height="413">
+          <img class="fl e" data-p="22" src="media/f-carota.webp" alt="" width="460" height="454">
+        </div>
+        <div class="frase">
+          <p>Facciamo coltelli da cucina, li affiliamo su pietra e li ripariamo.</p>
+          <div class="frase-btn">
+            <a class="lama-btn scura" href="#coltelli">Scegli il coltello</a>
+            <a class="lama-btn chiara" href="#affilatura">Falli affilare</a>
+          </div>
+        </div>
+        <img class="coltello-eroe" src="media/cuoco.webp" alt="Coltello da cuoco con manico in legno chiaro, visto di lato" width="2200" height="283" fetchpriority="high">
+      </section>
+    </div>
+
+    <!-- I COLTELLI -->
+    <section class="coltelli" id="coltelli" aria-labelledby="t-coltelli">
+      <div class="coltelli-testa">
+        <h2 id="t-coltelli">Quale coltello per cosa</h2>
+        <p>In casa ne bastano due o tre. Toccane uno per sapere a cosa serve.</p>
+      </div>
+      <div class="barra-mag" role="group" aria-label="Coltelli appesi alla barra"></div>
+      <div class="scheda" aria-live="polite">
+        <h3 id="sc-nome">Da cuoco</h3>
+        <p id="sc-uso"></p>
+        <dl><div><dt>Lama</dt><dd id="sc-lama"></dd></div><div><dt>Meglio di no</dt><dd id="sc-no"></dd></div></dl>
+        <img id="sc-img" src="media/f-peperone.webp" alt="" width="560" height="534">
+      </div>
+    </section>
+
+    <!-- SECONDO ATTO: la carota si apre e dentro c'è la bottega dove nasce la lama -->
+    <div class="atto due" id="lama">
+      <section class="fucina" aria-labelledby="t-lama">
+        <h2 id="t-lama">Dalla barra d’acciaio alla lama</h2>
+        <canvas id="forgia" role="img" aria-label="Una barra d’acciaio prende forma di lama, viene temprata, molata, riceve il manico in legno e il filo"></canvas>
+        <ol class="passi">
+          <li><h3>La barra</h3><p>Partiamo da una barra di acciaio tagliata a misura, un po’ più lunga del coltello finito.</p></li>
+          <li><h3>La forma</h3><p>L’acciaio caldo si lavora finché prende il profilo della lama e il codolo, la parte che entrerà nel manico.</p></li>
+          <li><h3>La tempra</h3><p>Si scalda e si raffredda in fretta: l’acciaio diventa duro. Poi si riscalda piano, così non si scheggia.</p></li>
+          <li><h3>La molatura</h3><p>La lama si assottiglia dal dorso al filo. È qui che un coltello diventa leggero e scorre nella verdura.</p></li>
+          <li><h3>Il manico</h3><p>Due guance di legno, tre rivetti, carta abrasiva fine e olio. Deve stare in mano senza stringere.</p></li>
+          <li><h3>Il filo</h3><p>L’ultimo passaggio è sulla pietra. Si prova su un pomodoro maturo: deve tagliarlo senza schiacciarlo.</p></li>
+        </ol>
+      </section>
+      <div class="velo" aria-hidden="true">
+        <div class="anta sx"><div class="anta-d"><img class="car" src="media/carota.webp" alt="" width="1800" height="388"></div><img class="faccia" src="media/f-carota.webp" alt="" width="460" height="454"></div>
+        <div class="anta dx"><div class="anta-d"><img class="car" src="media/carota.webp" alt="" width="1800" height="388"></div><img class="faccia" src="media/f-carota.webp" alt="" width="460" height="454"></div>
+        <img class="rondella" src="media/f-carota.webp" alt="" width="460" height="454">
+        <div class="velo-col"><img src="media/filetto.webp" alt="" width="1700" height="178"></div>
+      </div>
+    </div>
+
+    <!-- ACCIAI E MANICI -->
+    <section class="materiali" id="materiali" aria-labelledby="t-mat">
+      <div class="mat-testo">
+        <h2 id="t-mat">Acciai e manici</h2>
+        <p>Due famiglie di acciaio, tutte e due buone. Cambia quanta attenzione vuoi dargli.</p>
+        <div class="scelta" role="group" aria-label="Tipo di acciaio">
+          <button type="button" data-acciaio="inox" aria-pressed="true">Inossidabile</button>
+          <button type="button" data-acciaio="carbonio" aria-pressed="false">Al carbonio</button>
+        </div>
+        <p id="ac-testo" class="ac-testo"></p>
+        <dl class="misure">
+          <div><dt>Resiste alla ruggine</dt><dd><i id="m-ruggine"></i><span></span></dd></div>
+          <div><dt>Facile da riaffilare</dt><dd><i id="m-affila"></i><span></span></dd></div>
+          <div><dt>Perdona le distrazioni</dt><dd><i id="m-perdona"></i><span></span></dd></div>
+        </dl>
+      </div>
+      <ul class="manici">
+        <li><img src="media/cuoco.webp" alt="Manico in legno chiaro con rivetti in acciaio" width="2200" height="283" loading="lazy"><p><b>Legno chiaro</b> Si scurisce con gli anni e con l’olio.</p></li>
+        <li><img src="media/filetto.webp" alt="Manico in legno con venature marcate" width="1700" height="178" loading="lazy"><p><b>Legno venato</b> Ogni pezzo ha un disegno diverso.</p></li>
+        <li><img src="media/multiuso.webp" alt="Manico in legno scuro a venatura fitta" width="1200" height="136" loading="lazy"><p><b>Legno scuro</b> Compatto, è quello che tiene meglio l’umido.</p></li>
+      </ul>
+    </section>
+
+    <!-- AFFILATURA E RIPARAZIONE -->
+    <div class="bordo-pane" aria-hidden="true"><img src="media/pane.webp" alt="" width="1700" height="179"></div>
+    <section class="affilatura" id="affilatura" aria-labelledby="t-aff">
+      <div class="aff-video"><video id="v-pietra" muted playsinline preload="none" poster="media/pietra-poster.webp" data-src="media/pietra.mp4" aria-label="Due mani passano la lama di un coltello su una pietra per affilare, in una cucina luminosa"></video></div>
+      <div class="aff-testo">
+        <h2 id="t-aff">Non taglia più? Portacelo.</h2>
+        <p class="intro">Affiliamo a mano su pietra, a grane sempre più fini. Anche i coltelli che non abbiamo fatto noi.</p>
+        <ul class="lavori">
+          <li><h3>Filo da rifare</h3><p>La lama schiaccia il pomodoro invece di tagliarlo. Rifacciamo il filo su pietra e lo rifiniamo.</p></li>
+          <li><h3>Lama scheggiata</h3><p>Portiamo via poco acciaio alla volta finché la tacca sparisce, poi ridiamo la forma giusta.</p></li>
+          <li><h3>Punta spezzata</h3><p>Abbassiamo il dorso e ricaviamo una punta nuova. Il coltello diventa un po’ più corto.</p></li>
+          <li><h3>Manico che balla</h3><p>Cambiamo i rivetti o tutte e due le guance, con il legno che scegli.</p></li>
+          <li><h3>Lame a denti</h3><p>I coltelli da pane si riaprono dente per dente, con una lima tonda.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CURA -->
+    <section class="cura" id="cura" aria-labelledby="t-cura">
+      <div class="cura-video"><video id="v-cetriolo" muted playsinline preload="none" poster="media/cetriolo-poster.webp" data-src="media/cetriolo.mp4" aria-label="Un coltello taglia un cetriolo a rondelle su un tagliere di legno"></video></div>
+      <div class="cura-testo">
+        <h2 id="t-cura">Farlo durare è facile</h2>
+        <ul>
+          <li><h3>Mai in lavastoviglie</h3><p>Calore, sale e urti rovinano il filo e gonfiano il legno. Acqua tiepida, sapone, e si asciuga subito.</p></li>
+          <li><h3>Tagliere di legno o plastica</h3><p>Vetro, marmo e piatti sono più duri del filo: lo piegano al primo colpo.</p></li>
+          <li><h3>Non sciolto nel cassetto</h3><p>Ceppo, barra magnetica o una custodia. Il filo non deve toccare altro metallo.</p></li>
+          <li><h3>Acciaino spesso, pietra ogni tanto</h3><p>L’acciaino raddrizza il filo, la pietra lo rifà. In casa la pietra serve un paio di volte l’anno.</p></li>
+          <li><h3>Un velo d’olio</h3><p>Sul manico quando il legno sembra secco. Sulla lama al carbonio, se resta ferma per settimane.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- RISTORANTI -->
+    <section class="ristoranti" id="ristoranti" aria-labelledby="t-rist">
+      <div class="rist-testo">
+        <h2 id="t-rist">Coltelli su misura per i ristoranti</h2>
+        <p>Veniamo in cucina, guardiamo come lavora la brigata e prepariamo la serie. Prova a impostare la tua.</p>
+      </div>
+      <div class="banco-misura" aria-hidden="true">
+        <div class="quota"><span id="q-testo">21 cm</span></div>
+        <canvas id="misura"></canvas>
+      </div>
+      <form class="misura-form" id="f-misura">
+        <label for="lung">Lunghezza della lama <output id="o-lung" for="lung">21 cm</output></label>
+        <input type="range" id="lung" min="15" max="30" step="1" value="21">
+        <label for="pezzi">Quanti coltelli <output id="o-pezzi" for="pezzi">6</output></label>
+        <input type="range" id="pezzi" min="1" max="24" step="1" value="6">
+        <button type="submit" class="lama-btn chiara">Metti nella richiesta</button>
+        <p class="nota">Con la serie si può concordare anche il ritiro per l’affilatura: passiamo noi, a cucina chiusa.</p>
+      </form>
+    </section>
+
+    <!-- BOTTEGA E CONTATTI -->
+    <section class="bottega" id="bottega" aria-labelledby="t-bot">
+      <div class="bot-testo">
+        <h2 id="t-bot">In bottega</h2>
+        <p>Dietro il banco c’è il laboratorio. Puoi impugnare i coltelli, provarli su una carota e scegliere il legno del manico.</p>
+        <h3>Come portarci un coltello</h3>
+        <p>Avvolgi la lama in un canovaccio o in un cartone piegato, fermalo con un elastico e mettilo in borsa. Scrivi il tuo nome sul pacchetto.</p>
+        <address>
+          Via dell’Esempio 12, Città<br>
+          Telefono 000 000 0000<br>
+          Martedì–sabato, 9–13 e 15–19
+        </address>
+        <p class="nota">Indirizzo, telefono e orari sono dimostrativi.</p>
+      </div>
+      <form class="contatti" id="f-contatti" novalidate>
+        <h3>Scrivici</h3>
+        <label for="c-nome">Come ti chiami</label>
+        <input id="c-nome" name="nome" autocomplete="name" required>
+        <label for="c-mail">La tua e-mail</label>
+        <input id="c-mail" name="email" type="email" autocomplete="email" required>
+        <label for="c-serve">Che cosa ti serve</label>
+        <select id="c-serve" name="serve"><option>Affilare i miei coltelli</option><option>Riparare un coltello</option><option>Comprare un coltello</option><option>Coltelli su misura per un ristorante</option></select>
+        <label for="c-msg">Racconta in due righe</label>
+        <textarea id="c-msg" name="messaggio" rows="4"></textarea>
+        <button type="submit" class="lama-btn scura">Invia la richiesta</button>
+        <p class="esito" role="status" aria-live="polite"></p>
+      </form>
+      <img class="bot-col" src="media/spelucchino.webp" alt="" width="1100" height="144">
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p>Coltelleria Filotagliente</p>
+    <p class="concept-note">Progetto dimostrativo: la bottega, i contatti e gli orari sono inventati. Il modulo non invia nulla.</p>
+  </footer>
+</body>
+</html>
