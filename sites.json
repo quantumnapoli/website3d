@@ -1103,6 +1103,22 @@
       "status": "live",
       "siteId": "3c86cac7-73e6-4812-8ab3-238aa685f04b",
       "url": "https://velmara-concept.netlify.app"
+    },
+    {
+      "slug": "voltastella",
+      "name": "PLANETARIO VOLTASTELLA",
+      "sector": "culture",
+      "category": "planetario · concept",
+      "concept": "La cupola si apre su un cielo vero: unisci le stelle, scopri le costellazioni e viaggia fino a Saturno, dal tramonto all'alba.",
+      "colors": {
+        "bg": "#08161d",
+        "fg": "#eef4f1",
+        "accent": "#ffd58a"
+      },
+      "netlify": "voltastella-concept",
+      "status": "live",
+      "siteId": "6cca84ed-a416-4291-b443-51cd32f50456",
+      "url": "https://voltastella-concept.netlify.app"
     }
   ]
 }

@@ -125,6 +125,13 @@ window.INDICE = {
           "meta": "Gioielli su misura",
           "color": "#a8360f",
           "img": "media/velmara.jpg"
+        },
+        {
+          "name": "PLANETARIO VOLTASTELLA",
+          "url": "https://voltastella-concept.netlify.app",
+          "meta": "Planetario",
+          "color": "#ffd58a",
+          "img": "media/voltastella.jpg"
         }
       ]
     },

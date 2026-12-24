@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it" class="fermo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planetario Voltastella: spettacoli in cupola, scuole e serate al telescopio</title>
+  <meta name="description" content="Spettacoli sotto la cupola, visite per le scuole e serate al telescopio. Scorri la notte dal tramonto all’alba, unisci le stelle e arriva fino a Saturno.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1c24">
+  <meta property="og:title" content="Planetario Voltastella">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a1c24'/><path d='M8 46a24 24 0 0 1 48 0z' fill='%23ffd58a'/><circle cx='32' cy='34' r='4' fill='%230a1c24'/></svg>">
+  <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#spettacoli">Vai agli spettacoli</a>
+  <header class="testa" id="testa">
+    <a class="testa__logo" href="#cima" aria-label="Planetario Voltastella, inizio pagina">Voltastella</a>
+    <button class="testa__m" id="apriMenu" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M3 11 13 3l8 7 10-6"/><circle cx="3" cy="11" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="21" cy="10" r="2"/><circle cx="31" cy="4" r="2"/></svg></button>
+    <nav class="menu" id="menu" aria-label="Principale">
+      <a href="#spettacoli">Spettacoli</a><a href="#scuole">Scuole</a><a href="#telescopio">Telescopio</a><a href="#visita">La visita</a><a href="#prenota">Prenota</a>
+    </nav>
+  </header>
+
+  <main id="cima">
+    <section class="notte" id="notte" aria-label="Una notte sotto la cupola">
+      <div class="palco" id="palco">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <canvas id="segni" aria-hidden="true"></canvas>
+
+        <div class="apre" id="apre">
+          <img class="apre__cupola" src="media/cupola.webp" alt="" width="1600" height="900">
+          <h1 aria-label="Planetario Voltastella">
+            <svg class="nome nome--l" viewBox="0 0 1440 420" aria-hidden="true"><path id="arcoL" d="M60 400A1290 1290 0 0 1 1380 400" fill="none"/><text class="nome__p"><textPath href="#arcoL" startOffset="50%" text-anchor="middle">VOLTASTELLA</textPath></text></svg>
+            <svg class="nome nome--p" viewBox="0 0 390 150" aria-hidden="true"><path id="arcoP" d="M8 132A420 420 0 0 1 382 132" fill="none"/><text class="nome__p"><textPath href="#arcoP" startOffset="50%" text-anchor="middle">VOLTASTELLA</textPath></text></svg>
+          </h1>
+          <div class="astri" id="astri" aria-hidden="true">
+            <img class="astro a-saturno" data-z="1" src="media/saturno-p.webp" srcset="media/saturno-p.webp 1400w, media/saturno.webp 2600w" sizes="(max-width: 760px) 125vw, 62vw" alt="" width="1400" height="585">
+            <img class="astro a-luna" data-z="1.7" src="media/luna.webp" alt="" width="1000" height="1000">
+            <img class="astro a-giove" data-z="1.35" src="media/giove.webp" alt="" width="760" height="760">
+            <img class="astro a-marte" data-z=".6" src="media/marte.webp" alt="" width="620" height="620">
+          </div>
+          <picture class="sala" id="sala"><source media="(max-width: 760px)" srcset="media/sala-p.webp"><img src="media/sala.webp" alt="La sala del planetario: file di poltrone reclinate in cerchio intorno al proiettore delle stelle" width="2200" height="458"></picture>
+          <div class="apre__t">
+            <p class="apre__f"><b>Planetario.</b> Spettacoli sotto la cupola, visite per le scuole e serate al telescopio.</p>
+            <a class="tasto" href="#prenota">Prenota una serata</a>
+          </div>
+        </div>
+
+        <ol class="tappe" id="tappe">
+          <li class="tappa" data-f="scorpione"><img class="tappa__i" src="media/n-scorpione.webp" alt="Il cielo a sud alle nove di sera, con lo Scorpione disegnato sopra le colline" width="1200" height="750" loading="lazy">
+            <div class="attesa"><h2>Verso sud, basso sulle colline</h2><p>Unisci le stelle cerchiate: passa dall’una all’altra, partendo da quella rossa.</p></div>
+            <div class="storia"><h2>Scorpione</h2><p>Orione si vantava di poter uccidere ogni animale. Gaia gli mandò contro uno scorpione.</p><p class="nota">La stella rossa è Antares, il cuore.</p></div></li>
+          <li class="tappa" data-f="cigno"><img class="tappa__i" src="media/n-cigno.webp" alt="Il cielo sopra la testa alle dieci di sera, con il Cigno sulla Via Lattea" width="1200" height="750" loading="lazy">
+            <div class="attesa"><h2>Sopra la testa, nella Via Lattea</h2><p>Sette stelle fanno una croce con le ali aperte. Prova a unirle.</p></div>
+            <div class="storia"><h2>Cigno</h2><p>Zeus prese la forma di un cigno per avvicinarsi a Leda, regina di Sparta.</p><p class="nota">Vola lungo la Via Lattea: Deneb è la coda, Albireo il becco.</p></div></li>
+          <li class="tappa" data-f="cassiopea"><img class="tappa__i" src="media/n-cassiopea.webp" alt="Il cielo a nord-est a mezzanotte, con la M di Cassiopea" width="1200" height="750" loading="lazy">
+            <div class="attesa"><h2>A nord-est, dopo mezzanotte</h2><p>Bastano cinque stelle e quattro linee.</p></div>
+            <div class="storia"><h2>Cassiopea</h2><p>Una regina che si credeva più bella delle ninfe del mare. Fu legata al suo trono, in cielo.</p><p class="nota">Gira intorno al Polo e dall’Italia non tramonta mai.</p></div></li>
+          <li class="tappa tappa--sat" data-f="saturno"><img class="tappa__i" src="media/n-saturno.webp" alt="Saturno con i suoi anelli, fotografato dalla sonda Cassini" width="1200" height="750" loading="lazy">
+            <div class="passo" data-p="occhio"><h2>Quel punto giallo non è una stella</h2><p>È Saturno. A occhio nudo è tutto qui. Avvicina l’occhio al telescopio.</p></div>
+            <div class="passo" data-p="oculare"><h2>Nel telescopio compaiono gli anelli</h2><p>È quello che si vede nelle nostre serate, quando l’aria è ferma.</p></div>
+            <div class="passo" data-p="vicino"><h2>Saturno</h2><p>Così lo ha fotografato la sonda Cassini nel luglio 2008, da 1,1 milioni di chilometri.</p></div>
+            <p class="metro" aria-hidden="true"><span id="km">1.293.563.000</span> km</p></li>
+          <li class="tappa" data-f="orione"><img class="tappa__i" src="media/n-orione.webp" alt="Il cielo a est prima dell’alba, con Orione che sorge" width="1200" height="750" loading="lazy">
+            <div class="attesa"><h2>A est, prima dell’alba</h2><p>Tre stelle in fila sono la cintura. Unisci le altre intorno.</p></div>
+            <div class="storia"><h2>Orione</h2><p>Il cacciatore sorge solo quando lo Scorpione è già sceso: in cielo non si incontrano mai.</p><p class="nota">Betelgeuse è la spalla rossa, Rigel il piede azzurro.</p></div></li>
+        </ol>
+
+        <aside class="extra" id="extra" aria-live="polite"><h2></h2><p></p></aside>
+        <button class="unisci" id="unisci" type="button"><i aria-hidden="true"></i><span>Unisci due stelle</span></button>
+        <nav class="arco" id="arco" aria-label="Ore della notte"><svg aria-hidden="true"><path class="arco__b"/><path class="arco__v"/></svg><p class="arco__o" id="ora" aria-hidden="true">20:02</p></nav>
+        <div class="sole" id="sole" aria-hidden="true"></div>
+        <p class="sr-only" role="status" id="stato"></p>
+      </div>
+    </section>
+
+    <section class="cupola" id="spettacoli" aria-labelledby="spT">
+      <div class="cupola__s">
+        <div class="cupola__t">
+          <h2 id="spT">Gli spettacoli in cupola</h2>
+          <p class="cupola__i">La poltrona si reclina, la sala si spegne e l’immagine ti gira intorno. Scegline uno.</p>
+          <ul class="lista" id="lista"></ul>
+        </div>
+        <div class="ruota" id="ruota" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="scuole" id="scuole" aria-labelledby="scT">
+      <div class="scuole__f"><img src="media/scuole.webp" alt="Quattro bambini con lo zaino intorno a un telescopio; una guarda nell’oculare" width="1600" height="1067" loading="lazy"></div>
+      <div class="scuole__t">
+        <h2 id="scT">Una mattina con la classe</h2>
+        <div class="gradi" id="gradi" role="group" aria-label="Scegli la scuola"></div>
+        <p class="scuole__a" id="arg"></p>
+        <ol class="programma" id="programma"></ol>
+        <a class="tasto tasto--s" href="#prenota" data-tipo="scuola">Chiedi una data per la classe</a>
+      </div>
+    </section>
+
+    <section class="tele" id="telescopio" aria-labelledby="teT">
+      <div class="tele__f"><img src="media/telescopio.webp" alt="Due persone sedute su una roccia accanto a un telescopio, sotto la Via Lattea" width="2000" height="1333" loading="lazy"><h2 id="teT">Le serate al telescopio</h2><p>Si comincia in cupola e si finisce fuori, all’oculare, con una guida accanto.</p></div>
+      <div class="sera">
+        <div class="sera__t">
+          <h3>Che cosa si vede la sera che scegli</h3>
+          <div class="sera__d"><label for="data">Data</label><input type="date" id="data"><button type="button" class="passa" id="ieri" aria-label="Sera precedente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><button type="button" class="passa" id="domani" aria-label="Sera successiva"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div>
+          <p class="sera__r" id="riassunto" aria-live="polite"></p>
+          <ul class="sera__l" id="visibili"></ul>
+          <p class="nota">Posizioni calcolate per l’Italia meridionale, un’ora e mezza dopo il tramonto.</p>
+        </div>
+        <div class="volta" id="volta" aria-hidden="true"><svg viewBox="0 0 1000 540"><path class="volta__c" d="M20 500A480 480 0 0 1 980 500Z"/><path class="volta__l" d="M180 500A320 320 0 0 1 820 500M340 500A160 160 0 0 1 660 500"/></svg><div class="volta__p" id="pianeti"></div><p class="volta__e"><span>est</span><span>sud</span><span>ovest</span></p></div>
+      </div>
+    </section>
+
+    <section class="visita" id="visita" aria-labelledby="viT">
+      <h2 id="viT">Prima di venire</h2>
+      <dl>
+        <div><dt>Quando arrivare</dt><dd>Un quarto d’ora prima. A sala buia non si entra: chi cerca il posto accende una luce per tutti.</dd></div>
+        <div><dt>Se è nuvoloso</dt><dd>Lo spettacolo si fa sempre. L’osservazione all’aperto si sposta a un’altra sera, e intanto il cielo lo proiettiamo noi.</dd></div>
+        <div><dt>Con i bambini piccoli</dt><dd>Sotto i cinque anni il buio può dare fastidio. Scegliete «La Luna da vicino», che è breve, e un posto vicino all’uscita.</dd></div>
+        <div><dt>In carrozzina</dt><dd>Ci sono posti in piano nella prima fila. Scrivetelo nella richiesta e li teniamo liberi.</dd></div>
+        <div><dt>Per le serate fuori</dt><dd>Una giacca anche d’estate, scarpe chiuse, telefono con lo schermo al minimo: gli occhi impiegano venti minuti ad abituarsi.</dd></div>
+      </dl>
+    </section>
+
+    <section class="prenota" id="prenota" aria-labelledby="prT">
+      <div class="prenota__t"><h2 id="prT">Prenota il tuo posto</h2>
+        <div class="mappa"><p id="mappaT">Le dieci costellazioni della notte. Qui si accendono quelle che hai unito.</p><div class="mappa__g" id="mappa"></div></div></div>
+      <form class="modulo" id="modulo" novalidate>
+        <fieldset><legend>Per che cosa vieni</legend><div class="scelte"><label><input type="radio" name="tipo" value="spettacolo" checked><span>Spettacolo</span></label><label><input type="radio" name="tipo" value="scuola"><span>Scuola</span></label><label><input type="radio" name="tipo" value="telescopio"><span>Telescopio</span></label></div></fieldset>
+        <div class="due"><p><label for="mData">Data</label><input type="date" id="mData" required></p><p><label for="mPosti">Persone</label><input type="number" id="mPosti" min="1" max="60" value="2" required></p></div>
+        <p><label for="mNome">Nome</label><input type="text" id="mNome" autocomplete="name" required></p>
+        <p><label for="mMail">Email</label><input type="email" id="mMail" autocomplete="email" required></p>
+        <button class="tasto" type="submit">Invia la richiesta</button>
+        <p class="esito" id="esito" role="status">Modulo dimostrativo: nessun dato viene inviato.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="concept-note">Voltastella è un progetto dimostrativo: il planetario, gli spettacoli e gli orari sono inventati. Il cielo no: è quello della notte fra il 31 agosto e il 1° settembre 2027, visto dall’Italia meridionale.</p>
+    <p>Stelle: catalogo HYG 4.1, D. Nash, CC BY-SA 4.0. Via Lattea: ESO/S. Brunier, CC BY 4.0, rielaborata. Saturno, Titano e Dione: NASA/JPL/Space Science Institute. Giove: NASA, ESA, A. Simon. Marte: NASA/USGS. Luna: NASA/GSFC/Arizona State University.</p>
+  </footer>
+</body>
+</html>
