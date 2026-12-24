@@ -120,13 +120,15 @@ a { text-decoration: none; }
 .intorno { position: relative; z-index: 3; height: 760vh; background: #4c7a2c; }
 .mappa { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .terra { position: absolute; left: 0; top: 0; width: 2000px; height: 1500px; transform-origin: 0 0; will-change: transform; }
-.terra > img, .terra > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.lastre { display: grid; grid-template-columns: 1fr 1fr; } .lastre img { width: 100%; height: 100%; }
+.terra > .lastre, .terra > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 #scia { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 17; }
 .passo { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: var(--ambra); border: 5px solid #fff; box-shadow: 0 8px 14px rgb(10 30 5 / .5); }
 .buio { position: absolute; inset: -10%; background: #041009; opacity: 0; mix-blend-mode: multiply; }
 .lumi { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; }
 .lumi i { position: absolute; border-radius: 50%; translate: -50% -50%; }
 .tappa { position: absolute; left: 3vw; bottom: 7vh; width: min(35vw, 480px); padding: 48px 48px 52px; opacity: 0; visibility: hidden; }
+.tappa.destra { left: auto; right: 3vw; }
 .tappa::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tela); -webkit-mask: var(--telo) 0 0/100% 100%; mask: var(--telo) 0 0/100% 100%; }
 .tappa h2 { font-size: clamp(28px, 2.7vw, 44px); }
 .tappa p { margin-top: 12px; }
@@ -192,7 +194,7 @@ a { text-decoration: none; }
   .pianta { width: 74%; margin: 8px auto 0; }
   .misura { min-height: 0; height: 88vw; margin-top: 16px; }
   #telo { width: 92vw; bottom: 56px; } .asta { bottom: 56px; } .prato { left: -20px; right: -20px; height: 130px; bottom: -40px; }
-  .tappa { left: 12px; right: 12px; bottom: 3vh; width: auto; padding: 36px 30px 40px; } .tappa h2 { font-size: 29px; }
+  .tappa, .tappa.destra { left: 12px; right: 12px; bottom: 3vh; width: auto; padding: 36px 30px 40px; } .tappa h2 { font-size: 29px; }
   .quando { padding-top: 11vh; } #dentro { top: 787vh; }
   .modulo { padding: 0 14px; } .mese h3 { min-width: 200px; font-size: 25px; }
   .filo { height: 82px; } .filo button { width: 46px; height: 72px; font-size: 18px; } .filo button::before { left: 17px; } .filo button::after { left: 2px; width: 42px; height: 48px; }

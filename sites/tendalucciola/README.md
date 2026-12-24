@@ -21,7 +21,7 @@ Glamping in tende a campana tra il prato e il bosco. Sito n. 32 della Collection
 - Tenda, pedana, prato e bosco: una foto scontornata su piani (bosco, campo, erba davanti, fronde). La luce è uno shader WebGL scritto a mano in `scena.js`, senza librerie. Senza WebGL restano le foto fisse, con una velatura scura e la foto della tenda accesa per la notte.
 - Tenda accesa: seconda foto, della stessa serie, deformata per combaciare con la prima.
 - Interno: 56 fotogrammi della ripresa, usati dal fuori al dentro (la ripresa originale esce dalla tenda).
-- Mappa dall'alto: composta con Python e OpenCV usando erba e foglie delle foto. Non è una veduta aerea reale.
+- Mappa dall'alto: foto aerea vera di prato, bosco e stagno (nadirale). Aggiunti con Python e OpenCV solo tende, casa, falò, sentieri e ghiaia; sentieri e strada seguono in parte quelli già presenti nella foto.
 - Il marchio del produttore sulla tela è stato tolto.
 - Nessun render Cycles, nessuno strumento generativo. Script in `scripts/v6-render/tendalucciola/`.
 
@@ -32,6 +32,7 @@ Glamping in tende a campana tra il prato e il bosco. Sito n. 32 della Collection
 | Foto «Glamping Tent and Chairs in Wooded Campsite» | frimufilms | 87f77ada-da70-42c5-b1ff-4a87c613be8f | https://app.envato.com/photos/953f29c4-7a65-4e6b-b686-d21e536dcd85 |
 | Foto «Glamping Tent Glowing at Night in Tranquil Forest» | frimufilms | eff71e04-21c0-4ffd-b0dd-dbd1e0cea5b4 | https://app.envato.com/photos/8ad5bd2e-94c3-4e41-bbd2-3bd8ec350682 |
 | Foto «Croissants Oranges and Coffee on Rustic Wooden Table» | monkeybusiness | 124dd0bd-50b6-4a3f-a05d-93195686d9ad | https://app.envato.com/photos/5d83d6e9-4078-4dbe-9512-72f59107e240 |
+| Foto «Aerial view of green forest and river» | WildMediaSK | 2bf50b70-29fc-49e5-a497-b2e122049bc3 | https://app.envato.com/photos/8d29999c-f2cb-4ebc-a110-53927ee5497f |
 | Video «Glamping Tents Illuminated at Night in Nature» | frimufilms | 2cc2c848-d6f1-4b95-ab72-ea0b69152829 | https://app.envato.com/stock-video/036498f3-bc60-4f98-adbe-4bf93a20d954 |
 
 Musica: nessuna.
@@ -41,13 +42,13 @@ Musica: nessuna.
 - **Nome**: cercato sul web il 24/12/2026, nessun glamping con questo nome fra i risultati. Non è una verifica nel registro dei marchi.
 - **Lucciole tra maggio e luglio**: dai riassunti dei risultati di ricerca di centrometeoitaliano.it, 3bmeteo.com e focus.it. Le pagine intere non sono state lette.
 - **Tipici del settore, da confermare**: diametri di 4, 5 e 6 metri e altezze di 2,5, 3 e 3,5 metri delle tende a campana.
-- **Esempi**: dotazioni, colazione, servizi alla casa, tempi a piedi, ruscello, sentiero, falò, mesi di apertura. Mancano prezzi, indirizzo, telefono ed email: li fornisce il cliente.
+- **Esempi**: dotazioni, colazione, servizi alla casa, tempi a piedi, stagno, sentiero, falò (il luogo della foto aerea non è quello di un campeggio reale), mesi di apertura. Mancano prezzi, indirizzo, telefono ed email: li fornisce il cliente.
 - Il calendario non mostra date occupate e il modulo non invia nulla.
 
 ## Verifica
 
 - [x] Prima schermata: attività, prodotto e frase concreta
-- [x] Desktop 1440×810, 1366×640, 1920×1080; tablet 820×1180; telefono 390×844
+- [x] Desktop 1440×810, 1366×640, 1366×700, 1920×1080; tablet 820×1180; telefono 390×844
 - [x] Gesto con mouse, tocco e tastiera; lo scroll resta libero
 - [x] La sequenza va dal fuori al dentro; `check-video.sh`: piano sequenza
 - [x] Movimento ridotto: pagina completa a immagini fisse

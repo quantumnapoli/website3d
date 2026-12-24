@@ -1,7 +1,7 @@
 // TENDALUCCIOLA: regia. Un solo posto, una giornata: mattino, giorno, sera, lucciole, dentro la tenda, di nuovo mattino.
 import { gsap, ScrollTrigger, smoothScroll, createPointer, reducedMotion, clamp, lerp, span, ease } from './_shared/engine/flat/index.js';
 import { creaScena } from './scena.js';
-import { NOTE, COSE, TENDE, TAPPE, MESI, PRIMO } from './dati.js';
+import { NOTE, COSE, TENDE, TAPPE, TENDE_MAPPA, MESI, PRIMO } from './dati.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const fermo = reducedMotion || new URLSearchParams(location.search).has('fermo'), stretto = () => innerWidth <= 900;
@@ -192,10 +192,12 @@ function tende() {
 /* ── il campo dall'alto ── */
 function intorno() {
   const box = $('#tappe'), terra = $('#terra'), scia = $('#scia'), passo = $('#passo'), sez = $('#intorno'), buio = $('#buio'), lumi = $('#lumi');
-  const carte = TAPPE.map((t) => { const d = el('div', 'tappa', `<h2>${t.t}</h2><p>${t.d}</p>`); box.append(d); return d; });
-  for (const [x, y, r] of [[1090, 640, 150], [900, 520, 120], [1290, 560, 120], [700, 790, 120], [1240, 880, 170], [930, 990, 150], [690, 1070, 90]]) { const i = el('i'); i.style.cssText = `left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px;background:radial-gradient(closest-side,rgb(255 190 70/.95),rgb(255 150 30/.34) 42%,transparent)`; lumi.append(i); }
-  const fu = el('i'); fu.style.cssText = 'left:1100px;top:1040px;width:460px;height:460px;background:radial-gradient(closest-side,rgb(255 220 130),rgb(255 120 20/.6) 22%,rgb(255 90 0/.2) 55%,transparent)'; lumi.append(fu);
-  for (let i = 0; i < 46; i++) { const p = el('i'), r = 7 + caso() * 9; p.style.cssText = `left:${560 + caso() * 900}px;top:${420 + caso() * 720}px;width:${r * 2}px;height:${r * 2}px;background:radial-gradient(closest-side,#f4ffb0,rgb(200 255 70/.5) 30%,transparent)`; lumi.append(p); }
+  const carte = TAPPE.map((t) => { const d = el('div', `tappa${t.dx ? ' destra' : ''}`, `<h2>${t.t}</h2><p>${t.d}</p>`); box.append(d); return d; });
+  for (const [x, y, r] of TENDE_MAPPA) { const i = el('i'); i.style.cssText = `left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px;background:radial-gradient(closest-side,rgb(255 190 70/.95),rgb(255 150 30/.34) 42%,transparent)`; lumi.append(i); }
+  const fu = el('i'); fu.style.cssText = 'left:540px;top:262px;width:330px;height:330px;background:radial-gradient(closest-side,rgb(255 220 130),rgb(255 120 20/.6) 22%,rgb(255 90 0/.2) 55%,transparent)'; lumi.append(fu);
+  for (let i = 0; i < 46; i++) { const p = el('i'), r = 7 + caso() * 9; p.style.cssText = `left:${60 + caso() * 820}px;top:${40 + caso() * 660}px;width:${r * 2}px;height:${r * 2}px;background:radial-gradient(closest-side,#f4ffb0,rgb(200 255 70/.5) 30%,transparent)`; lumi.append(p); }
+  // il cammino: una curva morbida che passa per i punti di ogni tappa
+  const punti = TAPPE.flatMap((t) => t.p), tratto = (n) => punti.slice(0, n).reduce((s, p, i, a) => { if (!i) return `M${p}`; const z = (k) => a[clamp(k, 0, a.length - 1)], q = (k, u) => k.map((v, j) => v + u[j]), m = (k) => { const A = punti[Math.max(0, k - 1)], B = punti[Math.min(punti.length - 1, k + 1)]; return [(B[0] - A[0]) / 7, (B[1] - A[1]) / 7]; }, c1 = q(z(i - 1), m(i - 1)), c2 = q(p, m(i).map((v) => -v)); return `${s}C${c1} ${c2} ${p}`; }, ''); let quanti = 0; const passi = TAPPE.map((t) => { quanti += t.p.length; scia.setAttribute('d', tratto(quanti)); return scia.getTotalLength(); }); passi.forEach((l, i) => { TAPPE[i].s = l / passi.at(-1); });
   if (fermo) return;
   const L = scia.getTotalLength(); scia.style.strokeDasharray = 'none';
   // la linea tratteggiata si scopre con una maschera dello stesso tracciato

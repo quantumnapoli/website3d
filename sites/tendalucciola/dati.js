@@ -20,14 +20,15 @@ export const TENDE = [
   { nome: 'Tenda media', d: 5, h: 3, max: 4, testo: 'Il matrimoniale e i letti singoli ai lati, con spazio per girarci intorno.' },
   { nome: 'Tenda grande', d: 6, h: 3.5, max: 6, testo: 'Il matrimoniale e fino a quattro singoli. Si sta in piedi quasi ovunque.' },
 ];
-// s: punto del cammino (0..1), z: ingrandimento
+// x, y: punti sulla mappa (2000x1500); p: i punti del cammino per arrivarci dalla tappa prima
 export const TAPPE = [
-  { t: 'Si lascia l’auto qui', d: 'Il parcheggio è all’ingresso, su ghiaia. Nel campo si va solo a piedi.', x: 420, y: 1210, s: 0.015 },
-  { t: 'Chiavi, docce e cucina', d: 'Alla casa vi diamo il benvenuto. Ci sono bagni con doccia calda, frigorifero e lavandini.', x: 700, y: 1040, s: 0.105 },
-  { t: 'Cinque minuti e siete alla tenda', d: 'Si segue il vialetto di pietra. Per i bagagli c’è una carriola.', x: 1060, y: 690, s: 0.235 },
-  { t: 'Il ruscello', d: 'Dieci minuti a piedi. L’acqua è bassa: ci si bagnano i piedi, anche i bambini.', x: 1600, y: 760, s: 0.395 },
-  { t: 'Il giro nel bosco', d: 'Un anello di un’ora, quasi tutto all’ombra. Alla casa trovate la cartina.', x: 860, y: 330, s: 0.655 },
-  { t: 'La sera, il falò', d: 'Si accende dopo cena, per chi ha voglia di stare insieme. Poi restano le luci delle tende.', x: 1090, y: 900, s: 1 },
+  { t: 'Si lascia l’auto qui', d: 'Il parcheggio è all’ingresso, su ghiaia. Nel campo si va solo a piedi.', p: [[45, 562], [105, 580]] },
+  { t: 'Chiavi, docce e cucina', d: 'Alla casa vi diamo il benvenuto. Ci sono bagni con doccia calda, frigorifero e lavandini.', p: [[190, 520], [262, 462]] },
+  { t: 'Cinque minuti e siete alla tenda', d: 'Si segue il sentiero nel prato. Per i bagagli c’è una carriola.', p: [[400, 425], [520, 402], [608, 398]] },
+  { t: 'Lo stagno', d: 'Dieci minuti a piedi. È coperto di ninfee e la sera si sentono le rane.', dx: true, p: [[560, 510], [505, 640], [470, 745], [452, 822]] },
+  { t: 'Il giro nel bosco', d: 'Un anello di un’ora, quasi tutto all’ombra. Alla casa trovate la cartina.', p: [[535, 700], [622, 500], [725, 385], [830, 347], [1040, 374], [1240, 345], [1400, 270]] },
+  { t: 'La sera, il falò', d: 'Si accende dopo cena, per chi ha voglia di stare insieme. Poi restano le luci delle tende.', p: [[1440, 170], [1330, 100], [1150, 75], [960, 90], [800, 130], [640, 262], [562, 270]] },
 ];
+export const TENDE_MAPPA = [[620, 335, 96], [505, 130, 78], [770, 268, 78], [690, 180, 78], [335, 215, 96], [425, 350, 78], [262, 420, 80]];
 export const MESI = ['Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre'];
 export const PRIMO = 3; // aprile
