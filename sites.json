@@ -1631,6 +1631,22 @@
       "url": "https://sorsata-concept.netlify.app",
       "netlify": "sorsata-concept",
       "status": "live"
+    },
+    {
+      "slug": "borbotta",
+      "name": "BORBOTTA",
+      "sector": "home",
+      "category": "macchina da caffè · concept",
+      "concept": "Una macchina da espresso gialla dentro una finestra che si allarga fino a riempire lo schermo. Gira, si avvicina al beccuccio e il caffè esce finché tieni premuto.",
+      "colors": {
+        "bg": "#1d1009",
+        "fg": "#fff6e6",
+        "accent": "#f5b80a"
+      },
+      "siteId": "87778910-b33f-4e21-bcac-c11d69c203d0",
+      "url": "https://borbotta-concept.netlify.app",
+      "netlify": "borbotta-concept",
+      "status": "live"
     }
   ]
 }

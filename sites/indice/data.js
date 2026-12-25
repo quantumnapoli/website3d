@@ -356,6 +356,13 @@ window.INDICE = {
           "meta": "Borraccia",
           "color": "#1b4fd6",
           "img": "media/sorsata.jpg"
+        },
+        {
+          "name": "BORBOTTA",
+          "url": "https://borbotta-concept.netlify.app",
+          "meta": "Macchina da caffè",
+          "color": "#f5b80a",
+          "img": "media/borbotta.jpg"
         }
       ]
     },

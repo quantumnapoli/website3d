@@ -1,0 +1,9 @@
+@font-face { font-family: "Host Grotesk"; src: url(fonts/host-grotesk.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fondo: #1d1009; --ink: #fff6e6; --testo: "Host Grotesk", system-ui, sans-serif; }
+#gl { will-change: clip-path, transform; } .scuro { color: #1d1009; } .testa nav, .nome { transition: color .25s; }
+.q h1 { max-width: 7.2em; } #colori .q { align-items: flex-end; } #colori .q > div { width: min(430px, calc(42vw - 2 * var(--m))); } #colori .tinte { margin: 14px 0 26px -11px; }
+#versa { min-height: 64px; padding: 0 30px; border-radius: 40px; background: #1d1009; color: #ffe9b0; font-weight: 600; font-size: 19px; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .25s cubic-bezier(.2, .8, .2, 1); } #versa.giu { transform: scale(.94); } #versa:focus-visible { outline-color: #1d1009; }
+/* titolo a strati: le copie si raggiungono mentre entra */
+.pila { position: sticky; top: 38svh; margin: 0 var(--m); display: grid; justify-items: center; font-size: clamp(46px, 11vw, 190px); font-weight: 700; letter-spacing: -.06em; text-align: center; } .pila span { grid-area: 1 / 1; will-change: transform; } .pila span + span { color: transparent; -webkit-text-stroke: 1.5px #f5b80a; }
+@media (max-width: 760px) { #colori .q > div { width: 100%; } #colori .q { bottom: calc(var(--m) + env(safe-area-inset-bottom)); } #colori .tinte { margin: 8px 0 10px -11px; } #versa { width: 100%; } }
+.senza .pila { position: static; }
