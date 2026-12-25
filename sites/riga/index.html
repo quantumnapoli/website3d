@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riga, l'assistente lungo quanto serve</title>
+  <meta name="claude:search" content="Sito concept in 3D per un assistente digitale di fantasia: un bassotto disegnato solo con le righe blu di un quaderno. Scorrendo si sveglia, si allunga per tutta la settimana, mette in ordine il rumore e diventa busta, sveglia e tazza. Si può scrivere una frase e vederla in rilievo nel foglio.">
+  <meta name="description" content="Riga è un assistente di fantasia che vive nelle righe di un quaderno: un bassotto lungo quanto la tua settimana. Esperienza 3D in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbfcfa">
+  <meta property="og:title" content="Riga, l'assistente lungo quanto serve">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23fbfcfa'/><path d='M0 30h100M0 52h28c8 0 8-14 22-14s14 14 22 14h28M0 74h100' stroke='%232340f5' stroke-width='8' fill='none'/><path d='M16 0v100' stroke='%23ff3b30' stroke-width='5'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Playwrite+IT+Moderna:wght@100..400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <p class="loader__word">apro il quaderno</p>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="hud">
+    <a class="logo" href="#copertina" aria-label="Riga, torna all'inizio">Riga</a>
+    <p class="hud__beat" aria-live="polite"><span data-beat-label>La copertina</span></p>
+    <button class="demo" type="button" data-demo data-play="Sfoglia da solo" data-stop="Ferma" aria-pressed="false"><span data-demo-label>Sfoglia da solo</span></button>
+  </header>
+
+  <ol class="week" aria-hidden="true">
+    <li><b>lunedì</b><span>la riunione spostata due volte</span></li>
+    <li><b>martedì</b><span>il preventivo da rileggere</span></li>
+    <li><b>mercoledì</b><span>dentista, ore dieci</span></li>
+    <li><b>giovedì</b><span>niente. Giuro.</span></li>
+    <li><b>venerdì</b><span>il compleanno di Marta</span></li>
+    <li><b>sabato</b><span>le ruote della bici</span></li>
+    <li><b>domenica</b><span>dormire, in fondo</span></li>
+  </ol>
+
+  <main class="track" data-track>
+    <section id="copertina" data-beat="La copertina" data-len="90">
+      <div class="copy copy--cover" data-copy data-in="0" data-out="0.7">
+        <h1 class="word">Riga</h1>
+        <p class="lede"><span>Un assistente lungo quanto serve. Dorme tra le righe del quaderno finché non lo chiami.</span></p>
+      </div>
+    </section>
+
+    <section id="sveglia" data-beat="Si sveglia" data-len="110">
+      <div class="copy copy--top" data-copy data-in="0.3" data-out="0.86">
+        <h2 class="title" data-kinetic="words">Eccolo. Muoviti, ti segue.</h2>
+      </div>
+    </section>
+
+    <section id="settimana" data-beat="La settimana" data-len="300">
+      <div class="copy copy--top" data-copy data-in="0.02" data-out="0.13" data-fade="0.05">
+        <h2 class="title" data-kinetic="words">Quanto è lunga la tua settimana?</h2>
+      </div>
+      <div class="copy copy--end" data-copy data-in="0.9" data-out="0.96" data-fade="0.04">
+        <h2 class="title" data-kinetic="words">Tutta qui. Un cane solo.</h2>
+      </div>
+    </section>
+
+    <section id="rumore" data-beat="Il rumore" data-len="190">
+      <div class="copy copy--mid" data-copy data-in="0.26" data-out="0.5" data-fade="0.08">
+        <h2 class="title title--big" data-kinetic="words">Poi arriva tutto insieme.</h2>
+      </div>
+      <div class="copy copy--mid" data-copy data-in="0.82" data-out="0.98" data-fade="0.08">
+        <h2 class="title title--big" data-kinetic="words">Lui tira una riga.</h2>
+      </div>
+    </section>
+
+    <section id="forme" data-beat="Le forme" data-len="280">
+      <div class="copy copy--side" data-copy data-in="0.08" data-out="0.28" data-fade="0.05">
+        <h2 class="title">La posta</h2>
+        <p class="lede"><span>Diventa la busta che stavi cercando e tiene chiuse le altre.</span></p>
+      </div>
+      <div class="copy copy--side" data-copy data-in="0.41" data-out="0.61" data-fade="0.05">
+        <h2 class="title">L'orario</h2>
+        <p class="lede"><span>Diventa la sveglia. Quella vera, che segna l'ora che è adesso.</span></p>
+      </div>
+      <div class="copy copy--side" data-copy data-in="0.74" data-out="0.95" data-fade="0.05">
+        <h2 class="title">La pausa</h2>
+        <p class="lede"><span>Diventa una tazza, quando hai scritto abbastanza.</span></p>
+      </div>
+    </section>
+
+    <section id="scrivi" data-beat="Scrivi una riga" data-len="150">
+      <div class="copy copy--write" data-copy data-in="0.12" data-out="0.9">
+        <form class="write" data-ui>
+          <label for="riga-testo">Scrivi una riga, il foglio la prende.</label>
+          <input id="riga-testo" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="pane, latte">
+        </form>
+        <p class="note"><span>Resta sul tuo schermo, non viene inviata.</span></p>
+      </div>
+    </section>
+
+    <section id="notte" data-beat="Buonanotte" data-len="150">
+      <div class="copy copy--night" data-copy data-in="0.5" data-out="1.2">
+        <h2 class="title title--big" data-kinetic="words">Chiudi il quaderno. Lui resta lì.</h2>
+        <p><a class="btn" href="#copertina">Sveglialo di nuovo</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Riga è un marchio di fantasia: concept dimostrativo, nessun prodotto in vendita.</footer>
+</body>
+</html>
