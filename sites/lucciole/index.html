@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lucciole, un albergo che si sceglie al buio</title>
+  <meta name="claude:search" content="Sito concept in 3D per un albergo di fantasia su uno scoglio. Di notte si sceglie la stanza dalla luce della finestra: nove colori, nove stanze. Le lucciole entrano, la facciata si apre come una casa di bambola, si entra in camera e si aspetta l'alba sul mare.">
+  <meta name="description" content="Lucciole: un albergo di fantasia su uno scoglio, dove la stanza si sceglie di notte, accendendo la luce. Esperienza 3D in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1c0d2e">
+  <meta property="og:title" content="Lucciole, un albergo che si sceglie al buio">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232a1240'/><path d='M30 86V44a20 20 0 0 1 40 0v42z' fill='%234ff0e0'/><circle cx='72' cy='24' r='7' fill='%23e8ff6a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rosarivo:ital@0;1&family=Albert+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-beat="notte">
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <p class="loader__word">spengo le luci</p>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="hud">
+    <a class="logo" href="#notte" aria-label="Lucciole, torna all'inizio">Lucciole</a>
+    <button class="ghost" type="button" data-demo data-play="Passa la notte da solo" data-stop="Ferma" aria-pressed="false"><span data-demo-label>Passa la notte da solo</span></button>
+  </header>
+
+  <p class="tag" aria-hidden="true"><b></b><span></span></p>
+
+  <main class="track" data-track>
+    <section id="notte" data-beat="Notte" data-len="110">
+      <h1 class="sr-only">Lucciole</h1>
+      <div class="copy copy--low" data-copy data-in="0" data-out="0.66" data-fade="0.14">
+        <p class="lead">Un albergo che si sceglie al buio.</p>
+      </div>
+    </section>
+
+    <section id="accendi" data-beat="Accendi una stanza" data-len="270">
+      <div class="copy copy--left" data-copy data-in="0.08" data-out="0.92" data-fade="0.06">
+        <h2 class="title">Nove stanze, nove luci.</h2>
+        <p>Scegli quella in cui dormiresti. Tocca una finestra, oppure qui.</p>
+        <div class="keys" role="group" aria-label="Le nove stanze" data-ui></div>
+        <button class="btn" type="button" data-enter data-ui>Entra nella stanza</button>
+      </div>
+    </section>
+
+    <section id="apri" data-beat="Senza muro" data-len="170">
+      <div class="copy copy--low copy--wall" data-copy data-in="0.3" data-out="0.9" data-fade="0.1">
+        <h2 class="title">Togliamo il muro un momento.</h2>
+      </div>
+    </section>
+
+    <section id="stanza" data-beat="In camera" data-len="260">
+      <div class="copy copy--room" data-copy data-in="0.62" data-out="0.96" data-fade="0.07">
+        <h2 class="title" data-room-name>Acqua</h2>
+        <p data-room-line>Per chi ha nuotato fino a tardi.</p>
+        <div class="modes" role="group" aria-label="La luce in camera" data-ui>
+          <button type="button" data-mode="leggo" aria-pressed="true">Leggo</button>
+          <button type="button" data-mode="parlo" aria-pressed="false">Parlo</button>
+          <button type="button" data-mode="dormo" aria-pressed="false">Dormo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="alba" data-beat="L'alba" data-len="230">
+      <div class="copy copy--room" data-copy data-in="0.34" data-out="0.86" data-fade="0.1">
+        <h2 class="title">Alle prime luci si spengono da sole.</h2>
+      </div>
+    </section>
+
+    <section id="mattina" data-beat="Mattina" data-len="210">
+      <div class="copy copy--left copy--morning" data-copy data-in="0.72" data-out="1.2" data-fade="0.1">
+        <h2 class="title">Buongiorno.</h2>
+        <p>Hai dormito in <span data-room-word>Acqua</span>. Stasera si ricomincia.</p>
+        <button class="btn" type="button" data-back data-ui>Scegli un'altra luce</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Lucciole è un albergo di fantasia: concept dimostrativo, non si può prenotare.</footer>
+</body>
+</html>

@@ -36,8 +36,10 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 - `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
+- `docs/COLLECTION-VOL3.md`: **Collezione Vol. 03** (Riga, Molle, Lucciole; altri 9 pianificati): idee di recordmee.com rifatte a modo nostro,
+  brand di fantasia, tutto 3D in tempo reale. Usa il motore immersivo qui sotto.
 - `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
-  picking, DEMO PLAY, qualità adattiva). Usato solo dai siti Vol. 02; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
+  picking, DEMO PLAY, qualità adattiva). Usato dai siti Vol. 02 e Vol. 03; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
 
 ## Strumenti di design installati nella repo
 

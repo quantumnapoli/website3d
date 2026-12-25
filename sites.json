@@ -856,6 +856,48 @@
       "siteId": "1623cb2e-29be-49f5-bb5f-45d9370308fc",
       "url": "https://dariofoschini.com",
       "status": "live"
+    },
+    {
+      "slug": "riga",
+      "name": "Riga",
+      "sector": "tech",
+      "collection": "vol-03",
+      "status": "wip",
+      "category": "AI Product",
+      "concept": "Un assistente AI fatto solo di righe di quaderno: si incurvano su un bassotto, una busta, una sveglia, una tazza e sulle parole scritte dal visitatore.",
+      "colors": [
+        "#fdfcf7",
+        "#2b49c4",
+        "#ef4f6b"
+      ]
+    },
+    {
+      "slug": "molle",
+      "name": "Molle",
+      "sector": "food",
+      "collection": "vol-03",
+      "status": "wip",
+      "category": "Food & Drink",
+      "concept": "Gelatine alla frutta con fisica soffice in tempo reale: si tirano, si schiacciano, riempiono una scatola e lasciano vedere la tovaglia attraverso.",
+      "colors": [
+        "#ffd84a",
+        "#ff5a4e",
+        "#7bc143"
+      ]
+    },
+    {
+      "slug": "lucciole",
+      "name": "Lucciole",
+      "sector": "hotel",
+      "collection": "vol-03",
+      "status": "wip",
+      "category": "Hotel & Travel",
+      "concept": "Un albergo su uno scoglio che si sceglie di notte, dalla luce della finestra: la facciata si apre, si entra in camera e si aspetta l'alba.",
+      "colors": [
+        "#1c0d2e",
+        "#e8ff6a",
+        "#35e8dc"
+      ]
     }
   ]
 }
