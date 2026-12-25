@@ -898,6 +898,20 @@
         "#e8ff6a",
         "#35e8dc"
       ]
+    },
+    {
+      "slug": "vetrovivo",
+      "name": "Vetro Vivo",
+      "sector": "design",
+      "collection": "repliche",
+      "status": "wip",
+      "category": "Creative",
+      "concept": "Un cubo di vetro gira davanti a una scritta gigante e la spezza in frange blu e arancio; scorrendo diventa sfera, poi lastra, e le parole cambiano.",
+      "colors": [
+        "#000000",
+        "#e8e8e8",
+        "#3f9bff"
+      ]
     }
   ]
 }

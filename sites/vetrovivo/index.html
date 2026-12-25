@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vetro Vivo, diamo forma al futuro del design</title>
+  <meta name="claude:search" content="Hero in 3D per uno studio di design di fantasia: un cubo di vetro nero gira davanti a una scritta gigante e la piega in bande di colore. Segue il puntatore o il dito; scorrendo diventa sfera e poi lastra e le parole cambiano.">
+  <meta name="description" content="Vetro Vivo è uno studio di design di fantasia: un solido di vetro che rifrange le parole, calcolato in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Vetro Vivo, diamo forma al futuro del design">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12'/><path d='M22 10a22 22 0 0 1 0 44z' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main class="pista" id="inizio">
+    <div class="scena">
+      <!-- le parole stanno dietro al vetro: il canvas le copre e le ridisegna rifratte -->
+      <div class="parole">
+        <h1 class="frase"><span>Esplora</span> <span>Nuove</span> <span>Idee</span></h1>
+        <h2 class="frase"><span>Guarda</span> <span>Oltre</span> <span>Tutto</span></h2>
+        <h2 class="frase"><span>Piega</span> <span>Ogni</span> <span>Luce</span></h2>
+      </div>
+      <canvas id="gl" aria-hidden="true"></canvas>
+
+      <header class="testata">
+        <a class="marchio" href="#inizio" data-vai="0"><svg viewBox="0 0 39 78" aria-hidden="true"><path d="M0 0a39 39 0 0 1 0 78z" fill="currentColor"/></svg><b>Vetro</b> Vivo</a>
+        <nav class="menu" aria-label="Quadri">
+          <a href="#idee" data-vai="0">Idee</a>
+          <a href="#sguardi" data-vai="1">Sguardi</a>
+          <a href="#luce" data-vai="2">Luce</a>
+        </nav>
+      </header>
+
+      <div class="frecce">
+        <button type="button" data-passo="-1" aria-label="Quadro precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg></button>
+        <button type="button" data-passo="1" aria-label="Quadro successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
+
+      <div class="punti" aria-hidden="true"></div>
+
+      <p class="motto">Diamo forma<br>al futuro del<br><b>design.</b></p>
+
+      <div class="riga">
+        <button type="button" class="avanti" data-passo="1">Esplora ora</button>
+        <i aria-hidden="true"></i>
+        <p class="numero"><span class="sr-only">Quadro <span id="quale">7</span></span><span aria-hidden="true">0</span><span class="rullo" aria-hidden="true"><span><em>7</em><em>8</em><em>9</em></span></span></p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

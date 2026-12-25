@@ -38,6 +38,8 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
 - `docs/COLLECTION-VOL3.md`: **Collezione Vol. 03** (Riga, Molle, Lucciole: bocciati dal committente, piano sospeso): idee di recordmee.com rifatte a modo nostro,
   brand di fantasia, tutto 3D in tempo reale. Usa il motore immersivo qui sotto.
+- `docs/REPLICHE.md`: i **21 riferimenti scelti dal committente** da rifare uguali (disegno ed effetto), con metodo, materiali e stato.
+  Il primo è `sites/vetrovivo/`.
 - `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
   picking, DEMO PLAY, qualità adattiva). Usato dai siti Vol. 02 e Vol. 03; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
 
