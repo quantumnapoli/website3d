@@ -62,7 +62,7 @@ body { color: var(--bianco); font-family: Poppins, "Helvetica Neue", Arial, sans
   .menu { gap: 18px; }
   .frecce { right: 20px; top: 84px; gap: 14px; }
   .parole { top: calc(48% - 20 * var(--u)); }
-  .punti { right: 22px; top: auto; bottom: 186px; width: 12px; }
+  .punti { right: 22px; top: auto; bottom: calc(144px + 92 * max(var(--u), .3px)); width: 12px; }
   .punti i { top: -6px; width: 12px; height: 12px; }
   .motto { left: 20px; bottom: 118px; font-size: clamp(20px, 5.4vw, 40px); }
   .riga { left: 20px; height: 118px; }
