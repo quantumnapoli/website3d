@@ -391,6 +391,13 @@ window.INDICE = {
           "meta": "Anello smart",
           "color": "#ffb84a",
           "img": "media/veglia.jpg"
+        },
+        {
+          "name": "MERIGGIO",
+          "url": "https://meriggio-concept.netlify.app",
+          "meta": "Occhiali da sole",
+          "color": "#ff6a2b",
+          "img": "media/meriggio.jpg"
         }
       ]
     },

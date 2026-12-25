@@ -1722,6 +1722,22 @@
         "bg": "#6fc3ee",
         "fg": "#1c1208",
         "accent": "#ff6a2b"
+      },
+      "siteId": "ac731240-0145-44d8-b6e0-bc2103bb4043",
+      "url": "https://meriggio-concept.netlify.app",
+      "netlify": "meriggio-concept",
+      "status": "live"
+    },
+    {
+      "slug": "nerofumo",
+      "name": "NEROFUMO",
+      "sector": "tech",
+      "category": "macchina fotografica · concept",
+      "concept": "Una macchina a telemetro tutta nera, ferma nel fumo tra le braci. Il dito sposta il fumo, il tocco scatta: il flash accende la stanza per un attimo. Poi l’obiettivo si apre lente per lente.",
+      "colors": {
+        "bg": "#120b0a",
+        "fg": "#fff1e6",
+        "accent": "#ff5a1f"
       }
     }
   ]

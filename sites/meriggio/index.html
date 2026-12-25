@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meriggio, occhiali da sole</title>
+  <meta name="description" content="Un paio di occhiali da sole nel deserto: la pagina si monta pezzo per pezzo, le dune si riflettono nelle lenti, il sole lo sposti tu.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#6fc3ee">
+  <meta property="og:title" content="Meriggio, occhiali da sole">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%236fc3ee' d='M0 0h32v32H0z'/><path fill='%23e9a35c' d='M0 23c8-6 14-2 20-3s8-3 12-2v14H0z'/><path fill='%231c1208' d='M3 11h11v3a5 5 0 0 1-10 1zM18 11h11l-1 4a5 5 0 0 1-10-1zM14 11h4v2h-4z'/></svg>">
+  <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#lenti">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Meriggio</a>
+    <nav aria-label="Sezioni"><a href="#lenti" data-salto="0.7">Lenti</a><a href="#pezzi" data-salto="0.8">Pezzi</a><a href="#colori">Colori</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s" style="--h:1.8">
+      <div class="q" data-da="-1" data-a=".5"><h1>Occhiali da sole per chi pranza fuori</h1><button id="rimonta" class="gesto" type="button">Rimontali</button></div>
+    </section>
+    <section id="lenti" class="s solo3d" style="--h:2.4">
+      <div class="q" data-da="1.02" data-a="1.76"><h2>Il deserto sta nelle lenti</h2><p class="nota">Muoviti: il sole ti segue.</p></div>
+    </section>
+    <section id="pezzi" class="s solo3d" style="--h:2.4">
+      <div class="q" data-da="2.1" data-a="2.8"><h2>Cinque pezzi, due viti</h2><p class="nota">Se ne rompi uno, cambi quello.</p></div>
+    </section>
+    <section id="colori" class="s" style="--h:1.4">
+      <div class="q" data-da="2.98" data-a="9"><div><h2 id="nomecolore" aria-live="polite">Tartaruga</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore della montatura"></div></div><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+    </section>
+  </main>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+</body>
+</html>
