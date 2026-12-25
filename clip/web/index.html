@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Clip di prodotto, 5 secondi l’una</title>
+<style>
+@font-face{font-family:S;src:url(sans.woff2);font-weight:400 700;font-display:swap}
+*{margin:0;box-sizing:border-box}
+body{font:500 17px/1.45 S,system-ui,sans-serif;color:#17131f;background:#fff;padding:clamp(20px,4vw,56px)}
+h1{max-width:1280px;margin-inline:auto;font-size:clamp(28px,4vw,48px);line-height:1.08;letter-spacing:-.025em;font-weight:600;margin-bottom:clamp(24px,4vw,48px)}
+main{display:grid;gap:clamp(40px,6vw,88px);max-width:1280px;margin:auto}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#eee;object-fit:cover}
+h2{font-size:22px;letter-spacing:-.015em;margin:16px 0 2px}
+p{color:#565060}
+a{display:inline-block;margin:12px 20px 0 0;padding:4px 0;color:#17131f;font-weight:600;text-underline-offset:4px}
+a:focus-visible,video:focus-visible{outline:3px solid #3f14ff;outline-offset:3px}
+</style>
+</head>
+<body>
+<h1>Clip di prodotto, 5 secondi l’una</h1>
+<main id="m"></main>
+<script>
+const CLIP=[
+ {s:'marea',n:'MAREA',d:'Cuffie senza fili'},
+]
+document.getElementById('m').innerHTML=CLIP.map(c=>`<article><video src="${c.s}-orizzontale.mp4" poster="${c.s}.jpg" muted loop playsinline controls preload="metadata" aria-label="${c.n}, ${c.d}"></video><h2>${c.n}</h2><p>${c.d}</p><a href="${c.s}-orizzontale.mp4" download>Scarica orizzontale</a><a href="${c.s}-verticale.mp4" download>Scarica verticale</a></article>`).join('')
+const o=new IntersectionObserver(v=>v.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.4})
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('video').forEach(v=>o.observe(v))
+</script>
+</body>
+</html>
