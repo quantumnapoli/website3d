@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="node_modules/@fontsource/outfit/500.css"><link rel="stylesheet" href="node_modules/@fontsource/outfit/700.css">
+<body style="margin:0;background:#000"><script type="module">
+// Reel Two Buttons "Prodotti": ogni fotogramma e' una funzione del tempo. b = battute (130 al minuto)
+const W=1080,H=1920,BLU='#2438d9',ROSSO='#ff304f',NOTTE='#0c0d14',B=60/130,FINE=38;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pr=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u,ss=u=>u*u*(3-2*u),inn=u=>u**3,out=u=>1-(1-u)**3,out5=u=>1-(1-u)**5,io=u=>u<.5?4*u**3:1-4*(1-u)**3,back=(u,s=1.7)=>1+(s+1)*(u-1)**3+s*(u-1)**2,molla=(t,f=3,d=7)=>t<0?0:Math.exp(-d*t)*Math.sin(f*6.283*t);
+const tr=(K,x)=>{if(x<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(x<=K[i][0])return mix(K[i-1][1],K[i][1],(x-K[i-1][0])/(K[i][0]-K[i-1][0]));return K.at(-1)[1]};
+const tela=document.createElement('canvas');tela.width=W;tela.height=H;document.body.append(tela);const x=tela.getContext('2d'),fuori=new OffscreenCanvas(W,H),g=fuori.getContext('2d');
+// battuta -> secondo della clip, prima e dopo il colpo grosso
+const SITI={
+ scatto:{pre:[[0,.52],[3,1.7],[6,2.9],[10,3.9],[15,4.9]],post:[[16,1.45],[17,1.7],[20,2.9],[28,4.95]],fx:[[0,970]],fy:.56},
+ zagara:{pre:[[0,0],[6,.3],[8,1.15],[10,1.9],[12,2.5],[15,4]],post:[[16,2.25],[18,2.7],[28,4.95]],fx:[[0,960],[.8,700],[1.4,680],[2,1230],[2.6,1400],[3.2,1080],[4,900],[5,880]],fy:.46},
+ marea:{pre:[[0,1.35],[10,2.3],[12,2.72],[13,3.02],[15,3.9]],post:[[16,2.9],[17,3.15],[28,4.95]],fx:[[0,960]],fy:.5},
+ solleone:{pre:[[0,0]],post:[[16,.25],[20,1.1],[22,1.75],[24,2.72],[26,3.7],[29,4.9]],fx:[[0,1050],[.9,650],[1.9,960],[2.72,960],[3.1,1100],[3.6,1300],[4.3,1100],[5,700]],fy:.5}};
+// altezze delle fasce: a ogni battuta indicata si passa alla riga nuova con uno scatto
+const O=['scatto','zagara','solleone','marea'];
+const FASCE=[[-9,[1080,420,0,420]],[6,[420,1080,0,420]],[12,[420,420,0,1080]],[16,[480,480,480,480]],[20,[1140,260,260,260]],[21,[260,260,260,1140]],[22,[260,260,1140,260]],[23,[0,0,1920,0]],[25,[260,260,1140,260]]];
+const altezze=b=>{let i=FASCE.findLastIndex(f=>b>=f[0]);const a=FASCE[Math.max(0,i-1)][1],c=FASCE[i][1];if(FASCE[i][0]===16)return c;const u=out5(pr(b,FASCE[i][0]-.06,FASCE[i][0]+.95));return c.map((v,k)=>mix(a[k],v,u))};
+const memo=new Map(),li=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('manca '+s));i.src=s});
+const foto=async(s,t)=>{const k=`f/${s}/${String(cl(Math.round(t*30),0,149)).padStart(3,'0')}.jpg`;if(!memo.has(k)){memo.set(k,await li(k));if(memo.size>30)memo.delete(memo.keys().next().value)}return memo.get(k)};
+const LG=(await(await fetch('logo.json')).json()).map(([n,d])=>({n,p:new Path2D(d)})),CR=[563.67,649.29],CB=(()=>{const n=document.createElementNS('http://www.w3.org/2000/svg','svg');document.body.append(n);const e=document.createElementNS('http://www.w3.org/2000/svg','path');n.append(e);return null})();
+const centro=async n=>{const d=(await(await fetch('logo.json')).json()).find(l=>l[0]===n)[1],s=document.createElementNS('http://www.w3.org/2000/svg','svg'),e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',d);s.append(e);document.body.append(s);const q=e.getBBox();s.remove();return[q.x+q.width/2,q.y+q.height/2,q.width/2]};
+const CEN={'o-red':await centro('o-red'),'o-blue':await centro('o-blue')},K=850/540,X0=W/2-600*K,Y0=790-697*K;
+const bottone=(c,n,X,Y,r,a=1)=>{const q=CEN[n],s=r/q[2];c.save();c.globalAlpha=a;c.translate(X,Y);c.scale(s,s);c.translate(-q[0],-q[1]);c.fillStyle=n==='o-red'?ROSSO:BLU;c.fill(LG.find(l=>l.n===n).p,'evenodd');c.restore()};
+const fondo=c=>{c.fillStyle=NOTTE;c.fillRect(0,0,W,H);for(const[k,X,Y]of[['36,56,217',90,1500],['255,48,79',1000,380]]){const q=c.createRadialGradient(X,Y,0,X,Y,900);q.addColorStop(0,`rgba(${k},.42)`);q.addColorStop(1,`rgba(${k},0)`);c.fillStyle=q;c.fillRect(0,0,W,H)}};
+function fasce(c,b,F){ const h=altezze(b);let y=0,tot=h.reduce((a,v)=>a+v,0);
+  O.forEach((s,k)=>{const a=h[k]/tot*H;if(a<1){y+=a;return}const im=F[s];if(!im){y+=a;return}
+    const D=SITI[s],t=F['t_'+s],polso=1+.028*Math.exp(-3.2*((b%1+1)%1))*(a>700?1:.4),z=Math.max(W/1920,(a+1)/1080)*(a<608?1.02:1)*polso,cx=cl(tr(D.fx,t),W/2/z,1920-W/2/z),cy=cl(D.fy*1080,a/2/z,1080-a/2/z);
+    c.drawImage(im,cx-W/2/z,cy-a/2/z,W/z,a/z,0,y,W,a+.6);y+=a}) }
+function disegna(c,b,F){ c.globalAlpha=1;
+  if(b<15){fasce(c,b,F);return}
+  if(b<16){ // vuoto: le fasce si chiudono in una riga, restano i due bottoni
+    fondo(c);const u=inn(pr(b,15,15.3)),a=H*(1-u);if(a>3){c.save();c.beginPath();c.rect(0,H/2-a/2,W,a);c.clip();c.translate(0,H/2);c.scale(1,1-u*.6);c.translate(0,-H/2);fasce(c,14.999,F);c.restore()}
+    const e=back(pr(b,15.12,15.5),2),p=1-.2*ss(pr(b,15.68,15.95));if(e>0){bottone(c,'o-red',W/2+165,H/2,Math.max(0,205*e*p));bottone(c,'o-blue',W/2-165,H/2,Math.max(0,205*e*p))}return}
+  if(b<27.6){ if(b<16.9){fondo(c);const u=out5(pr(b,16,16.7));c.save();c.beginPath();c.rect(0,H/2-H/2*u,W,H*u);c.clip();const s=mix(1.35,1,u);c.translate(W/2,H/2);c.scale(s,s);c.translate(-W/2,-H/2);fasce(c,b,F);c.restore();
+      const v=out(pr(b,16,16.55));for(const[n,l]of[['o-red',1],['o-blue',-1]])if(v<1)bottone(c,n,W/2+l*mix(165,900,v),H/2+l*-mix(0,1250,v),mix(165,330,v))}
+    else fasce(c,b,F);return}
+  chiusura(c,b,F) }
+function chiusura(c,b,F){ fondo(c);const q=b-27.6,cR=[X0+CEN['o-red'][0]*K,Y0+CEN['o-red'][1]*K],cB=[X0+CEN['o-blue'][0]*K,Y0+CEN['o-blue'][1]*K],rF=CEN['o-red'][2]*K,z=1+.02*pr(b,29.5,FINE);
+  c.save();c.translate(W/2,900);c.scale(z,z);c.translate(-W/2,-900);
+  // il sito si stringe in due tondi, i tondi si colorano e diventano le due "o" del logo
+  const u=out5(pr(q,0,.75)),w=io(pr(q,.85,1.9)),col=ss(pr(q,.55,1.0)),a=out(pr(q,1.5,2.3)),d=out(pr(q,1.8,2.6));
+  c.fillStyle='#fff';for(const l of LG)if(!l.n.startsWith('o-')){const su=l.n==='T'||l.n==='w',m=su?a:d;c.save();c.globalAlpha=m;c.translate(X0-(su?70*(1-m):0),Y0+(su?0:60*(1-m)));c.scale(K,K);c.fill(l.p,'evenodd');c.restore()}
+  const R=mix(mix(1500,250,u),rF,w)*(1+.14*molla((q-1.9)*B,3,8));
+  for(const[n,l,C]of[['o-red',1,cR],['o-blue',-1,cB]]){const X=mix(W/2+l*mix(0,215,u),C[0],w),Y=mix(H/2,C[1],w)-Math.sin(w*Math.PI)*170;
+    if(col<1){c.save();c.beginPath();c.arc(X,Y,R,0,7);c.clip();c.translate(l*mix(0,150,u),0);fasce(c,Math.min(b,28.9),F);c.restore()}
+    if(col>0){bottone(c,n,X,Y,R*mix(1.02,1,w),col)}}
+  const e=pr(q,2.7,3.4);if(e>0){c.save();c.translate(W/2,1215);c.scale(back(e),back(e));c.font='700 60px Outfit';c.textAlign='center';const s='Commenta «PRODOTTO»',m=c.measureText(s).width+112;c.fillStyle=ROSSO;c.beginPath();c.roundRect(-m/2,-72,m,144,72);c.fill();c.fillStyle='#fff';c.fillText(s,0,21);c.restore()}
+  c.globalAlpha=out(pr(q,3.3,4.1));c.font='500 48px Outfit';c.textAlign='center';c.fillStyle='#fff';c.fillText('e ti mando il link',W/2,1372);c.restore() }
+window.TOTALE=Math.round(FINE*B*30);
+window.frame=async(n,camp=5)=>{const F={};const b0=n/30/B;for(const s of O){const D=SITI[s],t=tr(b0<16?D.pre:D.post,b0);F['t_'+s]=t;if(s!=='solleone'||b0>=16)F[s]=await foto(s,t)}
+  for(let k=0;k<camp;k++){disegna(g,b0+(k/camp)*.5/30/B,F);x.globalAlpha=1/(k+1);x.drawImage(fuori,0,0)}x.globalAlpha=1;return tela.toDataURL('image/jpeg',.95)};
+await Promise.all([document.fonts.load('700 62px Outfit'),document.fonts.load('500 48px Outfit')]);window.pronto=true;
+</script>
