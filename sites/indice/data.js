@@ -393,18 +393,18 @@ window.INDICE = {
           "img": "media/veglia.jpg"
         },
         {
-          "name": "MERIGGIO",
-          "url": "https://meriggio-concept.netlify.app",
-          "meta": "Occhiali da sole",
-          "color": "#ff6a2b",
-          "img": "media/meriggio.jpg"
-        },
-        {
           "name": "NEROFUMO",
           "url": "https://nerofumo-concept.netlify.app",
           "meta": "Macchina fotografica",
           "color": "#ff5a1f",
           "img": "media/nerofumo.jpg"
+        },
+        {
+          "name": "MERIGGIO",
+          "url": "https://meriggio-concept.netlify.app",
+          "meta": "Occhiali da sole",
+          "color": "#ff6a2b",
+          "img": "media/meriggio.jpg"
         }
       ]
     },
