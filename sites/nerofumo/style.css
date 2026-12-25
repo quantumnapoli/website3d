@@ -1,0 +1,8 @@
+@font-face { font-family: "Instrument Sans"; src: url(fonts/instrument-sans.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fondo: #120b0a; --ink: #fff1e6; --testo: "Instrument Sans", system-ui, sans-serif; }
+.gesto { min-height: 60px; padding: 0 30px; border-radius: 40px; background: #ff5a1f; color: #160a06; font-weight: 600; font-size: 19px; transition: transform .16s cubic-bezier(.2, .8, .2, 1); touch-action: manipulation; } .gesto:active { transform: scale(.93); }
+.calore { width: min(430px, 100%); display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; font-size: 18px; } .calore input { color: inherit; -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; touch-action: pan-y; cursor: grab; }
+.calore input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; border-radius: 50%; background: #ff5a1f; border: 0; } .calore input::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: #ff5a1f; border: 0; }
+/* ultima sezione: inchiostro arancione con il bordo strappato, disegnato nel canvas; qui solo i colori dei testi */
+.testa { transition: color .3s; } .inchiostro .testa, .carta { color: #160a06; } .senza .carta { color: inherit; }
+@media (max-width: 760px) { .gesto { width: 100%; } }
