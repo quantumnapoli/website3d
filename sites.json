@@ -1583,6 +1583,22 @@
       "siteId": "39a08283-549d-4024-8dcc-310e0ef43d84",
       "url": "https://timpano-concept.netlify.app",
       "status": "live"
+    },
+    {
+      "slug": "lastra",
+      "name": "LASTRA",
+      "sector": "tech",
+      "category": "telefono · concept",
+      "concept": "Un telefono in 3D dello stesso blu della pagina. Una lama di luce lo attraversa e lascia solo il disegno, poi si entra dall’obiettivo in un tunnel di circuiti fino al processore.",
+      "colors": {
+        "bg": "#1c3fdb",
+        "fg": "#ffffff",
+        "accent": "#6fe0ff"
+      },
+      "siteId": "ff8a8cd9-c097-4427-b839-017d526434d6",
+      "url": "https://lastra-concept.netlify.app",
+      "netlify": "lastra-concept",
+      "status": "live"
     }
   ]
 }

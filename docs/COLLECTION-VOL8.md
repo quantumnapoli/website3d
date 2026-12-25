@@ -6,10 +6,18 @@ Prodotti di design presentati come farebbe Apple, ma interamente in 3D in tempo 
 
 - Fuori un colore solo, uguale al fondo pieno; dentro i materiali veri. Titoli brevi e semplici, menu di sole parole.
 - Il prodotto si apre davvero: gli interni sono geometria, non un'immagine.
-- Ogni sito ha un effetto principale diverso. Base comune: `scena.js` di `sites/timpano`.
+- Ogni sito ha un effetto principale diverso. Base comune: `shared/engine/prodotto/` (Timpano ha la sua copia, da cui è nata).
 - I video del committente si guardano per capire l'effetto. Marchi, testi e immagini non si copiano.
 - Niente Higgsfield finché il committente non lo riattiva. Nessuna specifica tecnica inventata spacciata per vera.
 
 | Slug | Cosa vende | Effetto principale | Stato |
 |---|---|---|---|
 | `timpano` | Auricolari | Guscio che si scioglie, lama di luce, tuffo nella membrana | pilota |
+| `lastra` | Telefono | Clip 6: lama di luce, disegno luminoso, tunnel dall'obiettivo al processore | online |
+
+## Le dieci clip del video del committente
+
+1. Auto che si accende dal nero → lampada. 2. Visiera che appare sotto il mouse → casco. 3. Personaggio che emerge dal fumo → macchina fotografica.
+4. Scritta gigante che scorre tra immagini sospese → sedia. 5. Volo verso un arco di luce → anello. 6. Lama di luce e tunnel → telefono.
+7. Pagina che si monta pezzo per pezzo → occhiali. 8. Finestra che si allarga e tuffo sul dettaglio → macchina da caffè.
+9. Bottiglia che cade da una sezione all'altra → borraccia. 10. Onde nell'erba attorno al prodotto → cassa portatile.

@@ -1,0 +1,27 @@
+/* Base dei siti di prodotto in 3D: fondo pieno, testi fissi a tempo, menu di sole parole. Ogni sito definisce --fondo, --ink, --testo, --grande e --h sulle sezioni. */
+:root { --fondo: #222; --ink: #fff; --testo: system-ui, sans-serif; --m: clamp(20px, 2.6vw, 44px); --grande: clamp(34px, 4.2vw, 74px); }
+html { background: var(--fondo); }
+body { font: 500 17px/1.45 var(--testo); color: var(--ink); }
+#gl, #vela, #fermo { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; z-index: 0; }
+#fermo { object-fit: contain; } #vela { z-index: 1; clip-path: circle(0 at 50% 50%); }
+[hidden] { display: none !important; }
+main { z-index: 2; position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; } input { user-select: text; -webkit-user-select: text; } .testa { z-index: 5; }
+.testa { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: 20px var(--m); font-weight: 600; }
+.testa a { text-decoration: none; padding: 11px 0; } .nome { font-size: 20px; letter-spacing: -.02em; } .testa nav { display: flex; gap: clamp(20px, 2.4vw, 40px); }
+.testa nav a, form button { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1.5px no-repeat; transition: background-size .45s cubic-bezier(.2, .8, .2, 1); } .testa nav a:hover, .testa nav a:focus-visible, form button:hover { background-size: 100% 1.5px; }
+h1, h2 { margin: 0; font-weight: 500; font-size: var(--grande); line-height: 1; letter-spacing: -.04em; text-wrap: balance; } p { margin: 0; }
+.s { position: relative; height: calc(var(--h, 1) * 100vh); height: calc(var(--h, 1) * 100svh); }
+.q { position: fixed; left: var(--m); right: var(--m); bottom: var(--m); display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; visibility: hidden; opacity: 0; } .q h1, .q h2 { max-width: 8.6em; }
+.q--dx { justify-content: flex-end; }
+.nota { font-size: 19px; }
+.tinte { display: flex; gap: 4px; margin: 0 -11px -11px 0; } .tinte button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; } .tinte button::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px currentColor; transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; } .tinte button:hover::before { transform: scale(1.16); } .tinte [aria-checked=true]::before { box-shadow: 0 0 0 4px var(--fondo), 0 0 0 5.5px currentColor; }
+form { width: min(430px, 100%); } form label { font-size: 16px; } form div { display: flex; border-bottom: 1.5px solid currentColor; } form input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; font-size: 21px; color: inherit; outline: 0; } form div:focus-within { box-shadow: 0 1.5px 0 currentColor; } form input::placeholder { color: inherit; opacity: .75; } form button { font-weight: 600; font-size: 20px; min-height: 48px; } #esito { min-height: 1.5em; font-size: 15px; margin-top: 8px; }
+.salta { position: fixed; left: var(--m); top: -80px; z-index: 20; background: #fff; color: #111; padding: 12px 16px; } .salta:focus { top: 12px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; } section:focus { outline: 0; }
+#attesa { position: fixed; inset: auto 0 0; height: 3px; z-index: 30; } #attesa i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; transition: transform .4s; } html:not(.attesa) #attesa { opacity: 0; transition: opacity .4s .2s; }
+.attesa main, .attesa .testa { visibility: hidden; } .senza #gl, .senza .solo3d { display: none !important; }
+.senza .s { height: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 96px var(--m) var(--m); } .senza .q { position: static; visibility: visible; opacity: 1; } .senza .s + .s { background: var(--fondo); }
+@media (max-width: 760px) {
+  :root { --grande: clamp(36px, 10.6vw, 54px); } .testa { padding: 12px var(--m); }
+  .q { flex-direction: column; align-items: flex-start; gap: 18px; bottom: calc(var(--m) + env(safe-area-inset-bottom)); } .tinte { margin: 0 0 -8px -11px; }
+  }

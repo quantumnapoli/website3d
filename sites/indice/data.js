@@ -335,6 +335,13 @@ window.INDICE = {
           "meta": "Auricolari",
           "color": "#f3b877",
           "img": "media/timpano.jpg"
+        },
+        {
+          "name": "LASTRA",
+          "url": "https://lastra-concept.netlify.app",
+          "meta": "Telefono",
+          "color": "#6fe0ff",
+          "img": "media/lastra.jpg"
         }
       ]
     },
