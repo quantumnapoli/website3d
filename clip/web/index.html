@@ -21,6 +21,7 @@ a:focus-visible,video:focus-visible{outline:3px solid #3f14ff;outline-offset:3px
 <main id="m"></main>
 <script>
 const CLIP=[
+ {s:'scatto',n:'SCATTO',d:'Sneaker di tela'},
  {s:'marea',n:'MAREA',d:'Cuffie senza fili'},
 ]
 document.getElementById('m').innerHTML=CLIP.map(c=>`<article><video src="${c.s}-orizzontale.mp4" poster="${c.s}.jpg" muted loop playsinline controls preload="metadata" aria-label="${c.n}, ${c.d}"></video><h2>${c.n}</h2><p>${c.d}</p><a href="${c.s}-orizzontale.mp4" download>Scarica orizzontale</a><a href="${c.s}-verticale.mp4" download>Scarica verticale</a></article>`).join('')
