@@ -1,0 +1,8 @@
+@font-face { font-family: "Hanken Grotesk"; src: url(fonts/hanken-grotesk.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fondo: #000; --ink: #fff3f0; --testo: "Hanken Grotesk", system-ui, sans-serif; }
+:root { --fondo: #000; } .testa, .q { color: #fff3f0; } .accesa .testa, .accesa .q { color: #2b0713; } .testa, .q { transition: color .5s; }
+.gesto { min-height: 60px; padding: 0 28px; border-radius: 40px; background: #fff3f0; color: #2b0713; font-weight: 600; font-size: 19px; transition: background .5s, color .5s; } .accesa .gesto { background: #2b0713; color: #fff3f0; }
+.calore { width: min(430px, 100%); display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; font-size: 18px; } .calore input { color: inherit; -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; touch-action: pan-y; cursor: grab; }
+.calore input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; border-radius: 50%; background: #2b0713; border: 0; } .calore input::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: #2b0713; border: 0; }
+.senza .testa, .senza .q { color: #fff3f0; }
+@media (max-width: 760px) { .gesto { width: 100%; } }

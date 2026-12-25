@@ -370,6 +370,13 @@ window.INDICE = {
           "meta": "Sedia",
           "color": "#ff4a26",
           "img": "media/quattrogambe.jpg"
+        },
+        {
+          "name": "ALBORA",
+          "url": "https://albora-concept.netlify.app",
+          "meta": "Lampada da tavolo",
+          "color": "#ff8fa8",
+          "img": "media/albora.jpg"
         }
       ]
     },

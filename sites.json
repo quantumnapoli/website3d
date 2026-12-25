@@ -1674,6 +1674,22 @@
         "bg": "#0c0509",
         "fg": "#fff3f0",
         "accent": "#ff8fa8"
+      },
+      "siteId": "19565f08-a75d-4fe7-be22-2b39e10f1022",
+      "url": "https://albora-concept.netlify.app",
+      "netlify": "albora-concept",
+      "status": "live"
+    },
+    {
+      "slug": "testadura",
+      "name": "TESTADURA",
+      "sector": "motori",
+      "category": "casco integrale · concept",
+      "concept": "Una testa liscia, senza volto. Dove passa il dito il casco si forma, liquido, e dopo un attimo si ritira. Scorrendo resta addosso, si gira, si alza la visiera e si apre negli strati.",
+      "colors": {
+        "bg": "#c6f135",
+        "fg": "#10130a",
+        "accent": "#6a35ff"
       }
     }
   ]
