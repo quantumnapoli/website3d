@@ -384,6 +384,13 @@ window.INDICE = {
           "meta": "Casco integrale",
           "color": "#6a35ff",
           "img": "media/testadura.jpg"
+        },
+        {
+          "name": "VEGLIA",
+          "url": "https://veglia-concept.netlify.app",
+          "meta": "Anello smart",
+          "color": "#ffb84a",
+          "img": "media/veglia.jpg"
         }
       ]
     },

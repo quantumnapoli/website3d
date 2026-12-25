@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veglia, anello smart</title>
+  <meta name="description" content="Un anello d’oro che ascolta il battito e il sonno: attraversi un corridoio buio, arrivi alla luce e lo guardi da dentro.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2a0d08">
+  <meta property="og:title" content="Veglia, anello smart">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%232a0d08' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23ffc765' stroke-width='4.5'/></svg>">
+  <link rel="preload" href="fonts/red-hat-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#anello">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Veglia</a>
+    <nav aria-label="Sezioni"><a href="#anello" data-salto="0.75">Anello</a><a href="#dentro" data-salto="0.8">Dentro</a><a href="#battito" data-salto="0.6">Battito</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s" style="--h:2.6">
+      <div class="q" data-da="-1" data-a=".2"><h1>L’anello che veglia sul tuo sonno</h1><p class="nota">Scorri per entrare.</p></div>
+    </section>
+    <section id="anello" class="s solo3d" style="--h:2.2">
+      <div class="q" data-da="1.02" data-a="1.72"><h2>Oro fuori, sensori dentro</h2><p class="nota">Trascinalo per girarlo.</p></div>
+    </section>
+    <section id="dentro" class="s solo3d" style="--h:2.4">
+      <div class="q" data-da="2.08" data-a="2.8"><h2>Batteria, chip e tre luci</h2><p class="nota">Tutto in due millimetri e mezzo.</p></div>
+    </section>
+    <section id="battito" class="s solo3d" style="--h:2.2">
+      <div class="q" data-da="3.02" data-a="3.74"><h2 id="bpm" aria-live="polite">Batti il tuo ritmo</h2><button id="polso" class="gesto" type="button">Tocca a tempo</button></div>
+    </section>
+    <section id="avviso" class="s" style="--h:1.2">
+      <div class="q" data-da="3.96" data-a="9"><h2>Dormici sopra</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+    </section>
+  </main>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+</body>
+</html>

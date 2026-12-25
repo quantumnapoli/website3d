@@ -1706,6 +1706,22 @@
         "bg": "#2a0d08",
         "fg": "#ffe9c9",
         "accent": "#ffb84a"
+      },
+      "siteId": "d945928c-a469-416d-a9a3-04b57a970d21",
+      "url": "https://veglia-concept.netlify.app",
+      "netlify": "veglia-concept",
+      "status": "live"
+    },
+    {
+      "slug": "meriggio",
+      "name": "MERIGGIO",
+      "sector": "fashion",
+      "category": "occhiali da sole · concept",
+      "concept": "Cielo, dune e un paio di occhiali sospesi. All’apertura ogni pezzo arriva da una parte: le dune, la montatura, le lenti, le aste, le viti. Le lenti riflettono il deserto e il sole segue chi visita.",
+      "colors": {
+        "bg": "#6fc3ee",
+        "fg": "#1c1208",
+        "accent": "#ff6a2b"
       }
     }
   ]
