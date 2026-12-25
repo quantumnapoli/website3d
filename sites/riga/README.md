@@ -14,6 +14,8 @@
 - **Sito ufficiale**: nessuno.
 - **Pubblico / obiettivo**: chi apre il sito capisce che cosa fa un assistente AI senza vedere un'interfaccia: guarda le righe e ci scrive sopra.
 - **Materiali forniti**: nessuno. Da recordmee.com vengono solo le idee di interazione: niente immagini, testi, prompt o codice.
+- **Riferimento di partenza**: "Nomi Ai Agent" (categoria AI Product) su recordmee.com: il cucciolo reso a righe orizzontali, il titolo a pixel, il fumetto.
+- **Esito**: bocciato dal committente; il confronto è in `docs/COLLECTION-VOL3.md`.
 - **Informazioni verificate**: nessun dato reale; la pagina non contiene prezzi, indirizzi, premi o numeri.
 
 ## Concept

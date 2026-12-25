@@ -14,6 +14,8 @@
 - **Sito ufficiale**: nessuno.
 - **Pubblico / obiettivo**: scegliere la stanza dalla luce della finestra, non da una griglia di foto.
 - **Materiali forniti**: nessuno. Da recordmee.com vengono solo le idee di interazione: niente immagini, testi, prompt o codice.
+- **Riferimento di partenza**: "Capsule Hotel" (categoria Hotel & Travel) su recordmee.com: lo spaccato dell'edificio in cui si sceglie la stanza, ci si entra e si cambia la luce.
+- **Esito**: bocciato dal committente; il confronto è in `docs/COLLECTION-VOL3.md`.
 - **Informazioni verificate**: nessun dato reale; la pagina non contiene prezzi, indirizzi, premi o numeri.
 
 ## Concept

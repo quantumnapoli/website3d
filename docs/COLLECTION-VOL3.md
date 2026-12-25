@@ -4,8 +4,25 @@ Richiesta del committente: *"https://recordmee.com/ riesci a rifarli tutti? pren
 
 ## Che cosa c'è su recordmee.com
 
-Il catalogo elenca 535 voci. Molte sono la stessa pagina ripubblicata: i design distinti sono circa 296 (conteggio per titolo e anteprima,
-quindi approssimato). Le idee di interazione che tornano sono una ventina.
+Il catalogo elenca 535 voci. Ogni voce ha un'anteprima ferma e un video: **il design vero è il video**. Verifica fatta sui file:
+515 video esistono e sono tutti diversi tra loro, 20 rispondono 404. Le anteprime ferme invece non sono affidabili, perché lo stesso
+file segnaposto è servito sotto nomi diversi (sotto "Koi Pond", per esempio, c'era l'immagine di "Nomi Ai Agent").
+
+> **Correzione.** Una versione precedente di questo documento parlava di "circa 296 design distinti" e di "una ventina di idee": era un
+> conteggio fatto sulle anteprime ferme, ed è sbagliato. Le meccaniche e il piano qui sotto nascono da quella lettura parziale.
+
+## Da quale riferimento nasce ogni sito
+
+| Sito | Riferimento su recordmee | Che cosa ha il riferimento | Che cosa manca al nostro |
+|---|---|---|---|
+| **Riga** | "Nomi Ai Agent" (AI Product) | un cucciolo di pelo reso a righe, con volume, ombre e occhi vivi; titolo a pixel | pelo, chiaroscuro, sguardo: è rimasto un bassotto di fil di ferro |
+| **Molle** | "Jelly Garden" (Food & Drink) | frutta di gelatina lucida, quasi fotografica, su bianco; coltello, scossa, etichette | la resa del materiale e la pulizia del fondo |
+| **Lucciole** | "Capsule Hotel" (Hotel & Travel) | spaccato fotorealistico che fa da interfaccia: scegli la capsula, entri, cambi luce, prenoti | materiali, luce credibile, interfaccia di prenotazione |
+
+**Esito: bocciati dal committente.** I riferimenti si reggono su immagini e video fotorealistici molto curati; i nostri tre usano solo
+geometria procedurale. Il prossimo giro parte dai video, dal riferimento scelto dal committente e da asset fotorealistici.
+
+## Le meccaniche annotate all'inizio
 
 | Meccanica ricorrente | Dove la usiamo |
 |---|---|
@@ -35,13 +52,13 @@ quindi approssimato). Le idee di interazione che tornano sono una ventina.
 - Brand di fantasia, dichiarati nel piede; nessun prezzo, indirizzo o numero inventato.
 - Tutto 3D in tempo reale. I video Higgsfield si aggiungono solo con l'approvazione del committente (consumano crediti).
 
-## Piano
+## Piano (sospeso: si riparte dai riferimenti scelti dal committente)
 
 | # | Categoria | Sito | Idea | Stato |
 |---|---|---|---|---|
-| 1 | AI Product | **Riga** | un assistente fatto di righe di quaderno | fatto |
-| 2 | Food & Drink | **Molle** | gelatine con fisica soffice | fatto |
-| 3 | Hotel & Travel | **Lucciole** | la stanza si sceglie dalla luce della finestra | fatto |
+| 1 | AI Product | **Riga** | un assistente fatto di righe di quaderno | fatto, bocciato |
+| 2 | Food & Drink | **Molle** | gelatine con fisica soffice | fatto, bocciato |
+| 3 | Hotel & Travel | **Lucciole** | la stanza si sceglie dalla luce della finestra | fatto, bocciato |
 | 4 | 3D | da nominare | un cubo d'acqua che contiene un mare intero | da fare |
 | 5 | Agency | da nominare | i lavori come ciondoli su una catena da scuotere | da fare |
 | 6 | Finance | da nominare | scontrini e fogli attraversano una lama di luce e diventano ordine | da fare |

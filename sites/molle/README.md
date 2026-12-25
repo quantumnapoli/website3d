@@ -14,6 +14,8 @@
 - **Sito ufficiale**: nessuno.
 - **Pubblico / obiettivo**: far venire voglia di toccare il prodotto: si può farlo davvero.
 - **Materiali forniti**: nessuno. Da recordmee.com vengono solo le idee di interazione: niente immagini, testi, prompt o codice.
+- **Riferimento di partenza**: "Jelly Garden" (categoria Food & Drink) su recordmee.com: la frutta di gelatina con fisica soffice, da toccare e spostare.
+- **Esito**: bocciato dal committente; il confronto è in `docs/COLLECTION-VOL3.md`.
 - **Informazioni verificate**: nessun dato reale; la pagina non contiene prezzi, indirizzi, premi o numeri.
 
 ## Concept
