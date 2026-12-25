@@ -377,6 +377,13 @@ window.INDICE = {
           "meta": "Lampada da tavolo",
           "color": "#ff8fa8",
           "img": "media/albora.jpg"
+        },
+        {
+          "name": "TESTADURA",
+          "url": "https://testadura-concept.netlify.app",
+          "meta": "Casco integrale",
+          "color": "#6a35ff",
+          "img": "media/testadura.jpg"
         }
       ]
     },

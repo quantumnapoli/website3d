@@ -1690,6 +1690,22 @@
         "bg": "#c6f135",
         "fg": "#10130a",
         "accent": "#6a35ff"
+      },
+      "siteId": "3ab85ee2-ac07-4c6a-8a3d-34d384d777cd",
+      "url": "https://testadura-concept.netlify.app",
+      "netlify": "testadura-concept",
+      "status": "live"
+    },
+    {
+      "slug": "veglia",
+      "name": "VEGLIA",
+      "sector": "tech",
+      "category": "anello smart · concept",
+      "concept": "Si parte in un corridoio buio con una porta di luce in fondo. Il nome si apre in due e la camera ci passa in mezzo, fino all’anello sul piedistallo. L’anello si apre e mostra i sensori; il cuore batte al ritmo che dà chi visita.",
+      "colors": {
+        "bg": "#2a0d08",
+        "fg": "#ffe9c9",
+        "accent": "#ffb84a"
       }
     }
   ]
