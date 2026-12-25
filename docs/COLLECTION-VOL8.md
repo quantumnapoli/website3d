@@ -14,6 +14,7 @@ Prodotti di design presentati come farebbe Apple, ma interamente in 3D in tempo 
 |---|---|---|---|
 | `timpano` | Auricolari | Guscio che si scioglie, lama di luce, tuffo nella membrana | pilota |
 | `lastra` | Telefono | Clip 6: lama di luce, disegno luminoso, tunnel dall'obiettivo al processore | online |
+| `rimbombo` | Cassa portatile | Clip 10: onde nell'erba a ogni colpo di basso e a ogni tocco | online |
 
 ## Le dieci clip del video del committente
 

@@ -342,6 +342,13 @@ window.INDICE = {
           "meta": "Telefono",
           "color": "#6fe0ff",
           "img": "media/lastra.jpg"
+        },
+        {
+          "name": "RIMBOMBO",
+          "url": "https://rimbombo-concept.netlify.app",
+          "meta": "Cassa portatile",
+          "color": "#ff6a1f",
+          "img": "media/rimbombo.jpg"
         }
       ]
     },

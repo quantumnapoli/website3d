@@ -1599,6 +1599,22 @@
       "url": "https://lastra-concept.netlify.app",
       "netlify": "lastra-concept",
       "status": "live"
+    },
+    {
+      "slug": "rimbombo",
+      "name": "RIMBOMBO",
+      "sector": "audio",
+      "category": "cassa portatile · concept",
+      "concept": "Una cassa portatile arancione in un prato in 3D. I bassi si vedono: ogni colpo fa correre un’onda nell’erba, e un tocco ne fa partire un’altra. Poi la cassa si smonta in otto strati e si arriva a notte.",
+      "colors": {
+        "bg": "#1c7a3a",
+        "fg": "#ffffff",
+        "accent": "#ff6a1f"
+      },
+      "siteId": "8c48c959-8420-4661-bbb7-3d4e7e123ef0",
+      "url": "https://rimbombo-concept.netlify.app",
+      "netlify": "rimbombo-concept",
+      "status": "live"
     }
   ]
 }

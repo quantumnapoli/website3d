@@ -1,0 +1,10 @@
+@font-face { font-family: "Onest"; src: url(fonts/onest.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fondo: #1c7a3a; --ink: #fff; --testo: "Onest", system-ui, sans-serif; }
+.q { text-shadow: 0 1px 18px color-mix(in srgb, var(--fondo) 70%, transparent); } .q h1 { max-width: 9.6em; } .q h2 { max-width: 10em; }
+.gesto { width: min(360px, 100%); } .gesto label { font-size: 17px; }
+input[type=range] { display: block; width: 100%; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: currentColor; } input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: currentColor; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -13.5px; border-radius: 50%; background: #ff6a1f; border: 2px solid #fff; } input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #ff6a1f; border: 2px solid #fff; }
+input[type=range]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+body::after { content: ""; position: fixed; inset: auto 0 0; height: 42vh; z-index: 1; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, #04160b 62%, transparent)); } .senza body::after { display: none; }
+#fermo { object-fit: cover; }
