@@ -1615,6 +1615,22 @@
       "url": "https://rimbombo-concept.netlify.app",
       "netlify": "rimbombo-concept",
       "status": "live"
+    },
+    {
+      "slug": "sorsata",
+      "name": "SORSATA",
+      "sector": "home",
+      "category": "borraccia · concept",
+      "concept": "Una borraccia in 3D cade da una sezione all’altra: sopra il confine è di un colore, sotto di un altro. Si apre per mostrare la doppia parete, si smonta in cinque pezzi e ci si scrive il nome.",
+      "colors": {
+        "bg": "#e2371c",
+        "fg": "#ffffff",
+        "accent": "#1b4fd6"
+      },
+      "siteId": "d8fc7cde-ffd8-4025-b6c6-5ec30f5804b9",
+      "url": "https://sorsata-concept.netlify.app",
+      "netlify": "sorsata-concept",
+      "status": "live"
     }
   ]
 }

@@ -349,6 +349,13 @@ window.INDICE = {
           "meta": "Cassa portatile",
           "color": "#ff6a1f",
           "img": "media/rimbombo.jpg"
+        },
+        {
+          "name": "SORSATA",
+          "url": "https://sorsata-concept.netlify.app",
+          "meta": "Borraccia",
+          "color": "#1b4fd6",
+          "img": "media/sorsata.jpg"
         }
       ]
     },

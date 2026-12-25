@@ -1,0 +1,12 @@
+@font-face { font-family: "Lexend"; src: url(fonts/lexend.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fondo: #e2371c; --ink: #fff; --testo: "Lexend", system-ui, sans-serif; }
+/* qui il canvas è trasparente e sta davanti ai titoli: la borraccia passa davanti alle parole */
+#gl { z-index: 3; } .testa { z-index: 6; }
+.p { background: var(--c); } #cima { --c: #e2371c; } #parete { --c: #1b4fd6; } #pezzi { --c: #0b6a50; } #nome { --c: #6b1d52; } #avviso { --c: #17181d; }
+.dentro { position: sticky; top: 0; height: 100vh; height: 100svh; padding: var(--m); display: flex; justify-content: flex-end; align-items: flex-end; }
+.dentro h1, .dentro h2 { position: absolute; inset: auto var(--m) auto; top: 50%; transform: translateY(-50%); display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(190px, 22vw, 420px); font-size: clamp(30px, 4.7vw, 92px); font-weight: 500; letter-spacing: -.045em; white-space: nowrap; } h1 span:first-child, h2 span:first-child { text-align: right; }
+.dentro > p, .incidi, .dentro form { width: min(330px, 100%); position: relative; z-index: 4; } .dentro p { font-size: 18px; } .dentro .nota { text-align: right; }
+main { z-index: auto; } .incidi input { width: 100%; height: 56px; padding: 0; border: 0; border-bottom: 1.5px solid currentColor; border-radius: 0; background: none; color: inherit; font: inherit; font-size: 26px; outline: 0; } .incidi input:focus { box-shadow: 0 1.5px 0 currentColor; } .incidi input::placeholder { color: inherit; opacity: .75; }
+/* i campi restano raggiungibili sotto il canvas: il canvas non prende i tocchi */
+.senza .p { padding: 0; } .senza .dentro { position: relative; } .senza #fermo { display: none; }
+@media (max-width: 760px) { .dentro { padding-bottom: calc(var(--m) + env(safe-area-inset-bottom)); justify-content: flex-start; } .dentro h1, .dentro h2 { top: 12svh; transform: none; display: block; font-size: clamp(38px, 11.6vw, 60px); line-height: 1; } .dentro h1 span, .dentro h2 span { display: block; text-align: left; } .dentro h1 span + span, .dentro h2 span + span { text-align: right; } .dentro .nota { text-align: left; } .dentro > p { font-size: 17px; } }
