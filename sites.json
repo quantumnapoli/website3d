@@ -1647,6 +1647,34 @@
       "url": "https://borbotta-concept.netlify.app",
       "netlify": "borbotta-concept",
       "status": "live"
+    },
+    {
+      "slug": "quattrogambe",
+      "name": "QUATTROGAMBE",
+      "sector": "home",
+      "category": "sedia · concept",
+      "concept": "Una sedia stampata in un pezzo solo, in quattro colori. Le sedie volano davanti e dietro a una scritta che corre in orizzontale, poi cadono e si impilano: chi visita ne aggiunge altre.",
+      "colors": {
+        "bg": "#b9a4ff",
+        "fg": "#1b1040",
+        "accent": "#ff4a26"
+      },
+      "siteId": "1da4721d-2ed5-419a-8e7c-896f92ed3755",
+      "url": "https://quattrogambe-concept.netlify.app",
+      "netlify": "quattrogambe-concept",
+      "status": "live"
+    },
+    {
+      "slug": "albora",
+      "name": "ALBORA",
+      "sector": "home",
+      "category": "lampada da tavolo · concept",
+      "concept": "Si parte dal buio: della lampada si vede solo il filo di luce sul bordo. Si tira la cordicella e la stanza diventa rosa. Un cursore cambia intensità e calore, poi la lampada si apre.",
+      "colors": {
+        "bg": "#0c0509",
+        "fg": "#fff3f0",
+        "accent": "#ff8fa8"
+      }
     }
   ]
 }

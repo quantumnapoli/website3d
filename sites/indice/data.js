@@ -363,6 +363,13 @@ window.INDICE = {
           "meta": "Macchina da caffè",
           "color": "#f5b80a",
           "img": "media/borbotta.jpg"
+        },
+        {
+          "name": "QUATTROGAMBE",
+          "url": "https://quattrogambe-concept.netlify.app",
+          "meta": "Sedia",
+          "color": "#ff4a26",
+          "img": "media/quattrogambe.jpg"
         }
       ]
     },

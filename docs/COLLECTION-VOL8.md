@@ -16,6 +16,7 @@ Prodotti di design presentati come farebbe Apple, ma interamente in 3D in tempo 
 | `lastra` | Telefono | Clip 6: lama di luce, disegno luminoso, tunnel dall'obiettivo al processore | online |
 | `rimbombo` | Cassa portatile | Clip 10: onde nell'erba a ogni colpo di basso e a ogni tocco | online |
 | `sorsata` | Borraccia | Clip 9: cade da una sezione all'altra e cambia colore sulla linea di confine | online |
+| `borbotta` | Macchina da caffè | Clip 8: la finestra si allarga, poi tuffo sul dettaglio | online |
 
 ## Le dieci clip del video del committente
 

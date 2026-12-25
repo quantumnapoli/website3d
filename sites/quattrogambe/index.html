@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quattrogambe, la sedia in un pezzo solo</title>
+  <meta name="description" content="Una sedia colorata in un pezzo solo: vola davanti e dietro a una scritta gigante, poi si impila sotto le tue dita.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#b9a4ff">
+  <meta property="og:title" content="Quattrogambe, la sedia in un pezzo solo">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23b9a4ff' d='M0 0h32v32H0z'/><path fill='%23ff4a26' d='M9 4h4v11h10v4h-1l2 9h-3l-2-9h-6l-1 9H9z'/></svg>">
+  <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#impila">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Quattrogambe</a>
+    <nav aria-label="Sezioni"><a href="#impila" data-salto="0.9">Si impila</a><a href="#colori">Colori</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s" style="--h:4.4">
+      <div class="q" data-da="-1" data-a=".16"><h1>La sedia in un pezzo solo</h1><p class="nota">Trascina per girarle.</p></div>
+      <p class="voce">Niente viti, niente colla, niente attrezzi.</p>
+    </section>
+    <section id="impila" class="s solo3d" style="--h:2.8">
+      <div class="q" data-da="1.2" data-a="1.8"><h2 id="conta" aria-live="polite">Cinque nello spazio di una</h2><button id="piu" class="gesto" type="button">Aggiungine una</button></div>
+    </section>
+    <section id="colori" class="s" style="--h:1.5">
+      <div class="q" data-da="1.95" data-a="9"><div><h2 id="nomecolore" aria-live="polite">Pomodoro</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore della sedia"></div></div><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+    </section>
+  </main>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+</body>
+</html>
