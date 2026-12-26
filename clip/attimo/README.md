@@ -9,3 +9,7 @@ Un cerchio che parte dal quadrante cambia i colori: da celeste e vino a vino, ce
 
 Licenza Envato, progetto «Clip prodotto orologio» (file originale non incluso nella repo): carattere «Brasky» corsivo.
 Testi piccoli: Instrument Sans (OFL).
+
+## File
+
+`attimo-orizzontale.mp4` (1920×1080) e `attimo-verticale.mp4` (1080×1920): 5 secondi, 30 fps, senza audio.
