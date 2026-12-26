@@ -13,7 +13,7 @@ telefono → prove. Il primo giro è `sites/vetrovivo/`.
 | N. | Riferimento | Che cosa fa | Che cosa serve | Stato |
 |---|---|---|---|---|
 | 13 | Design World | cubo di vetro che spezza una scritta gigante | solo codice | **fatto**: `sites/vetrovivo/` |
-| 86 | Ink Reveal | il mouse stende un nastro liquido che scopre fumo colorato | solo codice | da fare |
+| 86 | Ink Reveal | il mouse stende un nastro liquido che scopre fumo colorato | solo codice | **fatto**: `sites/colatura/` |
 | 82 | Hover Ink | pennellata d'inchiostro che scopre lettere gonfiabili | solo codice | da fare |
 | 31 | Medusa Jellyfish Hero | medusa robot che si smonta a comando | solo codice (il più lungo) | da fare |
 | 87 | Intelligent Operations | fascio di cavi luminosi che diventa una sfera | solo codice | da fare |

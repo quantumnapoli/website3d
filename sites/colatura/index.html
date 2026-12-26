@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colatura, idee che non asciugano mai</title>
+  <meta name="claude:search" content="Hero interattiva per uno studio creativo di fantasia: il puntatore o il dito lascia un nastro liquido che scopre nuvole di inchiostro colorato sotto una parola gigante; restano gocce che scivolano. Scorrendo, una marea copre lo schermo e cambia parola e colori.">
+  <meta name="description" content="Colatura è uno studio creativo di fantasia: passa sopra la parola e l'inchiostro viene a galla.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f3f3f0">
+  <meta property="og:title" content="Colatura, idee che non asciugano mai">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230c0c0c'/><path d='M32 10c9 13 15 20 15 29a15 15 0 0 1-30 0c0-9 6-16 15-29z' fill='%23f5058c'/></svg>">
+  <link rel="preload" href="media/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main class="pista" id="inizio">
+    <div class="scena">
+      <!-- le parole nere stanno sotto; il canvas ci passa sopra con l'inchiostro e le riscrive in bianco -->
+      <section class="quadro viva" aria-label="Inizio">
+        <h1 class="parola" aria-label="Colatura"><span class="sil" aria-hidden="true"><i>C</i><i>O</i></span><span class="sil" aria-hidden="true"><i>L</i><i>A</i></span><span class="sil" aria-hidden="true"><i>T</i><i>U</i></span><span class="sil" aria-hidden="true"><i>R</i><i>A</i></span></h1>
+        <div class="testo">
+          <p>Qui le idee timide non fanno<br> in tempo ad asciugare.</p>
+          <a class="pillola" href="#storia" data-vai="1">Versa una goccia <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1.2 1.2 6.8 7l-5.6 5.8"/></svg></a>
+        </div>
+      </section>
+      <section class="quadro" id="storia" aria-label="Storia">
+        <h2 class="parola tre" aria-label="Trabocca"><span class="sil" aria-hidden="true"><i>T</i><i>R</i><i>A</i></span><span class="sil" aria-hidden="true"><i>B</i><i>O</i><i>C</i></span><span class="sil" aria-hidden="true"><i>C</i><i>A</i></span></h2>
+        <div class="testo">
+          <p>Un bicchiere d'acqua, una goccia<br> di colore e poca pazienza.</p>
+          <a class="pillola" href="#scrivici" data-vai="2">Versane ancora <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1.2 1.2 6.8 7l-5.6 5.8"/></svg></a>
+        </div>
+      </section>
+      <section class="quadro" id="scrivici" aria-label="Scrivici">
+        <h2 class="parola quattro" aria-label="Scrivici"><span class="sil" aria-hidden="true"><i>S</i><i>C</i><i>R</i><i>I</i></span><span class="sil" aria-hidden="true"><i>V</i><i>I</i></span><span class="sil" aria-hidden="true"><i>C</i><i>I</i></span></h2>
+        <div class="testo">
+          <p>Lo studio è inventato, l'inchiostro<br> pure. La voglia di sporcare no.</p>
+          <a class="pillola" href="#inizio" data-vai="0">Sciacqua tutto <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1.2 1.2 6.8 7l-5.6 5.8"/></svg></a>
+        </div>
+      </section>
+
+      <canvas id="gl" aria-hidden="true"></canvas>
+
+      <a class="marchio" href="#inizio" data-vai="0">Colatura ©26</a>
+      <nav class="menu" aria-label="Schermate">
+        <a href="#inizio" data-vai="0" aria-current="true">Inizio</a>
+        <a href="#storia" data-vai="1">Storia</a>
+        <a href="#scrivici" data-vai="2">Scrivici</a>
+      </nav>
+      <button class="sfoglia" type="button">Sfoglia</button>
+      <p class="aiuto"><span class="col-mouse">Muovi per scoprire</span><span class="col-dito">Trascina per scoprire</span></p>
+    </div>
+  </main>
+</body>
+</html>

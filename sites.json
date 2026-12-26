@@ -926,6 +926,20 @@
         "#6228cb",
         "#d57b0c"
       ]
+    },
+    {
+      "slug": "colatura",
+      "name": "Colatura",
+      "sector": "design",
+      "collection": "repliche",
+      "status": "wip",
+      "category": "Creative",
+      "concept": "Il puntatore lascia un nastro liquido che scopre nuvole di inchiostro sotto una parola gigante; scorrendo, una marea copre lo schermo e cambia parola e colori.",
+      "colors": [
+        "#f3f3f0",
+        "#0c0c0c",
+        "#f5058c"
+      ]
     }
   ]
 }

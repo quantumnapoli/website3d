@@ -1,0 +1,100 @@
+/* Colatura. Ogni misura è in --u: un pixel del riferimento (1920 di larghezza). */
+@font-face { font-family: "Inter"; src: url("media/inter.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+
+:root {
+  --u: min(calc(100vw / 1920), calc(100svh / 760));
+  --t: max(var(--u), .7px);              /* i testi piccoli non scendono sotto i 12-13 px */
+  --carta: #f3f3f0; --nero: #0c0c0c; --testo: #393837; --grigio: #6f6f6c; --tratto: #cfcfcc;
+  --margine: calc(52 * var(--u));
+}
+html { background: var(--carta); scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: var(--testo); background: var(--carta); }
+a { text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 6px; }
+
+.js .pista { height: 520svh; }
+.js .scena { position: fixed; inset: 0 0 auto; height: 100svh; }
+.js #gl { position: absolute; inset: 0 0 auto; width: 100vw; height: 100lvh; max-width: none; z-index: 1; opacity: 0; transition: opacity .3s; }
+.js.liquido #gl { opacity: 1; }
+.quadro { position: relative; min-height: 100svh; }
+.js .quadro { position: absolute; inset: 0; min-height: 0; visibility: hidden; }
+.js .quadro.viva { visibility: visible; }
+
+/* la parola gigante */
+.parola {
+  position: absolute; left: 0; right: 0; top: 50%; margin: 0; text-align: center; white-space: nowrap; color: var(--nero);
+  font-weight: 900; font-size: calc(333 * var(--u)); line-height: 1; font-kerning: none; letter-spacing: 0;
+  transform: translateY(-50%); user-select: none; -webkit-user-select: none;
+}
+.parola i { font-style: normal; margin-right: -.06em; }
+.parola .sil:last-child i:last-child { margin-right: 0; }
+.parola.tre { font-size: calc(321 * var(--u)); }
+.parola.quattro { font-size: calc(430 * var(--u)); }
+
+/* colonna in alto a sinistra: resta sopra all'inchiostro */
+.testo, .marchio, .menu, .sfoglia, .aiuto { z-index: 2; }
+.marchio { position: absolute; left: var(--margine); top: calc(50 * var(--t)); font-size: calc(18.5 * var(--t)); line-height: 1.2; font-weight: 460; letter-spacing: -.025em; color: var(--grigio); }
+.testo { position: absolute; left: var(--margine); top: calc(85 * var(--t)); }
+.testo p { margin: 0; font-size: calc(25 * var(--t)); line-height: calc(31 * var(--t)); font-weight: 460; letter-spacing: -.034em; }
+.pillola {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: calc(18 * var(--t)); margin-top: calc(23 * var(--t));
+  min-width: calc(256 * var(--t)); height: calc(49 * var(--t)); padding: 0 calc(25 * var(--t)); border-radius: 99px;
+  background: var(--nero); color: #fff; font-size: calc(19 * var(--t)); font-weight: 800; letter-spacing: -.02em; text-transform: uppercase;
+}
+.pillola svg { width: calc(8 * var(--t)); overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+
+.menu { position: absolute; right: var(--margine); top: calc(44 * var(--t)); display: grid; }
+.menu a { display: flex; align-items: center; gap: calc(17 * var(--t)); font-size: calc(24.5 * var(--t)); line-height: calc(36 * var(--t)); font-weight: 460; letter-spacing: -.045em; }
+.menu a::before { content: ""; width: calc(26 * var(--t)); height: calc(11 * var(--t)); border-radius: 99px; background: var(--tratto); transform-origin: 0 50%; transition: background .3s, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.menu a[aria-current]::before { background: var(--nero); }
+
+.sfoglia, .aiuto { position: absolute; bottom: calc(40 * var(--t)); margin: 0; font-size: calc(17.5 * var(--t)); line-height: 1.4; font-weight: 460; letter-spacing: -.03em; color: var(--grigio); }
+.sfoglia { left: var(--margine); display: flex; align-items: center; gap: calc(17 * var(--t)); padding: 12px 16px 12px 0; margin: 0 0 -12px; }
+.sfoglia::before { content: ""; width: calc(33 * var(--t)); height: calc(5 * var(--t)); border-radius: 9px; background: #bbbbb8; transition: transform .4s cubic-bezier(.2, .8, .2, 1); transform-origin: 0 50%; }
+.aiuto { right: var(--margine); }
+.col-dito { display: none; }
+
+/* quando la marea arriva su un testo, il testo diventa bianco */
+.testo p, .marchio, .menu a, .sfoglia, .aiuto { transition: color .18s; }
+.bagnato .testo p, .testo.bagnato p, .marchio.bagnato, .menu.bagnato a, .sfoglia.bagnato, .aiuto.bagnato { color: #fff; text-shadow: 0 0 14px #0009; }
+.menu.bagnato a::before { background: #ffffff80; }
+.menu.bagnato a[aria-current]::before { background: #fff; }
+
+@media (hover: hover) and (pointer: fine) {
+  .liquido, .liquido body { cursor: none; }
+  .liquido a, .liquido button { cursor: pointer; }
+  .pillola:hover svg { transform: translateX(calc(5 * var(--t))); }
+  .menu a:hover::before { transform: scaleX(1.3); background: var(--nero); }
+  .menu.bagnato a:hover::before { background: #fff; }
+  .sfoglia:hover::before { transform: scaleX(1.35); }
+}
+@media (hover: none) { .col-mouse { display: none; } .col-dito { display: inline; } }
+
+/* telefono e tavoletta in piedi: la parola va a capo per sillabe e riempie lo schermo */
+@media (max-aspect-ratio: 4/5) {
+  :root { --t: clamp(.64px, calc(100vw / 620), 1px); --margine: max(18px, 5vw); --riga: .752; }
+  .marchio { top: calc(34 * var(--t)); }
+  .testo { top: calc(66 * var(--t)); }
+  .menu { top: calc(20 * var(--t)); }
+  .menu a { line-height: calc(52 * var(--t)); }
+  .sfoglia, .aiuto { bottom: calc(30 * var(--t)); }
+  .parola, .parola.tre, .parola.quattro { --f: min(calc((100vw - 2 * var(--margine)) / 1.53), calc((100svh - 330 * var(--t)) / 3)); font-size: var(--f); line-height: var(--riga); text-align: left; left: calc(var(--margine) - .03em); top: calc(50% + 78 * var(--t)); }
+  .parola.tre { --f: min(calc((100vw - 2 * var(--margine)) / 2.2), calc((100svh - 330 * var(--t)) / 2.27)); }
+  .parola.quattro { --f: min(calc((100vw - 2 * var(--margine)) / 2.36), calc((100svh - 330 * var(--t)) / 2.27)); }
+  .parola .sil { display: block; }
+}
+/* tavoletta in piedi: COLA / TURA, altrimenti la colonna resta stretta */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .parola:not(.tre, .quattro) { --f: min(calc((100vw - 2 * var(--margine)) / 2.88), calc((100svh - 330 * var(--t)) / 1.5)); }
+  .parola:not(.tre, .quattro) .sil { display: inline; }
+  .parola:not(.tre, .quattro) .sil:nth-child(2)::after { content: "\A"; white-space: pre; }
+}
+@media (max-width: 350px) { .testo p { max-width: calc(100vw - 2 * var(--margine) - 96px); } .testo br { display: none; } }
+/* telefono sdraiato: la parola scende sotto alla pillola */
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) { .parola { top: 63%; } }
+
+/* senza WebGL la parola è già piena d'inchiostro */
+.asciutto .parola { color: transparent; background: url("media/inchiostro.webp") center / 100vw auto; -webkit-background-clip: text; background-clip: text; }
+.asciutto #gl, .asciutto .aiuto { display: none; }
+html:not(.js) #gl { display: none; }
