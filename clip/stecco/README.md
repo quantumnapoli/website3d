@@ -13,3 +13,5 @@ Testi piccoli: Instrument Sans (OFL).
 ## File
 
 `stecco-orizzontale.mp4` (1920×1080) e `stecco-verticale.mp4` (1080×1920): 5 secondi, 30 fps, senza audio.
+
+Prima del montaggio, `ripulisci.py` toglie dai fotogrammi lo zuccherino che resta sospeso accanto al morso.
