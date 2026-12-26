@@ -18,14 +18,32 @@ a:focus-visible,video:focus-visible{outline:3px solid #3f14ff;outline-offset:3px
 .reel video{flex:0 1 400px;min-width:0;aspect-ratio:9/16}
 .reel div{flex:1 1 300px;max-width:520px}
 h3{font-size:17px;margin:32px 0 6px}
-#post{white-space:pre-line}
+.post{white-space:pre-line}
 button{font:600 17px S,system-ui,sans-serif;color:#fff;background:#2438d9;border:0;border-radius:99px;padding:13px 24px;margin-top:20px;cursor:pointer}
 button:hover{background:#1a2ab0}
 button:focus-visible{outline:3px solid #ff304f;outline-offset:3px}
 </style>
 </head>
 <body>
-<h1>Reel pronto da pubblicare</h1>
+<h1>Reel pronti da pubblicare</h1>
+<section class="reel">
+<video src="TwoButtons_Tuffo_9x16.mp4" poster="TwoButtons_Tuffo_9x16-copertina.jpg" playsinline controls preload="metadata" aria-label="Reel Two Buttons, sei prodotti in cui ci si tuffa"></video>
+<div>
+<h2>Nuovo: sei prodotti, 19 secondi</h2>
+<p>Ha la musica: fallo partire con l’audio acceso.</p>
+<a href="TwoButtons_Tuffo_9x16.mp4" download>Scarica il reel</a><a href="TwoButtons_Tuffo_9x16-copertina.jpg" download>Scarica la copertina</a>
+<h3>Testo del post</h3>
+<p class="post" id="post2">Un orologio, una fotocamera, sei gelati, una lampada, una poltrona, uno skate.
+Tocchi il prodotto e ci entri dentro. Ognuno di questi è un sito.
+
+Sono idee nostre, con marchi inventati. Il prossimo prodotto può essere il tuo.
+
+Commenta «PRODOTTO» e ti mando il link.
+
+#sitiweb #webdesign #3d #ecommerce #design</p>
+<button class="copia" type="button">Copia il testo</button>
+</div>
+</section>
 <section class="reel">
 <video src="TwoButtons_Prodotti_9x16.mp4" poster="TwoButtons_Prodotti_9x16-copertina.jpg" playsinline controls preload="metadata" aria-label="Reel Two Buttons, quattro siti di prodotto"></video>
 <div>
@@ -33,7 +51,7 @@ button:focus-visible{outline:3px solid #ff304f;outline-offset:3px}
 <p>Ha la musica: fallo partire con l’audio acceso.</p>
 <a href="TwoButtons_Prodotti_9x16.mp4" download>Scarica il reel</a><a href="TwoButtons_Prodotti_9x16-copertina.jpg" download>Scarica la copertina</a>
 <h3>Testo del post</h3>
-<p id="post">Scarpe, profumo, occhiali, cuffie.
+<p class="post" id="post">Scarpe, profumo, occhiali, cuffie.
 Quattro siti in cui il prodotto si muove, si colora e risponde al dito.
 
 Sono idee nostre, con marchi inventati. Il prossimo prodotto può essere il tuo.
@@ -41,7 +59,7 @@ Sono idee nostre, con marchi inventati. Il prossimo prodotto può essere il tuo.
 Commenta «PRODOTTO» e ti mando il link.
 
 #sitiweb #webdesign #3d #ecommerce #design</p>
-<button id="copia" type="button">Copia il testo</button>
+<button class="copia" type="button">Copia il testo</button>
 </div>
 </section>
 <h1>Clip di prodotto, 5 secondi l’una</h1>
@@ -62,8 +80,7 @@ const CLIP=[
 document.getElementById('m').innerHTML=CLIP.map(c=>`<article><video src="${c.s}-orizzontale.mp4" poster="${c.s}.jpg" muted loop playsinline controls preload="metadata" aria-label="${c.n}, ${c.d}"></video><h2>${c.n}</h2><p>${c.d}</p><a href="${c.s}-orizzontale.mp4" download>Scarica orizzontale</a><a href="${c.s}-verticale.mp4" download>Scarica verticale</a></article>`).join('')
 const o=new IntersectionObserver(v=>v.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.4})
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('main video').forEach(v=>o.observe(v))
-const b=document.getElementById('copia'),x=document.getElementById('post')
-b.onclick=async()=>{try{await navigator.clipboard.writeText(x.textContent);b.textContent='Copiato'}catch{getSelection().selectAllChildren(x);b.textContent='Selezionato: ora copialo'}setTimeout(()=>b.textContent='Copia il testo',2500)}
+document.querySelectorAll('.copia').forEach(b=>{const x=b.parentElement.querySelector('.post');b.onclick=async()=>{try{await navigator.clipboard.writeText(x.textContent);b.textContent='Copiato'}catch{getSelection().selectAllChildren(x);b.textContent='Selezionato: ora copialo'}setTimeout(()=>b.textContent='Copia il testo',2200)}})
 </script>
 </body>
 </html>

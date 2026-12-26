@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="node_modules/@fontsource/outfit/500.css"><link rel="stylesheet" href="node_modules/@fontsource/outfit/700.css">
+<body style="margin:0;background:#000"><script type="module">
+// Reel Two Buttons "Il tuffo": un bottone si posa sulla parte tonda del prodotto, fa clic e ci si tuffa nel foro, dentro il sito successivo.
+// Ogni fotogramma e' una funzione del tempo. b = battute (118 al minuto). Coordinate dei siti: fotogrammi 1920x1640 (vedi estrai.py)
+const W=1080,H=1920,BLU='#2438d9',ROSSO='#ff304f',NOTTE=[12,13,20],CREMA=[247,242,234],B=60/118,FINE=37.5,PIENO=1115,IW=1920,IH=1638;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pr=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u,lmix=(a,b,u)=>a*Math.pow(b/a,u),ss=u=>u*u*(3-2*u),inn=u=>u**3,out=u=>1-(1-u)**3,out5=u=>1-(1-u)**5,io=u=>u<.5?4*u**3:1-4*(1-u)**3,back=(u,s=1.7)=>1+(s+1)*(u-1)**3+s*(u-1)**2,molla=(t,f=3,d=7)=>t<0?0:Math.exp(-d*t)*Math.sin(f*6.283*t);
+const tr=(K,x)=>{if(x<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(x<=K[i][0])return mix(K[i-1][1],K[i][1],(x-K[i-1][0])/(K[i][0]-K[i-1][0]));return K.at(-1)[1]};
+const tela=document.createElement('canvas');tela.width=W;tela.height=H;document.body.append(tela);const x=tela.getContext('2d'),fuori=new OffscreenCanvas(W,H),g=fuori.getContext('2d');g.imageSmoothingQuality='high';
+// t: battuta -> secondo della clip. v: battuta -> centro e ingrandimento della vista. m: punto tondo su cui si posa il bottone
+const PRIMA={
+ attimo:{t:[[0,2.47],[.8,2.72],[1.35,3.3],[2,3.72],[3.2,4.1]],cx:[[0,905],[1.2,860],[2,930]],cy:[[0,832],[1.35,832],[2,826]],z:[[0,1.76],[1.35,1.74],[2,1.42]],m:[928,826],K:2,c:'o-red'},
+ flash:{t:[[2,.4],[3,.72],[4,1.88],[5.1,2]],cx:[[2,960]],cy:[[2,860]],z:[[3,1.4],[4,1.5]],m:[966,1070],K:4,c:'o-blue'},
+ stecco:{t:[[4,1.95],[5,2.15],[7,3.33],[8.1,3.6]],cx:[[4.8,800],[5.4,830],[6.8,1534]],cy:[[4,820]],z:[[5,1.4],[7,1.46]],m:[1690,690],K:7,c:'o-blue'},
+ lucciola:{t:[[7,1.75],[8,1.93],[9,2.72],[10,3.1]],cx:[[7,960]],cy:[[7,716],[8,700]],z:[[8,1.56],[9,1.63]],m:[960,950],K:9,c:'o-red'},
+ girotondo:{t:[[9,2.12],[10,2.4],[11,3.33],[12,3.6]],cx:[[9,955]],cy:[[9,850],[9.6,850],[9.95,722],[10.4,722],[11,850]],z:[[9.6,1.3],[9.95,1.52],[10.4,1.5],[11,1.3]],m:[950,1000],K:11,c:'o-blue'},
+ ollie:{t:[[11,.3],[12,.55],[12.9,1.15],[13.25,1.9],[14.25,2.4]],cx:[[11,950],[13,960],[14,1000]],cy:[[11,800]],z:[[12,1.36],[14.3,1.5]]}};
+const ORD=['attimo','flash','stecco','lucciola','girotondo','ollie'];
+// K = battuta in cui si gonfia a tutto schermo; prima si vede solo nel tondo (il salto di tempo cade mentre e' coperto da un altro sito)
+const DOPO={
+ stecco:{t:[[16,3.62],[18,3.84],[19,4.12],[20,4.6]],cx:[[16,1500],[18,1480]],cy:[[16,740]],z:[[18,1.46],[20,1.6]],K:18,p:[1,0]},
+ flash:{t:[[16,4.2],[19.4,4.7],[19.41,3.0],[20,3.1],[21,3.95],[22,4.7]],cx:[[16,955]],cy:[[16,815]],z:[[20,1.42],[22,1.5]],K:20,p:[0,1]},
+ ollie:{t:[[16,4.0],[21.4,4.6],[21.41,2.95],[22,3.0],[22.8,3.42],[24,4.4]],cx:[[16,1330],[21.4,1330],[21.41,1240],[22,1240],[24,1330]],cy:[[16,800]],z:[[22,1.4],[24,1.5]],K:22,p:[1,2]},
+ girotondo:{t:[[16,3.5],[23.4,4.4],[23.41,.3],[24,.33],[25.5,1.0]],cx:[[16,960],[23.4,960],[23.41,935],[24,960],[24.5,1015],[25.2,975]],cy:[[16,850]],z:[[24,1.3],[25,1.22]],K:24,p:[0,0]},
+ lucciola:{t:[[16,3.0],[25,3.6],[25.01,2.05],[25.5,2.15],[26.7,2.95],[29,3.6]],cx:[[16,960]],cy:[[16,705]],z:[[25.5,1.6],[27,1.66]],K:25.5,p:[1,1]},
+ attimo:{t:[[16,3.9],[26.4,4.5],[26.41,.44],[27,.5],[28,1.0],[31,1.7]],cx:[[16,930]],cy:[[16,826]],z:[[27,1.42],[28,1.5]],K:27,p:[0,2]}};
+const FILA=['stecco','flash','ollie','girotondo','lucciola','attimo'];
+const memo=new Map(),li=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('manca '+s));i.src=s});
+const foto=async(s,t)=>{const k=`f/${s}/${String(cl(Math.round(t*30),0,149)).padStart(3,'0')}.jpg`;if(!memo.has(k)){memo.set(k,await li(k));if(memo.size>24)memo.delete(memo.keys().next().value)}return memo.get(k)};
+const LJ=await(await fetch('logo.json')).json(),LG=LJ.map(([n,d])=>({n,p:new Path2D(d)}));
+const centro=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',LJ.find(l=>l[0]===n)[1]);s.append(e);document.body.append(s);const q=e.getBBox();s.remove();return[q.x+q.width/2,q.y+q.height/2,q.width/2]};
+const CEN={'o-red':centro('o-red'),'o-blue':centro('o-blue')},K=850/540,X0=W/2-600*K,Y0=790-697*K,FORO=.39;
+const col=n=>n==='o-red'?ROSSO:BLU,rgb=(a,b,u)=>`rgb(${a.map((v,i)=>Math.round(mix(v,b[i],u))).join()})`;
+const bottone=(c,n,X,Y,r,a=1,alto=0)=>{if(r<=0||a<=0)return;const q=CEN[n],s=r/q[2];c.save();c.globalAlpha=a;if(alto>0){c.shadowColor='rgba(8,6,24,.42)';c.shadowBlur=26+90*alto;c.shadowOffsetX=30*alto;c.shadowOffsetY=16+120*alto}c.translate(X,Y);c.scale(s,s);c.translate(-q[0],-q[1]);c.fillStyle=col(n);c.fill(LG.find(l=>l.n===n).p,'evenodd');c.restore()};
+// disegna il sito con (cx,cy) al centro (X,Y) dello schermo
+const sito=(c,im,cx,cy,z,X=W/2,Y=H/2)=>c.drawImage(im,X-cx*z,Y-cy*z,IW*z,IH*z);
+const vista=(D,b)=>{const z=tr(D.z,b);return[cl(tr(D.cx,b),W/2/z,IW-W/2/z),cl(tr(D.cy,b),H/2/z,IH-H/2/z),z]};
+const tondo=(c,X,Y,r)=>{c.beginPath();c.arc(X,Y,Math.max(0,r),0,7);c.clip()};
+const R0=235,DA=.22,A=1.02;                       // raggio del bottone posato; il tuffo dura da K+DA a K+A
+function tuffi(c,b,F){ let i=ORD.findIndex((s,k)=>k===5||b<PRIMA[s].K+A);const s=ORD[i],D=PRIMA[s];let[cx,cy,z]=vista(D,b);
+  if(!D.K||b<D.K-.5){const colpo=i?1+.035*Math.exp(-5*(b-PRIMA[ORD[i-1]].K-A)):1;sito(c,F[s],cx,cy,z*colpo);return}
+  const u=pr(b,D.K+DA,D.K+A),w=ss(u)*.35+u*u*.65,top=PIENO/FORO,preso=b>=D.K,scossa=1-.03*molla((b-D.K)*B,4,9);
+  const r=preso?lmix(R0,top,w)*(1+.16*molla((b-D.K)*B,4.5,11)*(1-u)):R0*mix(1.75,1,pr(b,D.K-.5,D.K));
+  const zz=z*scossa*(r>R0&&preso?lmix(R0,top,w)/R0:1),k=ss(cl(u*1.5));cx=mix(cx,D.m[0],k);cy=mix(cy,D.m[1],k);
+  cx=cl(cx,W/2/zz,IW-W/2/zz);cy=cl(cy,H/2/zz,IH-H/2/zz);sito(c,F[s],cx,cy,zz);
+  const cad=preso?1:Math.pow(pr(b,D.K-.5,D.K),1.7),X=W/2+(D.m[0]-cx)*zz,Y=mix(-480,H/2+(D.m[1]-cy)*zz,cad);
+  if(preso){const n=ORD[i+1],[nx,ny,nz]=vista(PRIMA[n],b),h=r*.47,q=r*FORO/PIENO;c.save();tondo(c,X,Y,h);const zq=nz*q*(1+.035*q),piu=Math.max(1,Math.min(h,980)/(zq*Math.min(ny,IH-ny)),Math.min(h,980)/(zq*Math.min(nx,IW-nx)));sito(c,F[n],nx,ny,zq*piu,X,Y);c.restore()}
+  const alto=preso?.02:pr(b,D.K,D.K-.5);bottone(c,D.c,X,Y,r,1,r>1500?0:alto) }
+const posto=p=>[p[0]?797:283,960+(p[1]-1)*566];
+function griglia(c,b,F){ c.fillStyle=rgb(CREMA,CREMA,0);c.fillRect(0,0,W,H);const nt=pr(b,29.5,30.4);if(nt>0){c.fillStyle=rgb(NOTTE,NOTTE,0);c.beginPath();c.arc(W/2,H/2,1150*io(nt),0,7);c.fill()}
+  const polso=1+.05*Math.exp(-4*(b%1)),RG=236,v=b>=29.4?io(pr(b,29.5,30.8)):0,ordine=[...FILA];
+  // chi e' a tutto schermo adesso
+  const att=b<28?FILA.findLast(s=>b>=DOPO[s].K):(b<28.8?'attimo':null),cresc=s=>b<28?out5(pr(b,DOPO[s].K,DOPO[s].K+.75)):1-io(pr(b,28,28.75));
+  const prec=att&&b<28&&b<DOPO[att].K+.75?FILA[FILA.indexOf(att)-1]:null;
+  for(const a of [prec,att])if(a){ordine.splice(ordine.indexOf(a),1);ordine.push(a)}
+  for(const s of ordine){const D=DOPO[s];let u=s===att?cresc(s):s===prec?1:0;if(att&&s!==att&&s!==prec&&b<28&&(b>DOPO[att].K+.75||prec))continue;
+    const n=D.p[0]?'o-red':'o-blue',[gx,gy]=posto(D.p),l=D.p[0]?1:-1,rit=(D.p[1]===1?0:.12),e=out5(pr(b,16+rit,17.1+rit));
+    let X=mix(W/2+l*165,gx,e),Y=mix(H/2,gy,e),r=mix(205,RG*polso,e);
+    X=mix(X,W/2,u);Y=mix(Y,H/2,u);r=lmix(r,1190,u);
+    if(v>0){const q=[X0+CEN[n][0]*K,Y0+CEN[n][1]*K,CEN[n][2]*K],giro=v*Math.PI*2,m=1-v,dx=gx-W/2,dy=gy-H/2;X=mix(W/2+(dx*Math.cos(giro)-dy*Math.sin(giro))*mix(1,.55,v),q[0],v);Y=mix(H/2+(dx*Math.sin(giro)+dy*Math.cos(giro))*mix(1,.55,v),q[1],v);r=mix(RG,q[2],v)}
+    const [cx,cy,z]=vista(D,b),zz=lmix(z*.42,z*1.03,u),bordo=mix(26,90,Math.sin(u*Math.PI/2)),mostra=ss(pr(b,16.1+rit,16.6+rit))*(1-ss(pr(b,29.6,30.2)));
+    c.save();c.shadowColor='rgba(12,13,20,.3)';c.shadowBlur=40;c.shadowOffsetY=18;c.fillStyle=col(n);c.beginPath();c.arc(X,Y,Math.max(0,r),0,7);if(v<.98)c.fill();c.restore();
+    if(mostra>0){c.save();c.globalAlpha=mostra;tondo(c,X,Y,r-bordo*(u>=1?0:1));sito(c,F[s],cx,cy,zz,X,Y);c.restore()} } }
+function disegna(c,b,F){ c.globalAlpha=1;
+  if(b<14.45){tuffi(c,b,F);return}
+  if(b<16){ // il blu che ha riempito lo schermo si chiude e diventa il bottone blu; il rosso gli salta accanto
+    c.fillStyle=rgb(CREMA,CREMA,0);c.fillRect(0,0,W,H);const u=out5(pr(b,14.45,15.15)),e=back(pr(b,14.95,15.35),2.2),p=1-.2*ss(pr(b,15.66,15.95)),X=mix(W/2,W/2-165,io(pr(b,14.6,15.15))),r=lmix(1250,205,u);
+    const m=pr(b,14.45,14.9);if(m<1){c.fillStyle=rgb([66,54,240],[36,56,217],m);c.beginPath();c.arc(X,H/2,r,0,7);c.fill()}
+    if(m>=1)bottone(c,'o-blue',X,H/2,r*p,1,.05);if(m>.5&&m<1){c.fillStyle=rgb(CREMA,CREMA,0);c.beginPath();c.arc(X,H/2,r*FORO*ss(pr(m,.5,1)),0,7);c.fill()}
+    bottone(c,'o-red',W/2+165,H/2,205*e*p,1,.05);return}
+  if(b<30.8){griglia(c,b,F);if(b<16.5){const a=1-ss(pr(b,16,16.4)),k=1+.25*out(pr(b,16,16.4));bottone(c,'o-red',W/2+165*k,H/2,205*k,a);bottone(c,'o-blue',W/2-165*k,H/2,205*k,a)}if(b>29.7)testo(c,b);return}
+  c.fillStyle=rgb(NOTTE,NOTTE,0);c.fillRect(0,0,W,H);testo(c,b) }
+function testo(c,b){ const z=1+.022*pr(b,31.5,FINE);
+  const lum=ss(pr(b,30.4,31.6));for(const[k,X,Y]of[['36,56,217',90,1500],['255,48,79',1000,380]]){const q=c.createRadialGradient(X,Y,0,X,Y,900);q.addColorStop(0,`rgba(${k},${.42*lum})`);q.addColorStop(1,`rgba(${k},0)`);c.fillStyle=q;c.fillRect(0,0,W,H)}
+  c.save();c.translate(W/2,900);c.scale(z,z);c.translate(-W/2,-900);const a=out(pr(b,30.3,31.1)),d=out(pr(b,30.6,31.4));
+  c.fillStyle='#fff';for(const l of LG)if(!l.n.startsWith('o-')){const su=l.n==='T'||l.n==='w',m=su?a:d;c.save();c.globalAlpha=m;c.translate(X0-(su?70*(1-m):0),Y0+(su?0:60*(1-m)));c.scale(K,K);c.fill(l.p,'evenodd');c.restore()}
+  if(b>=30.6)for(const n of['o-red','o-blue'])bottone(c,n,X0+CEN[n][0]*K,Y0+CEN[n][1]*K,CEN[n][2]*K*(1+.16*molla((b-30.8)*B,3,8)),pr(b,30.6,30.8));
+  const e=pr(b,31.9,32.6);if(e>0){c.save();c.translate(W/2,1215);const t=back(e)*(1-.05*molla((b-36)*B,3,9));c.scale(t,t);c.font='700 60px Outfit';c.textAlign='center';const s='Commenta «PRODOTTO»',m=c.measureText(s).width+112;c.fillStyle=ROSSO;c.beginPath();c.roundRect(-m/2,-72,m,144,72);c.fill();c.fillStyle='#fff';c.fillText(s,0,21);c.restore()}
+  c.globalAlpha=out(pr(b,32.6,33.3));c.font='500 48px Outfit';c.textAlign='center';c.fillStyle='#fff';c.fillText('e ti mando il link',W/2,1372);c.restore() }
+window.TOTALE=Math.round(FINE*B*30);
+window.frame=async(n,camp=5)=>{const F={},b0=n/30/B+1e-4;
+  if(b0<14.6){for(let i=0;i<6;i++){const s=ORD[i],D=PRIMA[s],a=i?PRIMA[ORD[i-1]].K:0,z=D.K?D.K+A:15;if(b0>=a-.1&&b0<=z+.1)F[s]=await foto(s,tr(D.t,b0))}}
+  else if(b0>=15.8&&b0<30.9)for(const s of FILA)F[s]=await foto(s,tr(DOPO[s].t,b0));
+  for(let k=0;k<camp;k++){g.setTransform(1,0,0,1,0,0);disegna(g,b0+(k/camp)*.5/30/B,F);x.globalAlpha=1/(k+1);x.drawImage(fuori,0,0)}x.globalAlpha=1;return tela.toDataURL('image/jpeg',.95)};
+await Promise.all([document.fonts.load('700 62px Outfit'),document.fonts.load('500 48px Outfit')]);window.pronto=true;
+</script>
