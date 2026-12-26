@@ -8,3 +8,7 @@ da petrolio e verde acqua a rosa, ciliegia e burro. Marchio di fantasia.
 
 Licenza Envato, progetto «Clip prodotto lampada» (file originale non incluso nella repo): carattere «Noira» di waywee_creative.
 Testi piccoli: Instrument Sans (OFL).
+
+## File
+
+`lucciola-orizzontale.mp4` (1920×1080) e `lucciola-verticale.mp4` (1080×1920): 5 secondi, 30 fps, senza audio.
