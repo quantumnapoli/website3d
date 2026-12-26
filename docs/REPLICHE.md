@@ -3,6 +3,8 @@
 Richiesta: *"io ti dico quale voglio replicare e tu li replichi uguali […] la differenza sta anche nel design"*.
 
 **Regola.** Uguali per impaginazione, misure, caratteri, colori, tempi ed effetto. Nostri: nome, testi, personaggi, immagini, codice.
+**I soggetti devono essere altri**, non varianti di quelli del riferimento (correzione del committente sul n. 306): restano uguali la
+qualità dell'immagine, lo sfondo a tinta unica, la posa e i tempi.
 Nella repo non entrano file, testi o nomi presi dai riferimenti. I numeri sono quelli della pagina di selezione.
 
 **Metodo.** Fotogrammi alla misura originale → misure in pixel → pagina in unità `--u` → confronto affiancato fino a farli combaciare →
@@ -23,7 +25,7 @@ telefono → prove. Il primo giro è `sites/vetrovivo/`.
 | 80 | Good Fox Hover | il mouse cambia la volpe bianca in nera | codice + 2 immagini allineate | da fare |
 | 91 | Mk Consulting Hero | anello d'acciaio appeso che oscilla | codice + 2 immagini | da fare |
 | 116 | Agent Crew | aereo illustrato, passeggeri ai finestrini | codice + illustrazioni | da fare |
-| 306 | Lena Varga Hero | tre personaggi su una ruota di pannelli | codice + 6 immagini + 3 clip | impostazione da fare |
+| 306 | Lena Varga Hero | tre personaggi su una ruota di pannelli | codice + 6 immagini + 6 clip | **fatto**: `sites/bottegatonda/` |
 | 37 | Obsidian | donna alata che gira con lo scroll | codice + 1 immagine + 1 clip | da fare |
 | 49 | Scroll Landing | ripresa a schermo intero guidata dallo scroll | codice + 1 clip | da fare |
 | 63 | Ascend | tubo di vetro con liquido ambra | codice + 1 clip | da fare |

@@ -912,6 +912,20 @@
         "#e8e8e8",
         "#3f9bff"
       ]
+    },
+    {
+      "slug": "bottegatonda",
+      "name": "Bottega Tonda",
+      "sector": "design",
+      "collection": "repliche",
+      "status": "wip",
+      "category": "Creative",
+      "concept": "Tre personaggi in 3D su una ruota di pannelli colorati: a ogni scatto di scroll il pannello gira, il personaggio si volta e ne entra un altro con il suo colore.",
+      "colors": [
+        "#d7351e",
+        "#6228cb",
+        "#d57b0c"
+      ]
     }
   ]
 }

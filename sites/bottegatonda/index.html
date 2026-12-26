@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bottega Tonda, personaggi in 3D fatti uno per uno</title>
+  <meta name="claude:search" content="Hero in 3D per uno studio di personaggi di fantasia: una nonna in scooter volante, un palombaro pieno di fiori e un robot stereo sui pattini. A ogni scatto di scroll il pannello gira come una ruota, il personaggio si volta e ne entra un altro con il suo colore.">
+  <meta name="description" content="Bottega Tonda è uno studio di fantasia che fa personaggi in 3D: tre figure, tre colori, una ruota che le fa entrare e uscire.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#d7351e">
+  <meta property="og:title" content="Bottega Tonda, personaggi in 3D fatti uno per uno">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23d7351e'/><circle cx='32' cy='32' r='11' fill='white'/></svg>">
+  <link rel="preload" href="media/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main class="pista" id="inizio">
+    <div class="scena" data-quadro="0">
+      <div class="riserva" aria-hidden="true"><img src="media/nonna.webp" alt="" fetchpriority="high"></div>
+      <canvas id="gl" aria-hidden="true"></canvas>
+
+      <header class="testata">
+        <a class="marchio" href="#inizio" data-vai="0">Bottega<br>Tonda</a>
+        <i class="tratto" aria-hidden="true"></i>
+        <button class="voce contatti" type="button" data-scheda="contatti">Contatti</button>
+        <button class="voce chi" type="button" data-scheda="chi">Chi siamo</button>
+        <button class="icona suono" type="button" aria-pressed="false" aria-label="Suono dei passaggi"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.6 14 1v10.2a2.3 2.3 0 1 1-1.5-2.100V4.600L6.5 5.700v7a2.3 2.3 0 1 1-1.5-2.100z"/></svg></button>
+        <button class="icona parla" type="button" data-scheda="contatti" aria-label="Scrivici"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.400c4 0 7 2.6 7 6s-3 6-7 6c-.9 0-1.7-.1-2.5-.35L1.7 14.600l1-3A5.5 5.5 0 0 1 1 7.400c0-3.4 3-6 7-6z"/></svg></button>
+      </header>
+
+      <p class="nota sinistra">Personaggi in 3D<br>fatti uno per uno</p>
+      <button class="freccia" type="button" data-passo="1" aria-label="Personaggio successivo"><svg viewBox="0 0 46 24" aria-hidden="true"><path d="M1 12h43M33.5 1.5 44 12 33.5 22.5"/></svg></button>
+      <p class="nota destra">Modelli, luce<br>e faccia tosta!</p>
+
+      <p class="piccolo conta"><span id="quale">01</span> / 03</p>
+      <p class="piccolo mestiere">Modello, trama, luce</p>
+      <div class="titoli">
+        <h1 class="titolo"><span class="linea">Nonna</span> <span class="linea">Turbo</span></h1>
+        <h2 class="titolo" aria-hidden="true"><span class="linea">Fior</span> <span class="linea">di mare</span></h2>
+        <h2 class="titolo" aria-hidden="true"><span class="linea">Mangia</span> <span class="linea">nastri</span></h2>
+      </div>
+
+      <button class="bollo" type="button" data-passo="1" aria-label="Scorri al prossimo personaggio">
+        <svg viewBox="-49 -49 98 98" aria-hidden="true"><circle r="49" fill="#fff"/><circle r="7.3"/><g class="giro"><path id="arco" d="M0-32a32 32 0 1 1-.01 0" fill="none"/><text textLength="198"><textPath href="#arco" textLength="198">SCORRI • SCORRI • SCORRI • </textPath></text></g></svg>
+      </button>
+    </div>
+  </main>
+
+  <dialog class="scheda" id="chi" aria-labelledby="chi-t">
+    <h2 id="chi-t">Chi siamo</h2>
+    <p>Bottega Tonda è uno studio inventato per questa pagina. I tre personaggi sono originali: nessuno li ha ancora assunti.</p>
+    <button type="button" data-chiudi>Chiudi</button>
+  </dialog>
+  <dialog class="scheda" id="contatti" aria-labelledby="contatti-t">
+    <h2 id="contatti-t">Contatti</h2>
+    <p>Lo studio è di fantasia, quindi qui non risponde nessuno. In un sito vero ci sarebbero email e telefono.</p>
+    <button type="button" data-chiudi>Chiudi</button>
+  </dialog>
+</body>
+</html>
