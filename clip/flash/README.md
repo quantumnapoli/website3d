@@ -9,3 +9,7 @@ Da lilla, inchiostro e rosso arancio a rosso arancio, lilla e panna. Marchio di 
 
 Licenza Envato, progetto «Clip prodotto fotocamera» (file originale non incluso nella repo): carattere «Xion».
 Testi piccoli: Instrument Sans (OFL).
+
+## File
+
+`flash-orizzontale.mp4` (1920×1080) e `flash-verticale.mp4` (1080×1920): 5 secondi, 30 fps, senza audio.
