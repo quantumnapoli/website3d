@@ -13,3 +13,5 @@ Testi piccoli: Instrument Sans (OFL).
 ## File
 
 `attimo-orizzontale.mp4` (1920×1080) e `attimo-verticale.mp4` (1080×1920): 5 secondi, 30 fps, senza audio.
+
+Prima del montaggio i fotogrammi passano da `py/rifila.py`, che porta il cinturino fino al bordo basso e centra il nome nel finale: il montaggio parte da `out/F2`, non da `out/F`.
