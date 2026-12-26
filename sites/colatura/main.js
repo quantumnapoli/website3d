@@ -226,15 +226,17 @@ function giro() {
 async function parti() {
   if (!motore) { radice.classList.add('asciutto'); gsap.ticker.add(marea); return; }
   await Promise.all([document.fonts.load('900 100px Inter', 'COLATURBSIV'), document.fonts.load('400 16px Inter')]).catch(() => {});
-  misura(); posa();
+  misura(); posa(); prime = forma();
   const meta = quadri.findIndex((q) => q.id && '#' + q.id === location.hash); if (meta > 0) scrollTo(0, traguardo(meta)); // link diretto a una schermata
   try { await carica(0); } catch (e) { console.warn('Colatura: inchiostro non caricato,', e.message); radice.classList.add('asciutto'); return; }
   radice.classList.add('liquido'); gsap.ticker.add(giro); gsap.ticker.lagSmoothing(0);
   carica(1).then(() => carica(2)).catch((e) => console.warn('Colatura: schermata senza colori,', e.message));
 }
 const posa = () => { for (const b of bagnabili) { const r = b.getBoundingClientRect(); b.centro = (r.top + r.height / 2) / u; } };
-let attesa = 0;
-addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(() => { if (motore) { misura(); posa(); } ScrollTrigger.refresh(); }, 120); });
+// sul telefono la barra del browser cambia solo l'altezza visibile: la tela resta com'è e non si tocca niente
+let attesa = 0, prime = '';
+const forma = () => [tela.clientWidth, tela.clientHeight, $('.scena').clientHeight, devicePixelRatio].join();
+addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(() => { const f = forma(); if (f === prime) return; prime = f; if (motore) misura(); posa(); }, 120); });
 tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); radice.classList.remove('liquido'); });
 tela.addEventListener('webglcontextrestored', async () => { motore.ripristina(); misura(); await carica(0); radice.classList.add('liquido'); await carica(1); await carica(2); });
 parti();
