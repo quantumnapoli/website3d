@@ -940,6 +940,20 @@
         "#0c0c0c",
         "#f5058c"
       ]
+    },
+    {
+      "slug": "mazzo",
+      "name": "Mazzo",
+      "sector": "design",
+      "collection": "repliche",
+      "status": "wip",
+      "category": "Creative",
+      "concept": "Nove manifesti di fantasia su carte in 3D: nascono dal buio a spirale, si aprono a ventaglio e si stendono in una griglia inclinata da cui pescare una carta.",
+      "colors": [
+        "#0b0b0b",
+        "#ececea",
+        "#0d49f2"
+      ]
     }
   ]
 }

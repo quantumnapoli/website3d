@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<!-- I nove manifesti di Mazzo: le immagini vengono dalle scene in questa cartella, i testi sono qui. Si fotografano con componi.cjs -->
+<style>
+  @font-face { font-family: Archivo; src: url(caratteri/archivo.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: Bodoni; src: url(caratteri/bodoni.woff2); font-weight: 400 900; }
+  @font-face { font-family: Unbounded; src: url(caratteri/unbounded.woff2); font-weight: 200 900; }
+  @font-face { font-family: Bagel; src: url(caratteri/bagel.woff2); }
+  @font-face { font-family: Instrument; src: url(caratteri/instrument.woff2); }
+  @font-face { font-family: InstrumentC; src: url(caratteri/instrument-i.woff2); }
+  @font-face { font-family: Syne; src: url(caratteri/syne.woff2); font-weight: 400 800; }
+  @font-face { font-family: Bricolage; src: url(caratteri/bricolage.woff2); font-weight: 200 800; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #333; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; width: 2300px; }
+  article { position: relative; width: 720px; height: 900px; overflow: hidden; font-family: Archivo; line-height: 1; }
+  article > * { position: absolute; }
+  img { display: block; width: 100%; }
+  .pieno { inset: 0; height: 100%; object-fit: cover; }
+
+  #tuffo { background: #ff3a1c; color: #fff; }
+  #tuffo h2 { font: 900 252px/.78 Archivo; font-stretch: 62%; letter-spacing: -.035em; left: 30px; top: 40px; white-space: nowrap; transform-origin: 0 0; transform: scaleX(1.21); }
+  #tuffo img { left: 14px; top: 34px; width: 692px; -webkit-mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); }
+  #tuffo .giu { left: 36px; bottom: 34px; font: 700 27px/1.12 Archivo; letter-spacing: -.02em; }
+  #tuffo .des { left: auto; right: 36px; text-align: right; }
+
+  #pesce { background: #c6f135; color: #14210a; }
+  #pesce h2 { font: 400 205px/.76 Bagel; letter-spacing: -.055em; left: 28px; top: 36px; }
+  #pesce h2 + h2 { top: auto; bottom: 74px; left: auto; right: 30px; font-size: 172px; }
+  #pesce img { left: 0; top: 10px; }
+  #pesce p { font: 700 25px/1.12 Bricolage; letter-spacing: -.02em; left: 38px; bottom: 30px; }
+
+  #terre h2 { font: 400 250px/.8 InstrumentC; letter-spacing: -.055em; left: 30px; top: 34px; color: #fff3e2; }
+  #terre p { font: 500 25px/1.15 Archivo; letter-spacing: -.015em; right: 38px; top: 48px; text-align: right; color: #fff3e2; }
+
+  #marea { color: #fff; }
+  #marea h2 { font: 700 226px/.8 Bodoni; letter-spacing: -.05em; left: 0; right: 0; text-align: center; top: 66px; transform: scaleY(1.12); }
+  #marea .su { top: 26px; left: 36px; right: 36px; display: flex; justify-content: space-between; font: 600 21px/1 Archivo; letter-spacing: -.01em; }
+  #marea .t { left: 36px; bottom: 38px; width: 250px; font: 500 40px/.98 Bodoni; letter-spacing: -.03em; }
+  #marea .u { right: 36px; bottom: 40px; width: 210px; text-align: right; font: 600 21px/1.18 Archivo; }
+
+  #vetri { color: #1d0f52; }
+  #vetri h2 { font: 800 136px/.8 Syne; letter-spacing: -.065em; left: 30px; top: 26px; }
+  #vetri h2 + h2 { top: auto; bottom: 40px; font-size: 117px; white-space: nowrap; }
+  #vetri p { font: 600 25px/1.12 Archivo; letter-spacing: -.02em; right: 36px; top: 44px; text-align: right; }
+
+  #tono h2 { font: 700 168px/.8 Unbounded; letter-spacing: -.085em; right: 46px; top: 44px; color: #ea4f38; }
+  #tono p { font: 500 25px/1.14 Archivo; letter-spacing: -.02em; color: #4a3d33; left: 40px; bottom: 38px; }
+  #tono .des { left: auto; right: 38px; text-align: right; }
+
+  #dune { background: #fbfaf7; color: #14110f; }
+  #dune .pillola { left: 34px; right: 34px; top: 268px; height: 366px; border-radius: 190px; overflow: hidden; }
+  #dune .pillola img { height: 100%; object-fit: cover; object-position: 50% 62%; }
+  #dune h2 { font: 400 212px/.74 Instrument; letter-spacing: -.065em; left: 28px; top: 50px; }
+  #dune .a, #dune .c { font: 500 25px/1.14 Archivo; letter-spacing: -.02em; right: 40px; text-align: right; }
+  #dune .a { top: 56px; } #dune .c { bottom: 48px; }
+  #dune .b { font: 400 66px/.92 Instrument; letter-spacing: -.04em; left: 36px; bottom: 44px; }
+
+  #ombre { background: #f4f3f0; color: #0d0d0d; }
+  #ombre h2 { font: 900 138px/.78 Archivo; font-stretch: 125%; letter-spacing: -.075em; left: 28px; top: 40px; }
+  #ombre img { object-fit: cover; filter: contrast(1.08); }
+  #ombre .g { left: 34px; top: 282px; width: 392px; height: 584px; }
+  #ombre .p { left: 438px; top: 282px; width: 248px; height: 248px; }
+  #ombre .q { left: 438px; top: 542px; width: 248px; height: 248px; }
+  #ombre p { left: 438px; bottom: 34px; font: 600 23px/1.14 Archivo; letter-spacing: -.02em; }
+
+  #agrumi { background: #1c2cff; color: #fff; }
+  #agrumi h2 { font: 900 214px/.78 Archivo; font-stretch: 62%; letter-spacing: -.045em; left: 26px; top: 40px; transform-origin: 0 0; transform: scaleX(1.05); color: #ffd9b8; }
+  #agrumi h2.sotto { top: auto; bottom: 58px; left: 30px; font-size: 128px; }
+  #agrumi img { left: 0; top: 0; }
+  #agrumi p { font: 700 25px/1.12 Archivo; letter-spacing: -.02em; right: 38px; bottom: 44px; text-align: right; }
+</style>
+<article id="tuffo"><h2>TUFFO</h2><img src="g/tuffo.png"><p class="giu">Vasca comunale<br>di Borgo Finto</p><p class="giu des">Salvagente<br>compreso</p></article>
+<article id="pesce"><h2>pesce</h2><h2>d’aprile</h2><img src="g/pesce.png"><p>Si gonfia, non si mangia</p></article>
+<article id="terre"><img class="pieno" src="g/terre.png"><h2>Terre</h2><p>Vasi al sole,<br>dalle cinque<br>alle sei</p></article>
+<article id="marea"><img class="pieno" src="g/marea.png"><p class="su"><span>Fari e brutto tempo</span><span>n. 3</span></p><h2>Marea</h2><img class="pieno" src="g/marea_faro.png"><p class="t">Chi accende la luce la sera</p><p class="u">Dodici guardiani che non esistono, intervistati</p></article>
+<article id="vetri"><img class="pieno" src="g/vetri.png"><h2>vetri</h2><h2>in bilico</h2><p>Non<br>starnutire</p></article>
+<article id="tono"><img class="pieno" src="g/tono.png"><h2>tono</h2><p>Radio da comodino<br>modello zero</p><p class="des">Una manopola,<br>una stazione</p></article>
+<article id="dune"><h2>Dune</h2><p class="a">Un film<br>senza trama</p><div class="pillola"><img src="g/dune.png"></div><p class="b">Qualcuno ha perso<br>una sfera</p><p class="c">Novanta minuti,<br>quasi tutti di sabbia</p></article>
+<article id="ombre"><h2>OMBRE<br>CORTE</h2><img class="g" src="g/ombre_scala.png"><img class="p" src="g/ombre_sfere.png"><img class="q" src="g/ombre_archi.png"><p>Tre film,<br>zero colori</p></article>
+<article id="agrumi"><h2>AGRUMI</h2><img src="g/agrumi.png"><h2 class="sotto">SABATO</h2><p>Mercato<br>spremuto</p></article>
+</html>

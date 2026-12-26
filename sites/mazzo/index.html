@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mazzo, manifesti che non stanno fermi</title>
+  <meta name="claude:search" content="Hero interattiva in 3D per un mazzo di manifesti di fantasia: le carte nascono dal buio lungo una spirale, scorrendo diventano un ventaglio che gira e poi una griglia inclinata da cui pescare una carta e guardarla da vicino. Fondo nero, titoli chiari, bordi che separano i colori come una lente.">
+  <meta name="description" content="Nove manifesti inventati che girano a spirale, si aprono a ventaglio e si stendono in una griglia. Scorri e pesca una carta.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:title" content="Mazzo, manifesti che non stanno fermi">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f4f4f2'/><rect x='14' y='17' width='22' height='29' rx='4' fill='none' stroke='%230b0b0b' stroke-width='5' transform='rotate(-12 25 31)'/><rect x='28' y='18' width='22' height='29' rx='4' fill='%230b0b0b' transform='rotate(10 39 32)'/></svg>">
+  <link rel="preload" href="media/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main class="pista" id="giro">
+    <div class="scena">
+      <canvas id="gl" role="img" aria-label="Carte con nove manifesti illustrati: girano a spirale, si aprono a ventaglio, si stendono in una griglia inclinata"></canvas>
+
+      <section class="gruppo apertura" aria-label="Il giro">
+        <h1 class="titolo sinistra"><span class="riga">Manifesti</span><span class="riga">stampati</span></h1>
+        <p class="titolo destra"><span class="riga">Ora mettili</span><span class="riga">in <span class="giostrina" data-gira><b>(</b><span class="finestra"><span class="nastro"><span>moto</span><span aria-hidden="true">moto</span></span></span><b>)</b></span></span></p>
+        <p class="nota-1"><span class="maschera"><span class="onda">Nove manifesti fermi da anni</span></span><span class="maschera"><span class="onda">hanno trovato il modo di uscire</span></span><span class="maschera"><span class="onda">di casa e fare due passi.</span></span></p>
+        <p class="nota-2"><span class="maschera"><span class="onda">Scorri piano. La spirale si apre</span></span><span class="maschera"><span class="onda">a ventaglio, poi si stende.</span></span></p>
+        <p class="nota-3"><span class="maschera"><span class="onda">Nessuna carta è truccata</span></span></p>
+      </section>
+
+      <span class="ancora" id="ventaglio"></span>
+
+      <section class="gruppo chiusura" id="tavolo" aria-label="Il tavolo">
+        <h2 class="titolo"><span class="riga">Mescola,</span><span class="riga">taglia</span><span class="riga">e pesca</span></h2>
+        <div class="didascalia" aria-live="polite">
+          <p class="nota-1 di-serie"><span class="maschera"><span class="onda">Nove disegni inventati, ripetuti</span></span><span class="maschera"><span class="onda">finché il tavolo è pieno.</span></span></p>
+          <p class="nota-2 di-serie"><span class="maschera"><span class="onda">Tocca una carta e viene</span></span><span class="maschera"><span class="onda">a farsi guardare da vicino.</span></span></p>
+          <p class="nota-1 di-scelta"><span class="maschera"><span class="onda scelto"></span></span></p>
+          <p class="nota-2 di-scelta"><span class="maschera"><span class="onda nota"></span></span></p>
+        </div>
+        <button class="pillola pesca" type="button">Pesca una carta <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9.5 1.2 14.3 6l-4.8 4.8"/></svg></button>
+      </section>
+
+      <header class="barra">
+        <a class="marchio" href="#giro" data-vai="0"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15"/><rect class="a" x="14" y="17" width="22" height="29" rx="4" transform="rotate(-12 25 31)"/><rect class="b" x="28" y="18" width="22" height="29" rx="4" transform="rotate(10 39 32)"/></svg>mazzo</a>
+        <nav class="menu" aria-label="Schermate">
+          <a href="#giro" data-vai="0" aria-current="true">Giro</a>
+          <a href="#ventaglio" data-vai="1">Ventaglio</a>
+          <a href="#tavolo" data-vai="2">Tavolo</a>
+        </nav>
+        <div class="comandi">
+          <button class="pausa" type="button">Ferma</button>
+          <button class="pillola mescola" type="button">Mescola <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9.5 1.2 14.3 6l-4.8 4.8"/></svg></button>
+        </div>
+      </header>
+      <div class="righello" aria-hidden="true"></div>
+    </div>
+
+    <!-- senza 3D le carte si guardano qui, ferme -->
+    <ul class="ferme">
+      <li><img src="media/tuffo.webp" width="720" height="900" loading="lazy" alt="Tuffo: un salvagente bianco e blu su fondo rosso"></li>
+      <li><img src="media/pesce.webp" width="720" height="900" loading="lazy" alt="Pesce d'aprile: un pesce gonfiabile rosa metallizzato su fondo lime"></li>
+      <li><img src="media/terre.webp" width="720" height="900" loading="lazy" alt="Terre: tre vasi al sole con l'ombra di una finestra"></li>
+      <li><img src="media/marea.webp" width="720" height="900" loading="lazy" alt="Marea: un faro acceso sugli scogli al tramonto"></li>
+      <li><img src="media/vetri.webp" width="720" height="900" loading="lazy" alt="Vetri: forme di vetro colorato in equilibrio"></li>
+      <li><img src="media/tono.webp" width="720" height="900" loading="lazy" alt="Tono: una radio bianca con la manopola corallo"></li>
+      <li><img src="media/dune.webp" width="720" height="900" loading="lazy" alt="Dune: una sfera a specchio nel deserto"></li>
+      <li><img src="media/ombre.webp" width="720" height="900" loading="lazy" alt="Ombre corte: scala, sfere e archi in bianco e nero"></li>
+      <li><img src="media/agrumi.webp" width="720" height="900" loading="lazy" alt="Agrumi: arance intere e una tagliata su fondo blu"></li>
+    </ul>
+  </main>
+</body>
+</html>
