@@ -1,0 +1,23 @@
+<!doctype html><html lang="it"><meta charset="utf-8">
+<style>
+@font-face{font-family:S;src:url(sans.woff2);font-weight:400 700}
+*{margin:0;box-sizing:border-box}html,body{background:transparent;width:1600px;height:900px;overflow:hidden}
+body{font:600 20px/1.35 S;letter-spacing:-.005em}
+header{position:absolute;left:56px;right:56px;top:38px;display:flex;justify-content:space-between}
+nav{display:flex;gap:38px}h2{font:600 30px/1.14 S;letter-spacing:-.025em}.m{overflow:hidden;display:block;padding-bottom:5px}.m>span{display:block}
+#cur{position:absolute;width:42px;left:0;top:0;filter:drop-shadow(0 3px 5px #0006)}#on{position:absolute;width:60px;height:60px;border-radius:50%;border:4px solid #fff}
+</style>
+<header><h2><span class="m"><span class="r">Lampada da tavolo.</span></span><span class="m"><span class="r">Si accende con un tocco.</span></span></h2><nav id="n"><span>Lampade</span><span>Colori</span><span>Carrello</span></nav></header>
+<div id="on"></div><svg id="cur" viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.2 2.8 6.3 3-1.3-2.8-6.2h6.1z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<script>
+const $=i=>document.getElementById(i),c=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a))),o=x=>1-(1-x)**4,m=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,C1=1.9
+window.posa=s=>{
+  // il colore del testo cambia quando l'onda arriva sul fondale, dietro la scritta
+  const k=c(2.98,3.12,s),M=(a,b)=>Math.round(a+(b-a)*k);document.body.style.color=`rgb(${M(255,122)},${M(246,0)},${M(222,30)})`
+  const v=o(c(.85,1.3,s));$('n').style.opacity=v;$('n').style.transform=`translateY(${-26*(1-v)}px)`
+  document.querySelectorAll('.r').forEach((e,i)=>e.style.transform=`translateY(${118*(1-o(c(.85+i*.1,1.45+i*.1,s)))}%)`)
+  const X=812,Y=640,t=m(c(1.0,1.75,s)),u=m(c(2.3,3.1,s))
+  $('cur').style.opacity=c(.9,1.05,s)*(1-c(2.7,3.0,s));$('cur').style.transform=`translate(${1240+(X-1240)*t+260*u}px,${800+(Y-800)*t-60*Math.sin(t*Math.PI)+140*u}px) scale(${1-.24*Math.sin(Math.PI*c(C1-.1,C1+.12,s))})`
+  const z=c(C1,C1+.5,s);$('on').style.cssText=`left:${X-22}px;top:${Y-22}px;opacity:${z>0?1-z:0};transform:scale(${1+3.4*o(z)})`
+}
+</script></html>
