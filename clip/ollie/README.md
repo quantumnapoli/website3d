@@ -8,3 +8,7 @@ Da rosso, crema e blu a blu, rosa e rosso. Marchio di fantasia.
 
 Licenza Envato, progetto «Clip prodotto skateboard» (file originale non incluso nella repo): carattere «Stucky» di dirtylinestudio.
 Testi piccoli: Instrument Sans (OFL).
+
+## File
+
+`ollie-orizzontale.mp4` (1920×1080) e `ollie-verticale.mp4` (1080×1920): 5 secondi, 30 fps, senza audio.
