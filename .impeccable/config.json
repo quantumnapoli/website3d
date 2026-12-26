@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "files": [
+          "sites/bottegatonda/index.html"
+        ],
+        "createdAt": "2026-12-26T07:01:58.153Z",
+        "reason": "Claude: replica richiesta uguale anche nel disegno (docs/REPLICHE.md), il riferimento n. 306 usa questo disegno di carattere"
       }
     ]
   }

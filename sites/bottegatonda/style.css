@@ -1,6 +1,7 @@
-/* Bottega Tonda. Ogni misura è in --u: un pixel del riferimento, 1440 x 960. */
+/* Bottega Tonda. Ogni misura è in --u: un pixel del riferimento, 1440 x 960.
+   I testi piccoli usano --t, che non scende sotto 1 px: su un portatile basso restano leggibili. */
 @font-face { font-family: Montserrat; src: url(media/montserrat.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --u: min(100vw / 1440, 100svh / 960); --c0: #d7351e; --c1: #6228cb; --c2: #d57b0c; }
+:root { --u: min(100vw / 1440, 100svh / 960); --t: max(var(--u), 1px); --c0: #d7351e; --c1: #6228cb; --c2: #d57b0c; }
 html { background: var(--c0); scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 body { color: #fff; font: 500 calc(16 * var(--u))/1.225 Montserrat, "Helvetica Neue", Arial, sans-serif; }
@@ -26,14 +27,14 @@ p, h1, h2 { margin: 0; }
 
 .testata { inset: 0 0 auto; z-index: 3; }
 button, .marchio { text-transform: uppercase; padding: 0; }
-.marchio { left: calc(104 * var(--u)); top: calc(69 * var(--u)); font: 900 calc(11 * var(--u))/1 Montserrat, sans-serif; letter-spacing: -.01em; text-decoration: none; }
-.tratto { left: calc(181 * var(--u)); top: calc(79 * var(--u)); width: calc(32 * var(--u)); height: max(1px, 2 * var(--u)); background: #fff; }
-.voce { top: calc(74 * var(--u)); font: 500 calc(12 * var(--u))/1 Montserrat, sans-serif; white-space: nowrap; }
-.contatti { left: calc(233 * var(--u)); }
+.marchio { left: calc(104 * var(--u)); top: calc(80 * var(--u) - 11 * var(--t)); font: 900 calc(11 * var(--t))/1 Montserrat, sans-serif; letter-spacing: -.01em; text-decoration: none; }
+.tratto { left: calc(104 * var(--u) + 77 * var(--t)); top: calc(80 * var(--u) - var(--t)); width: calc(32 * var(--t)); height: calc(2 * var(--t)); background: #fff; }
+.voce { top: calc(80 * var(--u) - 6 * var(--t)); font: 500 calc(12 * var(--t))/1 Montserrat, sans-serif; white-space: nowrap; }
+.contatti { left: calc(104 * var(--u) + 129 * var(--t)); }
 .chi { right: calc(448 * var(--u)); }
-.icona { top: calc(72 * var(--u)); width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+.icona { top: calc(80 * var(--u) - 8 * var(--t)); width: calc(16 * var(--t)); height: calc(16 * var(--t)); }
 .icona svg { width: 100%; height: 100%; fill: currentColor; display: block; }
-.suono { right: calc(140 * var(--u)); }
+.suono { right: calc(106 * var(--u) + 34 * var(--t)); }
 .parla { right: calc(106 * var(--u)); }
 .icona:hover { opacity: .7; }
 .suono[aria-pressed="true"] svg { animation: nota .5s ease-in-out infinite alternate; }
@@ -43,16 +44,16 @@ button, .marchio { text-transform: uppercase; padding: 0; }
 .voce, .freccia { transition: opacity .2s; }
 .voce:hover, .freccia:hover { opacity: .7; }
 
-.nota { top: calc(185 * var(--u)); z-index: 2; }
+.nota { top: calc(185 * var(--u)); font-size: max(12px, 16 * var(--u)); z-index: 2; }
 .sinistra { left: calc(104 * var(--u)); }
 .destra { left: calc(100% - 274 * var(--u)); white-space: nowrap; }
 .freccia { left: calc(104 * var(--u)); top: calc(251 * var(--u)); width: calc(46 * var(--u)); height: calc(24 * var(--u)); z-index: 2; }
 .freccia svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .freccia:hover svg { transform: translateX(15%); }
 
-.piccolo { bottom: calc(258.5 * var(--u)); font-size: calc(10.6 * var(--u)); line-height: calc(12 * var(--u)); letter-spacing: .033em; z-index: 2; }
+.piccolo { bottom: calc(258.5 * var(--u)); font-size: max(11px, 10.6 * var(--u)); line-height: 1.13; letter-spacing: .033em; z-index: 2; }
 .conta { left: calc(104 * var(--u)); font-variant-numeric: tabular-nums; }
-.mestiere { left: calc(273 * var(--u)); }
+.mestiere { left: max(104 * var(--u) + 58px, 415 * var(--u) - 144 * var(--t)); }
 
 .titoli { left: calc(98.5 * var(--u)); bottom: calc(77 * var(--u)); z-index: 2; pointer-events: none; font: 900 calc(94.3 * var(--u))/calc(90 * var(--u)) Montserrat, "Arial Black", sans-serif; letter-spacing: -.0064em; }
 .titolo { font: inherit; position: absolute; left: 0; bottom: 0; white-space: nowrap; }
@@ -60,7 +61,7 @@ button, .marchio { text-transform: uppercase; padding: 0; }
 .linea { display: block; }
 .linea i { display: inline-block; font-style: normal; will-change: transform, opacity; }
 
-.bollo { right: calc(105 * var(--u)); bottom: calc(68 * var(--u)); width: calc(98 * var(--u)); height: calc(98 * var(--u)); border-radius: 50%; z-index: 3; color: var(--c); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.bollo { right: calc(105 * var(--u)); bottom: calc(68 * var(--u)); width: max(84px, 98 * var(--u)); height: max(84px, 98 * var(--u)); border-radius: 50%; z-index: 3; color: var(--c); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
 .bollo:hover { transform: scale(1.08); }
 .bollo svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .bollo text { font: 800 10.5px Montserrat, sans-serif; letter-spacing: 0; }
@@ -78,20 +79,20 @@ button, .marchio { text-transform: uppercase; padding: 0; }
 @media (max-aspect-ratio: 1/1) {
   :root { --u: calc(100vw / 390); --b: 20px; --k: calc(100vw / 930); --cy: 45svh; }
   .riserva img:nth-child(2) { --x: -524.6; --y: -349; --w: 1091.4; }
-  .marchio { left: var(--b); top: 26px; font-size: calc(12 * var(--u)); }
-  .tratto { left: calc(var(--b) + 68 * var(--u)); top: calc(26px + 11 * var(--u)); width: calc(20 * var(--u)); }
-  .voce { top: calc(26px + 6 * var(--u)); font-size: calc(12 * var(--u)); }
+  .marchio { left: var(--b); top: 26px; font-size: max(11px, 12 * var(--u)); }
+  .tratto { left: max(var(--b) + 61px, var(--b) + 68 * var(--u)); top: calc(26px + 11 * var(--u)); width: calc(20 * var(--u)); }
+  .voce { top: calc(26px + 6 * var(--u)); font-size: max(11px, 12 * var(--u)); }
   .contatti { left: calc(var(--b) + 98 * var(--u)); }
   .chi { right: calc(var(--b) + 78 * var(--u)); }
   .icona { top: calc(26px + 3 * var(--u)); width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
   .suono { right: calc(var(--b) + 34 * var(--u)); }
   .parla { right: var(--b); }
-  .nota { top: calc(26px + 58 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.25; }
+  .nota { top: calc(26px + 58 * var(--u)); font-size: max(11px, 13 * var(--u)); line-height: 1.25; }
   .sinistra { left: var(--b); }
   .destra { left: auto; right: var(--b); }
   .freccia { left: var(--b); top: calc(26px + 104 * var(--u)); width: calc(40 * var(--u)); height: calc(21 * var(--u)); }
   .titoli { left: calc(17 * var(--u)); bottom: max(28px, 3.5svh); font-size: calc(70 * var(--u)); line-height: calc(66 * var(--u)); }
-  .piccolo { bottom: calc(max(28px, 3.5svh) + 143 * var(--u)); font-size: calc(11 * var(--u)); line-height: 1.2; }
+  .piccolo { bottom: calc(max(28px, 3.5svh) + 143 * var(--u)); font-size: max(11px, 11 * var(--u)); line-height: 1.2; }
   .conta { left: var(--b); }
   .mestiere { left: calc(var(--b) + 68 * var(--u)); }
   .bollo { right: var(--b); bottom: calc(max(28px, 3.5svh) + 143 * var(--u)); width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
@@ -101,11 +102,11 @@ button, .marchio { text-transform: uppercase; padding: 0; }
 /* telefono in orizzontale: i testi piccoli restano leggibili */
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) {
   .marchio, .voce, .nota { font-size: 11px; }
-  .piccolo { font-size: 10px; line-height: 1.2; }
+  .piccolo { font-size: 11px; line-height: 1.2; }
   .marchio { left: 28px; top: 20px; } .tratto { left: 97px; top: 30px; width: 20px; } .contatti { left: 127px; } .voce { top: 25px; } .chi { right: 128px; }
   .icona { top: 22px; width: 16px; height: 16px; } .suono { right: 66px; } .parla { right: 28px; }
   .nota { top: 72px; } .sinistra, .freccia, .conta { left: 28px; } .destra { left: auto; right: 28px; } .freccia { top: 108px; width: 36px; height: 19px; }
-  .titoli { left: 26px; bottom: 18px; font-size: 60px; line-height: 56px; } .piccolo { bottom: 140px; } .mestiere { left: 92px; }
+  .titoli { left: 26px; bottom: 18px; font-size: 60px; line-height: 56px; } .piccolo { bottom: 140px; } .mestiere { left: 96px; }
   .bollo { right: 28px; bottom: 20px; width: 76px; height: 76px; }
 }
 @media (prefers-reduced-motion: reduce) { .giro, .suono svg { animation: none !important; } }
