@@ -71,6 +71,9 @@ Il fotogramma dipende solo dal tempo: la stessa funzione `Ripresa.frame(t, dt)` 
 
 ## Pagina
 
+Online: <https://napoli-in-discesa.netlify.app> (esclusa dai motori di ricerca con `noindex`). Si pubblicano solo `index.html`,
+`style.css`, `main.js`, `netlify.toml`, `js/`, `media/` e `_shared/`: `tools/` e questo README restano nella repo.
+
 - Computer: parte in **tempo reale**. Durante il caricamento la pagina misura il costo di un fotogramma e adatta la
   risoluzione; se il dispositivo non regge, mostra la stessa ripresa in video.
 - Telefoni e tablet: parte il **video**, il tempo reale resta a un tocco. Fino a 940 px di larghezza arriva
