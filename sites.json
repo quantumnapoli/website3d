@@ -1700,12 +1700,12 @@
       "slug": "veglia",
       "name": "VEGLIA",
       "sector": "tech",
-      "category": "anello smart · concept",
-      "concept": "Si parte in un corridoio buio con una porta di luce in fondo. Il nome si apre in due e la camera ci passa in mezzo, fino all’anello sul piedistallo. L’anello si apre e mostra i sensori; il cuore batte al ritmo che dà chi visita.",
+      "category": "anello per il sonno · concept",
+      "concept": "Un anello che segue il sonno. La pagina dura una giornata: una riga la attraversa dalle 23 alle 23 e al mattino diventa il grafico della notte. Appoggi il dito, l'anello si accende e respiri con la luce.",
       "colors": {
-        "bg": "#2a0d08",
-        "fg": "#ffe9c9",
-        "accent": "#ffb84a"
+        "bg": "#0a092a",
+        "fg": "#e8e6ff",
+        "accent": "#ffcaa0"
       },
       "siteId": "d945928c-a469-416d-a9a3-04b57a970d21",
       "url": "https://veglia-concept.netlify.app",
@@ -1717,11 +1717,11 @@
       "name": "MERIGGIO",
       "sector": "fashion",
       "category": "occhiali da sole · concept",
-      "concept": "Cielo, dune e un paio di occhiali sospesi. All’apertura ogni pezzo arriva da una parte: le dune, la montatura, le lenti, le aste, le viti. Le lenti riflettono il deserto e il sole segue chi visita.",
+      "concept": "Occhiali da sole in acetato con lenti che tolgono il riflesso. L'ombra gira sul muro col sole, dalle otto alle cinque; poi trascini gli occhiali sul mare accecante e dentro le lenti vedi il fondale. Quattro montature, quattro luci sul muro.",
       "colors": {
-        "bg": "#6fc3ee",
-        "fg": "#1c1208",
-        "accent": "#ff6a2b"
+        "bg": "#e6d6bf",
+        "fg": "#1a140e",
+        "accent": "#1f3f8f"
       },
       "siteId": "ac731240-0145-44d8-b6e0-bc2103bb4043",
       "url": "https://meriggio-concept.netlify.app",

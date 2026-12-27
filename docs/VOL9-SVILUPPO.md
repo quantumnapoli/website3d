@@ -39,6 +39,8 @@ Pagina: `gsap`, `ScrollTrigger`, `lenis` come script `defer` da `_shared/vendor/
 - `README.md` del sito riscritto come quello del pilota: prompt testuale, concept, tabella delle sezioni, come è fatto, checklist onesta.
 - I file del **vecchio** sito che non usi più (vecchio `prodotto.js`, `media/fermo.webp`, modelli, fotogrammi e caratteri vecchi) **non si cancellano**: controlla con `grep` che non siano richiamati ed elencali nel rapporto. Decide il committente.
 
+- `Quadro` dipinge **nero** finché le texture non sono arrivate: si vede se si salta subito a una sezione dal menu con una rete lenta. Tieni il canvas invisibile finché `q.pronta` non è risolta e lascia sotto una foto o la tinta giusta. Provalo rallentando la rete.
+
 ## Prove (obbligatorie, e ogni schermata va guardata)
 - `NODE_PATH=$(npm root -g) PASSI='#a,#b+0.5' MODI=d timeout 58 node scripts/provino.mjs <cartella> <slug>`: leggi l'intestazione dello script. Un comando per modo (`d`, `m`, `t`, `r`), pochi passi per volta, **al massimo due insieme**: il computer è condiviso.
   Ogni comando deve finire entro un minuto. Usa una cartella nuova per ogni giro, nel tuo spazio temporaneo: niente `rm -rf`.

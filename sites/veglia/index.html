@@ -2,19 +2,18 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Veglia, anello smart</title>
-  <meta name="description" content="Un anello d’oro che ascolta il battito e il sonno: attraversi un corridoio buio, arrivi alla luce e lo guardi da dentro.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Veglia, l’anello che segue il sonno</title>
+  <meta name="description" content="Un anello che segue il sonno, dal tramonto alla sveglia. Te lo metti la sera, al mattino sai come hai dormito. Oro, acciaio o nero.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#2a0d08">
-  <meta property="og:title" content="Veglia, anello smart">
+  <meta name="theme-color" content="#0a092a">
+  <meta property="og:title" content="Veglia, l’anello che segue il sonno">
+  <meta property="og:description" content="Te lo metti la sera. Al mattino sai come hai dormito.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%232a0d08' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23ffc765' stroke-width='4.5'/></svg>">
-  <link rel="preload" href="fonts/red-hat-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230a092a' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='8.5' fill='none' stroke='%23e3c48a' stroke-width='4'/><circle cx='16' cy='24.5' r='2' fill='%2349e08a'/></svg>">
+  <link rel="preload" href="fonts/albert.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
@@ -22,31 +21,153 @@
 </head>
 <body>
   <a class="salta" href="#anello">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="testa">
     <a href="#cima" class="nome">Veglia</a>
-    <nav aria-label="Sezioni"><a href="#anello" data-salto="0.75">Anello</a><a href="#dentro" data-salto="0.8">Dentro</a><a href="#battito" data-salto="0.6">Battito</a></nav>
+    <p id="ora" aria-hidden="true"><b>23:00</b> <span>sveglio</span></p>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#anello">L’anello</a><a href="#battito">Il battito</a><a href="#notte">La notte</a><a href="#lettura" data-sezione="mattino">Al mattino</a><a href="#finiture">Finiture</a><a href="#avviso">Avvisami</a>
+    </nav>
   </header>
 
+  <canvas id="riga" aria-hidden="true"></canvas>
+
   <main>
-    <section id="cima" class="s" style="--h:2.6">
-      <div class="q" data-da="-1" data-a=".2"><h1>L’anello che veglia sul tuo sonno</h1><p class="nota">Scorri per entrare.</p></div>
+    <section id="cima" class="lunga" style="--alta:260" data-tono="luna" data-ore="0@23:00 1@23:50">
+      <div class="scena">
+        <canvas id="mano" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/mano.webp" alt="" hidden>
+        <div class="tempo vivo" data-a=".2">
+          <h1>Un anello che segue il&nbsp;sonno, dal&nbsp;tramonto alla&nbsp;sveglia.</h1>
+          <p>Te lo metti la sera. Al&nbsp;mattino sai come hai&nbsp;dormito.</p>
+        </div>
+        <div class="tempo basso" data-da=".42" data-a=".88">
+          <h2>Tu dormi come&nbsp;sempre.</h2>
+          <p>Niente da accendere, niente telefono sul comodino. La&nbsp;luce verde lavora sotto il&nbsp;dito, al&nbsp;buio non si&nbsp;vede.</p>
+        </div>
+      </div>
     </section>
-    <section id="anello" class="s solo3d" style="--h:2.2">
-      <div class="q" data-da="1.02" data-a="1.72"><h2>Oro fuori, sensori dentro</h2><p class="nota">Trascinalo per girarlo.</p></div>
+
+    <section id="anello" class="lunga" style="--alta:460" data-tono="luna" data-ore="0@23:50 1@00:45">
+      <div class="scena">
+        <canvas id="giro" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/giro/g/036.webp" alt="" loading="lazy" hidden>
+        <div class="tempo mezzo" data-a=".17"><h2>Fuori è un&nbsp;anello.</h2><p>Metallo spazzolato, senza schermo e senza&nbsp;tasti.</p></div>
+        <div class="tempo mezzo" data-da=".22" data-a=".4"><h2>Dentro ha tre&nbsp;luci.</h2><p>Stanno appoggiate alla pelle, dal&nbsp;lato del&nbsp;palmo.</p></div>
+        <ul class="sensori">
+          <li data-da=".6"><b>Il battito</b><span>La luce entra nella pelle. A ogni battito ne torna indietro un po’&nbsp;meno.</span></li>
+          <li data-da=".7"><b>Il calore</b><span>Di notte il dito si scalda, prima della sveglia si&nbsp;raffredda.</span></li>
+          <li data-da=".8"><b>Il movimento</b><span>Sa quando ti giri e quando sei fermo&nbsp;davvero.</span></li>
+        </ul>
+      </div>
     </section>
-    <section id="dentro" class="s solo3d" style="--h:2.4">
-      <div class="q" data-da="2.08" data-a="2.8"><h2>Batteria, chip e tre luci</h2><p class="nota">Tutto in due millimetri e mezzo.</p></div>
+
+    <section id="strati" class="lunga" style="--alta:210" data-tono="luna" data-ore="0@00:45 1@01:20">
+      <div class="scena">
+        <h2>Tre anelli, uno&nbsp;dentro&nbsp;l’altro.</h2>
+        <div class="tre">
+          <figure><img src="media/strato-1.webp" alt="Un anello di metallo color oro, spazzolato" width="684" height="922" loading="lazy"><figcaption><b>Metallo</b><span>È la parte che si&nbsp;vede.</span></figcaption></figure>
+          <figure><img src="media/strato-2.webp" alt="Un circuito piegato in tondo, con le lenti verdi e la batteria curva" width="684" height="922" loading="lazy"><figcaption><b>Circuito</b><span>Sottile e piegato in tondo. La&nbsp;batteria segue la&nbsp;curva.</span></figcaption></figure>
+          <figure><img src="media/strato-3.webp" alt="Un anello di resina scura e trasparente" width="684" height="922" loading="lazy"><figcaption><b>Resina</b><span>Liscia. È quella che tocca la&nbsp;pelle.</span></figcaption></figure>
+        </div>
+      </div>
     </section>
-    <section id="battito" class="s solo3d" style="--h:2.2">
-      <div class="q" data-da="3.02" data-a="3.74"><h2 id="bpm" aria-live="polite">Batti il tuo ritmo</h2><button id="polso" class="gesto" type="button">Tocca a tempo</button></div>
+
+    <section id="battito" class="scena" data-tono="luna" data-ore="0@01:20 1@01:55">
+      <canvas id="lino" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/lino.webp" alt="" loading="lazy" hidden>
+      <button id="premi" type="button" aria-label="Tieni premuto: la luce pulsa e ti guida nel respiro"></button>
+      <div class="fermo-testo">
+        <h2>Appoggia il&nbsp;dito.</h2>
+        <p>Tieni premuto e respira con la&nbsp;luce. Quattro secondi dentro, quattro&nbsp;fuori.</p>
+      </div>
+      <p class="respiro" aria-hidden="true"><b>Inspira</b><span>4</span></p>
+      <p class="onesto">Lo schermo fa finta, il battito che vedi è disegnato. L’anello lo legge dal&nbsp;dito.</p>
     </section>
-    <section id="avviso" class="s" style="--h:1.2">
-      <div class="q" data-da="3.96" data-a="9"><h2>Dormici sopra</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+
+    <section id="notte" class="lunga" style="--alta:600" data-tono="luna" data-ore="0@01:55 .22@02:26 .42@03:24 .6@04:12 .7@05:12 1@07:00">
+      <div class="scena">
+        <canvas id="stanza" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/stanza-notte.webp" alt="" loading="lazy" hidden><img class="riserva alba" src="media/stanza-alba.webp" alt="" loading="lazy" hidden>
+        <h2 class="nascosto">Le tre fasi del sonno, dalla notte all’alba</h2>
+        <div class="fase" data-da="01:57" data-a="02:22"><h3>Leggero</h3><p>Circa metà della notte passa qui. Basta un rumore e torni&nbsp;su.</p></div>
+        <div class="fase" data-da="02:27" data-a="03:18"><h3>Profondo</h3><p>Il battito rallenta e il corpo si rimette a posto. Svegliarti adesso è&nbsp;difficile.</p></div>
+        <div class="fase" data-da="03:25" data-a="04:08"><h3>Sogno</h3><p>Gli occhi corrono, il resto no. Verso mattina dura di&nbsp;più.</p></div>
+        <div class="fase chiaro" data-da="06:16" data-a="09:00"><h3>Fa giorno</h3><p>Ti giri dall’altra parte. L’anello segna gli ultimi&nbsp;minuti.</p></div>
+      </div>
+    </section>
+
+    <section id="mattino" class="lunga" style="--alta:260" data-tono="alba" data-ore="0@07:00 1@07:10">
+      <span id="lettura"></span>
+      <div class="scena">
+        <h2>La riga che hai seguito è una notte di&nbsp;sonno.</h2>
+        <p class="sotto">Al mattino sul telefono trovi questa. Passaci sopra il&nbsp;dito.</p>
+        <div id="grafico" role="slider" tabindex="0" aria-label="Scorri la notte" aria-valuemin="0" aria-valuemax="480" aria-valuenow="250">
+          <svg aria-hidden="true"><g class="livelli"></g><path class="fili-fase"/><path class="tutta"/><line class="spillo"/><circle r="7"/></svg>
+          <p class="letto"><b>03:10</b><span></span></p>
+        </div>
+        <div class="conti" role="group" aria-label="Quanto è durata ogni fase"></div>
+        <p class="esempio">Una notte d’esempio.</p>
+      </div>
+    </section>
+
+    <section id="caffe" class="scena" data-tono="luna" data-ore="0@07:20 1@08:10">
+      <picture><source media="(max-width:760px)" srcset="media/caffe-p.webp"><img src="media/caffe.webp" alt="Una mano con l’anello d’oro tiene una tazza blu davanti alla finestra, all’alba. Sul davanzale un biscotto mangiato a metà." loading="lazy" width="2200" height="1235"></picture>
+      <div class="cielo"><h2>La leggi mentre il caffè si&nbsp;fredda.</h2><p>Quanto hai dormito e quanto era profondo. Poi&nbsp;basta.</p></div>
+    </section>
+
+    <section id="giorno" data-tono="alba" data-ore="0@08:10 1@13:40">
+      <picture><source media="(max-width:760px)" srcset="media/acqua-p.webp"><img src="media/acqua.webp" alt="Mani con l’anello sotto il rubinetto di una cucina, con la spugna e una tazza sul lavello." loading="lazy" width="2200" height="1235"></picture>
+      <div class="accanto"><h2>Di giorno te lo&nbsp;dimentichi.</h2><p>Lavi i piatti, impasti la pizza, corri per il treno. L’anello resta al dito e non ti manda&nbsp;notifiche.</p></div>
+    </section>
+
+    <section id="domande" data-tono="alba" data-ore="0@13:40 1@17:40">
+      <h2>Domande</h2>
+      <div class="elenco">
+        <details open><summary>Devo tenerlo anche di&nbsp;giorno?</summary><p>No. Conta la notte. Se lo tieni sempre non lo perdi, ed è l’unico&nbsp;motivo.</p></details>
+        <details><summary>Come trovo la&nbsp;misura?</summary><p>Prima dell’anello arrivano dei campioni di plastica. Ci dormi una notte, perché di notte le dita si gonfiano, e scegli quello che non&nbsp;senti.</p></details>
+        <details><summary>Quando si&nbsp;ricarica?</summary><p>Mentre fai la doccia o leggi due pagine. Si appoggia alla sua base e si riprende prima di andare a&nbsp;letto.</p></details>
+        <details><summary>Chi vede le mie&nbsp;notti?</summary><p>Tu. Restano sul telefono e le cancelli quando&nbsp;vuoi.</p></details>
+        <details><summary>Può dirmi se sto&nbsp;male?</summary><p>No, non è un apparecchio medico. Racconta come hai dormito. Se dormi male da settimane, parlane con un&nbsp;medico.</p></details>
+      </div>
+    </section>
+
+    <section id="tramonto" aria-hidden="true" data-tono="alba" data-ore="0@17:40 1@21:20"></section>
+
+    <section id="sera" class="scena" data-tono="luna" data-ore="0@21:30 1@22:20">
+      <picture><source media="(max-width:760px)" srcset="media/piattino-p.webp"><img src="media/piattino.webp" alt="L’anello in un piattino di ceramica sbeccato, sul comodino, tra un libro, un paio di occhiali e un bicchiere d’acqua." loading="lazy" width="2200" height="1235"></picture>
+      <div class="buio"><h2>Qualche sera lascialo nel&nbsp;piattino.</h2><p>Si dorme anche senza&nbsp;contare.</p></div>
+    </section>
+
+    <section id="finiture" class="scena" data-tono="luna" data-ore="0@22:20 1@22:50">
+      <canvas id="pietra" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/pietra.webp" alt="" loading="lazy" hidden>
+      <div class="scelta">
+        <h2>Quale ti&nbsp;metti?</h2>
+        <div role="radiogroup" aria-label="Finitura">
+          <button type="button" role="radio" aria-checked="true" data-finitura="0"><b>Oro</b><span>Caldo, spazzolato. Sembra una&nbsp;fede.</span></button>
+          <button type="button" role="radio" aria-checked="false" data-finitura="1" tabindex="-1"><b>Acciaio</b><span>Grigio chiaro. Sta con tutto il&nbsp;resto.</span></button>
+          <button type="button" role="radio" aria-checked="false" data-finitura="2" tabindex="-1"><b>Nero</b><span>Satinato. Al&nbsp;buio&nbsp;sparisce.</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="avviso" class="scena" data-tono="luna" data-ore="0@22:50 1@23:00">
+      <picture><source media="(max-width:760px)" srcset="media/manop-p.webp"><img src="media/mano.webp" alt="La mano che dorme sul lino blu, con l’anello al dito e la luce verde sotto." loading="lazy" width="2736" height="1536"></picture>
+      <canvas id="giorno-dopo" aria-hidden="true"></canvas>
+      <form id="modulo" novalidate>
+        <h2>Ci vuoi dormire&nbsp;su?</h2>
+        <p id="riepilogo">Lasciaci la mail. Ti scriviamo quando esce, in&nbsp;oro.</p>
+        <label for="mail">La tua email</label>
+        <div class="campo"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Avvisami</button></div>
+        <p id="esito" role="status"></p>
+      </form>
+      <footer><p>Veglia è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.</p></footer>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><style>.attesa body{overflow:auto}#attesa{display:none}.riserva:not(.alba){display:block!important}canvas{display:none!important}.tempo,.fase,.sensori li{opacity:1!important;position:static!important}.lunga,.lunga>.scena,.scena{height:auto!important;min-height:60vh;position:relative!important}</style></noscript>
 </body>
 </html>
