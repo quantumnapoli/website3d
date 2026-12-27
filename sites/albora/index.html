@@ -2,48 +2,160 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Albora, lampada da tavolo</title>
-  <meta name="description" content="Una lampada da tavolo al buio: tiri la cordicella e la stanza si accende di rosa. Poi scegli tu quanta luce e quanto calda.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Albora, lampade per la casa</title>
+  <meta name="description" content="Tre lampade per la casa: da parete, da terra, da tavolo. Si accendono tirando un cordino, e puoi provarle qui.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#000000">
-  <meta property="og:title" content="Albora, lampada da tavolo">
+  <meta name="theme-color" content="#0b1020">
+  <meta property="og:title" content="Albora, lampade per la casa">
+  <meta property="og:description" content="Tira i cordini: la stanza si accende.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f2779a' d='M0 0h32v32H0z'/><path fill='%23fff3f0' d='M6 15a10 10 0 0 1 20 0zM15 15h2v11h5v2H10v-2h5z'/></svg>">
-  <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230b1020' d='M0 0h32v32H0z'/><path fill='%23f27a9b' d='M5 16a11 11 0 0 1 22 0z'/><path fill='%23ffd9a0' d='M15 16h2v9h5v3H10v-3h5z'/></svg>">
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#luce">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#filo">Vai al contenuto</a>
 
   <header class="testa">
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#stanze">Lampade</a><a href="#dentro">Dentro</a><a href="#tinte">Colori</a><a href="#domande">Domande</a><a href="#avviso">Avvisami</a>
+    </nav>
     <a href="#cima" class="nome">Albora</a>
-    <nav aria-label="Sezioni"><a href="#luce" data-salto="0.6">Luce</a><a href="#dentro" data-salto="0.7">Dentro</a><a href="#avviso">Avvisami</a></nav>
+    <button class="audio" type="button" aria-pressed="true" aria-label="Suono del cordino">Suono sì</button>
   </header>
 
   <main>
-    <section id="cima" class="s" style="--h:1.5">
-      <div class="q" data-da="-1" data-a=".55"><h1>La lampada che accendi tirando il filo</h1><button id="tira" class="gesto" type="button" aria-pressed="false">Tira il filo</button></div>
+    <section id="cima" data-tono="chiaro">
+      <div class="stanza">
+        <div class="palco">
+          <canvas id="luce" aria-hidden="true"></canvas>
+          <canvas id="fili" aria-hidden="true"></canvas>
+          <button class="tira" type="button" role="switch" aria-checked="false" data-l="0" aria-label="Palla, da parete. Tira il cordino"></button>
+          <button class="tira" type="button" role="switch" aria-checked="false" data-l="1" aria-label="Airone, da terra. Tira il cordino"></button>
+          <button class="tira" type="button" role="switch" aria-checked="false" data-l="2" aria-label="Fungo, da tavolo. Tira il cordino"></button>
+        </div>
+        <h1><span class="scritta">Lampade</span> <span class="scritta">per la casa.</span> <span class="scritta fine">Accendile.</span></h1>
+      </div>
+      <div class="quadro">
+        <div class="nomi" role="group" aria-label="Quale lampada regolare"><button type="button" data-l="0" aria-pressed="false">Palla</button><button type="button" data-l="1" aria-pressed="true">Airone</button><button type="button" data-l="2" aria-pressed="false">Fungo</button></div>
+        <div class="regola" data-l="0" role="group" aria-label="Palla"><p><b>Palla</b> da parete</p><label><span>Luce</span><input type="range" name="luce" min="15" max="140" value="100"></label><label><span>Calore</span><input type="range" name="calore" min="0" max="100" value="70"></label></div>
+        <div class="regola ora" data-l="1" role="group" aria-label="Airone"><p><b>Airone</b> da terra</p><label><span>Luce</span><input type="range" name="luce" min="15" max="140" value="100"></label><label><span>Calore</span><input type="range" name="calore" min="0" max="100" value="70"></label></div>
+        <div class="regola" data-l="2" role="group" aria-label="Fungo"><p><b>Fungo</b> da tavolo</p><label><span>Luce</span><input type="range" name="luce" min="15" max="140" value="100"></label><label><span>Calore</span><input type="range" name="calore" min="0" max="100" value="70"></label></div>
+        <button id="tutte" type="button">Accendi tutto</button>
+      </div>
     </section>
-    <section id="luce" class="s solo3d" style="--h:2.4">
-      <div class="q" data-da="1.02" data-a="1.75"><h2 id="ora">Luce da tramonto</h2><label class="calore"><span>Calda</span><input id="calore" type="range" min="0" max="100" value="22" aria-label="Calore della luce"><span>Fredda</span></label></div>
+
+    <section id="filo" class="lunga" data-tono="chiaro" style="--alta:300">
+      <div class="scena">
+        <canvas id="mano" role="img" aria-label="Una mano tira il cordino della lampada rosa e la luce si accende."></canvas>
+        <div class="detto">
+          <h2 class="lume">Un filo, un&nbsp;clic.</h2>
+          <p class="lume">Niente app e niente telecomando. Il cordino sta dove arriva la mano, anche al&nbsp;buio. Se lo tieni tirato, scegli quanta luce&nbsp;vuoi.</p>
+        </div>
+      </div>
     </section>
-    <section id="dentro" class="s solo3d" style="--h:2.4">
-      <div class="q" data-da="2.1" data-a="2.8"><h2>Un anello di led e un diffusore</h2><p class="nota">Si smonta senza attrezzi.</p></div>
+
+    <section id="stanze" data-tono="chiaro">
+      <h2 class="fuori">Tre lampade, tre stanze</h2>
+      <canvas id="porte" aria-hidden="true"></canvas>
+      <article class="camera" data-i="0"><button type="button" aria-pressed="false" aria-label="Accendi Palla in camera"></button><p class="piccolo" aria-hidden="true">Palla</p>
+        <div class="racconto"><h3 class="lume">Palla</h3><p class="lume"><b>Da parete.</b> Sta sopra il comodino e il comodino resta libero. Il vetro opalino riempie la stanza senza un punto che&nbsp;abbaglia.</p></div></article>
+      <article class="camera" data-i="1"><button type="button" aria-pressed="false" aria-label="Accendi Airone in cucina"></button><p class="piccolo" aria-hidden="true">Airone</p>
+        <div class="racconto"><h3 class="lume">Airone</h3><p class="lume"><b>Da terra.</b> Arriva sopra il tavolo senza bucare il soffitto. Se sposti il tavolo, viene con&nbsp;te.</p></div></article>
+      <article class="camera" data-i="2"><button type="button" aria-pressed="false" aria-label="Accendi Fungo sulla scrivania"></button><p class="piccolo" aria-hidden="true">Fungo</p>
+        <div class="racconto"><h3 class="lume">Fungo</h3><p class="lume"><b>Da tavolo.</b> Fa luce sul foglio e non negli occhi. Quando hai finito, un colpo al filo e&nbsp;basta.</p></div></article>
     </section>
-    <section id="avviso" class="s" style="--h:1.2">
-      <div class="q" data-da="2.98" data-a="9"><h2>Buonanotte</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+
+    <section id="calore" data-tono="scuro">
+      <canvas id="tenda" aria-hidden="true"></canvas>
+      <button class="tira" type="button" aria-hidden="true" tabindex="-1"></button>
+      <div class="ora">
+        <h2>Scegli quanto calda e quanto&nbsp;forte.</h2>
+        <p id="momento" aria-live="polite">Tramonto</p>
+        <p id="uso">Per cenare senza&nbsp;fretta.</p>
+      </div>
+      <div class="assi">
+        <label><span>Calda</span><input id="asse-calore" type="range" min="0" max="100" value="26" aria-label="Da calda a fredda"><span>Fredda</span></label>
+        <label><span>Poca</span><input id="asse-luce" type="range" min="0" max="100" value="80" aria-label="Quanta luce"><span>Tanta</span></label>
+      </div>
+    </section>
+
+    <section id="dentro" class="lunga" data-tono="scuro" style="--alta:460">
+      <div class="scena">
+        <canvas id="pezzi" role="img" aria-label="La lampada Fungo si apre in sei pezzi."></canvas>
+        <img class="riserva" src="media/tavolo.webp" alt="" loading="lazy" hidden>
+        <h2>Si apre con le&nbsp;mani.</h2>
+        <ol class="elenco">
+          <li style="--y:.045"><b>Pomello</b><span>Si svita con due dita e libera il&nbsp;paralume.</span></li>
+          <li style="--y:.185"><b>Paralume</b><span>Metallo smaltato. Si toglie, si lava, si&nbsp;cambia.</span></li>
+          <li style="--y:.345"><b>Lampadina</b><span>Attacco grande, quello di casa. La trovi&nbsp;ovunque.</span></li>
+          <li style="--y:.46"><b>Portalampada</b><span>Giri la ghiera e la luce va da calda a&nbsp;fredda.</span></li>
+          <li style="--y:.62"><b>Stelo</b><span>Acciaio lucido. Il cavo ci passa&nbsp;dentro.</span></li>
+          <li style="--y:.815"><b>Base</b><span>Pesante apposta: tiri il filo e non si&nbsp;muove.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="tinte" data-tono="scuro">
+      <canvas id="colore" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/tavolo.webp" alt="" loading="lazy" hidden>
+      <canvas id="filo-tinte" aria-hidden="true"></canvas>
+      <button class="tira" type="button" aria-label="Tira il cordino: colore successivo"></button>
+      <h2 class="fuori">Quattro colori</h2>
+      <div class="tavolozza" role="radiogroup" aria-label="Colore di Fungo"></div>
+      <p id="della-tinta" aria-live="polite"></p>
+    </section>
+
+    <section id="vicino" data-tono="chiaro">
+      <canvas id="torcia" aria-hidden="true"></canvas>
+      <h2 class="fuori">Da vicino</h2>
+      <div class="nota smalto"><h3 class="lume">Smalto lucido, bordo&nbsp;nero.</h3><p class="lume">Il colore è cotto sul metallo. Le ditate si vedono, e vanno via con un&nbsp;panno.</p></div>
+      <div class="nota legno"><h3 class="lume">Legno e&nbsp;cotone.</h3><p class="lume">Al buio il pomello lo trovi con le&nbsp;dita.</p></div>
+    </section>
+
+    <section id="domande" data-tono="scuro">
+      <h2>Prima di portarla a&nbsp;casa</h2>
+      <dl>
+        <div><dt>Che lampadina ci va?</dt><dd>Una a led con l’attacco grande, a vite. Se la prendi a bianco regolabile, la ghiera cambia anche il&nbsp;calore.</dd></div>
+        <div><dt>Il cordino è corto.</dt><dd>È un nodo. Lo sciogli, lo allunghi, ci metti il filo che vuoi&nbsp;tu.</dd></div>
+        <div><dt>Il paralume scotta?</dt><dd>Con il led resta tiepido. Per cambiare la lampadina, però, spegni e aspetta un&nbsp;momento.</dd></div>
+        <div><dt>Come si pulisce?</dt><dd>Spenta e fredda, con un panno morbido appena umido. Niente spugne ruvide sullo&nbsp;smalto.</dd></div>
+        <div><dt>Devo fare buchi?</dt><dd>Solo per Palla, che si avvita alla parete. Airone e Fungo stanno in piedi da&nbsp;soli.</dd></div>
+      </dl>
+    </section>
+
+    <section id="avviso" data-tono="scuro">
+      <form id="modulo" novalidate>
+        <h2>Albora non è ancora in&nbsp;vendita.</h2>
+        <p class="frase">
+          <label for="quale">Quando esce</label>
+          <span class="campo"><select id="quale" name="quale"><option value="rosa">Fungo rosa</option><option value="verde">Fungo verde bosco</option><option value="crema">Fungo crema</option><option value="blu">Fungo blu</option><option value="palla">Palla</option><option value="airone">Airone</option><option value="tutte">tutta la collezione</option></select></span>
+          <label for="mail">scrivetemi a</label>
+          <span class="campo"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="nome@esempio.it" required aria-describedby="esito"></span>
+        </p>
+        <button type="submit">Avvisatemi</button>
+        <p id="esito" role="status"></p>
+      </form>
+    </section>
+
+    <section id="notte" data-tono="chiaro">
+      <div class="stanza">
+        <h2><span class="scritta">Buonanotte.</span></h2>
+        <canvas id="ultimo" aria-hidden="true"></canvas>
+        <button class="tira grande" type="button" aria-pressed="false" aria-label="Tira l’ultimo cordino e spegni tutto"></button>
+      </div>
+      <footer class="quadro"><p id="ultimo-invito">Tira l’ultimo&nbsp;cordino.</p><p>Albora è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</p></footer>
     </section>
   </main>
-  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><b>Albora</b></div>
+  <noscript><style>#attesa{display:none}.attesa body{overflow:auto}#cima .stanza,#notte .stanza{background:url(media/accesa-arco.webp) 80% 35%/cover}h1,#notte h2{color:#dfe6f5!important}.camera .racconto{opacity:1!important}.riserva{display:block!important}canvas{display:none}</style></noscript>
 </body>
 </html>

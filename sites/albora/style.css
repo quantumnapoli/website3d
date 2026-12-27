@@ -1,8 +1,249 @@
-@font-face { font-family: "Hanken Grotesk"; src: url(fonts/hanken-grotesk.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --fondo: #000; --ink: #fff3f0; --testo: "Hanken Grotesk", system-ui, sans-serif; }
-:root { --fondo: #000; } .testa, .q { color: #fff3f0; } .accesa .testa, .accesa .q { color: #2b0713; } .testa, .q { transition: color .5s; }
-.gesto { min-height: 60px; padding: 0 28px; border-radius: 40px; background: #fff3f0; color: #2b0713; font-weight: 600; font-size: 19px; transition: background .5s, color .5s; } .accesa .gesto { background: #2b0713; color: #fff3f0; }
-.calore { width: min(430px, 100%); display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; font-size: 18px; } .calore input { color: inherit; -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; touch-action: pan-y; cursor: grab; }
-.calore input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; border-radius: 50%; background: #2b0713; border: 0; } .calore input::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: #2b0713; border: 0; }
-.senza .testa, .senza .q { color: #fff3f0; }
-@media (max-width: 760px) { .gesto { width: 100%; } }
+/* Albora. Di notte il testo è chiaro perché una lampada lo illumina (.lume); di giorno è inchiostro su un colore pieno. */
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--notte:#0b1020;--luna:#b7c6e6;--luce:#ffd9a0;--rosa:#f27a9b;--inchiostro:#1b0b10;--bordo:clamp(20px,3vw,52px);--banda:100px;
+  --testo:clamp(1.0625rem,.98rem + .34vw,1.3rem);--titolo:clamp(2.5rem,1.15rem + 5vw,6rem);--fuori:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--notte);-webkit-text-size-adjust:100%}
+body{font:400 var(--testo)/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--luna);background:var(--notte);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-weight:500;letter-spacing:-.042em;line-height:.98;text-wrap:balance}
+h2,h3{font-size:var(--titolo)}
+p,dd{text-wrap:pretty}
+b{font-weight:600}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+canvas{display:block}
+section{position:relative}
+:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+::selection{background:var(--luce);color:var(--notte)}
+.fuori{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.salta{position:fixed;left:var(--bordo);top:-90px;z-index:60;background:var(--luce);color:var(--notte);padding:12px 18px}.salta:focus{top:12px}
+.scena{position:relative;height:100vh;height:100svh;overflow:clip}
+.lunga{height:calc(var(--alta)*1vh);height:calc(var(--alta)*1svh)}.lunga>.scena{position:sticky;top:0}
+.riserva{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.no-webgl .riserva{display:block!important}
+[data-tono=chiaro]{color:var(--luna)}[data-tono=scuro]{color:var(--inchiostro)}
+
+/* La luce sulle parole: vicino alla lampada prendono il suo colore, lontano resta la luna. Tutti e due i colori leggono sul buio. */
+.lume{--q:0;color:var(--luna);background:radial-gradient(circle var(--raggio,60vw) at var(--lx,0) var(--ly,0),color-mix(in oklab,var(--tinta,#ffe4c2) calc(var(--q)*100%),var(--luna)) 12%,color-mix(in oklab,var(--tinta,#ffe4c2) calc(var(--q)*42%),var(--luna)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media (forced-colors:active){.lume{background:none;-webkit-text-fill-color:currentColor}}
+
+/* testata: parole a sinistra, nome in mezzo, suono a destra */
+.testa{position:fixed;inset:0 0 auto;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:clamp(12px,1.5vw,22px) var(--bordo);color:var(--luna);pointer-events:none;transition:color .15s,translate .4s var(--fuori)}
+.testa[data-tono=scuro]{color:var(--inchiostro)}
+.testa.via{translate:0 -110%}.testa:focus-within{translate:none}
+.testa a,.testa button{pointer-events:auto;text-decoration:none}
+.testa nav{display:flex;gap:clamp(16px,1.9vw,34px)}
+.testa nav a{padding:11px 0;font-size:max(1rem,.92em);opacity:.94;transition:opacity .2s}
+.testa nav a:hover,.testa nav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1.5px}
+.nome{font-weight:600;font-size:1.35em;letter-spacing:-.045em;padding:7px 0}
+.audio{justify-self:end;padding:11px 0;font-size:max(1rem,.92em);min-width:5.4em;text-align:right}
+.apri{display:none;justify-self:start;padding:11px 0;font-size:1rem}
+
+/* 1 la stanza */
+#cima,#notte{height:100vh;height:100svh;display:flex;flex-direction:column;background:var(--notte)}
+.stanza{position:relative;flex:1;min-height:0;overflow:clip;touch-action:pan-y}
+.palco,.palco canvas,#ultimo{position:absolute;inset:0;width:100%;height:100%}
+#fili,#ultimo{pointer-events:none}
+.palco img{position:absolute;max-width:none;mix-blend-mode:lighten}
+.stanza h1,.stanza h2{position:absolute;inset:0;font-size:calc(var(--fw,100vw)*.0775);letter-spacing:-.05em;color:transparent;pointer-events:none;white-space:nowrap}
+.no-webgl .stanza h1,.no-webgl .stanza h2{color:#e6ebf7}
+.scritta{position:absolute;line-height:1}
+/* l'arco della lampada passa fra «Lampade» e «per la casa»: nessuna lettera ci finisce sotto */
+.stanza h1,.stanza h2{font-size:var(--corpo,7.2vw)}
+#cima .scritta,#notte .stanza h2 .scritta{top:max(60px,calc(var(--fy,0px) + var(--fh,0px)*.2 - .84em));right:min(calc(100% - var(--fx,0px) - var(--fw,100%)*.475),calc(100% - var(--bordo) - 4em))}
+#notte .stanza h2 .scritta{right:min(calc(100% - var(--fx,0px) - var(--fw,100%)*.475),calc(100% - var(--bordo) - 5.3em))}
+#cima .scritta+.scritta{right:max(var(--bordo),calc(100% - var(--fx,0px) - var(--fw,100%)*.97))}#cima .scritta.fine{margin-top:.95em}
+.tira{position:absolute;left:0;top:0;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tira:focus-visible{outline:2px solid var(--luce);outline-offset:-14px}
+.tira.grande{width:130px;height:130px;margin:-65px 0 0 -65px}
+.quadro{flex:none;height:var(--banda);display:grid;grid-template-columns:repeat(3,1fr) auto;gap:0 clamp(24px,3.2vw,60px);align-items:center;padding:0 var(--bordo);background:var(--notte)}
+.nomi{display:none}
+.regola{--c:var(--luce);display:grid;grid-template-columns:auto 1fr 1fr;gap:0 clamp(14px,1.6vw,28px);align-items:center}
+.regola p{line-height:1.2;font-size:1rem;min-width:5.6em;color:#93a2c4}
+.regola b{display:block;font-size:1.35rem;letter-spacing:-.03em;font-weight:500;color:var(--luna);transition:color .25s}
+.regola.accesa b{color:var(--c)}
+.regola label{display:block;font-size:.9375rem;line-height:1.1;min-width:0}
+.regola label span{display:block;margin-bottom:-9px;color:#a5b3d3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:pointer;margin:0;display:block;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--pista,linear-gradient(90deg,var(--c) var(--v,50%),#46537a var(--v,50%)))}
+input[type=range]::-moz-range-track{height:3px;background:var(--pista,linear-gradient(90deg,var(--c) var(--v,50%),#46537a var(--v,50%)))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:var(--manico,var(--luna));border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--manico,var(--luna));border:0}
+.regola [name=calore]{--pista:linear-gradient(90deg,#c9dcff,#fff0d8 45%,#ffb257)}
+.regola:not(.accesa) [name=calore]{--pista:#46537a}.regola:not(.accesa) [name=luce]{--v:0%!important;--manico:#7f8db0}.regola:not(.accesa) [name=calore]{--manico:#7f8db0}
+.regola.accesa{--manico:var(--c)}
+#tutte{min-height:44px;min-width:7.2em;text-align:right;color:var(--luna);text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1.5px;font-size:1rem}
+#tutte:hover{color:var(--luce)}
+
+/* 2 il filo */
+#mano{position:absolute;inset:0;width:100%;height:100%}
+.detto{position:absolute;left:65%;right:var(--bordo);top:15%;--raggio:58vw}
+.detto p{margin-top:1.1em;max-width:23em}
+
+/* 3 le stanze: tre porte, si apre quella che guardi */
+#stanze{height:100vh;height:100svh;overflow:clip}
+#porte{position:absolute;inset:0;width:100%;height:100%}
+.camera{position:absolute;top:0;left:0;height:100%;overflow:clip;will-change:transform}
+.camera>button{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.camera>button:focus-visible{outline-offset:-12px;outline-color:var(--luce)}
+.camera .piccolo{position:absolute;left:clamp(16px,1.6vw,28px);bottom:clamp(18px,2.4vw,38px);font-size:clamp(1.3rem,1.8vw,2rem);letter-spacing:-.03em;font-weight:500;color:var(--luna);transition:opacity .25s}
+.racconto{position:absolute;width:min(25em,44vw);opacity:0;transition:opacity .2s;--raggio:46vw}
+.racconto h3{font-size:clamp(3.4rem,8.2vw,9.4rem);letter-spacing:-.055em;line-height:.86;padding:.04em 0 .14em;margin-left:-.05em}
+.racconto p{max-width:21em}
+.camera.aperta .racconto{opacity:1;transition:opacity .45s .22s}.camera.aperta .piccolo{opacity:0}
+.camera[data-i="0"] .racconto{left:var(--bordo);top:15%}
+.camera[data-i="1"] .racconto{right:var(--bordo);top:13%;width:min(21em,29vw)}.camera[data-i="1"] h3{font-size:clamp(3rem,6.6vw,7.6rem)}
+.camera[data-i="2"] .racconto{left:var(--bordo);top:15%;width:min(17em,18vw)}.camera[data-i="2"] h3{font-size:clamp(3rem,6.6vw,7.6rem)}
+
+/* 4 la pagina diventa lampada */
+#calore{height:100vh;height:100svh;overflow:clip;background:#ffb765;touch-action:pan-y;transition:none}
+#tenda{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#calore .tira{width:120px;height:120px;margin:-60px 0 0 -60px;z-index:2}
+#calore .ora{position:absolute;left:var(--bordo);bottom:clamp(96px,14vh,150px);pointer-events:none}
+#calore h2{font-size:var(--testo);letter-spacing:-.01em;line-height:1.3;font-weight:400}
+#momento{font-size:clamp(4rem,14.6vw,17rem);letter-spacing:-.065em;line-height:.86;font-weight:500;margin:.05em 0 .12em -.05em}
+#uso{font-size:clamp(1.25rem,1rem + 1vw,1.9rem);letter-spacing:-.02em}
+.assi{position:absolute;inset:auto var(--bordo) clamp(18px,3vh,34px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,100px);z-index:3}
+.assi label{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;font-size:1rem}
+.assi input{--pista:currentColor;--manico:currentColor}
+
+/* 5 dentro: una tabella che attraversa la lampada, nome a sinistra e cosa fa a destra */
+#dentro .scena{background:#e97f93}
+#pezzi{position:absolute;inset:0;width:100%;height:100%}
+#dentro h2{position:absolute;left:var(--bordo);top:50%;translate:0 -50%;width:4.6em;transition:opacity .3s}
+#dentro.aperto h2{opacity:0}
+.elenco{list-style:none;padding:0;position:absolute;inset:0}
+.elenco li{position:absolute;left:0;right:0;top:calc(var(--fy,0px) + var(--fh,100%)*var(--y));height:0;visibility:hidden}
+.elenco b{position:absolute;right:calc(100% - var(--sx,40%));top:0;translate:0 -50%;font-size:clamp(1.7rem,3.5vw,3.9rem);letter-spacing:-.045em;line-height:1;font-weight:500;white-space:nowrap;clip-path:inset(-.2em 0 -.3em 100%);transition:clip-path .6s var(--fuori)}
+.elenco span{position:absolute;left:var(--dx,64%);top:0;translate:0 -50%;width:min(17.5em,27vw);line-height:1.32;clip-path:inset(-.2em 100% -.3em 0);transition:clip-path .6s var(--fuori)}
+.elenco .vivo{visibility:visible}.elenco .vivo b,.elenco .vivo span{clip-path:inset(-.2em 0 -.3em 0)}
+
+@media (min-width:761px) and (min-aspect-ratio:21/20){.elenco li:last-child span{margin-top:-2.7em}}
+
+/* 6 le tinte */
+#tinte{height:100vh;height:100svh;overflow:clip;background:#e97f93}
+#colore,#filo-tinte{position:absolute;inset:0;width:100%;height:100%}#filo-tinte{pointer-events:none}
+.tavolozza{position:absolute;left:var(--bordo);top:50%;translate:0 -54%;display:grid;justify-items:start}
+.tavolozza button{font-size:clamp(3rem,7.4vw,8.6rem);letter-spacing:-.055em;line-height:.98;font-weight:500;padding:.02em .1em .06em 0;margin-left:-.05em;color:var(--ink,var(--inchiostro));opacity:.6;transition:opacity .2s;text-align:left;white-space:nowrap}
+.tavolozza button:hover{opacity:.85}.tavolozza [aria-checked=true]{opacity:1}
+#della-tinta{position:absolute;left:var(--bordo);bottom:clamp(26px,5vh,56px);max-width:20em;color:var(--ink,var(--inchiostro));font-size:clamp(1.15rem,1rem + .7vw,1.6rem);letter-spacing:-.015em;line-height:1.3}
+
+/* 7 da vicino, con la torcia */
+#vicino{height:100vh;height:100svh;overflow:clip;background:#00050d;--raggio:44vw;touch-action:pan-y}
+#torcia{position:absolute;inset:0;width:100%;height:100%}
+.nota{position:absolute;bottom:clamp(26px,5vh,60px);pointer-events:none;--raggio:42vw}
+.nota h3{font-size:clamp(1.9rem,3.7vw,4.2rem);padding-bottom:.12em}
+.nota p{margin-top:.4em;max-width:21em}
+.smalto{left:var(--bordo);width:min(34em,50vw)}.legno{left:calc(62% + var(--bordo)*.7);right:var(--bordo)}
+
+.no-webgl #vicino::before,.no-webgl #vicino::after{content:"";position:absolute;inset:0 38% 0 0;background:url(media/smalto-pulito-p.webp) 30% 30%/cover;filter:brightness(.6)}.no-webgl #vicino::after{inset:0 0 0 62%;background:url(media/cordino-p.webp) 72% 90%/cover}.no-webgl .nota{z-index:1}
+
+/* 8 domande */
+#domande{background:var(--luce);padding:clamp(96px,15vh,190px) var(--bordo) clamp(90px,14vh,180px);display:grid;grid-template-columns:5fr 8fr;gap:clamp(40px,6vw,110px);align-items:start}
+#domande h2{position:sticky;top:clamp(90px,14vh,150px);max-width:5.4em}
+#domande dl{display:grid;gap:clamp(34px,5.2vh,60px)}
+#domande dl>div{display:grid;grid-template-columns:5fr 6fr;gap:8px clamp(20px,3vw,50px)}
+dt{font-size:clamp(1.35rem,1.05rem + 1.05vw,2.05rem);letter-spacing:-.03em;line-height:1.1;font-weight:500;text-wrap:balance}
+dd{margin:0;padding-top:.15em}
+
+/* 9 avviso: una frase da completare */
+#avviso{--fondo:#f27a9b;background:var(--fondo);padding:clamp(110px,18vh,210px) var(--bordo) clamp(90px,15vh,180px);min-height:100vh;min-height:100svh;display:grid;align-items:center;transition:background-color .35s}
+#avviso h2,.frase{font-size:clamp(2.1rem,5.3vw,6.2rem);letter-spacing:-.045em;line-height:1.12;font-weight:500}
+.frase{margin-top:.12em}
+.campo{display:inline-block;max-width:100%}
+.frase select,.frase input{appearance:none;-webkit-appearance:none;background:none;border:0;border-bottom:.055em solid currentColor;border-radius:0;padding:0 .04em .02em 0;line-height:1.1;font-weight:500;max-width:100%;min-width:2em}
+.frase select{cursor:pointer}.frase select option{font-size:1rem;letter-spacing:0;color:#111;background:#fff}
+.frase input{width:9.2em}.frase input::placeholder{color:currentColor;opacity:.62}
+.frase :focus-visible{outline-offset:.08em}
+#modulo button{margin-top:clamp(30px,5vh,56px);background:currentColor;padding:0;font-size:clamp(1.15rem,1rem + .6vw,1.5rem);font-weight:600;letter-spacing:-.02em}
+#modulo button{background:var(--penna,var(--inchiostro));color:var(--fondo);padding:.85em 1.5em}
+#esito{min-height:1.5em;margin-top:18px;font-weight:500}
+
+/* 10 notte */
+#notte .quadro{grid-template-columns:auto 1fr;gap:clamp(24px,5vw,90px);font-size:1rem}
+#notte .quadro p:last-child{justify-self:end;max-width:46em;color:#a5b3d3}
+#ultimo-invito{font-size:1.35rem;letter-spacing:-.03em;font-weight:500;white-space:nowrap}
+
+/* caricamento: il nome si accende */
+#attesa{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--notte);transition:opacity .7s,visibility 0s .7s;font-size:clamp(3rem,9vw,8rem);letter-spacing:-.055em;color:color-mix(in oklab,var(--luce) calc(var(--k,0)*100%),#2a3557)}
+#attesa b{font-weight:500}
+.pronta #attesa{opacity:0;visibility:hidden}
+
+@media (min-width:761px) and (max-width:1180px) and (min-aspect-ratio:21/20){
+  .regola{grid-template-columns:1fr 1fr;gap:0 14px}.regola p{grid-column:1/-1;display:flex;gap:.4em;align-items:baseline}:root{--banda:124px}.quadro{gap:0 26px}
+  .racconto p{font-size:1rem}
+}
+
+/* dove le cinque voci non ci stanno in riga, menu a tutta pagina */
+@media (max-width:980px),(max-aspect-ratio:21/20){
+  .apri{display:block}
+  .testa nav{position:fixed;inset:0;height:100vh;height:100dvh;z-index:-1;flex-direction:column;justify-content:center;gap:0;padding:70px var(--bordo) 40px;background:var(--luce);color:var(--inchiostro);visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .5s var(--fuori),visibility 0s .5s}
+  .testa nav a{font-size:clamp(2.6rem,13vw,5rem);letter-spacing:-.05em;font-weight:500;line-height:1;opacity:1;padding:.16em 0}
+  .aperto .testa{color:var(--inchiostro)}.aperto .testa nav{visibility:visible;clip-path:inset(0);transition:clip-path .5s var(--fuori)}
+}
+@media (max-width:980px) and (max-height:560px){.testa nav{flex-flow:row wrap;align-content:center;justify-content:flex-start;gap:0 .5em}.testa nav a{font-size:2.6rem}}
+@media (max-height:560px) and (min-aspect-ratio:21/20){
+  .elenco b{font-size:1.4rem}.elenco span{font-size:.9375rem;line-height:1.2;width:30vw}.elenco li:last-child span{margin-top:-1.4em}
+  .detto{top:19%}.detto h2{font-size:2.3rem}.detto p,.racconto p{font-size:1rem;line-height:1.3}.racconto h3{font-size:3.2rem!important}
+  :root{--banda:112px}
+}
+
+/* telefono e tavoletta in piedi */
+@media (max-width:760px),(max-aspect-ratio:21/20){
+  :root{--banda:158px;--titolo:clamp(2.7rem,11.5vw,5.4rem)}
+  .testa{padding:8px var(--bordo)}
+  .stanza h1,.stanza h2,#cima h1{font-size:calc(var(--fw,100vw)*.118)}
+  #cima .scritta,#cima .scritta+.scritta,#cima .scritta.fine{right:auto;left:calc(var(--fx,0px) + var(--fw,0px)*.30);margin:0;top:max(58px,calc(var(--fy,0px) + var(--fh,0px)*.082))}
+  #cima .scritta+.scritta{margin-top:.92em}#cima .scritta.fine{margin:0;right:auto;left:calc(var(--fx,0px) + var(--fw,0px)*.05);top:calc(var(--fy,0px) + var(--fh,0px)*.345)}
+  .quadro{grid-template-columns:1fr auto;gap:0 20px;align-content:center}
+  .nomi{display:flex;gap:18px}.nomi button{min-height:44px;font-size:1.25rem;letter-spacing:-.03em;font-weight:500;color:#93a2c4}.nomi [aria-pressed=true]{color:var(--c,var(--luna));text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1.5px}
+  .nomi button.accesa{color:var(--c)}
+  .regola{display:none;grid-column:1/-1;grid-row:2}.regola.ora{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.regola p{display:none}
+  .regola label{padding-top:8px}
+  #tutte{grid-column:2;grid-row:1;min-width:0}
+
+  .lunga{--alta:260!important}
+  #mano{inset:auto 0 0;height:min(133vw,66svh);-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+  #filo .scena{background:linear-gradient(90deg,#13283d,#0f1b2c)}
+  .detto{left:var(--bordo);top:84px;--raggio:120vw}.detto p{max-width:none;margin-top:.8em}
+
+  #stanze{background:var(--notte)}
+  #porte{height:calc(100% - var(--sotto));--sotto:228px}
+  .camera{width:100%;height:auto}
+  .camera .piccolo{bottom:10px;left:var(--bordo);font-size:1.4rem}
+  .racconto,.camera[data-i] .racconto{position:fixed}
+  .camera{overflow:visible}
+  .camera[data-i] .racconto{position:absolute;left:var(--bordo);right:var(--bordo);width:auto;top:var(--giu,0px);--raggio:130vw}
+  .camera[data-i] h3{font-size:clamp(3.2rem,16vw,6rem)}
+  .racconto p{max-width:none}
+
+  #momento{font-size:clamp(3.8rem,21.5vw,10rem)}
+  #calore .ora{bottom:150px;right:var(--bordo)}
+  .assi{grid-template-columns:1fr;gap:0}.assi label{grid-template-columns:4.2em 1fr 4.2em;gap:10px}.assi label span:last-child{text-align:right}
+  #calore .tira{width:104px;height:104px;margin:-52px 0 0 -52px}
+
+  #dentro{--alta:420!important}
+  #dentro h2{top:96px;translate:none;width:auto;right:var(--bordo)}
+  .elenco b{right:auto;left:var(--bordo);font-size:clamp(1.35rem,6vw,2.6rem);opacity:.74;transition:clip-path .6s var(--fuori),opacity .25s}
+  .elenco span{left:var(--bordo);right:var(--bordo);width:auto;top:calc(var(--fondo-testo,0px) - var(--fy,0px) - var(--fh,0px)*var(--y));translate:none;opacity:0;transition:opacity .2s;clip-path:none!important;font-size:1.2rem;letter-spacing:-.01em}
+  .elenco .ultimo b{opacity:1}.elenco .ultimo span{opacity:1}
+
+  .tavolozza{top:76px;translate:none}.tavolozza button{font-size:clamp(2.9rem,13.4vw,6.4rem);line-height:.96}
+  #della-tinta{bottom:clamp(20px,3vh,36px);right:var(--bordo);max-width:none}
+
+  #vicino{height:150vh;height:150svh}
+  .smalto,.legno{left:var(--bordo);right:var(--bordo);width:auto}.nota{--raggio:110vw}
+  .no-webgl #vicino::before{inset:0 0 50%;background-position:43% 30%}.no-webgl #vicino::after{inset:50% 0 0}
+  .smalto{bottom:calc(50% + 28px)}.legno{bottom:32px}
+
+  #domande{grid-template-columns:1fr;padding-top:96px}#domande h2{position:static}#domande dl>div{grid-template-columns:1fr}
+  #avviso{align-items:start;min-height:84vh;min-height:84svh}
+  #avviso h2,.frase{font-size:clamp(2.3rem,10.6vw,5rem)}.campo{display:block}.frase input{width:100%}
+
+  #notte{--banda:172px}
+  #notte .stanza h2 .scritta{right:auto;left:calc(var(--fx,0px) + var(--fw,0px)*.34);top:max(62px,calc(var(--fy,0px) + var(--fh,0px)*.09))}
+  #notte .stanza h2{font-size:calc(var(--fw,100vw)*.112)}
+  #notte .quadro{grid-template-columns:1fr;gap:10px}#notte .quadro p:last-child{justify-self:start;font-size:.9375rem;line-height:1.35}
+}
+@media (max-width:760px) and (max-height:700px){:root{--banda:142px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important}}

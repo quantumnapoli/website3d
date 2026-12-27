@@ -1668,12 +1668,12 @@
       "slug": "albora",
       "name": "ALBORA",
       "sector": "home",
-      "category": "lampada da tavolo · concept",
-      "concept": "Si parte dal buio: della lampada si vede solo il filo di luce sul bordo. Si tira la cordicella e la stanza diventa rosa. Un cursore cambia intensità e calore, poi la lampada si apre.",
+      "category": "lampade · concept",
+      "concept": "Lampade per la casa. La stanza è al buio: tiri i cordini, che oscillano davvero, e ogni lampada aggiunge solo la sua luce, con forza e calore da regolare. Il titolo è dipinto sul muro e si legge meglio quando accendi.",
       "colors": {
-        "bg": "#0c0509",
-        "fg": "#fff3f0",
-        "accent": "#ff8fa8"
+        "bg": "#0b1024",
+        "fg": "#fff1dc",
+        "accent": "#ef7f9d"
       },
       "siteId": "19565f08-a75d-4fe7-be22-2b39e10f1022",
       "url": "https://albora-concept.netlify.app",
