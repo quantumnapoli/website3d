@@ -2,7 +2,7 @@
 import { gsap, ScrollTrigger, ridotto, telefono as stretto760, dito, clamp, lerp, tratto, dolce, segui, ciclo, scorri, progresso, quandoVicino, mentreVisibile, Sequenza, Quadro, righeAllEntrata, avvia, foto } from './_shared/engine/film/index.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const M = 'media/', html = document.documentElement, vuota = () => Object.assign(document.createElement('canvas'), { width: 2, height: 2 });
+const M = 'media/', html = document.documentElement, vuota = () => { const c = Object.assign(document.createElement('canvas'), { width: 2, height: 2 }), x = c.getContext('2d'); x.fillStyle = '#00014d'; x.fillRect(0, 0, 2, 2); return c; }; // finché la foto non arriva si vede il blu della pagina, non il nero
 const COLORI = [
   { nome: 'Oltremare', foto: 'kv', fondo: '#0a22d6', testo: '#fff', cornice: 'fronte-taglio', sfondo: ['#1233f0', '#0514a0', '#00014d', '#5f80ff'] },
   { nome: 'Sabbia', foto: 'sabbia', fondo: '#c08f61', testo: '#1d1004', cornice: 'fronte-sabbia', sfondo: ['#96683d', '#74481f', '#33190a', '#e8c39c'] },

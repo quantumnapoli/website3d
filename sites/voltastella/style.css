@@ -167,7 +167,7 @@ article h3{padding-bottom:.32em}
 
 /* 9-10 telescopio e oculare */
 #telescopio{height:380vh;height:380svh;background:#000}
-.terrazza,.terrazza img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 60%}
+.terrazza,.terrazza img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 60%}.terrazza{background:linear-gradient(#293c6c,#646383 60%,#664d48)}
 #telescopio .testo{position:absolute;right:var(--bordo);top:clamp(96px,15vh,160px);width:min(25em,42vw)}
 #telescopio .testo h2{padding-bottom:.36em}
 .oculare{position:absolute;inset:0;background:#000;clip-path:circle(0 at 50% 50%)}

@@ -197,9 +197,9 @@ export class Quadro {
     this.main = this._prog(this.frag); this.passi = this.defPassi.map((d) => ({ ...d, prog: this._prog(d.frag), A: null, B: null })); this.tex = {}; return true;
   }
   async _carica() {
-    // Finché le foto non ci sono il canvas sarebbe nero: resta nascosto e si vede il colore della sezione. Le Sequenze non contano: spesso partono dopo.
-    const c = this.canvas, tutte = Object.entries(this.fonti).map(([n, s]) => [s, this.texture(n, s)]), foto = tutte.filter(([s]) => typeof s === 'string').map(([, p]) => p);
-    if (foto.length) { c.classList.add('senza-foto'); Promise.all(foto).then(() => { this.sporco = true; requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('senza-foto'))); }); }
+    // Finché le foto non ci sono il canvas sarebbe nero: resta nascosto e si vede il colore della sezione. Le Sequenze contano solo se non c'è altro: accanto alle foto spesso partono dopo.
+    const c = this.canvas, tutte = Object.entries(this.fonti).map(([n, s]) => [s, this.texture(n, s)]), di = (che) => tutte.filter(([s]) => che(s)).map(([, p]) => p), foto = di((s) => typeof s === 'string'), video = di((s) => s instanceof Sequenza);
+    if (foto.length || video.length) { c.classList.add('senza-foto'); this.attende = true; (foto.length ? Promise.all(foto) : Promise.race(video)).then(() => { this.attende = false; this.sporco = true; requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('senza-foto'))); }); }
     await Promise.all(tutte.map(([, p]) => p)); this.sporco = true; return this;
   }
   /** Cambia (o carica) una texture già dichiarata. */
@@ -232,7 +232,7 @@ export class Quadro {
     g.viewport(0, 0, w, h); g.drawArrays(g.TRIANGLES, 0, 3);
   }
   _passo(dt) {
-    this.t += dt; this.dt = dt; if (!this.visibile || this.persa || !this.canvas.width || this.spento) return; this.prima?.(dt, this.t);
+    this.t += dt; this.dt = dt; if (!this.visibile || this.persa || !this.canvas.width || this.spento) return; this.prima?.(dt, this.t); if (this.attende) return; // da nascosto non si disegna: i comandi si accoderebbero e bloccherebbero la pagina
     for (const n in this.tex) { const T = this.tex[n]; if (T.seq && T.seq.attuale && T.ver !== T.seq.versione) { T.ver = T.seq.versione; this._su(T, T.seq.attuale, false); } else if (T.video && T.video.readyState > 1 && !T.video.paused) this._su(T, T.video, false); }
     if (!this.sporco && !this.continuo) return; this.sporco = false; const g = this.gl;
     for (const p of this.passi) for (let i = 0; i < (p.ripeti || 1); i++) { g.bindFramebuffer(g.FRAMEBUFFER, p.B.fb); this._usa(p.prog, p.B.w, p.B.h); [p.A, p.B] = [p.B, p.A]; }

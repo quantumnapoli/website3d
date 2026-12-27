@@ -68,7 +68,7 @@ export class Scena {
     Object.assign(this, { canvas, video, lastra }); this.foto = { cx: 0, cy: 0, h: 1 }; this.cam = { cx: 0, cy: 0, f: 1, phi: 1.0313, s: 0.0975 }; this.vivo = 0; this.sale = 0; this.fase = 0; this.forza = 0; this.grana = 0.0072; this.verVideo = this.verCampo = -1; this.dpr = 1;
     const g = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); this.ok = !!g; this.discoImg = disco;
     if (!g) { document.documentElement.classList.add('no-webgl'); this.x = canvas.getContext('2d'); } // senza WebGL: stesso calcolo, disegno piatto
-    else { this._crea(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.persa = true; }); canvas.addEventListener('webglcontextrestored', () => { this.persa = false; this.verVideo = this.verCampo = -1; this._crea(); }); }
+    else { canvas.classList.add('senza-foto'); this.nascosta = true; this._crea(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.persa = true; }); canvas.addEventListener('webglcontextrestored', () => { this.persa = false; this.verVideo = this.verCampo = -1; this._crea(); }); }
     const mis = () => { const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, telefono ? 1.75 : 1.5); if (!r.width) return; this.dpr = d; const w = Math.round(r.width * d), h = Math.round(r.height * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } this.largo = r.width; this.alto = r.height; this.misura?.(); this.sporco = true; };
     this.rimisura = mis; new ResizeObserver(mis).observe(canvas); mis();
   }
@@ -90,7 +90,8 @@ export class Scena {
   }
   disegna(sabbia) {
     if (this.x) return this._piatto(sabbia); const g = this.gl; if (!this.ok || this.persa || !this.canvas.width) return; const d = this.dpr, W = this.canvas.width, H = this.canvas.height, { foto: f, cam: c } = this;
-    const b = this.video?.attuale; if (b && this.verVideo !== this.video.versione) { this.verVideo = this.video.versione; g.bindTexture(g.TEXTURE_2D, this.tV); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, b); }
+    const b = this.video?.attuale; if (this.nascosta) { if (!(this.vivo < 1 ? b : this.discoImg?.width)) return; this.nascosta = false; requestAnimationFrame(() => requestAnimationFrame(() => this.canvas.classList.remove('senza-foto'))); } // prima c'è solo il verde della sezione, non un rettangolo nero
+    if (b && this.verVideo !== this.video.versione) { this.verVideo = this.video.versione; g.bindTexture(g.TEXTURE_2D, this.tV); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, b); }
     const L = this.lastra; if (L?.versione && this.verCampo !== L.versione) { this.verCampo = L.versione; g.bindTexture(g.TEXTURE_2D, this.tW); g.texImage2D(g.TEXTURE_2D, 0, g.RG16F, L.N, L.N, 0, g.RG, g.FLOAT, L.onda); }
     g.viewport(0, 0, W, H); g.disable(g.BLEND); let u = this.pq.u; g.useProgram(this.pq.p); [this.tV, this.tD, this.tW].forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }); g.uniform1i(u.V, 0); g.uniform1i(u.D, 1); g.uniform1i(u.W, 2);
     g.uniform2f(u.ris, W, H); g.uniform4f(u.foto, f.cx * d, f.cy * d, f.h * d, 16 / 9); g.uniform4f(u.cam, c.cx * d, c.cy * d, c.f * d, c.phi); g.uniform1f(u.s, c.s); g.uniform1f(u.vivo, this.vivo); g.uniform1f(u.forza, this.forza); g.uniform1f(u.fase, this.fase); g.uniform1f(u.sale, this.sale);
