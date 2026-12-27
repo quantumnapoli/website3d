@@ -11,10 +11,12 @@ body { overflow: hidden; color: var(--carta); font: 500 15px/1.3 "Avenir Next", 
 .attesa p::before { content: ""; position: absolute; inset: -140px 0 0; z-index: -1; background: linear-gradient(transparent, rgb(13 12 13 / .82)); }
 .attesa b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .attesa i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--felpa); transform: scaleX(0); transform-origin: left; transition: transform .25s linear; }
-body:not(.is-loading) .attesa { opacity: 0; visibility: hidden; }
+body:not(.is-loading) .attesa { opacity: 0; visibility: hidden; pointer-events: none; }
 
 .regia { position: fixed; inset: auto 0 0; z-index: 3; padding: 90px clamp(14px, 3vw, 40px) max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(13 12 13 / .72)); transition: opacity .45s ease; }
-body.is-loading .regia { opacity: 0; pointer-events: none; }
+.regia { pointer-events: none; }
+.regia :is(button, input) { pointer-events: auto; }
+body.is-loading .regia, body.is-loading .regia :is(button, input) { opacity: 0; pointer-events: none; }
 body.is-quiet .regia { opacity: 0; }
 body.is-quiet { cursor: none; }
 .regia:focus-within { opacity: 1 !important; }
@@ -37,8 +39,49 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height:
 input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--carta); }
 .nota { margin: 6px 0 0; min-height: 1.3em; font-size: 14px; color: rgb(244 239 233 / .86); }
 .nota:empty { display: none; }
-@media (max-width: 640px) { .comandi { gap: 6px; flex-wrap: wrap; } input[type=range] { order: -1; flex: 1 0 100%; } #ora { margin-right: auto; text-align: left; padding-left: 6px; } }
+/* Guida tu */
+.comandi p { margin: 0; }
+button.pieno { background: var(--felpa); padding: 0 18px; font-weight: 600; white-space: nowrap; }
+.comandi button.pieno:hover, .scelte button.pieno:hover { background: #cf1b26; }
+.comandi .di-guida, .legenda .con-dita, .pedale { display: none; }
+.in-guida .comandi .di-guida { display: block; }
+.in-guida .comandi button.di-guida { display: grid; }
+.in-guida :is(#tempo, #ora, #modo, #guida) { display: none; }
+.in-guida #gl { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.in-guida #gl:active { cursor: grabbing; }
+#gl:focus { outline: none; }
+#vel { min-width: 5.4em; font-size: 17px; white-space: nowrap; }
+#vel b { display: inline-block; min-width: 1.15em; text-align: right; font-size: 34px; line-height: 44px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#strada { flex: 1; min-width: 0; height: 4px; border-radius: 2px; --q: 0%; background: linear-gradient(90deg, var(--carta) var(--q), rgb(244 239 233 / .32) var(--q)); }
+#metri { min-width: 3.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.in-guida .regia { user-select: none; -webkit-user-select: none; }
+.in-guida .regia { display: flex; flex-direction: column; }
+.in-guida #nota { order: -1; margin: 0 0 14px 12px; font-size: 20px; font-weight: 600; }
+.in-guida.is-quiet .regia { opacity: 1; }
+.comandi button { transition: background-color .2s, opacity .45s; }
+.in-guida.is-quiet .comandi button:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.legenda { margin: 0 0 14px 12px; font-size: 16px; }
+.legenda p { margin: 0; }
+.legenda .con-tasti { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
+kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; margin-right: 5px; border-radius: 6px; border: 1px solid rgb(244 239 233 / .55); background: rgb(13 12 13 / .45); font: inherit; }
+.esito { margin: 0 0 18px 12px; }
+.esito h2 { margin: 0; font-size: clamp(34px, 5vw, 68px); line-height: 1.02; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.esito p { margin: 10px 0 0; font-size: 17px; }
+.esito .scelte { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.scelte button { min-height: 48px; border-radius: 8px; padding: 0 18px; }
+.scelte button:not(.pieno) { background: rgb(244 239 233 / .14); }
+.scelte button:not(.pieno):hover { background: rgb(244 239 233 / .24); }
+@media (pointer: coarse) {
+  .in-guida .pedale { position: fixed; z-index: 4; right: max(16px, env(safe-area-inset-right)); display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; border: 1.5px solid rgb(244 239 233 / .6); background: rgb(13 12 13 / .42); font-weight: 600; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .in-guida #spingi { bottom: 236px; }
+  .in-guida #frena { bottom: 140px; }
+  .in-guida .pedale.premuto { background: var(--felpa); }
+  .in-guida:has(#esito:not([hidden])) .pedale { display: none; }
+}
+@media (pointer: coarse) { .legenda .con-tasti { display: none; } .legenda .con-dita { display: block; max-width: 24em; } }
+@media (pointer: coarse) and (max-height: 520px) { .in-guida #spingi { bottom: 86px; } .in-guida #frena { bottom: 86px; right: calc(max(16px, env(safe-area-inset-right)) + 96px); } }
+@media (max-width: 640px) { .comandi { gap: 6px; flex-wrap: wrap; } input[type=range] { order: -1; flex: 1 0 100%; } #ora { margin-right: auto; text-align: left; padding-left: 6px; } #modo { display: none; } #vel { min-width: 4.6em; } #metri { min-width: 3em; margin-right: auto; padding-top: 5px; } #strada { order: -1; flex: 1 0 calc(100% - 12px); margin: 8px 6px; } .legenda, .esito, .in-guida #nota { margin-left: 6px; } .legenda .con-dita, .in-guida #nota { max-width: calc(100% - 116px); } }
 @media (max-width: 385px) { .comandi button { padding: 0 8px; } #ora { min-width: 3.2em; padding-left: 2px; } }
 /* piano gratuito di Netlify: il suo badge (201x64 px, in basso a destra) non deve coprire i comandi */
 html:has(#nl-badge-frame) :is(.regia, .attesa p) { padding-right: 214px; }
-@media (max-width: 640px) { html:has(#nl-badge-frame) :is(.regia, .attesa p) { padding-right: clamp(14px, 3vw, 40px); padding-bottom: 72px; } }
+@media (max-width: 640px) { html:has(#nl-badge-frame) :is(.regia, .attesa p) { padding-right: clamp(14px, 3vw, 40px); padding-bottom: 72px; } html:has(#nl-badge-frame) .in-guida #spingi { bottom: 290px; } html:has(#nl-badge-frame) .in-guida #frena { bottom: 194px; } }

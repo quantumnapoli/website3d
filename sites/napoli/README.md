@@ -78,8 +78,34 @@ Online: <https://napoli-in-discesa.netlify.app> (esclusa dai motori di ricerca c
   risoluzione; se il dispositivo non regge, mostra la stessa ripresa in video.
 - Telefoni e tablet: parte il **video**, il tempo reale resta a un tocco. Fino a 940 px di larghezza arriva
   `media/ripresa-mobile.mp4`, più leggero; su schermi verticali il ritaglio segue il rider nelle curve.
-- Parametri utili: `?reale` forza il tempo reale, `?video` forza il video, `?q=alta|media|leggera` fissa la qualità.
+- Parametri utili: `?reale` forza il tempo reale, `?video` forza il video, `?q=alta|media|leggera` fissa la qualità,
+  `?guida` apre subito "Guida tu".
 - Con "riduci movimento" attivo la ripresa resta ferma finché non si preme play.
+
+## Guida tu
+
+Richiesta del committente (testuale): «Sì, ma io non avevo capito tutto. Mi davi una possibilità di giocarci con questa cosa?
+O è possibile anche muoversi?», poi «Aggiungi Guida tu». La ripresa resta com'era; il pulsante "Guida tu" apre la stessa strada
+con lo skater guidato da chi guarda.
+
+| | Tastiera e mouse | Telefono e tablet |
+|---|---|---|
+| Curvare | ← → oppure A D | trascinare il dito nella parte bassa |
+| Spingere, poi raccogliersi | ↑ oppure W | pulsante "Spingi" |
+| Frenare col piede | ↓ oppure S | pulsante "Frena" |
+| Guardarsi intorno | trascinare col mouse | trascinare il dito nella parte alta |
+| Pausa, ricomincia, esci | Spazio, R, Esc | pulsanti in basso |
+
+- Il traguardo è a 168 m dalla partenza e ci si ferma intorno ai 183 m; la ripresa ne percorre circa 120. Oltre i 200 m la
+  strada è solo fondale. Una discesa dura 18-30 secondi. Il tempo migliore resta nel browser (`localStorage`).
+- Quattro auto in seconda fila, presenti solo qui, obbligano a scegliere il lato: senza curvare si sbatte. Dopo un urto si
+  riparte poco prima. Il cordolo preso di striscio rallenta, preso di petto ferma.
+- I piccioni volano via quando arriva lo skater, in due punti della strada.
+- Serve il tempo reale: se il dispositivo non regge, la pagina lo dice e torna al video.
+- Con "riduci movimento" la camera non trema e non si inclina.
+
+File: `js/guida.js` (fisica a passo fisso di 240 Hz, urti, camera, auto in seconda fila), `js/partita.js` (comandi e scritte).
+`js/motion.js` e `js/vita.js` servono sia alla ripresa sia alla guida.
 
 ## Rifare video e dati
 
@@ -106,6 +132,10 @@ per il peso: i dati già pronti stanno in `media/geo`, `media/img` e `media/tex`
       buie, un cuneo nero sulla soglia dei bassi, ruote tagliate dall'inquadratura, persiane annodate, bordi delle pozze a gradini.
 - [x] Pagina provata su computer, telefono verticale e orizzontale, tablet, con movimento ridotto, in tempo reale e con il
       ripiego automatico sul video: nessun errore. `scripts/test-sites.mjs --only=napoli`: PASS.
+- [x] Guida tu: la ripresa non è cambiata (posa, camera e piccioni confrontati prima e dopo su 769 istanti, differenza massima
+      10⁻¹⁵). Piloti automatici a 60 e 24 fotogrammi al secondo: chi guida bene arriva senza urti, chi va dritto sbatte.
+      Tastiera, mouse, dito, urto, arrivo, uscita e rientro provati nella pagina, senza errori.
+- [x] Oltre i 128 m, dove la ripresa non arrivava da vicino, corretta la luce di portoni, davanzali e muri di tufo (`tools/pack.py`).
 - [ ] **Fluidità in tempo reale su una vera scheda grafica: non misurata.** Le prove sono state fatte senza GPU. La pagina
       si adatta da sola e in caso passa al video, ma la soglia va verificata su un computer reale.
 

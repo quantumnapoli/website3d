@@ -42,8 +42,8 @@ export class Path {
   }
   /** Camera in coordinate three (y su, -z avanti) */
   cam(t) {
-    const C = this.C, r = this.rider(t), x = this.g(C.x, t), y = this.g(C.y, t), rg = roughAt(y), k = (.30 + .95 * rg) * mix(.55, 1.1, clamp((r.v - 3) / 6)), a = t * (5.5 + r.v * .35), b = t * (11 + r.v * .8);
-    const px = x + k * (.0075 * noise(a, 1) + .0028 * noise(b, 2)), pz = this.g(C.z, t) + 1.78 + .07 * noise(t * .5, 8) - .12 * ss(8, 13, t) + k * (.0095 * noise(a * 1.1, 3) + .0042 * noise(b * 1.13, 4)); const pit = -.168 + .010 * noise(t * .45, 9) + k * (.0034 * noise(a * .9, 5) + .0012 * noise(b, 6)), yaw = this.g(C.yaw, t) + k * (.0026 * noise(a * .85, 7) + .0009 * noise(b * 1.2, 10)), roll = this.g(C.roll, t) + .006 * noise(t * .6, 11) + k * (.0042 * noise(a * .8, 12) + .0012 * noise(b * .9, 13));
+    const C = this.C, r = this.rider(t), x = this.g(C.x, t), y = this.g(C.y, t), rg = roughAt(y), k = (.30 + .95 * rg) * mix(.55, 1.1, clamp((r.v - 3) / 6)) * (this.mosso ? this.mosso(t) : 1), a = C.fa ? this.g(C.fa, t) : t * (5.5 + r.v * .35), b = C.fb ? this.g(C.fb, t) : t * (11 + r.v * .8);
+    const px = x + k * (.0075 * noise(a, 1) + .0028 * noise(b, 2)), pz = this.g(C.z, t) + 1.78 + .07 * noise(t * .5, 8) - .12 * ss(8, 13, t) + k * (.0095 * noise(a * 1.1, 3) + .0042 * noise(b * 1.13, 4)); const pit = -.168 + .010 * noise(t * .45, 9) + k * (.0034 * noise(a * .9, 5) + .0012 * noise(b, 6)) + (C.lp ? this.g(C.lp, t) : 0), yaw = this.g(C.yaw, t) + k * (.0026 * noise(a * .85, 7) + .0009 * noise(b * 1.2, 10)), roll = this.g(C.roll, t) + .006 * noise(t * .6, 11) + k * (.0042 * noise(a * .8, 12) + .0012 * noise(b * .9, 13));
     return { pos: new V3(px, pz, -y), quat: new Q().setFromEuler(new Euler(pit, -yaw, -roll, 'YXZ')) };
   }
 }
@@ -63,37 +63,44 @@ export class Rider {
   }
   /** Posa al tempo t nel riferimento della tavola (-Z avanti, +X destra, y=0 a terra). Ritorna l'inclinazione della tavola */
   pose(t, path) {
-    const r = path.rider(t), b = this.b, br = (f, s) => noise(t * f, s), lean = r.lean, crouch = ss(1.45, 2.9, t), push = 1 - ss(1.15, 1.85, t), carve = lean / .19, k = r.rough;
-    const jolt = (.004 + .010 * k) * noise(t * 9, 21) * clamp(r.v / 7), low = .02 * Math.sin(t * .9) + .035 * Math.abs(carve) + .03 * ss(9.6, 10.6, t) * (1 - ss(12.6, 14, t));
+    // st: gesti decisi da chi guida (js/guida.js); q: orologio della spinta, che nella ripresa coincide col tempo
+    const st = path.stile ? path.stile(t) : null, q = st ? Math.max(0, st.tf) : t, film = st ? 0 : 1, raccolto = st ? st.raccolto : 0;
+    const r = path.rider(t), b = this.b, br = (f, s) => noise(t * f, s), lean = r.lean, crouch = st ? st.crouch : ss(1.45, 2.9, t), push = st ? st.push : 1 - ss(1.15, 1.85, t), carve = lean / .19, k = r.rough;
+    const jolt = (.004 + .010 * k) * noise(t * 9, 21) * clamp(r.v / 7), low = .02 * Math.sin(t * .9) + .035 * Math.abs(carve) + film * .03 * ss(9.6, 10.6, t) * (1 - ss(12.6, 14, t));
     // assetto tavola: rolla dentro la curva; il corpo si inclina di più
     const roll = clamp(lean * .75, -.16, .16) + .006 * noise(t * 7, 22) * (1 + 2 * k), deck = .118;
-    const hipY = mix(.93, .605, crouch) - low * crouch - .055 * ss(.45, .72, t) * (1 - ss(.85, 1.25, t)) + jolt * .6 + .012 * br(1.1, 23), hx = -.02 + mix(.02, .135, crouch) + Math.sin(lean) * .42 + .012 * br(.9, 24), hz = mix(-.10, .03, crouch) + .022 * br(.7, 25);
-    const open = mix(66, 24, crouch) + 5 * br(.5, 26), chest = mix(80, 58, crouch) + 6 * br(.45, 27) - 9 * carve, bend = mix(20, 34, crouch) + 3 * br(.8, 28) + 4 * Math.abs(carve), side = -lean * .55;
+    const hipY = mix(.93, .605, crouch) - low * crouch - .055 * ss(.45, .72, q) * (1 - ss(.85, 1.25, q)) - .085 * raccolto + jolt * .6 + .012 * br(1.1, 23), hx = -.02 + mix(.02, .135, crouch) + Math.sin(lean) * .42 + .012 * br(.9, 24), hz = mix(-.10, .03, crouch) + .022 * br(.7, 25);
+    const open = mix(66, 24, crouch) + 5 * br(.5, 26), chest = mix(80, 58, crouch) + 6 * br(.45, 27) - 9 * carve, bend = mix(20, 34, crouch) + 3 * br(.8, 28) + 4 * Math.abs(carve) + 15 * raccolto, side = -lean * .55;
     const yaw = (o) => ax(Y, rad(-90 - o)), tilt = ax(Z, side);
     const hips = b.Hips; hips.p.set(hx, deck + hipY, hz); hips.D.copy(tilt).multiply(yaw(open)).multiply(ax(X, rad(bend * .62))).multiply(ax(Z, rad(2.5 * br(.8, 29) - 4 * crouch)));
     const sp = (f, o) => tilt.clone().multiply(yaw(o)).multiply(ax(X, rad(bend * f + 16 * crouch * (f - .62)))).multiply(ax(Z, rad((3 * br(.7, 30) + 5 * carve) * (f - .6))));
     this.put('Spine02', sp(.95, mix(open, chest, .35))); this.put('Spine01', sp(1.25, mix(open, chest, .7))); this.put('Spine', sp(1.42, chest));
-    const lookY = 172 + 7 * br(.33, 31) - 14 * carve * .35 - 26 * ss(3.6, 4.1, t) * (1 - ss(4.8, 5.4, t)) * .9, lookP = 7 + 4 * br(.4, 32) + 5 * ss(9.4, 10.2, t) * (1 - ss(11.4, 12.2, t)), hd = (f) => ax(Y, rad(-mix(90 + chest, lookY, f))).multiply(ax(X, rad(mix(bend * 1.2, lookP, f)))).multiply(ax(Z, side * .3));
+    const lookY = 172 + 7 * br(.33, 31) - 14 * carve * .35 - film * 26 * ss(3.6, 4.1, t) * (1 - ss(4.8, 5.4, t)) * .9 + (st ? st.sguardo : 0), lookP = 7 + 4 * br(.4, 32) + film * 5 * ss(9.4, 10.2, t) * (1 - ss(11.4, 12.2, t)), hd = (f) => ax(Y, rad(-mix(90 + chest, lookY, f))).multiply(ax(X, rad(mix(bend * 1.2, lookP, f)))).multiply(ax(Z, side * .3));
     this.put('neck', hd(.45)); this.put('Head', hd(1)); this.put('head_end', hd(1)); this.put('headfront', hd(1));
     // spalle e braccia: davanti (destra) protesa, dietro (sinistra) larga per bilanciare
-    const sw = push * Math.sin(clamp((t - .05) / 1.2) * Math.PI * 2), S = b.Spine.D; this.put('LeftShoulder', S.clone().multiply(ax(Z, rad(5 + 4 * crouch)))); this.put('RightShoulder', S.clone().multiply(ax(Z, rad(-5 - 4 * crouch))));
+    const sw = push * Math.sin(clamp((q - .05) / 1.2) * Math.PI * 2), S = b.Spine.D; this.put('LeftShoulder', S.clone().multiply(ax(Z, rad(5 + 4 * crouch)))); this.put('RightShoulder', S.clone().multiply(ax(Z, rad(-5 - 4 * crouch))));
     const rel = (x, y, z) => new V3(x, y, z).applyQuaternion(ax(Y, rad(-90 - chest))).add(b.Spine.p), w = crouch, up = .05 * Math.abs(carve);
-    const RH = rel(mix(-.36, -.60, w) - .03 * br(.8, 33) - .05 * carve, mix(-.44, -.30, w) + up + .05 * br(.75, 34) + .05 * carve + .5 * jolt, mix(.10 + .30 * sw, .24, w) + .05 * br(.6, 35));
-    const LH = rel(mix(.36, .60, w) + .04 * br(.7, 36) - .05 * carve, mix(-.46, -.25, w) + up + .06 * br(.65, 37) - .06 * carve + .5 * jolt, mix(.08 - .30 * sw, .05, w) + .06 * br(.55, 38));
+    let RH = rel(mix(-.36, -.60, w) - .03 * br(.8, 33) - .05 * carve, mix(-.44, -.30, w) + up + .05 * br(.75, 34) + .05 * carve + .5 * jolt, mix(.10 + .30 * sw, .24, w) + .05 * br(.6, 35));
+    let LH = rel(mix(.36, .60, w) + .04 * br(.7, 36) - .05 * carve, mix(-.46, -.25, w) + up + .06 * br(.65, 37) - .06 * carve + .5 * jolt, mix(.08 - .30 * sw, .05, w) + .06 * br(.55, 38));
+    if (raccolto) { RH.lerp(rel(-.24, -.40, .30), raccolto * .8); LH.lerp(rel(.26, -.36, -.16), raccolto * .8); }
     const chestQ = ax(Y, rad(-90 - chest)), pl = (x, y, z) => new V3(x, y, z).applyQuaternion(chestQ); this.b.LeftArm.p.set(0, 0, 0);
     this.ik('LeftArm', 'LeftForeArm', 'LeftHand', LH, pl(.30, -.45, -.80), new V3(0, 0, -1)); this.ik('RightArm', 'RightForeArm', 'RightHand', RH, pl(-.35, -.55, -.70), new V3(0, 0, -1));
     for (const s of ['Left', 'Right']) { const f = b[s + 'ForeArm'].D.clone().multiply(ax(X, rad(-10 + 6 * br(.9, s === 'Left' ? 39 : 40)))).multiply(ax(Z, rad(s === 'Left' ? 8 : -8))); b[s + 'Hand'].D.copy(f); this.put(s + 'Hand_End', f); }
     // piedi: il destro (avanti) resta incollato alla tavola e ruota; il sinistro spinge una volta e torna
     const rl = ax(Z, -roll), onDeck = (x, z, o) => new V3(x, deck + .012, z).applyQuaternion(rl), Ry = (o, bind) => rl.clone().multiply(ax(Y, rad(-90 - o - bind)));
-    const footR = { pos: onDeck(-.012, mix(-.235, -.300, crouch)), o: mix(66, 27, ss(1.5, 2.4, t)) }, tc = .62, te = .97, F = path.F, y0 = path.g(F.y, tc), dz = (q) => -.40 + (path.g(F.y, q) - y0); let L, Lo, Lp = 0, air = 0;
-    const gx = -.235, end = dz(te); if (t < tc) { const u = t / tc; L = new V3(mix(-.02, gx, ss(0, .62, u)), curve([[0, deck + .012], [.35, .20], [.75, .10], [1, .004]])(u), curve([[0, .20], [.35, .06], [.8, -.36], [1, -.40]])(u)); Lo = mix(30, 84, ss(0, .7, u)); Lp = curve([[0, 0], [.3, 14], [.8, -16], [1, -4]])(u); }
-    else if (t < te) { const u = (t - tc) / (te - tc); L = new V3(gx, .004 + .05 * ss(.55, 1, u), dz(t)); Lo = 84; Lp = curve([[0, -4], [.25, 0], [.55, 8], [1, 46]])(u); }
-    else { const u = clamp((t - te) / .78); L = new V3(mix(gx, -.018, ss(.35, .92, u)), curve([[0, .054], [.25, .25], [.62, .27], [1, deck + .012]])(u), curve([[0, end], [.18, end + .13], [.62, .44], [1, .265]])(u)); Lo = mix(84, 6, ss(.3, 1, u)); Lp = curve([[0, 46], [.25, 58], [.7, 16], [1, 0]])(u); if (u >= 1) L.copy(onDeck(-.018, .265)); }
+    const footR = { pos: onDeck(-.012, mix(-.235, -.300, crouch)), o: mix(66, 27, st ? clamp(crouch) : ss(1.5, 2.4, t)) }, tc = .62, te = st ? st.te : .97, T0 = st ? st.t0 : 0, F = path.F, corsa = F.s || F.y, y0 = path.g(corsa, T0 + tc), dz = (u) => -.40 + (path.g(corsa, T0 + u) - y0); let L, Lo, Lp = 0, air = 0;
+    const gx = -.235, end = dz(te); if (q < tc) { const u = q / tc; L = new V3(mix(-.02, gx, ss(0, .62, u)), curve([[0, deck + .012], [.35, .20], [.75, .10], [1, .004]])(u), curve([[0, .20], [.35, .06], [.8, -.36], [1, -.40]])(u)); Lo = mix(30, 84, ss(0, .7, u)); Lp = curve([[0, 0], [.3, 14], [.8, -16], [1, -4]])(u); }
+    else if (q < te) { const u = (q - tc) / (te - tc); L = new V3(gx, .004 + .05 * ss(.55, 1, u), dz(q)); Lo = 84; Lp = curve([[0, -4], [.25, 0], [.55, 8], [1, 46]])(u); }
+    else { const u = clamp((q - te) / .78); L = new V3(mix(gx, -.018, ss(.35, .92, u)), curve([[0, .054], [.25, .25], [.62, .27], [1, deck + .012]])(u), curve([[0, end], [.18, end + .13], [.62, .44], [1, .265]])(u)); Lo = mix(84, 6, ss(.3, 1, u)); Lp = curve([[0, 46], [.25, 58], [.7, 16], [1, 0]])(u); if (u >= 1) L.copy(onDeck(-.018, .265)); }
+    if (st) {
+      if (st.passo < 1) { const w = st.passo, P = onDeck(-.018, .265); L = P.lerp(L, w); L.y += .12 * w * (1 - w); Lo = mix(6, Lo, w); Lp *= w; }      // dalla posizione raccolta il piede torna avanti per spingere
+      if (st.freno > 0) { const w = st.freno, a = ss(0, .6, w), g = new V3(-.225, .004 + .003 * noise(t * 31, 45), .05 + .02 * noise(t * 7, 46)); L = new V3(mix(L.x, g.x, a), mix(L.y, g.y, ss(.40, 1, w)) + .10 * a * (1 - ss(.45, 1, w)), mix(L.z, g.z, a)); Lo = mix(Lo, 82, a); Lp = mix(Lp, -5, w); }   // freno: suola a terra accanto alla tavola
+    }
     // caviglia sopra la suola: la rotazione avviene attorno alla punta quando il tallone si alza
     const foot = (s, P, o, pitch, bind) => { const A = b[s + 'Foot'], Tb = b[s + 'ToeBase'], D = Ry(o, 0).multiply(ax(Y, rad(bind))).multiply(ax(Y, 0)), P2 = ax(Y, rad(-90 - o)).multiply(ax(X, rad(pitch))).multiply(ax(Y, rad(bind))), Df = pitch ? P2 : D; const toe = new V3(Tb.o.x, 0, Tb.o.z), an = A.o.clone().sub(toe).applyQuaternion(Df).add(toe.sub(new V3(A.o.x, 0, A.o.z)).applyQuaternion(ax(Y, rad(-90 - o + bind)))).add(P); return { an, Df }; };
     const fr = foot('Right', footR.pos, footR.o, 0, 11), fl = foot('Left', L, Lo, Lp, -19), kn = (o, i) => new V3(0, .12, 1).applyQuaternion(ax(Y, rad(-90 - o - i)));
-    this.ik('RightUpLeg', 'RightLeg', 'RightFoot', fr.an, kn(footR.o, mix(4, 10, crouch)), Z); b.RightFoot.D.copy(fr.Df); this.ik('LeftUpLeg', 'LeftLeg', 'LeftFoot', fl.an, kn(mix(Lo, 20, crouch), mix(0, 12, crouch)), Z); b.LeftFoot.D.copy(fl.Df);
-    const bendToe = t > tc && t < te + .1 ? ss(.45, 1, (t - tc) / (te - tc)) * (1 - ss(te, te + .1, t)) : 0; this.put('LeftToeBase', fl.Df.clone().multiply(ax(X, rad(-38 * bendToe)))); this.put('LeftToe_end', b.LeftToeBase.D); this.put('RightToeBase', fr.Df); this.put('RightToe_end', fr.Df);
+    this.ik('RightUpLeg', 'RightLeg', 'RightFoot', fr.an, kn(footR.o, mix(4, 10, crouch)), Z); b.RightFoot.D.copy(fr.Df); this.ik('LeftUpLeg', 'LeftLeg', 'LeftFoot', fl.an, kn(mix(Lo, 20, clamp(crouch)), mix(0, 12, clamp(crouch))), Z); b.LeftFoot.D.copy(fl.Df);
+    const bendToe = q > tc && q < te + .1 ? ss(.45, 1, (q - tc) / (te - tc)) * (1 - ss(te, te + .1, q)) : 0; this.put('LeftToeBase', fl.Df.clone().multiply(ax(X, rad(-38 * bendToe)))); this.put('LeftToe_end', b.LeftToeBase.D); this.put('RightToeBase', fr.Df); this.put('RightToe_end', fr.Df);
     return { roll, r };
   }
   /** Matrici di skinning (righe 3x4) scritte in un Float32Array */

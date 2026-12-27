@@ -27,14 +27,15 @@ def put(bl, P, N, T, U=None, C=None, A=None, M=None, G=None, J=None, W=None, ext
     if extra is not None: e['ao'] = bl.cols(q16(extra[o], 0, 1)[:, None])
     e['idx'] = bl.col(T.astype(np.uint32).ravel()); return e, o
 def gi16(g): return np.clip(np.sqrt(np.clip(g, 0, 8) / 8) * 65535 + .5, 0, 65535).astype(np.uint16)
+FIN = 215   # fin dove si passa guidando: qui la luce va curata come davanti alla ripresa
 def coperti(d, m, dist=.16):   # vertici con un altro pezzo appoggiato sopra (davanzali, architravi, soglie): un raggio corto lungo la normale lo incontra subito
     import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
     if not hasattr(coperti, 'b'):
         V, F, o = [], [], 0
-        for k in ('trim', 'concrete', 'woodpaint', 'metal', 'plaster'): p, q = d[k + '_P'], d[k + '_T']; c = p[q].mean(1); V.append(p); F.append(q[(c[:, 1] < 135) & (np.abs(c[:, 0]) < 9)] + o); o += len(p)
+        for k in ('trim', 'concrete', 'woodpaint', 'metal', 'plaster'): p, q = d[k + '_P'], d[k + '_T']; c = p[q].mean(1); V.append(p); F.append(q[(c[:, 1] < FIN) & (np.abs(c[:, 0]) < 9)] + o); o += len(p)
         coperti.b = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist())
     P, N = d[m + '_P'], d[m + '_N']; r = np.zeros(len(P), bool)
-    for i in np.flatnonzero((P[:, 1] < 135) & (np.abs(P[:, 0]) < 8.2)): n = Vector(N[i]); u = n.orthogonal().normalized() * .028; v = n.cross(u); o = Vector(P[i]) + n * .0015; r[i] = sum(coperti.b.ray_cast(o + u * math.cos(k) + v * math.sin(k), n, dist)[0] is not None for k in np.arange(8) * math.pi / 4 + .2) >= 3   # otto raggi in cerchio: prende anche i vertici esattamente sul bordo
+    for i in np.flatnonzero((P[:, 1] < FIN) & (np.abs(P[:, 0]) < 8.2)): n = Vector(N[i]); u = n.orthogonal().normalized() * .028; v = n.cross(u); o = Vector(P[i]) + n * .0015; r[i] = sum(coperti.b.ray_cast(o + u * math.cos(k) + v * math.sin(k), n, dist)[0] is not None for k in np.arange(8) * math.pi / 4 + .2) >= 3   # otto raggi in cerchio: prende anche i vertici esattamente sul bordo
     return r
 def smooth_gi(P, N, T, g, it=3, soglia=.45, cop=None):   # media sui vicini con normale simile: toglie la grana del bake senza sciogliere le ombre di contatto
     from scipy.sparse import coo_matrix; from scipy.spatial import cKDTree
@@ -54,6 +55,17 @@ def smooth_gi(P, N, T, g, it=3, soglia=.45, cop=None):   # media sui vicini con 
     for _ in range(it):
         L = np.log(G.mean(1) + .01); ww = w * np.exp(-((L[E[:, 0]] - L[E[:, 1]]) / soglia) ** 2); A = coo_matrix((ww, (E[:, 0], E[:, 1])), shape=(n, n)).tocsr(); s = np.asarray(A.sum(1)).ravel(); G = (G + A @ G) / (1 + s)[:, None]
     return G[inv]
+def ante(P, N, g, da=128.):   # portoni e porte semplificati (oltre 128 m): le traverse prendono luce solo dagli angoli, nascosti dietro i montanti. Si usa la luce delle parti di anta vicine
+    from scipy.spatial import cKDTree
+    v = np.flatnonzero((P[:, 1] > da) & (P[:, 1] < FIN) & (np.abs(N[:, 0]) > .9) & (N[:, 0] * P[:, 0] < 0) & (np.abs(P[:, 0]) < 7.4)); L = g[v] @ np.array([.2126, .7152, .0722]); D, j = cKDTree(P[v]).query(P[v], 40, distance_upper_bound=1.1, workers=-1); m = np.isfinite(D); j = np.where(m, j, 0)
+    q = np.where(m, L[j], np.nan); r = np.nanpercentile(q, 80, axis=1); b = L < .45 * r; w = (m & (q > .55 * r[:, None])) / (np.where(m, D, 1.) + .05); g = g.copy(); g[v[b]] = ((g[v][j] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-9)[:, None])[b] * .92; print('ante: vertici schiariti', int(b.sum()), 'su', len(v)); return g
+def muri(P, N, C, g, da=128.):   # muri di tufo semplificati (oltre 128 m): quattro vertici per tratto, tutti sepolti fra marciapiede, copertina e pilastri. Prendono la luce dei muri uguali piu' a monte, sullo stesso lato
+    c = np.array([int('c09c5c'[i:i + 2], 16) / 255 for i in (0, 2, 4)]); c = ((c + .055) / 1.055) ** 2.4; k = C[:, :3] / c; f = (k.std(1) < .012) & (k.mean(1) > .8) & (k.mean(1) < 1.1) & (N[:, 0] * P[:, 0] < 0) & (np.abs(np.abs(P[:, 0]) - 6.6) < .02); g = g.copy()
+    for s in (-1, 1):
+        q = np.flatnonzero(f & (P[:, 0] * s > 0)); r = q[(P[q, 1] < da) & (g[q].max(1) > .05)]; v = q[P[q, 1] > da]; m = np.median(g[r], 0)
+        for i in v: z = v[(np.abs(P[v, 1] - P[i, 1]) < .05)]; alto = P[i, 2] > P[z, 2].mean(); g[i] = m * (1.25 if alto else .60)
+        print('muri di tufo: vertici corretti', len(v), 'luce', m.round(3))
+    return g
 def lampadine(P, N, T, A, g, luci, colore=(1., .70, .40)):   # luce delle lampadine nei bassi aperti: diretta con ombra (raggi verso la sfera) piu' un rimbalzo uniforme nella stanza
     from mathutils.bvhtree import BVHTree; from mathutils import Vector
     g = g.copy(); b = BVHTree.FromPolygons(P.tolist(), T[A[T[:, 0]] < 1.5].tolist()); rg = np.random.default_rng(3); J = rg.normal(size=(6, 3)); J = J / np.linalg.norm(J, axis=1)[:, None] * .05
@@ -78,6 +90,8 @@ if only in ('all', 'geo'):
     for m in sorted({k[:-2] for k in d.files}):
         P = d[m + '_P']; T = d[m + '_T']; N = d[m + '_N']; g = G_('street__' + m, len(P)); g = (media_foglie(P, T, g) if m == 'leaf' else smooth_gi(P, N, T, g, cop=coperti(d, m) if m in ('plaster', 'trim') else np.zeros(len(P)) if m == 'concrete' else None)) if 'street__' + m in gi else g
         U, C, A = d[m + '_U'], d[m + '_C'], d[m + '_A']
+        if m == 'woodpaint': g = ante(P, N, g)
+        if m == 'plaster': g = muri(P, N, C, g)
         if m == 'room': g = lampadine(P, N, T, A, smooth_gi(P, N, T, g), np.load(out + '/luci.npy'))
         if m == 'concrete':                                         # gonna sotto il bordo del marciapiede: chiude la fessura sopra lo smusso del cordolo
             for sg in (-1, 1):

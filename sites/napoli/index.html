@@ -17,18 +17,36 @@
   <script type="module" src="main.js"></script>
 </head>
 <body class="is-loading" data-no-gsap>
-  <canvas id="gl" role="img" aria-label="Un ragazzo con felpa rossa, zaino nero e casco bianco scende in longboard una strada ripida e bagnata tra palazzi napoletani con balconi e panni stesi; di fronte, oltre il golfo, il Vesuvio."></canvas>
+  <canvas id="gl" tabindex="-1" role="img" aria-label="Un ragazzo con felpa rossa, zaino nero e casco bianco scende in longboard una strada ripida e bagnata tra palazzi napoletani con balconi e panni stesi; di fronte, oltre il golfo, il Vesuvio."></canvas>
   <video id="film" playsinline muted preload="none" poster="media/thumb.jpg" hidden></video>
 
   <div class="attesa" role="status"><img src="media/thumb.jpg" alt="" width="1280" height="720"><p><span id="fase">Carico la strada</span><b id="perc">0%</b></p><i id="barra"></i></div>
 
+  <button id="frena" class="pedale" type="button">Frena</button>
+  <button id="spingi" class="pedale" type="button">Spingi</button>
+
   <main class="regia">
     <h1 class="sr-only">Napoli, sedici secondi in discesa</h1>
+    <section id="esito" class="esito" aria-labelledby="tempo-fatto" hidden>
+      <h2 id="tempo-fatto"></h2>
+      <p id="dettagli"></p>
+      <p class="scelte"><button id="rifai" class="pieno" type="button">Rifai la discesa</button><button id="basta" type="button">Torna alla ripresa</button></p>
+    </section>
+    <div id="legenda" class="legenda" hidden>
+      <p class="con-tasti"><span><kbd>←</kbd><kbd>→</kbd> curvi</span><span><kbd>↑</kbd> spingi, poi ti raccogli</span><span><kbd>↓</kbd> freni</span><span>Trascina con il mouse per guardarti intorno</span></p>
+      <p class="con-dita">Trascina il dito in basso per curvare, in alto per guardarti intorno.</p>
+    </div>
     <div class="comandi">
       <button id="play" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/><path class="i-capo" d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button>
       <input id="tempo" type="range" min="0" max="16" step="0.01" value="0" aria-label="Posizione nella ripresa, in secondi">
       <output id="ora" for="tempo">0,0 s</output>
       <button id="modo" type="button">Guarda il video</button>
+      <button id="guida" class="pieno" type="button">Guida tu</button>
+      <p id="vel" class="di-guida"><b>0</b> km/h</p>
+      <div id="strada" class="di-guida" aria-hidden="true"></div>
+      <p id="metri" class="di-guida"></p>
+      <button id="ricomincia" class="di-guida" type="button" aria-label="Ricomincia dalla cima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button>
+      <button id="esci" class="di-guida" type="button">Esci</button>
       <button id="pieno" type="button" aria-label="Schermo intero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <p id="nota" class="nota" role="status"></p>
