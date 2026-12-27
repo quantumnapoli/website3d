@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tipografia Quattroinchiostri: biglietti, cataloghi, manifesti e confezioni</title>
+  <meta name="description" content="Tipografia che stampa biglietti da visita, cataloghi, manifesti e confezioni per aziende e privati, in offset e in digitale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fafaf8">
+  <meta property="og:title" content="Tipografia Quattroinchiostri">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2300a2e1' d='M0 0h16v16H0z'/><path fill='%23e6007c' d='M16 0h16v16H16z'/><path fill='%23ffed00' d='M0 16h16v16H0z'/><path fill='%231a1a1a' d='M16 16h16v16H16z'/></svg>">
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#stampiamo">Vai a cosa stampiamo</a>
+  <header class="testa">
+    <a class="logo" href="#cima" aria-label="Tipografia Quattroinchiostri, torna all’inizio"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Quattroinchiostri</span></a>
+    <nav aria-label="Sezioni">
+      <a href="#stampiamo">Cosa stampiamo</a><a href="#carte">Carte</a><a href="#file">Il tuo file</a><a class="nav-p" href="#preventivo">Preventivo</a>
+    </nav>
+    <span class="scala" aria-hidden="true"></span>
+  </header>
+
+  <main id="cima">
+    <section class="palco" id="palco" aria-label="La stampa in quattro colori">
+      <div class="scena">
+        <canvas id="gl" role="img" aria-label="Un’ara in volo stampata dai quattro rulli: ciano, magenta, giallo e nero"></canvas>
+        <img class="fermo-img" src="media/fermo-apertura.webp" alt="Un’ara in volo stampata dai quattro rulli: ciano, magenta, giallo e nero" width="1440" height="810">
+        <div class="apre" id="apre">
+          <h1><small>Tipografia</small><span>Quattro</span><span>inchiostri</span></h1>
+          <div class="apre__s">
+            <p>Stampiamo biglietti da visita, cataloghi, manifesti e confezioni per aziende e privati.</p>
+            <a class="tasto" href="#preventivo"><span>Prepara il preventivo</span></a>
+          </div>
+          <div class="volanti" aria-hidden="true">
+            <div class="vol vol--scat"><span><img src="media/testa.webp" alt=""><b>Dodici<br>pastelli</b></span></div>
+            <div class="vol vol--cat"><span><img src="media/camaleonte.webp" alt=""><b>Catalogo</b></span></div>
+            <div class="vol vol--big"><span><img src="media/ara.webp" alt=""><b>Marta Olivieri<br><em>veterinaria</em></b></span></div>
+          </div>
+        </div>
+        <p class="dida" id="dida"><i aria-hidden="true"></i><span></span></p>
+      </div>
+    </section>
+
+    <section class="registro" id="registro" aria-labelledby="regT">
+      <div class="registro__q">
+        <canvas id="reg" aria-hidden="true"></canvas>
+        <img class="fermo-img" src="media/ara.webp" alt="L’ara a registro, nitida" loading="lazy" width="1800" height="1290">
+        <div class="registro__t">
+          <h2 id="regT">Metti a registro le quattro lastre</h2>
+          <p>Ogni colore ha la sua lastra. Finché non combaciano, la foto resta sfocata. Trascina le croci colorate sulla croce grigia, oppure usa le frecce della tastiera.</p>
+          <p class="registro__s" id="regS" role="status">Quattro lastre fuori posto</p>
+          <button class="tasto tasto--v" id="regR" type="button" hidden><span>Spostale di nuovo</span></button>
+        </div>
+        <div class="croce croce--meta" id="meta" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="15"/><path d="M32 2v60M2 32h60"/></svg></div>
+        <div id="croci"></div>
+      </div>
+    </section>
+
+    <section class="macchina" id="macchina" aria-labelledby="macT">
+      <div class="rullo" data-i="k" aria-hidden="true"></div>
+      <video id="vid" muted loop playsinline preload="none" poster="media/macchina.webp" aria-label="Fogli stampati a colori che escono dalla macchina offset"></video>
+      <div class="macchina__t">
+        <h2 id="macT">Con i colori a registro, la macchina parte</h2>
+        <dl>
+          <div><dt>Offset</dt><dd>Per le tirature lunghe. Si fanno le lastre una volta sola e ogni copia in più costa meno.</dd></div>
+          <div><dt>Digitale</dt><dd>Per poche copie o testi che cambiano da un foglio all’altro. Niente lastre, si parte subito.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="stampiamo" id="stampiamo" aria-label="Cosa stampiamo">
+      <div class="stampiamo__q">
+        <article class="cap cap--y" id="biglietti">
+          <div class="cap__t"><h2>Biglietti da visita</h2><p>Anche con il bordo colorato, gli angoli tondi o una lamina a caldo.</p><p class="mis">85 × 55 mm, carta da 350 a 600 grammi</p></div>
+          <div class="ogg ventaglio" aria-hidden="true"></div>
+        </article>
+        <article class="cap cap--c" id="cataloghi">
+          <div class="cap__t"><h2>Cataloghi e riviste</h2><p>Con due punti metallici, in brossura o cuciti a filo. Le pagine sono sempre un multiplo di quattro.</p><p class="mis">A5, A4 o su misura, da 8 pagine in su</p></div>
+          <div class="ogg libro" aria-hidden="true"></div>
+        </article>
+        <article class="cap cap--k" id="manifesti">
+          <div class="cap__t"><h2>Manifesti e locandine</h2><p>Per la vetrina, per la strada e per le fiere. All’aperto usiamo carta da affissione, che resiste alla pioggia.</p><p class="mis">33 × 48, 50 × 70 e 70 × 100 cm</p></div>
+          <div class="ogg muraglia" aria-hidden="true"></div>
+        </article>
+        <article class="cap cap--m" id="confezioni">
+          <div class="cap__t"><h2>Scatole e confezioni</h2><p>Disegniamo la fustella sulle misure del prodotto. Prima della tiratura ti diamo un campione bianco da provare.</p><p class="mis">Cartoncino teso da 300 a 400 grammi</p></div>
+          <div class="ogg scatola" aria-hidden="true"></div>
+        </article>
+        <div class="rullo-v" id="rulloV" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="carte" id="carte" aria-labelledby="carT">
+      <div class="rullo" data-i="c" aria-hidden="true"></div>
+      <div class="carte__q">
+        <canvas id="car" role="img" aria-label="La stessa foto stampata sulla carta scelta, con una lente che ingrandisce il retino"></canvas>
+        <img class="fermo-img" src="media/testa.webp" alt="La foto stampata su carta patinata" loading="lazy" width="1500" height="1125">
+        <div class="carte__t">
+          <h2 id="carT">La carta cambia il colore</h2>
+          <p>Passa la lente sulla foto: su ogni carta lo stesso inchiostro si allarga in modo diverso.</p>
+          <div class="fogli" role="radiogroup" aria-label="Scegli la carta" id="fogli"></div>
+          <p class="carte__d" id="carD" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="file" id="file" aria-labelledby="filT">
+      <div class="rullo" data-i="m" aria-hidden="true"></div>
+      <div class="file__q">
+        <div class="file__t">
+          <h2 id="filT">Come prepari il file</h2>
+          <p>Mandaci un PDF. Tocca una voce per vedere che cosa succede quando manca.</p>
+          <div class="voci" id="voci"></div>
+        </div>
+        <div class="tavola" id="tavola" data-v="0">
+          <div class="foglio">
+            <div class="ab"><img src="media/testa.webp" alt="" loading="lazy"><i class="grana"></i></div>
+            <p class="fg-t">Parco degli<br>uccelli</p><p class="fg-p">Aperto dal martedì alla domenica</p>
+            <i class="taglio"></i><i class="sicuro"></i>
+            <i class="segno a"></i><i class="segno b"></i><i class="segno c"></i><i class="segno d"></i>
+          </div>
+          <p class="file__e" id="filE" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="preventivo" id="preventivo" aria-labelledby="preT">
+      <div class="rullo" data-i="y" aria-hidden="true"></div>
+      <div class="preventivo__q">
+        <form id="modulo" novalidate>
+          <h2 id="preT">Prepara il preventivo</h2>
+          <fieldset><legend>Che cosa stampiamo?</legend><div class="scelte" id="cosa"></div></fieldset>
+          <div class="campo"><label for="copie">Quante copie? <output id="copieO" for="copie"></output></label><input type="range" id="copie" min="0" max="100" value="42"></div>
+          <fieldset><legend>Su quale carta?</legend><div class="scelte" id="grammi"></div></fieldset>
+          <div class="campo campo--2"><label>Nome<input type="text" name="nome" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label></div>
+          <button class="tasto" type="submit"><span>Chiedi il prezzo</span></button>
+          <p class="esito" id="esito" role="status"></p>
+        </form>
+        <figure class="macch">
+          <svg id="fogliom" viewBox="0 0 1060 760" role="img" aria-label="Il foglio macchina con i pezzi disposti"></svg>
+          <figcaption id="conto" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="piede__n">Tipografia Quattroinchiostri</p>
+    <p class="piede__p">Stampa offset e digitale per aziende e privati. Indirizzo, telefono e orari andranno qui.</p>
+    <a class="tasto tasto--b" href="#cima"><span>Torna alla macchina</span></a>
+    <p class="concept-note">Quattroinchiostri è un marchio di fantasia per un progetto dimostrativo. Lavori, nomi e testi stampati sono esempi. Il modulo non invia nulla.</p>
+  </footer>
+</body>
+</html>

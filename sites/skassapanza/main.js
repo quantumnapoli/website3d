@@ -325,11 +325,12 @@ const tales = $$('.tale');
 const cescaTL = gsap.timeline({ scrollTrigger: { trigger: '#cesca', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
 entry('#cesca', (tl) => tl
   .fromTo('.cesca__frame', { scale: 0.55, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ease: 'back.out(1.4)', duration: 0.7 }, 0)
-  .from('.cesca__copy .kicker', { autoAlpha: 0, y: 20, duration: 0.3 }, 0.25)
-  .fromTo(tales[0], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.4));
+  .from('.cesca__copy .kicker', { autoAlpha: 0, y: 20, duration: 0.3 }, 0.25));
 const TALE_AT = [[0.08, 0.27], [0.3, 0.49], [0.52, 0.69], [0.72, 0.86]];
 tales.forEach((t, i) => {
   const [a, b] = TALE_AT[i];
+  // la prima storia entra con lo scroll come le altre: due animazioni sulla stessa opacità (entrata a tempo + scrub) la lasciavano visibile sopra la terza
+  if (i === 0) cescaTL.fromTo(t, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: 'power3.out' }, 0.02);
   if (i > 0) cescaTL.fromTo(t, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: 'power3.out' }, a);
   if (i < tales.length - 1) cescaTL.to(t, { autoAlpha: 0, y: -50, duration: 0.04, ease: 'power2.in' }, b);
 });

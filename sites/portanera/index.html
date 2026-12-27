@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Caffè Portanera, torrefazione: caffè in grani per moka, espresso e filtro</title>
+  <meta name="description" content="Caffè Portanera è una torrefazione: caffè in grani tostato piano, miscele e monorigine per la moka, l’espresso e il filtro. Per casa, bar e uffici.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d0906">
+  <meta property="og:title" content="Caffè Portanera, torrefazione">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-volume="0.15" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23f3f0e7'/><g transform='translate(12 8) scale(1.67)' fill='%2316110d'><path d='M2 29V12A10 10 0 0 1 11.400 2C9.300 10.500 13.600 19.500 11 29z'/><path d='M13 29c2.600-9.500-1.700-18.500.4-27A10 10 0 0 1 22 12v17z'/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- il caricamento è una fessura a forma di solco: si riempie di luce e poi la porta si apre sul video -->
+  <div class="soglia" role="status" aria-label="Caricamento"><i class="soglia__su"></i><i class="soglia__giu"></i><svg viewBox="0 0 40 120" aria-hidden="true"><path pathLength="1" d="M20 2C6 40 34 80 20 118"/></svg></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="porta" viewBox="0 0 24 30"><path d="M2 29V12A10 10 0 0 1 11.400 2C9.300 10.500 13.600 19.500 11 29z"/><path d="M13 29c2.600-9.500-1.700-18.500.4-27A10 10 0 0 1 22 12v17z"/></symbol>
+  </svg>
+
+  <header class="testa">
+    <a class="marchio" href="#inizio" aria-label="Caffè Portanera, torna all’inizio"><svg aria-hidden="true"><use href="#porta"/></svg><span>Caffè Portanera</span></a>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#caffe">I nostri caffè</a><a href="#tosta">Tosta il tuo</a><a href="#come-tostiamo">Come tostiamo</a><a href="#preparazione">Come prepararlo</a><a href="#bar-uffici">Bar e uffici</a><a class="solo-menu" href="#assaggio">Ordina un assaggio</a>
+    </nav>
+    <a class="testa__cta" href="#assaggio">Ordina un assaggio</a>
+    <button class="testa__menu" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+  </header>
+
+  <main>
+    <section class="inizio" id="inizio" data-tema="scuro" aria-labelledby="titolo">
+      <div class="palco">
+        <div class="palco__video"><video muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+        <div class="palco__velo" aria-hidden="true"></div>
+        <div class="volo" aria-hidden="true"></div>
+        <div class="palco__testo">
+          <p class="insegna">Torrefazione Caffè Portanera</p>
+          <h1 id="titolo">Caffè in grani tostato piano, per la moka, l’espresso e il filtro.</h1>
+          <div class="pulsanti"><a class="tasto tasto--chiaro" href="#caffe">Scegli il tuo caffè</a><a class="tasto tasto--linea" href="#tosta">Prova a tostarlo</a></div>
+        </div>
+        <p class="palco__seconda" aria-hidden="true">Due monorigine e tre miscele, tostate poco alla volta.</p>
+        <svg class="ante" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="anta anta--sx" d="M-2-2H50.200C37 32 63 66 50.200 102H-2z"/><path class="anta anta--dx" d="M102-2H49.800C36.600 32 62.600 66 49.800 102H102z"/></svg>
+      </div>
+    </section>
+
+    <section class="tosta" id="tosta" data-tema="chiaro" aria-labelledby="tosta-t">
+      <div class="tosta__fermo">
+        <div class="tosta__intro">
+          <h2 id="tosta-t">Tosta il tuo caffè</h2>
+          <p>Tieni premuto e guarda i chicchi scaldarsi. Lascia andare quando il colore ti piace: ti diciamo che gusto ha e come berlo.</p>
+        </div>
+        <div class="oblo">
+          <canvas id="gl" aria-hidden="true"></canvas>
+          <div class="oblo__piatto" aria-hidden="true"><i></i></div>
+          <span class="oblo__invito" aria-hidden="true">Tieni premuto</span>
+        </div>
+        <div class="tosta__dati" aria-hidden="true"><p><b id="d-gradi">25</b><span>°C</span></p><p><b id="d-tempo">0:00</b><span>minuti</span></p></div>
+        <p class="tosta__stato" id="d-stato">Chicchi verdi, appena versati</p>
+        <div class="esito" role="status" aria-live="polite"></div>
+        <div class="comandi">
+          <button class="tasto tasto--scuro" type="button" id="premi" aria-describedby="premi-n"><span>Tieni premuto per tostare</span></button>
+          <button class="testuale" type="button" id="rifai" hidden>Versa chicchi nuovi</button>
+          <label class="grado"><span>Oppure scegli il grado di tostatura</span><input id="grado" type="range" min="0" max="100" value="0" step="1" aria-valuetext="Ancora verde, 25 gradi"><span class="grado__nomi" aria-hidden="true"><i>Verde</i><i>Biondo</i><i>Nocciola</i><i>Bruno</i><i>Quasi nero</i></span></label>
+          <p class="nota" id="premi-n">Da tastiera: tieni premuta la barra spaziatrice. Temperature e tempi sono indicativi, cambiano da un caffè all’altro.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="caffe" id="caffe" data-tema="chiaro" aria-labelledby="caffe-t">
+      <div class="caffe__testa">
+        <h2 id="caffe-t">I nostri cinque caffè, dal più chiaro al più scuro</h2>
+        <div class="filtri" role="group" aria-label="Mostra i caffè adatti a"><button type="button" aria-pressed="true" data-f="">Tutti</button><button type="button" aria-pressed="false" data-f="moka">Per la moka</button><button type="button" aria-pressed="false" data-f="espresso">Per l’espresso</button><button type="button" aria-pressed="false" data-f="filtro">Per il filtro</button></div>
+      </div>
+      <div class="strisce"></div>
+      <p class="nota caffe__nota">Nomi, provenienze e note di gusto sono esempi: Caffè Portanera è un marchio di fantasia.</p>
+    </section>
+
+    <section class="curva" id="come-tostiamo" data-tema="verde" aria-labelledby="curva-t">
+      <div class="curva__fermo">
+        <div class="curva__testa"><h2 id="curva-t">Come tostiamo</h2><p>Piano: da undici a quindici minuti, a seconda del caffè. Così il chicco cuoce anche dentro. Temperature e tempi sono indicativi.</p></div>
+        <div class="grafico"><svg role="img" aria-label="Curva di tostatura: la temperatura del chicco sale da 25 a circa 215 gradi in undici minuti e mezzo, poi scende in fretta con l’aria fredda."></svg></div>
+        <ol class="tappe"></ol>
+      </div>
+    </section>
+
+    <section class="prepara" id="preparazione" data-tema="chiaro" aria-labelledby="prep-t">
+      <div class="prepara__testa">
+        <h2 id="prep-t">Come prepararlo, e quanto caffè ci vuole</h2>
+        <div class="tazze"><span id="tazze-l">Per quante tazze?</span><div role="group" aria-labelledby="tazze-l"><button type="button" id="meno" aria-label="Una tazza in meno">−</button><output id="tazze" aria-live="polite">1</output><button type="button" id="piu" aria-label="Una tazza in più">+</button></div></div>
+      </div>
+      <div class="metodi"></div>
+    </section>
+
+    <section class="lavoro" id="bar-uffici" data-tema="bruno" aria-labelledby="lav-t">
+      <div class="lavoro__foto" aria-hidden="true"></div>
+      <div class="lavoro__in">
+        <h2 id="lav-t">Caffè in grani per bar e uffici</h2>
+        <div class="lavoro__due">
+          <article><h3>Per il bar</h3><ul><li>Assaggio al banco per scegliere la miscela</li><li>Taratura del macinino e della macchina</li><li>Prova di estrazione insieme a chi sta al banco</li><li>Consegne regolari, con tostatura recente</li></ul></article>
+          <article><h3>Per l’ufficio</h3><ul><li>Grani adatti alle macchine automatiche</li><li>Quantità calcolata su quante persone siete</li><li>Consegna programmata, da cambiare quando serve</li><li>Un assaggio di gruppo per decidere insieme</li></ul></article>
+        </div>
+        <a class="tasto tasto--chiaro" href="#assaggio" id="per-lavoro">Chiedi un assaggio per il locale</a>
+      </div>
+    </section>
+
+    <section class="assaggio" id="assaggio" data-tema="chiaro" aria-labelledby="ass-t">
+      <form id="ordine" novalidate>
+        <div class="assaggio__testa"><h2 id="ass-t">Componi il tuo assaggio</h2><p>Scegli fino a tre caffè. Li prepariamo in sacchetti piccoli, così li provi prima di decidere.</p></div>
+        <fieldset class="scelta"><legend>Quali caffè vuoi provare?</legend><div class="tondi"></div></fieldset>
+        <div class="assaggio__resto">
+          <fieldset><legend>Come lo vuoi?</legend><div class="voci"><label><input type="radio" name="come" value="in grani" checked><span>In grani</span></label><label><input type="radio" name="come" value="macinato per la moka"><span>Macinato moka</span></label><label><input type="radio" name="come" value="macinato per l’espresso"><span>Macinato espresso</span></label><label><input type="radio" name="come" value="macinato per il filtro"><span>Macinato filtro</span></label></div></fieldset>
+          <fieldset><legend>Per chi è?</legend><div class="voci"><label><input type="radio" name="chi" value="per casa" checked><span>Casa</span></label><label><input type="radio" name="chi" value="per il bar"><span>Bar</span></label><label><input type="radio" name="chi" value="per l’ufficio"><span>Ufficio</span></label></div></fieldset>
+        </div>
+        <div class="assaggio__fine"><p class="riassunto" id="riassunto" role="status"></p><button class="tasto tasto--scuro" type="submit">Ordina l’assaggio</button><p class="nota">Ordine dimostrativo: non invia e non salva nessun dato.</p></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="piede" data-tema="chiaro">
+    <a class="marchio" href="#inizio"><svg aria-hidden="true"><use href="#porta"/></svg><span>Caffè Portanera</span></a>
+    <nav aria-label="Piè di pagina"><a href="#caffe">I nostri caffè</a><a href="#tosta">Tosta il tuo</a><a href="#come-tostiamo">Come tostiamo</a><a href="#preparazione">Come prepararlo</a><a href="#bar-uffici">Bar e uffici</a><a href="#assaggio">Assaggio</a></nav>
+    <p class="concept-note">Caffè Portanera è un marchio di fantasia: sito dimostrativo, nessuna azienda, prodotto o contatto reale. Video e immagini generati, musica ed effetti da Envato Elements.</p>
+  </footer>
+</body>
+</html>

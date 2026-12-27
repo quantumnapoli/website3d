@@ -1,0 +1,106 @@
+/* PALA — pagina a tinta piena, pizza che gira sulla pala, nome in lettere 3D che lievitano. */
+@font-face { font-family: 'Bricolage'; src: url(fonts/bricolage.woff2) format('woff2'); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+
+:root {
+  --bg: #1b0f0a; --ink: #f7ead6;
+  --font: 'Bricolage', 'Helvetica Neue', Arial, sans-serif;
+  --pad: clamp(18px, 3.4vw, 52px);
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+html { background: var(--bg); transition: background-color .01s; }
+body { font: 400 16px/1.5 var(--font); font-optical-sizing: auto; color: var(--ink); background: transparent; transition: color .6s var(--ease); }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 10px 14px; background: var(--ink); color: var(--bg); border-radius: 8px; text-decoration: none; font-weight: 700; }
+.skip:focus { top: 12px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* ———— cambio colore: cerchio che si allarga dal centro della pizza ———— */
+.wipe { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--wipe, var(--bg)); clip-path: circle(0 at 50% 60%); }
+#gl { z-index: 0; }
+.fallback { display: none; }
+body[data-no-webgl] .fallback { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.fallback__word { position: absolute; left: 0; right: 0; top: 16vh; margin: 0; text-align: center; font: 800 min(24vw, 30vh)/.8 var(--font); font-stretch: 75%; color: var(--word, #f2e2c6); }
+.fallback img { position: absolute; left: 50%; bottom: -30vmin; width: min(90vmin, 900px); height: auto; transform: translateX(-50%); }
+
+/* ———— caricamento ———— */
+.loader { --loader-bg: #1b0f0a; --loader-fg: #f7ead6; display: block; }
+.loader__oven { position: absolute; left: 50%; top: 44%; width: min(52vmin, 340px); transform: translate(-50%, -50%); overflow: visible; }
+.loader__oven path { fill: none; stroke-width: 7; stroke-linecap: round; }
+.loader__arch-bg { stroke: rgba(247, 234, 214, .12); }
+.loader__arch { stroke: #ff6a2a; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 10px rgba(255, 106, 42, .7)); }
+.loader__pct { position: absolute; left: 50%; top: 44%; margin: 0; transform: translate(-50%, -18%); font: 800 clamp(56px, 9vmin, 96px)/1 var(--font); font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.loader__pct small { font-size: .4em; margin-left: 2px; opacity: .6; }
+.loader__msg { position: absolute; left: 0; right: 0; bottom: 12vh; margin: 0; text-align: center; font-size: 14px; letter-spacing: .02em; opacity: .7; }
+
+/* ———— navigazione ———— */
+.nav { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px var(--pad); }
+.nav__logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 800 26px/1 var(--font); font-stretch: 75%; letter-spacing: .01em; text-transform: uppercase; }
+.nav__logo svg { width: 16px; height: auto; }
+.nav__links { display: flex; gap: 26px; }
+.nav__links a { text-decoration: none; font-weight: 600; font-size: 14px; opacity: .85; }
+.nav__links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.nav__note { margin: 0; padding: 7px 12px; border: 1.5px solid currentColor; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+/* ———— forno (hero) ———— */
+.forno { position: relative; height: 100vh; height: 100svh; }
+.forno__kicker { position: absolute; left: 0; right: 0; top: 8.5vh; margin: 0; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.forno__claim { position: absolute; left: var(--pad); bottom: 14vh; margin: 0; max-width: 9ch; font: 800 clamp(34px, 4.2vw, 62px)/.95 var(--font); font-stretch: 75%; text-transform: uppercase; }
+.forno__claim em { font-style: normal; color: #ff7a3a; }
+.forno__foot { position: absolute; right: var(--pad); bottom: 14vh; display: grid; gap: 18px; justify-items: end; max-width: 300px; text-align: right; }
+.forno__foot p { margin: 0; font-size: 15px; opacity: .88; }
+.forno__down { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 700; font-size: 14px; }
+.forno__down svg { width: 16px; height: 16px; }
+
+/* ———— infornate: palco pinnato, l'HUD resta fisso mentre la sezione scorre ———— */
+.infornate { position: relative; height: 640vh; }
+.hud { position: sticky; top: 0; height: 100vh; height: 100svh; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility .5s; }
+.hud.is-on { opacity: 1; visibility: visible; }
+.hud > * { pointer-events: auto; }
+.hud__l { position: absolute; left: var(--pad); top: 46vh; width: min(360px, 28vw); }
+.hud__n { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.hud__n b { font-weight: 800; }
+.hud__of { opacity: .55; }
+.hud__nome { margin: 0 0 8px; font: 800 clamp(30px, 3vw, 46px)/.95 var(--font); font-stretch: 75%; text-transform: uppercase; }
+.hud__frase { margin: 0 0 14px; font: 600 italic clamp(17px, 1.4vw, 21px)/1.25 var(--font); }
+.hud__testo { margin: 0; font-size: 15px; opacity: .85; max-width: 36ch; }
+.mask { display: block; overflow: hidden; padding-bottom: .06em; }
+.mask > span { display: block; }
+.hud__r { position: absolute; right: var(--pad); top: 46vh; width: 220px; text-align: right; }
+.hud__stile { display: inline-block; margin: 0 0 14px; padding: 5px 11px; border: 1.5px solid currentColor; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.hud__ingr { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.hud__ingr li { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.hud__ingr li::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; }
+.hud__bar { position: absolute; left: var(--pad); right: var(--pad); bottom: 26px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.rbtn { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .3s, color .3s; }
+.rbtn svg { width: 18px; height: 18px; }
+.rbtn:hover { background: var(--ink); color: var(--bg); }
+.thumbs { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.thumbs button { display: block; width: 54px; height: 54px; padding: 3px; border-radius: 50%; border: 1.5px solid transparent; transition: border-color .3s, transform .4s var(--ease); }
+.thumbs img { width: 100%; height: 100%; border-radius: 50%; }
+.thumbs button:hover { transform: translateY(-3px) rotate(-12deg); }
+.thumbs button[aria-current="true"] { border-color: currentColor; }
+
+.foot { position: relative; z-index: 2; background: var(--bg); }
+.foot .concept-note { margin: 0 auto; max-width: 80ch; padding: 30px var(--pad) 34px; font: 400 13px/1.5 var(--font); opacity: .75; }
+
+/* ———— mobile ———— */
+@media (max-width: 760px) {
+  .nav { padding: 14px 18px; }
+  .nav__links { display: none; }
+  .nav__logo { font-size: 23px; }
+  .forno__kicker { top: 10vh; font-size: 11px; }
+  .forno__claim { bottom: auto; top: 36vh; left: 0; right: 0; max-width: none; text-align: center; font-size: 30px; }
+  .forno__foot { left: 18px; right: 18px; bottom: 5vh; justify-items: center; text-align: center; max-width: none; }
+  .forno__foot p { display: none; }
+  .hud__l { left: 18px; right: 18px; top: auto; bottom: 108px; width: auto; }
+  .hud__testo { display: none; }
+  .hud__nome { font-size: 30px; }
+  .hud__frase { font-size: 16px; margin: 0; }
+  .hud__r { display: none; }
+  .hud__bar { left: 12px; right: 12px; bottom: 18px; gap: 6px; }
+  .rbtn { width: 38px; height: 38px; }
+  .thumbs { gap: 2px; }
+  .thumbs button { width: 42px; height: 42px; padding: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud { transition: none; }
+}

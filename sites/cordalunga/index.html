@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Liuteria Cordalunga: violini, viole e violoncelli su misura, riparazioni e noleggio</title>
+  <meta name="description" content="Liuteria Cordalunga costruisce, ripara e noleggia violini, viole e violoncelli. Messa a punto, incrinatura degli archi, corde e prova degli strumenti in bottega.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#17b9ae">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317b9ae'/%3E%3Cpath d='M4 9h24M4 14h24M4 19h24M4 24h24' stroke='%231d1233' stroke-width='1.8'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/commissioner.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+<a class="salta" href="#strumenti">Vai agli strumenti</a>
+
+<header class="testa" data-tono="ink">
+  <a class="testa__nome" href="#scena">Liuteria Cordalunga</a>
+  <nav class="testa__voci" id="voci" aria-label="Sezioni">
+    <a href="#strumenti">Strumenti</a><a href="#misura">Su misura</a><a href="#riparazioni">Riparazioni</a><a href="#noleggio">Noleggio</a><a href="#corde">Archi e corde</a><a href="#prova">Prova in bottega</a>
+  </nav>
+  <button class="testa__suono" type="button" aria-pressed="true"><i aria-hidden="true"></i><span>Suono acceso</span></button>
+  <button class="testa__menu" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+  <div class="testa__corda" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section class="scena" id="scena" aria-label="Il violino da vicino">
+    <div class="palco">
+      <canvas id="palco" role="img" aria-label="Un violino color arancio con cordiera nera, visto dall’alto e appoggiato in orizzontale su un piano turchese. Le quattro corde vibrano quando si toccano."></canvas>
+      <div class="apre">
+        <h1 aria-label="Liuteria Cordalunga"><span class="nome" aria-hidden="true">cordalunga</span></h1>
+        <div class="apre__testo">
+          <p>Liuteria di violini, viole e violoncelli: li costruiamo su misura, li ripariamo e li noleggiamo a chi studia.</p>
+          <div class="apre__azioni"><a class="tasto" href="#prova"><span>Prenota una prova</span></a><small>Tocca le corde del violino: suonano.</small></div>
+        </div>
+      </div>
+      <div class="didascalia etichetta" data-passo="suona">
+        <h2>Pizzicale</h2>
+        <p>Tira una corda e lasciala, oppure passale tutte e quattro di traverso.</p>
+        <div class="piroli" role="group" aria-label="Suona le corde">
+          <button type="button" data-corda="3">Sol</button><button type="button" data-corda="2">Re</button><button type="button" data-corda="1">La</button><button type="button" data-corda="0">Mi</button>
+        </div>
+        <small class="solo-tasti">Da tastiera: 1, 2, 3, 4.</small>
+      </div>
+      <div class="didascalia etichetta" data-passo="tavola">
+        <h2>La tavola</h2>
+        <p>È di abete rosso e si muove con le corde. Le due effe la rendono più libera e fanno uscire il suono dalla cassa.</p>
+      </div>
+      <div class="didascalia" data-passo="riccio">
+        <h2>Manico e riccio</h2>
+        <p>Un solo pezzo di acero, intagliato con le sgorbie. Sopra il manico corre la tastiera, di ebano.</p>
+      </div>
+      <div class="didascalia" data-passo="fondo">
+        <h2>Il fondo</h2>
+        <p>Acero marezzato: le onde che vedi sono nel legno, non nella vernice. Regge la spinta e rimanda il suono in avanti.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="strumenti" id="strumenti">
+    <div class="tesa rotaia" aria-hidden="true"></div>
+    <div class="appesi">
+    <h2>Violini, viole e violoncelli pronti da provare</h2>
+      <article class="appeso appeso--violino">
+        <div class="appeso__foto"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L43 60 M50 0 L57 60"/></svg><img src="media/violino-v.webp" width="600" height="1796" alt="Violino appeso per il riccio, visto di fronte" loading="lazy"></div>
+        <div class="appeso__testo"><h3>Violini</h3><p>Dalla misura intera alle piccole per i bambini. Li consegniamo già messi a punto, con ponticello e anima fatti per quello strumento.</p>
+          <dl><div><dt>Cassa</dt><dd>35,5 cm</dd></div><div><dt>Corde</dt><dd>Sol, Re, La, Mi</dd></div></dl></div>
+      </article>
+      <article class="appeso appeso--viola">
+        <div class="appeso__foto"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L45 60 M50 0 L55 60"/></svg><img src="media/fondo-v.webp" width="620" height="1707" alt="Strumento ad arco appeso per il riccio, visto dal fondo in acero marezzato" loading="lazy"></div>
+        <div class="appeso__testo"><h3>Viole</h3><p>Più grandi e più scure di voce. La misura si sceglie sul braccio di chi suona, non su una tabella.</p>
+          <dl><div><dt>Cassa</dt><dd>da 38 a 43 cm</dd></div><div><dt>Corde</dt><dd>Do, Sol, Re, La</dd></div></dl><small>In foto, il fondo di un violino: la forma è la stessa.</small></div>
+      </article>
+    </div>
+    <article class="violoncello">
+      <div class="violoncello__foto"><img src="media/cello.webp" width="2400" height="1350" alt="Un violoncello color miele sul banco di una liuteria, con il ponticello chiaro e gli attrezzi alle spalle" loading="lazy"></div>
+      <div class="violoncello__testo"><h3>Violoncelli</h3><p>Si suonano seduti e riempiono una stanza. Vieni a provarli con calma: due strumenti della stessa misura non rispondono mai allo stesso modo.</p>
+        <dl><div><dt>Cassa</dt><dd>circa 75,5 cm</dd></div><div><dt>Corde</dt><dd>Do, Sol, Re, La</dd></div></dl></div>
+    </article>
+  </section>
+
+  <section class="nascita" id="nascita">
+    <div class="tesa" data-n="2" aria-hidden="true"></div>
+    <div class="nascita__corpo">
+      <div class="nascita__video"><video src="media/intaglio.mp4" poster="media/intaglio.webp" muted playsinline preload="none" data-una-volta aria-label="Le mani di chi costruisce rifiniscono con il coltello una effe sulla tavola di un violino ancora grezza"></video></div>
+      <div class="nascita__testo">
+        <h2>Come nasce uno strumento</h2>
+        <div class="filo" aria-hidden="true"><span class="filo__corda"></span><span class="filo__dito"></span></div>
+        <ol>
+          <li><h3>Si scelgono i legni</h3><p>Abete rosso per la tavola, acero per fondo, fasce e manico. Tutti stagionati all’aria per anni.</p></li>
+          <li><h3>Si piegano le fasce</h3><p>Strisce di acero sottili, bagnate e curvate a caldo attorno a una forma di legno.</p></li>
+          <li><h3>Si scavano tavola e fondo</h3><p>Prima la sgorbia, poi i piallettini, infine la rasiera. Lo spessore finale è di pochi millimetri.</p></li>
+          <li><h3>Si aprono le effe</h3><p>Si tagliano a coltello, come nel video. Dentro si incolla la catena, un listello di abete che sostiene la tavola.</p></li>
+          <li><h3>Si intaglia il riccio</h3><p>Poi il manico si incastra nella cassa, con l’inclinazione che tende le corde.</p></li>
+          <li><h3>Si vernicia</h3><p>Molte mani sottili, ognuna lasciata asciugare alla luce.</p></li>
+          <li><h3>Si monta e si suona</h3><p>Piroli, anima, ponticello, corde. Poi si ascolta e si corregge, finché risponde.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="misura" id="misura">
+    <div class="tesa" data-n="3" aria-hidden="true"></div>
+    <div class="misura__testo">
+      <h2>Su misura, cominciando dalla vernice</h2>
+      <fieldset class="vernici"><legend>Scegli una vernice</legend></fieldset>
+      <p class="misura__frase" aria-live="polite"></p>
+      <p>Insieme decidiamo anche il modello, lo spessore del manico, la mentoniera e le corde. Vedi lo strumento in bianco, prima della vernice.</p>
+      <small>I colori sono simulati sulla fotografia: in bottega si scelgono su campioni di legno.</small>
+    </div>
+    <div class="misura__foto"><img src="media/violino-corde.webp" width="2400" height="802" alt="Violino in orizzontale, con la vernice del colore scelto" loading="lazy"></div>
+  </section>
+
+  <section class="riparazioni" id="riparazioni">
+    <div class="tesa" data-n="4" aria-hidden="true"></div>
+    <div class="riparazioni__corpo">
+      <div class="riparazioni__testo">
+        <h2>Riparazione e messa a punto</h2>
+        <p>Che cosa ti succede? Tocca una riga.</p>
+        <div class="sintomi" role="radiogroup" aria-label="Problema dello strumento"></div>
+      </div>
+      <figure class="riparazioni__video">
+        <video src="media/cello.mp4" poster="media/cello-avvio.webp" muted playsinline preload="none" data-una-volta aria-label="Un liutaio regola l’anima di un violoncello passando l’attrezzo dalla effe"></video>
+        <div class="risposta etichetta" aria-live="polite"></div>
+      </figure>
+    </div>
+    <p class="riparazioni__altro">Mettiamo le mani anche sulle chitarre classiche: corde, tasti, capotasto e scollature del ponte.</p>
+  </section>
+
+  <section class="noleggio" id="noleggio">
+    <div class="tesa" data-n="3" aria-hidden="true"></div>
+    <div class="noleggio__testo">
+      <h2>Noleggio per chi studia</h2>
+      <p>I bambini crescono e lo strumento cresce con loro: si riporta quello piccolo e si prende la misura dopo. Con il violino ci sono arco, custodia e pece, e la messa a punto la facciamo noi.</p>
+    </div>
+    <div class="noleggio__prova">
+      <label for="braccio">Misura il braccio teso, dal collo al centro del palmo</label>
+      <div class="noleggio__cursore"><input id="braccio" type="range" min="34" max="66" step="0.5" value="51.5"><output for="braccio"></output></div>
+      <p class="noleggio__esito" aria-live="polite"><strong></strong><span></span></p>
+    </div>
+    <div class="noleggio__banco"><div class="noleggio__violino"><img src="media/violino-corde.webp" width="2400" height="802" alt="" loading="lazy"></div><div class="riga" aria-hidden="true"></div></div>
+    <small class="noleggio__nota">È un’indicazione: la misura giusta si conferma con lo strumento in mano. Durata e canone si concordano in bottega.</small>
+  </section>
+
+  <section class="corde" id="corde">
+    <div class="corde__testa"><h2>Corde e archi</h2>
+      <div class="scelta" role="radiogroup" aria-label="Tipo di corda"></div>
+      <p class="corde__frase" aria-live="polite"></p></div>
+    <div class="corde__quattro" role="group" aria-label="Quattro corde da suonare"></div>
+    <div class="corde__archi">
+      <div><h3>Incrinatura</h3><p>Togliamo il crine vecchio e ne montiamo di nuovo, pettinato e teso alla stessa misura su tutta la larghezza.</p></div>
+      <div><h3>Bacchetta e nasetto</h3><p>Raddrizziamo la bacchetta a caldo, sistemiamo vite e nasetto, rifacciamo la fasciatura dove poggiano le dita.</p></div>
+      <div><h3>Cambio corde</h3><p>Le cambiamo una alla volta, così ponticello e anima restano al loro posto. Poi accordiamo e ti ridiamo lo strumento pronto.</p></div>
+    </div>
+  </section>
+
+  <section class="prova" id="prova">
+    <div class="tesa" data-n="1" aria-hidden="true"></div>
+    <div class="prova__corpo">
+      <div class="prova__testo"><h2>Vieni a provarli in bottega</h2>
+        <p>Una stanza silenziosa, tre o quattro strumenti accordati e il tempo che ti serve. Porta il tuo arco, se ne hai uno.</p>
+        <address><p>Indirizzo, telefono e orari: da inserire con i dati della bottega.</p></address></div>
+      <form class="modulo" novalidate>
+        <fieldset><legend>Che cosa vuoi provare</legend>
+          <label><input type="radio" name="cosa" value="un violino" checked><span>Violino</span></label><label><input type="radio" name="cosa" value="una viola"><span>Viola</span></label><label><input type="radio" name="cosa" value="un violoncello"><span>Violoncello</span></label><label><input type="radio" name="cosa" value="uno strumento a noleggio"><span>Noleggio</span></label></fieldset>
+        <fieldset><legend>Quando ti è comodo</legend>
+          <label><input type="radio" name="quando" value="di mattina" checked><span>Mattina</span></label><label><input type="radio" name="quando" value="di pomeriggio"><span>Pomeriggio</span></label><label><input type="radio" name="quando" value="di sabato"><span>Sabato</span></label></fieldset>
+        <label class="modulo__nome" for="nome">Come ti chiami</label><input id="nome" name="nome" type="text" autocomplete="off" required>
+        <p class="modulo__errore" role="alert"></p>
+        <button class="tasto" type="submit"><span>Componi la richiesta</span></button>
+        <p class="modulo__esito" role="status"></p>
+        <small>Modulo dimostrativo: non invia e non salva nulla.</small>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="fondo">
+  <div class="tesa" data-n="4" aria-hidden="true"></div>
+  <p class="fondo__nome" aria-hidden="true">cordalunga</p>
+  <nav aria-label="Sezioni, in fondo"><a href="#strumenti">Strumenti</a><a href="#nascita">Come nasce</a><a href="#misura">Su misura</a><a href="#riparazioni">Riparazioni</a><a href="#noleggio">Noleggio</a><a href="#corde">Archi e corde</a><a href="#prova">Prova in bottega</a></nav>
+  <p class="concept-note">Sito dimostrativo: Liuteria Cordalunga è un marchio di fantasia. Fotografie, riprese e suoni di corde pizzicate da Envato, con licenza.</p>
+</footer>
+</body>
+</html>

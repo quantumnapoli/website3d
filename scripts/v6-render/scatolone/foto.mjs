@@ -1,0 +1,10 @@
+// foto.mjs LxA  y1,y2,...  (y = "sel:frazione" oppure numero 0..1 di #casa)  -> foglio
+import { createRequire } from 'module'; const { chromium } = createRequire('/opt/')('playwright'); import { execFileSync } from 'child_process';
+const [,, v, lista, col = '2', q = ''] = process.argv, [w, h] = v.split('x').map(Number), B = '/tmp/claude-0/s/628897985262/scratchpad/v6/scatolone/shot/';
+import { mkdirSync } from 'fs'; mkdirSync(B, { recursive: true });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900 }), err = [];
+p.on('pageerror', (e) => err.push(e.stack)); p.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|GL Driver/.test(m.text()) && err.push(m.text())); p.on('response', (r) => r.status() >= 400 && err.push(r.status() + ' ' + r.url()));
+await p.goto('http://127.0.0.1:8871/sites/scatolone/' + q); await p.waitForFunction(() => document.body.dataset.pronto, null, { timeout: 60000 }); await p.waitForTimeout(6500);
+const f = []; for (const [i, s] of lista.split(',').entries()) { const [sel, fr] = s.split(':'); const y = await p.evaluate(([sel, fr]) => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), H = r.height - innerHeight; return scrollY + r.top + (H > 0 || fr < 0 ? (fr < 0 ? innerHeight * fr : H * fr) : 0); }, [sel, +fr]); const y0 = await p.evaluate(() => scrollY); for (let k = 1; k <= 4; k++) { await p.evaluate((y) => scrollTo(0, y), y0 + (y - y0) * k / 4); await p.waitForTimeout(120); } await p.waitForTimeout(+(process.env.W||1300)); const n = `${B}${w}-${i}.jpg`; await p.screenshot({ path: n, type: 'jpeg', quality: 82 }); f.push(n); }
+console.log(v, 'orizz', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'errori', err.slice(0, 4)); await b.close();
+execFileSync('montage', [...f, '-tile', `${col}x`, '-geometry', `${Math.min(w, Math.round(2000 / col))}x+6+6`, `${B}foglio-${w}.jpg`]);

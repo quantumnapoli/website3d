@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conserve Lattazzurra: alici, sgombro, tonno e sarde in latta</title>
+  <meta name="description" content="Conserve Lattazzurra mette in latta alici, sgombro, tonno, sarde e sughi di pesce, a mano e con olio d’oliva. Per casa, negozi e ristoranti.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ff5b3a">
+  <meta property="og:title" content="Conserve Lattazzurra">
+  <meta property="og:description" content="Alici, sgombro, tonno, sarde e sughi di pesce in latta.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='3' y='13' width='58' height='38' rx='15' fill='%231677ff'/><path d='M50 32C43 22 28 21 20 30l-9-7c2 5 2 13 0 18l9-7c8 9 23 8 30-2Z' fill='%23fff'/></svg>">
+  <link rel="preload" href="fonts/blinker-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.carica,#gl,.maniglia,.lavoro__fisso,.conserve__fisso{display:none!important}.fermo{display:block!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lavoro,.conserve,.tavola{height:auto!important}.lavoro__ferme{display:grid!important;padding:80px 20px;gap:30px}.etichetta{margin-top:0!important}</style></noscript>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#conserve">Vai alle conserve</a>
+  <div class="carica" aria-hidden="true"><svg viewBox="0 0 200 118"><rect x="5" y="5" width="190" height="108" rx="44"/><rect class="carica__l" x="5" y="5" width="190" height="108" rx="44" pathLength="100"/></svg></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a class="marchio" href="#inizio" aria-label="Lattazzurra, torna all’inizio"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M58 15C47 0 24-2 14 12L1 2c3 8 3 18 0 26l13-10c10 14 33 12 44-3Z" fill="currentColor"/><circle cx="46" cy="12" r="2.8" fill="var(--occhio,#ff5b3a)"/></svg><span>Lattazzurra</span></a>
+    <nav class="pila" aria-label="Menu">
+      <button class="pila__apri" type="button" aria-expanded="false" aria-controls="voci"><span>Menu</span></button>
+      <ul id="voci">
+        <li><a style="--c:#1677ff;--t:#fff" href="#conserve">Conserve</a></li>
+        <li><a style="--c:#ffd02e" href="#lavoro">Lavorazione</a></li>
+        <li><a style="--c:#ffb6cb" href="#tavola">Ricette</a></li>
+        <li><a style="--c:#17b99e" href="#regali">Regali</a></li>
+        <li><a style="--c:#fff" href="#contatti">Contatti</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="maniglia" id="maniglia" role="slider" tabindex="0" aria-label="Coperchio della latta: trascina verso destra per aprirla" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="aperta a metà"><i aria-hidden="true"><svg viewBox="0 0 48 24"><path d="M10 4 2 12l8 8M38 4l8 8-8 8M3 12h42" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+
+  <main id="inizio">
+    <section class="hero" aria-labelledby="h1">
+      <picture><source media="(prefers-reduced-motion: no-preference)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><source media="(max-width: 700px)" srcset="media/fermo-p.webp"><img class="fermo" src="media/fermo.webp" width="1440" height="810" alt="Latta azzurra di alici aperta a metà: il coperchio stampato è arrotolato e sotto si vedono i pesci argentati"></picture>
+      <div class="hero__testo">
+        <h1 id="h1"><span class="sr">Conserve Lattazzurra. </span>Mettiamo in latta alici, sgombro, tonno e sarde, a mano e con olio d’oliva.</h1>
+        <div class="hero__fai"><a class="tira" href="#conserve"><span>Apri le latte</span></a><a class="lega" href="#negozi">Per negozi e ristoranti</a></div>
+      </div>
+    </section>
+
+    <section class="lavoro" id="lavoro" aria-label="Come si lavora">
+      <div class="lavoro__fisso">
+        <article class="passo" data-da="0" data-a=".30"><h2>La pesca</h2><p>Tutto parte dal pesce azzurro: nuota in banco, è di stagione e si lavora fresco.</p></article>
+        <article class="passo" data-da=".43" data-a=".585"><h2>A mano</h2><p>I pesci si sistemano uno alla volta, testa e coda, finché la latta è piena.</p></article>
+        <article class="passo" data-da=".60" data-a=".705"><h2>Il sale</h2><p>Sale marino, quanto basta a togliere acqua e dare sapore.</p></article>
+        <article class="passo" data-da=".72" data-a=".83"><h2>L’olio</h2><p>L’olio d’oliva copre tutto il pesce, che così resta morbido.</p></article>
+        <article class="passo" data-da=".895" data-a="1.2"><h2>L’attesa</h2><p>Si chiude, si sterilizza e si aspetta. Col riposo il sapore si fa più tondo.</p></article>
+      </div>
+      <ol class="lavoro__ferme"><li><img loading="lazy" src="media/banco.webp" width="1440" height="759" alt="Un banco di pesci argentati in mare"><h3>La pesca</h3><p>Tutto parte dal pesce azzurro: nuota in banco, è di stagione e si lavora fresco.</p></li><li><img loading="lazy" src="media/fermo-mano.webp" width="960" height="600" alt="Alici disposte in latta testa e coda"><h3>A mano</h3><p>I pesci si sistemano uno alla volta, testa e coda.</p></li><li><img loading="lazy" src="media/fermo-sale.webp" width="960" height="600" alt="Grani di sale sulle alici in latta"><h3>Il sale</h3><p>Quanto basta a togliere acqua e dare sapore.</p></li><li><img loading="lazy" src="media/fermo-olio.webp" width="960" height="600" alt="Alici in latta coperte d’olio"><h3>L’olio e l’attesa</h3><p>L’olio copre il pesce, poi si chiude, si sterilizza e si aspetta.</p></li></ol>
+    </section>
+
+    <section class="conserve" id="conserve" aria-labelledby="hc">
+      <div class="conserve__fisso">
+        <h2 class="sr" id="hc">Le conserve</h2>
+        <div class="scheda"><div class="scheda__v" aria-live="polite"><p class="scheda__nome"></p><p class="scheda__sotto"></p><p class="scheda__dice"></p><p class="scheda__ing"></p></div>
+        <div class="scheda__fai"><a class="tira" href="#contatti"><span>Chiedi questa latta</span></a><button class="apri" type="button">Arrotola il coperchio</button></div></div>
+        <div class="scegli" role="group" aria-label="Scegli la conserva"></div>
+      </div>
+      <div class="conserve__ferme"></div>
+    </section>
+
+    <section class="etichetta" id="etichetta" aria-labelledby="he">
+      <div class="rullo" aria-hidden="true"></div>
+      <div class="etichetta__testo"><h2 id="he">Gira la latta e leggi</h2><p>Sul retro c’è tutto quello che serve per capire cosa compri, di qualsiasi marca. Tocca una riga dell’etichetta.</p><div class="spiega" aria-live="polite"><h3></h3><p></p></div></div>
+      <div class="retro"><img loading="lazy" src="media/retro.webp" width="1300" height="782" alt=""><div class="retro__carta">
+        <button type="button" data-v="nome" class="r-nome">Alici in olio d’oliva</button>
+        <button type="button" data-v="ing" class="r-ing"><b>Ingredienti:</b> <b>alici (pesce)</b>, olio d’oliva, sale</button>
+        <button type="button" data-v="peso" class="r-peso">Peso netto<br>Peso sgocciolato</button>
+        <button type="button" data-v="zona" class="r-zona">Nome scientifico<br>Zona di cattura</button>
+        <button type="button" data-v="data" class="r-data">Da consumarsi preferibilmente entro</button>
+        <button type="button" data-v="lotto" class="r-lotto">Lotto</button>
+      </div></div>
+    </section>
+
+    <section class="tavola" id="tavola" aria-labelledby="ht">
+      <div class="oliosu" aria-hidden="true"><svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 120V70C140 20 260 20 400 60S700 118 860 66 1180 6 1440 62V120Z"/></svg></div>
+      <div class="tavola__fisso">
+        <svg class="oliogiu" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V46C1330 96 1240 20 1120 34S1010 112 930 108 850 30 720 26 560 74 470 66 380 18 270 30 130 98 0 62Z"/></svg>
+        <video id="olio" src="media/olio.mp4" poster="media/olio.webp" muted playsinline preload="metadata" aria-label="Un filo d’olio cade su fette di pane tostato"></video>
+        <div class="ricetta">
+          <h2 id="ht">Cinque ricette veloci</h2>
+          <div class="ricetta__sc" role="group" aria-label="Scegli la latta da cucinare"></div>
+          <div class="ricetta__c" aria-live="polite"><h3></h3><p class="ricetta__t"></p><p class="ricetta__p"></p><p class="ricetta__a"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="fila" aria-hidden="true"><div class="fila__i"></div></div>
+
+    <section class="regali" id="regali" aria-labelledby="hr">
+      <div class="regali__t"><h2 id="hr">Riempi la scatola regalo</h2><p>Scegli il formato e tocca le latte: le mettiamo in scatola nell’ordine che vedi.</p>
+        <div class="formati" role="group" aria-label="Formato della scatola"><button type="button" data-n="3" aria-pressed="false">3 latte</button><button type="button" data-n="6" aria-pressed="true">6 latte</button></div>
+        <div class="banco" role="group" aria-label="Aggiungi una latta"></div>
+        <p class="regali__s" role="status"></p><a class="tira" href="#contatti" id="chiediscatola"><span>Chiedi la scatola</span></a>
+      </div>
+      <div class="scatola"><div class="scatola__c"></div><p class="scatola__m" aria-hidden="true">Lattazzurra</p></div>
+    </section>
+
+    <section class="negozi" id="negozi" aria-labelledby="hn">
+      <div class="muro" aria-hidden="true"></div>
+      <div class="negozi__t"><h2 id="hn">Sullo scaffale e in cucina</h2>
+        <div class="negozi__due"><div><h3>Per i negozi</h3><p>Latte singole, cartoni misti ed espositore da banco. Il colore dice subito che pesce c’è dentro.</p></div><div><h3>Per i ristoranti</h3><p>Latte grandi per la cucina e formati da portare in tavola ancora chiusi. Campionatura su richiesta.</p></div></div>
+        <a class="tira" href="#contatti" data-tipo="Negozio o ristorante"><span>Chiedi il listino</span></a></div>
+    </section>
+
+    <section class="contatti" id="contatti" aria-labelledby="hk">
+      <form class="modulo" novalidate>
+        <h2 id="hk">Scrivici</h2>
+        <p class="modulo__s" hidden></p>
+        <label>Nome<input name="nome" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Chi sei<select name="tipo"><option>Compro per casa</option><option>Negozio o ristorante</option><option>Regali aziendali</option></select></label>
+        <label class="largo">Messaggio<textarea name="testo" rows="3" required></textarea></label>
+        <button class="tira" type="submit"><span>Invia</span></button>
+        <p class="modulo__e" role="status">Modulo dimostrativo: non spedisce nulla.</p>
+      </form>
+    </section>
+  </main>
+  <footer class="piede"><p>Conserve Lattazzurra</p><p class="concept-note">Marchio di fantasia, sito dimostrativo. Prodotti, ricette e formati sono esempi. Foto e riprese: Envato Elements.</p></footer>
+</body>
+</html>

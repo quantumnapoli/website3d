@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pastificio Serrapiana | Pasta di semola trafilata al bronzo</title>
+  <meta name="description" content="Pasta di semola di grano duro, trafilata al bronzo ed essiccata lentamente. Dodici formati con sugo giusto e minuti di cottura, ricette, forniture per ristoranti e botteghe.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf4e2">
+  <meta property="og:title" content="Pastificio Serrapiana, pasta trafilata al bronzo">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="130.3" data-volume="0.15" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='31' fill='%232f4b66'/><g fill='none' stroke='%23f3c04b' stroke-width='4'><circle cx='32' cy='32' r='6'/><circle cx='32' cy='14' r='6'/><circle cx='32' cy='50' r='6'/><circle cx='16' cy='23' r='6'/><circle cx='48' cy='23' r='6'/><circle cx='16' cy='41' r='6'/><circle cx='48' cy='41' r='6'/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ysabeau+Office:wght@300..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <div class="carica" id="carica" role="status" aria-label="Caricamento">
+    <p class="carica__nome"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2.4"/><g fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="32" cy="32" r="6"/><circle cx="32" cy="14.5" r="6"/><circle cx="32" cy="49.5" r="6"/><circle cx="16.8" cy="23.2" r="6"/><circle cx="47.2" cy="23.2" r="6"/><circle cx="16.8" cy="40.8" r="6"/><circle cx="47.2" cy="40.8" r="6"/></g></svg><span>Pastificio Serrapiana</span></p>
+    <div class="carica__filo" aria-hidden="true"><i id="caricaFilo"></i></div>
+  </div>
+
+  <header class="testa" id="testa">
+    <a class="marchio" href="#inizio" aria-label="Pastificio Serrapiana, torna all’inizio"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2.4"/><g fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="32" cy="32" r="6"/><circle cx="32" cy="14.5" r="6"/><circle cx="32" cy="49.5" r="6"/><circle cx="16.8" cy="23.2" r="6"/><circle cx="47.2" cy="23.2" r="6"/><circle cx="16.8" cy="40.8" r="6"/><circle cx="47.2" cy="40.8" r="6"/></g></svg><span><small>Pastificio</small>Serrapiana</span></a>
+    <nav class="menu" id="menu" aria-label="Menu">
+      <a href="#formati">I formati</a>
+      <a href="#processo">Come la facciamo</a>
+      <a href="#bronzo">Perché il bronzo</a>
+      <a href="#ricette">Ricette</a>
+      <a href="#forniture">Ristoranti e botteghe</a>
+      <a href="#contatti">Contatti</a>
+    </nav>
+    <button type="button" class="testa__apri" id="apriMenu" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span class="sr-only">Menu</span></button>
+  </header>
+
+  <main>
+    <div class="apre">
+    <section class="hero" id="inizio">
+      <div class="hero__fisso">
+        <div class="hero__film" id="film"><video id="video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+        <canvas class="hero__semola" id="semola" aria-hidden="true"></canvas>
+        <div class="hero__volo" id="volo" aria-hidden="true">
+        <img class="vola vola--pacchero" data-z="3" src="media/v-pacchero.webp" alt="" width="440" height="440">
+        <img class="vola vola--fusillo" data-z="3" src="media/v-fusillo.webp" alt="" width="440" height="440">
+        <img class="vola vola--conchiglia" data-z="2" src="media/v-conchiglia.webp" alt="" width="440" height="440">
+        <img class="vola vola--penna" data-z="1" src="media/v-penna.webp" alt="" width="440" height="440">
+        <img class="vola vola--rigatone2" data-z="2" src="media/v-rigatone2.webp" alt="" width="440" height="440">
+        <img class="vola vola--mezza" data-z="2" src="media/v-mezza.webp" alt="" width="440" height="440">
+        </div>
+        <div class="hero__testo" id="heroTesto">
+          <h1>Pasta di semola di grano duro, trafilata al bronzo ed essiccata lentamente</h1>
+          <div class="hero__tasti"><a class="tasto tasto--pieno" href="#formati">Guarda i formati</a><a class="tasto tasto--chiaro" href="#trafila">Trafila la tua pasta</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trafila" id="trafila" aria-labelledby="trafilaT">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="trafila__in">
+        <div class="trafila__testa">
+          <h2 id="trafilaT">Trafila la tua pasta</h2>
+          <p id="istruzioni">Scegli un disco di bronzo. Tieni premuto per far uscire la pasta, poi tocca per tagliarla.</p>
+        </div>
+        <div class="dischi" id="dischi" role="radiogroup" aria-label="Scegli il disco di bronzo">
+          <button type="button" role="radio" aria-checked="true" tabindex="0" data-f="rigatone"><img src="media/d-rigatoni.webp" alt="" width="300" height="300"><span>Rigatone</span></button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-f="spaghetto"><img src="media/d-spaghetti.webp" alt="" width="300" height="300"><span>Spaghetto</span></button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-f="fusillo"><img src="media/d-fusilli.webp" alt="" width="300" height="300"><span>Fusillo</span></button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-f="pacchero"><img src="media/d-paccheri.webp" alt="" width="300" height="300"><span>Pacchero</span></button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-f="linguina"><img src="media/d-linguine.webp" alt="" width="300" height="300"><span>Linguina</span></button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-f="conchiglia"><img src="media/d-conchiglie.webp" alt="" width="300" height="300"><span>Conchiglia</span></button>
+        </div>
+        <div class="comandi">
+          <button type="button" class="tasto tasto--pieno" id="bTrafila"><i class="comandi__riempi" id="riempi" aria-hidden="true"></i><span>Tieni premuto</span></button>
+          <button type="button" class="tasto" id="bTaglia">Taglia</button>
+          <p class="comandi__cm" aria-hidden="true"><b id="cm">0</b> cm</p>
+        </div>
+        <div class="esito" id="esito" aria-live="polite">
+          <p class="esito__nome" id="eNome">Rigatoni</p>
+          <dl><div><dt>Cottura</dt><dd id="eMin">12-14 minuti</dd></div><div><dt>Il sugo giusto</dt><dd id="eSugo">Ragù di carne o amatriciana: entra nel buco e resta sulle righe.</dd></div></dl>
+        </div>
+      </div>
+      <div class="trafila__ferma"><img src="media/c-rigatoni.webp" alt="Rigatoni trafilati al bronzo" width="640" height="800" loading="lazy"></div>
+    </section>
+
+    </div>
+
+    <section class="formati" id="formati" aria-labelledby="formatiT">
+      <div class="formati__testa">
+        <h2 id="formatiT">I formati</h2>
+        <p>Dodici formati di pasta secca. Per ognuno trovi i minuti di cottura e i sughi che gli stanno bene.</p>
+        <div class="filtri" id="filtri" role="group" aria-label="Filtra i formati">
+          <button type="button" aria-pressed="true" data-filtro="">Tutti</button>
+          <button type="button" aria-pressed="false" data-filtro="lunga">Pasta lunga</button>
+          <button type="button" aria-pressed="false" data-filtro="corta">Pasta corta</button>
+          <button type="button" aria-pressed="false" data-filtro="dentro">Si riempie di sugo</button>
+          <button type="button" aria-pressed="false" data-filtro="minestra">Da minestra</button>
+        </div>
+      </div>
+      <ul class="muro" id="muro">
+        <li class="fm" data-t="corta dentro"><img src="media/c-rigatoni.webp" alt="Rigatoni su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Rigatoni</h3><p class="fm__min">12-14 min</p></div><p class="fm__con">Ragù di carne, amatriciana, pasta al forno</p></li>
+        <li class="fm" data-t="lunga"><img src="media/c-spaghetti.webp" alt="Spaghetti su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Spaghetti</h3><p class="fm__min">9-11 min</p></div><p class="fm__con">Pomodoro fresco, aglio e olio, vongole</p></li>
+        <li class="fm" data-t="corta"><img src="media/c-fusilli.webp" alt="Fusilli su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Fusilli</h3><p class="fm__min">10-12 min</p></div><p class="fm__con">Pesto, verdure saltate, ricotta</p></li>
+        <li class="fm" data-t="corta dentro"><img src="media/c-paccheri.webp" alt="Paccheri su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Paccheri</h3><p class="fm__min">13-16 min</p></div><p class="fm__con">Sugo di pesce, ragù a pezzi grandi</p></li>
+        <li class="fm" data-t="lunga"><img src="media/c-linguine.webp" alt="Linguine su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Linguine</h3><p class="fm__min">9-11 min</p></div><p class="fm__con">Pesto, scampi, limone</p></li>
+        <li class="fm" data-t="corta dentro"><img src="media/c-conchiglie.webp" alt="Conchiglie su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Conchiglie</h3><p class="fm__min">11-13 min</p></div><p class="fm__con">Piselli e pancetta, pomodoro e ricotta</p></li>
+        <li class="fm" data-t="corta"><img src="media/c-penne.webp" alt="Penne rigate su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Penne rigate</h3><p class="fm__min">11-13 min</p></div><p class="fm__con">Arrabbiata, sugo di melanzane</p></li>
+        <li class="fm" data-t="lunga dentro"><img src="media/c-bucatini.webp" alt="Bucatini su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Bucatini</h3><p class="fm__min">10-12 min</p></div><p class="fm__con">Amatriciana, sarde e finocchietto</p></li>
+        <li class="fm" data-t="corta dentro"><img src="media/c-mezzemaniche.webp" alt="Mezze maniche su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Mezze maniche</h3><p class="fm__min">11-13 min</p></div><p class="fm__con">Carbonara, zucca e salsiccia</p></li>
+        <li class="fm" data-t="corta minestra"><img src="media/c-ditali.webp" alt="Ditali rigati su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Ditali rigati</h3><p class="fm__min">8-10 min</p></div><p class="fm__con">Pasta e fagioli, ceci, minestrone</p></li>
+        <li class="fm" data-t="corta dentro"><img src="media/c-tortiglioni.webp" alt="Tortiglioni su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Tortiglioni</h3><p class="fm__min">12-14 min</p></div><p class="fm__con">Ragù di salsiccia, quattro formaggi</p></li>
+        <li class="fm" data-t="corta dentro"><img src="media/c-calamarata.webp" alt="Calamarata su carta blu" width="640" height="800" loading="lazy" decoding="async"><div class="fm__su"><h3>Calamarata</h3><p class="fm__min">12-15 min</p></div><p class="fm__con">Calamari e pomodorini, frutti di mare</p></li>
+      </ul>
+      <p class="formati__nota">I minuti sono indicativi: assaggia sempre un paio di minuti prima. <span id="conta" aria-live="polite" class="sr-only"></span></p>
+    </section>
+
+    <section class="processo" id="processo" aria-labelledby="processoT">
+      <div class="processo__fisso">
+        <div class="processo__quadri">
+          <figure class="quadro" data-i="0"><img src="media/p-semola.webp" alt="Mucchio di semola di grano duro gialla" width="1200" height="1000" loading="lazy" decoding="async"></figure>
+          <figure class="quadro" data-i="1"><img src="media/p-impasto.webp" alt="Impasto di semola e acqua, a briciole" width="1200" height="1000" loading="lazy" decoding="async"></figure>
+          <figure class="quadro" data-i="2"><img src="media/p-trafila.webp" alt="Rigatoni che escono dai fori della trafila di bronzo" width="1200" height="1000" loading="lazy" decoding="async"></figure>
+          <figure class="quadro" data-i="3"><img src="media/p-essiccazione.webp" alt="Rigatoni e fusilli ad asciugare su telai di legno impilati" width="1200" height="1000" loading="lazy" decoding="async"></figure>
+          <figure class="quadro" data-i="4"><img src="media/p-confezione.webp" alt="Pacco di pasta in carta blu con rigatoni davanti" width="1200" height="1000" loading="lazy" decoding="async"></figure>
+        </div>
+        <div class="processo__lato">
+          <h2 id="processoT">Come la facciamo</h2>
+          <div class="processo__filo" aria-hidden="true"><i id="filo"></i></div>
+          <ol>
+          <li class="fase" data-i="0"><h3>Semola</h3><p>La semola è il cuore del chicco di grano duro, macinato grosso. È gialla, granulosa e ricca di proteine: sono loro a tenere insieme la pasta in cottura.</p></li>
+          <li class="fase" data-i="1"><h3>Impasto</h3><p>Si aggiunge solo acqua e si lavora poco per volta. L’impasto resta a briciole umide, non diventa una palla come quello del pane.</p></li>
+          <li class="fase" data-i="2"><h3>Trafila</h3><p>Una vite spinge l’impasto contro il disco di bronzo. I fori danno la forma, il coltello decide la lunghezza.</p></li>
+          <li class="fase" data-i="3"><h3>Essiccazione</h3><p>La pasta riposa sui telai in aria tiepida e umida. Asciuga piano, così non si crepa e conserva il profumo del grano.</p></li>
+          <li class="fase" data-i="4"><h3>Confezione</h3><p>Quando è asciutta si lascia raffreddare, si controlla e si chiude nella carta blu, il colore storico dei pastai.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="bronzo" id="bronzo" aria-labelledby="bronzoT">
+      <div class="bronzo__testa">
+        <h2 id="bronzoT">Perché il bronzo</h2>
+        <p>Il bronzo lascia la pasta ruvida, come una carta vetrata finissima. Il teflon la lascia liscia. Muovi la lente e guarda che cosa fa il sugo.</p>
+      </div>
+      <div class="banco" id="banco">
+        <img class="banco__largo" src="media/b-largo.webp" alt="Due rigatoni con sugo di pomodoro: sul primo, liscio, il sugo scivola via; sul secondo, ruvido, resta attaccato" width="1400" height="788" loading="lazy" decoding="async">
+        <div class="lente" id="lente" aria-hidden="true"><img src="media/b-liscia.webp" alt="" width="900" height="900" loading="lazy"><img src="media/b-ruvida.webp" alt="" width="900" height="900" loading="lazy"></div>
+        <p class="banco__eti banco__eti--l"><b>Liscia, da teflon</b>Il sugo scivola e finisce nel piatto</p>
+        <p class="banco__eti banco__eti--r"><b>Ruvida, da bronzo</b>Il sugo resta attaccato alla pasta</p>
+      </div>
+      <label class="bronzo__cursore"><span>Sposta la lente</span><input type="range" id="lenteX" min="0" max="100" value="72" aria-valuetext="Superficie ruvida"></label>
+    </section>
+
+    <section class="ricette" id="ricette" aria-labelledby="ricetteT">
+      <div class="ricette__testa">
+        <h2 id="ricetteT">Tre ricette semplici</h2>
+        <div class="persone" role="group" aria-label="Per quante persone"><button type="button" id="meno" aria-label="Una persona in meno">−</button><p aria-live="polite"><b id="nPers">4</b> <span id="tPers">persone</span></p><button type="button" id="piu" aria-label="Una persona in più">+</button></div>
+      </div>
+      <div class="ricette__lista">
+        <article class="ricetta">
+          <img src="media/r-rigatoni.webp" alt="Rigatoni al pomodoro e basilico in una ciotola bianca" width="900" height="900" loading="lazy" decoding="async">
+          <div><h3>Rigatoni al pomodoro e basilico</h3>
+          <ul><li><b data-g="360">360 g</b> rigatoni</li><li><b data-g="800">800 g</b> pomodori pelati</li><li><b data-g="1" data-u="spicchio|spicchi">1 spicchio</b> d’aglio</li><li><b data-g="4" data-u="cucchiaio|cucchiai">4 cucchiai</b> d’olio extravergine</li><li><b data-g="8" data-u="foglia|foglie">8 foglie</b> di basilico</li></ul>
+          <p>Scalda l’olio con l’aglio, aggiungi i pelati schiacciati e cuoci 20 minuti a fuoco dolce. Scola i rigatoni due minuti prima, finiscili nel sugo con poca acqua di cottura. Basilico alla fine.</p></div>
+        </article>
+        <article class="ricetta">
+          <img src="media/r-spaghetti.webp" alt="Nido di spaghetti aglio, olio e peperoncino" width="900" height="900" loading="lazy" decoding="async">
+          <div><h3>Spaghetti aglio, olio e peperoncino</h3>
+          <ul><li><b data-g="360">360 g</b> spaghetti</li><li><b data-g="2" data-u="spicchio|spicchi">2 spicchi</b> d’aglio</li><li><b data-g="80">80 g</b> olio extravergine</li><li><b data-g="1" data-u="peperoncino|peperoncini">1 peperoncino</b> fresco</li><li><b data-g="20">20 g</b> prezzemolo</li></ul>
+          <p>Taglia l’aglio a fettine e scaldalo piano nell’olio con il peperoncino, senza farlo scurire. Scola gli spaghetti tre minuti prima e finiscili in padella con un mestolo d’acqua di cottura. Prezzemolo e in tavola.</p></div>
+        </article>
+        <article class="ricetta">
+          <img src="media/r-fusilli.webp" alt="Fusilli al pesto di basilico in una ciotola bianca" width="900" height="900" loading="lazy" decoding="async">
+          <div><h3>Fusilli al pesto di basilico</h3>
+          <ul><li><b data-g="360">360 g</b> fusilli</li><li><b data-g="60">60 g</b> basilico</li><li><b data-g="30">30 g</b> pinoli</li><li><b data-g="70">70 g</b> parmigiano grattugiato</li><li><b data-g="90">90 g</b> olio extravergine</li></ul>
+          <p>Frulla basilico, pinoli, formaggio e olio a scatti brevi, così non si scalda. Allunga il pesto con due cucchiai d’acqua di cottura e condisci i fusilli fuori dal fuoco.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="forniture" id="forniture" aria-labelledby="fornitureT">
+      <img class="forniture__foto" src="media/p-confezione-l.webp" alt="Pacchi di pasta Serrapiana in carta blu" width="1500" height="1000" loading="lazy" decoding="async">
+      <div class="forniture__in">
+        <h2 id="fornitureT">Per ristoranti e botteghe</h2>
+        <div class="forniture__due">
+          <div><h3>Ristoranti</h3><p>Formati che tengono la cottura anche quando finiscono in padella, in confezioni grandi per la cucina.</p><ul><li>Prova dei formati nella tua cucina</li><li>Consigli su cottura e doppia cottura</li><li>Consegne programmate sul consumo</li></ul></div>
+          <div><h3>Botteghe</h3><p>Pacchi da scaffale in carta blu, con sugo consigliato e minuti di cottura scritti chiari sul fianco.</p><ul><li>Assortimento scelto con te</li><li>Schede dei formati per chi vende</li><li>Riassortimento anche di pochi cartoni</li></ul></div>
+        </div>
+        <a class="tasto tasto--pieno" href="#contatti">Chiedi una fornitura</a>
+      </div>
+    </section>
+
+    <section class="contatti" id="contatti" aria-labelledby="contattiT">
+      <div class="contatti__testa"><h2 id="contattiT">Scrivici</h2><p>Raccontaci chi sei e quali formati ti servono. Ti rispondiamo con una proposta e una campionatura.</p><p class="contatti__demo">Questo modulo è una dimostrazione: nessun dato viene inviato o salvato.</p></div>
+      <form id="modulo" novalidate>
+        <fieldset><legend>Chi sei</legend><div class="scelte"><label><input type="radio" name="chi" value="ristorante" checked><span>Ristorante</span></label><label><input type="radio" name="chi" value="bottega"><span>Bottega</span></label><label><input type="radio" name="chi" value="casa"><span>Cucino a casa</span></label></div></fieldset>
+        <div class="campo"><label for="nome">Nome</label><input id="nome" name="nome" autocomplete="off" required></div>
+        <div class="campo"><label for="mail">Email</label><input id="mail" name="mail" type="email" autocomplete="off" required></div>
+        <div class="campo campo--largo"><label for="msg">Formati e quantità</label><textarea id="msg" name="msg" rows="3" placeholder="Per esempio: rigatoni e paccheri, per una cucina da 40 coperti"></textarea></div>
+        <button class="tasto tasto--grano" type="submit">Invia la richiesta</button>
+        <p class="contatti__esito" id="mEsito" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="piede__nome">Pastificio Serrapiana</p>
+    <p>Pasta di semola di grano duro trafilata al bronzo</p>
+  </footer>
+  <div class="concept-note">Sito dimostrativo. Pastificio Serrapiana è un marchio di fantasia: prodotti, servizi e contatti sono inventati. Le immagini sono generate al computer.</div>
+</body>
+</html>

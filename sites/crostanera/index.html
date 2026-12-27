@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forno Crostanera, pane scuro a lievitazione naturale</title>
+  <meta name="description" content="Panificio con pane scuro a lievitazione naturale. Scegli la pagnotta, incidi il tuo taglio, prenotala e ritirala in negozio.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5aebe">
+  <meta property="og:title" content="Forno Crostanera">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231c1210'/><path d='M17 18l30 28M47 17L18 47' stroke='%23f5aebe' stroke-width='7' stroke-linecap='round'/></svg>">
+  <link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="media/eroe.webp" imagesrcset="media/eroe-p.webp 1000w, media/eroe.webp 1700w" imagesizes="(max-width:760px) 130vw, 75vw">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salto" href="#pani">Vai ai pani</a>
+  <header class="barra" id="barra">
+    <a class="barra__n" href="#cima" aria-label="Forno Crostanera, torna all’inizio"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><path class="tg" d="M17 18l30 28M47 17L18 47"/></svg><span>Crostanera</span></a>
+    <nav aria-label="Principale"><a href="#pani">I pani</a><a href="#sfornate">Sfornate</a><a href="#conserva">Conservarlo</a><a href="#botteghe">Ristoranti</a><a class="barra__p" href="#prenota">Prenota</a></nav>
+  </header>
+
+  <main id="cima">
+    <section class="viaggio" id="viaggio" aria-label="Dalla farina alla pagnotta">
+      <div class="scena" id="scena">
+        <div class="eroe" id="eroe">
+          <h1 class="nome" aria-label="Forno Crostanera"><span aria-hidden="true" class="r">Forno</span> <span aria-hidden="true" class="r">Crostanera</span></h1>
+          <div class="pag" id="pag"><img src="media/eroe.webp" srcset="media/eroe-p.webp 1000w, media/eroe.webp 1700w" sizes="(max-width:760px) 130vw, 75vw" width="1700" height="1205" alt="Pagnotta scura con la crosta spaccata e spolverata di farina" fetchpriority="high"></div>
+          <div class="bric" id="bric" aria-hidden="true"></div>
+          <div class="eroe__t" id="eroeT">
+            <p>Pane scuro a lievitazione naturale, sfornato ogni mattina. Prenoti la pagnotta e la ritiri in negozio.</p>
+            <div class="azioni"><a class="bt" href="#prenota">Prenota la pagnotta</a><button class="bt vuoto" type="button" id="vaiTaglio">Incidi il tuo pane</button></div>
+          </div>
+        </div>
+        <div class="forno" id="forno"><canvas id="film" aria-hidden="true"></canvas></div>
+        <div class="brace" id="brace" aria-hidden="true"></div>
+        <div class="mollica" id="mollica" aria-hidden="true"><div class="fette" id="fette">
+          <img class="f-om" src="media/ombra-fette.webp" alt="" width="835" height="556"><img class="f-re" src="media/resto.webp" alt="" width="1500" height="886"><img class="f-fe" src="media/fetta.webp" alt="" width="1500" height="745"><img class="f-ma" src="media/macro.webp" alt="" width="1337" height="743"></div></div>
+        <canvas id="gl" role="img" aria-label="Pagnotta di impasto vista dall’alto, da incidere"></canvas>
+        <div class="neve" id="neve" aria-hidden="true"><canvas id="grani"></canvas><div class="mucchio m2"></div><div class="mucchio m1"></div></div>
+
+        <div class="testi" id="testi">
+          <div class="t" data-da="1.02" data-a="1.52"><h2>Farina, acqua, sale e lievito madre</h2><p>Il colore scuro viene dalla segale e dalle farine integrali, non da coloranti.</p></div>
+          <div class="t" data-da="1.6" data-a="1.98"><h2>L’impasto riposa una notte</h2><p>Il lievito madre lavora piano. Il pane cresce, prende sapore e si conserva più a lungo.</p></div>
+          <div class="t gesto" data-da="2.06" data-a="2.84"><h2>Adesso incidilo tu</h2><p><span class="mouse">Trascina sull’impasto con il mouse, come se fosse una lama.</span><span class="dito">Passa il dito sull’impasto, partendo di lato.</span> In forno il pane si aprirà proprio lì.</p>
+            <div class="tagli" id="tagli" role="group" aria-label="Tagli pronti"></div>
+            <button class="togli" type="button" id="togli" disabled>Cancella i tagli</button></div>
+          <div class="t scuro" data-da="3.3" data-a="3.56"><h2>In forno il pane si gonfia</h2></div>
+          <div class="t scuro" data-da="3.6" data-a="3.78"><h2>Il taglio si apre</h2></div>
+          <div class="t scuro" data-da="3.82" data-a="4.02"><h2>La crosta si scurisce</h2></div>
+          <div class="t" data-da="4.36" data-a="5.02"><h2>Eccola, con il tuo taglio</h2><p id="fraseTaglio"></p><a class="bt" href="#prenota">Prenotala così</a></div>
+          <div class="t alto" data-da="6.52" data-a="9"><h2>Fuori scrocchia, dentro resta umida</h2><p>Si taglia da fredda, a fette spesse. Il giorno dopo è ancora più buona.</p></div>
+        </div>
+        <p class="sr-only" id="stato" role="status"></p>
+      </div>
+    </section>
+
+    <section class="serie" id="serie" hidden aria-label="Come nasce il pane">
+      <figure><img src="media/cruda.webp" alt="Impasto lievitato e infarinato, visto dall’alto" loading="lazy" width="1100" height="1100"><figcaption><b>L’impasto riposa una notte</b>Farina, acqua, sale e lievito madre. Il colore scuro viene dalla segale e dalle farine integrali.</figcaption></figure>
+      <figure class="larga"><img src="media/g/055.webp" alt="Pagnotte in forno con la crosta scura e il taglio aperto" loading="lazy" width="1440" height="810"><figcaption><b>In forno il taglio si apre</b>Il pane si gonfia e la crosta si scurisce.</figcaption></figure>
+      <figure class="larga"><img src="media/tagliato.webp" alt="Pagnotta tagliata a fette, con la mollica scura in vista" loading="lazy" width="1300" height="849"><figcaption><b>Fuori scrocchia, dentro resta umida</b>Si taglia da fredda, a fette spesse. Il taglio della tua pagnotta lo scegli nella prenotazione.</figcaption></figure>
+    </section>
+
+    <section class="pani" id="pani" aria-labelledby="paniT" data-barra="nero">
+      <h2 id="paniT">I pani</h2>
+      <div class="banco" id="banco" tabindex="0" role="group" aria-label="Pani: usa le frecce o trascina"></div>
+      <div class="detto"><p class="detto__n" id="dNome" aria-live="polite"></p><dl id="dDati"></dl><a class="bt" href="#prenota" id="dPren">Prenota questo pane</a></div>
+      <div class="nomi" id="nomi" role="group" aria-label="Scegli un pane"></div>
+    </section>
+
+    <section class="sfornate strappo" id="sfornate" aria-labelledby="sfoT" data-barra="rosa">
+      <div class="sfornate__t"><h2 id="sfoT">Cosa esce dal forno, giorno per giorno</h2><p>Tocca un giorno per vedere i pani. Il calendario è un esempio: lo decide il forno.</p></div>
+      <div class="giorni" id="giorni" role="group" aria-label="Giorni"></div>
+      <div class="pala" id="pala"></div>
+      <p class="pala__t" id="palaT" role="status"></p>
+    </section>
+
+    <section class="prenota strappo" id="prenota" aria-labelledby="preT" data-barra="nero">
+      <form id="modulo" novalidate>
+        <h2 id="preT">Prenota la pagnotta</h2>
+        <label class="campo"><span>Quale pane</span><select id="fPane" name="pane"></select></label>
+        <fieldset id="cTaglio"><legend>Taglio</legend><div class="scelte" id="fTaglio"></div></fieldset>
+        <fieldset><legend>Quanto</legend><div class="scelte" id="fPeso"><label><input type="radio" name="peso" value="intera" checked><span>Intera</span></label><label><input type="radio" name="peso" value="mezza"><span>Mezza</span></label></div></fieldset>
+        <fieldset><legend>Affettata</legend><div class="scelte"><label><input type="radio" name="fette" value="da affettare in casa" checked><span>No, la taglio io</span></label><label><input type="radio" name="fette" value="già affettata"><span>Sì, a fette</span></label></div></fieldset>
+        <fieldset><legend>Giorno di ritiro</legend><div class="scelte" id="fGiorno"></div></fieldset>
+        <label class="campo"><span>A nome di</span><input type="text" id="fNome" name="nome" autocomplete="off" maxlength="24" placeholder="Per esempio, Anna"></label>
+        <button class="bt" type="submit">Metti da parte la pagnotta</button>
+        <p class="nota" id="fNota" role="status">Modulo dimostrativo: non viene inviato nulla.</p>
+      </form>
+      <div class="scontrino" id="scontrino" aria-live="polite"><div class="sc__c" id="scC">
+        <p class="sc__f">Forno Crostanera</p><div class="sc__img"><canvas id="scPane" width="640" height="640" role="img" aria-label="La tua pagnotta"></canvas><img id="scFoto" src="media/nera.webp" alt="" width="900" height="895" loading="lazy" hidden></div>
+        <p class="sc__n" id="scNome"></p><dl id="scDati"></dl><p class="sc__e" id="scE">Anteprima</p></div></div>
+    </section>
+
+    <section class="conserva strappo" id="conserva" aria-labelledby="conT" data-barra="nero">
+      <div class="con__t"><h2 id="conT">Quanto dura in casa</h2>
+        <label class="campo" for="giornoC"><span>Muovi i giorni</span></label><input type="range" id="giornoC" min="0" max="5" step="1" value="0">
+        <h3 id="conN"></h3><p id="conP"></p><p class="fr">Per tenerlo di più, congelalo già a fette: passa dal freezer al tostapane.</p></div>
+      <div class="con__f"><img src="media/fetta.webp" id="conI" alt="Fetta di pane scuro" loading="lazy" width="1500" height="745"></div>
+    </section>
+
+    <section class="botteghe strappo" id="botteghe" aria-labelledby="botT" data-barra="rosa">
+      <div class="bot__f"><img src="media/quadra.webp" alt="" loading="lazy" width="900" height="947"><img src="media/bastone.webp" alt="" loading="lazy" width="1050" height="767"><img src="media/nera.webp" alt="" loading="lazy" width="900" height="895"></div>
+      <div class="bot__t"><h2 id="botT">Per ristoranti e botteghe</h2><p>Consegna al mattino, prima dell’apertura. Pezzature su misura per il servizio, pane già affettato, un ordine fisso che si cambia con una telefonata.</p><p>Si comincia con una prova: scegli due pani e li assaggiate in cucina.</p><a class="bt chiaro" href="#contatti">Parla con il forno</a></div>
+    </section>
+  </main>
+
+  <footer class="piede strappo" id="contatti" data-barra="nero">
+    <p class="piede__n">Forno Crostanera</p>
+    <div class="piede__g"><p>Indirizzo, orari e telefono vanno qui. Per ora sono da inserire: il forno è un esempio.</p><p>Allergeni: tutti i pani contengono glutine. In laboratorio si lavorano anche semi di sesamo e frutta a guscio.</p><a class="bt" href="#cima">Torna all’inizio</a></div>
+    <p class="concept-note">Sito dimostrativo. Forno Crostanera è un marchio di fantasia: pani, pesi, calendario e servizi sono esempi. Nessuna prenotazione viene inviata. Riprese e fotografie: Envato Elements. La pagnotta da incidere è un’immagine creata al computer.</p>
+  </footer>
+</body>
+</html>

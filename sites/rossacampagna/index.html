@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rossacampagna: passata, pelati, datterini e concentrato di pomodoro</title>
+  <meta name="description" content="Rossacampagna fa conserve di pomodoro: passata in bottiglia, pelati in latta, datterini in vaso e doppio concentrato in tubetto. Per la cucina di casa, i negozi e i ristoranti.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#c6ebce">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='36' r='26' fill='%23dc2c16'/><path d='M32 6l4 13 13-5-8 11 9 8-14-2-4 12-5-12-13 3 8-9-9-9 13 3z' fill='%230f7a43'/></svg>">
+  <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+<a class="salta" href="#conserve">Vai alle conserve</a>
+
+<header class="testa" id="testa">
+  <a class="logo" href="#inizio" aria-label="Rossacampagna, torna all’inizio"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="37" r="25"/><path d="M32 6l4 13 13-5-8 11 9 8-14-2-4 12-5-12-13 3 8-9-9-9 13 3z"/></svg><span>Rossacampagna</span></a>
+  <nav id="menu" aria-label="Principale">
+    <a href="#conserve">Conserve</a><a href="#schiaccia">Schiaccia</a><a href="#stagione">Dal campo</a><a href="#cucina">In cucina</a><a href="#negozi">Negozi e ristoranti</a>
+  </nav>
+  <button class="apri" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+</header>
+
+<main>
+<section class="percorso" id="inizio" aria-label="Rossacampagna, conserve di pomodoro">
+  <div class="palco">
+    <div class="apre" id="apre">
+      <h1 aria-label="Rossacampagna"><span class="r" aria-hidden="true"><b>Rossa</b></span><span class="r" aria-hidden="true"><b>campagna</b></span></h1>
+      <div class="apre__t">
+        <p>Facciamo conserve di pomodoro: passata, pelati, datterini e concentrato, per la cucina di casa, i negozi e i ristoranti.</p>
+        <a class="bt" href="#conserve"><i aria-hidden="true"></i>Guarda le conserve</a>
+      </div>
+    </div>
+
+    <div class="nastro" id="nastro">
+      <article class="pan pan--passata" id="p-passata">
+        <h2>Passata</h2>
+        <div class="pan__t"><p>Liscia e densa, passata a setaccio fine. In bottiglia di vetro, così si vede quello che compri.</p>
+          <dl><div><dt>Dentro</dt><dd>Pomodoro, sale</dd></div><div><dt>Formati</dt><dd>350 e 700 g</dd></div><div><dt>Per</dt><dd>Sughi veloci, pasta al forno</dd></div></dl></div>
+        <div class="gira" id="gira" role="slider" tabindex="0" aria-label="Gira la bottiglia" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0"></div>
+      </article>
+      <article class="pan pan--pelati">
+        <div class="pan__o"><img src="media/pelati.webp" width="960" height="1100" alt="Latta di pelati Rossacampagna da 400 grammi, gialla con tre pomodori lunghi" loading="lazy"></div>
+        <h2>Pelati</h2>
+        <div class="pan__t"><p>Pomodori lunghi, scottati e pelati, interi nel loro succo. Si rompono con le mani o con la forchetta.</p>
+          <dl><div><dt>Dentro</dt><dd>Pomodoro pelato, succo di pomodoro</dd></div><div><dt>Formati</dt><dd>400 g e 2,5 kg</dd></div><div><dt>Per</dt><dd>Pizza, ragù, cotture lunghe</dd></div></dl></div>
+      </article>
+      <article class="pan pan--datterini">
+        <div class="pan__o"><img src="media/datterini.webp" width="1000" height="1000" alt="Vaso di vetro con datterini interi Rossacampagna da 360 grammi, etichetta azzurra" loading="lazy"></div>
+        <h2>Datterini</h2>
+        <div class="pan__t"><p>Piccoli e dolci, con la buccia sottile. Restano interi anche dopo dieci minuti in padella.</p>
+          <dl><div><dt>Dentro</dt><dd>Datterini, succo di datterino, sale</dd></div><div><dt>Formati</dt><dd>360 g</dd></div><div><dt>Per</dt><dd>Pesce, pasta corta, focaccia</dd></div></dl></div>
+      </article>
+      <article class="pan pan--conc">
+        <div class="pan__o"><img src="media/tubo.webp" width="640" height="1300" alt="Tubetto di doppio concentrato di pomodoro Rossacampagna da 130 grammi" loading="lazy"></div>
+        <h2>Concentrato</h2>
+        <div class="pan__t"><p>Passata a cui si toglie quasi tutta l’acqua. Ne basta un cucchiaio per dare colore e sapore.</p>
+          <dl><div><dt>Dentro</dt><dd>Pomodoro, sale</dd></div><div><dt>Formati</dt><dd>Tubetto da 130 g</dd></div><div><dt>Per</dt><dd>Zuppe, spezzatino, legumi</dd></div></dl></div>
+      </article>
+    </div>
+
+    <canvas id="tela" aria-hidden="true"></canvas>
+    <p class="sr-only">Pomodori maturi cadono nella passata; il rosso riempie lo schermo e poi entra in una bottiglia di vetro, che si chiude con il tappo verde e l’etichetta.</p>
+    <div class="frasi" id="frasi">
+      <div><h2>Raccolti maturi</h2><p>Prima si lavano, poi si scelgono: passano solo quelli rossi fino al picciolo.</p></div>
+      <div><h2>Passati al setaccio</h2><p>Il setaccio ferma bucce e semi. Sotto resta la polpa.</p></div>
+      <div class="scura"><h2>In bottiglia ancora calda</h2><p>La passata sale fino al collo, poi tappo ed etichetta.</p></div>
+    </div>
+    <div class="ancora" id="conserve"></div>
+  </div>
+</section>
+
+<section class="schiaccia" id="schiaccia" aria-labelledby="t-schiaccia">
+  <svg class="cola" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V40C1410 42 1404 96 1382 96S1356 46 1322 46 1296 190 1266 190 1240 58 1196 56 1150 112 1122 112 1096 52 1040 50 990 250 958 250 926 62 872 60 822 104 796 104 768 54 712 52 660 168 632 168 604 58 548 56 498 122 470 122 444 50 396 50 350 286 316 286 284 62 236 58 190 130 164 130 138 46 104 46 74 84 52 84 28 42 0 40Z"/></svg>
+  <div class="schiaccia__t"><h2 id="t-schiaccia">Schiaccia i<br>pomodori</h2><p id="invito">Toccali uno per uno. Il succo finisce nel barattolo: quando è pieno, si chiude da solo.</p></div>
+  <canvas id="gesto" aria-hidden="true"></canvas>
+  <div class="tavolo" id="tavolo" role="group" aria-label="Pomodori da schiacciare"></div>
+  <div class="conta"><p id="conta" aria-live="polite">Ne servono nove.</p><button class="bt" id="rifai" type="button" hidden><i aria-hidden="true"></i>Riempine un altro</button></div>
+</section>
+
+<section class="stagione" id="stagione" aria-label="Dal campo al barattolo">
+  <div class="stagione__p">
+    <div class="frutto" aria-hidden="true"><img src="media/pom/verde.webp" width="1021" height="1104" alt=""><img src="media/pom/vira.webp" width="1021" height="1104" alt=""><img src="media/pom/maturo.webp" width="1021" height="1104" alt=""></div>
+    <ol class="mesi" id="mesi">
+      <li><h2>Aprile</h2><p>Si trapiantano le piantine, all’aperto, in file larghe.</p></li>
+      <li><h2>Giugno</h2><p>Dopo i fiori arrivano i frutti, ancora verdi e duri.</p></li>
+      <li><h2>Luglio</h2><p>Il colore cambia dal fondo verso il picciolo. Si bagna meno, il sapore si stringe.</p></li>
+      <li><h2>Agosto</h2><p>Si raccoglie tutto rosso e si lavora in giornata. A settembre si chiude.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="cucina" id="cucina" aria-labelledby="t-cucina">
+  <h2 id="t-cucina">Che cosa cucini?</h2>
+  <div class="cucina__g">
+    <ul class="piatti" id="piatti"></ul>
+    <div class="dispensa" id="dispensa" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="negozi" id="negozi" aria-labelledby="t-negozi">
+  <div class="negozi__t"><h2 id="t-negozi">Per negozi e ristoranti</h2><p>Cartoni piccoli per lo scaffale, latte da 2,5 kg per la cucina. Prima dell’ordine ti mandiamo una campionatura.</p></div>
+  <table class="listino"><caption class="sr-only">Formati e cartoni</caption><thead><tr><th scope="col">Conserva</th><th scope="col">Formato</th><th scope="col">Cartone</th></tr></thead>
+    <tbody><tr><th scope="row">Passata</th><td>Bottiglia 350 g</td><td>12 pezzi</td></tr><tr><th scope="row">Passata</th><td>Bottiglia 700 g</td><td>6 pezzi</td></tr><tr><th scope="row">Pelati</th><td>Latta 400 g</td><td>12 pezzi</td></tr><tr><th scope="row">Pelati</th><td>Latta 2,5 kg</td><td>6 pezzi</td></tr><tr><th scope="row">Datterini</th><td>Vaso 360 g</td><td>6 pezzi</td></tr><tr><th scope="row">Concentrato</th><td>Tubetto 130 g</td><td>24 pezzi</td></tr></tbody></table>
+  <form class="modulo" id="modulo" novalidate>
+    <fieldset><legend>Cosa vuoi assaggiare</legend><div class="scelte" id="scelte"></div></fieldset>
+    <div class="campo"><label for="chi">Nome del locale o del negozio</label><input id="chi" name="chi" autocomplete="organization" required></div>
+    <div class="campo"><label for="posta">Email</label><input id="posta" name="posta" type="email" autocomplete="email" required></div>
+    <button class="bt chiaro" type="submit"><i aria-hidden="true"></i>Chiedi la campionatura</button>
+    <p class="esito" id="esito" role="status">Modulo dimostrativo: non invia niente.</p>
+  </form>
+</section>
+</main>
+
+<footer class="piede" id="contatti">
+  <canvas id="onda" aria-hidden="true"></canvas>
+  <div class="piede__t">
+    <p class="piede__n">Rossacampagna</p>
+    <div class="piede__c"><p>Indirizzo, telefono, email e orari dello spaccio vanno qui: sono da inserire.</p><a class="bt chiaro" href="#inizio"><i aria-hidden="true"></i>Torna all’inizio</a></div>
+    <p class="concept-note">Sito dimostrativo. Rossacampagna è un marchio di fantasia: conserve, formati, cartoni e lavorazione sono esempi. Ripresa e foto dei pomodori: Envato Elements. Confezioni: immagini create al computer.</p>
+  </div>
+</footer>
+</body>
+</html>

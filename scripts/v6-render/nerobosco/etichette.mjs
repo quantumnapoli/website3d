@@ -1,0 +1,12 @@
+import { createRequire } from 'module'; import fs from 'fs'; const { chromium } = createRequire('/opt/')('playwright');
+const W = '/tmp/claude-0/s/628897985262/scratchpad/v6/nerobosco/', d = (f, t) => `data:${t};base64,${fs.readFileSync(W + f).toString('base64')}`;
+const E = [['salsa', 2640, 900, '#12322a', '#cbe56a', 'l1', 'Salsa', 'funghi e tartufo estivo', '180 g'], ['burro', 2640, 420, '#f4b79f', '#33201b', 'l3', 'Burro', 'con tartufo bianchetto', '80 g'], ['olio', 2640, 1120, '#cbe56a', '#12322a', 'l2', 'Olio', 'extravergine e tartufo nero', '100 ml'], ['sale', 2640, 900, '#c9baf0', '#2a2046', 'l5', 'Sale', 'marino, con tartufo estivo', '120 g']];
+const b = await chromium.launch(), p = await b.newPage();
+for (const [n, w, h, bg, c, s, t, q, g] of E) {
+  const L = n === 'olio' ? 860 : n === 'burro' ? 900 : 780, X = w / 2 - L / 2, uno = n === 'burro'
+    ? `<div style="position:absolute;left:${X}px;top:0;width:${L}px;height:${h}px"><i style="position:absolute;left:0;top:36px;width:400px;height:348px;-webkit-mask:var(--m) center/contain no-repeat;background:${c}"></i><b style="position:absolute;left:430px;top:62px;font-size:172px">${t}</b><span style="position:absolute;left:438px;top:248px;font-size:43px;white-space:nowrap;line-height:1.25">${q}<br>Nerobosco, ${g}</span></div>`
+    : `<div style="position:absolute;left:${X}px;top:0;width:${L}px;height:${h}px"><i style="position:absolute;left:0;top:${h * .05}px;width:${L}px;height:${h * .47}px;-webkit-mask:var(--m) center/contain no-repeat;background:${c}"></i><b style="position:absolute;left:0;top:${h * .53}px;width:${L}px;text-align:center;font-size:${L * .26}px">${t}</b><span style="position:absolute;left:0;top:${h * .53 + L * .3}px;width:${L}px;text-align:center;font-size:${L * .062}px;line-height:1.3">${q}<br>Nerobosco, ${g}</span></div>`;
+  await p.setViewportSize({ width: w, height: h });
+  await p.setContent(`<style>@font-face{font-family:G;src:url(${d('font/g.woff2', 'font/woff2')});font-weight:100 900}body{margin:0;width:${w}px;height:${h}px;background:${bg};color:${c};font:400 40px G;position:relative;overflow:hidden;--m:url(${d(`lab/segno-${s}.png`, 'image/png')})}b{font-weight:400;letter-spacing:-.05em;line-height:1}</style>${uno}<div style="position:absolute;right:120px;bottom:60px;font-size:26px;line-height:1.5">Prodotto di esempio</div>`);
+  await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${W}lab/${n}.png` });
+} await b.close();

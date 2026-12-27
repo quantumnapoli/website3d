@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brezzamara: profumi di agrumi, mare e legni in piccole serie</title>
+  <meta name="description" content="Brezzamara crea profumi di agrumi, mare e legni in piccole serie. Spruzza, scopri le note, trova il profumo adatto a te e componi un set di tre campioni.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#3a2416">
+  <meta property="og:title" content="Brezzamara, profumi di agrumi, mare e legni">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="120" data-volume="0.15" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%233a2416'/><clipPath id='g'><path d='M32 7C41 21 50 29 50 40a18 18 0 0 1-36 0C14 29 23 21 32 7z'/></clipPath><g clip-path='url(%23g)'><path fill='%23f2cf4a' d='M0 0h64v28H0z'/><path fill='%237cc3c8' d='M0 28q8-6 16 0t16 0 16 0 16 0v36H0z'/><path fill='%23c67a3c' d='M0 43q8-6 16 0t16 0 16 0 16 0v30H0z'/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <clipPath id="goccia-c"><path d="M20 2C27 13 35 20 35 29a15 15 0 0 1-30 0C5 20 13 13 20 2z"/></clipPath>
+    <symbol id="goccia" viewBox="0 0 40 46"><g clip-path="url(#goccia-c)"><path fill="#f2cf4a" d="M0 0h40v21H0z"/><path fill="#7cc3c8" d="M0 20q5-4 10 0t10 0 10 0 10 0v26H0z"/><path fill="#c67a3c" d="M0 31q5-4 10 0t10 0 10 0 10 0v16H0z"/></g></symbol>
+  </svg>
+
+  <div class="attesa" role="status" aria-label="Caricamento">
+    <div class="attesa__c"><svg viewBox="0 0 40 46" aria-hidden="true"><g clip-path="url(#goccia-c)"><path fill="#5a3a24" d="M0 0h40v46H0z"/><g class="attesa__pieno"><path fill="#f2cf4a" d="M0 0h40v21H0z"/><path fill="#7cc3c8" d="M0 20q5-4 10 0t10 0 10 0 10 0v26H0z"/><path fill="#c67a3c" d="M0 31q5-4 10 0t10 0 10 0 10 0v16H0z"/></g></g></svg><span>Brezzamara</span></div>
+  </div>
+
+  <div class="fondale" aria-hidden="true">
+    <video class="bg-video" muted playsinline preload="auto"></video>
+    <i class="fondale__ombra"></i>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a class="marchio" href="#top" aria-label="Brezzamara, torna all’inizio"><svg aria-hidden="true"><use href="#goccia"/></svg><span>Brezzamara</span></a>
+    <nav class="menu" id="menu" aria-label="Principale">
+      <a href="#collezione">Profumi</a><a href="#note">Le note</a><a href="#trova">Trova il tuo</a><a href="#come-nasce">Come nasce</a><a href="#come-si-usa">Come si usa</a>
+    </nav>
+    <a class="testa__set" href="#campioni">Set<span class="lungo"> campioni</span> <b><span class="conta">0</span>/3</b></a>
+    <button class="testa__apri" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+  </header>
+
+  <main id="top">
+    <section class="spruzzo" id="spruzzo" aria-label="Spruzza il profumo">
+      <div class="scena">
+        <div class="apertura">
+          <h1>Profumi di agrumi, mare e legni, creati in piccole serie.</h1>
+          <div class="apertura__azioni">
+            <button class="tasto tasto--luce" id="spruzza" type="button">Premi e spruzza</button>
+            <a class="filo" href="#collezione">Guarda i cinque profumi</a>
+          </div>
+        </div>
+        <button class="mira" type="button" tabindex="-1" aria-hidden="true"><i></i></button>
+        <div class="note" aria-labelledby="note-t">
+          <h2 id="note-t">Ogni profumo ha tre strati di note. <span>Tocca una nota e scopri dove si trova.</span></h2>
+          <div class="note__fam"></div>
+          <div class="note__piede">
+            <p class="note__esito" aria-live="polite">In un profumo gli odori non arrivano tutti insieme: prima gli agrumi, poi il mare, alla fine i legni.</p>
+            <button class="filo" id="ancora" type="button">Spruzza ancora</button>
+          </div>
+        </div>
+      </div>
+      <i class="ancora" id="note"></i>
+    </section>
+
+    <section class="collezione" id="collezione" aria-label="La collezione">
+      <div class="scena">
+        <h2 class="collezione__t">La collezione, <span>cinque profumi</span></h2>
+        <div class="schede"></div>
+        <nav class="indice" aria-label="Vai a un profumo"></nav>
+      </div>
+    </section>
+
+    <section class="trova" id="trova">
+      <div class="trova__testo">
+        <h2>Trova il tuo profumo con tre domande</h2>
+        <p class="guida">Rispondi e guarda le essenze mescolarsi nel vetro. Puoi cambiare idea quando vuoi.</p>
+        <form class="domande" onsubmit="return false"></form>
+      </div>
+      <div class="trova__vetro">
+        <canvas class="piatto" id="miscela" aria-hidden="true"></canvas>
+        <div class="consiglio" aria-live="polite"><p class="consiglio__vuoto">Il profumo consigliato appare qui.</p></div>
+      </div>
+    </section>
+
+    <section class="nasce" id="come-nasce">
+      <div class="nasce__vetro"><canvas class="piatto" id="lavorazione" aria-hidden="true"></canvas></div>
+      <div class="nasce__testo">
+        <h2>Come nasce una fragranza</h2>
+        <ol>
+          <li><h3>Si scelgono gli ingredienti</h3><p>Si parte da un odore da ricordare: una buccia di limone, uno scoglio bagnato, la legna al sole. Agrumi, note marine e legni sono ancora separati.</p></li>
+          <li><h3>Si pesa e si mescola</h3><p>Ogni essenza ha il suo peso nella formula. Si prova, si annusa sulla carta e sulla pelle, si corregge e si ricomincia.</p></li>
+          <li><h3>Riposa al buio</h3><p>L’essenza si unisce all’alcol e resta ferma al fresco, lontano dalla luce. In questo tempo le note si legano tra loro.</p></li>
+          <li><h3>Si filtra</h3><p>Il liquido si raffredda e passa attraverso un filtro. Le particelle restano fuori e il profumo torna limpido.</p></li>
+          <li><h3>Si riempiono pochi flaconi</h3><p>Lavoriamo in piccole serie: ne prepariamo pochi per volta, e solo dopo cominciamo con la serie successiva.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="uso" id="come-si-usa">
+      <div class="uso__foto">
+        <picture><source media="(max-width: 760px)" srcset="media/distanza-m.webp"><img src="media/distanza.webp" width="1600" height="900" alt="Una mano preme il vaporizzatore di un flacone di profumo: la nuvola si apre verso sinistra" loading="lazy" decoding="async"></picture>
+        <div class="metro" aria-hidden="true"><i></i><span>15-20 cm dalla pelle</span></div>
+        <h2>Come si indossa e come si conserva</h2>
+      </div>
+      <div class="uso__liste">
+        <div><h3>Per indossarlo</h3><ul>
+          <li><b>Da vicino, non troppo.</b> Tieni il flacone a 15-20 centimetri: la nuvola si posa in modo uniforme.</li>
+          <li><b>Dove la pelle è calda.</b> Polsi, collo, incavo del gomito. Due spruzzi bastano per cominciare.</li>
+          <li><b>Su pelle idratata.</b> Una crema senza profumo aiuta le note a restare più a lungo.</li>
+          <li><b>Senza strofinare.</b> Lascia asciugare da solo e aspetta qualche minuto prima di giudicarlo.</li>
+        </ul></div>
+        <div><h3>Per conservarlo</h3><ul>
+          <li><b>Lontano dalla luce.</b> Un cassetto o un armadio vanno meglio di una mensola al sole.</li>
+          <li><b>Al fresco e all’asciutto.</b> Evita il bagno, dove caldo e umidità cambiano di continuo.</li>
+          <li><b>Sempre chiuso.</b> Rimetti il tappo dopo ogni uso e tieni il flacone in piedi.</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section class="campioni" id="campioni">
+      <div class="campioni__testo">
+        <h2>Provane tre, prima di scegliere</h2>
+        <p class="guida">Un profumo cambia da pelle a pelle. Scegli tre strisce: diventano il tuo set di campioni.</p>
+        <ol class="posti" aria-live="polite"></ol>
+        <button class="tasto" id="chiedi" type="button" disabled>Scegline tre</button>
+        <p class="esito" role="status"></p>
+        <p class="nota">Set dimostrativo: non parte nessun ordine e nessun dato viene inviato.</p>
+      </div>
+      <div class="strisce" role="group" aria-label="Scegli i campioni"></div>
+    </section>
+
+    <section class="fine" id="fine">
+      <div class="scena">
+        <p class="fine__parola" aria-hidden="true"></p>
+        <div class="fine__testo">
+          <h2>Profumi di agrumi, mare e legni, creati in piccole serie.</h2>
+          <div class="apertura__azioni"><a class="tasto tasto--luce" href="#campioni">Componi il set campioni</a><a class="filo" href="#trova">Trova il tuo profumo</a></div>
+        </div>
+        <footer class="piede">
+          <nav aria-label="Piè di pagina"><a href="#collezione">Profumi</a><a href="#note">Le note</a><a href="#trova">Trova il tuo</a><a href="#come-nasce">Come nasce</a><a href="#come-si-usa">Come si usa</a><a href="#campioni">Campioni</a></nav>
+          <p class="concept-note">Brezzamara è un marchio di fantasia, creato per un sito dimostrativo. Profumi, note e set di campioni non sono in vendita. Ripresa, musica ed effetto sonoro: Envato Elements, con licenza.</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

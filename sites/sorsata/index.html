@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorsata, la borraccia che si smonta tutta</title>
+  <meta name="description" content="Una borraccia in acciaio che cade da una sezione all’altra della pagina e cambia colore a metà. Aprila, smontala, scrivici il tuo nome.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#e2371c">
+  <meta property="og:title" content="Sorsata, la borraccia che si smonta tutta">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23e2371c' d='M0 0h32v32H0z'/><path fill='%23fff' d='M13 4h6v5l2 4v15H11V13l2-4z'/></svg>">
+  <link rel="preload" href="fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#parete">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Sorsata</a>
+    <nav aria-label="Sezioni"><a href="#parete">Parete</a><a href="#pezzi">Pezzi</a><a href="#nome">Nome</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s p " style="--h:2">
+      <div class="dentro">
+      <h1><span>La borraccia</span> <span>che si smonta</span></h1>
+      <p class="nota">Trascinala per farla girare.</p>
+      </div>
+    </section>
+    <section id="parete" class="s p " style="--h:2">
+      <div class="dentro">
+      <h2><span>Doppia</span> <span>parete</span></h2>
+      <p>Acciaio fuori, acciaio dentro e in mezzo il vuoto: il ghiaccio resta ghiaccio.</p>
+      </div>
+    </section>
+    <section id="pezzi" class="s p " style="--h:2">
+      <div class="dentro">
+      <h2><span>Cinque</span> <span>pezzi</span></h2>
+      <p>Si svita tutta, così la lavi davvero.</p>
+      </div>
+    </section>
+    <section id="nome" class="s p " style="--h:2">
+      <div class="dentro">
+      <h2><span>Scrivici</span> <span>il nome</span></h2>
+      <div class="incidi"><label for="scritta">Il tuo nome</label><input id="scritta" type="text" maxlength="11" autocomplete="off" placeholder="Scrivi qui"></div>
+      </div>
+    </section>
+    <section id="avviso" class="s p " style="--h:1">
+      <div class="dentro">
+      <h2><span>Quattro</span> <span>colori</span></h2>
+      <form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form>
+      </div>
+    </section>
+  </main>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+</body>
+</html>

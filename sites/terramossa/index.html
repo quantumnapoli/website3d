@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terramossa Ceramiche: piatti, tazze, vasi e piastrelle fatti al tornio</title>
+  <meta name="description" content="Ceramiche fatte al tornio e smaltate a mano: piatti, tazze, vasi, piastrelle, servizi per ristoranti e corsi. Scegli la forma e cola tu lo smalto.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1f3ee0">
+  <meta property="og:title" content="Terramossa Ceramiche">
+  <meta property="og:description" content="Piatti, tazze, vasi e piastrelle in ceramica, fatti al tornio e smaltati a mano.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='46' y='26' width='16' height='12' rx='6' fill='%23f0301f'/><circle cx='28' cy='32' r='26' fill='%23f0301f'/><circle cx='28' cy='32' r='17' fill='%23ffb3a8'/></svg>">
+  <link rel="preload" href="fonts/red-rose.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/tornio.webp" as="image">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.passo, .tappe > div { visibility: visible !important; position: static !important; transform: none !important; margin: 20px; } .scena { position: static; height: auto; } .giro, .forno, .smalta, .piatti { height: auto; margin-top: 0; } .binario { position: static; width: auto; flex-wrap: wrap; padding: 40px; } .film, .colata, .passaggio { display: none; } .ruota { position: static; width: 60vmin; height: 60vmin; } .nome, .invito { position: static; }</style></noscript>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#smalta">Vai agli smalti</a>
+  <header class="mensola" id="mensola">
+    <a class="marchio" href="#cima" aria-label="Terramossa Ceramiche, torna all’inizio">Terramossa <span>Ceramiche</span></a>
+    <button class="apri" id="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni"><a href="#fatto">Come si fa</a><a href="#piatti">Piatti</a><a href="#tazze">Tazze</a><a href="#vasi">Vasi e piastrelle</a><a href="#ristoranti">Ristoranti</a><a href="#corsi">Corsi</a><a href="#contatti">Contatti</a></nav>
+  </header>
+
+  <main id="cima">
+    <section class="giro" id="giro" aria-labelledby="nome">
+      <div class="scena" id="scena">
+        <div class="ruota" id="ruota" aria-hidden="true">
+          <video id="tornio" src="media/tornio.mp4" poster="media/tornio.webp" muted loop playsinline preload="auto" tabindex="-1"></video>
+        </div>
+        <canvas class="film" id="film" role="img" aria-label="Le mani di un ceramista alzano un vaso di argilla grigia sul tornio"></canvas>
+        <div class="orbita" id="orbita" aria-hidden="true"></div>
+        <h1 class="nome" id="nome">terramossa</h1>
+        <div class="invito" id="invito">
+          <p>Piatti, tazze, vasi e piastrelle in ceramica, fatti al tornio e smaltati a mano per la casa e per i ristoranti.</p>
+          <div class="due"><a class="tazza" href="#smalta">Smalta un vaso</a><a class="tazza t2" href="#piatti">Guarda i pezzi</a></div>
+        </div>
+        <div class="passo p1" id="passoTerra"><h2>Terra</h2><p>Si impasta per togliere l’aria, si centra sul tornio e si apre con i pollici.</p></div>
+        <div class="passo p2" id="passoTornio"><h2>Tornio</h2><p>Una mano dentro, una fuori: la parete si assottiglia e il vaso cresce.</p></div>
+        <canvas class="colata" id="colata" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="forno" id="fatto" aria-label="Come si fa: prima cottura, smalto, seconda cottura">
+      <div class="scena" id="scenaF">
+        <canvas id="gl" role="img" aria-label="Il vaso di terra passa nel forno, si riempie di smalto rosso ed esce lucido dalla seconda cottura"></canvas>
+        <div class="gradi" id="gradi" aria-hidden="true"><b>20</b><span>gradi</span></div>
+        <div class="tappe" id="tappe">
+          <div><h2>Prima cottura</h2><p>Il vaso asciutto entra in forno. Ne esce chiaro, duro e poroso: si chiama biscotto e beve lo smalto.</p></div>
+          <div><h2>Smalto</h2><p>Lo smalto sale fino al collo e lascia un velo opaco, più pallido del colore finale.</p></div>
+          <div><h2>Seconda cottura</h2><p>Più calda della prima. Lo smalto fonde, diventa vetro e tira fuori il suo colore.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="coppia">
+    <section class="smalta" id="smalta" aria-labelledby="smaT">
+      <div class="banco" id="banco">
+        <canvas id="glS" tabindex="0" role="application" aria-labelledby="smaT" aria-describedby="smaA"></canvas>
+        <div class="smalta__t"><h2 id="smaT">Adesso smaltalo tu</h2><p id="smaA"><span class="mouse">Tieni premuto sul vaso e muoviti: lo smalto cola da lì.</span><span class="dito">Tocca il vaso, o striscia di lato: lo smalto cola da lì.</span> <span class="tasti">Con la tastiera: frecce per girare e spostarti, spazio per colare.</span></p></div>
+        <div class="forme" role="radiogroup" aria-label="Forma del vaso" id="forme"></div>
+        <div class="tinte" role="radiogroup" aria-label="Colore dello smalto" id="tinte"></div>
+        <div class="opere"><button class="tazza" id="cuoci" type="button">Metti in forno</button><button class="nuovo" id="nuovo" type="button">Ricomincia</button></div>
+        <p class="esito" id="esito" role="status"></p>
+      </div>
+    </section>
+
+    <section class="piatti" id="piatti" aria-labelledby="piaT">
+      <div class="scena" id="scenaP">
+        <div class="fondo" id="fondoP"></div>
+        <div class="binario" id="binario">
+          <div class="cartello primo"><h2 id="piaT">Piatti e ciotole</h2><p>Per tutti i giorni, non per la vetrina. Si comprano anche uno alla volta, e si abbinano come vuoi.</p></div>
+          <img class="disco d1" src="media/rosso.webp" alt="Teglia tonda in ceramica rossa lucida con due manici" width="1040" height="1040" data-r=".813">
+          <div class="cartello"><h3>Teglia tonda</h3><p>Va in forno e poi dritta in tavola. Due manici, bordo alto, smalto pomodoro.</p></div>
+          <img class="disco d2" src="media/spirale.webp" alt="Ciotola verde chiaro con la spirale del tornio sul fondo" width="920" height="920" data-r=".959">
+          <div class="cartello"><h3>Ciotola a spirale</h3><p>Insalata, pasta, frutta. La spirale sul fondo è il segno delle dita sul tornio.</p></div>
+          <img class="disco d3" src="media/ambra.webp" alt="Ciotola color ambra con cerchi concentrici" width="700" height="700" data-r=".952">
+          <div class="cartello"><h3>Ciotola a cerchi</h3><p>Zuppe e colazioni. Parete dritta, si impila senza traballare.</p></div>
+          <img class="disco d4" src="media/nero.webp" alt="Ciotola nera lucida con il bordo ambrato" width="700" height="700" data-r=".942">
+        </div>
+        <img class="passaggio" id="passaggio" src="media/spirale.webp" alt="" width="920" height="920">
+        <div class="cerchi" id="cerchi" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+    </div>
+
+    <section class="tazze" id="tazze" aria-labelledby="tazT">
+      <div class="giostra" id="giostra" role="slider" tabindex="0" aria-label="Scegli la tazza" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1"></div>
+      <div class="tazze__t">
+        <h2 id="tazT">Tazze</h2>
+        <p class="tazze__p">Sette smalti, una sola forma: bassa, larga, con il manico piatto per il pollice. Gira il tornio e scegli.</p>
+        <div class="scelta" aria-live="polite"><h3 id="tzN"></h3><p id="tzP"></p></div>
+        <div class="gira"><button type="button" id="tzI" aria-label="Tazza precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button type="button" id="tzA" aria-label="Tazza successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button><a class="tazza" id="tzC" href="#contatti">Chiedi questa</a></div>
+      </div>
+    </section>
+
+    <section class="parete" id="vasi" aria-label="Vasi e piastrelle">
+      <div class="muro" id="muro"><canvas id="piastrelle" role="img" aria-label="Parete di piastrelle quadrate smaltate"></canvas><div class="ripiano" id="ripiano"></div></div>
+      <div class="parete__t">
+        <div><h2>Vasi</h2><p>Goccia, bottiglia e torre, da 18 a 45 centimetri. Tengono l’acqua: lo smalto è anche dentro.</p></div>
+        <div><h2>Piastrelle</h2><p>Quadrate, 10 per 10, per cucine, bagni e banconi. Tocca la parete per girarle, oppure cambia posa.</p>
+          <div class="pose" id="pose" role="radiogroup" aria-label="Posa delle piastrelle"><button type="button" role="radio" aria-checked="true" data-p="0">Mare</button><button type="button" role="radio" aria-checked="false" data-p="1">Scacchi</button><button type="button" role="radio" aria-checked="false" data-p="2">Righe</button><button type="button" role="radio" aria-checked="false" data-p="3">Tutti i colori</button></div></div>
+      </div>
+    </section>
+
+    <section class="ristoranti" id="ristoranti" aria-labelledby="risT">
+      <div class="tavola" id="tavola"><img src="media/tavola.webp" alt="Tavola vista dall’alto con ciotole e piatti in ceramica di molti colori" width="1500" height="1001" loading="lazy" decoding="async"></div>
+      <div class="ris__t">
+        <h2 id="risT">Servizi per ristoranti</h2>
+        <p>Disegniamo il piatto intorno alla tua cucina: misura, bordo, colore. Prima ti mandiamo un campione, poi produciamo il servizio e teniamo lo smalto pronto per i rimpiazzi.</p>
+        <div class="conto">
+          <label for="coperti">Quanti coperti hai? <output id="copN" for="coperti">40</output></label>
+          <input id="coperti" type="range" min="10" max="120" step="5" value="40">
+          <canvas id="pila" aria-hidden="true"></canvas>
+          <p id="copT" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="corsi" id="corsi" aria-labelledby="corT">
+      <div class="mani"><video id="mani" src="media/mani.mp4" poster="media/mani.webp" muted loop playsinline preload="none" aria-label="Due mani modellano una ciotola sul tornio, viste dall’alto"></video></div>
+      <div class="corsi__t">
+        <h2 id="corT">Corsi al tornio</h2>
+        <p>Un tornio a testa, grembiule nostro, unghie corte. I pezzi li cuociamo noi: tornano a casa dopo due cotture.</p>
+        <ul id="corsiL">
+          <li><h3>Prima volta</h3><p>Due ore. Si centra la terra e si fa una ciotola.</p></li>
+          <li><h3>Fine settimana</h3><p>Sabato e domenica. Ciotola, tazza con manico, smalto.</p></li>
+          <li><h3>Otto sere</h3><p>Una sera a settimana. Dal cilindro al vaso con il collo.</p></li>
+        </ul>
+        <a class="tazza" href="#contatti">Chiedi le date</a>
+      </div>
+    </section>
+
+    <section class="cura" id="cura" aria-labelledby="curT">
+      <h2 id="curT">Come si lavano, come si usano</h2>
+      <ul>
+        <li><img src="media/spirale.webp" alt="" width="92" height="92" loading="lazy"><h3>Lavastoviglie</h3><p>Sì. Meglio il programma a bassa temperatura e un po’ di spazio fra i pezzi.</p></li>
+        <li><img src="media/spirale.webp" alt="" width="92" height="92" loading="lazy"><h3>Microonde</h3><p>Sì, tranne i pezzi con decori in oro o platino.</p></li>
+        <li><img src="media/ambra.webp" alt="" width="92" height="92" loading="lazy"><h3>Forno</h3><p>Sì, se entra a forno freddo e scalda piano insieme a lui.</p></li>
+        <li><img src="media/ambra.webp" alt="" width="92" height="92" loading="lazy"><h3>Segni di posate</h3><p>Le righe grigie sono metallo, non graffi. Vanno via con una crema per acciaio.</p></li>
+        <li><img src="media/rosso.webp" alt="" width="92" height="92" loading="lazy"><h3>Fiamma e ghiaccio</h3><p>No. Il fornello e gli sbalzi di temperatura crepano la ceramica.</p></li>
+      </ul>
+    </section>
+
+    <section class="bottega" id="contatti" aria-labelledby="botT">
+      <div class="bottega__t">
+        <h2 id="botT">Passa in bottega</h2>
+        <p>Il tornio è in vetrina e gira tutti i giorni. Puoi toccare i pezzi, scegliere lo smalto dal vivo e portare la misura della tua mensola.</p>
+        <p class="nota">Indirizzo, telefono e orari vanno inseriti dal cliente: questo sito è una dimostrazione.</p>
+      </div>
+      <form class="modulo" id="modulo" novalidate>
+        <fieldset><legend>Cosa ti serve?</legend><div class="serve"><label><input type="radio" name="cosa" value="Piatti e tazze" checked><span>Piatti e tazze</span></label><label><input type="radio" name="cosa" value="Vaso"><span>Vaso</span></label><label><input type="radio" name="cosa" value="Piastrelle"><span>Piastrelle</span></label><label><input type="radio" name="cosa" value="Ristorante"><span>Ristorante</span></label><label><input type="radio" name="cosa" value="Corso"><span>Corso</span></label></div></fieldset>
+        <label class="campo">Nome<input name="nome" autocomplete="name" required></label>
+        <label class="campo">Email<input name="email" type="email" autocomplete="email" required></label>
+        <label class="campo largo">Messaggio<textarea name="msg" rows="2"></textarea></label>
+        <button class="tazza" type="submit">Prova l’invio</button>
+        <p class="risposta" id="risposta" role="status"></p>
+      </form>
+      <div class="finale" id="finale" aria-hidden="true"></div>
+    </section>
+  </main>
+  <footer class="piede"><p>Terramossa Ceramiche</p><p class="concept-note">Marchio di fantasia, sito dimostrativo. Il modulo non invia dati. Foto e riprese da Envato Elements.</p></footer>
+</body>
+</html>

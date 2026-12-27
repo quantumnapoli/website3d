@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Velalunga | Vacanze in barca a vela con skipper</title>
+  <meta name="description" content="Una settimana in barca a vela con lo skipper tra Eolie, Egadi e Arcipelago Toscano. Guarda le rotte giorno per giorno, scegli la cabina e prova a prendere il timone.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#5f9ed2">
+  <meta name="w3d-music" content="media/music.mp3" data-volume="0.15" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M17 2v22h12C28 14 24 7 17 2zM14 7v17H4c1-7 5-13 10-17zM3 27h27l-4 4H8z' fill='%23ff5b1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ysabeau+Office:wght@300;500&display=swap">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./_shared/vendor/three.module.min.js"}}</script>
+  <script defer src="_shared/vendor/gsap.min.js"></script>
+  <script defer src="_shared/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="_shared/vendor/lenis.min.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#itinerari">Vai agli itinerari</a>
+  <div class="loader" role="status" aria-label="Caricamento">
+    <svg viewBox="0 0 120 130" aria-hidden="true"><defs><clipPath id="riempi"><rect class="loader__liv" x="0" y="0" width="120" height="112"/></clipPath></defs><path class="lv" d="M64 4v98h50C110 58 94 26 64 4zM56 26v76H10c5-34 22-60 46-76z"/><path class="lp" clip-path="url(#riempi)" d="M64 4v98h50C110 58 94 26 64 4zM56 26v76H10c5-34 22-60 46-76z"/><path class="ls" d="M4 110h112c-6 10-14 16-24 16H30C18 126 9 120 4 110z"/></svg>
+  </div>
+
+  <header class="testa">
+    <a class="marchio" href="#inizio" aria-label="Velalunga, torna all’inizio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 2v22h12C28 14 24 7 17 2zM14 7v17H4c1-7 5-13 10-17zM3 27h27l-4 4H8z"/></svg>Velalunga</a>
+    <nav aria-label="Principale">
+      <a href="#itinerari">Itinerari</a><a href="#barca">La barca</a><a href="#abordo">A bordo</a><a href="#chi">Chi viene</a><a href="#domande">Domande</a>
+    </nav>
+    <a class="btn btn--mini" href="#richiesta">Scegli la settimana</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="cassetto">Menu</button>
+  </header>
+  <div class="cassetto" id="cassetto" hidden>
+    <a href="#itinerari">Itinerari</a><a href="#timone">Prendi il timone</a><a href="#barca">La barca</a><a href="#abordo">A bordo</a><a href="#chi">Chi viene</a><a href="#borsa">La borsa</a><a href="#domande">Domande</a><a href="#richiesta">Scegli la settimana</a>
+  </div>
+
+  <main>
+    <section class="inizio" id="inizio">
+      <div class="inizio__fermo">
+        <picture class="inizio__poster"><source media="(max-width:760px)" srcset="media/hero-mobile-poster.jpg"><img src="media/hero-poster.jpg" alt="Barca a vela bianca inclinata dal vento su un mare turchese, con una costa di roccia chiara sullo sfondo" fetchpriority="high"></picture>
+        <video class="inizio__video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <canvas class="inizio__volo webgl-only" aria-hidden="true"></canvas>
+        <div class="inizio__testo">
+          <h1>Una settimana in barca a vela con lo skipper, tra le isole del Mediterraneo.</h1>
+          <p>Prenoti una cabina o tutta la barca. Non serve saper navigare.</p>
+          <div class="inizio__azioni"><a class="btn" href="#itinerari">Guarda le rotte</a><a class="btn btn--chiaro" href="#timone">Prendi il timone</a></div>
+        </div>
+        <svg class="inizio__vela" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path class="v0" d="M62 0C52 34 32 70 0 100H200V0Z"/><path class="v1" d="M55 22Q120 16 200 26M42.500 46Q120 40 200 51M24 72Q110 64 200 77"/></svg>
+      </div>
+    </section>
+
+    <section class="settimana" id="settimana">
+      <p class="settimana__frase">Sali il sabato pomeriggio, scendi il sabato dopo. In mezzo ci sono sei giorni di vela, un’isola diversa quasi ogni sera e uno skipper che pensa alla barca.</p>
+      <div class="settimana__liste">
+        <div><h2>Cosa è compreso</h2><ul><li>Lo skipper, a bordo tutta la settimana</li><li>La tua cabina, con lenzuola e asciugamani</li><li>Il gommone per scendere a terra</li><li>Maschere, pinne e due tavole da SUP</li></ul></div>
+        <div><h2>Cosa resta a parte</h2><ul><li>Il viaggio fino al porto di imbarco</li><li>La spesa di bordo, che si fa insieme</li><li>Carburante, porti e boe</li><li>Le cene a terra</li></ul></div>
+      </div>
+    </section>
+
+    <section class="timone" id="timone" aria-label="Prendi il timone">
+      <div class="timone__zona" id="zona">
+        <canvas id="gl" class="webgl-only" aria-hidden="true"></canvas>
+        <div class="quadro">
+          <h2>Prendi il timone</h2>
+          <p class="quadro__invito" id="invito">Trascina la ruota e porta la barca all’isola. Il vento arriva sempre dall’alto del quadrante.</p>
+          <p class="quadro__senza">La prova al timone ha bisogno della grafica 3D, che su questo dispositivo non è attiva. A bordo la ruota te la lascia lo skipper. <a href="#itinerari">Guarda le rotte</a></p>
+          <div class="quadro__corpo webgl-only">
+            <svg class="rosa" viewBox="-110 -118 220 228" role="img" aria-label="Quadrante delle andature rispetto al vento"></svg>
+            <div class="quadro__dati" aria-live="polite"><strong id="and">Controvento</strong><p id="andT"></p></div>
+            <dl><div><dt>Velocità</dt><dd><b id="nodi">0,0</b> nodi</dd></div><div><dt>Isola</dt><dd id="dist"></dd></div></dl>
+          </div>
+          <div class="quadro__fine" id="fine" hidden><strong>Isola raggiunta</strong><p id="fineT"></p><a class="btn" href="#itinerari">Vedi le rotte vere</a> <button class="filo" type="button" id="riparti">Riparti</button></div>
+          <button class="filo webgl-only" type="button" id="skipper">Lascia fare allo skipper</button>
+        </div>
+        <button class="barra barra--s webgl-only" type="button" data-dir="-1" aria-label="Gira il timone a sinistra, tieni premuto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 1 1-1 5M5 3v6h6"/></svg></button>
+        <button class="barra barra--d webgl-only" type="button" data-dir="1" aria-label="Gira il timone a dritta, tieni premuto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9a8 8 0 1 0 1 5M19 3v6h-6"/></svg></button>
+      </div>
+    </section>
+
+    <section class="rotte" id="itinerari">
+      <div class="rotte__fermo">
+        <svg class="carta" id="carta" role="img" aria-label="Carta nautica della rotta scelta"></svg>
+        <div class="diario">
+          <h2>Tre rotte, giorno per giorno</h2>
+          <div class="schede" role="tablist" aria-label="Rotte"></div>
+          <p class="diario__intro" id="rIntro"></p>
+          <ol class="giorni" id="giorni"></ol>
+          <p class="diario__nota">Programma di esempio: ogni mattina lo skipper decide con il meteo. Miglia misurate sulla carta.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="barca" id="barca">
+      <div class="barca__testa"><h2>Quattro cabine, otto ospiti, uno skipper</h2><p>Tocca una cabina per vedere com’è. Quella che scegli resta segnata nella richiesta.</p></div>
+      <svg class="pianta" id="pianta" role="group" aria-label="Pianta della barca con le cabine"></svg>
+      <div class="barca__scelta">
+        <div class="cabine" role="radiogroup" aria-label="Cabina"></div>
+        <div class="cabina__info" aria-live="polite"><h3 id="cNome"></h3><p id="cTesto"></p><a class="btn" href="#richiesta" id="cVai">Metti in richiesta</a></div>
+      </div>
+    </section>
+
+    <section class="abordo" id="abordo">
+      <h2>Le giornate a bordo</h2>
+      <article class="ab ab--1"><div class="foto"><img src="media/vele.webp" alt="Randa e fiocco gonfi di vento visti da vicino" loading="lazy" decoding="async"></div><h3>Si naviga insieme</h3><p>Tre o quattro ore di vela al giorno, di solito al mattino. Chi vuole timona, cazza le scotte e impara i nodi. Chi non vuole prende il sole a prua.</p></article>
+      <article class="ab ab--2"><div class="foto"><img src="media/acqua.webp" alt="Superficie del mare turchese increspata dal vento" loading="lazy" decoding="async"></div><h3>Ci si tuffa dalla barca</h3><p>Si butta l’ancora in rada e si scende in acqua dalla scaletta di poppa, con maschera, pinne o SUP.</p></article>
+      <article class="ab ab--3"><div class="foto"><img src="media/costa.webp" alt="Costa di roccia chiara con macchia mediterranea" loading="lazy" decoding="async"></div><h3>Si scende a terra</h3><p>Il gommone porta in spiaggia o in paese. Una passeggiata, la spesa, la cena quando non si cucina a bordo.</p></article>
+      <article class="ab ab--4"><div class="foto"><img src="media/prua.webp" alt="La prua della barca alza uno spruzzo di schiuma" loading="lazy" decoding="async"></div><h3>Si cucina e si dorme cullati</h3><p>Ai fornelli si fa a turno, senza obblighi. Poi il pozzetto, le luci del porto e una notte all’ancora.</p></article>
+    </section>
+
+    <section class="chi" id="chi">
+      <h2>Chi viene in barca</h2>
+      <div class="chi__righe">
+        <article data-cab="centro"><h3>Da solo</h3><p>Prendi un posto letto nella cabina centrale e la dividi con un’altra persona. A cena il tavolo è uno solo: ci si conosce in fretta.</p></article>
+        <article data-cab="sinistra"><h3>In coppia</h3><p>Una cabina matrimoniale vostra, a poppa o a prua. Pozzetto, cucina e tavolo si condividono con chi occupa le altre cabine.</p></article>
+        <article data-cab="prua centro"><h3>In famiglia</h3><p>I genitori a prua, i ragazzi nei letti a castello. Giubbotti della misura giusta e tratte brevi: consigliamo le Egadi.</p></article>
+        <article data-cab="prua centro sinistra dritta"><h3>Con gli amici</h3><p>Tutta la barca per voi, fino a otto. La rotta si decide insieme allo skipper, giorno per giorno.</p></article>
+      </div>
+    </section>
+
+    <section class="borsa" id="borsa">
+      <h2>Cosa mettere in borsa</h2>
+      <p class="borsa__intro">Una borsa morbida, che si piega e sparisce sotto il letto. I trolley rigidi in cabina non ci stanno. Tocca quello che hai già pronto.</p>
+      <ul class="lista" id="lista"></ul>
+      <p class="borsa__conto" id="conto" aria-live="polite"></p>
+    </section>
+
+    <section class="domande" id="domande">
+      <h2>Domande frequenti</h2>
+      <div class="domande__lista">
+        <details open><summary>Devo saper andare in barca a vela?</summary><p>No. Lo skipper conduce la barca da solo. Se ti va di imparare ti mette al timone già il primo giorno, altrimenti ti godi il viaggio.</p></details>
+        <details><summary>E se soffro il mal di mare?</summary><p>Capita soprattutto nelle prime ore. Aiuta stare in pozzetto, guardare l’orizzonte, mangiare leggero e restare freschi. Le tratte sono di poche ore e si dorme quasi sempre in acque ferme. Se sai di soffrirne parlane prima con il tuo medico e scegli le Egadi, che hanno le distanze più corte.</p></details>
+        <details><summary>Che succede se il tempo è brutto?</summary><p>Si cambia programma. Lo skipper guarda il meteo ogni mattina e sceglie una baia riparata o un altro porto. La sicurezza viene prima della tappa.</p></details>
+        <details><summary>Dove si dorme la notte?</summary><p>Un po’ in rada, all’ancora o alla boa, un po’ in porto. In porto ci sono acqua e corrente, in rada c’è il silenzio.</p></details>
+        <details><summary>Ci sono bagni e docce?</summary><p>Due bagni con doccia, più una doccetta esterna a poppa per dopo il bagno in mare. L’acqua dolce a bordo è limitata, quindi si usa con attenzione.</p></details>
+        <details><summary>Possono venire i bambini?</summary><p>Sì, sempre con un genitore. Devono indossare il giubbotto in navigazione. Prima di partire lo skipper spiega le regole di bordo a tutti, anche ai più piccoli.</p></details>
+        <details><summary>Chi cucina?</summary><p>Si fa insieme. Il primo giorno si decide la spesa e si divide la cassa comune; lo skipper mangia con voi.</p></details>
+      </div>
+    </section>
+
+    <section class="richiesta" id="richiesta">
+      <h2>Scegli settimana e cabina</h2>
+      <form id="modulo" novalidate>
+        <p class="frase">Vorrei imbarcarmi <label><span class="sr-only">Settimana</span><select name="settimana"></select></label> <span class="nr"><label><span class="sr-only">Rotta</span><select name="rotta"></select></label>,</span> <span class="nr">in <label><span class="sr-only">Numero di persone</span><select name="persone"></select></label>,</span> <span class="nr">con <label><span class="sr-only">Cabina</span><select name="cabina"></select></label>.</span></p>
+        <button class="btn btn--grande" type="submit">Prepara la richiesta</button>
+        <p class="modulo__nota">Modulo dimostrativo: nessun dato viene inviato o salvato.</p>
+      </form>
+      <div class="biglietto" id="biglietto" tabindex="-1" hidden></div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <div class="pavese" id="pavese" aria-hidden="true"></div>
+    <p>Le bandierine sono quelle del codice internazionale dei segnali. In fila scrivono Velalunga.</p>
+    <nav aria-label="Piè di pagina"><a href="#itinerari">Itinerari</a><a href="#barca">La barca</a><a href="#abordo">A bordo</a><a href="#borsa">La borsa</a><a href="#domande">Domande</a><a href="#richiesta">Scegli la settimana</a></nav>
+    <p class="concept-note">Concept dimostrativo. Velalunga è un marchio inventato: barca, programmi e servizi sono esempi, non si può prenotare. Linee di costa da GSHHG (Wessel e Smith). Musica ed effetti con licenza Envato Elements.</p>
+  </footer>
+</body>
+</html>

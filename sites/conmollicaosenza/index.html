@@ -60,31 +60,27 @@
     <!-- 1 · LA DOMANDA — reveal + taglio 3D -->
     <section class="s-hero" id="domanda" data-split-default="50">
       <div class="hero__sticky">
-        <div class="world world--con" aria-hidden="true"><div class="world__in">
-          <span class="world__word">Mollica</span>
-        </div></div>
-        <div class="world world--senza" aria-hidden="true"><div class="world__in">
-          <span class="world__word">Senza</span>
-        </div></div>
-        <img class="hero__fallback" src="media/poster.webp" alt="Il panino Donato tagliato a metà sulla linea che divide un fondo arancio da uno azzurro" width="1120" height="1400">
-        <!-- render Cycles (Blender) del Donato: sequenza di fotogrammi disegnata su canvas 2D in base allo scroll -->
-        <canvas class="hero__seq" role="img" aria-label="Il panino Donato, modellato e renderizzato in 3D: ruota, la linea gialla lo taglia e le due metà si aprono mostrando la sezione con mollica e quella senza"></canvas>
+        <!-- un'unica ripresa: src e poster li sceglie main.js (16:9 o 9:16) -->
+        <div class="hero__shot">
+          <video class="hero__video" muted playsinline preload="auto" aria-label="Il panino Donato sospeso tra un fondo arancio e uno azzurro: si divide a metà e mostra la sezione con la mollica e quella senza"></video>
+        </div>
+        <i class="hero__shade" aria-hidden="true"></i>
+        <i class="hero__world" aria-hidden="true"></i>
       </div>
       <div class="hero__fg">
-        <div class="knife" aria-hidden="true"><i class="knife__glow"></i><span class="knife__grip">↔</span></div>
+        <div class="knife" aria-hidden="true"><i class="knife__glow"></i></div>
         <div class="hero__copy">
           <p class="kicker hero__kicker">Il panino che lascia il segno</p>
           <h1 class="hero__logo"><img src="media/brand/logo.webp" alt="Con Mollica o Senza?" width="1600" height="489"></h1>
-          <p class="hero__sub">Dove la semplicità incontra il sorriso</p>
+          <p class="hero__sub"><b>Panini farciti, con la mollica o senza</b>Siamo a Napoli, Milano, Roma, Torino, Bari, Padova e Palermo.</p>
         </div>
 
-        <div class="hero__labels" aria-hidden="true">
-          <p class="hl hl--con"><b>Con mollica</b><span>morbida, piena, abbondante</span></p>
-          <p class="hl hl--senza"><b>Senza</b><span>solo crosta e ripieno</span></p>
+        <div class="hero__labels">
+          <p class="hl hl--con"><b>Con mollica</b><span>il pane resta pieno e morbido</span></p>
+          <p class="hl hl--senza"><b>Senza</b><span>solo crosta, più posto al ripieno</span></p>
         </div>
-        <p class="hero__line hero__line--1">Una linea. Due mondi.</p>
-        <p class="hero__line hero__line--2">“Con Mollica o Senza offre un’ampia scelta di panini unici che combinano semplicità e gusto.”</p>
-        <p class="hero__line hero__line--3">Da che parte stai?</p>
+        <p class="hero__line hero__line--1">Tu come lo vuoi?</p>
+        <p class="hero__line hero__line--2">Con Mollica o Senza offre un’ampia scelta di panini unici che combinano semplicità e gusto.</p>
         <div class="scrollcue" aria-hidden="true"><span>Scorri e taglia</span><i></i></div>
       </div>
     </section>

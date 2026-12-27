@@ -1,0 +1,15 @@
+// Fotografa l'interfaccia fotogramma per fotogramma su fondo trasparente. uso: node ui.mjs <uscita> [scala]
+import { createRequire } from 'module'
+import fs from 'fs'
+const { chromium } = createRequire('/opt/')('playwright')
+const [, , usc, sc = '1'] = process.argv
+fs.mkdirSync(usc, { recursive: true })
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +sc })
+await p.goto('file:///tmp/claude-0/s/628897985262/scratchpad/v14/ui/ui.html')
+await p.evaluate(() => document.fonts.load("600 20px S"))
+for (let f = 0; f < 150; f++) {
+  await p.evaluate(s => window.posa(s), f / 30)
+  await p.screenshot({ path: `${usc}/${String(f).padStart(4, '0')}.png`, omitBackground: true })
+}
+await b.close()

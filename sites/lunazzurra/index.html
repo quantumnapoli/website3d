@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piscine Lunazzurra: piscine interrate per case e agriturismi</title>
+  <meta name="description" content="Costruiamo piscine interrate per case e agriturismi: sopralluogo, scavo, vasca in cemento armato, rivestimento e luci. Guarda come nasce una piscina, scegli il rivestimento e calcola le misure.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#eef6f7">
+  <meta property="og:title" content="Piscine Lunazzurra">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230a7291'/><path d='M2 17c4.7 3 4.7-3 9.3 0s4.7-3 9.4 0 4.7-3 9.3 0a14 14 0 0 1-28 0z' fill='%2374d3df'/></svg>">
+  <link rel="preload" href="fonts/kumbh.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#misure">Salta il cantiere e vai alle misure</a>
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima" aria-label="Piscine Lunazzurra, torna all’inizio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="currentColor" opacity=".28"/><path fill="currentColor" d="M1.5 17c4.8 3 4.8-3 9.6 0s4.8-3 9.7 0 4.8-3 9.7 0a14.5 14.5 0 0 1-29 0z"/></svg>
+      <span>Piscine Lunazzurra</span>
+    </a>
+    <nav aria-label="Menu">
+      <a href="#cantiere" data-vai="0">Come nasce</a>
+      <a href="#cantiere" data-vai="scelta">Rivestimenti</a>
+      <a href="#misure">Misure</a>
+      <a href="#dove">Case e agriturismi</a>
+      <a class="tasto" href="#contatti" aria-label="Chiedi un sopralluogo"><span class="solo-g">Chiedi un sopralluogo</span><span class="solo-p">Sopralluogo</span></a>
+    </nav>
+  </header>
+
+  <main id="cima">
+    <section class="viaggio" id="cantiere" aria-label="Come nasce una piscina">
+      <div class="palco" id="palco">
+        <div class="alto" id="alto">
+          <picture><source media="(max-aspect-ratio: 19/20)" srcset="media/alto-p.webp"><img class="alto__f" src="media/alto-g.webp" alt="Una piscina rivestita di mosaico azzurro vista dall’alto, con salvagente, materassino e palla che galleggiano" width="1672" height="940" fetchpriority="high"></picture>
+          <canvas id="acqua" aria-hidden="true"></canvas>
+          <div class="galle" id="galle" aria-hidden="true">
+            <img src="media/materassino.webp" alt="" width="760" height="760"><img src="media/ciambella.webp" alt="" width="560" height="560"><img src="media/palla.webp" alt="" width="260" height="260">
+          </div>
+          <div class="apre" id="apre">
+            <h1><span class="r"><span>Piscine</span></span> <span class="r"><span>Lunazzurra</span></span></h1>
+            <p>Costruiamo piscine interrate per case e agriturismi, dallo scavo all’acqua fino al bordo.</p>
+            <div class="apre__t"><a class="tasto" href="#cantiere" data-vai="0">Guarda come nasce</a><a class="filo" href="#contatti">Chiedi un sopralluogo</a></div>
+          </div>
+        </div>
+
+        <div class="cielo" id="cielo" aria-hidden="true"><i class="notte"></i><img class="luna" src="media/luna.webp" alt="" width="420" height="420"></div>
+        <canvas id="film" aria-hidden="true"></canvas>
+        <svg class="quote" id="quote" aria-hidden="true"></svg>
+
+        <div class="fase" id="fase" aria-live="polite"><h2 id="faseT"></h2><p id="faseP"></p></div>
+
+        <div class="scelta" id="scelta">
+          <fieldset class="riv" id="riv"><legend class="sr-only">Rivestimento della vasca</legend></fieldset>
+          <button class="ora" id="ora" type="button" role="switch" aria-checked="false" aria-label="Luci in acqua, di notte">
+            <span class="ora__b" aria-hidden="true"><i></i></span><span id="oraT">Accendi la notte</span>
+          </button>
+        </div>
+        <div class="tuffo" id="tuffo" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="misure" id="misure" aria-labelledby="misT">
+      <div class="misure__s">
+        <h2 id="misT">Calcola la tua piscina</h2>
+        <p>Trascina l’angolo della vasca o usa i cursori. I numeri si aggiornano da soli.</p>
+        <fieldset class="forme" id="forme"><legend class="sr-only">Forma della vasca</legend></fieldset>
+        <div class="cursori">
+          <label>Lunghezza <output id="oL"></output><input type="range" id="L" min="5" max="12" step="0.5" value="8"></label>
+          <label>Larghezza <output id="oW"></output><input type="range" id="W" min="2.5" max="7" step="0.5" value="4"></label>
+          <label>Profondità media <output id="oD"></output><input type="range" id="D" min="1.1" max="2" step="0.05" value="1.45"></label>
+        </div>
+      </div>
+      <div class="misure__d">
+        <svg id="pianta" viewBox="0 0 900 560" role="img" aria-label="Pianta della vasca con le misure scelte"></svg>
+        <dl class="conti">
+          <div><dt>Acqua</dt><dd><span id="cA"></span> litri</dd></div>
+          <div><dt>Rivestimento</dt><dd><span id="cR"></span> m²</dd></div>
+          <div><dt>Bordo</dt><dd><span id="cB"></span> m</dd></div>
+          <div><dt>Per riempirla con la gomma del giardino</dt><dd><span id="cT"></span> ore</dd></div>
+        </dl>
+        <p class="nota">Stima geometrica. Il tempo è calcolato con 20 litri al minuto.</p>
+      </div>
+      <svg class="onda" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path id="onda" d="M0 60h1440v60H0z"/></svg>
+    </section>
+
+    <section class="dove" id="dove" aria-labelledby="dovT">
+      <h2 id="dovT">A casa o in agriturismo, la piscina cambia</h2>
+      <div class="dove__g" id="coppia">
+        <article class="posto on">
+          <img src="media/casa.webp" srcset="media/casa-p.webp 900w, media/casa.webp 1800w" sizes="(max-width: 760px) 100vw, 62vw" alt="Casa con giardino e piscina interrata accanto a una terrazza in legno" loading="lazy" width="1800" height="1060">
+          <button type="button" aria-expanded="true"><span>Per la casa</span></button>
+          <div class="posto__t"><p>Si parte da come la usate: nuotare, far giocare i bambini, stare al fresco. Da lì decidiamo forma, gradini e profondità, e troviamo il passaggio per l’escavatore senza rovinare il giardino.</p></div>
+        </article>
+        <article class="posto">
+          <img src="media/agriturismo.webp" srcset="media/agriturismo-p.webp 900w, media/agriturismo.webp 1800w" sizes="(max-width: 760px) 100vw, 62vw" alt="Casale in pietra visto dall’alto, con piscina, ombrellone e lettini" loading="lazy" width="1800" height="1348">
+          <button type="button" aria-expanded="false"><span>Per l’agriturismo</span></button>
+          <div class="posto__t"><p>Con gli ospiti servono filtri più grandi, bordi che non scivolano, profondità segnate e un cantiere che finisce prima dell’apertura. Le regole cambiano da regione a regione: le controlliamo insieme al tecnico.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="metodo" id="metodo" aria-labelledby="metT">
+      <h2 id="metT">Chi fa cosa, dal primo giorno</h2>
+      <ol class="metodo__l">
+        <li><h3>Sopralluogo</h3><p>Guardiamo il terreno, il sole, gli alberi, i passaggi per i mezzi e dove arrivano acqua e corrente.</p></li>
+        <li><h3>Progetto e permessi</h3><p>Disegno della vasca, relazione del geologo se serve, pratica in Comune con il tuo tecnico.</p></li>
+        <li><h3>Cantiere</h3><p>Scavo, vasca, impianto, rivestimento e bordo. Una sola persona da chiamare per tutto.</p></li>
+        <li><h3>Prima accensione</h3><p>Riempiamo, tariamo filtro e luci, e ti spieghiamo come tenere l’acqua pulita.</p></li>
+        <li><h3>Assistenza</h3><p>Apertura in primavera, chiusura in autunno, ricambi. Rimettiamo a nuovo anche vasche già esistenti.</p></li>
+      </ol>
+    </section>
+
+    <section class="domande" aria-labelledby="domT">
+      <h2 id="domT">Le domande che ci fanno tutti</h2>
+      <div class="domande__l">
+        <details open><summary>Serve un permesso?</summary><p>Quasi sempre sì, e il tipo di pratica dipende dal Comune e dai vincoli della zona. Si controlla prima di disegnare qualsiasi cosa, insieme a un tecnico abilitato.</p></details>
+        <details><summary>Quanto spazio serve intorno?</summary><p>Oltre alla vasca conta il bordo: almeno un metro per camminarci, di più dove metti i lettini. Serve anche un piccolo vano per filtro e pompa.</p></details>
+        <details><summary>Cambia molto fra mosaico, telo e gres?</summary><p>Cambiano il colore dell’acqua, la sensazione sotto i piedi e la manutenzione. Il telo si posa in fretta, il mosaico segue bene curve e gradini, il gres dà un fondo quasi senza fughe.</p></details>
+        <details><summary>D’inverno si svuota?</summary><p>Di solito no. L’acqua resta dentro, protetta da un telo, e aiuta la vasca a reggere la spinta della terra.</p></details>
+      </div>
+    </section>
+
+    <section class="contatti" id="contatti" aria-labelledby="conT">
+      <div class="contatti__c" aria-hidden="true"><img class="luna" src="media/luna.webp" alt="" width="420" height="420" loading="lazy"><picture><source media="(max-aspect-ratio: 19/20)" srcset="media/p/fine-azzurro-n.webp"><img class="contatti__f" id="finale" src="media/g/fine-azzurro-n.webp" alt="" width="1600" height="1067" loading="lazy"></picture></div>
+      <form id="modulo" novalidate>
+        <h2 id="conT">Raccontaci il tuo giardino</h2>
+        <p class="riepilogo" id="riepilogo"></p>
+        <label>Nome<input name="nome" autocomplete="name" required></label>
+        <label>Telefono o email<input name="contatto" autocomplete="email" required></label>
+        <label class="largo">Dove la vuoi costruire<textarea name="dove" rows="2" placeholder="Per esempio: giardino in piano, dietro casa"></textarea></label>
+        <button class="tasto" type="submit">Chiedi un sopralluogo</button>
+        <p class="esito" id="esito" role="status"></p>
+      </form>
+      <footer class="piede">
+        <p class="concept-note">Piscine Lunazzurra è un marchio di fantasia e questo è un sito dimostrativo: il modulo non invia dati. Le scene del giardino sono disegnate al computer, le foto di case e agriturismi sono immagini d’archivio con licenza.</p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

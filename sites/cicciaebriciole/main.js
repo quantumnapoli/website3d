@@ -118,7 +118,7 @@ function updatePaper() {
 }
 
 /* =========================================================================
-   VIDEO: scrub smorzato del currentTime (keyframe ogni 12 frame)
+   VIDEO: scrub smorzato del currentTime (clip tutte intra: un keyframe per ogni frame)
    ========================================================================= */
 function scrubber(video) {
   const o = { video, ready: false, cur: 0, target: 0 };

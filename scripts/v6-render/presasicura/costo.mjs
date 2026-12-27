@@ -1,0 +1,4 @@
+import { createRequire } from 'module';
+const { chromium } = createRequire('/opt/')('playwright'); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 810 } });
+await p.goto('http://127.0.0.1:8840/sites/presasicura/'); await p.waitForTimeout(4000); const c = await p.context().newCDPSession(p); await c.send('Performance.enable'); const m = async () => Object.fromEntries((await c.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+const a = await m(); await p.evaluate(async () => { for (let i = 0; i < 200; i++) { scrollTo(0, i * 50); await new Promise(requestAnimationFrame); } }); const z = await m(); for (const k of ['ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'TaskDuration']) console.log(k, ((z[k] - a[k]) * 1000 / 200).toFixed(2), 'ms/fotogramma'); await b.close();

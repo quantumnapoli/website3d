@@ -68,7 +68,7 @@
       "url": "https://conmollicaosenza-3d-concept.netlify.app",
       "status": "live",
       "category": "Panini · Napoli, Milano, Roma e altre città",
-      "concept": "Mollica / Senza — una linea taglia il panino e il mondo in due",
+      "concept": "Con mollica o senza: un panino sospeso tra arancio e azzurro viene tagliato in due dallo scroll e mostra le due versioni.",
       "colors": {
         "bg": "#1899f0",
         "fg": "#ffffff",
@@ -335,220 +335,1413 @@
       "url": "https://duebuttons.netlify.app"
     },
     {
-      "slug": "telaio-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "TELAIO T1",
-      "concept": "Orologeria a vista",
-      "colors": {
-        "bg": "#0c0d0f"
-      },
-      "netlify": "telaio-flat-depth-concept",
-      "siteId": "fc17852b-36fc-431e-9dc2-925f1f7b4434",
-      "url": "https://telaio-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "manteca-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "MANTECA",
-      "concept": "Gelato di stagione, sei mesi sei gusti",
-      "colors": {
-        "bg": "#f4ead8"
-      },
-      "netlify": "manteca-flat-depth-concept",
-      "siteId": "3b35f432-ad0d-412e-880c-9680a3a22358",
-      "url": "https://manteca-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "calibro-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "CALIBRO",
-      "concept": "Sei orologi meccanici, sei ore del giorno",
-      "colors": {
-        "bg": "#0f6b6e"
-      },
-      "netlify": "calibro-flat-depth-concept",
-      "siteId": "314044d4-3ce8-4706-92fd-29520ca4f5ee",
-      "url": "https://calibro-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "pala-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "PALA",
-      "concept": "Pizza napoletana, un giro di pala alla volta",
-      "colors": {
-        "bg": "#1b0f0a"
-      },
-      "netlify": "pala-flat-depth-concept",
-      "siteId": "0e921f77-c349-4341-a60b-634a58d61f55",
-      "url": "https://pala-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "sonda-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "SONDA",
-      "concept": "Diagnostica per immagini, dentro il corpo",
-      "colors": {
-        "bg": "#f5f1ec"
-      },
-      "netlify": "sonda-flat-depth-concept",
-      "siteId": "65c3075c-12ca-405b-9b8d-e653ed90cab4",
-      "url": "https://sonda-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "rombo-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "ROMBO",
-      "concept": "Officina di moto e scooter, pezzo per pezzo",
-      "netlify": "rombo-flat-depth-concept",
-      "siteId": "1be38ed7-05b0-4792-b184-78837a70d9a0",
-      "url": "https://rombo-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "valico-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "VALICO",
-      "concept": "Sei bici con il nome dei passi alpini",
-      "colors": {
-        "bg": "#183f3a"
-      },
-      "netlify": "valico-flat-depth-concept",
-      "siteId": "f2b400d5-5bfe-46af-8242-148926225aa5",
-      "url": "https://valico-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "nuvola-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "Nuvola",
-      "concept": "Bevande vegetali soffici",
-      "colors": {
-        "bg": "#1b3bff"
-      },
-      "netlify": "nuvola-flat-depth-concept",
-      "siteId": "1a6882de-2799-4149-b393-e50284066a1e",
-      "url": "https://nuvola-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "vano-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "Two Buttons",
-      "concept": "Lavori selezionati",
-      "colors": {
-        "bg": "#0a0a0b"
-      },
+      "slug": "vano",
+      "name": "VANO",
+      "sector": "portfolio",
       "netlify": "vano-flat-depth-concept",
       "siteId": "5d7b2716-014b-4ed4-8879-4cbb65758495",
       "url": "https://vano-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "minima-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "MINIMA",
-      "concept": "Piccola collezione di microcar",
-      "netlify": "minima-flat-depth-concept",
-      "siteId": "09db59b7-3509-4f7c-ad33-5a9c686f199a",
-      "url": "https://minima-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "brina-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "Brina",
-      "concept": "Tè frizzante da tenere sdraiato",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "portfolio dello studio · Two Buttons",
+      "concept": "Il portfolio di Two Buttons: un corridoio pieno con sedici nostri lavori appesi, ognuno si stacca dal muro e apre la scheda con il link al sito.",
       "colors": {
-        "bg": "#14110f"
-      },
-      "netlify": "brina-flat-depth-concept",
-      "siteId": "d2e9a574-7e4c-41d7-ae63-be94c7d627a1",
-      "url": "https://brina-flat-depth-concept.netlify.app",
-      "status": "live"
+        "bg": "#0a0a0b",
+        "fg": "#efece4",
+        "accent": "#ff3b47"
+      }
     },
     {
-      "slug": "fucina-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "FUCINA",
-      "concept": "Sei forme, sei mestieri",
-      "netlify": "fucina-flat-depth-concept",
-      "siteId": "fd417d61-b021-4480-9ad8-24e6a6fbc191",
-      "url": "https://fucina-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "pila-flat-depth-concept",
-      "sector": "da-definire",
+      "slug": "pila",
       "name": "PILA",
-      "concept": "studio di web design",
+      "sector": "web",
       "netlify": "pila-flat-depth-concept",
       "siteId": "59f60b74-6327-41ca-afe3-1d0c97df14d5",
       "url": "https://pila-flat-depth-concept.netlify.app",
-      "status": "live"
+      "collection": "vol-03",
+      "status": "live",
+      "category": "studio di siti web",
+      "concept": "Studio di siti web: un mazzo di schede 3D con schermate e filmati di siti veri viene lanciato in aria, vola incontro, diventa un muro da trascinare e mostra come nasce un sito, dagli appunti alla pagina online.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0b0b0b",
+        "accent": "#c9b8ff"
+      }
     },
     {
-      "slug": "tondo-flat-depth-concept",
-      "sector": "da-definire",
+      "slug": "tondo",
       "name": "TONDO",
-      "concept": "Sedute imbottite senza uno spigolo",
+      "sector": "home",
       "netlify": "tondo-flat-depth-concept",
       "siteId": "f66d0b50-26fa-404f-a434-8ffa8e4a8fc1",
       "url": "https://tondo-flat-depth-concept.netlify.app",
-      "status": "live"
+      "collection": "vol-03",
+      "status": "live",
+      "category": "sedute imbottite · brand di fantasia",
+      "concept": "La poltrona sta dentro la parola: dietro una lettera, davanti a un'altra, gira per viste e cambia colore.",
+      "colors": {
+        "bg": "#1c43de",
+        "fg": "#ffffff",
+        "accent": "#d4351c"
+      }
     },
     {
-      "slug": "lume-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "Lume",
-      "concept": "La carta che sta in fila",
-      "netlify": "lume-flat-depth-concept",
-      "siteId": "d62acb2e-a569-4154-a226-f406fe82e15d",
-      "url": "https://lume-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "piega-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "PIEGA",
-      "concept": "Bici pieghevoli che si piegano davvero, in 3D",
-      "netlify": "piega-flat-depth-concept",
-      "siteId": "90d74dc6-c7f5-475d-8080-10061113f7a7",
-      "url": "https://piega-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "orbita-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "Orbita",
-      "concept": "Cinque oggetti in orbita",
-      "netlify": "orbita-flat-depth-concept",
-      "siteId": "6a1a4f8c-c2da-4318-a151-d868bd867f96",
-      "url": "https://orbita-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "mazzo-flat-depth-concept",
-      "sector": "da-definire",
-      "name": "MAZZO",
-      "concept": "Dieci carte in movimento",
-      "netlify": "mazzo-flat-depth-concept",
-      "siteId": "6596e06b-46ac-4503-b8a0-e15febb55060",
-      "url": "https://mazzo-flat-depth-concept.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "eco-flat-depth-concept",
-      "sector": "da-definire",
+      "slug": "eco",
       "name": "ECO",
-      "concept": "Il suono che torna",
+      "sector": "audio",
       "netlify": "eco-flat-depth-concept",
       "siteId": "9ff41b49-7703-4189-a1a9-e9d6d7595e8e",
       "url": "https://eco-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "cuffie · brand di fantasia",
+      "concept": "Tre lettere enormi fatte di dischi: la figura infila la testa nella C, esce dal foglio e il disco O diventa la scena dopo.",
+      "colors": {
+        "bg": "#eae3d2",
+        "fg": "#111112",
+        "accent": "#1e4fcc"
+      }
+    },
+    {
+      "slug": "nuvola",
+      "name": "NUVOLA",
+      "sector": "beverage",
+      "netlify": "nuvola-flat-depth-concept",
+      "siteId": "1a6882de-2799-4149-b393-e50284066a1e",
+      "url": "https://nuvola-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "bevande vegetali · brand di fantasia",
+      "concept": "La bottiglia sta tra le due parole del titolo che cola, gira per viste con scroll e puntatore e si rovescia: il latte riempie lo schermo e diventa la scena dopo.",
+      "colors": {
+        "bg": "#1b3bff",
+        "fg": "#fff7e6",
+        "accent": "#ffd21f"
+      }
+    },
+    {
+      "slug": "mazzo",
+      "name": "MAZZO",
+      "sector": "portfolio",
+      "netlify": "mazzo-flat-depth-concept",
+      "siteId": "6596e06b-46ac-4503-b8a0-e15febb55060",
+      "url": "https://mazzo-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "portfolio di un motion designer · brand di fantasia",
+      "concept": "Dieci progetti come carte da gioco: una ruota con spessore che gira con scroll e trascinamento, la carta in cima si solleva, si gira e viene a tutto schermo.",
+      "colors": {
+        "bg": "#d7d7d4",
+        "fg": "#0c0c0c",
+        "accent": "#f5140c"
+      }
+    },
+    {
+      "slug": "fucina",
+      "name": "FUCINA",
+      "sector": "creative-platform",
+      "netlify": "fucina-flat-depth-concept",
+      "siteId": "fd417d61-b021-4480-9ad8-24e6a6fbc191",
+      "url": "https://fucina-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "piattaforma per creativi · brand di fantasia",
+      "concept": "Bento neo-brutalista che si inclina e si riassetta mentre sei forme gonfie escono dalla cornice e proiettano ombra sul layout.",
+      "colors": {
+        "bg": "#cdbdf2",
+        "fg": "#0d0d0d",
+        "accent": "#ff5a1f"
+      }
+    },
+    {
+      "slug": "orbita",
+      "name": "ORBITA",
+      "sector": "design",
+      "netlify": "orbita-flat-depth-concept",
+      "siteId": "6a1a4f8c-c2da-4318-a151-d868bd867f96",
+      "url": "https://orbita-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "collezione di oggetti · brand di fantasia",
+      "concept": "Cinque oggetti su un nastro curvo che si piega a clessidra ai bordi, si apre in scheda a tutto schermo e visto dall'alto diventa un anello piatto.",
+      "colors": {
+        "bg": "#efeff1",
+        "fg": "#111112",
+        "accent": "#ef320e"
+      }
+    },
+    {
+      "slug": "lume",
+      "name": "LUME",
+      "sector": "finance",
+      "netlify": "lume-flat-depth-concept",
+      "siteId": "d62acb2e-a569-4154-a226-f406fe82e15d",
+      "url": "https://lume-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "carta di pagamento · brand di fantasia",
+      "concept": "File di carte 3D in piedi che cadono a domino: la camera le percorre, quella scelta viene in primo piano, si gira e si apre nei suoi strati.",
+      "colors": {
+        "bg": "#0a0a09",
+        "fg": "#f3efe6",
+        "accent": "#24506b"
+      }
+    },
+    {
+      "slug": "piega",
+      "name": "PIEGA",
+      "sector": "bike",
+      "netlify": "piega-flat-depth-concept",
+      "siteId": "90d74dc6-c7f5-475d-8080-10061113f7a7",
+      "url": "https://piega-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "bici pieghevoli · brand di fantasia",
+      "concept": "Carosello su bianco: la bici scelta si stacca dal foglio su un pannello pieno che si allarga a configuratore.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1d2452",
+        "accent": "#f0443c"
+      }
+    },
+    {
+      "slug": "brina",
+      "name": "BRINA",
+      "sector": "beverage",
+      "netlify": "brina-flat-depth-concept",
+      "siteId": "d2e9a574-7e4c-41d7-ae63-be94c7d627a1",
+      "url": "https://brina-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "tè frizzante · brand di fantasia",
+      "concept": "Una bottiglia 3D sdraiata al centro che gira davvero, si rialza e si stappa mentre i titoli le passano dietro e davanti.",
+      "colors": {
+        "bg": "#14110f",
+        "fg": "#efe6d6",
+        "accent": "#f39a1e"
+      }
+    },
+    {
+      "slug": "minima",
+      "name": "MINIMA",
+      "sector": "automotive",
+      "netlify": "minima-flat-depth-concept",
+      "siteId": "09db59b7-3509-4f7c-ad33-5a9c686f199a",
+      "url": "https://minima-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "microcar d’epoca · brand di fantasia",
+      "concept": "Quattro microcar sfilano davanti al proprio nome, cambiano il colore della sala e si aprono in 3D.",
+      "colors": {
+        "bg": "#b99c7b",
+        "fg": "#221e19",
+        "accent": "#f3ead8"
+      }
+    },
+    {
+      "slug": "sonda",
+      "name": "SONDA",
+      "sector": "health",
+      "netlify": "sonda-flat-depth-concept",
+      "siteId": "65c3075c-12ca-405b-9b8d-e653ed90cab4",
+      "url": "https://sonda-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "diagnostica per immagini · brand di fantasia",
+      "concept": "Cuore, polmoni e cervello fatti di sabbia: il puntatore solleva i granelli, un monitor mostra la sezione al passaggio e lo scroll sgretola un organo per farne germogliare un altro.",
+      "colors": {
+        "bg": "#f1dcd2",
+        "fg": "#1c1720",
+        "accent": "#a3343b"
+      }
+    },
+    {
+      "slug": "rombo",
+      "name": "ROMBO",
+      "sector": "moto",
+      "netlify": "rombo-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "moto e scooter · brand di fantasia",
+      "concept": "Un'unica ripresa continua: i pezzi arrivano dal vuoto, si avvitano allo scroll, la carrozzeria si vernicia col dito, il mezzo piega in curva e in galleria, poi diventa scooter, café racer o scrambler sulla pedana.",
+      "colors": {
+        "bg": "#efe9df",
+        "fg": "#141210",
+        "accent": "#e8401c"
+      },
+      "siteId": "1be38ed7-05b0-4792-b184-78837a70d9a0",
+      "url": "https://rombo-flat-depth-concept.netlify.app"
+    },
+    {
+      "slug": "calibro",
+      "name": "CALIBRO",
+      "sector": "watch",
+      "netlify": "calibro-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "orologi meccanici · brand di fantasia",
+      "concept": "Sei orologi meccanici chiamati come le ore canoniche: il nome gigante in lettere 3D, l'orologio vero che segna l'ora, il fondello che si apre sul movimento.",
+      "colors": {
+        "bg": "#0f6b6e",
+        "fg": "#f2fbfa",
+        "accent": "#e8603c"
+      },
+      "siteId": "314044d4-3ce8-4706-92fd-29520ca4f5ee",
+      "url": "https://calibro-flat-depth-concept.netlify.app"
+    },
+    {
+      "slug": "valico",
+      "name": "VALICO",
+      "sector": "bike",
+      "netlify": "valico-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "biciclette · brand di fantasia",
+      "concept": "Sei bici con il nome dei passi alpini: la quota vera al posto del vento, il nome gigante in lettere 3D che escono dal pavimento, bici procedurali in Three.js che si girano di spalle mentre sale la scheda con la taglia.",
+      "colors": {
+        "bg": "#183f3a",
+        "fg": "#eef2e6",
+        "accent": "#ef5a2b"
+      },
+      "siteId": "f2b400d5-5bfe-46af-8242-148926225aa5",
+      "url": "https://valico-flat-depth-concept.netlify.app"
+    },
+    {
+      "slug": "pala",
+      "name": "PALA",
+      "sector": "food",
+      "netlify": "pala-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "pizzeria · brand di fantasia",
+      "concept": "Sei infornate: la pizza gira sulla pala alla bocca del forno, il fondo cambia colore con un cerchio che parte dalla pizza e il nome cresce in lettere 3D che lievitano come l'impasto.",
+      "colors": {
+        "bg": "#1b0f0a",
+        "fg": "#f7ead6",
+        "accent": "#ff6a2b"
+      },
+      "url": "https://pala-flat-depth-concept.netlify.app",
+      "siteId": "0e921f77-c349-4341-a60b-634a58d61f55"
+    },
+    {
+      "slug": "manteca",
+      "name": "MANTECA",
+      "sector": "food",
+      "netlify": "manteca-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "gelateria · brand di fantasia",
+      "concept": "Sei coni giganti piantati nel gelato: scorrendo ogni gusto riempie lo schermo e cola via per scoprire il successivo. Ogni gusto apre la sua pagina.",
+      "colors": {
+        "bg": "#f4ead8",
+        "fg": "#2a1a14",
+        "accent": "#e4384f"
+      },
+      "url": "https://manteca-flat-depth-concept.netlify.app",
+      "siteId": "3b35f432-ad0d-412e-880c-9680a3a22358"
+    },
+    {
+      "slug": "telaio",
+      "name": "TELAIO",
+      "sector": "watch",
+      "netlify": "telaio-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "alta orologeria · brand di fantasia",
+      "concept": "Un solo orologio, cassa curva a sandwich di carbonio e titanio e tourbillon a vista: un unico piano sequenza in Cycles guidato dallo scroll.",
+      "colors": {
+        "bg": "#0c0d0f",
+        "fg": "#eceae6",
+        "accent": "#ff5a1f"
+      },
+      "siteId": "fc17852b-36fc-431e-9dc2-925f1f7b4434",
+      "url": "https://telaio-flat-depth-concept.netlify.app"
+    },
+    {
+      "slug": "santelmo",
+      "netlify": "santelmo-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "PIROTECNICA SANTELMO",
+      "sector": "events",
+      "category": "fuochi d'artificio · brand di fantasia",
+      "concept": "Il logo di un'azienda di fuochi d'artificio si accende, esplode e si riscrive in cielo. Poi servizi, sette fuochi guidati dallo scroll, nomi scritti in fuoco e uno spettacolo da comporre.",
+      "colors": {
+        "bg": "#0a0d2e",
+        "fg": "#f3e9cf",
+        "accent": "#e8a33d"
+      },
+      "siteId": "b7a5f0ac-04d6-4597-ac84-c2f5a0e97c4d",
+      "url": "https://santelmo-concept.netlify.app"
+    },
+    {
+      "slug": "notte-express",
+      "netlify": "notte-express-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "NOTTE EXPRESS",
+      "sector": "travel",
+      "category": "treno notte · brand di fantasia",
+      "concept": "Il treno notte con cabina privata, ristorante e bar: gli oggetti del viaggio fluttuano nella hero e si posano sulle carrozze, poi le fiancate si alzano e si entra. Dal tramonto sul mare all'alba in montagna, fino al biglietto da obliterare.",
+      "colors": {
+        "bg": "#2a0c14",
+        "fg": "#f2e6d2",
+        "accent": "#c79a4b"
+      },
+      "siteId": "e4040f30-d94e-40e4-b964-b98fe074608c",
+      "url": "https://notte-express-concept.netlify.app"
+    },
+    {
+      "slug": "frantuma",
+      "netlify": "frantuma-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "FRANTUMA",
+      "sector": "food",
+      "category": "frantoio · brand di fantasia",
+      "concept": "Tieni premuto e la macina schiaccia le olive: l'olio invade lo schermo, deforma i testi e alla fine riempie la bottiglia.",
+      "colors": {
+        "bg": "#f3f1ea",
+        "fg": "#1d2410",
+        "accent": "#a9b80a"
+      },
+      "siteId": "7440597d-155a-4552-8aa7-450ce94a9c00",
+      "url": "https://frantuma-concept.netlify.app"
+    },
+    {
+      "slug": "birillando",
+      "netlify": "birillando-concept",
+      "collection": "vol-04",
+      "status": "live",
+      "name": "BIRILLANDO",
+      "sector": "leisure",
+      "category": "bowling · brand di fantasia",
+      "concept": "Bowling con cucina e feste: birilli, palle e scarpe fluttuano, poi lanci la palla contro le dieci lettere del nome con fisica vera. Ogni sezione si apre con un tiro.",
+      "colors": {
+        "bg": "#f6ead6",
+        "fg": "#2b1a17",
+        "accent": "#e4533f"
+      },
+      "siteId": "c380d6ab-b5ed-46cb-8993-7a82cb2fb23a",
+      "url": "https://birillando-concept.netlify.app"
+    },
+    {
+      "slug": "tuffo",
+      "name": "COCA-COLA (concept non ufficiale)",
+      "sector": "beverage",
+      "netlify": "tuffo-3d-concept",
+      "siteId": "0470e0cd-ccca-4e92-87c8-d24c8cdb66ca",
+      "url": "https://tuffo-3d-concept.netlify.app",
+      "status": "live",
+      "category": "bibite · concept non ufficiale",
+      "concept": "Le cinque lattine Coca-Cola si tuffano in acqua: ogni versione cambia colore e luce, poi la cola sommerge tutto.",
+      "colors": {
+        "bg": "#e61d2b",
+        "fg": "#ffffff",
+        "accent": "#e61d2b"
+      }
+    },
+    {
+      "slug": "abissea",
+      "netlify": "abissea-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "ABISSEA",
+      "sector": "aquarium",
+      "category": "acquario · brand di fantasia",
+      "concept": "La pagina è una discesa: dalla tartaruga in superficie agli abissi, dove una torcia accende gli animali luminosi, poi si risale verso la luce.",
+      "colors": {
+        "bg": "#020f34",
+        "fg": "#eef8f8",
+        "accent": "#ff8a66"
+      },
+      "siteId": "051152ce-ead1-4c79-9817-6fb74382782d",
+      "url": "https://abissea-concept.netlify.app"
+    },
+    {
+      "slug": "portanera",
+      "netlify": "portanera-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "CAFFÈ PORTANERA",
+      "sector": "coffee",
+      "category": "torrefazione · brand di fantasia",
+      "concept": "I chicchi cadono al rallentatore, poi tieni premuto e li tosti tu, dal verde al quasi nero: al rilascio scopri che gusto hanno e come berli.",
+      "colors": {
+        "bg": "#f3f0e7",
+        "fg": "#1b1511",
+        "accent": "#a5461a"
+      },
+      "siteId": "d4861512-c210-4bd7-8379-5ecacb2cdaf2",
+      "url": "https://portanera-concept.netlify.app"
+    },
+    {
+      "slug": "velalunga",
+      "netlify": "velalunga-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "VELALUNGA",
+      "sector": "travel",
+      "category": "vacanze in barca a vela · brand di fantasia",
+      "concept": "Una settimana in barca a vela con lo skipper: prendi il timone, trovi il vento giusto e raggiungi l'isola, poi segui le rotte giorno per giorno sulla carta nautica.",
+      "colors": {
+        "bg": "#f8fafa",
+        "fg": "#06303d",
+        "accent": "#ff5b1f"
+      },
+      "siteId": "353e88d2-9f4e-4980-ac57-9867d77a4053",
+      "url": "https://velalunga-concept.netlify.app"
+    },
+    {
+      "slug": "capogiro",
+      "netlify": "capogiro-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "CAPOGIRO",
+      "sector": "entertainment",
+      "category": "parco divertimenti · brand di fantasia",
+      "concept": "Parti in prima fila sulle montagne russe, poi disegni il tuo giro: la linea che tracci diventa una montagna russa 3D da percorrere, con altezza e velocità vere.",
+      "colors": {
+        "bg": "#cdeaf8",
+        "fg": "#0f2b42",
+        "accent": "#ff6148"
+      },
+      "siteId": "b7be0dde-306c-4c8d-9bf0-49746852c04e",
+      "url": "https://capogiro-concept.netlify.app"
+    },
+    {
+      "slug": "brezzamara",
+      "netlify": "brezzamara-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "BREZZAMARA",
+      "sector": "beauty",
+      "category": "profumi · brand di fantasia",
+      "concept": "Premi e spruzzi: la nuvola si separa in agrumi, mare e legni, e le stesse gocce disegnano i cinque profumi della collezione.",
+      "colors": {
+        "bg": "#3a2416",
+        "fg": "#fff1d6",
+        "accent": "#f2cf4a"
+      },
+      "siteId": "e0823ea8-6816-4b76-a32f-749eee5dfcb2",
+      "url": "https://brezzamara-concept.netlify.app"
+    },
+    {
+      "slug": "fontescura",
+      "netlify": "fontescura-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "TERME DI FONTESCURA",
+      "sector": "wellness",
+      "category": "terme · brand di fantasia",
+      "concept": "Togli il vapore con la mano: sotto la giornata sulla neve appare la piscina di notte, e viceversa. Il vapore si richiude piano da solo.",
+      "colors": {
+        "bg": "#0c2238",
+        "fg": "#eef4f7",
+        "accent": "#41dfe0"
+      },
+      "siteId": "c10750a4-9b4b-484c-82c9-41b56ac21fe7",
+      "url": "https://fontescura-concept.netlify.app"
+    },
+    {
+      "slug": "vallombrina",
+      "netlify": "vallombrina-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "VALLOMBRINA",
+      "sector": "wine",
+      "category": "cantina · brand di fantasia",
+      "concept": "Inclini la bottiglia e versi il primo calice: se smetti, il vino resta sospeso. Poi le bottiglie, la vigna nelle quattro stagioni e la visita.",
+      "colors": {
+        "bg": "#141c1e",
+        "fg": "#eef3f2",
+        "accent": "#a8122c"
+      },
+      "siteId": "ae375c83-faeb-4847-b1fe-639fcec08ca7",
+      "url": "https://vallombrina-concept.netlify.app"
+    },
+    {
+      "slug": "sonnolento",
+      "netlify": "sonnolento-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "SONNOLENTO",
+      "sector": "home",
+      "category": "materassi · brand di fantasia",
+      "concept": "Una persona si lascia cadere sul letto, poi premi tu sul materasso: la mano affonda e l'impronta torna su. Il materasso si apre a strati e si disegna sulla misura del tuo letto.",
+      "colors": {
+        "bg": "#1b1816",
+        "fg": "#f3ebdf",
+        "accent": "#e3a44f"
+      },
+      "siteId": "34f27460-eff4-4017-8991-b68266eb3a4d",
+      "url": "https://sonnolento-concept.netlify.app"
+    },
+    {
+      "slug": "lentiggine",
+      "netlify": "lentiggine-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "LENTIGGINE",
+      "sector": "fashion",
+      "category": "occhiali da sole · brand di fantasia",
+      "concept": "Indossi gli occhiali e il mondo dietro cambia: sei lenti, sei montature in acetato e un video che risponde alla lente scelta.",
+      "colors": {
+        "bg": "#f3c648",
+        "fg": "#23180a",
+        "accent": "#f27a1a"
+      },
+      "siteId": "625e6a3a-c087-4d36-b687-deac81a087e1",
+      "url": "https://lentiggine-concept.netlify.app"
+    },
+    {
+      "slug": "serrapiana",
+      "netlify": "serrapiana-concept",
+      "collection": "vol-05",
+      "status": "live",
+      "name": "PASTIFICIO SERRAPIANA",
+      "sector": "food",
+      "category": "pastificio · brand di fantasia",
+      "concept": "Scegli il disco di bronzo, tieni premuto per far uscire la pasta e tagliala: la lunghezza decide formato, minuti e sugo.",
+      "colors": {
+        "bg": "#fdf8ea",
+        "fg": "#1b2d3f",
+        "accent": "#f3c04b"
+      },
+      "siteId": "07299075-3d09-418b-ab0b-cae71efc2170",
+      "url": "https://serrapiana-concept.netlify.app"
+    },
+    {
+      "slug": "solino",
+      "netlify": "solino-concept",
+      "collection": "vol-06",
+      "status": "live",
+      "name": "SOLINO",
+      "sector": "fashion",
+      "category": "camicie fatte a mano · brand di fantasia",
+      "concept": "Quattro camicie in fila: quella che tocchi colora tutta la pagina. Scorrendo entri nella tela fino al bottone e ne esci con la camicia addosso a un uomo. Poi scrivi le tue iniziali e le vedi ricamate.",
+      "colors": {
+        "bg": "#1b3cf2",
+        "fg": "#ffffff",
+        "accent": "#1b3cf2"
+      },
+      "siteId": "4cd7c01b-bfef-437c-821a-11f7b12a5741",
+      "url": "https://solino-concept.netlify.app"
+    },
+    {
+      "slug": "montamondo",
+      "name": "MONTAMONDO",
+      "sector": "culture",
+      "netlify": "montamondo-concept",
+      "status": "live",
+      "category": "monumenti del mondo · concept",
+      "concept": "Torre Eiffel, Colosseo, Tower Bridge, Taj Mahal e Opera House in miniatura: con lo scroll crescono da un terreno vuoto fino alla cima, un colore per monumento, fondo bianco. Tenendo premuto si smontano.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#16181d",
+        "accent": "#c5391d"
+      },
+      "siteId": "d349d0a8-61a1-425b-90d8-f97e5a3483f1",
+      "url": "https://montamondo-concept.netlify.app"
+    },
+    {
+      "slug": "cantaluppo",
+      "name": "BIRRIFICIO CANTALUPPO",
+      "sector": "beverage",
+      "netlify": "cantaluppo-concept",
+      "status": "live",
+      "category": "birrificio artigianale · concept",
+      "concept": "Birra artigianale con spaccio e visite: ti tuffi nel bicchiere, scegli lo stile e la spilli tu tenendo premuta la leva. Occhio alla schiuma.",
+      "colors": {
+        "bg": "#c3e4f2",
+        "fg": "#0c2a21",
+        "accent": "#0f8f56"
+      },
+      "siteId": "ff0c94cd-8405-43aa-9d21-1e397ec0e675",
+      "url": "https://cantaluppo-concept.netlify.app"
+    },
+    {
+      "slug": "crostanera",
+      "name": "FORNO CROSTANERA",
+      "sector": "food",
+      "netlify": "crostanera-concept",
+      "status": "live",
+      "category": "panificio · concept",
+      "concept": "Panificio con pane scuro a lievitazione naturale. Incidi il taglio sull'impasto, guardalo aprirsi in forno e prenota la tua pagnotta.",
+      "colors": {
+        "bg": "#f5aebe",
+        "fg": "#1c1210",
+        "accent": "#ec4c24"
+      },
+      "siteId": "7fea21e0-4d51-4a7e-aa6b-a386f367b51b",
+      "url": "https://crostanera-concept.netlify.app"
+    },
+    {
+      "slug": "quattropareti",
+      "name": "PADEL QUATTROPARETI",
+      "sector": "sport",
+      "netlify": "quattropareti-concept",
+      "status": "live",
+      "category": "club di padel · concept",
+      "concept": "Club di padel: il campo si monta da terra fino ai fari, poi colpisci tu la palla, che rimbalza sui vetri e ti porta alla prenotazione.",
+      "colors": {
+        "bg": "#a9dafa",
+        "fg": "#0a1b3d",
+        "accent": "#dfec2f"
+      },
+      "siteId": "9767887c-15f4-46b5-85bf-c6fbb297fa61",
+      "url": "https://quattropareti-concept.netlify.app"
+    },
+    {
+      "slug": "rossacampagna",
+      "name": "ROSSACAMPAGNA",
+      "sector": "food",
+      "category": "conserve di pomodoro · concept",
+      "concept": "Conserve di pomodoro: i pomodori cadono, il rosso riempie lo schermo e finisce in bottiglia. Poi tocca a te: schiacciane nove e riempi il barattolo.",
+      "colors": {
+        "bg": "#c6ebce",
+        "fg": "#0b3a26",
+        "accent": "#dc2c16"
+      },
+      "netlify": "rossacampagna-concept",
+      "status": "live",
+      "siteId": "b5989735-dab8-493e-996e-81e659aff64e",
+      "url": "https://rossacampagna-concept.netlify.app"
+    },
+    {
+      "slug": "lunazzurra",
+      "name": "PISCINE LUNAZZURRA",
+      "sector": "pools",
+      "category": "costruzione di piscine · concept",
+      "concept": "Dal prato allo scavo, al mosaico, all'acqua che sale fino al bordo. Scegli il rivestimento e accendi le luci di notte.",
+      "colors": {
+        "bg": "#eef6f7",
+        "fg": "#0d2b36",
+        "accent": "#0a7291"
+      },
+      "netlify": "lunazzurra-concept",
+      "status": "live",
+      "siteId": "f50f4c78-73aa-4954-860f-0989e60220b7",
+      "url": "https://lunazzurra-concept.netlify.app"
+    },
+    {
+      "slug": "cerachiara",
+      "name": "APICOLTURA CERACHIARA",
+      "sector": "food",
+      "category": "miele e apicoltura · concept",
+      "concept": "Il miele cola dal cucchiaio, riempie lo schermo e scopre l'arnia, telaino per telaino. Scegli il fiore, tieni premuto e riempi il tuo vasetto.",
+      "colors": {
+        "bg": "#cdc5f1",
+        "fg": "#2b1a3d",
+        "accent": "#eda32f"
+      },
+      "netlify": "cerachiara-concept",
+      "status": "live",
+      "siteId": "64f76a7d-236c-4518-bdbb-1d3d3d4fb52e",
+      "url": "https://cerachiara-concept.netlify.app"
+    },
+    {
+      "slug": "lucespina",
+      "name": "SERRAMENTI LUCESPINA",
+      "sector": "home",
+      "category": "finestre su misura · concept",
+      "concept": "Finestre su misura: il profilo si monta pezzo per pezzo, fuori passano le quattro stagioni e l'anta la apri tu.",
+      "colors": {
+        "bg": "#f0cf80",
+        "fg": "#14283a",
+        "accent": "#26527a"
+      },
+      "netlify": "lucespina-concept",
+      "status": "live",
+      "siteId": "cde90c73-23eb-46eb-84b1-634d6a3cbb5f",
+      "url": "https://lucespina-concept.netlify.app"
+    },
+    {
+      "slug": "nerobosco",
+      "name": "NEROBOSCO TARTUFI",
+      "sector": "food",
+      "category": "tartufi freschi · concept",
+      "concept": "Si scende sotto terra con una torcia, si scava e ogni tartufo dice la sua specie e i suoi mesi. Poi prodotti e uscite nel bosco con il cane.",
+      "colors": {
+        "bg": "#0f2d24",
+        "fg": "#f3f8ea",
+        "accent": "#cbe56a"
+      },
+      "netlify": "nerobosco-concept",
+      "status": "live",
+      "siteId": "3ab5c11b-37e5-43bc-8c85-2132a4c87b96",
+      "url": "https://nerobosco-concept.netlify.app"
+    },
+    {
+      "slug": "filabianca",
+      "name": "CASEIFICIO FILABIANCA",
+      "sector": "food",
+      "category": "mozzarella e formaggi freschi · concept",
+      "concept": "Mozzarella, trecce e burrata: la pasta fila a tutto schermo, il latte cola da una sezione all'altra e la treccia la intrecci tu.",
+      "colors": {
+        "bg": "#d8391b",
+        "fg": "#fdfcfa",
+        "accent": "#f6bd1b"
+      },
+      "netlify": "filabianca-concept",
+      "status": "live",
+      "siteId": "22c84816-4eed-44b7-9c10-d0aecc384cfe",
+      "url": "https://filabianca-concept.netlify.app"
+    },
+    {
+      "slug": "velmara",
+      "name": "VELMARA GIOIELLI",
+      "sector": "jewelry",
+      "category": "gioielli su misura · concept",
+      "concept": "Dall'oro in grani all'anello con la pietra, in una sola ripresa. Poi scegli metallo e gemma e lo giri con un dito.",
+      "colors": {
+        "bg": "#d1dcd3",
+        "fg": "#0d2f27",
+        "accent": "#a8360f"
+      },
+      "netlify": "velmara-concept",
+      "status": "live",
+      "siteId": "3c86cac7-73e6-4812-8ab3-238aa685f04b",
+      "url": "https://velmara-concept.netlify.app"
+    },
+    {
+      "slug": "voltastella",
+      "name": "PLANETARIO VOLTASTELLA",
+      "sector": "culture",
+      "category": "planetario · concept",
+      "concept": "La cupola si apre su un cielo vero: unisci le stelle, scopri le costellazioni e viaggia fino a Saturno, dal tramonto all'alba.",
+      "colors": {
+        "bg": "#08161d",
+        "fg": "#eef4f1",
+        "accent": "#ffd58a"
+      },
+      "netlify": "voltastella-concept",
+      "status": "live",
+      "siteId": "6cca84ed-a416-4291-b443-51cd32f50456",
+      "url": "https://voltastella-concept.netlify.app"
+    },
+    {
+      "slug": "quattroinchiostri",
+      "name": "TIPOGRAFIA QUATTROINCHIOSTRI",
+      "sector": "print",
+      "category": "tipografia e stampa · concept",
+      "concept": "Quattro rulli stampano una foto colore dopo colore, da un punto di retino al manifesto in strada. Poi tocca a te mettere a registro le lastre.",
+      "colors": {
+        "bg": "#fafaf8",
+        "fg": "#171717",
+        "accent": "#e6007c"
+      },
+      "netlify": "quattroinchiostri-concept",
+      "status": "live",
+      "siteId": "5c922845-be46-4b4c-9e17-e0a0d6623dcf",
+      "url": "https://quattroinchiostri-concept.netlify.app"
+    },
+    {
+      "slug": "altaquieta",
+      "name": "ALTAQUIETA MONGOLFIERE",
+      "sector": "travel",
+      "category": "voli in mongolfiera · concept",
+      "concept": "Voli in mongolfiera all'alba: scorri e sali dal prato al sole sopra la nebbia, tieni premuto e accendi il bruciatore.",
+      "colors": {
+        "bg": "#e8eef3",
+        "fg": "#12283c",
+        "accent": "#f86035"
+      },
+      "netlify": "altaquieta-concept",
+      "status": "live",
+      "siteId": "da095b42-1beb-4ae2-94d9-ad59cb8d81e8",
+      "url": "https://altaquieta-concept.netlify.app"
+    },
+    {
+      "slug": "presasicura",
+      "name": "PRESASICURA",
+      "sector": "sport",
+      "category": "palestra di arrampicata · concept",
+      "concept": "Scorri in giù e sali la parete insieme al climber, poi prova una via toccando le prese del colore giusto.",
+      "colors": {
+        "bg": "#eef0f1",
+        "fg": "#16181d",
+        "accent": "#ffd21f"
+      },
+      "netlify": "presasicura-concept",
+      "status": "live",
+      "siteId": "60d362aa-102b-4a34-bb75-b54bca27bb56",
+      "url": "https://presasicura-concept.netlify.app"
+    },
+    {
+      "slug": "dentechiaro",
+      "name": "STUDIO DENTECHIARO",
+      "sector": "health",
+      "category": "studio dentistico · concept",
+      "concept": "Uno studio dentistico coperto di schiuma: spazzola lo schermo, scopri il nome sui denti e segui la prima visita lungo una striscia di dentifricio.",
+      "colors": {
+        "bg": "#14a870",
+        "fg": "#07301f",
+        "accent": "#ff9cc2"
+      },
+      "netlify": "dentechiaro-concept",
+      "status": "live",
+      "siteId": "cd189a86-cccc-43d8-9e0e-1a3c3a64531d",
+      "url": "https://dentechiaro-concept.netlify.app"
+    },
+    {
+      "slug": "tendalucciola",
+      "name": "TENDALUCCIOLA",
+      "sector": "travel",
+      "category": "glamping · concept",
+      "concept": "Glamping in tende a campana con letti veri. La giornata passa scorrendo e, quando fa buio, sei tu ad accendere le lucciole.",
+      "colors": {
+        "bg": "#16351f",
+        "fg": "#fdfaf0",
+        "accent": "#ffb52e"
+      },
+      "netlify": "tendalucciola-concept",
+      "status": "live",
+      "siteId": "639761a9-2c1a-43df-9919-f0aa36652e7b",
+      "url": "https://tendalucciola-concept.netlify.app"
+    },
+    {
+      "slug": "soffiolento",
+      "name": "VETRERIA SOFFIOLENTO",
+      "sector": "glass",
+      "category": "vetreria artigiana · concept",
+      "concept": "Vasi, bicchieri e lampade in vetro soffiato. La bolla incandescente del nome cresce, si raffredda e diventa trasparente; poi si soffia il proprio vaso.",
+      "colors": {
+        "bg": "#eef2f2",
+        "fg": "#221b3a",
+        "accent": "#f4581c"
+      },
+      "netlify": "soffiolento-concept",
+      "status": "live",
+      "siteId": "4d231076-a2ee-4d3f-a69f-8d7797400b94",
+      "url": "https://soffiolento-concept.netlify.app"
+    },
+    {
+      "slug": "serrafiorita",
+      "name": "VIVAIO FIORAPERTO",
+      "sector": "garden",
+      "category": "vivaio e piante · concept",
+      "concept": "Un seme germoglia, cresce e sboccia a tutto schermo mentre scorri. Poi prendi l'annaffiatoio e fai fiorire tu l'aiuola.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0c2f1e",
+        "accent": "#2c47f0"
+      },
+      "netlify": "serrafiorita-concept",
+      "status": "live",
+      "siteId": "37e121d6-f32d-4031-b671-62073a5001b2",
+      "url": "https://serrafiorita-concept.netlify.app"
+    },
+    {
+      "slug": "bolleverde",
+      "name": "SAPONIFICIO BOLLEVERDE",
+      "sector": "beauty",
+      "category": "saponificio artigiano · concept",
+      "concept": "Saponi colorati all'olio d'oliva. Una bolla enorme si gonfia, scoppia e cambia colore alla pagina; poi le bolle le fai tu, e tre profumi diventano il tuo sapone.",
+      "colors": {
+        "bg": "#00804a",
+        "fg": "#ffffff",
+        "accent": "#ffd02e"
+      },
+      "netlify": "bolleverde-concept",
+      "status": "live",
+      "siteId": "b80dfe79-9307-4204-9fa5-4d3bcb3c4c02",
+      "url": "https://bolleverde-concept.netlify.app"
+    },
+    {
+      "slug": "criniera",
+      "name": "MANEGGIO CRINIERA",
+      "sector": "sport",
+      "category": "maneggio e scuola di equitazione · concept",
+      "concept": "Un cavallo bianco vero corre con il tuo scroll: piano va al passo, più svelto trotta, veloce galoppa. Scuola di equitazione, passeggiate e pensione per cavalli.",
+      "colors": {
+        "bg": "#f2602e",
+        "fg": "#0d2b33",
+        "accent": "#35b4c4"
+      },
+      "netlify": "criniera-concept",
+      "status": "live",
+      "siteId": "9eefef61-4b91-4ecc-bcbe-6dd10b810519",
+      "url": "https://criniera-concept.netlify.app"
+    },
+    {
+      "slug": "lumecera",
+      "name": "LUMECERA",
+      "sector": "candles",
+      "category": "candele artigianali · concept",
+      "concept": "Candele profumate, da tavola e su misura. Una candela grande quanto lo schermo si consuma mentre scorri, poi prendi un fiammifero e accendi la stanza.",
+      "colors": {
+        "bg": "#ea5b40",
+        "fg": "#4a1236",
+        "accent": "#27408f"
+      },
+      "netlify": "lumecera-concept",
+      "status": "live",
+      "siteId": "75c54e57-dcff-40a3-808d-930772097786",
+      "url": "https://lumecera-concept.netlify.app"
+    },
+    {
+      "slug": "scatolone",
+      "name": "TRASLOCHI SCATOLONE",
+      "sector": "services",
+      "category": "traslochi e deposito · concept",
+      "concept": "Uno scatolone si apre e dentro c'è una casa intera: scorrendo si svuota stanza per stanza. Poi si carica il camion con le proprie cose e si vede quanti metri cubi sono.",
+      "colors": {
+        "bg": "#2b3ae8",
+        "fg": "#ffffff",
+        "accent": "#ffd11a"
+      },
+      "netlify": "scatolone-concept",
+      "status": "live",
+      "siteId": "849ea4f8-1028-40f8-a33f-17336d7438d6",
+      "url": "https://scatolone-concept.netlify.app"
+    },
+    {
+      "slug": "passolegno",
+      "name": "PASSOLEGNO",
+      "sector": "home",
+      "category": "parquet e pavimenti in legno · concept",
+      "concept": "Le doghe volano dentro una stanza vera e si incastrano fino a fare il pavimento. Poi scegli legno, schema e parete, e lo posi tu.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#14213d",
+        "accent": "#ff7f66"
+      },
+      "netlify": "passolegno-concept",
+      "status": "live",
+      "siteId": "d1218def-75b9-4d46-8192-7a9bdef7de0a",
+      "url": "https://passolegno-concept.netlify.app"
+    },
+    {
+      "slug": "lattazzurra",
+      "name": "CONSERVE LATTAZZURRA",
+      "sector": "food",
+      "category": "conserve di pesce · concept",
+      "concept": "Un banco di alici nuota nello schermo e si sistema in fila nella latta. Arrotola il coperchio e guarda cosa c'è dentro.",
+      "colors": {
+        "bg": "#ff5b3a",
+        "fg": "#0b1a4a",
+        "accent": "#1677ff"
+      },
+      "netlify": "lattazzurra-concept",
+      "status": "live",
+      "siteId": "86638568-ff12-46d7-a7ce-69b55c3c0127",
+      "url": "https://lattazzurra-concept.netlify.app"
+    },
+    {
+      "slug": "teatrocorvino",
+      "name": "TEATRO CORVINO",
+      "sector": "culture",
+      "category": "teatro · concept",
+      "concept": "Tira il sipario di velluto e le scenografie cambiano davanti a te, una per spettacolo. Poi scegli la poltrona e guardi il palco da lì.",
+      "colors": {
+        "bg": "#1c2fe0",
+        "fg": "#ffc1dc",
+        "accent": "#ffcf2e"
+      },
+      "netlify": "teatrocorvino-concept",
+      "status": "live",
+      "siteId": "23301394-3af3-427c-9dd5-8b3e8effd998",
+      "url": "https://teatrocorvino-concept.netlify.app"
+    },
+    {
+      "slug": "bracecalda",
+      "name": "BRACECALDA STUFE",
+      "sector": "home",
+      "category": "stufe e caminetti · concept",
+      "concept": "Una finestra gelata, una stufa accesa: aggiungi un ceppo, apri l'aria e il ghiaccio si scioglie. Poi lo sportello si apre e si entra nel fuoco.",
+      "colors": {
+        "bg": "#d9e7ee",
+        "fg": "#1b1e25",
+        "accent": "#c7341a"
+      },
+      "netlify": "bracecalda-concept",
+      "status": "live",
+      "siteId": "9c7f9c4f-9581-4d3f-8212-331c568f971b",
+      "url": "https://bracecalda-concept.netlify.app"
+    },
+    {
+      "slug": "solelargo",
+      "name": "SOLELARGO",
+      "sector": "energy",
+      "category": "pannelli solari · concept",
+      "concept": "Pannelli solari per case, aziende e campi. Sposta il sole sul tetto e guarda quanta energia arriva.",
+      "colors": {
+        "bg": "#14172b",
+        "fg": "#ffffff",
+        "accent": "#ffd23c"
+      },
+      "netlify": "solelargo-concept",
+      "status": "live",
+      "siteId": "38a82363-9a7f-4140-820b-da29d6b188cc",
+      "url": "https://solelargo-concept.netlify.app"
+    },
+    {
+      "slug": "cordalunga",
+      "name": "LIUTERIA CORDALUNGA",
+      "sector": "music",
+      "category": "liuteria · concept",
+      "concept": "Un violino vero attraversa lo schermo: pizzichi le corde, suonano, e scorrendo lo scopri pezzo per pezzo. Violini, viole e violoncelli su misura, riparazioni e noleggio.",
+      "colors": {
+        "bg": "#17b9ae",
+        "fg": "#1d1233",
+        "accent": "#f5ec52"
+      },
+      "netlify": "cordalunga-concept",
+      "status": "live",
+      "siteId": "dd3c6fac-0042-4410-b531-e20eb84425f0",
+      "url": "https://cordalunga-concept.netlify.app"
+    },
+    {
+      "slug": "salidritto",
+      "name": "ASCENSORI SALIDRITTO",
+      "sector": "home",
+      "category": "ascensori e montascale · concept",
+      "concept": "Premi un piano o tira la cabina: le porte si aprono su una casa, un condominio, un hotel, un ospedale e una terrazza.",
+      "colors": {
+        "bg": "#d92b19",
+        "fg": "#ffffff",
+        "accent": "#ffc21c"
+      },
+      "netlify": "salidritto-concept",
+      "status": "live",
+      "siteId": "adde4b6d-21d8-45c2-b215-88778e3e60fd",
+      "url": "https://salidritto-concept.netlify.app"
+    },
+    {
+      "slug": "biancacava",
+      "name": "BIANCACAVA MARMI",
+      "sector": "marble",
+      "category": "marmi e pietre · concept",
+      "concept": "Un blocco esce dalla cava, si apre in lastre e diventa tavolo, lavabo, scala. Scegli tu dove tagliare e vedi il pezzo con le tue venature.",
+      "colors": {
+        "bg": "#222fd8",
+        "fg": "#f8f9fb",
+        "accent": "#ff5a1f"
+      },
+      "netlify": "biancacava-concept",
+      "status": "live",
+      "siteId": "b841e392-814c-4ef3-b997-985fb8dc72e6",
+      "url": "https://biancacava-concept.netlify.app"
+    },
+    {
+      "slug": "terramossa",
+      "name": "TERRAMOSSA CERAMICHE",
+      "sector": "home",
+      "category": "ceramica artigianale · concept",
+      "concept": "Il tornio gira con lo scroll, il vaso cresce sotto le mani e passa nello smalto. Poi scegli forma e colore e lo smalti tu.",
+      "colors": {
+        "bg": "#1f3ee0",
+        "fg": "#ffffff",
+        "accent": "#f6bd12"
+      },
+      "netlify": "terramossa-concept",
+      "status": "live",
+      "siteId": "1dca1ae9-34e8-4499-b884-04bfe19a6d4e",
+      "url": "https://terramossa-concept.netlify.app"
+    },
+    {
+      "slug": "filotagliente",
+      "name": "COLTELLERIA FILOTAGLIENTE",
+      "sector": "knives",
+      "category": "coltelli da cucina · concept",
+      "concept": "Un coltello vero attraversa lo schermo e taglia la pagina in due. Poi tocca a te: trascini la lama e la verdura si divide dove sei passato.",
+      "colors": {
+        "bg": "#ffc61a",
+        "fg": "#10381f",
+        "accent": "#d5ee8c"
+      },
+      "netlify": "filotagliente-concept",
+      "status": "live",
+      "siteId": "bd57369c-6c24-4723-bce2-8d3e1ea4248d",
+      "url": "https://filotagliente-concept.netlify.app"
+    },
+    {
+      "slug": "cartafitta",
+      "name": "LEGATORIA CARTAFITTA",
+      "sector": "bookbinding",
+      "category": "legatoria artigianale · concept",
+      "concept": "Un libro cucito a mano che si apre e si sfoglia: ogni doppia pagina è una sezione. Trascini l’angolo per voltare pagina e scegli tela, filo e carta del tuo quaderno.",
+      "colors": {
+        "bg": "#ffb08a",
+        "fg": "#151833",
+        "accent": "#a5e01e"
+      },
+      "netlify": "cartafitta-concept",
+      "status": "live",
+      "siteId": "2e9cd8fb-b145-47f1-9dfc-a81972832363",
+      "url": "https://cartafitta-concept.netlify.app"
+    },
+    {
+      "slug": "lucemorbida",
+      "name": "LUCEMORBIDA",
+      "sector": "lighting",
+      "category": "lampade e luce per la casa · concept",
+      "concept": "Lampade di ceramica pendono davanti a un muro lampone: tiri la cordicella, le sposti nella stanza e vedi dove cadono luce e ombre.",
+      "colors": {
+        "bg": "#a92a50",
+        "fg": "#fff1d6",
+        "accent": "#ffc23d"
+      },
+      "netlify": "lucemorbida-concept",
+      "status": "live",
+      "siteId": "d243744a-c6ff-45ec-a189-fb9e255f0ded",
+      "url": "https://lucemorbida-concept.netlify.app"
+    },
+    {
+      "slug": "nodofitto",
+      "name": "NODOFITTO TAPPETI",
+      "sector": "home",
+      "category": "tappeti annodati a mano · concept",
+      "concept": "Un tappeto annodato a mano si srotola fino a riempire lo schermo, poi si scende nel pelo e i nodi diventano un altro disegno. Lo pettini con il dito e ne annodi uno tu.",
+      "colors": {
+        "bg": "#ffc914",
+        "fg": "#17224a",
+        "accent": "#e0246f"
+      },
+      "netlify": "nodofitto-concept",
+      "status": "live",
+      "siteId": "ed367a54-ff0f-4cd5-a764-b73fdfeaee6a",
+      "url": "https://nodofitto-concept.netlify.app"
+    },
+    {
+      "slug": "montezucchero",
+      "name": "PASTICCERIA MONTEZUCCHERO",
+      "sector": "bakery",
+      "category": "torte su misura · concept",
+      "concept": "Torte su misura fotografate su fondi pieni: la torta si apre e mostra l’interno, poi scorre nella successiva. Componi la tua e vedi quante porzioni vengono.",
+      "colors": {
+        "bg": "#5e3a9b",
+        "fg": "#ffffff",
+        "accent": "#9a1230"
+      },
+      "netlify": "montezucchero-concept",
+      "status": "live",
+      "siteId": "2b9c93ee-13eb-4cdf-b481-303839cd129f",
+      "url": "https://montezucchero-concept.netlify.app"
+    },
+    {
+      "slug": "sordina",
+      "name": "SORDINA",
+      "sector": "audio",
+      "category": "cuffie · concept",
+      "concept": "Cuffie in 3D dello stesso colore dello sfondo. Tieni premuto: la strada tace, la linea del rumore si distende e lo schermo diventa scuro.",
+      "colors": {
+        "bg": "#ff5630",
+        "fg": "#170a06",
+        "accent": "#1c1512"
+      },
+      "netlify": "sordina-concept",
+      "status": "live",
+      "siteId": "dd3d4fc2-0665-499d-bfc0-51f06cf6de1a",
+      "url": "https://sordina-concept.netlify.app"
+    },
+    {
+      "slug": "corsia",
+      "name": "CORSIA",
+      "sector": "travel",
+      "category": "trolley da cabina · concept",
+      "concept": "Un trolley in 3D rotola attraverso cinque stanze di colore pieno: il confine tra due colori gli passa sopra e lo taglia a metà. Lo giri con un dito e si apre a libro.",
+      "colors": {
+        "bg": "#ffc21a",
+        "fg": "#12100c",
+        "accent": "#a9c4ff"
+      },
+      "netlify": "corsia-concept",
+      "status": "live",
+      "siteId": "667750e5-721a-429b-8fc1-390528ffd8ce",
+      "url": "https://corsia-concept.netlify.app"
+    },
+    {
+      "slug": "tintaunita",
+      "name": "TINTAUNITA",
+      "sector": "shoes",
+      "category": "sneaker di tela · concept",
+      "concept": "Una sneaker in 3D tinta come tutta la pagina. Trascini la linea in basso e scarpa e sfondo cambiano colore insieme, poi si smonta in cinque pezzi.",
+      "colors": {
+        "bg": "#ff9ec4",
+        "fg": "#1b0c14",
+        "accent": "#74cfe8"
+      },
+      "netlify": "tintaunita-concept",
+      "status": "live",
+      "siteId": "d32270c8-80cb-476a-afa4-92fca6da5ac6",
+      "url": "https://tintaunita-concept.netlify.app"
+    },
+    {
+      "slug": "timpano",
+      "name": "TIMPANO",
+      "sector": "audio",
+      "category": "auricolari · concept",
+      "concept": "Auricolari in 3D dello stesso colore della pagina. Il guscio si scioglie sotto il dito, una lama di luce lo toglie, gli undici pezzi si separano e si entra dal gommino fino alla membrana.",
+      "colors": {
+        "bg": "#06864f",
+        "fg": "#ffffff",
+        "accent": "#f3b877"
+      },
+      "netlify": "timpano-concept",
+      "siteId": "39a08283-549d-4024-8dcc-310e0ef43d84",
+      "url": "https://timpano-concept.netlify.app",
+      "status": "live"
+    },
+    {
+      "slug": "lastra",
+      "name": "LASTRA",
+      "sector": "tech",
+      "category": "telefono · concept",
+      "concept": "Un telefono in 3D dello stesso blu della pagina. Una lama di luce lo attraversa e lascia solo il disegno, poi si entra dall’obiettivo in un tunnel di circuiti fino al processore.",
+      "colors": {
+        "bg": "#1c3fdb",
+        "fg": "#ffffff",
+        "accent": "#6fe0ff"
+      },
+      "siteId": "ff8a8cd9-c097-4427-b839-017d526434d6",
+      "url": "https://lastra-concept.netlify.app",
+      "netlify": "lastra-concept",
+      "status": "live"
+    },
+    {
+      "slug": "rimbombo",
+      "name": "RIMBOMBO",
+      "sector": "audio",
+      "category": "cassa portatile · concept",
+      "concept": "Una cassa portatile arancione in un prato in 3D. I bassi si vedono: ogni colpo fa correre un’onda nell’erba, e un tocco ne fa partire un’altra. Poi la cassa si smonta in otto strati e si arriva a notte.",
+      "colors": {
+        "bg": "#1c7a3a",
+        "fg": "#ffffff",
+        "accent": "#ff6a1f"
+      },
+      "siteId": "8c48c959-8420-4661-bbb7-3d4e7e123ef0",
+      "url": "https://rimbombo-concept.netlify.app",
+      "netlify": "rimbombo-concept",
+      "status": "live"
+    },
+    {
+      "slug": "sorsata",
+      "name": "SORSATA",
+      "sector": "home",
+      "category": "borraccia · concept",
+      "concept": "Una borraccia in 3D cade da una sezione all’altra: sopra il confine è di un colore, sotto di un altro. Si apre per mostrare la doppia parete, si smonta in cinque pezzi e ci si scrive il nome.",
+      "colors": {
+        "bg": "#e2371c",
+        "fg": "#ffffff",
+        "accent": "#1b4fd6"
+      },
+      "siteId": "d8fc7cde-ffd8-4025-b6c6-5ec30f5804b9",
+      "url": "https://sorsata-concept.netlify.app",
+      "netlify": "sorsata-concept",
+      "status": "live"
+    },
+    {
+      "slug": "borbotta",
+      "name": "BORBOTTA",
+      "sector": "home",
+      "category": "macchina da caffè · concept",
+      "concept": "Una macchina da espresso gialla dentro una finestra che si allarga fino a riempire lo schermo. Gira, si avvicina al beccuccio e il caffè esce finché tieni premuto.",
+      "colors": {
+        "bg": "#1d1009",
+        "fg": "#fff6e6",
+        "accent": "#f5b80a"
+      },
+      "siteId": "87778910-b33f-4e21-bcac-c11d69c203d0",
+      "url": "https://borbotta-concept.netlify.app",
+      "netlify": "borbotta-concept",
+      "status": "live"
+    },
+    {
+      "slug": "quattrogambe",
+      "name": "QUATTROGAMBE",
+      "sector": "home",
+      "category": "sedia · concept",
+      "concept": "Una sedia stampata in un pezzo solo, in quattro colori. Le sedie volano davanti e dietro a una scritta che corre in orizzontale, poi cadono e si impilano: chi visita ne aggiunge altre.",
+      "colors": {
+        "bg": "#b9a4ff",
+        "fg": "#1b1040",
+        "accent": "#ff4a26"
+      },
+      "siteId": "1da4721d-2ed5-419a-8e7c-896f92ed3755",
+      "url": "https://quattrogambe-concept.netlify.app",
+      "netlify": "quattrogambe-concept",
+      "status": "live"
+    },
+    {
+      "slug": "albora",
+      "name": "ALBORA",
+      "sector": "home",
+      "category": "lampada da tavolo · concept",
+      "concept": "Si parte dal buio: della lampada si vede solo il filo di luce sul bordo. Si tira la cordicella e la stanza diventa rosa. Un cursore cambia intensità e calore, poi la lampada si apre.",
+      "colors": {
+        "bg": "#0c0509",
+        "fg": "#fff3f0",
+        "accent": "#ff8fa8"
+      },
+      "siteId": "19565f08-a75d-4fe7-be22-2b39e10f1022",
+      "url": "https://albora-concept.netlify.app",
+      "netlify": "albora-concept",
+      "status": "live"
+    },
+    {
+      "slug": "testadura",
+      "name": "TESTADURA",
+      "sector": "motori",
+      "category": "casco integrale · concept",
+      "concept": "Una testa liscia, senza volto. Dove passa il dito il casco si forma, liquido, e dopo un attimo si ritira. Scorrendo resta addosso, si gira, si alza la visiera e si apre negli strati.",
+      "colors": {
+        "bg": "#c6f135",
+        "fg": "#10130a",
+        "accent": "#6a35ff"
+      },
+      "siteId": "3ab85ee2-ac07-4c6a-8a3d-34d384d777cd",
+      "url": "https://testadura-concept.netlify.app",
+      "netlify": "testadura-concept",
+      "status": "live"
+    },
+    {
+      "slug": "veglia",
+      "name": "VEGLIA",
+      "sector": "tech",
+      "category": "anello smart · concept",
+      "concept": "Si parte in un corridoio buio con una porta di luce in fondo. Il nome si apre in due e la camera ci passa in mezzo, fino all’anello sul piedistallo. L’anello si apre e mostra i sensori; il cuore batte al ritmo che dà chi visita.",
+      "colors": {
+        "bg": "#2a0d08",
+        "fg": "#ffe9c9",
+        "accent": "#ffb84a"
+      },
+      "siteId": "d945928c-a469-416d-a9a3-04b57a970d21",
+      "url": "https://veglia-concept.netlify.app",
+      "netlify": "veglia-concept",
+      "status": "live"
+    },
+    {
+      "slug": "meriggio",
+      "name": "MERIGGIO",
+      "sector": "fashion",
+      "category": "occhiali da sole · concept",
+      "concept": "Cielo, dune e un paio di occhiali sospesi. All’apertura ogni pezzo arriva da una parte: le dune, la montatura, le lenti, le aste, le viti. Le lenti riflettono il deserto e il sole segue chi visita.",
+      "colors": {
+        "bg": "#6fc3ee",
+        "fg": "#1c1208",
+        "accent": "#ff6a2b"
+      },
+      "siteId": "ac731240-0145-44d8-b6e0-bc2103bb4043",
+      "url": "https://meriggio-concept.netlify.app",
+      "netlify": "meriggio-concept",
+      "status": "live"
+    },
+    {
+      "slug": "nerofumo",
+      "name": "NEROFUMO",
+      "sector": "tech",
+      "category": "macchina fotografica · concept",
+      "concept": "Una macchina a telemetro tutta nera, ferma nel fumo tra le braci. Il dito sposta il fumo, il tocco scatta: il flash accende la stanza per un attimo. Poi l’obiettivo si apre lente per lente.",
+      "colors": {
+        "bg": "#120b0a",
+        "fg": "#fff1e6",
+        "accent": "#ff5a1f"
+      },
+      "siteId": "1a72d54a-30c2-4c53-b71c-9b512d5faead",
+      "url": "https://nerofumo-concept.netlify.app",
+      "netlify": "nerofumo-concept",
       "status": "live"
     },
     {
@@ -558,16 +1751,6 @@
       "netlify": "legend-of-santa",
       "siteId": "2b78ba2e-5061-43d2-bf35-a3d38178a333",
       "url": "https://legend-of-santa.netlify.app",
-      "status": "live"
-    },
-    {
-      "slug": "tuffo-3d-concept",
-      "sector": "da-definire",
-      "name": "Tuffo",
-      "concept": "il tuffo nell'acqua (prototipo)",
-      "netlify": "tuffo-3d-concept",
-      "siteId": "0470e0cd-ccca-4e92-87c8-d24c8cdb66ca",
-      "url": "https://tuffo-3d-concept.netlify.app",
       "status": "live"
     },
     {

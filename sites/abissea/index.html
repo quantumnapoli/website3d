@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abissea | Acquario, dalla riva agli abissi</title>
+  <meta name="description" content="Abissea è l'acquario dove scendi dalla riva agli abissi, vasca dopo vasca: tartarughe, banchi di sardine, gorgonie e una sala al buio da esplorare con la torcia. Visite, scuole ed esperienze.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#04608f">
+  <meta property="og:title" content="Abissea, l'acquario dalla riva agli abissi">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="150.04" data-volume="0.16" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2301285a'/><path d='M12 22c7-6 13-6 20 0s13 6 20 0' fill='none' stroke='%23d9f3f2' stroke-width='4' stroke-linecap='round'/><circle cx='32' cy='43' r='6' fill='%23ff8a66'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <a class="salta" href="#percorso">Vai al contenuto</a>
+
+  <div class="carico" role="status" aria-label="Caricamento">
+    <svg class="carico__acqua" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V26C150 2 300 2 450 24s300 22 450 0 210-14 300 0v36z"/></svg>
+    <div class="carico__corpo"></div>
+    <p class="carico__testo"><span>Abissea</span><span>Si riempie la vasca <b>0</b>%</span></p>
+  </div>
+
+  <div class="film" aria-hidden="true">
+    <video id="film" muted playsinline preload="none"></video>
+    <i class="film__luce"></i><i class="film__velo"></i>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testata">
+    <a class="marchio" href="#riva" aria-label="Abissea, torna all'inizio">Abissea</a>
+    <nav class="menu" id="menu" aria-label="Principale">
+      <a href="#percorso">Il percorso</a>
+      <a href="#animali">Animali</a>
+      <a href="#abisso">L'abisso</a>
+      <a href="#visita">La visita</a>
+      <a href="#scuole">Scuole e famiglie</a>
+      <a href="#esperienze">Esperienze</a>
+    </nav>
+    <a class="btn btn--corallo testata__cta" href="#prenota">Prenota</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+  </header>
+
+  <aside class="prof" aria-label="Profondità">
+    <ol>
+      <li><a href="#riva" data-z="0">Riva</a></li>
+      <li><a href="#mare" data-z="1">Mare aperto</a></li>
+      <li><a href="#barriera" data-z="2">Barriera</a></li>
+      <li><a href="#abisso" data-z="3">Abisso</a></li>
+    </ol>
+    <span class="prof__asta" aria-hidden="true"><i></i></span>
+    <p class="prof__num" aria-hidden="true"><b>0</b> m</p>
+  </aside>
+
+  <main>
+    <!-- 1. RIVA: la prima schermata, video in scrub -->
+    <section class="hero" id="riva">
+      <div class="hero__testo">
+        <p class="hero__tipo">Acquario</p>
+        <h1>L'acquario dove scendi dalla riva agli abissi, vasca dopo vasca.</h1>
+        <p class="hero__sotto">Tartarughe, banchi di sardine, gorgonie e una sala al buio da esplorare con la torcia. Per famiglie, scuole e curiosi.</p>
+        <p class="hero__azioni"><a class="btn btn--corallo" href="#prenota">Prenota la visita</a><a class="btn btn--linea" href="#percorso">Guarda il percorso</a></p>
+      </div>
+    </section>
+
+    <!-- 2. IL PERCORSO: quattro ambienti, uno sotto l'altro -->
+    <section class="vasca vasca--riva" id="percorso">
+      <article class="vasca__testo">
+        <p class="vasca__quota">Prima vasca, da 0 a 10 metri</p>
+        <h2>Riva</h2>
+        <p>Si comincia appena sotto la superficie, dove il sole entra a raggi. Le tartarughe ti passano davanti all'altezza degli occhi, i pesci d'argento girano poco più in là.</p>
+        <dl><div><dt>Chi incontri</dt><dd>Tartaruga verde, sardine, occhiate</dd></div><div><dt>Come si guarda</dt><dd>Da una vetrata alta fino al soffitto</dd></div></dl>
+      </article>
+    </section>
+
+    <section class="vasca vasca--mare" id="mare">
+      <article class="vasca__testo">
+        <p class="vasca__quota">Seconda vasca, da 10 a 40 metri</p>
+        <h2>Mare aperto</h2>
+        <p>Intorno non c'è più nulla, solo blu. Le sardine si muovono come un corpo unico: si stringono quando si sentono minacciate, si allungano quando la strada è libera.</p>
+        <dl><div><dt>Chi incontri</dt><dd>Sardine, sugarelli, meduse quadrifoglio</dd></div><div><dt>Come si guarda</dt><dd>Da un tunnel trasparente, con il banco sopra la testa</dd></div></dl>
+      </article>
+    </section>
+
+    <section class="vasca vasca--barriera" id="barriera">
+      <article class="vasca__testo">
+        <p class="vasca__quota">Terza vasca, da 40 a 90 metri</p>
+        <h2>Barriera</h2>
+        <p>Una parete di gorgonie rosse e gialle, i coralli a ventaglio del Mediterraneo. Sembrano piante e sono colonie di piccoli animali che filtrano il plancton portato dalla corrente.</p>
+        <dl><div><dt>Chi incontri</dt><dd>Gorgonie, castagnole rosa, murene</dd></div><div><dt>Come si guarda</dt><dd>Da un balcone a metà parete, seduti</dd></div></dl>
+        <p class="vasca__gesto">A questa profondità il rosso sparisce. Passaci sopra con la luce: torna.</p>
+      </article>
+    </section>
+
+    <!-- 3. ANIMALI: schede -->
+    <section class="animali" id="animali">
+      <header class="animali__testa">
+        <h2>Gli animali del percorso</h2>
+        <p>Scegli un animale e leggi la sua scheda. I dati descrivono la specie in generale.</p>
+      </header>
+      <div class="schede">
+        <div class="schede__elenco" role="tablist" aria-label="Animali" aria-orientation="vertical"></div>
+        <div class="schede__vista">
+          <figure class="schede__foto" id="scheda" role="tabpanel" tabindex="0">
+            <img src="media/a-tartaruga.webp" alt="" width="960" height="1100" decoding="async">
+            <figcaption></figcaption>
+          </figure>
+          <div class="schede__dati"><h3></h3><p class="schede__lat"></p><p class="schede__txt"></p><dl></dl></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ABISSO: la torcia -->
+    <section class="abisso" id="abisso">
+      <div class="abisso__scena">
+        <div class="abisso__testo">
+          <p class="vasca__quota">Quarta vasca, oltre i 1.000 metri</p>
+          <h2>Abisso</h2>
+          <p>Qui il sole non arriva: la luce la fanno gli animali. Muovi la torcia per trovarli, premi per accenderli tutti.</p>
+        </div>
+        <p class="abisso__nome" aria-live="polite"></p>
+        <div class="abisso__comandi">
+          <div class="abisso__lista" role="group" aria-label="Punta la torcia su un animale"></div>
+          <button class="btn btn--luce" type="button" id="impulso">Accendi tutti</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RISALITA: le informazioni utili, sempre più in luce -->
+    <section class="nota" id="benessere">
+      <h2>Perché nell'abisso gli animali sono fatti di luce</h2>
+      <div>
+        <p>Gli animali delle grandi profondità vivono al freddo, al buio e sotto una pressione enorme. In vasca soffrirebbero. Per questo qui li ricostruiamo in una sala immersiva, a partire da ciò che le spedizioni scientifiche hanno filmato.</p>
+        <p>Nelle altre vasche valgono tre regole semplici: niente spettacoli con gli animali, niente contatto, luci basse e voci basse. Se un animale si nasconde, lo lasciamo in pace.</p>
+      </div>
+    </section>
+
+    <section class="visita" id="visita">
+      <header>
+        <h2>La visita è un'immersione, senza bagnarsi</h2>
+        <p>Si scende a piedi lungo una rampa continua e si risale in ascensore. Scegli il ritmo e guarda quanto tempo passi in ogni ambiente. Le durate sono un esempio.</p>
+      </header>
+      <div class="ritmo" role="radiogroup" aria-label="Ritmo della visita">
+        <label><input type="radio" name="ritmo" value="breve"><span>Breve</span></label>
+        <label><input type="radio" name="ritmo" value="classica" checked><span>Classica</span></label>
+        <label><input type="radio" name="ritmo" value="calma"><span>Con calma</span></label>
+      </div>
+      <figure class="profilo">
+        <svg viewBox="0 0 1200 430" role="img" aria-labelledby="profilo-t"><title id="profilo-t">Profilo della visita: si scende in quattro tappe e si risale</title>
+          <defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe0e2" stop-opacity=".55"/><stop offset="1" stop-color="#020f34" stop-opacity=".6"/></linearGradient></defs>
+          <g class="profilo__righe"></g><path class="profilo__area" fill="url(#gp)"/><path class="profilo__linea" fill="none"/><g class="profilo__punti"></g>
+        </svg>
+        <ol class="profilo__tappe"></ol>
+        <figcaption><b></b><span></span></figcaption>
+      </figure>
+      <div class="utili">
+        <div><h3>Come funziona</h3><p>Scegli giorno e fascia oraria. All'ingresso lasci zaini e giacche, prendi la torcia e scendi quando vuoi: non c'è un gruppo da seguire.</p></div>
+        <div><h3>Prima di partire</h3><p>Nella sala dell'abisso è buio e ci sono suoni bassi. Con bambini molto piccoli si può saltare e passare direttamente alla risalita.</p></div>
+        <div><h3>Passeggini e carrozzine</h3><p>La rampa non ha gradini e ogni ambiente ha una zona per fermarsi. L'ascensore collega tutti i livelli.</p></div>
+        <div><h3>Fotografie</h3><p>Si può fotografare ovunque, senza flash e senza luci accese. Nell'abisso la torcia è quella che ti diamo noi.</p></div>
+      </div>
+    </section>
+
+    <section class="scuole" id="scuole">
+      <header><h2>Scuole e famiglie</h2></header>
+      <div class="scuole__due">
+        <article>
+          <h3>Per le scuole</h3>
+          <p>Una guida accompagna la classe lungo il percorso e in aula si continua con un laboratorio, scelto in base all'età.</p>
+          <ul>
+            <li><b>Infanzia</b><span>Forme e colori: chi si nasconde nella barriera</span></li>
+            <li><b>Primaria</b><span>Chi mangia chi, dal plancton alla tartaruga</span></li>
+            <li><b>Secondaria di primo grado</b><span>Luce e pressione: cosa cambia scendendo</span></li>
+            <li><b>Secondaria di secondo grado</b><span>Plancton al microscopio e catena alimentare</span></li>
+          </ul>
+          <a class="btn btn--scuro" href="#prenota" data-scegli="Visita con la scuola">Chiedi una data per la classe</a>
+        </article>
+        <article>
+          <h3>Per le famiglie</h3>
+          <p>I bambini ricevono un taccuino da sub: a ogni vasca c'è un animale da trovare e un dettaglio da disegnare.</p>
+          <ul>
+            <li><b>Fino a 5 anni</b><span>Finestre basse e tappe corte</span></li>
+            <li><b>Da 6 a 10 anni</b><span>Taccuino e caccia agli animali con la torcia</span></li>
+            <li><b>Da 11 anni</b><span>Schede di riconoscimento, come un biologo</span></li>
+            <li><b>Feste di compleanno</b><span>Visita con guida e merenda, a gruppi</span></li>
+          </ul>
+          <a class="btn btn--scuro" href="#prenota" data-scegli="Visita al percorso">Prenota per la famiglia</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="esperienze" id="esperienze">
+      <header><h2>Esperienze oltre la visita</h2><p>Si aggiungono al percorso e si fanno in piccoli gruppi, sempre con una persona dello staff.</p></header>
+      <ul class="esp">
+        <li><button type="button" data-scegli="Dietro le vasche"><img src="media/e-dietro.webp" alt="La vetrata curva di una vasca vista di lato" loading="lazy" decoding="async"><span><b>Dietro le vasche</b><em>Filtri, cucina dei pesci e stanza delle analisi: come si tiene viva una vasca di mare.</em><i>Dagli 8 anni</i></span></button></li>
+        <li><button type="button" data-scegli="Notte in acquario"><img src="media/e-notte.webp" alt="Una medusa luminosa nel buio" loading="lazy" decoding="async"><span><b>Notte in acquario</b><em>Si cena, si spengono le luci e si dorme in sacco a pelo davanti al mare aperto.</em><i>Dai 7 anni, con un adulto</i></span></button></li>
+        <li><button type="button" data-scegli="Un'ora con il biologo"><img src="media/e-biologo.webp" alt="Un banco di sardine d'argento" loading="lazy" decoding="async"><span><b>Un'ora con il biologo</b><em>Si osserva una sola vasca, a lungo, e si impara a riconoscere i comportamenti.</em><i>Per tutti</i></span></button></li>
+        <li><button type="button" data-scegli="Fotografare sott'acqua"><img src="media/e-foto.webp" alt="Una tartaruga verde in controluce" loading="lazy" decoding="async"><span><b>Fotografare sott'acqua</b><em>Riflessi, vetri, soggetti che si muovono: prove pratiche prima dell'apertura.</em><i>Dai 14 anni, con la propria macchina</i></span></button></li>
+      </ul>
+    </section>
+
+    <section class="prenota" id="prenota">
+      <div class="prenota__testo">
+        <h2>Prenota la tua discesa</h2>
+        <p>Scegli cosa fare, quando e in quanti. È una prova: nessun dato viene inviato e nessun posto viene riservato.</p>
+      </div>
+      <form class="modulo" novalidate>
+        <label class="campo campo--largo"><span>Cosa vuoi fare</span>
+          <select name="cosa"><option>Visita al percorso</option><option>Visita con la scuola</option><option>Dietro le vasche</option><option>Notte in acquario</option><option>Un'ora con il biologo</option><option>Fotografare sott'acqua</option></select></label>
+        <label class="campo"><span>Giorno</span><input type="date" name="giorno" required aria-describedby="err"></label>
+        <label class="campo"><span>Fascia oraria</span><select name="ora"><option>Mattina</option><option>Primo pomeriggio</option><option>Tardo pomeriggio</option></select></label>
+        <div class="campo conta" role="group" aria-label="Adulti"><span>Adulti</span><div><button type="button" data-d="-1" aria-label="Un adulto in meno">−</button><output name="adulti">2</output><button type="button" data-d="1" aria-label="Un adulto in più">+</button></div></div>
+        <div class="campo conta" role="group" aria-label="Bambini e ragazzi"><span>Bambini e ragazzi</span><div><button type="button" data-d="-1" aria-label="Un bambino in meno">−</button><output name="bambini">1</output><button type="button" data-d="1" aria-label="Un bambino in più">+</button></div></div>
+        <p class="modulo__err" id="err" role="alert"></p>
+        <button class="btn btn--corallo" type="submit">Vedi il riepilogo</button>
+      </form>
+      <div class="riepilogo" tabindex="-1" hidden><p class="riepilogo__a"></p><p class="riepilogo__b"></p><p>Era una prova: non abbiamo inviato né salvato nulla.</p><button class="btn btn--scuro" type="button">Modifica</button></div>
+    </section>
+
+    <!-- 6. IN SUPERFICIE: lo stesso video, all'indietro -->
+    <section class="superficie" id="superficie">
+      <div class="superficie__testo">
+        <h2>Di nuovo in superficie.</h2>
+        <p>Quattro vasche, un solo percorso in discesa. Quando vuoi, si torna giù.</p>
+        <p><a class="btn btn--corallo" href="#prenota">Prenota la visita</a><a class="btn btn--linea" href="#riva">Scendi ancora</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="piede__marchio" aria-hidden="true">Abissea</p>
+    <nav aria-label="Piè di pagina"><a href="#percorso">Il percorso</a><a href="#animali">Animali</a><a href="#abisso">L'abisso</a><a href="#benessere">Benessere animale</a><a href="#visita">La visita</a><a href="#scuole">Scuole e famiglie</a><a href="#esperienze">Esperienze</a><a href="#prenota">Prenota</a></nav>
+    <div class="concept-note">Abissea è un marchio di fantasia creato per un concept dimostrativo. Vasche, servizi e durate sono esempi. Musica ed effetti sonori con licenza Envato Elements.</div>
+  </footer>
+</body>
+</html>

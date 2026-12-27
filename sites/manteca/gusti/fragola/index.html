@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gelato alla fragola, Manteca gelateria artigianale</title>
+  <meta name="description" content="Sorbetto di fragole mature, zucchero e limone. Senza latte. Un gusto di Manteca, gelateria artigianale (sito dimostrativo).">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6b7c1">
+  <meta property="og:title" content="Gelato alla fragola, Manteca gelateria artigianale">
+  <meta property="og:image" content="../../media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f4ead8'/><circle cx='32' cy='23' r='15' fill='%23d92f47'/><path d='M17 28h30L32 60z' fill='%23d9a05b'/></svg>">
+  <link rel="preload" href="../../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../_shared/engine/base.css">
+  <link rel="stylesheet" href="../../style.css">
+  <noscript><style>.loader{display:none}</style></noscript>
+  <script src="../../_shared/vendor/gsap.min.js" defer></script>
+  <script src="../../_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../../_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="../../main.js"></script>
+</head>
+<body data-pagina="gusto" data-gusto="fragola">
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <p class="loader__nome">manteca</p>
+    <p class="loader__msg">Gelateria artigianale</p>
+    <div class="loader__bar"><i id="ldBar"></i></div>
+  </div>
+
+  <!-- onda di gelato (WebGL): #gl sta tra lo sfondo e i contenuti, #velo sopra tutto nei passaggi di pagina -->
+  <canvas id="gl" class="onda" aria-hidden="true"></canvas>
+  <canvas id="velo" class="onda" aria-hidden="true"></canvas>
+  <div id="volo" aria-hidden="true"></div>
+  <p class="sr-only" id="annuncio" aria-live="polite"></p>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="../../" data-inizio aria-label="Manteca, gelateria artigianale: pagina iniziale"><b>manteca</b><span>Gelateria artigianale</span></a>
+    <button class="nav__menu" id="menu" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav class="nav__voci" id="voci" aria-label="Menu principale">
+      <a href="../../#gusti">I gusti</a>
+      <a href="../../#come">Come lo facciamo</a>
+      <a href="../../#formati">Cono, coppetta, vaschetta</a>
+      <a class="nav__cta" href="../../#dove">Vieni a trovarci</a>
+    </nav>
+  </header>
+
+  <div id="vista">
+    <main id="contenuto" class="scheda" style="--bg:#f6b7c1;--ink:#4a1220;--word:#d92f47;--forte:#8f1d30">
+      <div class="gbin" id="gbin">
+        <div class="gbin__fermo">
+          <p class="gparola" id="gparola" aria-hidden="true">FRAGOLA</p>
+          <div class="ginizio" id="ginizio">
+            <p class="gusto__mese">Aprile<span>Sorbetto</span></p>
+            <h1 tabindex="-1">Gelato alla fragola</h1>
+            <p>Sorbetto di fragole mature, zucchero e limone. Senza latte.</p>
+            <a class="link" href="#fatto">Com’è fatto <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+          </div>
+          <div class="gcono" id="gcono" aria-hidden="true"><img class="" src="../../media/cono-fragola.webp" width="643" height="1400" alt="" decoding="async"></div>
+          <section class="esploso" id="esploso" aria-labelledby="tFatto">
+            <h2 id="tFatto">Com’è fatto</h2>
+            <svg class="esploso__fili" id="fili" aria-hidden="true"><g><path/><circle r="5"/></g><g><path/><circle r="5"/></g><g><path/><circle r="5"/></g><g><path/><circle r="5"/></g></svg>
+            <ul>
+              <li class="parte parte--0" data-px="0.3" data-py="0.1"><img src="../../media/i-fragola-meta.webp" alt=""><b>Fragole fresche</b><span>tagliate al momento</span></li>
+              <li class="parte parte--1" data-px="0.78" data-py="0.4"><img src="../../media/i-fragola.webp" alt=""><b>Salsa di fragole</b><span>versata alla fine</span></li>
+              <li class="parte parte--2" data-px="0.2" data-py="0.26"><img src="../../media/i-fragola.webp" alt=""><b>Sorbetto</b><span>fragole, zucchero, limone, acqua</span></li>
+              <li class="parte parte--3" data-px="0.6" data-py="0.66"><b>Cialda classica</b><span>croccante e poco dolce</span></li>
+            </ul>
+          </section>
+        </div>
+        <span class="ancora" id="fatto"></span>
+      </div>
+
+      <section class="momento" aria-labelledby="tMomento">
+        <div class="momento__fermo">
+          <div class="momento__testo">
+            <h2 id="tMomento">Prima si taglia la fragola</h2>
+            <p>Le fragole si tagliano a metà, si frullano crude e finiscono nel mantecatore lo stesso giorno. Il colore è quello del frutto, non si aggiunge altro.</p>
+          </div>
+          <div class="momento__scena" id="momento" data-tipo="fragola" aria-hidden="true"><div class="mo mo--taglio"><img class="mo__intera" src="../../media/i-fragola.webp" alt=""><img class="mo__a" src="../../media/i-fragola-meta.webp" alt=""><img class="mo__b" src="../../media/i-fragola-meta.webp" alt=""><i class="mo__lama"></i></div></div>
+        </div>
+      </section>
+
+      <section class="sapore">
+        <svg class="cola" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" style="color:#f6b7c1"><path fill="currentColor" d="M0 0H1200V22C1186 24 1180 30 1170 30 1156 30 1152 20 1138 22 1122 25 1126 58 1110 58 1095 58 1099 26 1082 23 1052 17 1032 32 1002 30 984 29 986 44 972 44 958 44 960 27 940 25 912 22 902 36 884 36 868 36 872 78 854 78 836 78 842 32 822 28 790 21 772 34 742 32 726 31 728 50 714 50 700 50 703 28 684 26 650 22 630 36 602 34 584 33 588 66 570 66 553 66 558 30 538 27 508 22 490 34 462 32 446 31 446 42 434 42 421 42 424 27 404 25 372 21 356 36 330 35 312 34 318 72 300 72 283 72 288 31 268 28 236 23 220 33 194 32 178 31 182 52 168 52 154 52 158 28 138 26 106 22 92 34 66 33 50 32 52 46 40 46 28 46 30 26 0 24Z"/></svg>
+        <div class="sapore__due">
+          <div>
+            <h2>Che sapore ha</h2>
+            <ul class="sapore__lista"><li>Fresco</li><li>Dolce e un po’ acidulo</li><li>Con pezzi di frutta</li></ul>
+          </div>
+          <dl class="dati">
+            <div><dt>Quando</dt><dd>Aprile</dd></div>
+            <div><dt>Tipo</dt><dd>Sorbetto, senza latte</dd></div>
+            <div><dt>Ingredienti</dt><dd>Fragole, Zucchero, Limone, Acqua</dd></div>
+            <div><dt>Il nostro cono</dt><dd>Cialda classica, fragole fresche e salsa di fragole</dd></div>
+            <div><dt>Allergeni</dt><dd>Nessuno tra gli ingredienti elencati per il gelato. <small>Esempio dimostrativo, ricavato solo dagli ingredienti scritti qui. Per la cialda e le salse chiedi sempre al banco.</small></dd></div>
+          </dl>
+        </div>
+        <h2 class="con__t">Sta bene con</h2>
+        <div class="con">
+          <a class="carta carta--larga" href="../fondente/" data-k="fondente" style="--bg:#cfe0ee;--ink:#1d130f">
+            <span class="carta__gelato" style="background-image:url(../../media/macro-fondente.webp)"></span>
+            <img class="carta__cono" src="../../media/cono-fondente.webp" width="535" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Cioccolato fondente</b><small>Il cioccolato amaro bilancia il dolce della fragola.</small></span>
+          </a>
+          <a class="carta carta--larga" href="../menta/" data-k="menta" style="--bg:#bfe0c6;--ink:#12331f">
+            <span class="carta__gelato" style="background-image:url(../../media/macro-menta.webp)"></span>
+            <img class="carta__cono" src="../../media/cono-menta.webp" width="570" height="1400" alt="" decoding="async" loading="lazy">
+            <span class="carta__nome"><b>Menta fresca</b><small>Due gusti freschi, uno di frutta e uno di latte.</small></span>
+          </a>
+        </div>
+      </section>
+
+      <nav class="altri" aria-label="Altri gusti">
+        <a class="altro altro--pre" href="../fondente/" data-k="fondente" style="--bg:#cfe0ee;--ink:#1d130f"><span>Gusto precedente</span><b>Cioccolato fondente</b><img class="" src="../../media/cono-fondente.webp" width="535" height="1400" alt="" decoding="async" loading="lazy"></a>
+        <a class="altro altro--suc" href="../albicocca/" data-k="albicocca" style="--bg:#f7a548;--ink:#3b1504"><span>Gusto successivo</span><b>Albicocca</b><img class="" src="../../media/cono-albicocca.webp" width="609" height="1400" alt="" decoding="async" loading="lazy"></a>
+        <a class="altri__tutti" href="../../#vetrina">Tutti i gusti</a>
+      </nav>
+    </main>
+    <footer class="foot"><p class="concept-note">Sito dimostrativo: Manteca è una gelateria di fantasia. Gusti, ingredienti e allergeni sono esempi. Le immagini di coni e ingredienti sono generate, non sono foto di prodotti in vendita. Font Fraunces e Manrope (SIL Open Font License).</p></footer>
+  </div>
+</body>
+</html>

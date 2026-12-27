@@ -40,6 +40,9 @@ Concept: [`docs/CONCEPTS.md`](docs/CONCEPTS.md).
 - **Higgsfield**: immagini e video generati con AI, ottimizzati in `sites/<slug>/media/`.
 - **Higgsfield**, modello video di default **MAGI-2** (`magi_2`): video in **piano sequenza** (nessun taglio o dissolvenza)
   e senza testo nei frame. Li genera il subagente `regista-video` (`.claude/agents/`).
+- **Musica e suoni**: si prendono da **Envato Elements** tramite il suo MCP (`search` con `item_type` `music` o `sound-effects`,
+  poi `download_stock_item` con la licenza del progetto). Devono essere royalty-free (liberi dai diritti) e con licenza registrata;
+  non si generano con l'AI (ElevenLabs, Higgsfield o altri).
 - HTML/CSS/JS statici, senza build: Netlify pubblica la cartella così com'è.
 
 ## Strumenti di design (skill per Claude Code)

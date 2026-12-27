@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apicoltura Cerachiara: miele in vasetto e arnie da adottare</title>
+  <meta name="description" content="Apicoltura Cerachiara: miele di trifoglio, lavanda, millefiori e melata. Vendita in vasetto, adozione di un’arnia e visite in apiario.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#cdc5f1">
+  <meta property="og:title" content="Apicoltura Cerachiara: miele in vasetto e arnie da adottare">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23cdc5f1'/><path d='M14 8h36c0 12-11 12-11 24v12a7 7 0 0 1-14 0V32C25 20 14 20 14 8z' fill='%23d9790c'/></svg>">
+  <link rel="preload" href="fonts/belleza.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#mieli">Vai ai mieli</a>
+  <header class="testa">
+    <a class="marchio" href="#cima" aria-label="Apicoltura Cerachiara, torna all’inizio"><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M0 0h36c0 12-11 12-11 24v9a7 7 0 0 1-14 0v-9C11 12 0 12 0 0z" fill="currentColor"/></svg><span>Apicoltura Cerachiara</span></a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </header>
+  <nav class="menu" id="menu" aria-label="Menu"><a href="#mieli">I mieli</a><a href="#cola">Fallo colare</a><a href="#adotta">Adotta un’arnia</a><a href="#domande">Domande</a><a href="#contatti">Contatti</a></nav>
+
+  <main id="cima">
+    <section class="viaggio" id="viaggio" aria-label="Apicoltura Cerachiara">
+      <div class="palco">
+        <canvas class="arnia" id="arnia" aria-hidden="true"></canvas>
+        <canvas class="miele" id="miele" aria-hidden="true"></canvas>
+        <picture class="fisso"><source media="(max-aspect-ratio: 19/20)" srcset="media/fermo-p.webp"><img src="media/fermo.webp" alt="Un cucchiaio di legno da cui cola miele ambrato, davanti al nome Cerachiara" width="1440" height="810"></picture>
+        <div class="fiori" id="fiori" aria-hidden="true">
+          <img class="f lav" src="media/lavanda.webp" alt="" width="262" height="1300"><img class="f fio" src="media/fiordaliso.webp" alt="" width="620" height="615"><img class="f tri" src="media/trifoglio.webp" alt="" width="589" height="1200"><img class="f fog" src="media/foglia.webp" alt="" width="680" height="596"><img class="f fi2" src="media/fiordaliso.webp" alt="" width="620" height="615">
+        </div>
+        <div class="apre" id="apre">
+          <h1><span>Apicoltura</span> <span class="grande">Cerachiara</span></h1>
+          <div class="dice"><p>Miele di trifoglio, lavanda, millefiori e melata dai nostri alveari. Lo compri in vasetto, oppure adotti un’arnia e ricevi il suo.</p>
+          <div class="azioni"><a class="bt" href="#mieli">Scegli il miele</a><a class="bt due" href="#adotta">Adotta un’arnia</a></div></div>
+        </div>
+        <div class="testi" id="testi">
+          <article class="dentro"><h2>Ogni fioritura fa un miele diverso.</h2><p>Spostiamo le arnie dove sta fiorendo e raccogliamo un miele alla volta. Cambiano il colore, il profumo e quanto scorre.</p></article>
+          <img class="fisso" src="media/telaio-pieno.webp" alt="Un telaino di legno con il favo pieno di miele e chiuso dalla cera" width="2048" height="670" loading="lazy">
+          <article><h2>Si alza il coperchio</h2><p>In basso vive la famiglia. Nella cassetta colorata, sopra, le api mettono la scorta di miele.</p></article>
+          <article><h2>Escono i telaini</h2><p>Sono cornici di legno. Dentro, le api costruiscono il favo con la loro cera, celletta per celletta.</p></article>
+          <article class="sotto"><h2>Le celle si riempiono</h2><p>Le api portano il nettare, lo asciugano battendo le ali e lo trasformano in miele.</p></article>
+          <article class="cera"><h2>La cera lo chiude</h2><p>Quando il miele è maturo, le api tappano la cella. Solo allora prendiamo il telaino, e una parte resta a loro.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="mieli" id="mieli" aria-labelledby="mieliT">
+      <div class="binario" id="binario">
+        <div class="primo"><h2 id="mieliT">Quattro mieli, in vasetto da 250 grammi</h2><p>Si distinguono già dal colore. Li invasiamo a freddo, uno per fioritura.</p></div>
+      </div>
+    </section>
+
+    <section class="cola" id="cola" aria-labelledby="colaT">
+      <div class="cola__p">
+        <canvas id="versatoio" aria-hidden="true"></canvas>
+        <img class="fisso" src="media/fermo2.webp" alt="Il cucchiaio di legno sopra un vasetto pieno di miele" width="1440" height="810" loading="lazy">
+        <div class="chiuso" id="chiuso" aria-hidden="true"><img class="tappo" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img class="carta" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div>
+        <div class="cola__t"><h2 id="colaT">Fallo colare</h2><p>Scegli un miele e tieni premuto finché il vasetto è pieno. Vedrai che non scorrono tutti allo stesso modo.</p>
+          <div class="scelta" id="scelta" role="radiogroup" aria-label="Scegli il miele"></div></div>
+        <button class="presa" id="presa" type="button" aria-label="Tieni premuto per versare il miele"></button>
+        <div class="cola__b"><p id="esito" role="status"></p><button class="bt" id="versa" type="button"><i aria-hidden="true"></i><span>Tieni premuto</span></button></div>
+      </div>
+    </section>
+
+    <section class="adotta" id="adotta" aria-labelledby="adottaT">
+      <video class="colata" src="media/colata.mp4" poster="media/colata.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <div class="adotta__g">
+        <div class="casetta"><img id="casetta" src="media/arnia-7fa765.webp" alt="Un’arnia di legno bianca con la cassetta del miele colorata" width="960" height="960" loading="lazy"><b id="targa" aria-hidden="true"><span>Il tuo nome</span></b></div>
+        <form class="modulo" id="modulo" novalidate>
+          <h2 id="adottaT">Adotta un’arnia</h2>
+          <p>Per una stagione l’arnia porta il tuo nome. Noi curiamo le api, tu ricevi il miele che hanno fatto.</p>
+          <label for="nome">Nome sulla targhetta</label><input id="nome" name="nome" maxlength="16" autocomplete="off" placeholder="Il tuo nome">
+          <fieldset><legend>Colore della cassetta</legend><div class="tinte" id="tinte"></div></fieldset>
+          <button class="bt" type="submit">Adotta questa arnia</button><p class="nota" id="notaA" role="status"></p>
+        </form>
+        <ul class="ricevi"><li>Il miele raccolto dalla tua arnia, in vasetti con il tuo nome</li><li>Una foto a ogni fioritura, per vedere come cresce la famiglia</li><li>Una visita in apiario, con tuta e guanti per tutti</li></ul>
+      </div>
+    </section>
+
+    <section class="domande" id="domande" aria-labelledby="domandeT">
+      <h2 id="domandeT">Prima di aprire il vasetto</h2>
+      <div class="elenco">
+        <details open><summary>Perché il miele si indurisce?</summary><p>Cristallizza: è naturale e non è un difetto. Trifoglio e lavanda lo fanno presto, la melata resta liquida a lungo.</p></details>
+        <details><summary>Come torna liquido?</summary><p>Metti il vasetto chiuso in acqua tiepida, sotto i 40 gradi, e aspetta. Niente fornello diretto e niente microonde: il calore rovina il profumo.</p></details>
+        <details><summary>Dove si conserva?</summary><p>In dispensa, ben chiuso e lontano dalla luce. Il frigorifero non serve.</p></details>
+        <details><summary>Che cos’è la melata?</summary><p>Un miele che non nasce dai fiori. Le api raccolgono la linfa zuccherina che certi insetti lasciano su foglie e rami, nel bosco.</p></details>
+        <details><summary>Lo possono mangiare tutti?</summary><p>No: il miele non va dato ai bambini sotto i 12 mesi. Chi ha allergie o segue una dieta chieda al proprio medico.</p></details>
+      </div>
+      <img class="mg" src="media/margherite.webp" alt="" width="746" height="1100" loading="lazy">
+    </section>
+  </main>
+
+  <footer class="fine" id="contatti">
+    <video class="colata" src="media/colata.mp4" poster="media/colata.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <div class="fine__g">
+      <h2>Scrivi all’apicoltura</h2>
+      <form id="scrivi" novalidate>
+        <label for="cosa">Mi interessa</label><select id="cosa"><option>Miele in vasetto</option><option>Adottare un’arnia</option><option>Una visita in apiario</option><option>Miele per negozi e ristoranti</option></select>
+        <label for="mail">La tua email</label><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it">
+        <label for="msg">Messaggio</label><textarea id="msg" rows="3"></textarea>
+        <button class="bt" type="submit">Prova l’invio</button><p class="nota" id="notaC" role="status"></p>
+      </form>
+    </div>
+    <p class="insegna" aria-hidden="true">Cerachiara</p>
+    <p class="concept-note">Sito dimostrativo. Apicoltura Cerachiara è un marchio di fantasia: mieli, adozione e visite sono esempi, prezzi, indirizzo e telefono si aggiungono con l’azienda. I moduli non inviano nessun dato. Fotografie e ripresa: Envato Elements. Arnia e vasetti: immagini create al computer.</p>
+  </footer>
+</body>
+</html>

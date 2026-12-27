@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Presasicura: palestra di arrampicata, boulder, corda e corsi</title>
+  <meta name="description" content="Presasicura è una palestra di arrampicata al coperto: boulder, vie con la corda, corsi per bambini e adulti, prima volta con istruttore e noleggio dell'attrezzatura.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1743c6">
+  <meta property="og:title" content="Presasicura, palestra di arrampicata">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="media/segno.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/g/00.webp" as="image" media="(min-width: 761px)">
+  <link rel="preload" href="media/p/00.webp" as="image" media="(max-width: 760px)">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#pareti">Vai ai contenuti</a>
+
+  <main id="parete">
+    <div id="mondo">
+
+      <!-- a terra -->
+      <section class="piano terra" id="terra" aria-label="Presasicura, palestra di arrampicata">
+        <div class="ripresa">
+          <picture>
+            <source media="(max-width: 760px)" srcset="media/p/00.webp">
+            <img src="media/g/00.webp" width="1600" height="900" alt="Un uomo arrampica su una parete chiara con grandi prese rosse, blu, verdi e gialle" fetchpriority="high">
+          </picture>
+          <canvas id="film" aria-hidden="true"></canvas>
+        </div>
+        <div class="pannello">
+          <h1><span>Presasicura</span></h1>
+          <div class="frase">
+            <p>Palestra di arrampicata al coperto: boulder, vie con la corda e corsi per bambini e adulti.</p>
+            <a class="cart" href="#prima">È la mia prima volta</a>
+            <a class="filo" href="#via">Prova una via qui</a>
+          </div>
+        </div>
+          <ol class="dida">
+            <li><span>Ogni via ha un colore.</span></li>
+            <li><span>Usi solo le prese di quel colore.</span></li>
+            <li><span>Tocchi l'ultima con due mani, e la via è tua.</span></li>
+          </ol>
+      </section>
+
+      <!-- boulder e corda -->
+      <section class="piano pareti" id="pareti" aria-labelledby="t-pareti">
+        <div class="fondo"></div>
+        <div class="dentro">
+          <h2 id="t-pareti">Boulder o corda?</h2>
+          <div class="meta boulder">
+            <h3><button type="button" data-lato="boulder" aria-pressed="false">Boulder</button></h3>
+            <p>Pareti basse e passaggi brevi. Sali senza corda, sotto hai un materasso spesso e scendi con i piedi quando vuoi.</p>
+            <dl><div><dt>Ti serve</dt><dd>Scarpette e magnesite</dd></div><div><dt>Vieni</dt><dd>Anche da solo</dd></div></dl>
+          </div>
+          <div class="meta corda">
+            <h3><button type="button" data-lato="corda" aria-pressed="false">Corda</button></h3>
+            <p>Vie alte, dal materasso al soffitto. Hai l'imbrago e un compagno a terra che tiene la corda e ti cala quando arrivi.</p>
+            <dl><div><dt>Ti serve</dt><dd>Imbrago, scarpette, freno</dd></div><div><dt>Vieni</dt><dd>In due, o con un corso</dd></div></dl>
+          </div>
+          <div class="foto-corda"><img src="media/soffitto.webp" width="1480" height="1080" alt="La parte alta della parete, sotto le travi del soffitto" loading="lazy"></div>
+          <i class="fune" aria-hidden="true"></i>
+          <img class="mega" src="media/prese/rossa.webp" alt="" width="1000" height="846" loading="lazy">
+        </div>
+      </section>
+
+      <!-- il gesto -->
+      <section class="piano via" id="via" aria-labelledby="t-via">
+        <div class="fondo"></div>
+        <div class="dentro">
+          <div class="guida">
+            <h2 id="t-via">Prova una via</h2>
+            <p class="regola">Scegli un colore e tocca le sue prese una dopo l'altra, dal basso fino in cima.</p>
+            <div class="scelta" role="group" aria-label="Scegli la via">
+              <button type="button" data-via="gialla" aria-pressed="true"><b>Gialla</b><span>facile</span></button>
+              <button type="button" data-via="verde" aria-pressed="false"><b>Verde</b><span>media</span></button>
+              <button type="button" data-via="rossa" aria-pressed="false"><b>Rossa</b><span>difficile</span></button>
+            </div>
+            <p class="voce" id="voce" role="status" aria-live="polite">Parti dalla presa gialla più in basso.</p>
+            <div class="braccia" hidden><span>Forza nelle braccia</span><i><b></b></i></div>
+            <button type="button" class="filo" id="rifai">Torna giù e ricomincia</button>
+          </div>
+          <div class="muro" id="muro" role="group" aria-label="Parete con le prese. Con la tastiera usa le frecce per spostarti e Invio per prendere."></div>
+          <figure class="specchio"><canvas id="specchio" width="560" height="760" aria-hidden="true"></canvas><figcaption>Ogni presa giusta lo fa salire.</figcaption></figure>
+        </div>
+      </section>
+
+      <!-- corsi -->
+      <section class="piano corsi" id="corsi" aria-labelledby="t-corsi" data-chi="bambini">
+        <div class="fondo"></div>
+        <div class="dentro">
+          <picture class="foto bimba"><source media="(max-width: 760px)" srcset="media/corsi-p.webp"><img src="media/corsi.webp" width="1500" height="1525" alt="Una bambina di spalle sale su una parete rossa con prese colorate" loading="lazy"></picture>
+          <div class="foto grande"><img src="media/adulti.webp" width="1500" height="844" alt="Un arrampicatore adulto allunga il braccio verso una presa verde" loading="lazy"></div>
+          <div class="testo">
+            <h2 id="t-corsi">Corsi per</h2>
+            <div class="chi" role="group" aria-label="Scegli il corso"><button type="button" data-chi="bambini" aria-pressed="true">bambini</button><button type="button" data-chi="adulti" aria-pressed="false">adulti</button></div>
+            <div class="corso" data-di="bambini">
+              <p>Si impara giocando: equilibrio, fiducia, ascolto del compagno. Gruppi piccoli divisi per età, sempre con un istruttore sul materasso.</p>
+              <ul><li><b>Gioco in parete</b> dai 5 ai 7 anni</li><li><b>Prime vie</b> dagli 8 agli 11 anni</li><li><b>Squadra ragazzi</b> dai 12 ai 17 anni</li></ul>
+            </div>
+            <div class="corso" data-di="adulti" hidden>
+              <p>Dalla prima presa alla prima via da capocordata. Si lavora su piedi, respiro e sicurezza, poi sulla forza.</p>
+              <ul><li><b>Boulder da zero</b> per chi non ha mai provato</li><li><b>Corda e sicurezza</b> per imparare ad assicurare</li><li><b>Tecnica</b> per chi è fermo sullo stesso grado</li></ul>
+            </div>
+            <p class="nota">Età e gruppi sono di esempio.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- prima volta -->
+      <section class="piano prima" id="prima" aria-labelledby="t-prima">
+        <div class="fondo"></div>
+        <div class="dentro">
+          <div class="capo"><h2 id="t-prima">La tua prima volta</h2><p>Non serve essere forti né allenati. Si legge come una via: dal basso.</p></div>
+          <svg class="corda-via" aria-hidden="true" preserveAspectRatio="none"><path class="om"/><path class="c1"/><path class="c2"/></svg>
+          <ol class="passi">
+            <li><img src="media/prese/verde.webp" alt="" width="380" height="357"><div><h3>Ti registri</h3><p>Al banco lasci i dati e ci dici se hai già provato.</p></div></li>
+            <li><img src="media/prese/f-rosso2.webp" alt="" width="300" height="340"><div><h3>Metti le scarpette</h3><p>Devono stare strette, senza fare male.</p></div></li>
+            <li><img src="media/prese/arco-blu.webp" alt="" width="380" height="369"><div><h3>Impari a cadere</h3><p>Dieci minuti di riscaldamento sul materasso.</p></div></li>
+            <li><img src="media/prese/arancio.webp" alt="" width="300" height="400"><div><h3>Sali le vie facili</h3><p>Con un istruttore accanto che ti dice dove mettere i piedi.</p></div></li>
+            <li><img src="media/prese/f-viola.webp" alt="" width="300" height="360"><div><h3>Ti riposi e riprovi</h3><p>Le braccia si stancano presto: è normale.</p></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- noleggio -->
+      <section class="piano noleggio" id="noleggio" aria-labelledby="t-noleggio" data-per="corda">
+        <div class="fondo"></div>
+        <div class="dentro">
+          <picture class="foto scarpe"><source media="(max-width: 760px)" srcset="media/scarpette-p.webp"><img src="media/scarpette.webp" width="1700" height="1062" alt="Una scarpetta da arrampicata appoggiata tra una presa rossa e una verde" loading="lazy"></picture>
+          <picture class="foto magnesite"><source media="(max-width: 760px)" srcset="media/noleggio-p.webp"><img src="media/noleggio.webp" width="1900" height="1267" alt="Una mano lascia cadere la magnesite nel sacchetto, davanti a una parete con prese colorate" loading="lazy"></picture>
+          <div class="testo">
+            <h2 id="t-noleggio">Noleggio</h2>
+            <p>Vieni in tuta, il resto lo trovi al banco. Cosa ti serve per</p>
+            <div class="chi" role="group" aria-label="Scegli l'attività"><button type="button" data-per="boulder" aria-pressed="false">il boulder</button><button type="button" data-per="corda" aria-pressed="true">la corda</button></div>
+            <ul class="borsa">
+              <li data-per="boulder corda"><b>Scarpette</b> dal 28 al 48</li>
+              <li data-per="boulder corda"><b>Magnesite</b> con il sacchetto</li>
+              <li data-per="corda"><b>Imbrago</b> anche per bambini</li>
+              <li data-per="corda"><b>Freno e moschettone</b> per chi assicura</li>
+            </ul>
+            <p class="nota">Misure di esempio. Da casa porta calzini puliti e acqua.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- cima -->
+      <section class="piano cima" id="orari" aria-labelledby="t-orari">
+        <div class="fondo"></div>
+        <div class="dentro">
+          <div class="ore">
+            <h2 id="t-orari">Quando si sale</h2>
+            <p class="nota">Orari segnaposto, da sostituire con quelli veri.</p>
+            <ul id="giorni"></ul>
+          </div>
+          <form id="modulo" novalidate>
+            <h3>Prenota la prima prova</h3>
+            <label>Nome<input name="nome" autocomplete="given-name" required></label>
+            <label>Email<input name="email" type="email" autocomplete="email" required></label>
+            <label>Vorrei provare<select name="cosa"><option>Boulder</option><option>Corda</option><option>Corso bambini</option><option>Corso adulti</option></select></label>
+            <button class="cart" type="submit">Prenota</button>
+            <p id="esito" role="status" aria-live="polite">Modulo dimostrativo: non invia dati.</p>
+          </form>
+          <footer>
+            <button type="button" class="cart giu" id="giu">Calati a terra</button>
+            <p class="concept-note">Presasicura è un marchio di fantasia. Sito dimostrativo: orari, età, misure e contatti sono di esempio.</p>
+          </footer>
+        </div>
+      </section>
+    </div>
+    <div id="davanti" aria-hidden="true"></div>
+  </main>
+
+  <canvas id="polvere" aria-hidden="true"></canvas>
+
+  <header class="materasso">
+    <i class="quota" aria-hidden="true"></i>
+    <a class="segno" href="#terra" aria-label="Presasicura, torna a terra"><img src="media/segno.svg" alt="" width="34" height="34"><b>Presasicura</b></a>
+    <button type="button" class="apri" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#pareti">Boulder e corda</a><a href="#via">Prova una via</a><a href="#corsi">Corsi</a><a href="#prima">Prima volta</a><a href="#noleggio">Noleggio</a><a href="#orari">Orari</a>
+    </nav>
+  </header>
+
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="main.js" type="module"></script>
+</body>
+</html>

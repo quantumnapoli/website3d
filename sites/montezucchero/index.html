@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pasticceria Montezucchero: torte su misura per compleanni, matrimoni e feste</title>
+  <meta name="description" content="Torte su misura per compleanni, matrimoni e feste: scegli piani, crema e decorazione, vedi quante porzioni vengono e la ritiri in negozio.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#5e3c9c">
+  <meta property="og:title" content="Pasticceria Montezucchero: torte su misura">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%235e3c9c'/><path d='M12 48V18h7l13 17 13-17h7v30h-8V31L32 46 20 31v17z' fill='%23fff'/></svg>">
+  <link rel="preload" href="fonts/afacad.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/torte/pistacchio.webp" as="image">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#componi">Vai a componi la torta</a>
+  <main id="cima">
+    <section class="torte" id="torte" aria-label="Le torte">
+      <div class="palco" id="palco">
+        <header class="testata">
+          <a href="#cima" aria-label="Pasticceria Montezucchero"><span>Pasticceria&nbsp;</span>Montezucchero</a>
+          <nav aria-label="Menu"><a href="#pistacchio" id="vaiTorte">Torte</a><a href="#componi">Componi</a><a href="#ordina">Ordina</a></nav>
+        </header>
+
+        <div class="torta aperta" id="aperta"><div class="pezzo taglio"><i class="ombra"></i><img class="dietro" src="media/torte/pistacchio.webp" alt="Torta al pistacchio con lamponi e ciuffi di crema" width="1385" height="1193"><img class="sez" src="media/torte/sezione.webp" alt="La stessa torta tagliata: quattro dischi di pan di Spagna, crema e lamponi" width="1500" height="1119"><img class="davanti" src="media/torte/pistacchio.webp" alt="" width="1385" height="1193"></div></div>
+
+        <article class="schermo" data-f="#5e3c9c" data-i="#ffffff"><div class="testo"><h1>Torte su misura</h1><p>Per compleanni, matrimoni e feste. Le ritiri in negozio.</p><a class="filo" href="#componi">Componi la tua</a></div></article>
+        <article class="schermo" id="pistacchio" data-f="#9b1433" data-i="#ffffff"><div class="testo"><h2>Pistacchio e lamponi</h2><p>Quattro dischi di pan di Spagna, crema al pistacchio, lamponi.</p></div></article>
+        <article class="schermo" data-f="#f0bd4c" data-i="#25143f"><div class="testo"><h2>Fragole e cioccolato</h2><p>Due piani di crema alla panna e una colata di fondente.</p></div><div class="torta"><div class="pezzo alta"><i class="ombra"></i><img src="media/torte/due_panna_fondente.webp" alt="Torta bianca a due piani con cioccolato che cola, fragole e mirtilli" width="765" height="1450"></div></div></article>
+        <article class="schermo" data-f="#1c5a46" data-i="#ffffff"><div class="testo"><h2>Caramello e macaron</h2><p>Un piano solo, per una cena o un compleanno in casa.</p></div><div class="torta"><div class="pezzo larga"><i class="ombra"></i><img src="media/torte/cara_panna_caramello.webp" alt="Torta bianca con caramello che cola, macaron e marshmallow" width="1200" height="918"></div></div></article>
+        <article class="schermo" data-f="#c43e22" data-i="#ffffff"><div class="testo"><h2>Tre piani e fresie</h2><p>Per un matrimonio. Si comincia un mese prima, con un assaggio.</p></div><div class="torta"><div class="pezzo alta"><i class="ombra"></i><img src="media/torte/nozze_panna.webp" alt="Torta da matrimonio a tre piani color avorio con fresie bianche" width="990" height="1450"></div></div></article>
+      </div>
+    </section>
+
+    <section class="componi" id="componi" aria-labelledby="componiT">
+      <div class="intesta"><h2 id="componiT">Componi la tua torta</h2><p id="riassunto" role="status"></p></div>
+      <div class="banco" id="banco" aria-hidden="true"></div>
+      <form class="scelte" id="scelte" onsubmit="return false">
+        <fieldset><legend>Piani</legend><div class="voci" id="gPiani"></div></fieldset>
+        <fieldset><legend>Crema</legend><div class="voci" id="gCrema"></div></fieldset>
+        <fieldset><legend>Sopra</legend><div class="voci" id="gSopra"></div></fieldset>
+        <div class="persone"><label for="persone">Quanti siete</label><output id="personeN" for="persone">24</output><input type="range" id="persone" min="6" max="120" step="1" value="24"></div>
+        <div class="porzioni"><p><b id="porzioni">32</b> porzioni</p><a class="filo" href="#ordina">Ordinala</a></div>
+      </form>
+    </section>
+
+    <section class="ordina" id="ordina" aria-labelledby="ordinaT">
+      <div class="tua"><img id="scatola" src="media/torte/due_panna_fondente.webp" alt="La torta che hai composto" loading="lazy" decoding="async"></div>
+      <form class="ordine" id="ordine" novalidate>
+        <h2 id="ordinaT">Ordina</h2>
+        <p id="tua"></p>
+        <div class="campi">
+          <label>Per che festa<select id="festa"><option>Compleanno</option><option>Matrimonio</option><option>Laurea o battesimo</option><option>Altro</option></select></label>
+          <label>Dentro<select id="dentro"></select></label>
+          <label>Giorno del ritiro<input type="date" id="giorno" required></label>
+          <label>Ora<select id="ora"><option>9.00</option><option>10.30</option><option selected>12.00</option><option>16.00</option><option>17.30</option><option>19.00</option></select></label>
+          <label>Nome<input type="text" id="chi" autocomplete="given-name" required></label>
+          <label>Allergie o scritta<input type="text" id="note"></label>
+        </div>
+        <p class="nota" id="nota"></p>
+        <button class="rett" type="submit">Chiedi la torta</button>
+        <p class="esito" id="esito" role="status">Modulo dimostrativo: non parte nessun messaggio.</p>
+      </form>
+    </section>
+  </main>
+  <footer class="piede"><p class="concept-note">Pasticceria Montezucchero è un marchio di fantasia, creato per mostrare un sito. Le torte sono fotografie di repertorio: in «Componi» crema e colata cambiano colore sulla foto. Tempi, porzioni e allergeni sono esempi da sostituire con quelli della pasticceria.</p></footer>
+</body>
+</html>

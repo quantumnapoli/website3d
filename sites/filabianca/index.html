@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caseificio Filabianca: mozzarella, trecce e burrata fatte ogni mattina</title>
+  <meta name="description" content="Caseificio Filabianca fa mozzarella, trecce, burrata e formaggi freschi ogni mattina. Li compri al banco del caseificio o vieni in laboratorio a farli con noi.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#d8391b">
+  <meta property="og:title" content="Caseificio Filabianca: mozzarella, trecce e burrata fatte ogni mattina">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23d8391b'/><g fill='%23fff'><ellipse cx='25' cy='17' rx='11' ry='7' transform='rotate(35 25 17)'/><ellipse cx='39' cy='26' rx='11' ry='7' transform='rotate(-35 39 26)'/><ellipse cx='25' cy='36' rx='11' ry='7' transform='rotate(35 25 36)'/><ellipse cx='39' cy='46' rx='11' ry='7' transform='rotate(-35 39 46)'/></g></svg>">
+  <link rel="preload" href="fonts/varela-round.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="media/treccia.webp" media="(min-width: 761px)">
+  <link rel="preload" as="image" href="media/treccia-p.webp" media="(max-width: 760px)">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#banco">Vai ai formaggi</a>
+  <canvas id="latte" aria-hidden="true"></canvas>
+
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima" aria-label="Caseificio Filabianca, torna all’inizio"><svg viewBox="0 0 34 52" aria-hidden="true"><ellipse cx="11" cy="7" rx="10" ry="6" transform="rotate(35 11 7)"/><ellipse cx="23" cy="17" rx="10" ry="6" transform="rotate(-35 23 17)"/><ellipse cx="11" cy="27" rx="10" ry="6" transform="rotate(35 11 27)"/><ellipse cx="23" cy="37" rx="10" ry="6" transform="rotate(-35 23 37)"/><ellipse cx="14" cy="46" rx="7" ry="4.4" transform="rotate(35 14 46)"/></svg><span>Filabianca</span></a>
+    <nav aria-label="Menu"><a href="#banco">Formaggi</a><a href="#treccia">La treccia</a><a href="#laboratorio">Laboratorio</a><a href="#ordina" class="vai">Ordina e ritira</a></nav>
+  </header>
+
+  <main id="cima">
+    <section class="corsa" id="corsa" aria-label="Come nasce la mozzarella">
+      <div class="palco">
+        <!-- 1. apertura -->
+        <div class="strato apre" id="apre">
+          <div class="volo" aria-hidden="true">
+            <picture class="v b3"><img src="media/palla-p.webp" alt="" width="560" height="553"></picture>
+            <picture class="v t2"><img src="media/treccia2.webp" alt="" width="1100" height="646"></picture>
+            <picture class="v b2"><img src="media/palla-p.webp" alt="" width="560" height="553"></picture>
+          </div>
+          <picture class="v eroe" id="eroe"><source media="(max-width: 760px)" srcset="media/treccia-p.webp"><img src="media/treccia.webp" alt="Una grande treccia di mozzarella appena fatta, bianca e lucida" width="1900" height="1449" fetchpriority="high"></picture>
+          <picture class="v b1" aria-hidden="true"><source media="(max-width: 760px)" srcset="media/palla-p.webp"><img src="media/palla.webp" alt="" width="1100" height="1086"></picture>
+          <div class="apre__t">
+            <h1><span>Caseificio</span> <span>Filabianca</span></h1>
+            <div class="apre__f">
+              <p>Facciamo mozzarella, trecce e burrata ogni mattina. Le compri al banco, oppure vieni in laboratorio a intrecciarle con noi.</p>
+              <div class="azioni"><a class="bt" href="#ordina">Ordina e ritira</a><a class="bt linea" href="#banco">Guarda i formaggi</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. la filatura -->
+        <div class="strato fila" id="fila">
+          <h2 class="fila__h" id="filaH">Prima di tutto, si&nbsp;fila</h2>
+          <div class="fila__v" id="filaV"><canvas id="ripresa" aria-hidden="true"></canvas></div>
+          <div class="fila__t" id="filaT">
+            <p><b>Acqua bollente</b>La cagliata si taglia a strisce e si scalda nell’acqua, finché si scioglie e diventa una pasta sola.</p>
+            <p><b>Si tira</b>Le braccia la alzano dal tino e il peso fa il resto: la pasta si allunga in fili lisci, senza rompersi.</p>
+            <p><b>Si mozza o s’intreccia</b>Chi stacca una palla con le dita fa la mozzarella. Chi tiene la pasta lunga fa la treccia.</p>
+          </div>
+        </div>
+
+        <!-- 3. il gesto -->
+        <div class="strato gesto" id="gesto">
+          <div class="gesto__c" id="presa"><canvas id="capi" aria-hidden="true"></canvas></div>
+          <div class="gesto__t">
+            <h2>Intreccia la tua</h2>
+            <p id="aiuto">Trascina a destra e a sinistra. A ogni passata un capo va sopra l’altro.</p>
+          </div>
+          <div class="gesto__e">
+            <p class="conto" role="status" id="conto">Tre capi di pasta calda. Tocca a&nbsp;te.</p>
+            <div class="azioni"><button class="bt" type="button" id="passa">Passa un capo</button><button class="bt linea" type="button" id="rifai" disabled>Ricomincia</button></div>
+          </div>
+        </div>
+      </div>
+      <i class="ancora" id="treccia"></i>
+    </section>
+
+    <!-- i formaggi -->
+    <section class="banco" id="banco" aria-label="I formaggi del banco">
+      <div class="banco__p">
+        <h2 class="banco__h" id="bancoH">Al banco, ogni mattina</h2>
+        <i class="goccia" id="goccia" aria-hidden="true"></i>
+        <article class="piatto fior" data-c="#0f6b43" data-t="chiaro">
+          <picture class="foto"><source media="(max-width: 760px)" srcset="media/palla-p.webp"><img src="media/palla.webp" alt="Una mozzarella fior di latte" width="1100" height="1086" loading="lazy"></picture>
+          <div class="dice"><h3>Fior di latte</h3><p>La mozzarella di tutti i giorni, di latte di mucca. Si mozza a mano: per questo nessuna è uguale all’altra.</p>
+            <dl><div><dt>Pezzi</dt><dd>Da un boccone, da 125&nbsp;g e da 250&nbsp;g</dd></div><div><dt>Provala</dt><dd>Con pomodoro e basilico, a temperatura ambiente</dd></div></dl></div>
+        </article>
+        <article class="piatto trec" data-c="#d8391b" data-t="chiaro">
+          <picture class="foto"><source media="(max-width: 760px)" srcset="media/treccia-p.webp"><img src="media/treccia.webp" alt="Una treccia di mozzarella" width="1900" height="1449" loading="lazy"></picture>
+          <div class="dice"><h3>Treccia</h3><p>Tre capi di pasta filata, incrociati finché sono caldi. È più soda della mozzarella e si sfoglia a fili.</p>
+            <dl><div><dt>Pezzi</dt><dd>Da 250&nbsp;g, da 500&nbsp;g e da un chilo</dd></div><div><dt>Provala</dt><dd>A fette spesse, in mezzo alla tavola</dd></div></dl></div>
+        </article>
+        <article class="piatto burr" data-c="#f6bd1b" data-t="scuro">
+          <picture class="foto"><source media="(max-width: 760px)" srcset="media/burrata-p.webp"><img src="media/burrata.webp" alt="Una burrata aperta sul piatto, con la crema che esce" width="1500" height="830" loading="lazy"></picture>
+          <div class="dice"><h3>Burrata</h3><p>Fuori un sacchetto di pasta filata, dentro panna e sfilacci di mozzarella. La apri e la crema esce da sola.</p>
+            <dl><div><dt>Pezzi</dt><dd>Da 125&nbsp;g e da 250&nbsp;g</dd></div><div><dt>Provala</dt><dd>Con olio buono e pane, il giorno stesso</dd></div></dl></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- il resto del banco -->
+    <section class="altri" aria-labelledby="altriT">
+      <h2 id="altriT">E poi, secondo la mattina</h2>
+      <ul>
+        <li><h3>Stracciatella</h3><p>Il cuore della burrata, in vaschetta.</p></li>
+        <li><h3>Nodini</h3><p>Strisce di pasta annodate, da mangiare con le mani.</p></li>
+        <li><h3>Ricotta</h3><p>Si fa col siero che avanza dalla mozzarella. Calda, se arrivi presto.</p></li>
+        <li><h3>Primosale</h3><p>Formaggio di pochi giorni, morbido e poco salato.</p></li>
+        <li><h3>Scamorza</h3><p>Bianca o affumicata, buona alla piastra.</p></li>
+        <li><h3>Caciocavallo</h3><p>La stessa pasta filata, appesa a stagionare.</p></li>
+      </ul>
+      <div class="casa">
+        <h2>A casa</h2>
+        <p>Tienila nel suo liquido, chiusa, e mangiala entro due o tre giorni. Tirala fuori dal frigo mezz’ora prima: fredda non sa di niente.</p>
+        <p>Tutti i nostri formaggi contengono latte.</p>
+      </div>
+    </section>
+
+    <!-- laboratorio -->
+    <section class="lab" id="laboratorio" aria-labelledby="labT">
+      <div class="lab__f" id="labF"><picture><source media="(max-width: 760px)" srcset="media/mani-p.webp"><img src="media/mani.webp" alt="Due trecce di mozzarella appena fatte, tenute sulle mani aperte del casaro" width="2000" height="1335" loading="lazy" decoding="async"></picture></div>
+      <div class="lab__t">
+        <h2 id="labT">Una mattina in laboratorio</h2>
+        <p>Metti il grembiule e lavori al tavolo con il casaro. Impari a filare la pasta, a mozzarla e a intrecciarla. Quello che fai te lo porti a casa.</p>
+        <ul><li>Gruppi piccoli, anche con bambini</li><li>Grembiule, guanti e cuffia li diamo noi</li><li>Alla fine si assaggia la ricotta calda</li></ul>
+        <a class="bt" href="#ordina" data-voglio="lab">Prenota un posto</a>
+      </div>
+    </section>
+
+    <!-- ordina -->
+    <section class="ordina" id="ordina" aria-labelledby="ordT">
+      <div class="ordina__g">
+        <div class="ordina__h"><h2 id="ordT">Dicci cosa ti teniamo da parte</h2><p>Ordini entro la sera, la mattina dopo lo trovi pronto al banco.</p></div>
+        <form id="modulo" novalidate>
+          <fieldset class="scelta"><legend class="sr-only">Che cosa vuoi fare</legend>
+            <label><input type="radio" name="v" value="banco" checked><span>Ritiro al banco</span></label><label><input type="radio" name="v" value="lab"><span>Laboratorio</span></label><label><input type="radio" name="v" value="locale"><span>Per il mio locale</span></label>
+          </fieldset>
+          <div class="pezzi" data-per="banco locale">
+            <div class="pz" data-n="fior di latte,fior di latte"><span>Fior di latte</span><div role="group" aria-label="Fior di latte"><button type="button" aria-label="Uno in meno">−</button><output>2</output><button type="button" aria-label="Uno in più">+</button></div></div>
+            <div class="pz" data-n="treccia,trecce"><span>Treccia</span><div role="group" aria-label="Treccia"><button type="button" aria-label="Una in meno">−</button><output>1</output><button type="button" aria-label="Una in più">+</button></div></div>
+            <div class="pz" data-n="burrata,burrate"><span>Burrata</span><div role="group" aria-label="Burrata"><button type="button" aria-label="Una in meno">−</button><output>0</output><button type="button" aria-label="Una in più">+</button></div></div>
+          </div>
+          <div class="pezzi" data-per="lab" hidden>
+            <div class="pz" data-n="persona,persone"><span>Persone</span><div role="group" aria-label="Persone"><button type="button" aria-label="Una in meno">−</button><output>2</output><button type="button" aria-label="Una in più">+</button></div></div>
+          </div>
+          <fieldset class="scelta"><legend>Quando</legend>
+            <label><input type="radio" name="q" value="domani mattina" checked><span>Domani mattina</span></label><label><input type="radio" name="q" value="sabato mattina"><span>Sabato mattina</span></label><label><input type="radio" name="q" value="domenica mattina"><span>Domenica mattina</span></label>
+          </fieldset>
+          <button class="bt" type="submit">Manda la richiesta</button>
+          <p class="nota" id="risp" role="status">Modulo dimostrativo: non parte nessun messaggio.</p>
+        </form>
+      </div>
+      <div class="vasca" id="vasca" aria-hidden="true">
+        <svg preserveAspectRatio="none" viewBox="0 0 1000 200"><path id="onda1"/></svg>
+        <img src="media/treccia.webp" alt="" width="1900" height="1449" loading="lazy" id="galla">
+        <svg preserveAspectRatio="none" viewBox="0 0 1000 200"><path id="onda2"/></svg>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <div class="piede__g">
+      <p class="piede__n">Caseificio Filabianca</p>
+      <p>Indirizzo, orari del banco e telefono vanno qui. Per ora sono da inserire: il caseificio è un esempio.</p>
+      <a class="bt" href="#cima">Torna all’inizio</a>
+    </div>
+    <p class="concept-note">Sito dimostrativo. Caseificio Filabianca è un marchio di fantasia: formaggi, pezzature, giorni e laboratorio sono esempi. Nessun ordine o messaggio viene inviato. Riprese e fotografie: Envato Elements. La treccia da intrecciare è un’immagine creata al computer.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nerofumo, macchina fotografica</title>
+  <meta name="description" content="Una macchina fotografica nera che esce dal fumo tra le braci: sposti il fumo con il dito, scatti, e il flash illumina tutto.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#120b0a">
+  <meta property="og:title" content="Nerofumo, macchina fotografica">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23120b0a' d='M0 0h32v32H0z'/><path fill='%233a2f2c' d='M4 10h7l2-3h7l2 3h6v15H4z'/><circle cx='16' cy='17' r='5.5' fill='%23ff5a1f'/><circle cx='16' cy='17' r='2.4' fill='%23120b0a'/></svg>">
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#obiettivo">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Nerofumo</a>
+    <nav aria-label="Sezioni"><a href="#obiettivo" data-salto="0.8">Lenti</a><a href="#diaframma" data-salto="0.6">Apertura</a><a href="#avviso">Avviso</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s" style="--h:2">
+      <div class="q" data-da="-1" data-a=".5"><h1>La macchina fotografica per chi esce di notte</h1><button id="scatta" class="gesto" type="button">Scatta</button></div>
+    </section>
+    <section id="obiettivo" class="s solo3d" style="--h:2.6">
+      <div class="q" data-da="1.08" data-a="1.8"><h2>Sei lenti in fila</h2><p class="nota">Trascina per guardarle.</p></div>
+    </section>
+    <section id="diaframma" class="s solo3d" style="--h:2.2">
+      <div class="q" data-da="2.1" data-a="2.74"><h2 id="effe" aria-live="polite">Apertura 2</h2><label class="calore"><span>Aperto</span><input id="apri" type="range" min="0" max="6" step="1" value="1" aria-label="Apertura del diaframma"><span>Chiuso</span></label></div>
+    </section>
+    <section id="avviso" class="s" style="--h:1.6">
+      <div class="q carta" data-da="2.96" data-a="9"><h2>Ora tocca a te</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+    </section>
+  </main>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+</body>
+</html>

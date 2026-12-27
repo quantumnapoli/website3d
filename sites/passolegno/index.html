@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passolegno: parquet, posa a spina, levigatura e restauro</title>
+  <meta name="description" content="Passolegno fornisce e posa parquet in rovere, frassino e noce: a spina italiana, a spina ungherese o a correre. Levigatura e restauro di pavimenti vecchi, campioni a casa.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ff7f66">
+  <meta property="og:title" content="Passolegno: parquet, posa a spina, levigatura e restauro">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23ff7f66'/><path d='M8 14l24 18v14L8 28zM56 14L32 32v14l24-18z' fill='%2314213d'/></svg>">
+  <link rel="preload" href="fonts/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./_shared/vendor/three.module.min.js"}}</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#legni">Vai ai legni</a>
+  <header class="testa">
+    <a class="logo" href="#cima" aria-label="Passolegno, torna all’inizio"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M2 2l28 20v18L2 20zM62 2L34 22v18l28-20z"/></svg><span>Passolegno</span></a>
+    <button class="apri" id="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Menu"><a href="#posatu">Posa tu</a><a href="#legni">Legni</a><a href="#schemi">Schemi</a><a href="#cantiere">Posa</a><a href="#restauro">Restauro</a><a href="#preventivo">Preventivo</a></nav>
+  </header>
+
+  <main id="cima">
+    <!-- la stanza vera: le doghe arrivano, si incastrano, poi le posa chi guarda -->
+    <section class="viaggio" id="viaggio" aria-label="Passolegno, parquet">
+      <span class="ancora" id="posatu"></span>
+      <div class="palco" id="palco">
+        <div class="muro" id="muro"></div>
+        <img class="fisso" src="media/fermo.jpg" alt="Soggiorno con pareti celesti e parquet di rovere a spina italiana" width="1600" height="1000">
+        <canvas id="gl" role="img" aria-label="Doghe di rovere che volano dentro un soggiorno vero e coprono il pavimento a spina di pesce"></canvas>
+        <div class="apre" id="apre">
+          <h1><span>passo</span><span>legno</span></h1>
+          <p>Parquet in rovere, frassino e noce. Lo portiamo a casa tua, lo posiamo doga per doga e rimettiamo a nuovo quello vecchio.</p>
+          <a class="bt" href="#posatu"><span>Posa tu il parquet</span></a>
+        </div>
+        <div class="targa" data-a=".2" data-b=".36"><h2>Si parte dalla finestra</h2><p>La prima fila si allinea alla luce, così le giunte si vedono meno.</p></div>
+        <div class="targa" data-a=".38" data-b=".54"><h2>Maschio e femmina</h2><p>Ogni doga ha una linguetta che entra nella scanalatura della vicina. Un colpo di mazzuolo e la fuga si chiude.</p></div>
+        <div class="targa" data-a=".56" data-b=".7"><h2>Sopra le vecchie piastrelle</h2><p>Se sono piane, asciutte e ben fisse, spesso non serve demolire.</p></div>
+
+        <div class="terra" id="terra" tabindex="0" role="group" aria-label="Pavimento da posare. Usa le frecce per spostarti e posare, spazio per la doga successiva."></div>
+        <div class="mano" id="mano" aria-hidden="true"></div>
+        <form class="banco" id="banco" aria-labelledby="bancoT">
+          <h2 id="bancoT">Posa tu il parquet</h2>
+          <fieldset class="f-schema"><legend>Schema</legend><div id="fSchema"></div></fieldset>
+          <fieldset class="f-legno"><legend>Legno: <b id="nLegno">Rovere naturale</b></legend><div id="fLegno"></div></fieldset>
+          <fieldset class="f-muro"><legend>Parete</legend><div id="fMuro"></div></fieldset>
+          <div class="banco__b"><button class="bt" type="button" id="vuota"><span>Togli tutto e posa tu</span></button><button class="bt bt--v" type="button" id="riempi"><span>Finisci la stanza</span></button></div>
+          <p class="conta" id="conta" aria-live="polite">Pavimento finito.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="legni" id="legni" aria-labelledby="legniT">
+      <div class="denti" style="--c:#fff"></div>
+      <div class="legni__t"><h2 id="legniT">Cinque legni da toccare</h2><p>Tavole prefinite a tre strati: sopra il legno nobile, sotto il multistrato che lo tiene fermo.</p></div>
+      <div class="rastrello" id="rastrello" role="tablist" aria-label="Legni"></div>
+      <div class="scheda" id="scheda" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <section class="schemi" id="schemi" aria-labelledby="schemiT">
+      <div class="schemi__s">
+        <div class="denti" style="--c:#9ed0ee"></div>
+        <canvas id="tavolo" role="img" aria-label="Le doghe viste dall’alto passano dalla posa a correre alla spina italiana e alla spina ungherese"></canvas>
+        <div class="schemi__t">
+          <h2 id="schemiT">Tre modi di posarlo</h2>
+          <ol id="voci">
+            <li><h3>A correre</h3><p>Tavole lunghe in file parallele, con le teste sfalsate. È la posa più rapida e quella che spreca meno legno.</p><p class="dato">Sfrido indicativo: 7%</p></li>
+            <li><h3>Spina italiana</h3><p>Teste dritte: la fine di ogni doga si appoggia al fianco della vicina, a 45° rispetto alla stanza.</p><p class="dato">Sfrido indicativo: 12%</p></li>
+            <li><h3>Spina ungherese</h3><p>Teste tagliate in obliquo: le doghe si toccano punta contro punta e disegnano una V continua.</p><p class="dato">Sfrido indicativo: 15%</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="cantiere" id="cantiere" aria-label="Posa e levigatura">
+      <div class="cantiere__s">
+        <div class="scena scena--a"><video id="vPosa" muted loop playsinline preload="none" poster="media/posa.jpg" data-src="media/posa.mp4" aria-label="Un posatore incastra una doga di rovere con mazzuolo e battitore"></video></div>
+        <div class="scena scena--b" id="scenaB"><video id="vLeviga" muted loop playsinline preload="none" poster="media/leviga.jpg" data-src="media/leviga.mp4" aria-label="Una levigatrice a rullo passa su un parquet grezzo"></video></div>
+        <div class="carta" data-a="0" data-b=".3"><h2>La posa</h2><p>Prima misuriamo l’umidità del massetto. Poi colla, prima fila, e si procede a battuta. Lungo i muri resta un giunto di circa un centimetro: il legno si muove.</p></div>
+        <div class="carta" data-a=".3" data-b=".5"><h2>In casa mentre lavoriamo</h2><p>Una stanza per volta. Sul prefinito incollato si cammina di solito dopo un giorno, i mobili tornano dopo due o tre.</p></div>
+        <div class="carta" data-a=".62" data-b="1.1"><h2>La levigatura</h2><p>Tre passate, con carta sempre più fine: la prima toglie la vernice vecchia, l’ultima chiude il poro. La polvere finisce nel sacco.</p><div class="grane" aria-label="Grane: 40, 80, 120"><i>40</i><i>80</i><i>120</i></div></div>
+      </div>
+    </section>
+
+    <section class="finiture" id="finiture" aria-labelledby="finT">
+      <div class="denti" style="--c:#f6cf45"></div>
+      <div class="finiture__t"><h2 id="finT">Stesso legno, tre finiture</h2><p>Guarda la finestra riflessa a terra: è lei a dirti quanto è lucido il pavimento.</p>
+        <div class="scelte" id="fFin" role="group" aria-label="Finiture"></div><p class="fin__p" id="finP" aria-live="polite"></p></div>
+      <div class="finiture__v"><canvas id="lucido" role="img" aria-label="Il parquet della stanza visto da vicino, con il riflesso della finestra"></canvas><img class="fisso" src="media/fermo.jpg" alt="Parquet finito con il riflesso della finestra" loading="lazy" width="1600" height="1000"></div>
+    </section>
+
+    <section class="restauro" id="restauro" aria-labelledby="resT">
+      <div class="restauro__s" id="resS">
+        <canvas id="vecchio" tabindex="0" role="img" aria-label="Vecchio parquet a spina con graffi e fughe aperte. Trascina, o usa le frecce, per vedere come torna pulito."></canvas>
+        <div class="restauro__t"><h2 id="resT">Il parquet vecchio si salva quasi sempre</h2><p>Togliamo graffi e vernice, chiudiamo le fughe, sostituiamo le doghe rotte con legno uguale. Passa sul pavimento per ripulirlo.</p><p class="nota">Foto di un pavimento vero. La parte pulita è una simulazione.</p></div>
+      </div>
+    </section>
+
+    <section class="caldo" id="caldo" aria-labelledby="calT">
+      <div class="denti" style="--c:#ff7f66"></div>
+      <div class="caldo__t"><h2 id="calT">Sì, anche con il riscaldamento a pavimento</h2><p>Il legno conduce poco, ma se è sottile e incollato lascia passare il calore. Contano tre cose.</p>
+        <ul><li><b>Incollato, non flottante</b> Senza aria sotto, il calore sale prima.</li><li><b>Resistenza sotto 0,15 m²K/W</b> È il limite indicato per i rivestimenti sui sistemi radianti.</li><li><b>Superficie entro 29 °C</b> È il massimo che i produttori di parquet indicano di solito.</li></ul></div>
+      <div class="strati" id="strati" role="img" aria-label="Sezione del pavimento: parquet, colla, massetto con tubi dell’acqua calda, pannello isolante, solaio"></div>
+    </section>
+
+    <section class="campioni" id="campioni" aria-labelledby="camT">
+      <div class="denti" style="--c:#fff"></div>
+      <div class="campioni__t"><h2 id="camT">Tre campioni a casa tua</h2><p>Il legno cambia con la tua luce. Scegline tre: guardali la mattina, la sera, accanto al divano.</p></div>
+      <div class="tavole" id="tavole" role="group" aria-label="Campioni disponibili"></div>
+      <div class="scatola" id="scatola"><div class="scatola__f" id="posti"></div><p id="camP" aria-live="polite">La scatola è vuota.</p><a class="bt" href="#contatti"><span>Chiedi i campioni</span></a></div>
+    </section>
+
+    <section class="preventivo" id="preventivo" aria-labelledby="preT">
+      <div class="denti" style="--c:#a9dcc3"></div>
+      <div class="pianta"><canvas id="pianta" role="img" aria-label="Pianta della stanza con il parquet scelto, in scala"></canvas><p id="lati"></p></div>
+      <form class="conti" id="conti">
+        <h2 id="preT">Quanto costa la tua stanza</h2>
+        <label class="mq" for="mq"><span>Metri quadri</span><output id="mqO" for="mq">28</output></label>
+        <input id="mq" type="range" min="8" max="120" value="28">
+        <div class="tre"><label>Legno<select id="pLegno"></select></label><label>Schema<select id="pSchema"></select></label><label>Che cosa c’è sotto<select id="pFondo"></select></label></div>
+        <dl id="esito" aria-live="polite"></dl>
+        <p class="nota">Dimostrativo: i prezzi sono inventati per far vedere come funziona il calcolo. Il preventivo vero si fa dopo il sopralluogo.</p>
+      </form>
+    </section>
+
+    <section class="contatti" id="contatti" aria-labelledby="conT">
+      <div class="denti" style="--c:#14213d"></div>
+      <div class="contatti__t"><h2 id="conT">Vieni a camminarci sopra, o veniamo noi</h2><p>Raccontaci la stanza. Nel sopralluogo misuriamo, controlliamo il sottofondo e portiamo le tavole.</p></div>
+      <form class="modulo" id="modulo">
+        <label>Nome<input name="nome" autocomplete="name" required></label>
+        <label>Email o telefono<input name="recapito" required></label>
+        <label class="l">Che cosa ti serve<textarea name="testo" id="testo" rows="4"></textarea></label>
+        <button class="bt" type="submit"><span>Chiedi il sopralluogo</span></button>
+        <p id="fatto" role="status">Modulo dimostrativo: non invia nulla.</p>
+      </form>
+      <footer><p>Passolegno, fornitura, posa e restauro di parquet</p><p class="concept-note">Sito dimostrativo con marchio di fantasia. Foto e riprese con licenza Envato; il pavimento posato nella stanza è una ricostruzione.</p></footer>
+    </section>
+  </main>
+</body>
+</html>

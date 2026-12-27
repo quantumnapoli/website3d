@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="it" class="avvio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solelargo: impianti fotovoltaici per case, aziende e campi</title>
+  <meta name="description" content="Progettiamo e montiamo pannelli solari su case, aziende e aziende agricole, con batterie e colonnina per l’auto. Sposta il sole e guarda quanta energia arriva sul tetto.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#14172b">
+  <meta property="og:title" content="Solelargo: impianti fotovoltaici">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='6' fill='%2314172b'/><path d='M8 46a24 24 0 0 1 48 0z' fill='%23ffd23c'/></svg>">
+  <link rel="preload" href="fonts/tiktok-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-tema="chiaro">
+  <a class="salta" href="#casa">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="attesa" role="status"><span>Solelargo</span></div>
+
+  <header class="barra">
+    <a class="marchio" href="#inizio" aria-label="Solelargo, torna all’inizio"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M4 20a16 16 0 0 1 32 0z"/><path d="M0 22.5h40" /></svg><span>Solelargo</span></a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="meridiana" aria-label="Sezioni">
+      <i class="meridiana__sole" aria-hidden="true"></i>
+      <a href="#casa">Casa</a><a href="#prova">Prova il sole</a><a href="#azienda">Azienda</a><a href="#campi">Agricoltura</a><a href="#auto">Auto</a><a href="#batterie">Batterie</a><a href="#lavori">Lavori</a><a href="#cura">Manutenzione</a><a href="#preventivo">Preventivo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="inizio" id="inizio" data-tema="chiaro">
+      <h1 class="solo-lettori">Solelargo, impianti fotovoltaici</h1>
+      <p class="nome-fermo" aria-hidden="true">Solelargo</p>
+      <div class="inizio__testo">
+        <p class="inizio__frase">Montiamo pannelli solari su case, aziende e campi, dal sopralluogo all’allaccio.</p>
+        <p class="tasti"><a class="modulo" href="#preventivo">Chiedi un sopralluogo</a><a class="modulo modulo--sole" href="#prova">Sposta il sole</a></p>
+      </div>
+    </section>
+
+    <section class="casa" id="casa" data-tema="chiaro" aria-labelledby="t-casa">
+      <div class="foglio">
+        <h2 id="t-casa">Il fotovoltaico per la casa</h2>
+        <p>Si parte dalla falda che guarda a sud. Su questo tetto ci stanno 19 moduli. Dietro al comignolo non ne mettiamo: lì arriva la sua ombra.</p>
+      </div>
+      <div class="foglio">
+        <h3>Est e ovest, se servono</h3>
+        <p>Le falde laterali rendono meno a mezzogiorno, ma lavorano la mattina presto e nel tardo pomeriggio, quando in casa si accendono fornelli e lavatrice.</p>
+      </div>
+      <div class="foglio">
+        <h3>Che cosa montiamo</h3>
+        <ul>
+          <li>moduli e binari in alluminio, fissati sotto le tegole</li>
+          <li>inverter e quadro elettrico, in garage o in lavanderia</li>
+          <li>un’app per vedere quanto produci e quanto usi</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="prova" id="prova" data-tema="chiaro" aria-labelledby="t-prova">
+      <div class="prova__fisso">
+        <h2 id="t-prova">Sposta il sole</h2>
+        <svg class="corsa" aria-hidden="true"><path class="corsa__via"/><g class="corsa__ore"></g></svg>
+        <button class="sole" type="button" role="slider" aria-label="Ora del giorno" aria-valuemin="5" aria-valuemax="19" aria-valuenow="12" aria-valuetext="ore 12"><i></i></button>
+        <div class="banco">
+          <div class="banco__ora">
+            <output class="kw"><b id="kw">0,0</b> kW</output>
+            <p>dal tetto alle <span id="ora">12:00</span></p>
+          </div>
+          <figure class="curva">
+            <svg id="curva" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Potenza prodotta durante la giornata"></svg>
+            <figcaption><span>5</span><span>8</span><span>12</span><span>16</span><span>19</span></figcaption>
+          </figure>
+          <div class="banco__scelte">
+            <fieldset class="scelta" id="stagioni"><legend>Mese</legend>
+              <label><input type="radio" name="mese" value="dicembre"><span>Dicembre</span></label><label><input type="radio" name="mese" value="marzo"><span>Marzo</span></label><label><input type="radio" name="mese" value="giugno" checked><span>Giugno</span></label>
+            </fieldset>
+            <fieldset class="scelta" id="falde"><legend>Pannelli su</legend>
+              <label><input type="checkbox" value="est" checked><span>Est</span></label><label><input type="checkbox" value="sud" checked><span>Sud</span></label><label><input type="checkbox" value="ovest" checked><span>Ovest</span></label>
+            </fieldset>
+          </div>
+          <p class="banco__nota"><span id="totale"></span> Calcolo dimostrativo: cielo sereno, ora solare, 43° nord, moduli da 440 W.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="soglia" aria-hidden="true"></div>
+
+    <div class="mosaico" id="mosaico">
+      <canvas id="celle" aria-hidden="true"></canvas>
+      <section class="azienda" id="azienda" data-tema="scuro" aria-labelledby="t-azienda">
+        <div class="azienda__testo">
+          <h2 id="t-azienda">Capannoni, uffici, magazzini</h2>
+          <p>Macchine, celle e computer lavorano di giorno, proprio quando il tetto produce. Montiamo a settori, seguendo i vostri turni.</p>
+          <ul>
+            <li>verifica della copertura e di quanto peso regge</li>
+            <li>linee vita e accessi per chi sale in quota</li>
+            <li>collegamento in bassa o in media tensione</li>
+            <li>controllo a distanza, fila per fila</li>
+          </ul>
+        </div>
+      </section>
+      <section class="campi" id="campi" data-tema="scuro" aria-labelledby="t-campi">
+        <div class="campi__testo">
+          <h2 id="t-campi">Stalle, serre e pozzi</h2>
+          <p>In campagna i tetti sono grandi e i consumi seguono le stagioni. Mettiamo i pannelli su stalle, fienili e tettoie. A terra solo dove le regole del posto lo permettono.</p>
+          <dl>
+            <div><dt>Irrigazione</dt><dd>le pompe girano quando il sole è più alto</dd></div>
+            <div><dt>Celle frigo</dt><dd>il freddo si accumula nelle ore di sole</dd></div>
+            <div><dt>Mungitura</dt><dd>con la batteria, anche prima dell’alba</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <section class="auto" id="auto" data-tema="scuro" aria-labelledby="t-auto">
+      <svg class="cavo" aria-hidden="true"><g><path class="cavo__ombra"/><path class="cavo__filo"/><path class="cavo__flusso"/><rect class="cavo__ombra-box" width="13" height="26" rx="3"/><rect class="cavo__box" width="13" height="26" rx="3"/><rect class="cavo__luce" width="3" height="12" rx="1.5"/><rect class="cavo__spina" width="11" height="7" rx="2.5"/></g></svg>
+      <div class="auto__testo">
+        <h2 id="t-auto">La colonnina in cortile</h2>
+        <p>La colleghiamo all’impianto e tu scegli come caricare. In casa bastano 7,4 kW monofase, con la trifase si arriva a 22.</p>
+        <fieldset class="scelta scelta--colonna" id="modi"><legend>Come carichi oggi?</legend>
+          <label><input type="radio" name="modo" value="sole" checked><span>Solo sole</span></label>
+          <label><input type="radio" name="modo" value="misto"><span>Sole e rete</span></label>
+          <label><input type="radio" name="modo" value="rete"><span>Più veloce possibile</span></label>
+        </fieldset>
+        <p class="auto__esito" id="modo-testo" aria-live="polite">Carica solo quello che avanza dalla casa. Se passa una nuvola rallenta.</p>
+      </div>
+    </section>
+
+    <section class="batterie" id="batterie" data-tema="chiaro" aria-labelledby="t-batterie">
+      <div class="batterie__fisso">
+        <figure><img src="media/batteria.webp" width="700" height="2194" loading="lazy" decoding="async" alt="Batteria bianca, inverter e quadro elettrico montati su una parete di mattoni"></figure>
+        <div class="batterie__testo">
+          <h2 id="t-batterie">La sera usi il sole di oggi</h2>
+          <p>Quello che il tetto produce in più di giorno finisce nella batteria. Quando fa buio accende luci, forno e televisione, e la rete entra solo se non basta.</p>
+          <p>Occupa più o meno lo spazio di una lavatrice alta. Si può aggiungere anche a un impianto che hai già.</p>
+        </div>
+        <div class="alba" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="lavori" id="lavori" data-tema="scuro" aria-labelledby="t-lavori">
+      <div class="lavori__testa">
+        <h2 id="t-lavori">Dal sopralluogo all’allaccio</h2>
+        <p>Ti seguono sempre le stesse persone, dalla prima salita sul tetto al primo chilowattora.</p>
+      </div>
+      <figure class="lavori__foto"><img src="media/posa.webp" width="1700" height="1133" loading="lazy" decoding="async" alt="Un installatore avvita il morsetto di un pannello sulle tegole"></figure>
+      <ol class="stringa">
+        <li><i></i><div><h3>Sopralluogo</h3><p>Saliamo sul tetto, misuriamo falde e ombre, guardiamo contatore e bollette.</p></div></li>
+        <li><i></i><div><h3>Progetto e preventivo</h3><p>Disegno del tetto con i moduli, stima della produzione e prezzo voce per voce.</p></div></li>
+        <li><i></i><div><h3>Pratiche</h3><p>Prepariamo i documenti per il Comune e la domanda di connessione al distributore.</p></div></li>
+        <li><i></i><div><h3>Posa</h3><p>Ponteggio, binari, moduli, inverter. Le tegole che spostiamo tornano al loro posto.</p></div></li>
+        <li><i></i><div><h3>Prove e consegna</h3><p>Misuriamo ogni fila e ti lasciamo la dichiarazione di conformità prevista dal D.M. 37 del 22 gennaio 2008.</p></div></li>
+        <li><i></i><div><h3>Allaccio</h3><p>Il distributore monta il contatore e collega l’impianto. Da qui il tetto lavora.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="cura" id="cura" data-tema="scuro" aria-labelledby="t-cura">
+      <div class="cura__fisso">
+        <div class="cura__testo">
+          <h2 id="t-cura">Pulizia e controlli</h2>
+          <p>Polline, polvere e foglie tolgono luce ai pannelli. Li laviamo con acqua demineralizzata e spazzole morbide, senza detersivi.</p>
+          <p>Nella stessa visita controlliamo morsetti, cavi, inverter e batteria. Se un modulo rende meno degli altri lo vediamo prima da remoto.</p>
+        </div>
+        <div class="lastra"><canvas id="polvere" aria-hidden="true"></canvas><div class="spazzola" aria-hidden="true"></div><p class="lastra__invito">Passa sopra per pulirlo</p></div>
+      </div>
+    </section>
+
+    <section class="preventivo" id="preventivo" data-tema="chiaro" aria-labelledby="t-preventivo">
+      <form class="richiesta" novalidate>
+        <h2 id="t-preventivo">Chiedi un sopralluogo</h2>
+        <fieldset class="scelta"><legend>Dove vanno i pannelli?</legend>
+          <label><input type="radio" name="dove" value="casa" checked><span>Casa</span></label><label><input type="radio" name="dove" value="azienda"><span>Azienda</span></label><label><input type="radio" name="dove" value="campo"><span>Agricoltura</span></label>
+        </fieldset>
+        <div class="consumo">
+          <label for="kwh">Corrente usata in un anno <b id="kwh-testo">3.500 kWh</b></label>
+          <input id="kwh" type="range" min="1500" max="12000" step="100" value="3500">
+          <p id="taglia"></p>
+        </div>
+        <div class="campi-due">
+          <p><label for="nome">Nome</label><input id="nome" name="nome" autocomplete="name" required></p>
+          <p><label for="contatto">Telefono o email</label><input id="contatto" name="contatto" required></p>
+        </div>
+        <p><label for="note">Comune e tipo di tetto</label><input id="note" name="note" placeholder="Per esempio: tegole, due falde"></p>
+        <button class="modulo" type="submit">Prepara la richiesta</button>
+        <p class="esito" role="status"></p>
+        <p class="minuto">Modulo dimostrativo: i dati restano in questa pagina e non vengono inviati.</p>
+      </form>
+      <footer class="concept-note">
+        <p>Solelargo è un marchio di fantasia: il sito è un concept dimostrativo. Numeri, potenze e produzioni sono esempi calcolati, non un’offerta. Foto e riprese con licenza Envato Elements.</p>
+        <p><a href="#inizio">Torna al mattino</a></p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+// Cartellone dimostrativo: titoli, compagnie, date e orari sono di fantasia.
+export const SPETTACOLI = [
+  { id: 'salotto', titolo: 'Piove in salotto', genere: 'Prosa', c: '#ff8a3c', t: '#1a0b2e', quando: 'da giovedì 14 a domenica 17 gennaio', g: '14', a: '17', m: 'gennaio', chi: 'Compagnia Tetto Rosso', durata: '1 h 30, senza intervallo', testo: 'Un uomo aspetta un treno nel suo soggiorno. Fuori c’è il sole, dentro piove da tre giorni.' },
+  { id: 'giallo', titolo: 'Giallo a mezz’aria', genere: 'Danza', c: '#5ce0cf', t: '#1a0b2e', quando: 'venerdì 5 e sabato 6 febbraio', g: '5', a: '6', m: 'febbraio', chi: 'Collettivo Filo Teso', durata: '1 h', testo: 'Una danzatrice, otto metri di velo e cinque cerchi appesi che si spostano mentre lei balla.' },
+  { id: 'mare', titolo: 'Il corvo va al mare', genere: 'Bambini', c: '#ff8f8a', t: '#1a0b2e', quando: 'domenica 21 febbraio, alle 11 e alle 16', g: '21', a: '', m: 'febbraio', chi: 'Compagnia Becco Storto', durata: '50 minuti, dai 4 anni', testo: 'Un corvo che non sa nuotare compra una barca. Le onde le muovono i bambini delle prime file.' },
+  { id: 'bosco', titolo: 'Il bosco a testa in giù', genere: 'Prosa', c: '#a78bff', t: '#1a0b2e', quando: 'da venerdì 12 a domenica 14 marzo', g: '12', a: '14', m: 'marzo', chi: 'Officina Sottosopra', durata: '1 h 45, con intervallo', testo: 'Quattro amici si perdono in un bosco dove gli alberi crescono dal soffitto. Per uscire bisogna salire.' },
+  { id: 'sedie', titolo: 'Due sedie e un litigio', genere: 'Prosa', c: '#ff5a2a', t: '#1a0b2e', quando: 'da giovedì 8 a domenica 11 aprile', g: '8', a: '11', m: 'aprile', chi: 'Compagnia Tetto Rosso', durata: '1 h 20, senza intervallo' },
+  { id: 'battiti', titolo: 'Centosessanta battiti', genere: 'Danza', c: '#ff3f86', t: '#1a0b2e', quando: 'venerdì 23 e sabato 24 aprile', g: '23', a: '24', m: 'aprile', chi: 'Collettivo Filo Teso', durata: '1 h 10' },
+  { id: 'balena', titolo: 'La balena che russava', genere: 'Bambini', c: '#7ee05a', t: '#1a0b2e', quando: 'domenica 9 maggio, alle 11 e alle 16', g: '9', a: '', m: 'maggio', chi: 'Compagnia Becco Storto', durata: '45 minuti, dai 3 anni' },
+];

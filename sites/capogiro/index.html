@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Capogiro | Parco divertimenti: montagne russe, giostre e spettacoli</title>
+  <meta name="description" content="Capogiro è il parco divertimenti con montagne russe, giostre e spettacoli per tutta la famiglia. Guarda le attrazioni per altezza, la mappa delle aree e disegna le tue montagne russe.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#3f78c0">
+  <meta property="og:title" content="Capogiro, il parco divertimenti per tutta la famiglia">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="121.001" data-volume="0.15" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%23ff6148'/><path fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round' d='M9 48h21c10 0 17-7 17-16s-7-16-15-16-15 7-15 16 7 16 17 16h21'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+</head>
+<body>
+  <div class="carica" id="carica" role="status" aria-label="Caricamento">
+    <svg viewBox="0 0 640 300" aria-hidden="true"><path class="carica__fondo" d="M0 262C120 262 170 238 246 160S356 44 420 44s96 60 120 120 50 98 100 98"/><path class="carica__binario" id="caricaVia" d="M0 262C120 262 170 238 246 160S356 44 420 44s96 60 120 120 50 98 100 98"/><g id="caricaTreno"><rect x="-26" y="-24" width="52" height="19" rx="8" fill="#fff"/><rect x="-26" y="-12" width="52" height="5" fill="#ffc933"/><circle cx="-9" cy="-29" r="5" fill="#0f2b42"/><circle cx="9" cy="-29" r="5" fill="#0f2b42"/></g></svg>
+    <p>Capogiro <span id="caricaNota">Il trenino sta salendo</span></p>
+  </div>
+
+  <header class="testa" id="testa">
+    <a class="marchio" href="#parco" aria-label="Capogiro, torna all’inizio"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="5" d="M4 53h25c13 0 22-9 22-21.500S42.5 11 32 11 13 19.5 13 31.5 22 53 35 53h25"/><path stroke-width="2" stroke-dasharray="1.5 5" d="M4 46h24c10 0 16.5-6 16.5-14.500S39 18 32 18s-12.5 5-12.5 13.500S26 46 36 46h24"/></g></svg><span>Capogiro</span></a>
+    <nav class="menu" id="menu" aria-label="Menu">
+      <a href="#attrazioni">Attrazioni</a>
+      <a href="#mappa">Aree e mappa</a>
+      <a href="#spettacoli">Spettacoli</a>
+      <a href="#bimbi">Bimbi piccoli</a>
+      <a href="#visita">Prepara la visita</a>
+    </nav>
+    <a class="tasto tasto--giallo testa__cta" href="#biglietti">Biglietti</a>
+    <button type="button" class="testa__apri" id="apriMenu" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span class="sr-only">Menu</span></button>
+  </header>
+
+  <main>
+    <section class="hero" id="parco">
+      <div class="hero__fisso">
+        <div class="hero__film"><video id="video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+        <canvas class="hero__coriandoli" id="coriandoli" aria-hidden="true"></canvas>
+        <div class="palle" aria-hidden="true">
+          <span class="palla palla--1"><img src="media/palla-c.webp" alt="" width="520" height="900"></span>
+          <span class="palla palla--2"><img src="media/palla-g.webp" alt="" width="520" height="900"></span>
+          <span class="palla palla--3"><img src="media/palla-b.webp" alt="" width="520" height="900"></span>
+          <span class="palla palla--4"><img src="media/palla-c.webp" alt="" width="520" height="900"></span>
+          <span class="palla palla--5"><img src="media/palla-g.webp" alt="" width="520" height="900"></span>
+        </div>
+        <div class="hero__testo" id="heroTesto">
+          <h1>Il parco divertimenti con montagne russe, giostre e spettacoli per tutta la famiglia</h1>
+          <div class="hero__tasti"><button type="button" class="tasto tasto--giallo" id="parti">Parti in prima fila</button><a class="tasto tasto--bordo" href="#attrazioni">Vedi le attrazioni</a></div>
+        </div>
+        <p class="giro-frase" data-da=".24" data-a=".5"><b>Montagne russe</b>Da quelle con tre giri della morte a quelle da fare con i figli.</p>
+        <p class="giro-frase" data-da=".6" data-a=".86"><b>Ruota, giostre e spettacoli</b>Si scende, si cammina due minuti e si sale su un’altra cosa.</p>
+        <a class="pass" id="pass" href="#biglietti" aria-label="Vai ai biglietti dimostrativi"><span class="pass__carta"><span class="pass__su"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="5" d="M4 53h25c13 0 22-9 22-21.500S42.5 11 32 11 13 19.5 13 31.5 22 53 35 53h25"/><path stroke-width="2" stroke-dasharray="1.5 5" d="M4 46h24c10 0 16.5-6 16.5-14.500S39 18 32 18s-12.5 5-12.5 13.500S26 46 36 46h24"/></g></svg><span>Capogiro</span></span><span class="pass__tit">Ingresso al parco</span><span class="pass__riga"><span>Montagne russe</span><span>Giostre</span><span>Spettacoli</span></span><span class="pass__cod"></span></span></a>
+      </div>
+    </section>
+    <div class="passaggio" data-curva="a" style="--da:transparent;--a:#cdeaf8" aria-hidden="true"></div>
+
+    <section class="giro" id="disegna" aria-labelledby="giroT">
+      <div class="giro__fisso" id="palco">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <canvas id="foglio" aria-hidden="true"></canvas>
+        <img class="giro__ferma" src="media/m-capogiro.webp" alt="Modello delle montagne russe con tre giri della morte" width="1300" height="900" loading="lazy">
+        <div class="giro__testa" id="giroTesta">
+          <h2 id="giroT">Disegna il tuo giro</h2>
+          <p id="giroP">Traccia una linea: diventa una montagna russa e il trenino la percorre davvero, con la velocità che avrebbe.</p>
+        </div>
+        <div class="dati" id="dati" aria-label="Dati del gioco">
+          <p class="dato"><span id="dH">0</span><small>metri da terra</small></p>
+          <p class="dato"><span id="dV">0</span><small>km/h</small></p>
+          <p class="dati__stato" id="dStato">In stazione</p>
+          <svg class="profilo" viewBox="0 0 240 64" preserveAspectRatio="none" aria-hidden="true"><path id="profiloA"/><path id="profiloL"/></svg>
+          <p class="dati__tot" id="dTot"></p>
+        </div>
+        <div class="comandi" id="comandi">
+          <button type="button" class="tasto tasto--giallo tasto--grande" id="bDisegna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.800L16.5 3.900a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L8.8 18.800z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Disegna</span></button>
+          <div class="pronti" role="radiogroup" aria-label="Tracciati pronti"><button type="button" role="radio" aria-checked="false" data-pronto="dolce">Dolce</button><button type="button" role="radio" aria-checked="false" data-pronto="forte">Forte</button><button type="button" role="radio" aria-checked="true" data-pronto="capogiro">Capogiro</button></div>
+          <button type="button" class="tasto tasto--blu" id="bPrima" aria-pressed="false">Prima fila</button>
+          <button type="button" class="tondo" id="bPausa" aria-label="Ferma il trenino"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path class="i-play" d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+        </div>
+        <div class="guida" id="guida" hidden><p id="guidaT">Traccia una linea da un lato all’altro. Se fai un anello, diventa un giro della morte.</p><button type="button" class="tasto tasto--bianco" id="bAnnulla">Annulla</button></div>
+        <p class="sr-only" id="giroVoce" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <div class="passaggio" data-curva="b" style="--da:#eef8fd;--a:#ffffff" aria-hidden="true"></div>
+
+    <section class="attrazioni" id="attrazioni" aria-labelledby="attT">
+      <div class="largo">
+        <div class="attrazioni__testa"><h2 id="attT" data-split="words">Le attrazioni</h2><p>Scegli quanto forte vuoi andare e indica l’altezza di chi sale: restano solo quelle giuste.</p></div>
+        <div class="filtri">
+          <fieldset class="filtri__int"><legend>Intensità</legend><div><button type="button" data-f="tutte" aria-pressed="true">Tutte</button><button type="button" data-f="dolce" aria-pressed="false">Dolce</button><button type="button" data-f="media" aria-pressed="false">Media</button><button type="button" data-f="forte" aria-pressed="false">Forte</button></div></fieldset>
+          <div class="filtri__alt"><label for="altezza">Altezza di chi sale</label><div class="metro"><svg viewBox="0 0 40 100" aria-hidden="true"><g id="omino"><circle cx="20" cy="13" r="10"/><rect x="9" y="27" width="22" height="73" rx="11"/></g></svg><input id="altezza" type="range" min="75" max="200" step="1" value="175" aria-describedby="conta"><output id="altV" for="altezza">175 cm</output></div></div>
+          <p class="filtri__conta" id="conta" role="status" aria-live="polite">13 attrazioni su 13</p>
+        </div>
+        <ul class="griglia" id="griglia">
+          <li class="att att--grande" data-int="forte" data-min="140" data-k="capogiro">
+            <button type="button" class="att__tasto" data-mappa="capogiro" aria-label="Capogiro: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-capogiro.webp" alt="" width="1300" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Capogiro</span>
+              <span class="att__tipo">Montagne russe, Alta Quota</span>
+              <span class="att__desc">Tre giri della morte di fila, dopo la discesa più lunga del parco.</span>
+              <span class="att__dati"><span class="liv liv--forte"><i></i><i></i><i></i>Forte</span><span>Da 140 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="forte" data-min="130" data-k="torre">
+            <button type="button" class="att__tasto" data-mappa="torre" aria-label="Strapiombo: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-torre.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Strapiombo</span>
+              <span class="att__tipo">Torre di caduta, Alta Quota</span>
+              <span class="att__desc">Si sale piano fino in cima, poi si scende in caduta libera.</span>
+              <span class="att__dati"><span class="liv liv--forte"><i></i><i></i><i></i>Forte</span><span>Da 130 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="media" data-min="120" data-k="nave">
+            <button type="button" class="att__tasto" data-mappa="nave" aria-label="La Barcaccia: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-nave.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">La Barcaccia</span>
+              <span class="att__tipo">Nave oscillante, Alta Quota</span>
+              <span class="att__desc">Avanti e indietro, ogni volta un po’ più in alto.</span>
+              <span class="att__dati"><span class="liv liv--media"><i></i><i></i><i></i>Media</span><span>Da 120 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="media" data-min="105" data-k="tronchi">
+            <button type="button" class="att__tasto" data-mappa="tronchi" aria-label="Tuffo dei Tronchi: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-tronchi.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Tuffo dei Tronchi</span>
+              <span class="att__tipo">Barche sull’acqua, Riva</span>
+              <span class="att__desc">Una salita, uno scivolo d’acqua e qualche schizzo all’arrivo.</span>
+              <span class="att__dati"><span class="liv liv--media"><i></i><i></i><i></i>Media</span><span>Da 105 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="media" data-min="100" data-k="dolcevento">
+            <button type="button" class="att__tasto" data-mappa="dolcevento" aria-label="Ventolino: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-dolcevento.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Ventolino</span>
+              <span class="att__tipo">Montagne russe per famiglie, Piazza delle Giostre</span>
+              <span class="att__desc">Colline e curve morbide, senza giri della morte.</span>
+              <span class="att__dati"><span class="liv liv--media"><i></i><i></i><i></i>Media</span><span>Da 100 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="media" data-min="110" data-k="catene">
+            <button type="button" class="att__tasto" data-mappa="catene" aria-label="Giostra Volante: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-catene.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Giostra Volante</span>
+              <span class="att__tipo">Seggiolini a catene, Piazza delle Giostre</span>
+              <span class="att__desc">I seggiolini si aprono a ventaglio mentre la giostra gira.</span>
+              <span class="att__dati"><span class="liv liv--media"><i></i><i></i><i></i>Media</span><span>Da 110 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="media" data-min="120" data-k="autoscontro">
+            <button type="button" class="att__tasto" data-mappa="autoscontro" aria-label="Autoscontro: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-autoscontro.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Autoscontro</span>
+              <span class="att__tipo">Macchinine, Piazza delle Giostre</span>
+              <span class="att__desc">Si guida, si sterza e ci si scontra. Da soli o in due.</span>
+              <span class="att__dati"><span class="liv liv--media"><i></i><i></i><i></i>Media</span><span>Da 120 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="dolce" data-min="0" data-k="ruota">
+            <button type="button" class="att__tasto" data-mappa="ruota" aria-label="Ruota Grande: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-ruota.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Ruota Grande</span>
+              <span class="att__tipo">Ruota panoramica, Piazza delle Giostre</span>
+              <span class="att__desc">Tutto il parco visto dall’alto, in cabina con chi vuoi.</span>
+              <span class="att__dati"><span class="liv liv--dolce"><i></i><i></i><i></i>Dolce</span><span>Per tutti, i piccoli con un adulto</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="dolce" data-min="0" data-k="giostra">
+            <button type="button" class="att__tasto" data-mappa="giostra" aria-label="Cavalli in Piazza: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-giostra.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Cavalli in Piazza</span>
+              <span class="att__tipo">Giostra dei cavalli, Piazza delle Giostre</span>
+              <span class="att__desc">Diciotto cavalli che salgono e scendono, al centro del parco.</span>
+              <span class="att__dati"><span class="liv liv--dolce"><i></i><i></i><i></i>Dolce</span><span>Per tutti, i piccoli con un adulto</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="dolce" data-min="90" data-k="tazze">
+            <button type="button" class="att__tasto" data-mappa="tazze" aria-label="Tazze Girevoli: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-tazze.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Tazze Girevoli</span>
+              <span class="att__tipo">Giostra, Piazza delle Giostre</span>
+              <span class="att__desc">Più giri il volante al centro, più la tazza gira.</span>
+              <span class="att__dati"><span class="liv liv--dolce"><i></i><i></i><i></i>Dolce</span><span>Da 90 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="dolce" data-min="0" data-k="trenino">
+            <button type="button" class="att__tasto" data-mappa="trenino" aria-label="Trenino del Bosco: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-trenino.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Trenino del Bosco</span>
+              <span class="att__tipo">Trenino, Bosco Piccolo</span>
+              <span class="att__desc">Un giro tra gli alberi con la locomotiva rossa.</span>
+              <span class="att__dati"><span class="liv liv--dolce"><i></i><i></i><i></i>Dolce</span><span>Per tutti, i piccoli con un adulto</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="dolce" data-min="80" data-k="mongolfiere">
+            <button type="button" class="att__tasto" data-mappa="mongolfiere" aria-label="Mongolfiere: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-mongolfiere.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Mongolfiere</span>
+              <span class="att__tipo">Giostra, Bosco Piccolo</span>
+              <span class="att__desc">Sei ceste che si alzano piano da terra.</span>
+              <span class="att__dati"><span class="liv liv--dolce"><i></i><i></i><i></i>Dolce</span><span>Da 80 cm</span></span>
+            </button>
+          </li>
+          <li class="att" data-int="dolce" data-min="95" data-k="scivoli">
+            <button type="button" class="att__tasto" data-mappa="scivoli" aria-label="Tre Scivoli: vedi dove si trova sulla mappa">
+              <span class="att__foto"><img src="media/m-scivoli.webp" alt="" width="900" height="900" loading="lazy" decoding="async"><span class="att__dove">Vedi sulla mappa</span></span>
+              <span class="att__nome">Tre Scivoli</span>
+              <span class="att__tipo">Area gioco, Bosco Piccolo</span>
+              <span class="att__desc">Tre piste affiancate: si parte insieme, si arriva insieme.</span>
+              <span class="att__dati"><span class="liv liv--dolce"><i></i><i></i><i></i>Dolce</span><span>Da 95 cm</span></span>
+            </button>
+          </li>
+        </ul>
+        <p class="vuoto" id="vuoto" hidden>Con questa altezza non c’è nessuna attrazione di questa intensità. Prova con un’intensità più dolce.</p>
+        <p class="nota">Nomi, altezze minime e intensità sono dati dimostrativi di un parco inventato.</p>
+      </div>
+    </section>
+    <div class="passaggio" data-curva="c" style="--da:#ffffff;--a:#cdeaf8" aria-hidden="true"></div>
+
+    <section class="mappa" id="mappa" aria-labelledby="mapT">
+      <div class="mappa__testa largo"><h2 id="mapT" data-split="words">Le cinque aree del parco</h2><p>Tutto il parco si gira a piedi. Tocca un’area per avvicinarti.</p></div>
+      <div class="mappa__corpo">
+        <svg class="mappa__svg" id="mappaSvg" viewBox="0 0 2000 1334" role="group" aria-label="Mappa del parco">
+          <image href="media/parco.webp" width="2000" height="1334"/>
+          <g id="zone"></g><g id="segni"></g>
+        </svg>
+        <div class="mappa__lato">
+          <div class="aree" role="group" aria-label="Aree del parco" id="aree"></div>
+          <div class="scheda" id="scheda" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spettacoli" id="spettacoli" aria-labelledby="speT">
+      <div class="spettacoli__fisso" id="speFisso">
+        <i class="cielo cielo--2"></i><i class="cielo cielo--3"></i>
+        <div class="arena" aria-hidden="true"><img src="media/arena-giorno.webp" alt="" width="1600" height="1000" loading="lazy"><img src="media/arena-pomeriggio.webp" alt="" width="1600" height="1000" loading="lazy"><img src="media/arena-sera.webp" alt="" width="1600" height="1000" loading="lazy"></div>
+        <div class="spettacoli__testa"><h2 id="speT">Tre spettacoli al giorno all’Arena</h2></div>
+        <ol class="spe" id="spe">
+          <li><button type="button"><span>Mattina</span></button><div><h3>Piccolo Circo</h3><p>Giocolieri e clown, venti minuti pensati per i bambini.</p></div></li>
+          <li><button type="button"><span>Pomeriggio</span></button><div><h3>Acrobati al trapezio</h3><p>Due trapezi, cinque acrobati e la banda dal vivo.</p></div></li>
+          <li><button type="button"><span>Sera</span></button><div><h3>Luci e musica</h3><p>L’ultimo spettacolo, quando si accendono le lampadine.</p></div></li>
+        </ol>
+      </div>
+    </section>
+    <div class="passaggio" data-curva="d" style="--da:#1b3a63;--a:#ffc933" aria-hidden="true"></div>
+
+    <section class="bimbi" id="bimbi" aria-labelledby="bimT">
+      <div class="largo bimbi__corpo">
+        <div class="bimbi__testo"><h2 id="bimT" data-split="words">Con i bimbi piccoli si comincia dal Bosco Piccolo</h2><p>Trenino, mongolfiere e scivoli stanno tutti nella stessa area, all’ombra degli alberi e a due passi dai tavoli.</p><button type="button" class="tasto tasto--blu" id="soloPiccoli">Attrazioni sotto i 100 cm</button></div>
+        <figure class="bimbi__foto"><img src="media/bosco.webp" alt="Il Bosco Piccolo: il trenino tra gli alberi, le mongolfiere e i tre scivoli" width="1500" height="1000" loading="lazy" data-parallax="4"></figure>
+        <dl class="servizi">
+          <div><dt>Uno sale, l’altro aspetta</dt><dd>I genitori fanno a turno sulle attrazioni forti senza rifare la coda.</dd></div>
+          <div><dt>Fasciatoio e scaldabiberon</dt><dd>Una stanza tranquilla accanto alla stazione del trenino.</dd></div>
+          <div><dt>Passeggini</dt><dd>Sentieri larghi e piani, parcheggio passeggini davanti a ogni giostra.</dd></div>
+          <div><dt>Braccialetto con il numero</dt><dd>Si ritira all’ingresso: se vi perdete, chiamano voi.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <div class="passaggio" data-curva="e" style="--da:#ffc933;--a:#ffffff" aria-hidden="true"></div>
+
+    <section class="visita" id="visita" aria-labelledby="visT">
+      <div class="largo">
+        <div class="visita__testa"><h2 id="visT" data-split="words">Prepara la visita</h2><p>Dicci chi viene e ti proponiamo un ordine per la giornata.</p></div>
+        <div class="chi" role="radiogroup" aria-label="Chi viene al parco"><button type="button" role="radio" aria-checked="false" data-chi="piccoli">Bimbi piccoli</button><button type="button" role="radio" aria-checked="true" data-chi="famiglia">Famiglia con età diverse</button><button type="button" role="radio" aria-checked="false" data-chi="grandi">Ragazzi e adulti</button></div>
+        <div class="giornata"><svg id="giornataVia" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"></svg><ol id="tappe" aria-live="polite"></ol></div>
+        <div class="domande"><div class="domande__lato"><h3>Prima di partire</h3><img src="media/ingresso.webp" alt="L’ingresso del parco: il portale con due torrette, il viale e la giostra dei cavalli in fondo" width="1100" height="733" loading="lazy"></div><div>
+          <details><summary>Come si misura l’altezza?</summary><p>All’ingresso di ogni attrazione c’è un’asta. Si misura con le scarpe, e chi è al limite può chiedere un braccialetto per non ripetere la misura.</p></details>
+          <details><summary>E se piove?</summary><p>Con la pioggia leggera il parco resta aperto. Con vento forte o temporale le attrazioni alte si fermano e riaprono appena possibile.</p></details>
+          <details><summary>Cosa conviene portare?</summary><p>Scarpe chiuse, una maglietta di ricambio per il Tuffo dei Tronchi, crema solare e una borraccia. Occhiali e telefono si lasciano negli armadietti.</p></details>
+          <details><summary>Si può mangiare al sacco?</summary><p>Sì, ci sono tavoli all’ombra nel Bosco Piccolo. In Piazza delle Giostre ci sono i chioschi.</p></details>
+          <details><summary>Il parco è accessibile in carrozzina?</summary><p>I sentieri sono piani e larghi. In questa pagina dimostrativa mancano le schede di accesso di ogni attrazione, che un parco vero deve pubblicare.</p></details>
+        </div></div>
+      </div>
+    </section>
+    <div class="passaggio" data-curva="f" style="--da:#ffffff;--a:#ff6e57" aria-hidden="true"></div>
+
+    <section class="biglietti" id="biglietti" aria-labelledby="bigT">
+      <div class="largo biglietti__corpo">
+        <div class="biglietti__modulo">
+          <h2 id="bigT" data-split="words">Componi il tuo biglietto</h2>
+          <p>È una prova: non si paga, non si prenota e nessun dato viene inviato.</p>
+          <fieldset><legend>Quando</legend><div class="scelte" id="quando"><button type="button" aria-pressed="true" data-v="Giornata intera">Giornata intera</button><button type="button" aria-pressed="false" data-v="Dal pomeriggio">Dal pomeriggio</button><button type="button" aria-pressed="false" data-v="Due giorni">Due giorni</button></div></fieldset>
+          <fieldset><legend>Chi entra</legend><ul class="persone" id="persone">
+            <li data-p="Adulti" data-n="2"><span>Adulti<small>da 140 cm</small></span><button type="button" aria-label="Togli un adulto">−</button><output>2</output><button type="button" aria-label="Aggiungi un adulto">+</button></li>
+            <li data-p="Ragazzi" data-n="1"><span>Ragazzi<small>da 100 a 139 cm</small></span><button type="button" aria-label="Togli un ragazzo">−</button><output>1</output><button type="button" aria-label="Aggiungi un ragazzo">+</button></li>
+            <li data-p="Bimbi" data-n="1"><span>Bimbi<small>sotto i 100 cm</small></span><button type="button" aria-label="Togli un bimbo">−</button><output>1</output><button type="button" aria-label="Aggiungi un bimbo">+</button></li>
+          </ul></fieldset>
+          <button type="button" class="tasto tasto--blu tasto--grande" id="stampa">Stampa il biglietto di prova</button>
+        </div>
+        <div class="macchina"><div class="macchina__fessura"></div><div class="macchina__vano"><div class="ticket" id="ticket"><div class="ticket__su"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="5" d="M4 53h25c13 0 22-9 22-21.500S42.5 11 32 11 13 19.5 13 31.5 22 53 35 53h25"/><path stroke-width="2" stroke-dasharray="1.5 5" d="M4 46h24c10 0 16.5-6 16.5-14.500S39 18 32 18s-12.5 5-12.5 13.500S26 46 36 46h24"/></g></svg><span>Capogiro</span></div><p class="ticket__q" id="tQ">Giornata intera</p><ul id="tP"></ul><p class="ticket__giro"><svg viewBox="0 0 300 80" aria-hidden="true" id="tGiro"><path/></svg><span id="tGiroN">Il tuo giro: Capogiro</span></p><div class="ticket__strappo"><span class="ticket__cod"></span><span>Biglietto di prova, non valido per l’ingresso</span></div></div></div></div>
+        <p class="sr-only" id="bigVoce" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fine">
+    <div class="largo fine__corpo"><a class="marchio" href="#parco" aria-label="Capogiro, torna all’inizio"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="5" d="M4 53h25c13 0 22-9 22-21.500S42.5 11 32 11 13 19.5 13 31.5 22 53 35 53h25"/><path stroke-width="2" stroke-dasharray="1.5 5" d="M4 46h24c10 0 16.5-6 16.5-14.500S39 18 32 18s-12.5 5-12.5 13.500S26 46 36 46h24"/></g></svg><span>Capogiro</span></a><p>Il parco divertimenti con montagne russe, giostre e spettacoli per tutta la famiglia.</p><nav aria-label="Pagine"><a href="#attrazioni">Attrazioni</a><a href="#mappa">Aree e mappa</a><a href="#spettacoli">Spettacoli</a><a href="#bimbi">Bimbi piccoli</a><a href="#visita">Prepara la visita</a><a href="#disegna">Disegna il tuo giro</a></nav></div>
+    <p class="concept-note">Concept dimostrativo: Capogiro è un parco inventato. Attrazioni, altezze, spettacoli e servizi sono esempi, i biglietti non sono in vendita e nessun dato viene raccolto. Musica ed effetti con licenza Envato Elements.</p>
+  </footer>
+</body>
+</html>

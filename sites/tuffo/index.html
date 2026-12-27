@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Concept non ufficiale: le lattine Coca-Cola in 3D</title>
+  <meta name="description" content="Concept dimostrativo indipendente, non ufficiale: le cinque lattine Coca-Cola italiane in 3D, da tuffare in acqua, srotolare, confrontare e mettere in confezione.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#e4000f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23e4000f'/><path d='M0 40c14 14 26 10 36 2s18-12 28-6v8c-10-4-18 0-28 8S14 62 0 50z' fill='%23fff'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-tone="light">
+  <div class="loader" id="loader"><i class="marchio" aria-hidden="true"></i><div class="loader__bar"><b id="loadbar"></b></div><p>Concept non ufficiale</p></div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="grab" role="img" aria-label="La lattina in primo piano: cliccala per farla tuffare"></div>
+
+  <header class="top">
+    <a class="top__logo" href="#top" aria-label="Coca-Cola, concept non ufficiale: torna in cima"><i class="marchio" aria-hidden="true"></i></a>
+    <span class="badge">Concept non ufficiale</span>
+    <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Sezioni">
+      <a href="#versioni">Le versioni</a>
+      <a href="#lattina">Com'è fatta</a>
+      <a href="#confronto">Confronto</a>
+      <a href="#confezione">Confezione da 12</a>
+    </nav>
+  </header>
+
+  <!-- selettore delle versioni, fisso per tutto il percorso delle lattine -->
+  <div class="dock" role="group" aria-label="Scegli la versione">
+    <button type="button" aria-pressed="true"><img src="media/lattina-original.webp" alt="" width="60" height="150"><span>Original Taste</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-zero.webp" alt="" width="60" height="150"><span>Zero Zuccheri</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-senza.webp" alt="" width="60" height="150"><span>Senza Caffeina</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-zerozero.webp" alt="" width="60" height="150"><span>Zero Zuccheri Zero Caffeina</span></button>
+    <button type="button" aria-pressed="false"><img src="media/lattina-lime.webp" alt="" width="60" height="150"><span>Gusto Lime</span></button>
+  </div>
+
+  <!-- testi delle versioni, fissi sopra la scena -->
+  <div class="vcopy" id="vcopy" aria-live="polite">
+    <p id="vnum">1 di 5</p>
+    <h2 id="vname"><span>Original</span> <span>Taste</span></h2>
+    <p id="vtext">La Coca-Cola dal gusto originale. Lattina rossa, logo bianco e onda bianca.</p>
+  </div>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero__copy">
+        <h1>Le lattine <span>Coca-Cola:</span> cinque versioni, a&nbsp;ognuno la&nbsp;sua.</h1>
+        <p>Scorri per vederle tutte. Clicca la lattina e si tuffa.</p>
+      </div>
+      <p class="hero__note">Concept dimostrativo non ufficiale, non affiliato a The&nbsp;Coca-Cola Company.</p>
+    </section>
+
+    <section class="versioni" id="versioni" aria-label="Le cinque versioni"></section>
+
+    <section class="cola" id="cola">
+      <div class="cola__pin">
+        <h2>Dentro c'è la&nbsp;cola.</h2>
+        <p>Scura, frizzante, con il ghiaccio. Contro luce diventa color ambra.</p>
+      </div>
+    </section>
+
+    <section class="anatomy" id="lattina" aria-label="Com'è fatta la lattina">
+      <div class="anatomy__pin">
+        <h2 class="cap-kicker">Com'è fatta la lattina</h2>
+        <article class="cap" data-a="0.05" data-b="0.52"><h3>La grafica</h3><p>È stampata tutto intorno al cilindro di alluminio. Qui la srotoliamo, così la vedi intera.</p></article>
+        <article class="cap" data-a="0.53" data-b="0.67"><h3>Coperchio e linguetta</h3><p>Il coperchio è un disco di alluminio agganciato al bordo. La linguetta è fissata con un rivetto e fa leva per aprire.</p></article>
+        <article class="cap" data-a="0.66" data-b="0.82"><h3>Corpo e fondo</h3><p>Nella lattina vera sono un pezzo solo. Qui li separiamo per mostrare la cupola, che aiuta a reggere la pressione delle bollicine.</p></article>
+        <article class="cap" data-a="0.82" data-b="1.2"><h3>Di nuovo intera</h3><p>I pezzi si richiudono e la grafica torna al suo posto.</p></article>
+        <div class="part" aria-hidden="true"><i></i><span>Linguetta</span></div>
+        <div class="part" aria-hidden="true"><i></i><span>Coperchio</span></div>
+        <div class="part" aria-hidden="true"><i></i><span>Corpo in alluminio</span></div>
+        <div class="part" aria-hidden="true"><i></i><span>Fondo a cupola</span></div>
+      </div>
+    </section>
+
+    <section class="confronto" id="confronto" aria-labelledby="cft">
+      <div class="confronto__pin">
+        <div class="cfstage" id="cfstage"></div>
+        <div class="cfhead"><h2 id="cft">Mettile a confronto</h2><p>Scegli una lattina, poi trascina per girarla.</p></div>
+        <div class="cfcard" id="cfcard" aria-live="polite"><h3></h3><p></p><button type="button" id="cfclose">Rimettila in fila</button></div>
+        <div class="cfnames" id="cfnames" role="group" aria-label="Lattine da guardare da vicino">
+          <button type="button" aria-pressed="false">Original Taste</button><button type="button" aria-pressed="false">Zero Zuccheri</button><button type="button" aria-pressed="false">Senza Caffeina</button><button type="button" aria-pressed="false">Zero Zuccheri Zero Caffeina</button><button type="button" aria-pressed="false">Gusto Lime</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pacco" id="confezione" aria-labelledby="pkt">
+      <div class="pacco__pin">
+        <div class="pacco__head"><h2 id="pkt">Componi la tua confezione da&nbsp;12</h2><p>È un gioco: qui non si vende nulla.</p></div>
+        <div class="pacco__ctl">
+          <ul class="mix" id="mix"></ul>
+          <p class="conto"><b id="quante">0</b> lattine su 12</p>
+          <div class="acts"><button type="button" class="solid" id="chiudi" disabled>Chiudi la confezione</button><button type="button" class="line" id="misto">Mista</button><button type="button" class="line" id="svuota">Svuota</button></div>
+          <p class="msg" id="msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="finale" id="finale" aria-labelledby="fin">
+      <div class="finale__pin"><h2 id="fin">Cinque lattine, tutte in acqua.</h2><button type="button" class="solid" id="ancora">Torna alla prima</button></div>
+    </section>
+  </main>
+
+  <footer class="note" id="note">
+    <p class="note__main">Concept dimostrativo indipendente, non ufficiale. Non affiliato, sponsorizzato o approvato da The Coca-Cola Company. Coca-Cola è un marchio registrato di The Coca-Cola Company.</p>
+    <p>Le lattine sono ricostruite in 3D a scopo illustrativo e possono differire da quelle in commercio. Questa pagina non vende prodotti e non raccoglie dati.</p>
+  </footer>
+
+  <noscript><p class="nojs">Serve JavaScript per vedere le lattine in 3D. Le cinque versioni: Original Taste, Zero Zuccheri, Senza Caffeina, Zero Zuccheri Zero Caffeina, Gusto Lime. Concept non ufficiale.</p></noscript>
+</body>
+</html>

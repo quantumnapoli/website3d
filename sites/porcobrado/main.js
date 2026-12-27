@@ -54,7 +54,9 @@ sections.forEach((sec) => {
     onUpdate: (st) => { prog[sec.id] = st.progress; },
     onRefresh: (st) => { prog[sec.id] = st.progress; },
   });
-  ScrollTrigger.create({ trigger, start: 'top center', end: 'bottom center', onToggle: (st) => { if (st.isActive) current = sec; } });
+  // #panino sale sopra l'ultimo schermo di #uscita (margin-top negativo): diventa la scena corrente solo in cima
+  const curStart = sec.id !== 'panino' ? 'top center' : () => (document.documentElement.classList.contains('no-webgl') ? 'top center' : 'top top');
+  ScrollTrigger.create({ trigger, start: curStart, end: 'bottom center', onToggle: (st) => { if (st.isActive) current = sec; } });
   ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onToggle: (st) => { near[sec.id] = st.isActive; } });
   // i video si scaricano per intero solo quando la sezione si avvicina
   const v = sec.querySelector('video');
@@ -232,26 +234,127 @@ braceTL
   .to({}, { duration: 0.01 }, 0.99);
 
 /* =========================================================================
-   07 · USCITA
+   07 · USCITA — due tempi netti
+   1) il titolo esplode (lettere e brandelli della fascia rossa volano verso la camera)
+   2) resta il panino da solo, pulito, con un lento push-in; poi si spegne e passa al panino 3D (sez. 08),
+      che esplode solo quando davanti non c'è più niente.
+   Riferimento: docs/gsap 029 word_scatter_scroll (parole che si disperdono e si ricompongono con lo scrub),
+   riscritto in 3D. Tutto è scrubbato: scorrendo in su il titolo si ricompone.
    ========================================================================= */
-gsap.timeline({ scrollTrigger: { trigger: '#uscita', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-  .fromTo('.uscita__iris', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: 0.14, ease: 'power2.inOut' }, 0)
-  .to('.uscita__k', { autoAlpha: 1, duration: 0.05 }, 0.56)
-  .fromTo('.ut--a', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power3.out' }, 0.6)
-  .fromTo('.ut--b', { autoAlpha: 0, y: 50, scale: 1.3 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: 'back.out(2)' }, 0.68)
-  .to('.uscita__copy', { autoAlpha: 0, y: -40, duration: 0.05 }, 0.94)
-  .to({}, { duration: 0.01 }, 0.99);
+const U = {
+  iris: 0, irisEnd: 0.14,          // il cerchio si apre sul video
+  vidEnd: 0.66,                    // il video arriva al panino
+  kIn: 0.5, aIn: 0.52, bIn: 0.58,  // il titolo si compone
+  crack: 0.7, blast: 0.725,        // la fascia si incrina, poi tutto esplode
+  clean: 0.86,                     // da qui: solo il panino
+  dark: 0.92,                      // il video si spegne (fino a 1)
+};
+const LITE = isMobile || coarse; // touch/mobile: parole invece di lettere, meno brandelli, niente blur
+const uK = $('.uscita__k'), uA = $('.ut--a'), uB = $('.ut--b');
+// generatore con seme fisso: l'esplosione è sempre la stessa, avanti e indietro
+let seed = 1307;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rr = (a, b) => a + (b - a) * rnd();
+const sgn = () => (rnd() < 0.5 ? -1 : 1);
+
+const uscTL = gsap.timeline({ scrollTrigger: { trigger: '#uscita', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+uscTL
+  .fromTo('.uscita__iris', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: U.irisEnd, ease: 'power2.inOut' }, U.iris)
+  .to('.uscita__k', { autoAlpha: 1, duration: 0.05 }, U.kIn)
+  .fromTo('.ut--a', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power3.out' }, U.aIn)
+  .fromTo('.ut--b', { autoAlpha: 0, y: 50, scale: 1.3 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.07, ease: 'back.out(2)' }, U.bIn)
+  // la sfumatura scura sotto al titolo se ne va con il titolo: il panino resta pulito
+  .fromTo('.s-uscita .sticky', { '--shade': 1 }, { '--shade': 0, duration: U.clean - U.blast, ease: 'power1.in' }, U.blast)
+  // il video si spegne nel nero: da lì emerge il panino 3D
+  .fromTo('.uscita__dark', { opacity: 0 }, { opacity: 1, duration: 0.995 - U.dark, ease: 'power1.in' }, U.dark);
+
+if (reducedMotion) {
+  // movimento ridotto: il titolo si dissolve e basta
+  uscTL.to('.uscita__copy', { autoAlpha: 0, duration: 0.06 }, U.blast);
+} else {
+  // push-in lento e continuo sul panino del video
+  uscTL.fromTo('.uscita__iris', { scale: 1 }, { scale: 1.12, duration: 1 - U.crack, ease: 'power1.in' }, U.crack);
+
+  const kW = splitText(uK, 'words');
+  const aP = splitText(uA, LITE ? 'words' : 'chars');
+  const bP = splitText(uB, LITE ? 'words' : 'chars');
+
+  /* fascia rossa in brandelli: bordi strappati condivisi tra vicini, così a riposo combaciano */
+  const N = LITE ? 5 : 9;
+  const edges = [];
+  for (let i = 0; i <= N; i++) {
+    const base = (i / N) * 100 + (i > 0 && i < N ? rr(-2.5, 2.5) : 0);
+    const j = i > 0 && i < N ? 3.2 : 0;
+    edges.push([0, 30, 62, 100].map((y) => [i === 0 ? -0.5 : i === N ? 100.5 : base + rr(-j, j), y]));
+  }
+  const band = document.createElement('span');
+  band.className = 'ut__band';
+  const shadow = document.createElement('span');
+  shadow.className = 'ut__shadow';
+  const shards = [];
+  for (let i = 0; i < N; i++) {
+    const L = edges[i], R = edges[i + 1].slice().reverse();
+    const poly = [...L, ...R].map(([x, y]) => `${x.toFixed(2)}% ${y}%`).join(',');
+    const cx = (L.reduce((a, p) => a + p[0], 0) + R.reduce((a, p) => a + p[0], 0)) / 8;
+    const sh = document.createElement('i');
+    sh.style.clipPath = `polygon(${poly})`;
+    sh.style.transformOrigin = `${cx.toFixed(1)}% 50%`;
+    band.appendChild(sh);
+    shards.push({ el: sh, nx: cx / 50 - 1 });
+  }
+  uB.prepend(shadow, band);
+
+  // parametri casuali (fissi) per ogni frammento; le distanze dipendono dallo schermo (ricalcolate al refresh)
+  const frag = (el, nx, ny, kind) => ({
+    el, nx, ny, kind, jx: rr(-0.18, 0.18), dx: rr(0.35, 0.8), dy: rr(0.2, 0.6), jy: rr(-0.2, 0.2),
+    z: kind === 'band' ? rr(120, 420) : rr(260, 640),
+    rx: rr(120, 480) * sgn(), ry: rr(100, 420) * sgn(), rz: rr(20, 140) * sgn(),
+    delay: Math.abs(nx) * 0.02 + rr(0, 0.014), // dal centro verso i bordi: lo scoppio parte dal cuore del titolo
+  });
+  const line = (list, ny, kind) => list.map((el, i) => frag(el, list.length > 1 ? (i / (list.length - 1)) * 2 - 1 : 0, ny, kind));
+  const frags = [
+    ...line(kW, -1.5, 'k'),
+    ...line(aP, -0.9, 'c'),
+    ...line(bP, 0.55, 'c'),
+    ...shards.map((s) => frag(s.el, s.nx, 0.8, 'band')),
+  ];
+
+  // 1) la crepa: l'ombra sparisce, i brandelli si scostano appena, le lettere tremano
+  uscTL.to(shadow, { autoAlpha: 0, duration: 0.02 }, U.crack);
+  frags.forEach((f) => {
+    if (f.kind === 'band') uscTL.to(f.el, { x: f.nx * 10, y: rr(-4, 4), rotationZ: rr(-3, 3), duration: U.blast - U.crack, ease: 'power2.out' }, U.crack);
+    else if (f.kind === 'c') uscTL.to(f.el, { y: rr(-7, 7), rotationZ: rr(-7, 7), duration: U.blast - U.crack, ease: 'power2.out' }, U.crack);
+  });
+  // 2) lo scoppio: verso la camera e ai lati, con rotazione 3D, scala (prospettiva) e blur
+  const DUR = 0.11;
+  frags.forEach((f) => {
+    const t = U.blast + f.delay;
+    const vx = () => (f.nx * (0.35 + f.dx) + f.jx) * innerWidth * (f.kind === 'band' ? 0.55 : 0.62);
+    const vy = () => (f.ny * f.dy + f.jy) * innerHeight * (f.kind === 'band' ? 0.9 : 0.75);
+    uscTL.to(f.el, {
+      x: vx, y: vy, z: f.z, rotationX: f.rx, rotationY: f.ry, rotationZ: f.rz,
+      duration: DUR, ease: 'power2.out',
+    }, t);
+    const fade = { autoAlpha: 0, duration: DUR * 0.55, ease: 'power1.in' };
+    if (!LITE && f.kind !== 'band') { fade.filter = 'blur(12px)'; uscTL.set(f.el, { filter: 'blur(0px)' }, t); }
+    uscTL.to(f.el, fade, t + DUR * 0.4);
+  });
+}
+uscTL.to({}, { duration: 0.001 }, 0.999);
 
 /* =========================================================================
    08 · PANINO — callout
    ========================================================================= */
-const CO = [[0.24, 0.39], [0.4, 0.55], [0.56, 0.69], [0.7, 0.81]];
+// Tempi del panino 3D: compare pulito (respiro, push-in), POI esplode, solo dopo arrivano titolo e callout.
+const P = { appear: 0.05, burst: 0.14, burstEnd: 0.3, head: 0.31, headOut: 0.4, rejoin: 0.84, rejoinEnd: 0.93 };
+const CO = [[0.42, 0.54], [0.54, 0.65], [0.65, 0.75], [0.75, 0.84]];
 const cos = $$('.co');
 const panTL = gsap.timeline({ scrollTrigger: { trigger: '#panino', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-panTL.from('.panino__head .kicker', { autoAlpha: 0, y: 20, duration: 0.04 }, 0.03);
+panTL.fromTo('.panino__meter', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, 0)
+  .fromTo('.panino__head .kicker', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.04 }, P.head);
 const panChars = splitText($('.panino__title'), 'chars');
-panTL.from(panChars, { yPercent: 110, rotate: 8, stagger: 0.004, duration: 0.05, ease: 'back.out(2)' }, 0.04)
-  .to('.panino__head', { autoAlpha: 0, y: -30, duration: 0.04 }, 0.17);
+panTL.fromTo(panChars, { yPercent: 110, rotate: 8 }, { yPercent: 0, rotate: 0, stagger: 0.004, duration: 0.05, ease: 'back.out(2)' }, P.head + 0.01)
+  .to('.panino__head', { autoAlpha: 0, y: -30, duration: 0.03 }, P.headOut - 0.03);
 cos.forEach((c, i) => {
   const [a, b] = CO[i];
   panTL.fromTo(c, { autoAlpha: 0, y: 24, '--draw': 0 }, { autoAlpha: 1, y: 0, '--draw': 1, duration: 0.04, ease: 'power3.out' }, a)
@@ -539,10 +642,14 @@ function buildStage() {
         break;
       case 'uscita':
         tgt.density = lerp(0.95, 0.05, smooth(p, 0.04, 0.5)); tgt.warm = 0.5; tgt.ember = 0.25 * (1 - smooth(p, 0.3, 0.6));
+        // scintille quando il titolo esplode, poi si spengono: il panino resta pulito
+        tgt.ember += 0.6 * smooth(p, U.crack, U.blast + 0.03) * (1 - smooth(p, U.blast + 0.07, U.clean));
         tintT.setRGB(0.8, 0.72, 0.64);
         break;
       case 'panino':
-        tgt.density = 0.16; tgt.bottom = 1; tgt.rise = 0.5; tgt.warm = 0.7; tgt.ember = 0.45;
+        tgt.density = 0.16; tgt.bottom = 1; tgt.rise = 0.5; tgt.warm = 0.7;
+        // braci basse nel respiro, fiammata allo scoppio, poi il livello di sempre
+        tgt.ember = 0.15 + 0.3 * smooth(p, P.burst, P.burstEnd) + 0.55 * Math.sin(Math.PI * range(p, P.burst - 0.01, P.burstEnd + 0.04));
         tintT.setRGB(0.6, 0.55, 0.5);
         break;
       case 'casa':
@@ -555,11 +662,15 @@ function buildStage() {
 
   // panino: stato per progresso
   function paninoPose(p, t, ptr) {
-    const vis = current.id === 'panino' || (current.id === 'uscita' && prog.uscita > 0.97);
+    const vis = current.id === 'panino' || (current.id === 'uscita' && prog.uscita > 0.965);
     pan.visible = glow.visible = wispComp.visible = vis && prog.panino < 0.999;
     if (!pan.visible) return;
-    const ex = smooth(p, 0.08, 0.24) * (1 - smooth(p, 0.82, 0.92));
-    const appear = smooth(p, 0.0, 0.08);
+    // prima il panino intero e pulito (respiro), poi l'esplosione con un piccolo rimbalzo, poi la ricomposizione
+    const burst = range(p, P.burst, P.burstEnd);
+    const ex = (smooth(p, P.burst, P.burstEnd) + Math.sin(Math.PI * burst) * 0.22) * (1 - smooth(p, P.rejoin, P.rejoinEnd));
+    // compare già mentre il video dell'uscita si spegne nel nero
+    const appear = current.id === 'uscita' ? smooth(prog.uscita, 0.965, 1) * 0.4 : lerp(0.4, 1, smooth(p, 0, P.appear));
+    const breath = smooth(p, 0, P.burst); // push-in lento sul panino da solo
     // strato attivo (callout)
     let active = -1;
     CO.forEach(([a, b], i) => { if (p >= a && p < b) active = i; });
@@ -569,8 +680,10 @@ function buildStage() {
       const k = ex;
       mesh.position.y = lerp(d.yc, d.ye, k) + Math.sin(t * 0.9 + d.ro) * 0.05 * k;
       mesh.position.z = lerp(0.02 * d.ro, d.ze, k);
-      mesh.rotation.z = Math.sin(t * 0.5 + d.ro * 2) * 0.03 * k + (d.ro - 2) * 0.05 * k;
-      mesh.rotation.x = -0.12 * k;
+      // lo scoppio dà una spinta di rotazione che poi si assesta
+      const kick = Math.sin(Math.PI * burst);
+      mesh.rotation.z = Math.sin(t * 0.5 + d.ro * 2) * 0.03 * k + (d.ro - 2) * 0.05 * k + (d.ro - 2) * 0.12 * kick;
+      mesh.rotation.x = -0.12 * k - 0.18 * kick * (d.ro === 2 ? 0.4 : 1);
       const hiT = active < 0 ? 1 : (d.k === actKey ? 1.08 : 0.38);
       L.hi += (hiT - L.hi) * 0.08;
       m.color.setScalar(Math.min(1, L.hi));
@@ -578,15 +691,16 @@ function buildStage() {
       m.opacity = appear;
     });
     // camera in orbita + discesa lungo lo stack
-    const orbit = lerp(-0.42, 0.42, smooth(p, 0.1, 0.85)) + ptr.sx * 0.12;
-    const R = lerp(10.5, 9, appear) - ex * 0.4;
-    camera.position.set(Math.sin(orbit) * R, lerp(1.2, -0.2, smooth(p, 0.15, 0.8)) + ptr.sy * 0.25, Math.cos(orbit) * R);
+    const orbit = lerp(-0.42, 0.42, smooth(p, P.burst, 0.85)) * lerp(0.55, 1, smooth(p, P.burst - 0.06, P.burstEnd)) + ptr.sx * 0.12;
+    const R = lerp(12.2, 9.4, breath) - ex * 0.4;
+    camera.position.set(Math.sin(orbit) * R, lerp(1.2, -0.2, smooth(p, P.burst + 0.02, 0.8)) + ptr.sy * 0.25, Math.cos(orbit) * R);
     camera.lookAt(0, LOW ? 0.9 : 0, 0);
     root.rotation.y = 0;
     const sc = LOW ? 0.6 : 0.96;
     root.scale.setScalar(sc);
     root.position.y = LOW ? 0.95 : -0.22;
-    glow.material.opacity = appear * (0.55 + 0.15 * Math.sin(t * 1.7)) * (0.8 + ex * 0.4);
+    // lampo di calore nel momento dello scoppio
+    glow.material.opacity = appear * (0.55 + 0.15 * Math.sin(t * 1.7)) * (0.8 + ex * 0.4 + Math.sin(Math.PI * burst) * 0.9);
     glow.lookAt(camera.position);
     wroot.position.copy(root.position); wroot.scale.copy(root.scale);
     wisp.lookAt(camera.position);
@@ -641,7 +755,7 @@ function tickPage() {
   vids.affumicatura.set(prog.affumicatura);
   vids.marinatura.set(prog.marinatura);
   vids.brace.set(range(prog.brace, 0.15, 1));
-  vids.uscita.set(range(prog.uscita, 0.03, 0.78));
+  vids.uscita.set(range(prog.uscita, 0.03, U.vidEnd));
   // un solo video per frame: prima quello della sezione corrente, poi gli altri a schermo
   if (!(vids[current.id] && vids[current.id].tick())) {
     for (const id of vidOrder) if (id !== current.id && near[id] && vids[id].tick()) break;

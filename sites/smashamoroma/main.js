@@ -187,19 +187,20 @@ function smashTime(p) {
   return lerp(1.0, 7.05, (p - IMPACT - 0.03) / (1 - IMPACT - 0.03));
 }
 
-// ANATOMIA (Three.js)
+// ANATOMIA (Three.js): comincia a polpetta già schiacciata (come finisce il video), senza un secondo colpo di pressa
+const ANAT_P0 = 0.46;
 const anatCh = $$('.anat__ch');
 const anatTL = gsap.timeline({ defaults: { ease: 'none' } });
-[[0.04, 0.19], [0.21, 0.4], [0.43, 0.69], [0.72, 0.88]].forEach(([a, b], i) => {
+[[0.04, 0.4], [0.5, 0.76]].forEach(([a, b], i) => {
   anatTL.fromTo(anatCh[i], { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.03, ease: 'power3.out' }, a)
     .to(anatCh[i], { autoAlpha: 0, x: 40, duration: 0.025, ease: 'power2.in' }, b - 0.025);
 });
 anatTL.fromTo('.anat__head', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.02)
-  .to('.anat__head', { autoAlpha: 0, duration: 0.04 }, 0.9)
+  .to('.anat__head', { autoAlpha: 0, duration: 0.04 }, 0.8)
   .set({}, {}, 1);
 let anatImpact = true, anatLand = true;
 ScrollTrigger.create({
-  id: 'anat', trigger: '#anatomia', start: 'top top', end: '+=520%', pin: true, scrub: 0.5, animation: anatTL,
+  id: 'anat', trigger: '#anatomia', start: 'top top', end: '+=340%', pin: true, scrub: 0.5, animation: anatTL,
   onUpdate: (st) => {
     S.anat = st.progress;
     if (GL) GL.anatEvents(st);
@@ -816,8 +817,7 @@ function buildGL() {
   }
   let lastAnat = 0;
   function anatEvents(st) {
-    const p = st.progress;
-    if (lastAnat < 0.3 && p >= 0.3) { worldImpact(1); shake(2); flash(0.7); sfx('boom', 0.55); gsap.delayedCall(0.1, () => sfx('sizzle', 2.4, 0.1)); }
+    const p = ANAT_P0 + st.progress * (1 - ANAT_P0);
     if (lastAnat < 0.835 && p >= 0.835) { worldImpact(0.45); shake(0.8); sfx('knock', 0.35, 70); }
     lastAnat = p;
   }
@@ -889,7 +889,7 @@ function buildGL() {
     const anatActive = !inFinale && (S.anat > 0 || sy > ST.anat.start - vh);
     world.visible = anatActive && glOn;
     if (anatActive) {
-      const p = sm.anat;
+      const p = ANAT_P0 + sm.anat * (1 - ANAT_P0); // parte da polpetta già schiacciata: lo smash è quello del video
       // pressa
       const down = easeIn(range(p, 0.2, 0.3));
       const up = sstep(p, 0.33, 0.42);

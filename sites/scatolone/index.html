@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traslochi Scatolone: traslochi di casa e d’ufficio</title>
+  <meta name="description" content="Traslochi di casa e d’ufficio: imballiamo, smontiamo, trasportiamo e rimontiamo. Caricate il camion con le vostre cose e guardate quanti metri cubi sono.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2b3ae8">
+  <meta property="og:title" content="Traslochi Scatolone">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%232b3ae8'/><path d='M10 26h44v28H10z' fill='%23ff9dc6'/><path d='M10 26 4 14h22l6 12zM54 26l6-12H38l-6 12z' fill='%23ffcf1a'/></svg>">
+  <link rel="preload" href="fonts/parkinsans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./_shared/vendor/three.module.min.js"}}</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#camion">Vai a caricare il camion</a>
+  <header class="testa" id="testa">
+    <a class="marchio" href="#cima">Traslochi Scatolone</a>
+    <button class="apri" id="apri" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Sezioni"><a href="#servizi">Casa e uffici</a><a href="#imballaggio">Imballaggio</a><a href="#montaggio">Montaggio</a><a href="#scala">Scala esterna</a><a href="#deposito">Deposito</a><a href="#giornata">La giornata</a><a href="#preventivo">Preventivo</a></nav>
+  </header>
+
+  <main id="cima">
+    <section class="casa" id="casa" aria-label="La casa nello scatolone">
+      <div class="scena" id="scena">
+        <canvas id="gl" role="img" aria-label="Uno scatolone aperto con una casa intera dentro: salotto con divano corallo, studio, camera e soggiorno"></canvas>
+        <img class="riserva" src="media/casa.webp" alt="" hidden>
+        <h1 class="sr-only">Scatolone, traslochi di casa e d’ufficio</h1>
+        <img class="vola v1" src="media/scatola-piccola.webp" alt="" width="1000" height="629"><img class="vola v2" src="media/pouf-corallo.webp" alt="" width="600" height="433">
+        <div class="etichetta apre" id="etichetta">
+          <p>Traslochi di casa e d’ufficio. Imballiamo, smontiamo, portiamo e rimettiamo tutto al suo posto.</p>
+          <a class="nastro" href="#camion"><span>Caricate il camion</span></a>
+        </div>
+        <div class="didascalie" id="didascalie">
+          <div class="etichetta" data-a=".125" data-b=".262"><h2>Prima passiamo a vedere</h2><p>Giriamo la casa con voi, contiamo mobili e scatole, misuriamo porte e scale. Il preventivo parte da lì.</p></div>
+          <div class="etichetta" data-a=".315" data-b=".432"><h2>Poi ogni cosa ha la sua scatola</h2><p>Sopra scriviamo cosa c’è dentro e in che stanza va. Così la caffettiera si trova la sera stessa.</p></div>
+          <div class="etichetta" data-a=".485" data-b=".6"><h2>Si svuota una stanza alla volta</h2><p>Il divano per ultimo, che qualcuno prima o poi si vuole sedere.</p></div>
+          <div class="etichetta" data-a=".79" data-b=".925"><h2>Chiuso. Si carica</h2><p>Una casa intera, un nastro solo. Adesso tocca a voi.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="camion" id="camion">
+      <div class="telaio">
+        <div class="testo"><h2>Caricate il camion</h2><p id="aiuto">Toccate le vostre cose, oppure trascinatele dentro. I metri cubi si contano da soli.</p></div>
+        <div class="piazzale" id="piazzale">
+          <div class="mezzo" id="mezzo">
+            <div class="vano" id="vano" role="group" aria-label="Vano di carico"><div class="griglia" id="griglia"></div><div class="sponda" id="sponda"><span>Scatolone</span></div></div>
+            <img class="foto" src="media/camion.webp" alt="Camion da trasloco con la cabina gialla, visto di fianco" width="2000" height="895">
+            <i class="ruota r1"></i><i class="ruota r2"></i>
+            <output class="conto" id="conto" aria-live="polite"><b id="mc">0</b><span>metri cubi</span></output>
+          </div>
+          <div class="asfalto" aria-hidden="true"></div>
+        </div>
+        <div class="roba" id="roba" role="group" aria-label="Cose da caricare"></div>
+        <div class="comandi">
+          <p id="stima" role="status"></p>
+          <div><button class="nastro chiaro" id="prova"><span>Prova un bilocale</span></button><button class="nastro chiaro" id="svuota"><span>Svuota</span></button><button class="nastro" id="parti"><span>Si parte</span></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="servizi" id="servizi">
+      <div class="giunto" aria-hidden="true"></div>
+      <div class="cornice">
+        <div class="testo">
+          <h2>Un colore per stanza, in casa e in ufficio</h2>
+          <div class="scelta" role="group" aria-label="Tipo di trasloco"><button aria-pressed="true" data-m="casa">Casa</button><button aria-pressed="false" data-m="ufficio">Ufficio</button></div>
+          <p id="modo"></p>
+          <ul id="voci"></ul>
+        </div>
+        <div class="pianta" id="pianta" aria-label="Pianta con le stanze colorate" role="img"></div>
+      </div>
+    </section>
+
+    <section class="imballo" id="imballaggio" aria-label="Imballaggio">
+      <div class="palco">
+        <div class="fondo"><canvas id="film1" role="img" aria-label="Due traslocatori in tuta blu e maglia gialla portano un divano avvolto nella pellicola, visti dall’alto"></canvas><img class="riserva" src="media/divano/g/30.webp" alt="Due traslocatori portano un divano avvolto nella pellicola, visti dall’alto" loading="lazy" hidden></div>
+        <div class="falde" aria-hidden="true"><i class="f s"><b>Tirate</b></i><i class="f d"><b>piano</b></i><i class="f a"><b>Imballaggio</b></i><i class="f g"></i></div>
+        <div class="etichetta note" id="note1"><h2>Imballaggio</h2><p></p></div>
+      </div>
+    </section>
+
+    <section class="montaggio" id="montaggio"><div class="giunto rosa" aria-hidden="true"></div>
+      <div class="palco">
+        <div class="testo"><h2>Montaggio mobili</h2><p id="fase"></p></div>
+        <div class="banco" id="banco"><div class="mobile" id="mobile"><img src="media/verde-vuota.webp" alt="Cassettiera verde a sei cassetti" width="476" height="1100"></div><div class="sacchetto" id="sacchetto"><span>Viti e maniglie, cassettiera verde</span></div></div>
+      </div>
+    </section>
+
+    <section class="scala" id="scala"><div class="giunto rosa" aria-hidden="true"></div>
+      <div class="palco">
+        <div class="ripresa"><canvas id="film2" role="img" aria-label="Un divano sale lungo la facciata di un palazzo sulla piattaforma della scala esterna"></canvas><img class="riserva" src="media/scala/g/52.webp" alt="Un divano sale lungo la facciata sulla piattaforma della scala esterna" loading="lazy" hidden></div>
+        <div class="lato"><div class="corda" aria-hidden="true"><i id="cabina"></i></div>
+          <div class="testo"><h2>Scala esterna</h2><p>Voi scorrete giù, il divano va su. Se non passa dalle scale o dall’ascensore, sale dal balcone.</p>
+          <h3>Cosa ci serve sapere</h3><ul><li>A che piano abitate e quanto è larga la finestra o il balcone.</li><li>Se sotto casa c’è posto per la scala.</li><li>Se la strada è pubblica: spesso il Comune chiede un permesso per occuparla.</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="deposito" id="deposito">
+      <div class="giunto" aria-hidden="true"></div>
+      <div class="testo"><h2>Deposito</h2><p>La casa nuova non è pronta? Le vostre cose aspettano qui. Alzate una serranda per vedere quanto ci sta.</p></div>
+      <div class="box3" id="box3"></div>
+    </section>
+
+    <section class="giornata" id="giornata" aria-label="Come si svolge la giornata">
+      <div class="palco"><h2>Come si svolge la giornata</h2>
+        <div class="paese" id="paese"></div>
+        <div class="via" aria-hidden="true"></div>
+        <div class="mezzo piccolo" id="viaggio" aria-hidden="true"><div class="vano"><div class="sponda"><span>Scatolone</span></div></div><img class="foto" src="media/camion.webp" alt="" width="2000" height="895" loading="lazy"><i class="ruota r1"></i><i class="ruota r2"></i></div>
+      </div>
+    </section>
+
+    <section class="preventivo" id="preventivo">
+      <div class="giunto" aria-hidden="true"></div>
+      <div class="cornice">
+        <div class="testo"><h2>Chiedete il preventivo</h2><p>Compilate l’etichetta. Per il prezzo vero serve comunque passare a vedere: le foto non dicono quanto è stretta la scala.</p>
+          <img src="media/scatola-media.webp" alt="Scatola di cartone chiusa" width="1000" height="640" loading="lazy"></div>
+        <form class="lettera" id="modulo" novalidate>
+          <div class="riga due"><label>Da<input name="da" autocomplete="address-level2" placeholder="Città di partenza"></label><label>A<input name="a" placeholder="Città di arrivo"></label></div>
+          <div class="riga due"><label>Piano di partenza<select name="p1"></select></label><label>Piano di arrivo<select name="p2"></select></label></div>
+          <div class="riga due"><label>Quando<input name="quando" type="month"></label><label>Metri cubi<input name="mc" id="fMc" inputmode="decimal" placeholder="Caricate il camion"></label></div>
+          <fieldset><legend>Serve anche</legend><label><input type="checkbox" name="s" value="imballaggio">Imballaggio</label><label><input type="checkbox" name="s" value="montaggio">Montaggio mobili</label><label><input type="checkbox" name="s" value="scala esterna">Scala esterna</label><label><input type="checkbox" name="s" value="deposito">Deposito</label></fieldset>
+          <label>Come vi chiamate<input name="nome" id="fNome" autocomplete="name" placeholder="Nome e cognome"></label>
+          <button class="nastro" type="submit"><span>Prepara la richiesta</span></button>
+          <p class="esito" id="esito" role="status"></p>
+          <div class="timbro" id="timbro" aria-hidden="true">Prova</div>
+        </form>
+      </div>
+      <footer class="piede"><strong>Traslochi Scatolone</strong><span>Traslochi di casa e d’ufficio</span><a href="#cima">Riapri lo scatolone</a>
+        <p class="concept-note">Sito dimostrativo di un marchio di fantasia. Volumi, orari e misure sono esempi, la stima non è un preventivo e le richieste non vengono inviate.</p></footer>
+    </section>
+  </main>
+</body>
+</html>

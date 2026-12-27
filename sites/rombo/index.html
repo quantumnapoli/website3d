@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="it" class="is-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROMBO — Officina di moto e scooter, pezzo per pezzo</title>
+  <meta name="description" content="ROMBO, concept dimostrativo: una moto in 3D che arriva in pezzi, si monta allo scroll, si vernicia col dito, piega in curva e in galleria, poi diventa scooter, café racer o scrambler.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="ROMBO — Pezzo per pezzo">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%2316130f'/><path d='M32 9 55 32 32 55 9 32z' fill='%23e8401c'/></svg>">
+  <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./_shared/vendor/three.module.min.js","three/addons/":"./_shared/vendor/three-addons/"}}</script>
+  <link rel="modulepreload" href="_shared/vendor/three.module.min.js">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#montaggio">Vai al montaggio</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- etichette a filo dell'esploso: nascono mentre i pezzi arrivano -->
+  <svg class="wires" id="wires" aria-hidden="true"></svg>
+  <div class="tags" id="tags" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top" aria-label="Rombo, torna all'inizio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22.5 12 12 22.5 1.5 12z" fill="currentColor"/><path d="M12 7.2 16.8 12 12 16.8 7.2 12z" fill="var(--accent)"/></svg>
+      <span>ROMBO</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#montaggio">Montaggio</a>
+      <a href="#cabina">Cabina</a>
+      <a href="#strada">Strada</a>
+      <a href="#gamma">Gamma</a>
+    </nav>
+    <span class="nav__line" aria-hidden="true"><i id="progress"></i></span>
+  </header>
+
+  <!-- contatore: durante il caricamento conta i pezzi arrivati, poi resta come strumento della pagina -->
+  <div class="gauge" id="gauge" aria-live="polite">
+    <span class="gauge__val" id="gaugeVal">00</span>
+    <span class="gauge__lab" id="gaugeLab">pezzi in arrivo</span>
+  </div>
+
+  <main id="top">
+    <section class="hero" id="hero">
+      <div class="hero__copy">
+        <p class="kicker">Officina ROMBO · moto e scooter</p>
+        <h1 class="hero__title"><span class="ln">Pezzo</span> <span class="ln">per pezzo.</span></h1>
+        <p class="hero__lead">Pezzi sospesi a mezz’aria, sette passi di montaggio. Scorri e li avviti tu, poi vernici la carrozzeria, la porti in curva e scegli che mezzo diventa. Un’unica ripresa, senza tagli.</p>
+        <p class="hero__cue"><span aria-hidden="true">↓</span> Scorri e si monta</p>
+      </div>
+      <figure class="fallback" aria-hidden="true">
+        <svg viewBox="0 0 400 220"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="160" r="50"/><circle cx="320" cy="160" r="50"/><circle cx="80" cy="160" r="8"/><circle cx="320" cy="160" r="8"/><path d="M80 160 150 110h60l40 50M150 110l-20-40h-40M130 70h120l20 20M250 70l30-30M280 40l20 120M320 160 280 40M90 75c20-25 60-25 70 0"/><path d="M175 120h50v30h-50z"/></g></svg>
+      </figure>
+    </section>
+
+    <section class="mont" id="montaggio" aria-label="Montaggio in sette passi">
+      <div class="sticky">
+        <div class="mont__panel">
+          <p class="eyebrow">Montaggio</p>
+          <ol class="mont__steps" id="steps">
+            <li class="step" data-step="0"><h2>Telaio</h2><p>La doppia culla: tubi d’acciaio piegati e saldati. Tutto il resto si appoggia qui.</p><p class="spec">doppia culla chiusa · forcellone a due bracci</p></li>
+            <li class="step" data-step="1"><h2>Motore</h2><p>Bicilindrico parallelo raffreddato ad aria. Le alette fanno il lavoro del radiatore, e si vedono.</p><p class="spec">2 cilindri inclinati di 12° · scarichi 2 in 2</p></li>
+            <li class="step" data-step="2"><h2>Forcella</h2><p>Steli cromati, piastre in alluminio, semimanubri bassi. Davanti decide lei.</p><p class="spec">inclinazione 25° · steli cromati</p></li>
+            <li class="step" data-step="3"><h2>Ruote</h2><p>Raggi incrociati, gomme scolpite, disco forato davanti. La catena gira con la ruota.</p><p class="spec">cerchi da 18″ · 36 raggi · catena a rulli</p></li>
+            <li class="step" data-step="4"><h2>Serbatoio</h2><p>Lamiera bombata con gli incavi per le ginocchia. Arriva in fondo grigio: il colore viene dopo.</p><p class="spec">fondo grigio · tappo cromato · stemma in rilievo</p></li>
+            <li class="step" data-step="5"><h2>Sella</h2><p>Monoposto in pelle con le cuciture a vista e il codino che chiude la linea.</p><p class="spec">pelle cognac · pieghe cucite</p></li>
+            <li class="step" data-step="6"><h2>Fanale</h2><p>Parabola cromata, vetro bombato, due strumenti gemelli. Adesso si può accendere.</p><p class="spec">fanale tondo · fanalino rosso</p></li>
+          </ol>
+        </div>
+        <ol class="rail" id="rail" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+      </div>
+    </section>
+
+    <section class="cab" id="cabina" aria-label="Cabina di verniciatura">
+      <div class="sticky">
+        <div class="cab__panel">
+          <p class="eyebrow">Cabina 3</p>
+          <h2 class="sec-title">L’aerografo<br>sei tu.</h2>
+          <p class="cab__lead"><span class="only-fine">Passa con il puntatore sulla carrozzeria: dove passi, spruzzi.</span><span class="only-touch">Tocca «Dipingi» e passa il dito sulla carrozzeria.</span> Bordi sfumati e qualche colatura, come in cabina.</p>
+          <div class="swatches" role="radiogroup" aria-label="Tinta">
+            <button class="sw" role="radio" aria-checked="true" data-col="#b0231a" style="--c:#b0231a"><i></i><span>Rosso Rombo</span></button>
+            <button class="sw" role="radio" aria-checked="false" data-col="#e2621f" style="--c:#e2621f"><i></i><span>Arancio Officina</span></button>
+            <button class="sw" role="radio" aria-checked="false" data-col="#1d5a45" style="--c:#1d5a45"><i></i><span>Verde Corsa</span></button>
+            <button class="sw" role="radio" aria-checked="false" data-col="#1f2f6e" style="--c:#1f2f6e"><i></i><span>Blu Notte</span></button>
+            <button class="sw" role="radio" aria-checked="false" data-col="#e7dcc2" style="--c:#e7dcc2"><i></i><span>Avorio</span></button>
+          </div>
+          <div class="cab__actions">
+            <button class="btn btn--touch" id="paintMode" aria-pressed="false">Dipingi</button>
+            <button class="btn" id="paintAll">Verniciatura completa</button>
+            <button class="btn btn--ghost" id="paintClear">Ricomincia</button>
+          </div>
+        </div>
+        <div class="cab__pad" id="pad" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="road" id="strada" aria-label="Prova su strada">
+      <div class="sticky">
+        <div class="road__panel">
+          <p class="eyebrow">Prova su strada</p>
+          <ol class="road__caps" id="caps">
+            <li><h2 class="sec-title">Rettilineo.</h2><p>Le ruote girano con lo scroll, la catena le segue maglia per maglia.</p></li>
+            <li><h2 class="sec-title">Curva a sinistra.</h2><p>Il mezzo piega attorno al punto in cui la gomma tocca l’asfalto.</p></li>
+            <li><h2 class="sec-title">Curva a destra.</h2><p>Cambio di lato: le sospensioni lavorano sulle buche.</p></li>
+            <li><h2 class="sec-title">Galleria.</h2><p>Buio. Il fanale si accende e le luci diventano scie.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="gam" id="gamma" aria-label="La gamma">
+      <div class="sticky">
+        <div class="gam__panel">
+          <p class="eyebrow">La gamma</p>
+          <h2 class="sec-title">Tre mezzi,<br>un’officina.</h2>
+          <div class="models" role="radiogroup" aria-label="Modello">
+            <button class="model" role="radio" aria-checked="false" data-model="brezza"><b>Brezza</b><span>scooter a scocca portante · ruote da 10″</span></button>
+            <button class="model" role="radio" aria-checked="true" data-model="strale"><b>Strale</b><span>café racer · semimanubri e codino</span></button>
+            <button class="model" role="radio" aria-checked="false" data-model="sterro"><b>Sterro</b><span>scrambler · tasselli e scarico alto</span></button>
+          </div>
+          <p class="gam__hint"><span class="only-fine">Trascina per girare la pedana.</span><span class="only-touch">Scorri in orizzontale per girare la pedana.</span></p>
+        </div>
+        <div class="gam__drag" id="drag" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="end" id="fine">
+      <div class="end__copy">
+        <p class="eyebrow">Fine della ripresa</p>
+        <h2 class="end__title">Si smonta<br>scorrendo su.</h2>
+        <p>ROMBO è un’officina di fantasia: i mezzi sono fatti di codice, ogni vite compresa. Nessun pezzo è in vendita.</p>
+        <a class="link" href="#top">Torna all’esploso ↑</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo: ROMBO è un brand di fantasia. Mezzi, nomi e dati tecnici sono inventati; i modelli 3D sono costruiti in codice.
+  </footer>
+</body>
+</html>

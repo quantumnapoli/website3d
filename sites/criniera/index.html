@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maneggio Criniera: scuola di equitazione, passeggiate e pensione cavalli</title>
+  <meta name="description" content="Lezioni di equitazione per bambini e adulti, passeggiate a cavallo e pensione. Scorri e il cavallo parte: passo, trotto, galoppo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f2602e">
+  <meta property="og:title" content="Maneggio Criniera">
+  <meta property="og:description" content="Scuola di equitazione per bambini e adulti, passeggiate a cavallo e pensione per cavalli.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23f2602e'/><path d='M17 50V30a15 15 0 0 1 30 0v20' fill='none' stroke='%23fff' stroke-width='11'/></svg>">
+  <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#scuola">Vai alla scuola</a>
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima" aria-label="Maneggio Criniera, torna all’inizio"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M7 41V20a13 13 0 0 1 26 0v21"/></svg><span>Maneggio Criniera</span></a>
+    <nav aria-label="Sezioni"><a href="#scuola">Scuola</a><a href="#passeggiate">Passeggiate</a><a href="#pensione">Pensione</a><a href="#prova">Prova</a></nav>
+  </header>
+
+  <main id="cima">
+    <section class="corsa" id="corsa" aria-label="Il cavallo corre con lo scorrimento della pagina: passo, trotto, galoppo">
+      <div class="campo" id="campo">
+        <canvas id="pista" role="img" aria-label="Un cavallo bianco con la capezza azzurra, visto di fianco, che si muove verso destra"></canvas>
+        <div class="invito" id="invito">
+          <p>Scuola di equitazione per bambini e adulti, passeggiate a cavallo e pensione per il tuo cavallo.</p>
+          <a class="asse" href="#prova"><span>Prenota una prova</span></a>
+        </div>
+        <div class="comando" id="comando">
+          <p class="comando__t" id="cmdT">Cambia andatura</p>
+          <div class="traversa" id="traversa">
+            <i></i><i></i><i></i>
+            <button class="ferretto" id="nodo" type="button" role="slider" aria-labelledby="cmdT" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Passo" aria-describedby="cmdS"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M7 41V20a13 13 0 0 1 26 0v21"/></svg></button>
+          </div>
+          <div class="comando__n" aria-hidden="true"><span>Passo</span><span>Trotto</span><span>Galoppo</span></div>
+          <span class="sr-only" id="cmdS">Trascina il ferro di cavallo o usa le frecce: passo, trotto, galoppo.</span>
+        </div>
+        <div class="tavole" id="tavole">
+          <div class="nastro" id="nastro">
+            <h1 class="tavola nome" aria-label="Maneggio Criniera"><b aria-hidden="true">C</b><b aria-hidden="true">R</b><b aria-hidden="true">I</b><b aria-hidden="true">N</b><b aria-hidden="true">I</b><b aria-hidden="true">E</b><b aria-hidden="true">R</b><b aria-hidden="true">A</b></h1>
+            <div class="tavola and" data-a="1"><h2>Passo</h2><div class="tempi" data-t="4" aria-hidden="true"></div><p>Quattro tempi, uno zoccolo alla volta. È l’andatura delle prime lezioni: si impara a stare seduti, a girare e a fermarsi.</p></div>
+            <div class="tavola and" data-a="2"><h2>Trotto</h2><div class="tempi" data-t="2" aria-hidden="true"></div><p>Due tempi, con le zampe che si muovono in diagonale. Si impara ad alzarsi e sedersi sulla sella seguendo il ritmo.</p></div>
+            <div class="tavola and" data-a="3"><h2>Galoppo</h2><div class="tempi" data-t="3" aria-hidden="true"></div><p>Tre tempi e poi un istante con tutti gli zoccoli in aria. Ci si arriva quando l’equilibrio è sicuro e le mani sono ferme.</p></div>
+          </div>
+        </div>
+        <p class="sr-only" role="status" id="stato"></p>
+      </div>
+    </section>
+
+    <section class="scuola" id="scuola" aria-labelledby="scuT">
+      <div class="scuola__t">
+        <h2 id="scuT">Chi sale in sella?</h2>
+        <p>Ogni barriera è un livello, dalla più bassa alla più alta. Scegli la tua.</p>
+      </div>
+      <div class="ostacolo" id="ostacolo">
+        <i class="ritto r1" aria-hidden="true"></i><i class="ritto r2" aria-hidden="true"></i>
+        <div class="barre" id="barre" role="radiogroup" aria-labelledby="scuT"></div>
+      </div>
+      <div class="livello" id="livello" aria-live="polite"><p id="livP"></p><dl id="livD"></dl><a class="asse scura" href="#prova"><span id="livB">Prova questa lezione</span></a></div>
+      <div class="cavalieri" id="cavalieri">
+        <img class="on" data-k="bimba" src="media/bimba.webp" alt="Una bambina con il casco azzurro sorride in sella a un pony pezzato" width="890" height="1250" loading="lazy" decoding="async">
+        <img data-k="adulto" src="media/adulto.webp" alt="Un cavaliere adulto visto di spalle, in sella a un cavallo sauro" width="426" height="1250" decoding="async">
+        <img data-k="torna" src="media/torna.webp" alt="Una persona con giacca e casco in sella a un cavallo baio, vista di spalle" width="406" height="1250" decoding="async">
+      </div>
+    </section>
+
+    <section class="fuori" id="passeggiate" aria-labelledby="fuoT">
+      <div class="fuori__s">
+        <picture class="fuori__f"><source media="(max-width:860px)" srcset="media/gruppo-p.webp"><img src="media/gruppo.webp" alt="Quattro persone a cavallo viste di spalle, su una strada bianca fra un campo di grano e il bosco" width="2000" height="1333" loading="lazy" decoding="async"></picture>
+        <div class="listelli" id="listelli" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="giri">
+          <h2 id="fuoT">Fuori dal campo</h2>
+          <div class="giri__s" id="giriS" role="tablist" aria-label="Passeggiate"></div>
+          <div class="giri__c" id="giriC" role="tabpanel" tabindex="0"><svg id="profilo" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true"><path id="terra"/><path id="linea" pathLength="1"/></svg><i class="ferro" id="ferro" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M7 41V20a13 13 0 0 1 26 0v21"/></svg></i><p id="giroP"></p><dl id="giroD"></dl></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pensione" id="pensione" aria-labelledby="penT">
+      <div class="giorno" id="giorno">
+        <i class="sole" id="sole" aria-hidden="true"></i>
+        <canvas id="passeggio" aria-hidden="true"></canvas>
+        <div class="giorno__t"><h2 id="penT">Una giornata in pensione</h2><p class="ora" id="ora" aria-hidden="true">7:00</p></div>
+        <ol class="fatti" id="fatti"></ol>
+        <div class="binario" aria-hidden="true"><i id="binario"></i></div>
+      </div>
+      <div class="giorno-spazio" aria-hidden="true"></div>
+      <div class="compreso">
+        <div><h3>Compreso nella pensione</h3><ul id="compreso"></ul></div>
+        <div><h3>Lo organizziamo noi, quando serve</h3><ul id="serve"></ul></div>
+      </div>
+    </section>
+
+    <section class="prova" id="prova" aria-labelledby="proT">
+      <div class="barriera" aria-hidden="true"><i></i></div>
+      <h2 id="proT">La prima volta basta un paio di pantaloni lunghi</h2>
+      <div class="prova__c">
+        <div class="porti"><h3>Porti tu</h3><ul><li>Pantaloni lunghi e comodi</li><li>Scarpe chiuse con un po’ di tacco</li><li>Capelli legati, niente sciarpe</li></ul></div>
+        <figure id="sella"><img src="media/sella.webp" alt="Sella in cuoio nero con le staffe" width="1000" height="1286" loading="lazy" decoding="async"></figure>
+        <div class="diamo"><h3>Diamo noi</h3><ul><li>Casco della tua misura</li><li>Sella già regolata</li><li>Un cavallo tranquillo e l’istruttore accanto</li></ul></div>
+      </div>
+      <form class="modulo" id="modulo" novalidate>
+        <fieldset><legend>Cosa vuoi provare?</legend><div class="scelte" id="scelte"></div></fieldset>
+        <div class="campi">
+          <label>Nome<input id="fNome" name="nome" type="text" autocomplete="name" required></label>
+          <label>Telefono o email<input id="fCont" name="contatto" type="text" autocomplete="email" required></label>
+          <label>Quando ti va bene<select id="fQuando" name="quando"><option>Mattina, in settimana</option><option>Pomeriggio, in settimana</option><option>Sabato</option><option>Domenica</option></select></label>
+          <button class="asse scura" type="submit"><span>Chiedi la prova</span></button>
+        </div>
+        <p id="esito" role="status">Rispondiamo con i primi orari liberi. Il modulo è dimostrativo e non invia nulla.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="piede" id="piede">
+    <canvas id="ultimo" aria-hidden="true"></canvas>
+    <div class="piede__r"><p>Indirizzo, telefono e orari vanno qui:<br>li fornisce il cliente, questo è un marchio di esempio.</p><button class="asse" id="su" type="button"><span>Torna alla partenza</span></button></div>
+    <p class="nome piccolo" aria-hidden="true"><b>C</b><b>R</b><b>I</b><b>N</b><b>I</b><b>E</b><b>R</b><b>A</b></p>
+    <p class="concept-note">Sito dimostrativo. Maneggio Criniera è un marchio di fantasia: età, durate, gruppi e servizi sono esempi da confermare. Riprese e fotografie: Envato Elements.</p>
+  </footer>
+</body>
+</html>

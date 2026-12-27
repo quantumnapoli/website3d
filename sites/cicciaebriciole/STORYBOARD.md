@@ -78,5 +78,5 @@ Higgsfield `gpt_image_2_6_flare` (high, 2k), riferimenti = foto ufficiali Bacon 
 k0 Bacon Burger su nero · k1 Bacon Burger esploso · k2 polpetta sulla piastra · k3 chips in caduta · k4 macro
 ketchup · k5 poster editoriale 4:5 (thumb) · k6 ingredienti in volo. Upscale logo (bytedance, 2k).
 
-Video `magi_2` (1080p, audio off): ciccia 6 s (k2) · chips 5 s (k3) · torre 6 s (k1→k0) · ketchup 5 s (k4).
+Video `magi_2` (1080p, audio off): ciccia 6 s (k2) · chips 5 s (k3) · torre 6 s (k1→k0, rifilata a 4,2 s: vedi README) · ketchup 5 s (k4).
 `preview.mp4` = torre.

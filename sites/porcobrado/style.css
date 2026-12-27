@@ -154,18 +154,31 @@ body { background: var(--nero); color: var(--crema); font-family: var(--text); f
 .s-brace .act__copy { width: min(640px, 88vw); }
 
 /* ---------------- 07 uscita ---------------- */
-.s-uscita { position: relative; z-index: 2; height: 300vh; background: var(--nero); }
+.s-uscita { position: relative; z-index: 2; height: 340vh; background: var(--nero); }
 .uscita__iris { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); }
-.uscita__copy { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; padding: 0 var(--gutter); }
+/* buio finale: il panino del video si spegne e lascia il posto a quello 3D */
+.uscita__dark { position: absolute; inset: 0; z-index: 3; background: var(--nero); opacity: 0; pointer-events: none; }
+/* prospettiva per l'esplosione del titolo: lettere e brandelli della fascia volano verso la camera */
+.uscita__copy { position: absolute; left: 0; right: 0; bottom: 9vh; z-index: 2; text-align: center; padding: 0 var(--gutter); perspective: 900px; perspective-origin: 50% 40%; }
 .uscita__k { opacity: 0; }
-.uscita__title { margin: 0; font: 900 clamp(44px, 7vw, 120px)/.9 var(--display); text-transform: uppercase; text-shadow: 0 4px 40px rgba(0,0,0,.6); }
-.ut { display: inline-block; opacity: 0; }
-.ut--b { color: #fff; background: var(--rosso); padding: .06em .18em 0; transform-origin: 0 100%; text-shadow: none; box-shadow: 0 20px 60px -10px rgba(0,0,0,.6); }
-.s-uscita .sticky::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46vh; background: linear-gradient(0deg, rgba(15,15,15,.85), rgba(15,15,15,0)); pointer-events: none; }
-.uscita__copy { z-index: 2; }
+.uscita__k .w, .uscita__title .w { overflow: visible; transform-style: preserve-3d; }
+.uscita__title { margin: 0; font: 900 clamp(44px, 7vw, 120px)/.9 var(--display); text-transform: uppercase; text-shadow: 0 4px 40px rgba(0,0,0,.6); transform-style: preserve-3d; }
+.ut { display: inline-block; opacity: 0; transform-style: preserve-3d; }
+.ut--b { position: relative; color: #fff; padding: .06em .18em 0; transform-origin: 0 100%; text-shadow: none; }
+/* la fascia rossa è fatta di brandelli con bordi strappati: a riposo combaciano, poi si separano */
+.ut__band { position: absolute; inset: 0; transform: translateZ(-1px); transform-style: preserve-3d; pointer-events: none; }
+.ut__band i { position: absolute; inset: 0; background: var(--rosso); will-change: transform; }
+/* fondo pieno sotto i brandelli: a riposo copre le giunture, sparisce quando la fascia si incrina */
+.ut__shadow { position: absolute; inset: 0; background: var(--rosso); box-shadow: 0 20px 60px -10px rgba(0,0,0,.6); transform: translateZ(-2px); pointer-events: none; }
+/* movimento ridotto: niente brandelli, la fascia è un pezzo unico che si dissolve col titolo */
+.reduced .ut--b { background: var(--rosso); box-shadow: 0 20px 60px -10px rgba(0,0,0,.6); }
+.s-uscita .sticky::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46vh; background: linear-gradient(0deg, rgba(15,15,15,.85), rgba(15,15,15,0)); pointer-events: none; opacity: var(--shade, 1); }
 
 /* ---------------- 08 panino ---------------- */
-.s-panino { position: relative; z-index: 2; height: 460vh; background: var(--nero); }
+/* il panino 3D entra mentre l'uscita è ancora ferma: la sezione sale sopra l'ultimo schermo dell'uscita
+   (trasparente, il nero lo dà la pagina) così il passaggio è un'unica inquadratura, senza scorrimento a vuoto */
+.s-panino { position: relative; z-index: 2; height: 460vh; margin-top: -100vh; margin-top: -100svh; }
+.no-webgl .s-panino { margin-top: 0; background: var(--nero); }
 .fallback-img { display: none; }
 .panino__head { position: absolute; left: var(--gutter); top: 13vh; }
 .panino__title { margin: 0; font: 900 clamp(46px, 6vw, 104px)/.9 var(--display); text-transform: uppercase; }

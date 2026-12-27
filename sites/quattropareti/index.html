@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Padel Quattropareti: campi da prenotare, lezioni e tornei</title>
+  <meta name="description" content="Club di padel: prenoti il campo a ore, impari con il maestro e giochi i tornei a coppie per ogni livello.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#a9dafa">
+  <meta property="og:title" content="Padel Quattropareti">
+  <meta property="og:description" content="Campi da padel da prenotare, lezioni con il maestro e tornei a coppie.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23dfec2f'/><path d='M8 18c16 4 32 4 48 0M8 46c16-4 32-4 48 0' fill='none' stroke='white' stroke-width='5'/></svg>">
+  <link rel="preload" href="fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#prenota">Vai alla prenotazione</a>
+
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima">Quattropareti</a>
+    <nav class="menu" id="menu" aria-label="Sezioni">
+      <a href="#campo">Il campo</a>
+      <a href="#lezioni">Lezioni</a>
+      <a href="#tornei">Tornei</a>
+      <a href="#club">Il club</a>
+      <a href="#contatti">Contatti</a>
+    </nav>
+    <a class="bott bott--testa" href="#prenota">Prenota</a>
+    <button class="apri" id="apri" type="button" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><i></i><i></i></button>
+  </header>
+
+  <main id="cima">
+    <section class="viaggio" id="viaggio" aria-label="Padel Quattropareti">
+      <div class="palco" id="palco">
+        <canvas class="film" id="film" aria-hidden="true"></canvas>
+        <div class="quote" id="quote" aria-hidden="true"></div>
+
+        <div class="passi" id="passi">
+          <h2 id="campo-t">Il campo, dal fondo ai fari</h2>
+          <div class="passi__v" id="passiV"></div>
+        </div>
+
+        <canvas class="racchetta" id="racchetta" width="860" height="1340" aria-hidden="true"></canvas>
+        <canvas class="gioca" id="gioca" aria-hidden="true"></canvas>
+
+        <div class="apre" id="apre">
+          <h1><span class="r"><span>Padel</span></span> <span class="r"><span>Quattropareti</span></span></h1>
+          <p>Campi da padel da prenotare a ore, lezioni con il maestro e tornei a coppie per ogni livello.</p>
+          <a class="bott" href="#prenota">Prenota un campo</a>
+        </div>
+        <div class="palle" id="palle" aria-hidden="true"></div>
+
+        <div class="colpo" id="colpo">
+          <h2 id="colpoT">Tocca a te: scegli dove mandarla</h2>
+          <p id="colpoP"></p>
+          <button class="mira" id="mira" type="button" aria-describedby="colpoP">Colpisci</button>
+          <a class="salto" href="#prenota">Vai alla prenotazione</a>
+        </div>
+        <p class="sr-only" role="status" id="stato"></p>
+        <div class="giallo" id="giallo" aria-hidden="true"></div>
+      </div>
+      <span class="ancora" id="campo"></span>
+    </section>
+
+    <section class="prenota" id="prenota" aria-labelledby="preT">
+      <div class="prenota__t">
+        <h2 id="preT">Prenota un campo</h2>
+        <p>Scegli giorno, ora e campo. Dalle 18 si gioca con i fari accesi.</p>
+      </div>
+      <form id="modulo" novalidate>
+        <fieldset class="giorni"><legend>Giorno</legend><div id="giorni"></div></fieldset>
+        <fieldset class="campi"><legend>Campo</legend><div id="campi"></div></fieldset>
+        <fieldset class="ore"><legend>Ora di inizio</legend><div id="ore"></div></fieldset>
+        <fieldset class="durata"><legend>Durata</legend><div><label><input type="radio" name="durata" value="60"><span>60 minuti</span></label><label><input type="radio" name="durata" value="90" checked><span>90 minuti</span></label></div></fieldset>
+        <div class="conto">
+          <p id="conto" aria-live="polite"></p>
+          <button class="bott bott--blu" type="submit">Prenota per prova</button>
+        </div>
+      </form>
+      <div class="biglietto" id="biglietto" role="status" tabindex="-1" hidden></div>
+      <p class="nota">Calendario dimostrativo: gli orari sono di esempio e nessuna prenotazione viene inviata.</p>
+    </section>
+
+    <section class="lezioni" id="lezioni" aria-labelledby="lezT">
+      <div class="lezioni__p" id="lastra">
+        <figure><img src="media/maestro.webp" width="1500" height="1500" alt="Un maestro corregge la posizione del braccio di un’allieva su un campo da padel azzurro" loading="lazy" decoding="async"></figure>
+        <div class="lezioni__c">
+          <h2 id="lezT">Lezioni con il maestro</h2>
+          <p>Si parte dalla presa e dal primo rimbalzo. La racchetta te la prestiamo noi.</p>
+          <div id="corsi" class="corsi"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tornei" id="tornei" aria-labelledby="torT">
+      <div class="tornei__s">
+        <div class="tornei__t">
+          <h2 id="torT">Tornei a coppie</h2>
+          <p id="torP">Otto coppie, tre turni, una giornata. Scegli una coppia e seguila fino alla finale.</p>
+        </div>
+        <div class="tabellone" id="tabellone"></div>
+      </div>
+    </section>
+
+    <section class="club" id="club" aria-labelledby="cluT">
+      <div class="club__s">
+        <div class="meta meta--a" aria-hidden="true"><img src="media/famiglia.webp" width="2000" height="1333" alt="" loading="lazy" decoding="async"></div>
+        <div class="meta meta--b"><img src="media/famiglia.webp" width="2000" height="1333" alt="Un padre e una bambina si danno la mano sopra la rete di un campo da padel" loading="lazy" decoding="async"></div>
+        <div class="club__c">
+          <h2 id="cluT">Si gioca in quattro, si viene anche da soli</h2>
+          <ul>
+            <li>Racchette e palle in prestito</li>
+            <li>Spogliatoi con docce</li>
+            <li>Bar con i tavoli davanti ai campi</li>
+            <li>Ti troviamo noi i compagni del tuo livello</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="contatti" id="contatti" aria-labelledby="conT">
+      <img class="contatti__r" id="fineR" src="media/racchetta.webp" width="860" height="1340" alt="" loading="lazy" decoding="async">
+      <img class="contatti__b" id="fineB" src="media/palla.webp" width="900" height="900" alt="" loading="lazy" decoding="async">
+      <div class="contatti__c">
+        <h2 id="conT">Vieni a provare</h2>
+        <p>Lascia un recapito e scrivi quando vuoi giocare: ti richiamiamo per fissare la prima ora in campo.</p>
+        <form id="scrivi" novalidate>
+          <label>Nome<input name="nome" autocomplete="name" required></label>
+          <label>Telefono o email<input name="recapito" autocomplete="tel" required></label>
+          <label class="tutta">Quando vuoi giocare<input name="quando" placeholder="Per esempio: sabato mattina, siamo in due"></label>
+          <button class="bott bott--blu" type="submit">Invia la richiesta di prova</button>
+          <p class="esito" id="esito" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p class="logo">Padel Quattropareti</p>
+    <p class="concept-note">Progetto dimostrativo: Padel Quattropareti è un marchio di fantasia. Orari, campi e moduli sono esempi e non inviano dati. Il campo è un modello disegnato al computer con le misure di gioco reali. Fotografie con licenza Envato Elements.</p>
+    <a href="#cima">Torna all’inizio</a>
+  </footer>
+</body>
+</html>

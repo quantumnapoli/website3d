@@ -267,6 +267,348 @@
         "accent": "#ff5a1f"
       },
       "thumb": "kinetic.jpg"
+    },
+    {
+      "slug": "vano",
+      "name": "VANO",
+      "sector": "portfolio",
+      "netlify": "vano-flat-depth-concept",
+      "siteId": "5d7b2716-014b-4ed4-8879-4cbb65758495",
+      "url": "https://vano-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "portfolio dello studio · Two Buttons",
+      "concept": "Il portfolio di Two Buttons: un corridoio pieno con sedici nostri lavori appesi, ognuno si stacca dal muro e apre la scheda con il link al sito.",
+      "colors": {
+        "bg": "#0a0a0b",
+        "fg": "#efece4",
+        "accent": "#ff3b47"
+      },
+      "thumb": "vano.jpg"
+    },
+    {
+      "slug": "pila",
+      "name": "PILA",
+      "sector": "design",
+      "netlify": "pila-flat-depth-concept",
+      "siteId": "59f60b74-6327-41ca-afe3-1d0c97df14d5",
+      "url": "https://pila-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "studio di web design · brand di fantasia",
+      "concept": "Una pila di dieci schermate in prospettiva che si ribaltano una a una verso chi guarda, tra blocchi pastello che si staccano dal foglio.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0b0b0b",
+        "accent": "#c9b8ff"
+      },
+      "thumb": "pila.jpg"
+    },
+    {
+      "slug": "tondo",
+      "name": "TONDO",
+      "sector": "home",
+      "netlify": "tondo-flat-depth-concept",
+      "siteId": "f66d0b50-26fa-404f-a434-8ffa8e4a8fc1",
+      "url": "https://tondo-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "sedute imbottite · brand di fantasia",
+      "concept": "La poltrona sta dentro la parola: dietro una lettera, davanti a un'altra, gira per viste e cambia colore.",
+      "colors": {
+        "bg": "#1c43de",
+        "fg": "#ffffff",
+        "accent": "#d4351c"
+      },
+      "thumb": "tondo.jpg"
+    },
+    {
+      "slug": "eco",
+      "name": "ECO",
+      "sector": "audio",
+      "netlify": "eco-flat-depth-concept",
+      "siteId": "9ff41b49-7703-4189-a1a9-e9d6d7595e8e",
+      "url": "https://eco-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "cuffie · brand di fantasia",
+      "concept": "Tre lettere enormi fatte di dischi: la figura infila la testa nella C, esce dal foglio e il disco O diventa la scena dopo.",
+      "colors": {
+        "bg": "#eae3d2",
+        "fg": "#111112",
+        "accent": "#1e4fcc"
+      },
+      "thumb": "eco.jpg"
+    },
+    {
+      "slug": "nuvola",
+      "name": "NUVOLA",
+      "sector": "beverage",
+      "netlify": "nuvola-flat-depth-concept",
+      "siteId": "1a6882de-2799-4149-b393-e50284066a1e",
+      "url": "https://nuvola-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "bevande vegetali · brand di fantasia",
+      "concept": "La bottiglia sta tra le due parole del titolo che cola, gira per viste con scroll e puntatore e si rovescia: il latte riempie lo schermo e diventa la scena dopo.",
+      "colors": {
+        "bg": "#1b3bff",
+        "fg": "#fff7e6",
+        "accent": "#ffd21f"
+      },
+      "thumb": "nuvola.jpg"
+    },
+    {
+      "slug": "mazzo",
+      "name": "MAZZO",
+      "sector": "portfolio",
+      "netlify": "mazzo-flat-depth-concept",
+      "siteId": "6596e06b-46ac-4503-b8a0-e15febb55060",
+      "url": "https://mazzo-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "portfolio di un motion designer · brand di fantasia",
+      "concept": "Dieci progetti come carte da gioco: una ruota con spessore che gira con scroll e trascinamento, la carta in cima si solleva, si gira e viene a tutto schermo.",
+      "colors": {
+        "bg": "#d7d7d4",
+        "fg": "#0c0c0c",
+        "accent": "#f5140c"
+      },
+      "thumb": "mazzo.jpg"
+    },
+    {
+      "slug": "fucina",
+      "name": "FUCINA",
+      "sector": "creative-platform",
+      "netlify": "fucina-flat-depth-concept",
+      "siteId": "fd417d61-b021-4480-9ad8-24e6a6fbc191",
+      "url": "https://fucina-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "piattaforma per creativi · brand di fantasia",
+      "concept": "Bento neo-brutalista che si inclina e si riassetta mentre sei forme gonfie escono dalla cornice e proiettano ombra sul layout.",
+      "colors": {
+        "bg": "#cdbdf2",
+        "fg": "#0d0d0d",
+        "accent": "#ff5a1f"
+      },
+      "thumb": "fucina.jpg"
+    },
+    {
+      "slug": "orbita",
+      "name": "ORBITA",
+      "sector": "design",
+      "netlify": "orbita-flat-depth-concept",
+      "siteId": "6a1a4f8c-c2da-4318-a151-d868bd867f96",
+      "url": "https://orbita-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "collezione di oggetti · brand di fantasia",
+      "concept": "Cinque oggetti su un nastro curvo che si piega a clessidra ai bordi, si apre in scheda a tutto schermo e visto dall'alto diventa un anello piatto.",
+      "colors": {
+        "bg": "#efeff1",
+        "fg": "#111112",
+        "accent": "#ef320e"
+      },
+      "thumb": "orbita.jpg"
+    },
+    {
+      "slug": "lume",
+      "name": "LUME",
+      "sector": "finance",
+      "netlify": "lume-flat-depth-concept",
+      "siteId": "d62acb2e-a569-4154-a226-f406fe82e15d",
+      "url": "https://lume-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "carta di pagamento · brand di fantasia",
+      "concept": "File di carte 3D in piedi che cadono a domino: la camera le percorre, quella scelta viene in primo piano, si gira e si apre nei suoi strati.",
+      "colors": {
+        "bg": "#0a0a09",
+        "fg": "#f3efe6",
+        "accent": "#24506b"
+      },
+      "thumb": "lume.jpg"
+    },
+    {
+      "slug": "piega",
+      "name": "PIEGA",
+      "sector": "bike",
+      "netlify": "piega-flat-depth-concept",
+      "siteId": "90d74dc6-c7f5-475d-8080-10061113f7a7",
+      "url": "https://piega-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "bici pieghevoli · brand di fantasia",
+      "concept": "Carosello su bianco: la bici scelta si stacca dal foglio su un pannello pieno che si allarga a configuratore.",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1d2452",
+        "accent": "#f0443c"
+      },
+      "thumb": "piega.jpg"
+    },
+    {
+      "slug": "brina",
+      "name": "BRINA",
+      "sector": "beverage",
+      "netlify": "brina-flat-depth-concept",
+      "siteId": "d2e9a574-7e4c-41d7-ae63-be94c7d627a1",
+      "url": "https://brina-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "tè frizzante · brand di fantasia",
+      "concept": "Una bottiglia 3D sdraiata al centro che gira davvero, si rialza e si stappa mentre i titoli le passano dietro e davanti.",
+      "colors": {
+        "bg": "#14110f",
+        "fg": "#efe6d6",
+        "accent": "#f39a1e"
+      },
+      "thumb": "brina.jpg"
+    },
+    {
+      "slug": "minima",
+      "name": "MINIMA",
+      "sector": "automotive",
+      "netlify": "minima-flat-depth-concept",
+      "siteId": "09db59b7-3509-4f7c-ad33-5a9c686f199a",
+      "url": "https://minima-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "microcar d’epoca · brand di fantasia",
+      "concept": "Quattro microcar sfilano davanti al proprio nome, cambiano il colore della sala e si aprono in 3D.",
+      "colors": {
+        "bg": "#b99c7b",
+        "fg": "#221e19",
+        "accent": "#f3ead8"
+      },
+      "thumb": "minima.jpg"
+    },
+    {
+      "slug": "sonda",
+      "name": "SONDA",
+      "sector": "health",
+      "netlify": "sonda-flat-depth-concept",
+      "siteId": "65c3075c-12ca-405b-9b8d-e653ed90cab4",
+      "url": "https://sonda-flat-depth-concept.netlify.app",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "diagnostica per immagini · brand di fantasia",
+      "concept": "Cuore, polmoni e cervello fatti di sabbia: il puntatore solleva i granelli, un monitor mostra la sezione al passaggio e lo scroll sgretola un organo per farne germogliare un altro.",
+      "colors": {
+        "bg": "#f1dcd2",
+        "fg": "#1c1720",
+        "accent": "#a3343b"
+      },
+      "thumb": "sonda.jpg"
+    },
+    {
+      "slug": "valico",
+      "name": "VALICO",
+      "sector": "bike",
+      "netlify": "valico-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "biciclette · brand di fantasia",
+      "concept": "Sei bici con il nome dei passi alpini: la quota vera al posto del vento, il nome gigante in lettere 3D che escono dal pavimento, bici procedurali in Three.js che si girano di spalle mentre sale la scheda con la taglia.",
+      "colors": {
+        "bg": "#183f3a",
+        "fg": "#eef2e6",
+        "accent": "#ef5a2b"
+      },
+      "siteId": "f2b400d5-5bfe-46af-8242-148926225aa5",
+      "url": "https://valico-flat-depth-concept.netlify.app",
+      "thumb": "valico.jpg"
+    },
+    {
+      "slug": "pala",
+      "name": "PALA",
+      "sector": "food",
+      "netlify": "pala-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "pizzeria · brand di fantasia",
+      "concept": "Sei infornate: la pizza gira sulla pala alla bocca del forno, il fondo cambia colore con un cerchio che parte dalla pizza e il nome cresce in lettere 3D che lievitano come l'impasto.",
+      "colors": {
+        "bg": "#1b0f0a",
+        "fg": "#f7ead6",
+        "accent": "#ff6a2b"
+      },
+      "url": "https://pala-flat-depth-concept.netlify.app",
+      "thumb": "pala.jpg",
+      "siteId": "0e921f77-c349-4341-a60b-634a58d61f55"
+    },
+    {
+      "slug": "manteca",
+      "name": "MANTECA",
+      "sector": "food",
+      "netlify": "manteca-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "gelateria · brand di fantasia",
+      "concept": "Sei gusti, sei mesi: cono e gelato in 3D vero costruiti in codice. Lo scroll gira il cono, lancia via la pallina e fa cadere la nuova, scaglia fuori l'anello di ingredienti e sfuma il colore; dietro scorrono due fasce di testo gigante.",
+      "colors": {
+        "bg": "#f4ead8",
+        "fg": "#2a1a14",
+        "accent": "#e4384f"
+      },
+      "url": "https://manteca-flat-depth-concept.netlify.app",
+      "thumb": "manteca.jpg",
+      "siteId": "3b35f432-ad0d-412e-880c-9680a3a22358"
+    },
+    {
+      "slug": "calibro",
+      "name": "CALIBRO",
+      "sector": "watch",
+      "netlify": "calibro-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "orologi meccanici · brand di fantasia",
+      "concept": "Sei orologi meccanici chiamati come le ore canoniche: il nome gigante in lettere 3D, l'orologio vero che segna l'ora, il fondello che si apre sul movimento.",
+      "colors": {
+        "bg": "#0f6b6e",
+        "fg": "#f2fbfa",
+        "accent": "#e8603c"
+      },
+      "siteId": "314044d4-3ce8-4706-92fd-29520ca4f5ee",
+      "url": "https://calibro-flat-depth-concept.netlify.app",
+      "thumb": "calibro.jpg"
+    },
+    {
+      "slug": "rombo",
+      "name": "ROMBO",
+      "sector": "moto",
+      "netlify": "rombo-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "moto e scooter · brand di fantasia",
+      "concept": "Un'unica ripresa continua: i pezzi arrivano dal vuoto, si avvitano allo scroll, la carrozzeria si vernicia col dito, il mezzo piega in curva e in galleria, poi diventa scooter, café racer o scrambler sulla pedana.",
+      "colors": {
+        "bg": "#efe9df",
+        "fg": "#141210",
+        "accent": "#e8401c"
+      },
+      "siteId": "1be38ed7-05b0-4792-b184-78837a70d9a0",
+      "url": "https://rombo-flat-depth-concept.netlify.app",
+      "thumb": "rombo.jpg"
+    },
+    {
+      "slug": "telaio",
+      "name": "TELAIO",
+      "sector": "watch",
+      "netlify": "telaio-flat-depth-concept",
+      "collection": "vol-03",
+      "status": "live",
+      "category": "alta orologeria · brand di fantasia",
+      "concept": "Un solo orologio, cassa curva a sandwich di carbonio e titanio e tourbillon a vista: un unico piano sequenza in Cycles guidato dallo scroll.",
+      "colors": {
+        "bg": "#0c0d0f",
+        "fg": "#eceae6",
+        "accent": "#ff5a1f"
+      },
+      "thumb": "telaio.jpg",
+      "siteId": "fc17852b-36fc-431e-9dc2-925f1f7b4434",
+      "url": "https://telaio-flat-depth-concept.netlify.app"
     }
   ]
 }

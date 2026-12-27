@@ -1,0 +1,204 @@
+/* Liuteria Cordalunga — piani di colore pieno, legno vero, corde tese da un bordo all'altro */
+@font-face { font-family: "Commissioner"; src: url("fonts/commissioner.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --ink: #1d1233; --turchese: #17b9ae; --limone: #f5ec52; --rosa: #ffb8cf; --blu: #2b3fd6; --bianco: #fff;
+  --piano-misura: #17b9ae; --lato: clamp(20px, 4.2vw, 76px); --ebano: #17131c;
+}
+html { overflow-x: clip; background: var(--turchese); scrollbar-color: var(--ink) transparent; }
+body { font: 340 clamp(17px, 1.22vw, 21px)/1.5 "Commissioner", system-ui, sans-serif; font-variation-settings: "FLAR" 100, "VOLM" 0; color: var(--ink); background: var(--turchese); overflow-x: clip; }
+::selection { background: var(--ink); color: var(--limone); }
+h1, h2, h3, p, dl, dd, ol, fieldset, figure { margin: 0; padding: 0; } ol { list-style: none; } fieldset { border: 0; min-width: 0; } address { font-style: normal; }
+h2 { font-weight: 300; font-size: clamp(38px, 5.1vw, 92px); line-height: 1.02; letter-spacing: -.022em; text-wrap: balance; }
+h3 { font-weight: 300; font-size: clamp(27px, 2.5vw, 44px); line-height: 1.1; letter-spacing: -.012em; }
+small { font-size: 15px; line-height: 1.4; } p { text-wrap: pretty; }
+a, button, input, label { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 3px; }
+.salta { position: fixed; z-index: 60; left: 12px; top: -70px; background: #fff; color: var(--ink); padding: 14px 18px; } .salta:focus { top: 12px; }
+.pz { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .16em; margin-bottom: -.16em; } .pz i { display: inline-block; font-style: normal; }
+
+/* testata: le voci stanno su una corda tesa per tutta la larghezza */
+.testa { position: fixed; z-index: 40; inset: 0 0 auto; height: 68px; padding: 0 var(--lato); display: flex; align-items: flex-end; gap: clamp(16px, 2vw, 34px); color: var(--ink); transition: color .35s; pointer-events: none; }
+.testa[data-tono="chiaro"] { color: #fff; }
+/* sopra la corda c'è sempre il colore della sezione: le voci restano leggibili anche sul legno */
+.testa::before { content: ""; position: absolute; z-index: -2; inset: 0 0 -2px; background: var(--fascia, transparent); transition: background .3s; }
+.testa > * { pointer-events: auto; }
+.testa a, .testa button { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; font-size: 17px; font-weight: 440; padding: 0; white-space: nowrap; }
+.testa__nome { margin-right: auto; font-weight: 600 !important; }
+.testa__voci { display: flex; gap: clamp(16px, 2vw, 34px); }
+.testa__menu { display: none !important; }
+.testa__suono { gap: 9px; min-width: 128px; justify-content: flex-end; }
+.testa__suono i { width: 24px; height: 14px; background: linear-gradient(currentColor, currentColor) 0 1px/100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 6px/100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 11px/100% 1.5px no-repeat; }
+.testa__suono[aria-pressed="true"] i { -webkit-mask: radial-gradient(circle at 50% 50%, #000 100%, #000); animation: trema .24s steps(2) 0s 5; }
+.testa__suono[aria-pressed="false"] i { opacity: .4; }
+@keyframes trema { 50% { transform: translateY(1.5px); } }
+.testa__corda { position: absolute !important; left: 0; right: 0; bottom: -11px; height: 26px; pointer-events: none !important; }
+.testa__corda svg { width: 100%; height: 100%; overflow: visible; } .testa__corda .tesa__corpo { stroke: currentColor; } .testa__corda .tesa__luce, .testa__corda .tesa__ombra, .testa__corda .tesa__scia { stroke: none; }
+
+/* corde tese */
+.tesa__campo { fill: var(--mio); stroke: none; }
+.tesa__corda path { fill: none; vector-effect: non-scaling-stroke; }
+.tesa__scia { stroke: rgba(255, 255, 255, .45); } .tesa__ombra { stroke: rgba(29, 18, 51, .62); } .tesa__corpo { stroke: var(--corda, #d9d3c8); } .tesa__luce { stroke: #fff; }
+.tesa { position: absolute; z-index: 3; left: 0; right: 0; top: -74px; height: 174px; touch-action: pan-y; cursor: ns-resize; }
+.tesa svg { display: block; width: 100%; height: 100%; overflow: visible; }
+main > section, footer { position: relative; }
+
+/* pulsante: una tastiera di ebano con il capotasto chiaro e le quattro corde */
+.tasto { position: relative; display: inline-flex; align-items: center; min-height: 58px; padding: 0 44px 0 34px; color: #fff; text-decoration: none; font-weight: 440; font-size: 19px; border: 0; background: none; isolation: isolate; cursor: pointer; }
+.tasto::before { content: ""; position: absolute; z-index: -2; inset: 0; clip-path: polygon(0 9%, 100% 0, 100% 100%, 0 91%); background: linear-gradient(90deg, #f0d6a5 0 9px, transparent 9px), linear-gradient(180deg, #38303f, var(--ebano) 34%, #0e0b12); }
+.tasto::after { content: ""; position: absolute; z-index: -1; left: 9px; right: 0; top: 0; bottom: 0; opacity: .5; background: linear-gradient(#fff, #fff) 0 20%/100% 1px no-repeat, linear-gradient(#fff, #fff) 0 40%/100% 1px no-repeat, linear-gradient(#fff, #fff) 0 60%/100% 1px no-repeat, linear-gradient(#fff, #fff) 0 80%/100% 1.6px no-repeat; opacity: .26; transition: opacity .25s; }
+.tasto:hover::after, .tasto:focus-visible::after { opacity: .7; animation: tasto-trema .13s linear 5; }
+.tasto span { text-shadow: 0 0 6px var(--ebano), 0 0 6px var(--ebano), 0 0 3px var(--ebano); }
+@keyframes tasto-trema { 25% { transform: translateY(-2px); } 75% { transform: translateY(2px); } }
+
+/* scena */
+.scena { height: 680vh; background: var(--turchese); }
+.palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.palco.su-corda { cursor: grab; } .palco.su-corda:active { cursor: grabbing; }
+#palco { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.apre { position: absolute; inset: 0; pointer-events: none; }
+.nome { position: absolute; left: calc(var(--lato) - .05em); top: 84px; font-weight: 300; font-size: min(14.6vw, 27vh); line-height: .95; letter-spacing: -.035em; white-space: nowrap; }
+.nome span { display: inline-block; will-change: transform; }
+.apre__testo { position: absolute; left: var(--lato); bottom: clamp(20px, 4vh, 50px); width: min(37vw, 700px); pointer-events: auto; }
+.apre__testo p { font-size: clamp(19px, 1.62vw, 31px); line-height: 1.32; font-weight: 400; }
+.apre__azioni { display: flex; align-items: center; gap: 22px; margin-top: clamp(12px, 2vh, 24px); } .apre__azioni small { max-width: 15em; font-weight: 440; }
+.didascalia { position: absolute; left: var(--lato); width: min(31vw, 520px); opacity: 0; visibility: hidden; }
+.didascalia h2 { font-size: clamp(40px, 5vw, 92px); margin-bottom: .28em; } .didascalia p { font-size: clamp(18px, 1.5vw, 27px); line-height: 1.4; font-weight: 400; }
+.etichetta { background: #fff; color: var(--ink); }
+.didascalia.etichetta { bottom: clamp(20px, 5vh, 56px); padding: 24px 28px 22px; width: min(33vw, 480px); }
+.didascalia.etichetta h2 { font-size: clamp(34px, 3.4vw, 60px); margin-bottom: .2em; } .didascalia.etichetta p { font-size: 18px; } .didascalia small { display: block; margin-top: 12px; }
+
+[data-passo="riccio"] { left: 17vw; bottom: 9vh; width: min(33vw, 560px); }
+[data-passo="fondo"] { top: 13vh; color: #fff; width: min(40vw, 680px); }
+.piroli { display: flex; gap: 8px; margin-top: 18px; }
+.piroli button, .pirolo { width: 74px; height: 50px; color: #fff; font-weight: 500; font-size: 18px; border-radius: 48% 52% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(90% 70% at 38% 18%, #5a5060, var(--ebano) 60%); }
+.piroli button:hover, .pirolo:hover { background: radial-gradient(90% 70% at 38% 18%, #81748a, #2b2433 60%); }
+
+/* strumenti appesi alla corda: uno a sinistra, uno a destra, i testi in mezzo */
+.strumenti { background: #fff; padding: 0 var(--lato); z-index: 2; }
+.strumenti .rotaia { top: -90px; height: 150px; }
+.appesi { display: grid; grid-template-columns: clamp(200px, 20.4vw, 390px) 1fr 1fr clamp(216px, 22.6vw, 430px); gap: 0 clamp(22px, 3.4vw, 64px); }
+.appesi h2 { grid-column: 2 / 4; padding-top: 17vh; } .appeso { display: contents; }
+.appeso__foto { position: relative; z-index: 4; grid-row: 1 / 3; padding-top: 120px; } .appeso--violino .appeso__foto { grid-column: 1; } .appeso--viola .appeso__foto { grid-column: 4; }
+.appeso__foto img { position: relative; height: auto; filter: drop-shadow(16px 22px 16px rgba(29, 18, 51, .30)); }
+.appeso__foto svg { position: absolute; top: -30px; left: 0; width: 100%; height: 190px; } .appeso__foto path { fill: none; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.appeso__testo { grid-row: 2; align-self: end; padding-bottom: 6vh; } .appeso--violino .appeso__testo { grid-column: 2; } .appeso--viola .appeso__testo { grid-column: 3; }
+.appeso h3, .violoncello h3 { font-size: clamp(38px, 4.2vw, 76px); margin-bottom: .3em; }
+dl { margin: 22px 0 14px; border-top: 1.5px solid currentColor; } dl div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1.5px solid currentColor; } dt { font-weight: 340; } dd { font-weight: 600; text-align: right; }
+.violoncello { position: relative; margin: 9vh calc(-1 * var(--lato)) 0; }
+.violoncello__foto { height: 100vh; min-height: 620px; overflow: hidden; } .violoncello__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; }
+.violoncello__testo { position: absolute; left: var(--lato); bottom: 130px; width: min(34vw, 500px); background: #fff; padding: 26px 30px 18px; }
+
+/* come nasce */
+.nascita { background: var(--limone); z-index: 2; }
+.nascita__corpo { display: grid; grid-template-columns: 54vw 1fr; }
+.nascita__video { position: sticky; top: 0; height: 100vh; overflow: hidden; } .nascita__video video { width: 100%; height: 100%; object-fit: cover; object-position: 34% 50%; }
+.nascita__testo { position: relative; padding: 17vh var(--lato) 20vh 7vw; }
+.nascita h2 { margin-bottom: 9vh; }
+.nascita li { padding: 0 0 8.5vh; opacity: .7; transition: opacity .5s; } .nascita li.viva { opacity: 1; } .nascita li h3 { margin-bottom: .3em; } .nascita li p { max-width: 26em; }
+.filo { position: absolute; left: 3.2vw; top: 0; bottom: 0; width: 20px; --p: 0; }
+.filo__corda { position: absolute; left: 9px; top: 0; bottom: 0; width: 3px; background: linear-gradient(90deg, #6d6350, #fff 45%, #b7ab92); box-shadow: 5px 0 5px rgba(29, 18, 51, .18); }
+.filo__dito { position: absolute; left: -7px; top: calc(34vh + (100% - 66vh) * var(--p)); width: 35px; height: 52px; border-radius: 48%; background: radial-gradient(80% 60% at 36% 24%, #5a5060, var(--ebano) 62%); box-shadow: 4px 9px 12px rgba(29, 18, 51, .3); }
+
+/* vernice */
+.strumenti { --mio: #fff; } .nascita, .prova { --mio: var(--limone); } .misura { --mio: var(--piano-misura); } .riparazioni { --mio: var(--rosa); } .noleggio { --mio: #fff; } .fondo { --mio: var(--ink); }
+.misura { background: var(--piano-misura); transition: background .7s, color .4s; padding: 15vh var(--lato) 0; min-height: 100vh; overflow: clip; overflow-clip-margin: 60px; z-index: 1; display: grid; align-content: space-between; grid-template-columns: minmax(0, 1fr); }
+.misura__testo { display: grid; grid-template-columns: 1.1fr .9fr; column-gap: 7vw; row-gap: 18px; align-items: start; }
+.misura h2 { grid-row: 1 / span 4; } .misura__frase { font-weight: 500; }
+.vernici { display: flex; flex-wrap: wrap; gap: 6px 20px; } .vernici legend { padding: 0; margin-bottom: 10px; }
+.vernici label { position: relative; display: grid; justify-items: center; gap: 6px; cursor: pointer; font-weight: 440; min-width: 84px; } .vernici input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pennellata { width: 84px; height: 56px; border-radius: 6px 14px 5px 18px / 22px 8px 26px 10px; border: 3px solid transparent; background-clip: padding-box; transition: transform .3s; }
+.pennellata--ambra { background-color: #eda32c; } .pennellata--arancio { background-color: #e4571b; } .pennellata--rosso { background-color: #ad1f1f; } .pennellata--bruno { background-color: #6b3022; }
+.vernici input:checked + .pennellata { border-color: currentColor; transform: translateY(-4px) rotate(-3deg); } .vernici input:focus-visible + .pennellata { outline: 3px solid currentColor; outline-offset: 3px; }
+.misura__foto { margin: 1vh calc(-1 * var(--lato)) -7vw; } .misura__foto img { width: 128vw; max-width: none; height: auto; transition: filter .7s; }
+
+/* riparazioni */
+.riparazioni { background: var(--rosa); z-index: 2; padding: 22vh 0 16vh; }
+.riparazioni__corpo { display: grid; grid-template-columns: 1fr 53vw; gap: 5vw; align-items: center; }
+.riparazioni__testo { padding-left: var(--lato); } .riparazioni__testo > p { margin: 24px 0 14px; }
+.sintomi button { display: block; width: 100%; min-height: 56px; padding: 10px 0; text-align: left; font-size: clamp(20px, 1.75vw, 32px); font-weight: 300; line-height: 1.2; border-bottom: 1.5px solid var(--ink); transition: padding .35s cubic-bezier(.2, .8, .2, 1); }
+.sintomi button:hover { padding-left: 12px; } .sintomi button[aria-checked="true"] { padding-left: 26px; font-weight: 600; background: radial-gradient(ellipse 7px 11px at 8px 50%, var(--ink) 98%, transparent) no-repeat; }
+.riparazioni__video { position: relative; } .riparazioni__video video { width: 100%; aspect-ratio: 16/11; object-fit: cover; }
+.risposta { position: absolute; left: -3.4vw; bottom: -46px; width: min(33vw, 500px); padding: 22px 26px; min-height: 124px; }
+.riparazioni__altro { padding: 0 var(--lato); margin-top: 110px; font-weight: 440; max-width: 42em; }
+
+/* noleggio */
+.noleggio { background: #fff; z-index: 2; padding: 23vh var(--lato) 13vh; display: grid; grid-template-columns: 1.05fr .95fr; gap: 0 6vw; }
+.noleggio__testo p { margin-top: 26px; max-width: 31em; }
+.noleggio__prova { padding-top: 14px; } .noleggio__cursore { display: flex; align-items: center; gap: 20px; margin-top: 8px; } .noleggio output { font-weight: 600; min-width: 5em; text-align: right; font-size: 22px; }
+.noleggio input { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; height: 56px; background: linear-gradient(#6d6350, #fff 45%, #a89c86) 0 50%/100% 5px no-repeat; margin: 0; cursor: ew-resize; touch-action: pan-y; }
+.noleggio input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 52px; border-radius: 48%; background: radial-gradient(80% 60% at 36% 24%, #5a5060, var(--ebano) 62%); box-shadow: 3px 7px 10px rgba(29, 18, 51, .3); }
+.noleggio input::-moz-range-thumb { width: 34px; height: 52px; border: 0; border-radius: 48%; background: var(--ebano); }
+.noleggio__esito { display: flex; align-items: center; gap: 24px; min-height: 150px; } .noleggio__esito strong { font-weight: 300; font-size: clamp(84px, 9vw, 168px); line-height: 1; letter-spacing: -.04em; min-width: 2.05em; } .noleggio__esito span { max-width: 15em; }
+.noleggio__banco { grid-column: 1 / -1; position: relative; margin-top: 4vh; padding-bottom: 46px; }
+.noleggio__violino { --l: .93; width: calc(100% * var(--l)); transition: width .75s cubic-bezier(.2, .9, .2, 1.08); } .noleggio__violino img { width: 104.4%; max-width: none; margin-left: 0; filter: drop-shadow(10px 20px 14px rgba(29, 18, 51, .3)); height: auto; }
+.noleggio__banco { height: calc((100vw - 2 * var(--lato)) * .325 + 60px); } .noleggio__violino { position: absolute; left: 0; bottom: 62px; }
+.riga { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-top: 2px solid var(--ink); } .riga i { position: absolute; top: 0; width: 1.5px; height: 8px; background: var(--ink); } .riga .cinque { height: 13px; } .riga .dieci { height: 18px; } .riga .dieci::after { content: attr(data-c); position: absolute; top: 19px; left: 0; transform: translateX(-50%); font: 440 15px/1 "Commissioner", sans-serif; } .riga i:first-child::after { transform: none; } .riga i:last-child::after { content: "60 cm"; transform: translateX(-100%); white-space: nowrap; }
+.noleggio__nota { grid-column: 1 / -1; margin-top: 26px; }
+
+/* quattro corde a tutto schermo */
+.corde { background: var(--blu); color: #fff; padding: 17vh 0 24vh; z-index: 1; }
+.corde__testa { padding: 0 var(--lato); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 6vw; } .corde h2 { grid-row: 1 / span 2; }
+.scelta { display: flex; flex-wrap: wrap; gap: 6px 30px; } .scelta button { min-height: 48px; padding: 0; font-size: clamp(20px, 1.7vw, 30px); font-weight: 300; border-bottom: 2px solid transparent; } .scelta button[aria-checked="true"] { font-weight: 600; border-color: currentColor; } .scelta button:hover { border-color: currentColor; }
+.corde__frase { min-height: 4.6em; max-width: 34em; }
+.corde__quattro { position: relative; height: 430px; margin: 1vh 0 5vh; --passo: 92px; touch-action: pan-y; cursor: grab; } .corde__quattro svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.corde__quattro .tesa__ombra { stroke: rgba(12, 10, 50, .7); }
+.pirolo { position: absolute; left: var(--lato); top: calc(50% + (var(--i) - 1.5) * var(--passo) - 25px); z-index: 2; }
+.corde__archi { padding: 0 var(--lato); display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 5vw; } .corde__archi h3 { margin-bottom: .4em; }
+
+/* prova */
+.prova { background: var(--limone); z-index: 2; padding: 24vh var(--lato) 26vh; }
+.prova__corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 8vw; } .prova__testo > p { margin: 28px 0; max-width: 29em; } address { font-weight: 440; }
+.modulo { display: grid; gap: 22px; } .modulo legend, .modulo__nome { padding: 0; margin-bottom: 10px; font-weight: 600; } .modulo fieldset { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.modulo fieldset label { position: relative; display: inline-flex; min-height: 48px; align-items: center; cursor: pointer; font-size: clamp(20px, 1.6vw, 28px); font-weight: 300; } .modulo fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.modulo fieldset span { padding: 6px 0; border-bottom: 2px solid transparent; } .modulo fieldset input:checked + span { font-weight: 600; border-color: var(--ink); } .modulo fieldset input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 4px; }
+.modulo__nome { margin-bottom: -12px; } .modulo input[type="text"] { font: inherit; font-size: 24px; height: 58px; background: none; color: inherit; border: 0; border-bottom: 2.5px solid var(--ink); border-radius: 0; padding: 0; }
+.modulo input[type="text"]:focus-visible { outline: none; border-bottom-width: 5px; } .modulo .tasto { justify-self: start; } .modulo__errore { color: #a01025; font-weight: 600; } .modulo__errore:empty, .modulo__esito:empty { display: none; } .modulo__esito { font-size: 1.2em; font-weight: 440; }
+
+.fondo { background: var(--ink); color: #fff; padding: 21vh var(--lato) 0; overflow: clip; overflow-clip-margin: 60px; z-index: 3; }
+.fondo__nome { font-weight: 300; font-size: 20.2vw; line-height: .9; letter-spacing: -.04em; margin-left: -.05em; white-space: nowrap; }
+.fondo nav { display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 7vh; } .fondo nav a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; } .fondo nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.concept-note { font: inherit; font-size: 15px; text-align: left; opacity: 1; padding: 22px 0 34px; max-width: none; }
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .testa__voci { gap: 14px; } .testa { gap: 14px; } .testa a, .testa button { font-size: 15.5px; } .testa__suono span { display: none; } .testa__suono { min-width: 44px; }
+}
+@media (max-width: 1000px) {
+  .testa__menu { display: inline-flex !important; } .testa__suono { min-width: 44px; } .testa__suono span { display: none; }
+  .testa__voci { position: fixed; inset: 0; z-index: -1; background: var(--limone); color: var(--ink); flex-direction: column; justify-content: center; gap: 0; padding: 80px var(--lato) 30px; visibility: hidden; transform: translateY(-100%); transition: transform .55s cubic-bezier(.7, 0, .2, 1), visibility 0s .55s; }
+  .testa__voci a { font-size: 34px !important; font-weight: 300 !important; min-height: 66px !important; border-bottom: 2px solid var(--ink); }
+  .testa.aperta { color: var(--ink) !important; } .testa.aperta .testa__voci { visibility: visible; transform: none; transition: transform .55s cubic-bezier(.7, 0, .2, 1); }
+}
+/* verticale: il violino sta in piedi, le corde corrono dall'alto al basso */
+@media (max-aspect-ratio: 92/100) {
+  .nome { top: 82px; font-size: min(19.4vw, 15vh); }
+  .apre__testo { top: 39svh; bottom: auto; width: 53vw; } .apre__testo p { font-size: clamp(18px, 2.7vw, 27px); }
+  .apre__azioni { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .didascalia, .didascalia.etichetta, [data-passo="tavola"], [data-passo="riccio"], [data-passo="fondo"] { left: 14px; right: 14px; top: auto; bottom: 18px; width: auto; max-width: 620px; background: #fff; color: var(--ink); padding: 20px 20px 18px; }
+  .didascalia h2, .didascalia.etichetta h2 { font-size: 36px; } .didascalia p, .didascalia.etichetta p { font-size: 17.5px; }
+}
+@media (max-width: 760px) {
+  body { font-size: 17.5px; } h2 { font-size: 42px; } .testa { height: 60px; gap: 6px; } .testa a, .testa button { font-size: 17px; } .testa__menu { padding-left: 10px !important; }
+  .solo-tasti { display: none !important; } .piroli { gap: 6px; } .piroli button { flex: 1; width: auto; }
+  .scena { height: 560vh; }
+  .apre__azioni small { max-width: 9.5em; } .tasto { padding: 0 26px 0 24px; font-size: 17.5px; min-height: 54px; }
+  .appesi { display: block; } .appesi h2 { padding: 64px 0 0; } .appeso { position: relative; display: grid; gap: 18px; align-items: center; } .appeso::before { content: ""; position: absolute; left: calc(-1 * var(--lato)); right: calc(-1 * var(--lato)); top: 30px; height: 2.4px; background: linear-gradient(#fff, #b9b1a4 60%, #6d6350); } .appeso--violino { grid-template-columns: 41vw 1fr; margin: 0 0 40px; } .appeso--viola { grid-template-columns: 1fr 45vw; margin-bottom: 70px; }
+  .appeso .appeso__foto { grid-row: 1; padding-top: 92px; } .appeso .appeso__testo { grid-row: 1; padding: 0; align-self: center; } .appeso--violino .appeso__testo { grid-column: 2; } .appeso--viola .appeso__testo { grid-column: 1; } .appeso--viola .appeso__foto { grid-column: 2; }
+  .appeso__foto svg { top: 31px; height: 74px; } .appeso h3 { font-size: 38px; } .appeso__testo p { font-size: 16.5px; line-height: 1.42; } dl div { flex-direction: column; gap: 0; padding: 8px 0; } .appeso dd { text-align: left; }
+  .violoncello__foto { height: 74svh; min-height: 440px; } .violoncello__foto img { object-position: 52% 50%; } .violoncello__testo { position: relative; left: 0; bottom: 0; width: auto; padding: 26px var(--lato) 96px; } .violoncello dl div { flex-direction: row; }
+  .nascita__corpo { display: block; } .nascita__video { position: relative; height: 62svh; } .nascita__testo { padding: 56px var(--lato) 90px 62px; } .nascita h2 { margin-bottom: 44px; } .nascita li { padding-bottom: 44px; } .filo { left: 20px; } .filo__dito { top: calc(170px + (100% - 340px) * var(--p)); }
+  .misura { min-height: 0; padding-top: 150px; } .misura__testo { display: contents; } .misura__testo > * + * { margin-top: 20px; } .misura__testo > .misura__frase ~ * { order: 3; } .misura__testo small { padding-bottom: 76px; } .vernici { gap: 6px 4px; justify-content: space-between; flex-wrap: nowrap; } .vernici label { min-width: 0; } .pennellata { width: 74px; } .misura__foto { margin: 40px calc(-1 * var(--lato)) 0; } .misura__foto img { width: 215vw; margin-left: -88vw; }
+  .riparazioni { padding: 190px 0 70px; } .riparazioni__corpo { display: flex; flex-direction: column; align-items: stretch; gap: 34px; } .riparazioni__testo { padding: 0 var(--lato); } .sintomi button { font-size: 20px; } .riparazioni__video video { aspect-ratio: 4/3; object-position: 40% 50%; }
+  .sintomi .risposta { position: relative; left: 0; bottom: 0; width: auto; margin: 10px 0; padding: 18px 20px; min-height: 0; } .riparazioni__altro { margin-top: 34px; }
+  .noleggio { display: block; padding: 170px var(--lato) 80px; } .noleggio__prova { margin-top: 34px; } .noleggio__esito { gap: 14px; min-height: 120px; } .noleggio__esito strong { font-size: 82px; } .noleggio__esito span { font-size: 16.5px; } .noleggio__banco { margin-top: 0; }
+  .corde { padding: 90px 0 150px; } .corde__testa { display: block; } .scelta { margin: 22px 0 14px; gap: 4px 22px; } .corde__quattro { height: 330px; --passo: 74px; margin-bottom: 40px; } .corde__archi { grid-template-columns: 1fr; gap: 34px; }
+  .prova { padding: 130px var(--lato) 160px; } .prova__corpo { grid-template-columns: 1fr; gap: 44px; }
+  .fondo { padding-top: 180px; } .tesa { height: 140px; }
+}
+/* movimento ridotto: tutto fermo e leggibile */
+.fermo .scena { height: auto; } .fermo .palco { position: relative; height: 100svh; }
+.pezzi { display: grid; grid-template-columns: 1fr 1fr; background: #fff; } .pezzo { padding: 8vh var(--lato); overflow: hidden; display: grid; gap: 30px; align-content: center; background: var(--limone); }
+.pezzo--tavola { background: #fff; } .pezzo--riccio { background: var(--rosa); padding-left: 0; } .pezzo--riccio .didascalia { margin-left: var(--lato); } .pezzo--fondo { background: var(--blu); color: #fff; }
+.pezzo img { width: 100%; height: auto; } .pezzo--suona img { width: 190%; max-width: none; margin-left: -70%; } .pezzo--tavola img { width: 160%; max-width: none; margin-left: -62%; }
+.fermo .didascalia { position: static; opacity: 1; visibility: visible; width: auto; max-width: 560px; background: none; color: inherit; padding: 0; } .fermo .didascalia.etichetta { background: #fff; padding: 22px; }
+.fermo .nascita li { opacity: 1; } .fermo .filo__dito { display: none; }
+@media (max-width: 760px) { .pezzi { grid-template-columns: 1fr; } }

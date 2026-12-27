@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="it" class="avvio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lucemorbida: lampade a sospensione, da tavolo, da terra e da parete</title>
+  <meta name="description" content="Lampade in ceramica, metallo e legno per case e locali, anche su misura. Tira la cordicella, sposta la lampada nella stanza e guarda dove cade la luce.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#a92a50">
+  <meta property="og:title" content="Lucemorbida, lampade per case e locali">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23a92a50'/><path d='M31 0h2v14h-2z' fill='%23ffe9c4'/><path d='M27 13h10l4 7 9 28c1 5-37 5-36 0l9-28z' fill='%23ffc23d'/></svg>">
+  <link rel="preload" href="fonts/sen-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/lampade.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#sospensioni">Vai alle lampade</a>
+  <a class="marchio" id="marchio" href="#cima">Lucemorbida</a>
+  <button class="tira" id="apri" aria-expanded="false" aria-controls="tenda"><i aria-hidden="true"></i><img src="media/pomello.webp" width="55" height="25" alt=""><span>Menu</span></button>
+  <nav class="tenda" id="tenda" aria-label="Sezioni" inert>
+    <ul>
+      <li><a href="#stanza">Prova la luce</a></li>
+      <li><a href="#sospensioni">Sospensioni</a></li>
+      <li><a href="#tavolo">Da tavolo</a></li>
+      <li><a href="#terra">Da terra</a></li>
+      <li><a href="#parete">Da parete</a></li>
+      <li><a href="#quale">Quale luce scegliere</a></li>
+      <li><a href="#fatte">Come sono fatte</a></li>
+      <li><a href="#misura">Su misura</a></li>
+      <li><a href="#ricambi">Riparazione e ricambi</a></li>
+      <li><a href="#negozio">Negozio e contatti</a></li>
+    </ul>
+  </nav>
+
+  <main id="cima">
+    <section class="eroe" id="eroe" aria-label="Lucemorbida, lampade per case e locali">
+      <div class="palco" id="palco">
+        <canvas id="tela" role="img" aria-label="Quattro grandi lampade di ceramica lucida, gialla, corallo, sabbia e azzurra, appese davanti a un muro color lampone. La loro luce cade sul nome Lucemorbida dipinto sul muro."></canvas>
+        <div class="riserva" aria-hidden="true"><img src="media/zafferano.webp" alt="" width="560" height="1000"><img src="media/corallo.webp" alt="" width="560" height="1000"><img src="media/sabbia.webp" alt="" width="560" height="1000"><img src="media/laguna.webp" alt="" width="560" height="1000"><b>Lucemorbida</b></div>
+        <div class="corde" id="corde"></div>
+        <div class="presenta" id="presenta">
+          <h1><span class="sr">Lucemorbida. </span>Lampade a sospensione, da tavolo, da terra e da parete, per case e locali. Anche su misura.</h1>
+          <p class="gesti"><a class="campana" href="#stanza"><span>Prova la luce</span></a><a class="campana chiara" href="#sospensioni"><span>Guarda le lampade</span></a></p>
+        </div>
+        <span class="ancora" id="stanza"></span>
+        <div class="stanza" id="prova" inert>
+          <div class="comandi">
+            <h2 id="titolo-prova">Tira la cordicella</h2>
+            <p id="consiglio" aria-live="polite">Poi trascina la lampada: la luce e le ombre si spostano con lei.</p>
+            <label class="riga"><span>Intensità <output id="o-int">70%</output></span><input type="range" id="r-int" min="10" max="100" value="70"></label>
+            <label class="riga caldo"><span>Calore <output id="o-cal">2700 K</output></span><input type="range" id="r-cal" min="2200" max="5000" step="100" value="2700"></label>
+            <fieldset class="pitture"><legend>Colore del muro</legend>
+              <label><input type="radio" name="muro" value="#a92a50" checked><i style="--c:#a92a50"></i><span class="sr">Lampone</span></label>
+              <label><input type="radio" name="muro" value="#2f7f68"><i style="--c:#2f7f68"></i><span class="sr">Verde salvia scuro</span></label>
+              <label><input type="radio" name="muro" value="#e0a13a"><i style="--c:#e0a13a"></i><span class="sr">Ocra</span></label>
+              <label><input type="radio" name="muro" value="#e8ddcc"><i style="--c:#e8ddcc"></i><span class="sr">Bianco caldo</span></label>
+            </fieldset>
+          </div>
+          <button class="presa" id="presa" aria-describedby="aiuto-presa"><span class="sr">Sposta la lampada</span><i aria-hidden="true"></i></button>
+          <span class="sr" id="aiuto-presa">Trascina con il mouse o con il dito, oppure usa le frecce della tastiera. Invio accende e spegne.</span>
+        </div>
+      </div>
+    </section>
+    <div class="stanza-ferma" id="ferma" hidden><canvas id="tela2" role="img" aria-label="Una stanza con poltrona blu e pianta illuminata da una lampada gialla"></canvas></div>
+
+    <section class="sospensioni" id="sospensioni" aria-label="Sospensioni">
+      <div class="palco" id="pile"></div>
+    </section>
+
+    <section class="tavolo" id="tavolo">
+      <div class="palco">
+        <header><h2>Lampade da tavolo</h2><p>Bracci che si piegano, teste che girano. Toccane una per accenderla o spegnerla.</p></header>
+        <canvas id="tela-tavolo" role="img" aria-label="Sei lampade da tavolo in fila: nera, blu, bianca con legno, nera e oro su treppiede, gialla e ottone. Le ombre si allungano sul muro."></canvas>
+        <div class="etichette" id="etichette"></div>
+      </div>
+    </section>
+
+    <section class="terra" id="terra">
+      <div class="palco">
+        <canvas id="tela-terra" role="img" aria-label="Una mano tira la catenella di una lampada da terra con paralume in tessuto, e la parete si accende"></canvas>
+        <div class="testo">
+          <h2>Lampade da terra</h2>
+          <p>Il paralume in tessuto lascia passare una parte della luce e manda il resto in alto e in basso. Mettila accanto alla poltrona o in un angolo buio.</p>
+          <dl><div><dt>Altezza</dt><dd>da 140 a 165 cm</dd></div><div><dt>Accensione</dt><dd>catenella o pedale</dd></div><div><dt>Attacco</dt><dd>E27, fino a 1000 lumen</dd></div></dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="parete" id="parete">
+      <div class="testo">
+        <h2>Lampade da parete</h2>
+        <p>La stessa campana in ceramica, senza cavo e aperta sopra e sotto. Disegna due ventagli di luce sul muro e non abbaglia chi passa.</p>
+        <p>In corridoio e sulle scale si monta a circa 170 cm da terra. Di fianco al letto, tra 110 e 130 cm.</p>
+        <div class="versi" role="group" aria-label="Dove va la luce">
+          <button class="campana" data-verso="0" aria-pressed="true"><span>Su e giù</span></button><button class="campana" data-verso="1" aria-pressed="false"><span>Solo su</span></button><button class="campana" data-verso="2" aria-pressed="false"><span>Solo giù</span></button>
+        </div>
+      </div>
+      <canvas id="tela-parete" role="img" aria-label="Tre lampade da parete in ceramica, sabbia, azzurra e corallo, che disegnano ventagli di luce sul muro blu"></canvas>
+    </section>
+
+    <section class="quale" id="quale">
+      <div class="scelta">
+        <h2>Quale luce per quale stanza</h2>
+        <div class="stanze" id="stanze" role="radiogroup" aria-label="Scegli la stanza"></div>
+        <label class="riga mq"><span>Grandezza della stanza <output id="o-mq">16 m²</output></span><input type="range" id="r-mq" min="4" max="40" value="16"></label>
+      </div>
+      <div class="vista">
+        <canvas id="tela-quale" role="img" aria-label="La stanza con poltrona e pianta illuminata con il calore consigliato"></canvas>
+        <div class="esito" aria-live="polite"><p><strong id="e-k">2700 K</strong><span id="e-kt"></span></p><p><strong id="e-lm">1600 lumen</strong><span id="e-lmt"></span></p></div>
+      </div>
+      <div class="spiega">
+        <p><strong>I lumen dicono quanta luce esce.</strong> Una vecchia lampadina a incandescenza da 60 watt ne faceva circa 800: oggi un LED li fa con 7 o 8 watt.</p>
+        <p><strong>I kelvin dicono di che colore è.</strong> Più il numero è basso, più la luce è calda: una candela sta intorno a 1900, una lampadina da salotto a 2700, il mezzogiorno oltre 5000.</p>
+        <p><strong>Il conto è semplice.</strong> Un lux è un lumen su un metro quadrato. Moltiplica i lux consigliati per i metri quadrati e hai i lumen da distribuire. È una stima: con muri scuri o soffitti alti aggiungine un terzo.</p>
+      </div>
+    </section>
+
+    <section class="fatte" id="fatte">
+      <div class="palco">
+        <canvas id="tela-colata" role="img" aria-label="In laboratorio la barbottina, un'argilla liquida, viene versata da un secchio dentro uno stampo di gesso"></canvas>
+        <div class="maschera" id="maschera" aria-hidden="true"></div>
+        <div class="passi" id="passi">
+          <h2>Come sono fatte</h2>
+          <ol>
+            <li><strong>Si cola l’argilla liquida</strong><span>La barbottina riempie lo stampo di gesso, che beve l’acqua e lascia una parete sottile.</span></li>
+            <li><strong>Si asciuga e si cuoce</strong><span>La prima cottura indurisce il pezzo e lo prepara a prendere lo smalto.</span></li>
+            <li><strong>Si smalta</strong><span>Due colori, uno sopra l’altro. In forno si fondono e sfumano dove si incontrano.</span></li>
+            <li><strong>Si monta e si prova</strong><span>Cavo tessile, portalampada, cordicella. Ogni lampada resta accesa prima di partire.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="materiali" id="materiali">
+      <h2>I materiali, da vicino</h2>
+      <div class="liste" id="liste">
+        <article style="--f:url(media/m-smalto.webp);--c:#1f6f9c"><button aria-expanded="true"><b>Ceramica smaltata</b></button><p>Opaca alla luce: la manda tutta in basso. Si pulisce con un panno umido.</p></article>
+        <article style="--f:url(media/m-metallo.webp);--c:#8a6500"><button aria-expanded="false"><b>Metallo verniciato</b></button><p>Leggero, per i bracci da scrivania. Dentro è bianco, così riflette di più.</p></article>
+        <article style="--f:url(media/m-ottone.webp);--c:#6d4a12"><button aria-expanded="false"><b>Ottone spazzolato</b></button><p>Si scurisce con gli anni. Se non ti piace, torna chiaro con un prodotto per ottone.</p></article>
+        <article style="--f:url(media/m-legno.webp);--c:#8c5526"><button aria-expanded="false"><b>Legno di faggio</b></button><p>Finito a olio. Sta nei bracci e negli snodi, mai a contatto con la lampadina.</p></article>
+      </div>
+    </section>
+
+    <section class="misura" id="misura">
+      <header><h2>Su misura per case e locali</h2><p>Quante lampade servono sopra il tavolo o sopra il bancone? Scegli la lunghezza.</p></header>
+      <div class="disegno" id="disegno"><div class="binario"></div><div class="fila" id="fila"></div><div class="piano"><i></i><i></i></div><p class="quota" id="quota"></p></div>
+      <div class="regola">
+        <div class="cosa" role="radiogroup" aria-label="Che piano è"><label><input type="radio" name="piano" value="tavolo" checked><span>Tavolo da pranzo</span></label><label><input type="radio" name="piano" value="banco"><span>Bancone del locale</span></label></div>
+        <label class="riga"><span>Lunghezza <output id="o-lun">200 cm</output></span><input type="range" id="r-lun" min="80" max="600" step="10" value="200"></label>
+        <p id="conto" aria-live="polite"></p>
+        <p>Cambiamo colore dello smalto, lunghezza del cavo e diametro. Per bar, ristoranti e alberghi prepariamo prima un campione da accendere sul posto.</p>
+      </div>
+    </section>
+
+    <section class="ricambi" id="ricambi">
+      <div class="testo">
+        <h2>Riparazione e ricambi</h2>
+        <p>Ogni pezzo si smonta e si cambia da solo. Scegli cosa ti serve, lo trovi già scritto nella richiesta.</p>
+        <div class="pezzi" id="pezzi"></div>
+        <p class="nota">Prima di aprire una lampada stacca la spina. Se è collegata al soffitto o al muro, togli la corrente dal quadro.</p>
+      </div>
+      <div class="smonta" id="smonta" aria-hidden="true"><i class="filo"></i><img class="collo" src="media/laguna.webp" width="560" height="1000" alt="" loading="lazy"><img class="corpo" src="media/laguna.webp" width="560" height="1000" alt="" loading="lazy"><i class="cordino"><img src="media/pomello.webp" width="55" height="25" alt=""></i></div>
+    </section>
+
+    <section class="negozio" id="negozio">
+      <div class="visita">
+        <h2>Vieni ad accenderle</h2>
+        <p>In negozio le lampade sono appese e collegate, non in scatola. Porta con te:</p>
+        <ul><li>una foto della stanza, di giorno e di sera</li><li>la misura del tavolo o della parete</li><li>l’altezza del soffitto</li><li>dove esce il filo dal muro o dal soffitto</li></ul>
+        <p class="nota">Indirizzo, orari e telefono: spazio per i dati del negozio.</p>
+      </div>
+      <form id="modulo" novalidate>
+        <h3>Scrivici che luce ti serve</h3>
+        <label>Nome<input name="nome" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label class="largo">Cosa ti serve<textarea name="testo" rows="5"></textarea></label>
+        <button class="campana" type="submit"><span>Prepara la richiesta</span></button>
+        <p id="risposta" role="status">Modulo dimostrativo: non invia nulla.</p>
+      </form>
+    </section>
+  </main>
+  <footer class="concept-note">
+    <p>Lucemorbida</p>
+    <p>Marchio di fantasia, sito dimostrativo. Modelli, misure e consigli sono esempi da sostituire con i dati del cliente. Per la scelta dell’impianto rivolgiti a un elettricista.</p>
+  </footer>
+</body>
+</html>

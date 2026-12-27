@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lastra, il telefono visto da dentro</title>
+  <meta name="description" content="Un telefono in vetro e alluminio. Una lama di luce lo attraversa, resta solo il disegno, e si entra dall’obiettivo fino al processore.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1c3fdb">
+  <meta property="og:title" content="Lastra, il telefono visto da dentro">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%231c3fdb' d='M0 0h32v32H0z'/><rect x='10' y='5' width='12' height='22' rx='3' fill='none' stroke='%23fff' stroke-width='2.5'/></svg>">
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#lama">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="vela" aria-hidden="true"></div>
+  <header class="testa">
+    <a href="#cima" class="nome">Lastra</a>
+    <nav aria-label="Sezioni"><a href="#lama" data-salto="0.9">Dentro</a><a href="#colori" data-salto="0.5">Colori</a><a href="#avviso">Avvisami</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s" style="--h:1">
+      <div class="q" data-da="-1" data-a=".3"><h1>Un telefono bello anche dentro</h1><p class="nota">Trascinalo per girarlo.</p></div>
+    </section>
+    <section id="lama" class="s solo3d" style="--h:3.4">
+      <div class="q" data-da="1" data-a="1.42"><h2>Vetro e alluminio</h2></div>
+      <div class="q" data-da="1.52" data-a="1.86"><h2>E tutto quello che non vedi</h2></div>
+    </section>
+    <section id="tunnel" class="s solo3d" style="--h:3.6">
+      <div class="q" data-da="2.62" data-a="2.93"><h2>Ogni foto passa da qui</h2></div>
+    </section>
+    <section id="colori" class="s solo3d" style="--h:2.2">
+      <div class="q" data-da="3.12" data-a="3.9"><h2 id="nomecolore" aria-live="polite">Cobalto</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore del telefono"></div></div>
+    </section>
+    <section id="avviso" class="s" style="--h:1">
+      <div class="q" data-da="3.95" data-a="9"><h2>Esce in quattro colori</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+    </section>
+  </main>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corsia, il trolley da cabina che si gira con un dito</title>
+  <meta name="description" content="Trolley da cabina in policarbonato, quattro ruote doppie, cinque colori pieni. Trascinalo e fallo girare.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffc21a">
+  <meta property="og:title" content="Corsia, trolley da cabina">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffc21a' d='M0 0h16v32H0z'/><path fill='%231f5bff' d='M16 0h16v32H16z'/></svg>">
+  <link rel="preload" href="fonts/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#ordina">Vai all’ordine</a>
+  <div id="fondo" aria-hidden="true"></div><div id="fondo2" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <main id="corsa">
+    <div id="telaio">
+      <div id="nastro">
+        <section class="p" id="cima" data-c="#ffc21a"><h1>Il trolley da cabina che giri con un dito</h1><p class="nota">Trascinalo.</p></section>
+        <section class="p" id="misure" data-c="#ff7a59"><h2>Entra in cabina</h2><p>55 × 40 × 23 centimetri, ruote comprese.</p></section>
+        <section class="p" id="dentro" data-c="#8fd3b6"><h2>Si apre a libro</h2><p>Due gusci uguali, una zip e una cerniera.</p></section>
+        <section class="p" id="ruote" data-c="#a9c4ff"><h2>Quattro ruote doppie</h2><p>Girano su sé stesse e si cambiano con una vite.</p></section>
+        <section class="p" id="ordina" data-c="#f2ede4"><h2 id="nomecolore" aria-live="polite">Gesso</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore del trolley"></div><button id="ordine" type="button">Ordina</button><p id="esito" role="status"></p></section>
+      </div>
+      <div id="giro" role="slider" tabindex="0" aria-label="Gira il trolley" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></div>
+      <ul id="quote" aria-hidden="true"><li>55 cm</li><li>40 cm</li></ul>
+    </div>
+  </main>
+
+  <footer class="piede">
+    <a href="#cima" class="nome">Corsia</a>
+    <nav aria-label="Sezioni"><a href="#misure">Misure</a><a href="#dentro">Dentro</a><a href="#ruote">Ruote</a><a href="#ordina">Ordina</a></nav>
+    <p>Marchio di fantasia</p>
+  </footer>
+  <div id="attesa" aria-hidden="true"><i></i></div>
+</body>
+</html>

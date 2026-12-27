@@ -1,0 +1,4 @@
+// node rendi.js cartella 0:2 | cartella 0,1.5,3 (battute)
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [,,dir,che,camp='5']=process.argv;fs.mkdirSync(dir,{recursive:true});const b=await chromium.launch(),p=await b.newPage();let er=0;p.on('pageerror',e=>{er=1;console.log('ERRORE',e.message)});
+await p.goto('http://127.0.0.1:8123/index.html');await p.waitForFunction('window.pronto',null,{timeout:30000});const tot=await p.evaluate('TOTALE');let L;if(che.includes(':')){const[i,k]=che.split(':').map(Number);L=Array.from({length:tot},(_,n)=>n).filter(n=>n%k===i)}else L=che.split(',').map(s=>Math.round(s*60/130*30));
+for(const n of L){const f=`${dir}/${String(n).padStart(4,'0')}.jpg`;if(che.includes(':')&&fs.existsSync(f))continue;fs.writeFileSync(f,Buffer.from((await p.evaluate(([n,c])=>frame(n,c),[n,+camp])).split(',')[1],'base64'))}console.log('fotogrammi',L.length,'su',tot);await b.close();process.exit(er)})()

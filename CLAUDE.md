@@ -10,6 +10,8 @@ Il settore e il brand non sono noti finché il committente non passa il progetto
 2. `sites/<slug>/README.md`: il prompt e i dati del singolo progetto (è la base di tutto per quel sito).
 3. `docs/BRIEF.md`: regole operative (brand, stack, asset Higgsfield, test, deploy, autovalutazione).
 
+Per l'ispirazione visiva consulta anche i siti elencati in `docs/ISPIRAZIONE.md` (tra cui https://vibeui.online e https://jitter.video).
+
 Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 
 ## Come nasce un nuovo sito
@@ -38,6 +40,16 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
 - `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
   picking, DEMO PLAY, qualità adattiva). Usato solo dai siti Vol. 02; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
+- `docs/COLLECTION-VOL3.md`: **Flat Depth Collection Vol. 03** (VANO, PILA, TONDO, ECO, NUVOLA, MAZZO, FUCINA, ORBITA, LUME, PIEGA, BRINA, MINIMA):
+  siti piatti con profondità simulata a partire da riferimenti del committente. Deroghe: niente video, 3D simulato (WebGL solo dove
+  serve), brand di fantasia, immagini generate con Higgsfield quando servono.
+- `docs/COLLECTION-VOL4.md`: **Collection Vol. 04 «Lo fai tu»** (FRANTUMA, PIROTECNICA SANTELMO, NOTTE EXPRESS, BIRILLANDO): siti in cui il visitatore compie
+  il gesto (preme, tocca, sceglie, lancia). Brand di fantasia; contiene la regola su come usare i riferimenti di Scrolltide.
+- `docs/COLLECTION-VOL7.md`: **Collection Vol. 07 «Un oggetto, un colore»** (SORDINA, CORSIA, TINTAUNITA): un oggetto 3D dello stesso colore del fondo pieno,
+  titoli piccoli, un gesto. È la direzione di design preferita dal committente.
+- `docs/COLLECTION-VOL8.md`: **Collection Vol. 08 «Dentro il prodotto»** (TIMPANO, pilota): prodotti di design in 3D che si aprono e mostrano gli interni.
+- `shared/engine/flat/`: motore della collezione Vol. 03 (puntatore con variante touch, piani `[data-depth]`, inclinazione,
+  progresso di sezione, loader). Non importa Three.js; i siti senza canvas WebGL mettono `data-no-webgl` su `<body>`.
 
 ## Strumenti di design installati nella repo
 
@@ -50,6 +62,7 @@ Installati a livello di progetto, quindi disponibili a ogni sessione che apre la
 | **img2threejs** | `.claude/skills/img2threejs` | Ricostruire in Three.js procedurale (solo codice) il prodotto eroe partendo da una foto di riferimento. |
 | **playwright-cli** (skill) | `.claude/skills/playwright-cli` | Guidare il browser per verifiche manuali: navigazione, screenshot, snapshot, console. Si affianca a `scripts/test-sites.mjs`. |
 | **awesome-design-md** | `docs/design-md/<brand>/DESIGN.md` | 84 sistemi di design di brand noti (colori, tipografia, componenti): riferimenti di qualità e di metodo, **non** da copiare per il brand del cliente. |
+| **hallmark** (skill, solo su richiesta) | `.claude/skills/hallmark` | Secondo parere anti «fatto con l'AI» e 50 temi come spunto. Parte **solo** quando il committente la nomina: `/hallmark audit <path>` (solo rapporto), `/hallmark redesign <path>`. Controllo statico: `node .claude/skills/hallmark/scripts/sloplint.mjs <cartella>`; gli esiti si valutano, non bloccano. |
 
 Precedenza: queste skill **non** prevalgono sulle regole della repo. In particolare taste-skill dice di usare scene 3D
 e shader "solo su siti tech/gaming": qui vale `docs/PROMPT-BASE.md`, quindi 3D, video scroll-driven e motion restano
@@ -60,7 +73,11 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 
 ## Regole fisse
 
+- **Regola dei tre secondi** (`docs/BRIEF.md` §13): la prima schermata fa capire subito che attività è e cosa vende, con una frase
+  concreta, il prodotto grande e gli elementi che fluttuano. Niente slogan enigmatici. Vale più di ogni effetto.
 - Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.
+- Musica ed effetti sonori: **solo da Envato Elements** tramite il suo MCP, royalty-free e con licenza intestata al
+  progetto (`download_stock_item` con `project_name`). Mai generati con l'AI. Dettagli in `docs/BRIEF.md` §5bis.
 - Video sempre in **piano sequenza**: un'unica ripresa continua, niente tagli né dissolvenze tra una scena e l'altra.
   Li genera il subagente `regista-video` (`.claude/agents/regista-video.md`); ogni clip passa `scripts/check-video.sh`.
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).

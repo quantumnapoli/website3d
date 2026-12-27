@@ -1,7 +1,7 @@
 // Audio dei siti: musica di sottofondo in loop + effetti sonori sintetizzati (Web Audio, nessun file).
 // Si attiva da solo se la pagina ha <meta name="w3d-music" content="media/music.mp3" data-loop="20">
 // e carica <script type="module" src="_shared/engine/audio.js"></script>. data-loop = durata esatta del loop in secondi,
-// data-sfx="off" spegne gli effetti automatici.
+// data-sfx="off" spegne gli effetti automatici, data-volume = volume della musica (0..1, default 0.4).
 // I browser bloccano l'audio finché l'utente non tocca la pagina: la musica parte al primo click/tap/tasto,
 // con dissolvenza in entrata. Il pulsante in basso a sinistra la spegne e la riaccende (scelta ricordata).
 // API per i siti: window.w3dAudio.set(true | false) dentro un gesto, window.w3dAudio.sfx('whoosh' | 'tick' | 'boom' | 'rise' | 'sizzle' | 'knock' | 'pop' | 'zap', ...parametri)
@@ -306,6 +306,6 @@ export function siteAudio({ src, volume = 0.4, sfx = true, loopSeconds = 0 } = {
 // ---------- avvio automatico dal meta della pagina ----------
 const musicMeta = document.querySelector('meta[name="w3d-music"]');
 if (musicMeta) {
-  const go = () => siteAudio({ src: musicMeta.content, sfx: musicMeta.dataset.sfx !== 'off', loopSeconds: +musicMeta.dataset.loop || 0 });
+  const go = () => siteAudio({ src: musicMeta.content, sfx: musicMeta.dataset.sfx !== 'off', loopSeconds: +musicMeta.dataset.loop || 0, volume: +musicMeta.dataset.volume || 0.4 });
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go, { once: true });
 }

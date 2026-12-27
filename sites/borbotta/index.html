@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it" class="attesa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Borbotta, macchina da caffè da cucina</title>
+  <meta name="description" content="Una macchina da espresso gialla in 3D: la finestra si allarga, la giri, ti avvicini al beccuccio e il caffè lo fai tu.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1d1009">
+  <meta property="og:title" content="Borbotta, macchina da caffè da cucina">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f5b80a' d='M0 0h32v32H0z'/><path fill='%231d1009' d='M7 6h18v7h-6v3h-6v-3H7zM11 19h10v7H11z'/></svg>">
+  <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#vicino">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Borbotta</a>
+    <nav aria-label="Sezioni"><a href="#vicino" data-salto="0.7">Da vicino</a><a href="#caffe" data-salto="0.9">Fai un caffè</a><a href="#colori" data-salto="0.9">Colori</a></nav>
+  </header>
+
+  <main>
+    <section id="cima" class="s" style="--h:1">
+      <div class="q" data-da="-1" data-a=".2"><h1>Caffè da bar, macchina da cucina</h1></div>
+    </section>
+    <section id="vicino" class="s solo3d" style="--h:2.6">
+      <div class="q scuro" data-da="1.02" data-a="1.45"><h2>Due manopole e una leva</h2><p class="nota">Trascinala per girarla.</p></div>
+    </section>
+    <section id="caffe" class="s solo3d" style="--h:2.6">
+      <div class="q scuro" data-da="2.1" data-a="2.86"><h2 id="stato" aria-live="polite">Il caffè lo fai tu</h2><button id="versa" class="gesto" type="button">Tieni premuto</button></div>
+    </section>
+    <section id="strati" class="s solo3d" style="--h:1.6">
+      <h2 class="pila"><span>Niente cialde</span><span aria-hidden="true">Niente cialde</span><span aria-hidden="true">Niente cialde</span><span aria-hidden="true">Niente cialde</span></h2>
+    </section>
+    <section id="colori" class="s" style="--h:2">
+      <div class="q" data-da="4.3" data-a="9"><div><h2 id="nomecolore" aria-live="polite">Burro</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore della macchina"></div><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div></div>
+    </section>
+  </main>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+</body>
+</html>

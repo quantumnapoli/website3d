@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sonnolento: materassi su misura a molle, in lattice e in memory</title>
+  <meta name="description" content="Sonnolento produce materassi su misura a molle, in lattice e in memory. Premi per sentire la differenza, guarda gli strati, trova il tuo e disegna la misura del tuo letto.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1b1816">
+  <meta property="og:title" content="Sonnolento, materassi su misura per come dormi">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="96.4" data-volume="0.16" data-sfx="off">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231b1816'/><path d='M10 25h11c5 0 5 9 11 9s6-9 11-9h11v17H10z' fill='%23efe6d8'/><path d='M10 46h44' stroke='%23e3a44f' stroke-width='4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="salta" href="#materassi">Vai ai materassi</a>
+  <!-- il caricamento è un materasso visto di taglio: il nome ci affonda, poi torna su -->
+  <div class="attesa" role="status" aria-label="Caricamento">
+    <div class="attesa__c"><b class="nome" aria-hidden="true">sonnolento</b><svg viewBox="0 0 600 90" aria-hidden="true"><path class="attesa__su" d="M0 20H600"/><path class="attesa__giu" d="M0 62H600"/></svg></div>
+  </div>
+
+  <header class="testa">
+    <a class="testa__marchio" href="#inizio" aria-label="Sonnolento, materassi su misura. Torna all’inizio"><b class="nome" aria-hidden="true">sonnolento</b><small aria-hidden="true">materassi</small></a>
+    <nav id="menu" aria-label="Sezioni"><a href="#materassi">Materassi</a><a href="#strati">Gli strati</a><a href="#trova">Trova il tuo</a><a href="#misure">Misure</a><a href="#cura">Cura</a></nav>
+    <a class="testa__cta" href="#prenota">Prova<span>&nbsp;un materasso</span></a>
+    <button class="testa__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+  </header>
+
+  <main>
+    <section class="palco" id="inizio" aria-labelledby="titolo">
+      <i class="ancora" id="prova" data-p="2.75"></i><i class="ancora" id="strati" data-p="5.6"></i>
+      <div class="fermo">
+        <div class="cade"><video id="cade" muted playsinline preload="none" aria-label="Una ragazza in maglietta bianca si lascia cadere all’indietro, a braccia aperte, su un grande letto grigio."></video></div>
+        <div class="mano" aria-hidden="true"><div class="mano__v"><video id="mano" muted playsinline preload="none"></video></div></div>
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <div class="premi" aria-hidden="true"><i></i></div>
+
+        <div class="apre">
+          <h1 id="titolo">Materassi su misura per come dormi: molle, lattice e memory.</h1>
+          <p>Li produciamo in tre materiali e tre rigidità, nella misura esatta del tuo letto.</p>
+          <div class="pulsanti"><a class="bottone bottone--ambra" href="#trova">Trova il tuo materasso</a><a class="bottone" href="#prova">Premi e confronta</a></div>
+        </div>
+        <ul class="nomi" aria-hidden="true"><li>Molle</li><li>Lattice</li><li>Memory</li></ul>
+        <p class="sdraiata">Scegli il materiale, la rigidità e la misura. <span>Noi lo cuciamo per il tuo letto.</span></p>
+
+        <div class="colonna">
+          <div class="colonna__t">
+            <div class="testo-prova"><h2>Premi sul materasso</h2><p>Tieni premuto sulla schiuma, poi lascia. Cambia materiale e rigidità e guarda quanto affondi e come torna su.</p></div>
+            <div class="testo-strati"><h2>Cosa c’è dentro</h2><p>La fodera si apre con la cerniera e sotto ci sono gli strati. Puoi premere anche qui.</p></div>
+          </div>
+          <div class="comandi">
+            <div class="scelta" role="radiogroup" aria-label="Materiale"><button type="button" role="radio" data-tipo="molle" aria-checked="false">Molle</button><button type="button" role="radio" data-tipo="lattice" aria-checked="false">Lattice</button><button type="button" role="radio" data-tipo="memory" aria-checked="true">Memory</button></div>
+            <div class="scelta scelta--sotto" role="radiogroup" aria-label="Rigidità"><button type="button" role="radio" data-rig="morbido" aria-checked="true">Morbido</button><button type="button" role="radio" data-rig="medio" aria-checked="false">Medio</button><button type="button" role="radio" data-rig="rigido" aria-checked="false">Rigido</button></div>
+            <p class="spiega" aria-live="polite"></p>
+            <div class="comandi__piede"><button class="bottone bottone--pieno" id="premi" type="button">Tieni premuto</button><figure class="curva"><canvas width="360" height="88" role="img" aria-label="Grafico: quanto scende la superficie mentre premi e come risale quando lasci."></canvas><figcaption>L’affondo nel tempo</figcaption></figure></div>
+          </div>
+        </div>
+        <ol class="etichette" aria-label="Gli strati del materasso, dall’alto"></ol>
+        <div class="spaccati" aria-hidden="true"><img src="media/strati-memory.webp" width="1200" height="1000" loading="lazy" alt=""></div>
+        <p class="nota-video">Nel video c’è vero memory.<span> Per molle e lattice il ritorno è accelerato.</span></p>
+      </div>
+    </section>
+
+    <section class="confronto" id="materassi" aria-labelledby="confronto-t">
+      <div class="fascia-t"><h2 id="confronto-t">Tre materassi a confronto</h2><p>Nessuno è migliore in assoluto. Cambia come ti accolgono, come rispondono quando ti giri e quanto calore trattengono.</p></div>
+      <div class="tre">
+        <article class="tipo" id="t-molle"><img src="media/strati-molle.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Materasso a molle aperto: fodera trapuntata, schiuma, feltro, molle insacchettate con la prima fila scoperta e base."><h3>Molle insacchettate</h3><p>Centinaia di molle, ognuna nel suo sacchetto di tessuto. Lavorano una per una, quindi cede solo il punto dove appoggi.</p>
+          <dl><div><dt>Accoglienza</dt><dd>Puntuale ed elastica</dd></div><div><dt>Ritorno</dt><dd>Immediato</dd></div><div><dt>Temperatura</dt><dd>Fresca, l’aria circola tra le molle</dd></div><div><dt>In due</dt><dd>Le molle separate attutiscono i movimenti</dd></div><div><dt>Adatto a chi</dt><dd>Si gira spesso o ha caldo di notte</dd></div></dl>
+          <button class="bottone bottone--riga" type="button" data-apri="molle">Apri gli strati</button></article>
+        <article class="tipo" id="t-lattice"><img src="media/strati-lattice.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Materasso in lattice aperto: fodera trapuntata, strato di contatto e cuore in lattice attraversato da fori."><h3>Lattice</h3><p>Una schiuma di gomma piena di fori, morbida e molto elastica. Accoglie in modo uniforme e segue i movimenti senza ritardo.</p>
+          <dl><div><dt>Accoglienza</dt><dd>Uniforme e avvolgente</dd></div><div><dt>Ritorno</dt><dd>Rapido</dd></div><div><dt>Temperatura</dt><dd>Equilibrata, i fori fanno passare l’aria</dd></div><div><dt>In due</dt><dd>Un po’ di elasticità si sente</dd></div><div><dt>Adatto a chi</dt><dd>Vuole morbidezza senza sentirsi trattenuto</dd></div></dl>
+          <p class="avviso">Se sei allergico al lattice, scegli molle o memory.</p>
+          <button class="bottone bottone--riga" type="button" data-apri="lattice">Apri gli strati</button></article>
+        <article class="tipo" id="t-memory"><img src="media/strati-memory.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Materasso in memory aperto: fodera trapuntata, strato di memory, schiuma sagomata a onde e base portante."><h3>Memory</h3><p>Una schiuma che si ammorbidisce con il calore del corpo e ne prende la forma. L’impronta resta qualche secondo, poi sparisce.</p>
+          <dl><div><dt>Accoglienza</dt><dd>Graduale, segue la forma</dd></div><div><dt>Ritorno</dt><dd>Lento</dd></div><div><dt>Temperatura</dt><dd>Più calda, con canali d’aria sotto</dd></div><div><dt>In due</dt><dd>I movimenti restano quasi fermi sul posto</dd></div><div><dt>Adatto a chi</dt><dd>Dorme sul fianco e cambia poco posizione</dd></div></dl>
+          <button class="bottone bottone--riga" type="button" data-apri="memory">Apri gli strati</button></article>
+      </div>
+    </section>
+
+    <section class="trova" id="trova" aria-labelledby="trova-t">
+      <div class="trova__c">
+        <div class="trova__d">
+          <h2 id="trova-t">Trova il tuo materasso</h2>
+          <p class="trova__i">Quattro risposte e ti diciamo da quale partire. La mappa mostra dove il corpo appoggia di più.</p>
+          <form id="domande">
+            <fieldset><legend>Come dormi di solito?</legend><label><input type="radio" name="pos" value="fianco" checked><span>Sul fianco</span></label><label><input type="radio" name="pos" value="schiena"><span>Sulla schiena</span></label><label><input type="radio" name="pos" value="pancia"><span>A pancia in giù</span></label><label><input type="radio" name="pos" value="cambio"><span>Cambio spesso</span></label></fieldset>
+            <fieldset><legend>La tua corporatura</legend><label><input type="radio" name="corpo" value="leggera"><span>Leggera</span></label><label><input type="radio" name="corpo" value="media" checked><span>Media</span></label><label><input type="radio" name="corpo" value="robusta"><span>Robusta</span></label></fieldset>
+            <fieldset><legend>Di notte hai</legend><label><input type="radio" name="temp" value="caldo"><span>Caldo</span></label><label><input type="radio" name="temp" value="giusto" checked><span>Né caldo né freddo</span></label><label><input type="radio" name="temp" value="freddo"><span>Freddo</span></label></fieldset>
+            <fieldset><legend>Dormi</legend><label><input type="radio" name="chi" value="solo" checked><span>Da solo</span></label><label><input type="radio" name="chi" value="due"><span>In due</span></label></fieldset>
+          </form>
+        </div>
+        <figure class="mappa"><canvas role="img" aria-label="Mappa illustrativa: i punti più grandi e chiari indicano dove il corpo appoggia di più sul materasso."></canvas><figcaption>Mappa illustrativa, vista dall’alto</figcaption></figure>
+        <div class="esito" aria-live="polite"><p class="esito__s">Parti da questo</p><p class="esito__n"></p><p class="esito__p"></p><a class="bottone bottone--ambra" href="#misure">Scegli la misura</a><small>È un orientamento per scegliere, non un consiglio medico. La conferma arriva provandolo.</small></div>
+      </div>
+    </section>
+
+    <section class="misure" id="misure" aria-labelledby="misure-t">
+      <div class="misure__c">
+        <div class="misure__d">
+          <h2 id="misure-t">La misura del tuo letto, al centimetro</h2>
+          <p>Parti da una misura classica oppure trascina l’angolo del disegno. Facciamo anche letti antichi, camper, barche e angoli tagliati.</p>
+          <div class="formati" role="group" aria-label="Misure classiche"><button type="button" data-m="80,190">Singolo<small>80 × 190</small></button><button type="button" data-m="120,190">Una piazza e mezza<small>120 × 190</small></button><button type="button" data-m="160,190">Matrimoniale<small>160 × 190</small></button><button type="button" data-m="180,200">Matrimoniale largo<small>180 × 200</small></button></div>
+          <div class="regoli"><label>Larghezza <output id="oL"></output><input id="rL" type="range" min="70" max="200" value="160"></label><label>Lunghezza <output id="oP"></output><input id="rP" type="range" min="170" max="220" value="190"></label><label>Altezza <output id="oA"></output><input id="rA" type="range" min="18" max="30" value="24"></label></div>
+          <div class="scelta" role="radiogroup" aria-label="Forma"><button type="button" role="radio" data-forma="retto" aria-checked="true">Rettangolare</button><button type="button" role="radio" data-forma="taglio" aria-checked="false">Angolo tagliato</button><button type="button" role="radio" data-forma="tondo" aria-checked="false">Fondo curvo</button></div>
+        </div>
+        <figure class="disegno"><svg viewBox="-34 -34 276 300" role="img" aria-labelledby="dis-t"><title id="dis-t">Disegno in scala del materasso visto dall’alto, con i cuscini e le quote in centimetri.</title><g id="dis"></g></svg><figcaption>In scala: ogni quadretto è 10 × 10 cm. I cuscini sono 50 × 80.</figcaption></figure>
+        <div class="riassunto"><p>Il tuo materasso</p><strong id="riassunto"></strong><a class="bottone bottone--pieno" href="#prenota">Provalo prima</a></div>
+      </div>
+    </section>
+
+    <section class="cura" id="cura" aria-labelledby="cura-t">
+      <div class="fascia-t"><h2 id="cura-t">Cura e durata</h2><p>Poche abitudini semplici. Un materasso va cambiato quando resta un avvallamento che non torna più su, anche a letto vuoto.</p></div>
+      <div class="cura__g">
+        <article><img src="media/cura-gira.webp" width="900" height="1100" loading="lazy" decoding="async" alt="Il piano trapuntato del materasso visto da vicino, con il cordoncino color ambra."><h3>Giralo testa e piedi</h3><p>Ogni due o tre mesi il primo anno, poi a ogni cambio di stagione. Così il peso non cade sempre negli stessi punti.</p></article>
+        <article><img src="media/cura-aria.webp" width="900" height="1100" loading="lazy" decoding="async" alt="Cuscini e coperta grigia su un letto con testata imbottita."><h3>Lascialo respirare</h3><p>Al mattino apri la finestra e tieni il letto scoperto per qualche minuto prima di rifarlo.</p></article>
+        <article><img src="media/cura-fodera.webp" width="900" height="1100" loading="lazy" decoding="async" alt="La fodera aperta lungo la cerniera: la metà superiore sollevata lascia vedere gli strati."><h3>Sfila e lava la fodera</h3><p>La cerniera gira su tutti i lati e la fodera si divide in due metà. Segui sempre la temperatura scritta sull’etichetta.</p></article>
+        <article><img src="media/cura-base.webp" width="900" height="1100" loading="lazy" decoding="async" alt="Molle d’acciaio e sacchetti bianchi visti da vicino."><h3>Dagli la base giusta</h3><p>Lattice e memory vogliono doghe ravvicinate, che lasciano passare l’aria. Le molle insacchettate preferiscono un piano continuo e stabile.</p></article>
+      </div>
+    </section>
+
+    <section class="prenota" id="prenota" aria-labelledby="prenota-t">
+      <div class="prenota__f" aria-hidden="true"><img src="media/hero-last.jpg" width="1600" height="900" loading="lazy" decoding="async" alt=""></div>
+      <form class="prenota__c" id="modulo">
+        <h2 id="prenota-t">Sdraiati e provalo</h2>
+        <p>In negozio trovi i tre materiali uno accanto all’altro. A casa ti portiamo quello che hai scelto.</p>
+        <p class="prenota__s">Da provare: <strong id="daProvare"></strong></p>
+        <fieldset><legend>Dove</legend><label><input type="radio" name="dove" value="in negozio" checked><span>In negozio</span></label><label><input type="radio" name="dove" value="a casa tua"><span>A casa</span></label></fieldset>
+        <fieldset><legend>Quando</legend><label><input type="radio" name="quando" value="mattina" checked><span>Mattina</span></label><label><input type="radio" name="quando" value="pomeriggio"><span>Pomeriggio</span></label><label><input type="radio" name="quando" value="sabato"><span>Sabato</span></label></fieldset>
+        <button class="bottone bottone--ambra" type="submit">Prenota la prova</button>
+        <p class="prenota__e" role="status">Modulo dimostrativo: non chiede dati e non invia nulla.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="fine">
+    <p class="fine__n" aria-hidden="true"><b class="nome">sonnolento</b></p>
+    <p class="concept-note">Sonnolento è un marchio di fantasia: sito dimostrativo, nessun prodotto in vendita. Riprese, musica ed effetti sonori con licenza Envato Elements.</p>
+  </footer>
+</body>
+</html>

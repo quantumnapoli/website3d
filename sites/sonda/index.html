@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it" class="is-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SONDA · Diagnostica per immagini, dentro il corpo</title>
+  <meta name="description" content="SONDA è un centro di diagnostica per immagini di fantasia. Cuore, polmoni e cervello fatti di sabbia: passaci sopra il puntatore e guarda la sezione dal vivo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f1ec">
+  <meta property="og:title" content="SONDA · Diagnostica per immagini, dentro il corpo">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231c1720'/><circle cx='32' cy='32' r='15' fill='none' stroke='%23ef8f73' stroke-width='5'/><path d='M8 32h48' stroke='%23f5f1ec' stroke-width='3'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500&family=Martian+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./_shared/vendor/three-addons/" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#centro">Salta al testo</a>
+  <p class="sr-only" role="status" id="ldStatus">Caricamento del modello del cuore</p>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top" aria-label="SONDA, torna all'inizio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle class="nav__dot" cx="16" cy="16" r="4" fill="currentColor"/><path d="M1 16h30" stroke="currentColor" stroke-width="1.4"/></svg>
+      <span>sonda</span>
+    </a>
+    <nav class="nav__links" aria-label="Organi">
+      <a href="#cuore" data-go="0" class="is-on"><span>Cuore</span></a>
+      <a href="#polmoni" data-go="1"><span>Polmoni</span></a>
+      <a href="#cervello" data-go="2"><span>Cervello</span></a>
+    </nav>
+    <a class="nav__cta" href="#centro" id="navCta"><span>Il centro</span></a>
+  </header>
+
+  <main id="top">
+    <div class="organi" id="organi">
+      <!-- SCENA FISSA (pinned): cornice, traccia, un solo canvas WebGL, monitor e testi delle tre scene.
+           Durante il caricamento è già la hero: il contatore è il numero grande del cuore, le particelle sono il cuore,
+           il fronte di costruzione è la linea di scansione, il monitor si calibra sullo stesso fronte. -->
+      <div class="stage" id="stage" data-k="0">
+        <i class="card0" aria-hidden="true"></i>
+        <svg class="frame" id="frame" aria-hidden="true"><path id="framePath" d=""/></svg>
+        <canvas class="trace" id="trace" aria-hidden="true"></canvas>
+        <canvas id="gl" role="img" aria-label="Modello 3D fatto di decine di migliaia di granelli: cuore, poi polmoni, poi cervello. Passandoci sopra il puntatore i granelli si sollevano e tornano al loro posto."></canvas>
+        <div class="still" aria-hidden="true">
+          <img data-k="0" src="media/still-cuore.webp" width="900" height="1100" alt="">
+          <img data-k="1" src="media/still-polmoni.webp" width="900" height="1100" alt="" loading="lazy">
+          <img data-k="2" src="media/still-cervello.webp" width="900" height="1100" alt="" loading="lazy">
+        </div>
+
+        <aside class="monitor" id="monitor" aria-label="Sezione dal vivo">
+          <div class="monitor__screen">
+            <canvas id="monitorCanvas" aria-hidden="true"></canvas>
+            <i class="monitor__scale" aria-hidden="true"></i>
+            <i class="monitor__mark" id="monitorMark" aria-hidden="true"></i>
+          </div>
+          <button class="monitor__pause" id="pause" type="button" aria-pressed="false" aria-label="Metti in pausa battito, respiro e scansione">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-play" d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg>
+          </button>
+          <p class="monitor__label"><b id="monitorPart">Calibrazione</b><span id="monitorSub">Sezione dal vivo</span></p>
+        </aside>
+
+        <!-- 0 · CUORE -->
+        <article class="scene scene--left is-on" data-k="0" aria-labelledby="t0">
+          <div class="notch">
+            <p class="tags"><span class="tag">Cuore</span><span class="tag tag--soft">Risonanza cardiaca e TC</span></p>
+            <h1 class="title" id="t0"><span class="ln"><span>Il muscolo che</span></span><span class="ln"><span>non si ferma mai.</span></span></h1>
+          </div>
+          <div class="step"><button class="btn" type="button" data-sweep><span>Avvia la scansione</span><i aria-hidden="true">↑</i></button></div>
+          <div class="stat">
+            <p class="stat__num" aria-label="circa centomila"><span class="num" id="ldNum">0</span><span class="num__tail" id="numTail">.000</span></p>
+            <p class="stat__lbl"><span id="statLbl0">battiti al giorno, circa</span></p>
+            <p class="stat__txt">A riposo un cuore adulto batte tra 60 e 100 volte al minuto. Qui lo guardi mentre si contrae.</p>
+          </div>
+        </article>
+
+        <!-- 1 · POLMONI -->
+        <article class="scene scene--right" data-k="1" aria-labelledby="t1">
+          <div class="notch">
+            <p class="tags"><span class="tag tag--soft">TC del torace</span><span class="tag">Polmoni</span></p>
+            <h2 class="title" id="t1"><span class="ln"><span>Sei litri d'aria,</span></span><span class="ln"><span>un respiro alla volta.</span></span></h2>
+          </div>
+          <div class="step"><button class="btn" type="button" data-sweep><span>Avvia la scansione</span><i aria-hidden="true">↑</i></button></div>
+          <div class="stat">
+            <p class="stat__num" aria-label="circa sei litri"><span class="num" data-to="6">6</span><span class="num__unit">L</span></p>
+            <p class="stat__lbl"><span>di capacità polmonare totale, circa</span></p>
+            <p class="stat__txt">Il polmone destro ha tre lobi, il sinistro due: lascia spazio al cuore.</p>
+          </div>
+        </article>
+
+        <!-- 2 · CERVELLO -->
+        <article class="scene scene--left" data-k="2" aria-labelledby="t2">
+          <div class="notch">
+            <p class="tags"><span class="tag">Cervello</span><span class="tag tag--soft">Risonanza encefalica</span></p>
+            <h2 class="title" id="t2"><span class="ln"><span>Pesa poco,</span></span><span class="ln"><span>consuma un quinto.</span></span></h2>
+          </div>
+          <div class="step"><button class="btn" type="button" data-sweep><span>Avvia la scansione</span><i aria-hidden="true">↑</i></button></div>
+          <div class="stat">
+            <p class="stat__num" aria-label="circa il venti per cento"><span class="num" data-to="20">20</span><span class="num__unit">%</span></p>
+            <p class="stat__lbl"><span>dell'energia del corpo a riposo, circa</span></p>
+            <p class="stat__txt">Circa il 2% del peso del corpo. Le pieghe della corteccia stendono una superficie enorme in poco spazio.</p>
+          </div>
+        </article>
+
+        <p class="hint" id="hint" aria-hidden="true"><span class="hint__ring"></span><span class="hint__txt">Passa sopra l'organo</span></p>
+        <button class="skipload" id="skipLoad" type="button">Salta l'apertura</button>
+      </div>
+
+      <!-- binari di scorrimento: ognuno tiene la scena ferma per il suo organo -->
+      <section class="track" id="cuore" aria-label="Cuore"></section>
+      <section class="track" id="polmoni" aria-label="Polmoni"></section>
+      <section class="track" id="cervello" aria-label="Cervello"></section>
+    </div>
+
+    <section class="centro" id="centro" aria-labelledby="tc">
+      <div class="centro__in">
+        <p class="tags"><span class="tag">Il centro</span><span class="tag tag--soft">Brand di fantasia</span></p>
+        <h2 class="centro__title" id="tc"><span class="ln"><span>SONDA non esiste.</span></span><span class="ln"><span>I tuoi organi sì.</span></span></h2>
+        <p class="centro__lead">Questo è il sito dimostrativo di un centro di diagnostica per immagini inventato: niente indirizzi, prezzi o medici. Gli organi sono nuvole di punti costruite in codice; i numeri sono valori medi di un adulto, non indicazioni cliniche.</p>
+        <ul class="tech">
+          <li data-reveal><b>Risonanza magnetica</b><span>Un campo magnetico e onde radio, nessuna radiazione ionizzante. Vede bene i tessuti molli: cervello, muscolo cardiaco, articolazioni.</span></li>
+          <li data-reveal><b>Tomografia computerizzata</b><span>Raggi X che girano attorno al corpo e lo tagliano in sezioni sottili in pochi secondi. Utile per polmoni, ossa e vasi.</span></li>
+          <li data-reveal><b>Ecografia</b><span>Ultrasuoni e una sonda appoggiata sulla pelle. Immagini in tempo reale, senza radiazioni: anche il cuore mentre batte.</span></li>
+        </ul>
+        <a class="btn btn--ink" href="#top" id="restart"><span>Ricomincia dal cuore</span><i aria-hidden="true">↑</i></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Concept dimostrativo: SONDA è un centro di diagnostica di fantasia, non esiste e non offre esami. Nessun indirizzo, prezzo o medico è reale. I dati anatomici sono valori medi indicativi e non sostituiscono il parere di un medico.</footer>
+  <div class="cursor-ring" id="ring" aria-hidden="true"></div>
+</body>
+</html>

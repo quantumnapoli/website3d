@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it" class="is-boot">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vivaio Fioraperto: piante da interno, balcone, giardino e orto</title>
+  <meta name="description" content="Vivaio Fioraperto: piante da interno, fiori da balcone, alberi e piantine da orto. Le scegli in serra, te le portiamo a casa e le mettiamo a dimora.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Vivaio Fioraperto: piante da interno, balcone, giardino e orto">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M4 34 60 8v52H4z' fill='%232c47f0'/><g fill='%23ffd21f'><circle cx='32' cy='24' r='9'/><circle cx='32' cy='48' r='9'/><circle cx='20' cy='36' r='9'/><circle cx='44' cy='36' r='9'/></g><circle cx='32' cy='36' r='8' fill='%237a3b10'/></svg>">
+  <link rel="preload" href="fonts/livvic-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="salta" href="#scegli">Vai alla scelta della pianta</a>
+  <header class="testa" id="testa">
+    <a class="logo" href="#cima" aria-label="Vivaio Fioraperto, torna all’inizio"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 34 60 8v52H4z" fill="#2c47f0"/><g fill="#ffd21f"><circle cx="32" cy="24" r="9"/><circle cx="32" cy="48" r="9"/><circle cx="20" cy="36" r="9"/><circle cx="44" cy="36" r="9"/></g><circle cx="32" cy="36" r="8" fill="#7a3b10"/></svg><span>Fioraperto</span></a>
+    <button class="apri" id="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Menu"><a href="#casa">Da interno</a><a href="#scegli">Quale scelgo</a><a href="#balcone">Balcone e giardino</a><a href="#orto">Orto</a><a href="#mese">Questo mese</a><a href="#consegna">Consegna</a><a href="#contatti">Contatti</a></nav>
+  </header>
+
+  <main id="cima">
+    <!-- la serra a colori, il seme che cresce, il fiore che apre le piante da interno: un solo percorso -->
+    <section class="viaggio" id="viaggio" aria-label="Vivaio Fioraperto">
+      <span class="ancora" id="casa"></span>
+      <div class="palco" id="palco">
+        <div class="cielo" id="cielo"></div>
+
+        <div class="serra" id="serra" aria-hidden="true"></div>
+        <canvas class="campo" id="fiore" aria-hidden="true"></canvas>
+        <canvas class="campo" id="semi" aria-hidden="true"></canvas>
+        <img class="fisso" src="media/sole/30.webp" alt="Girasole aperto" width="1165" height="960" loading="lazy">
+
+        <div class="apre" id="apre">
+          <h1><span class="n0">Vivaio</span> <span class="n1">Fioraperto</span></h1>
+          <p>Piante da interno, fiori da balcone, alberi e orto. Le scegli in serra, te le portiamo a casa e le mettiamo a dimora.</p>
+          <a class="bt" href="#scegli">Trova la tua pianta</a>
+        </div>
+
+        <div class="dida" data-a=".112" data-b=".188"><h2>Si parte da un seme</h2><p>Il girasole si semina da aprile, a due o tre centimetri di profondità.</p></div>
+        <div class="dida d" data-a=".19" data-b=".246"><h2>In 7-10 giorni spunta</h2><p>Porta con sé la buccia del seme, poi la lascia cadere e apre le prime due foglie.</p></div>
+        <div class="dida s" data-a=".485" data-b=".555"><h2>Mette foglie, poi il bocciolo</h2><p>In serra è il momento in cui te lo diamo: radici forti, fiore ancora chiuso.</p></div>
+        <div class="dida s" data-a=".565" data-b=".608"><h2>D’estate si apre</h2><p>Al sole pieno e con acqua regolare. Da noi lo scegli già in vaso o te lo semini tu.</p></div>
+
+        <div class="casa" id="stanze" aria-labelledby="casaT"></div>
+      </div>
+    </section>
+
+    <section class="scegli" id="scegli" aria-labelledby="scegliT">
+      <div class="scegli__t">
+        <h2 id="scegliT">Che pianta sta bene da te?</h2>
+        <p>Rispondi a tre domande: nella serra crescono quelle giuste.</p>
+      </div>
+      <form class="domande" id="domande">
+        <fieldset><legend>Quanta luce entra?</legend><div><label><input type="radio" name="luce" value="0"><span>Poca</span></label><label><input type="radio" name="luce" value="1" checked><span>Media</span></label><label><input type="radio" name="luce" value="2"><span>Tanta</span></label></div></fieldset>
+        <fieldset><legend>Quanto tempo hai?</legend><div><label><input type="radio" name="tempo" value="0" checked><span>Poco</span></label><label><input type="radio" name="tempo" value="1"><span>Un po’</span></label><label><input type="radio" name="tempo" value="2"><span>Tanto</span></label></div></fieldset>
+        <fieldset><legend>Cani o gatti in casa?</legend><div><label><input type="radio" name="animali" value="1"><span>Sì</span></label><label><input type="radio" name="animali" value="0" checked><span>No</span></label></div></fieldset>
+      </form>
+      <div class="esito" id="esito" role="status"></div>
+      <div class="vetrina" id="vetrina"></div>
+    </section>
+
+    <section class="balcone" id="balcone" aria-labelledby="balconeT">
+      <div class="balcone__t">
+        <h2 id="balconeT">Balcone e giardino</h2>
+        <p>Dicci a che ora arriva il sole: è la cosa che conta di più.</p>
+        <dl>
+          <div><dt>Sole pieno</dt><dd>Gerani, petunie, lavanda, rosmarino, girasoli</dd></div>
+          <div><dt>Mezz’ombra</dt><dd>Ortensie, fucsie, begonie, campanule</dd></div>
+          <div><dt>Ombra</dt><dd>Hosta, felci, aucuba, edera</dd></div>
+          <div><dt>In piena terra</dt><dd>Alberi, siepi, rose e piante da frutto</dd></div>
+        </dl>
+      </div>
+      <img class="fila gerani" src="media/piante/gerani.webp" srcset="media/piante/gerani-p.webp 1000w, media/piante/gerani.webp 2000w" sizes="110vw" alt="Gerani rosa in fiore" width="2000" height="740" loading="lazy">
+      <img class="fila campanule" src="media/piante/campanule.webp" srcset="media/piante/campanule-p.webp 1000w, media/piante/campanule.webp 2000w" sizes="110vw" alt="Campanule viola a stella" width="2000" height="689" loading="lazy">
+    </section>
+
+    <section class="annaffia" id="annaffia" aria-labelledby="annaffiaT">
+      <div class="annaffia__t"><h2 id="annaffiaT">Prendi l’annaffiatoio</h2><p id="aiuto">Tieni premuto e passa sui boccioli: con l’acqua crescono e si aprono.</p></div>
+      <div class="aiuola" id="aiuola" role="application" tabindex="0" aria-labelledby="annaffiaT" aria-describedby="tasti">
+        <canvas id="orticello" aria-hidden="true"></canvas>
+        <img class="can" id="can" src="media/annaffiatoio.webp" alt="" width="583" height="362" draggable="false">
+      </div>
+      <div class="annaffia__b"><p id="tasti">Da tastiera: frecce per spostarti, spazio per versare.</p><p id="fioriti" role="status">Fioriti: 0 su 5</p><button class="bt" id="daccapo" type="button">Semina di nuovo</button></div>
+    </section>
+
+    <section class="orto" id="orto" aria-labelledby="ortoT">
+      <img class="aroma" src="media/piante/aromatiche.webp" srcset="media/piante/aromatiche-p.webp 1000w, media/piante/aromatiche.webp 2000w" sizes="110vw" alt="Salvia, timo e origano" width="2000" height="901" loading="lazy">
+      <div class="orto__t">
+        <h2 id="ortoT">L’orto, anche in tre vasi</h2>
+        <p>Piantine già avviate, terriccio e semi. Per cominciare bastano cinque ore di sole e vasi profondi.</p>
+        <ul>
+          <li><b>Aromatiche</b> Salvia, timo e origano: vaso da 20 cm e poca acqua.</li>
+          <li><b>Insalate</b> Vaso basso, mezz’ombra d’estate. Si taglia e ricresce.</li>
+          <li><b>Pomodori</b> Una pianta per vaso, 30 cm di terra e un sostegno.</li>
+        </ul>
+      </div>
+      <div class="mese" id="mese">
+        <div class="mese__t"><h2>Cosa piantare a <span id="nomeMese">gennaio</span></h2>
+          <dl id="lavori" aria-live="polite"><div><dt>Nell’orto</dt><dd></dd></div><div><dt>In giardino</dt><dd></dd></div><div><dt>Sul balcone</dt><dd></dd></div></dl></div>
+        <div class="anno" id="anno" role="radiogroup" aria-label="Scegli il mese"></div>
+        <p class="nota">L’altezza delle lastre è la durata del giorno a metà mese, a Roma. Le indicazioni valgono per il Centro Italia: al Nord aspetta due o tre settimane in primavera, al Sud puoi anticipare.</p>
+      </div>
+    </section>
+
+    <section class="consegna" id="consegna" aria-labelledby="consegnaT">
+      <div class="consegna__t">
+        <h2 id="consegnaT">Te le portiamo e le piantiamo</h2>
+        <div class="passi">
+          <p><b>Guardiamo il posto.</b> Bastano due foto e le misure. Per un giardino veniamo noi.</p>
+          <p><b>Carichiamo in serra.</b> Vasi legati, chiome protette, piante al riparo dal vento.</p>
+          <p><b>Le mettiamo a dimora.</b> Buca larga il doppio della zolla, colletto a livello del terreno, tutore se serve.</p>
+          <p><b>La prima acqua è nostra.</b> Poi ti lasciamo scritto quanto e quando annaffiare.</p>
+        </div>
+      </div>
+      <div class="strada" id="strada" aria-hidden="true"><div class="carro" id="carro"><div class="carico" id="carico"></div><div class="pianale"></div><i class="ruota r1"></i><i class="ruota r2"></i><i class="ruota r3"></i></div></div>
+    </section>
+
+    <section class="contatti" id="contatti" aria-labelledby="contattiT">
+      <div class="contatti__g">
+        <div><h2 id="contattiT">Che spazio hai?</h2><p>Raccontaci dove vanno le piante. Ti diciamo cosa ci sta bene e quando venire in serra.</p></div>
+        <form id="modulo" novalidate>
+          <fieldset class="posti"><legend>Dove vanno</legend><div><label><input type="radio" name="posto" value="casa" checked><span>In casa</span></label><label><input type="radio" name="posto" value="balcone"><span>Balcone</span></label><label><input type="radio" name="posto" value="giardino"><span>Giardino</span></label><label><input type="radio" name="posto" value="orto"><span>Orto</span></label></div></fieldset>
+          <label class="c">Nome<input name="nome" autocomplete="name" required></label>
+          <label class="c">Email<input name="email" type="email" autocomplete="email" required></label>
+          <label class="c l">Com’è fatto lo spazio<textarea name="spazio" rows="3" placeholder="Per esempio: balcone di 4 metri, sole dalle 14"></textarea></label>
+          <button class="bt" type="submit">Prepara la richiesta</button>
+          <p class="risposta" id="risposta" role="status">Modulo dimostrativo: non parte nessun messaggio.</p>
+        </form>
+      </div>
+      <img class="sole-fine" id="soleFine" src="media/solep/30.webp" srcset="media/solep/30.webp 728w, media/sole/30.webp 1165w" sizes="(max-width:860px) 130vw, 70vw" alt="" width="1165" height="960" loading="lazy">
+      <footer class="piede">
+        <p class="grande">Vivaio Fioraperto</p>
+        <p>Indirizzo, orari della serra e telefono vanno qui: sono da inserire.</p>
+        <p class="concept-note">Sito dimostrativo. Vivaio Fioraperto è un marchio di fantasia. Le indicazioni sulle piante sono generali: per animali e bambini chiedi sempre al veterinario o al medico. Riprese e fotografie: Envato Elements. Annaffiatoio: immagine creata al computer.</p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
