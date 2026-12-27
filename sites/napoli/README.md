@@ -1,9 +1,11 @@
-# Bo-Kaap, sedici secondi in discesa
+# Napoli, sedici secondi in discesa
 
-Ripresa di 16 secondi in Three.js: un longboard scende una strada bagnata di Bo-Kaap (Cape Town) verso il porto.
+Ripresa di 16 secondi in Three.js: un longboard scende una strada bagnata di Napoli, inventata, con il Vesuvio di fronte.
 È un'unica inquadratura calcolata nel browser, non un sito a scorrimento.
 
 ## Prompt del progetto
+
+Richiesta iniziale, ambientata a Bo-Kaap (Cape Town):
 
 > build a 16 second skateboarding shot in Three.js that looks like real footage, not a low poly demo.
 >
@@ -21,6 +23,21 @@ Ripresa di 16 secondi in Three.js: un longboard scende una strada bagnata di Bo-
 >
 > before adding anything new, check every frame at full resolution and fix anything that looks flat, plastic or like a toy.
 
+Cambio di ambientazione, arrivato a lavoro in corso:
+
+> ma possiamo fare che sta scendendo a Napoli ? in una strada inventata e con il vesuvio di fronte?
+
+La seconda richiesta sostituisce solo il luogo. Restano validi asfalto bagnato, rider, piccioni, panni, persone sui
+gradini, camera e luce. La versione di Bo-Kaap è nella storia di git, commit `2b63173`, cartella `sites/bokaap`.
+
+| Bo-Kaap | Napoli |
+|---|---|
+| case a due piani rosa, gialle, menta e lilla | palazzi da due a quattro piani ocra, rosso pompeiano, crema, salmone, giallo |
+| porte in legno, vasi sui gradini | portoni ad arco in piperno, bassi, saracinesche, edicole votive, vasi e sedie davanti ai bassi |
+| pali di legno e linee elettriche | cavi tra i palazzi e lampade stradali sospese |
+| Table Mountain dietro le case | Vesuvio di fronte: Gran Cono, sella e cresta del Monte Somma |
+| città e oceano | chiese con la cupola maiolicata, porto, castello di tufo, traghetti, golfo, paesi vesuviani |
+
 ## Dati del progetto
 
 - **Brand**: nessuno (scena dimostrativa)
@@ -28,14 +45,20 @@ Ripresa di 16 secondi in Three.js: un longboard scende una strada bagnata di Bo-
 - **Materiali forniti**: nessuno
 - **Deroghe alle regole generali**: il prompt chiede una ripresa in Three.js di durata fissa, quindi niente video
   Higgsfield, niente scroll storytelling, GSAP, sezioni pinnate né call to action.
-- **Luoghi**: strada, case, targhe e skyline sono d'invenzione, ispirati al quartiere; nessuna insegna o marchio reale.
+- **Luoghi**: la strada è inventata, come chiede il prompt. Lo sono anche palazzi, chiese, castello e porto: ricordano
+  Napoli ma non riproducono edifici reali. Nessuna insegna, targa o marchio.
+- **Vesuvio**: profilo ricostruito con proporzioni vicine al vero (cono a circa 1.280 m, Somma a circa 1.130 m), ma
+  avvicinato rispetto alla distanza reale, come farebbe un teleobiettivo.
+- **Ora del giorno**: da Napoli il Vesuvio sta a est-sud-est, quindi un sole basso da quella parte è quello del mattino.
+  La luce resta quella chiesta dal prompt: bassa, calda, da destra.
 
 ## Come è fatto
 
 | Richiesta | Dove | Come |
 |---|---|---|
-| Strada, case, balconi, porte, vasi, pali e cavi | `tools/street.py`, `tools/props.py` | geometria generata in Blender; cornici, infissi, persiane e gradini sono modellati, non dipinti |
-| Table Mountain, città, porto, oceano | `tools/mountain.py`, `tools/city.py` | montagna resa in panorama, città e porto in geometria, mare nello shader |
+| Palazzi, portoni, balconi, persiane, bassi, vicoli, giardini, cavi | `tools/street.py`, `tools/props.py` | geometria generata in Blender; cornici, infissi, stecche delle persiane, ringhiere e gradini sono modellati, non dipinti |
+| Vesuvio, città, porto, golfo | `tools/vesuvio.py`, `tools/city.py` | vulcano modellato e reso in panorama, città e porto in geometria, mare nello shader |
+| Intonaci scrostati, muri di tufo | `surface()` in `js/glsl.js` | distacchi, bordi, colature e umidità alla base, calcolati per ogni parete |
 | Asfalto bagnato, pozzanghere, crepe, ghiaia | `tools/textures.py`, `road()` in `js/glsl.js` | mappe normale/rugosità procedurali; la quota dell'acqua decide film umido e pozza |
 | Rider, persone, auto, minibus | `tools/prep_assets.py` | modelli 3D generati con Higgsfield, poi ripuliti, scalati e con vetri separati |
 | Posa, spinta, carve, camera | `js/motion.js` | cinematica inversa su scheletro, traiettoria e camera calcolate dal tempo |

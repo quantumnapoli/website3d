@@ -29,7 +29,7 @@ for sy in (-1, 1):
         Rm = np.array([[0, 1, 0], [1, 0, 0], [0, 0, 1.]]); B.frame([sx * .106, y, .036], Rm); B.lathe('wheel', prof, (0, 0, 0), 32, srgb('#d8622a')); B.frame([0, 0, 0], I)
 flush('board', B, ['grip', 'ply', 'cast', 'wheel', 'bolt'])
 # ---------- piccione: y avanti, z su
-GREY, DARK, LIGHT = srgb('#76818f'), srgb('#2c3036'), srgb('#a9b1ba')
+GREY, DARK, LIGHT = srgb('#7d817f'), srgb('#2f3130'), srgb('#aeafa9')
 def ring_sweep(B, C, R, tan, col, seg=20, aux=0., mat='body'):
     a = np.linspace(0, 2 * np.pi, seg + 1); P = []
     for c, (rx, rz), t in zip(C, R, tan):
@@ -62,7 +62,7 @@ def pigeon(fly):
                 P = np.stack([sg * np.repeat(x[:, None], m + 1, 1), lead[:, None] - Cc * ch[:, None], .018 + (th if f > 0 else -.15 * th + .004 * np.sin(np.pi * Cc)) - .0012], -1).reshape(-1, 3); T = gridtris(m, n); N = smoothN(P, T); s_ = 1 if (N[:, 2].mean() * f) > 0 else -1; c = np.tile(LIGHT * (1 if f > 0 else 1.35), (len(P), 1)); q = Cc.ravel(); c = np.where(((np.abs(q - .60) < .05) | (np.abs(q - .84) < .05))[:, None] & (f > 0), DARK * .8, c); B.add('body', P, N * s_, np.stack([np.repeat(x, m + 1) / .33, q], 1), T if s_ > 0 else T[:, ::-1], c, aux)
             for q in range(10):
                 f_ = q / 9; o = np.array([sg * (.168 + .012 * f_), .070 - .060 * (1 - f_), .018 + .0010 * q]); a = np.radians(158 - 98 * f_ ** .9); d = np.array([sg * np.sin(a), np.cos(a), 0]); L = .105 + .062 * np.sin(np.pi * (.15 + .6 * f_)); s0 = np.array([d[1], -d[0], 0]); t = np.linspace(0, 1, 6); W = .0175 * np.array([.55, .9, 1, .98, .80, .22]); P = np.concatenate([o + np.outer(t * L, d) + np.outer(W * k_, s0) + np.outer(-.004 * t ** 2, [0, 0, 1]) for k_ in (-1, 0, 1)]); P[6:12, 2] += .0014
-                for f in (1, -1): N = np.tile([0, 0, f * 1.], (18, 1)); T = gridtris(5, 2); g = np.cross(P[T[0, 1]] - P[T[0, 0]], P[T[0, 2]] - P[T[0, 0]])[2]; B.add('body', P, N, np.stack([np.abs(P[:, 0]) / .33, np.tile(t, 3)], 1), T if g * f > 0 else T[:, ::-1], np.tile(np.linspace(1.0, .55, 6), 3)[:, None] * (srgb('#5d656f') if f > 0 else srgb('#b4bac0')), aux)
+                for f in (1, -1): N = np.tile([0, 0, f * 1.], (18, 1)); T = gridtris(5, 2); g = np.cross(P[T[0, 1]] - P[T[0, 0]], P[T[0, 2]] - P[T[0, 0]])[2]; B.add('body', P, N, np.stack([np.abs(P[:, 0]) / .33, np.tile(t, 3)], 1), T if g * f > 0 else T[:, ::-1], np.tile(np.linspace(1.0, .55, 6), 3)[:, None] * (srgb('#646865') if f > 0 else srgb('#babbb5')), aux)
             f0 = np.array([sg * .014, -.02, -.045]); B.tube('body', [f0 + [0, .02, .01], f0 + [0, -.075, .022]], [.006, .003], 6, srgb('#a8443c'), 4.)
     flush('pfly' if fly else 'pstand', B, ['body'])
 pigeon(False); pigeon(True)
@@ -84,7 +84,7 @@ def cloth(w, h, nx, ny, pins, squeeze, mask=None, it=520, seed=0, drape=.0):
     T = gridtris(nx, ny); Pf = P.reshape(-1, 3); UV = np.stack([X.ravel(), -Y.ravel()], 1)
     if mask is not None: c = UV[T].mean(1); T = T[mask(c[:, 0] / w, c[:, 1] / h)]
     return Pf, UV, T
-B = Builder(); B.parts = {'cloth': []}; INFO = json.load(open(out + '/street.json')); XF = 7.05
+B = Builder(); B.parts = {'cloth': []}; INFO = json.load(open(out + '/street.json'))
 def shirt(u, v):   # maglietta appesa per l'orlo, capovolta: corpo, maniche, scollo
     b = np.abs(u - .5) < .335; sl = (v > .62) & (v < .97 - .10 * np.abs(u - .5)) & (np.abs(u - .5) < .335 + (v - .60) * .9); neck = (v > .93) & (np.abs(u - .5) < .15 * np.sqrt(np.clip((v - .93) / .07, 0, 1))); return (b | sl) & ~neck
 def pants(u, v): return (v < .30) | (np.abs(u - .5) > .035 + .07 * (v - .3))
@@ -99,4 +99,14 @@ for bi, b in enumerate([b for b in INFO['balconies'] if b['laundry']]):
         for q in (.03, .97): p = np.array([xw, fr(a + w * q), zl]); B.box('cloth', p - [.006, .005, .035], p + [.006, .005, .018], .0, tint=srgb('#c9a36a'), aux=9)
         a += w + .10
     B.tube('cloth', [[xw, LINES[-1][1], zl], [xw, (LINES[-1][1] + LINES[-1][2]) / 2, zl - .012], [xw, LINES[-1][2], zl]], .003, 5, (.55, .55, .52), 9)
+# stese da un palazzo all'altro: panni vicino alle facciate, il centro resta libero (si deve vedere il Vesuvio)
+for ti, q in enumerate([q for q in INFO['traverse'] if q['tipo'] == 'panni']):
+    zl = lambda x: np.interp(x, [-XF, XF], q['z']) - .42 * (1 - (x / XF) ** 2); # il filo e' un cavo della strada
+    for x0, ns in ((-5.9, [['sheet', 'shirt2', 'towel'], ['shirt', 'towel2', 'sheet'], ['pants', 'shirt2', 'towel', 'shirt'], ['sheet', 'pants', 'shirt']][ti % 4]), (2.9, [['shirt', 'pants', 'towel2'], ['sheet', 'shirt2'], ['towel', 'sheet', 'shirt'], ['shirt2', 'towel', 'pants']][ti % 4])):
+        a = x0
+        for n in ns:
+            (P, UV, T), c, pat, w = CL[n]; X = a + P[:, 0]; W = np.stack([X, q['y'] + P[:, 1], zl(X) - .010 + P[:, 2]], 1); N = smoothN(W, T); UVs = UV / UV.max(0) if pat in (4, 5) else UV
+            for f in (1, -1): B.add('cloth', W + N * f * .0012, N * f, UVs, T if f > 0 else T[:, ::-1], c, pat)
+            for e in (.03, .97): p = np.array([a + w * e, q['y'], zl(a + w * e)]); B.box('cloth', p - [.005, .006, .035], p + [.005, .006, .018], .0, tint=srgb('#c9a36a'), aux=9)
+            a += w + .12
 flush('cloth', B, ['cloth']); json.dump(LINES, open(out + '/lines.json', 'w')); np.savez(out + '/props.npz', **G)

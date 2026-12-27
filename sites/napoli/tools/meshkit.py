@@ -4,6 +4,18 @@ import numpy as np
 
 MATS = ['plaster','trim','woodpaint','wood','glass','metal','concrete','roof','terracotta','leaf','curtain','iron','cable','road','soil','room']
 
+def orecchie(q):
+    """Triangola un poligono semplice, anche concavo (ear clipping): nessun triangolo sovrapposto, quindi niente auto-ombra nel bake."""
+    q = np.asarray(q, float); cr = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); n = len(q); ar = sum(q[i][0] * q[(i + 1) % n][1] - q[(i + 1) % n][0] * q[i][1] for i in range(n)); I = list(range(n)) if ar > 0 else list(range(n))[::-1]; T = []
+    while len(I) > 2:
+        for k in range(len(I)):
+            i, j, l = I[k - 1], I[k], I[(k + 1) % len(I)]; s = cr(q[i], q[j], q[l])
+            if s < -1e-12: continue
+            if s < 1e-12: I.pop(k); break
+            if any(cr(q[i], q[j], q[m]) >= -1e-12 and cr(q[j], q[l], q[m]) >= -1e-12 and cr(q[l], q[i], q[m]) >= -1e-12 for m in I if m not in (i, j, l)): continue
+            T.append([i, j, l]); I.pop(k); break
+        else: break
+    return T
 class Builder:
     def __init__(self):
         self.parts = {m: [] for m in MATS}
@@ -126,9 +138,9 @@ class Builder:
             self.add(mat, P, N, UV, T, tint, aux)
         if ends:
             for a, sg in ((a0, -1), (a1, 1)):
-                c = prof.mean(0); P = [[a, c[1], c[0]]] + [[a, p[1], p[0]] for p in prof]
-                T = [[0, i + 1, i + 2] for i in range(len(prof) - 1)]
-                P = np.array(P); fn = np.cross(P[1] - P[0], P[2] - P[0])
+                P = [[a, p[1], p[0]] for p in prof]; T = orecchie(prof)
+                if not T: continue
+                P = np.array(P); fn = np.cross(P[T[0][1]] - P[T[0][0]], P[T[0][2]] - P[T[0][0]])
                 if fn[0] * sg < 0: T = [t[::-1] for t in T]
                 self.add(mat, P, np.tile([sg, 0, 0], (len(P), 1)), P[:, [2, 1]], T, tint, aux)
     # --- parete con aperture rettangolari, tassellata per la GI ai vertici

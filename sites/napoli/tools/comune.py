@@ -1,10 +1,11 @@
-# Costanti condivise da tutti gli strumenti di Bo-Kaap (Blender: x destra, y avanti/discesa, z su).
+# Costanti condivise da tutti gli strumenti della strada di Napoli (Blender: x destra, y avanti/discesa, z su).
 import numpy as np, math
 SUN_AZ, SUN_EL = 27.0, 15.0
 _a, _e = math.radians(SUN_AZ), math.radians(SUN_EL)
 SUN = np.array([math.sin(_a) * math.cos(_e), math.cos(_a) * math.cos(_e), math.sin(_e)])
 SUN_COL = np.array([1.0, .755, .50]) * 9.2       # irradianza/pi del sole (bianco pieno al sole = albedo * questo)
 SEA = -78.0
+HALF, WALK, XF = 4.0, 2.6, 6.6                     # mezza carreggiata, marciapiede, filo delle facciate
 SKY_K = 2.2                                       # guadagno del cielo rispetto alla mappa HDR normalizzata
 
 def _h(ix, iy, seed):
@@ -60,8 +61,9 @@ def placement(build):
     def car(n, x, y, up=False, tint=(1, 1, 1), sink=.012):
         sl = (zr(y + 1.2) - zr(y - 1.2)) / 2.4; a = np.arctan(sl); Rx = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); cam = .055 * (1 - (x / 4) ** 2); rl = np.arctan(.055 * 2 * x / 16); Ry = np.array([[np.cos(rl), 0, np.sin(rl)], [0, 1, 0], [-np.sin(rl), 0, np.cos(rl)]])
         L.append(dict(kind='car', mesh=n, R=Rx @ Ry @ rotz((np.pi if up else 0) + (.013 if x < 0 else -.02)), t=np.array([x, y, zr(y) + cam - sink]), tint=tint))
-    car('sedan', -2.98, 19.5); car('hatch', 2.95, 47.5, True); car('bus', -2.82, 77.5); car('hatch', -3.02, 108, False, (.95, .42, .30)); car('sedan', 2.98, 118, True, (.62, .80, .82)); car('bus', 2.9, 146, True); car('sedan', -2.98, 139, False, (.86, .30, .24))
-    st = {round(s['y0'], 1): s for s in info['steps'] if s['side'] < 0}
+    # senso unico in discesa: parcheggiano quasi tutte nello stesso verso
+    car('sedan', -2.98, 19.5); car('hatch', 2.95, 47.5, True); car('bus', -2.82, 77.5); car('hatch', -3.02, 108, False, (.95, .42, .30)); car('sedan', 2.98, 118, False, (.62, .80, .82)); car('bus', 2.9, 146); car('sedan', -2.98, 139, False, (.86, .30, .24))
+    st = {round(s['y0'], 1): s for s in info['steps'] if s['side'] < 0 and s['seduta']}
     def sit(n, y0, i, da, seat, back, yaw=0.):
-        s = st[min(st, key=lambda k: abs(k - y0))]; c = np.array(s['w'][0]); D = -7.05 + 1.35; x = D + .30 * (i - 1) + .10 + back; L.append(dict(kind='person', mesh=n, R=rotz(-np.pi / 2 + yaw), t=np.array([x, c[1] + da, c[2] - s['rise'] * i - seat - .015]), tint=(1, 1, 1)))
-    sit('man', 28.6, 1, .37, .4413, .354, .10); sit('woman', 28.6, 1, -.38, .3871, .267, -.12); sit('youth', 50.8, 1, .22, .4456, .348, -.05); return L
+        s = st[min(st, key=lambda k: abs(k - y0))]; c = np.array(s['w'][0]); D = -XF + s['D']; x = D + .30 * (i - 1) + .10 + back; L.append(dict(kind='person', mesh=n, R=rotz(-np.pi / 2 + yaw), t=np.array([x, c[1] + da, c[2] - s['rise'] * i - seat - .015]), tint=(1, 1, 1)))
+    sit('man', 29., 1, .37, .4413, .354, .10); sit('woman', 29., 1, -.38, .3871, .267, -.12); sit('youth', 53., 1, .22, .4456, .348, -.05); return L

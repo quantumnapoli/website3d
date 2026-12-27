@@ -27,13 +27,21 @@ def put(bl, P, N, T, U=None, C=None, A=None, M=None, G=None, J=None, W=None, ext
     if extra is not None: e['ao'] = bl.cols(q16(extra[o], 0, 1)[:, None])
     e['idx'] = bl.col(T.astype(np.uint32).ravel()); return e, o
 def gi16(g): return np.clip(np.sqrt(np.clip(g, 0, 8) / 8) * 65535 + .5, 0, 65535).astype(np.uint16)
-def smooth_gi(P, N, T, g, it=3):   # media sui vicini con normale simile: toglie la grana del bake senza sciogliere le ombre di contatto
+def smooth_gi(P, N, T, g, it=3, soglia=.45):   # media sui vicini con normale simile: toglie la grana del bake senza sciogliere le ombre di contatto
     from scipy.sparse import coo_matrix; from scipy.spatial import cKDTree
     k = np.round(np.concatenate([P * 2000, N * 6], 1)).astype(np.int64); _, inv = np.unique(k, axis=0, return_inverse=True); inv = inv.ravel(); n = inv.max() + 1; c = np.bincount(inv, minlength=n); G = np.stack([np.bincount(inv, g[:, i], n) / c for i in range(3)], 1); Nm = np.stack([np.bincount(inv, N[:, i], n) / c for i in range(3)], 1); Pm = np.stack([np.bincount(inv, P[:, i], n) / c for i in range(3)], 1)
     E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = inv[E]; E = np.concatenate([E, E[:, ::-1]]); l = np.linalg.norm(Pm[E[:, 0]] - Pm[E[:, 1]], axis=1); w = np.clip((Nm[E[:, 0]] * Nm[E[:, 1]]).sum(1), 0, 1) ** 8 * np.exp(-(l / .30) ** 2); E, w = E[w > .01], w[w > .01]
+    # vertici sepolti sotto cornici, soglie e davanzali: luce zero che annerirebbe il muro visibile accanto. Si riempiono dai vicini, un po' piu' scuri a ogni passo
+    buio = G.max(1) < .004
+    for _ in range(4):
+        ok = (~buio).astype(float); A = coo_matrix((w * ok[E[:, 1]], (E[:, 0], E[:, 1])), shape=(n, n)).tocsr(); r = np.asarray(A.sum(1)).ravel(); q = buio & (r > 1e-4); G[q] = (A @ G)[q] / r[q, None] * .82; buio &= ~q
     for _ in range(it):
-        L = np.log(G.mean(1) + .01); ww = w * np.exp(-((L[E[:, 0]] - L[E[:, 1]]) / .45) ** 2); A = coo_matrix((ww, (E[:, 0], E[:, 1])), shape=(n, n)).tocsr(); s = np.asarray(A.sum(1)).ravel(); G = (G + A @ G) / (1 + s)[:, None]
+        L = np.log(G.mean(1) + .01); ww = w * np.exp(-((L[E[:, 0]] - L[E[:, 1]]) / soglia) ** 2); A = coo_matrix((ww, (E[:, 0], E[:, 1])), shape=(n, n)).tocsr(); s = np.asarray(A.sum(1)).ravel(); G = (G + A @ G) / (1 + s)[:, None]
     return G[inv]
+def media_foglie(P, T, g, k=28):   # ogni foglia e' un quadratino isolato con la sua luce rumorosa: si usa la media delle foglie vicine, senza lampi
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
+    n = len(P); E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]]]); m, c = connected_components(coo_matrix((np.ones(len(E), np.int8), (E[:, 0], E[:, 1])), shape=(n, n)), directed=False); z = np.bincount(c, minlength=m); med = lambda V: np.stack([np.bincount(c, V[:, q], m) / z for q in range(3)], 1)
+    g = np.minimum(g, 1.6); Pc, q = med(P), med(g); f = np.flatnonzero(z == 4); _, i = cKDTree(Pc[f]).query(Pc[f], k, workers=-1); r = q[f]; r = np.minimum(r, np.median(r[i], 1) * 2.5 + .02)[i].mean(1); q[f] = r; s = z[c] == 4; o = g.copy(); o[s] = q[c[s]]; return o
 def spento(c, k): l = (c @ np.array([.2126, .7152, .0722]))[:, None]; return l + (c - l) * k      # vernice schiarita dal sole: meno satura del campionario
 man_p = dst + '/scene.json'; man = json.load(open(man_p)) if os.path.exists(man_p) else {}
 gi = np.load(out + '/gi.npz') if os.path.exists(out + '/gi.npz') else {}
@@ -41,7 +49,7 @@ def G_(k, n): return spento(gi[k], .72) if k in gi and k[:4] == 'inst' and len(g
 if only in ('all', 'geo'):
     d = np.load(out + '/street.npz'); L = {k: [] for k in 'PNUTCAMG'}; off = 0
     for m in sorted({k[:-2] for k in d.files}):
-        P = d[m + '_P']; T = d[m + '_T']; N = d[m + '_N']; g = G_('street__' + m, len(P)); g = smooth_gi(P, N, T, g) if 'street__' + m in gi else g
+        P = d[m + '_P']; T = d[m + '_T']; N = d[m + '_N']; g = G_('street__' + m, len(P)); g = (media_foglie(P, T, g) if m == 'leaf' else smooth_gi(P, N, T, g)) if 'street__' + m in gi else g
         U, C, A = d[m + '_U'], d[m + '_C'], d[m + '_A']
         if m == 'concrete':                                         # gonna sotto il bordo del marciapiede: chiude la fessura sopra lo smusso del cordolo
             for sg in (-1, 1):
@@ -60,7 +68,7 @@ if only in ('all', 'geo'):
     d = np.load(out + '/props.npz')
     for m, base in (('cloth', None), ('board', None), ('pstand', None), ('pfly', None)):
         M = {'cloth': np.full(len(d['cloth_P']), MID['cloth']), 'board': d['board_M'] + MID['grip'], 'pstand': np.full(len(d['pstand_P']), MID['bird']), 'pfly': np.full(len(d['pfly_P']), MID['bird'])}[m]
-        man[m], _ = put(bl, three(d[m + '_P']), three(d[m + '_N']), d[m + '_T'], d[m + '_U'], d[m + '_C'], d[m + '_A'], M, G_('cloth', len(d[m + '_P'])) if m == 'cloth' else None)
+        man[m], _ = put(bl, three(d[m + '_P']), three(d[m + '_N']), d[m + '_T'], d[m + '_U'], d[m + '_C'], d[m + '_A'], M, smooth_gi(d['cloth_P'], d['cloth_N'], d['cloth_T'], G_('cloth', len(d['cloth_P'])), 18, 9.) if m == 'cloth' else None)
     # modelli importati: geometria una volta sola, luce propria per ogni esemplare
     man['models'] = {}; man['inst'] = []; ords = {}; tx = []
     for i, q in enumerate(placement(out)):
@@ -86,5 +94,5 @@ if only in ('all', 'env'):
     while os.path.exists(out + f'/probe_{i}.npy'): p = np.load(out + f'/probe_{i}.npy'); p = spento(p.reshape(-1, 3), .84).reshape(p.shape); pb.append(planes(rgbe(p))); sh.append((np.einsum('hwc,hwk,hw->kc', p, Yb, dw) * Al[:, None]).round(5).tolist()); i += 1
     if pb: b = b''.join(pb); g = gzip.compress(b, 9, mtime=0); open(dst + '/geo/probes.bin', 'wb').write(g); man['probes'] = dict(n=i, y0=-6, dy=12, w=512, h=256, sh=sh); print('panorami', i, len(g) / 1e6)
     a = np.load(out + '/mount.npy'); k = 1.3; c = a[..., :3] / np.maximum(a[..., 3:], 1e-4); c = to_srgb(c / k); al = a[..., 3:]
-    im = np.concatenate([c, al], -1); x = Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA'); x.save(dst + '/img/monte.webp', quality=88, alpha_quality=95, method=4, exact=True); man['mount'] = dict(az=[-60, 12], el=[-2, 14], k=k); print('monte', x.size, os.path.getsize(dst + '/img/monte.webp') // 1024, 'KB')
+    im = np.concatenate([c, al], -1); x = Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA'); x.save(dst + '/img/monte.webp', quality=88, alpha_quality=95, method=4, exact=True); man['mount'] = dict(az=[-50, 40], el=[-2, 14], k=k); print('monte', x.size, os.path.getsize(dst + '/img/monte.webp') // 1024, 'KB')
 man['sun'] = dict(dir=[round(float(v), 5) for v in (SUN[0], SUN[2], -SUN[1])], col=SUN_COL.round(4).tolist()); man['sea'] = SEA; json.dump(man, open(man_p, 'w'), separators=(',', ':')); print('scene.json', os.path.getsize(man_p) // 1024, 'KB')

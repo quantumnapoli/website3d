@@ -858,13 +858,13 @@
       "status": "live"
     },
     {
-      "slug": "bokaap",
-      "name": "Bo-Kaap, sedici secondi in discesa",
+      "slug": "napoli",
+      "name": "Napoli, sedici secondi in discesa",
       "sector": "lab",
       "status": "wip",
       "lab": false,
       "category": "Dimostrazione · ripresa in tempo reale",
-      "concept": "Un longboard scende una strada bagnata di Bo-Kaap verso il porto: 16 secondi calcolati nel browser, con lo stesso piano anche in video",
+      "concept": "Un longboard scende una strada bagnata di Napoli con il Vesuvio di fronte: 16 secondi calcolati nel browser, con la stessa ripresa anche in video",
       "colors": {
         "bg": "#0d0c0d",
         "fg": "#f3efe9",

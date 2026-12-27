@@ -50,4 +50,4 @@ addEventListener('resize', () => { if (R && modo === 'reale') { misura(); fermo 
 
 // telefoni e tablet: si parte dal video (39 MB di scena in meno), il tempo reale resta a un tocco
 segna(); if (par.has('video') || (touch && !par.has('reale'))) video('touch'); else reale();
-window.__bokaap = { get r() { return R; }, get modo() { return modo; }, get t() { return t; } };
+window.__napoli = { get r() { return R; }, get modo() { return modo; }, get t() { return t; } };

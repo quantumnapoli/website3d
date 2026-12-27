@@ -1,4 +1,4 @@
-/* Bo-Kaap: la ripresa occupa tutto, i comandi si fanno da parte */
+/* Napoli: la ripresa occupa tutto, i comandi si fanno da parte */
 :root { --fondo: #0d0c0d; --carta: #f4efe9; --felpa: #b5121b; color-scheme: dark; }
 html, body { height: 100%; background: var(--fondo); }
 body { overflow: hidden; color: var(--carta); font: 500 15px/1.3 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", sans-serif; }
