@@ -1,58 +1,81 @@
-# APICOLTURA CERACHIARA
+# CERACHIARA, miele di quattro fiori
 
-- **Slug**: `cerachiara` · **Settore**: `honey` · **Collezione**: V6
-- **Marchio di fantasia.** Ricerca web del 24/12/2026 su «Cerachiara» e «Apicoltura Cerachiara»: nessun omonimo trovato nel settore.
-  Non è una verifica nel registro dei marchi.
+Marchio di fantasia. Rifatto da zero nella collezione Vol. 09 (`docs/COLLECTION-VOL9.md`, scheda 16).
+Ricerca web del 24/12/2026 sul nome: nessun omonimo trovato nel settore. Non è una verifica nel registro dei marchi.
 
-## Prompt del committente (testuale)
+## Prompt del committente (testuale, 27/12/2026)
+
+> controlla gli ultimi 20 siti su netlify, cerca di capire se a parte assoumanoidi e humaniide, tutti gli altri se li puoi migliorare drasticamente, sono dei siti basic che mi metto vergogna di fare vedere... dai per favore rifall8 meglio tutto e 20
+
+Prompt di partenza del sito (prima versione):
 
 > APICOLTURA CERACHIARA (nome da verificare sul web prima di partire), mieli di fiori diversi, vendita e adozione di un'arnia. Scena forte: il miele che cola, denso e lucido, e attraversa la pagina diventando la transizione fra le sezioni; l'arnia che si apre telaio per telaio, i favi che si riempiono. Gesto: far colare il miele dal cucchiaio (tenendo premuto o inclinando), scegliendo il fiore: colore, densità e velocità cambiano. Evita il cliché giallo-nero, esagoni ovunque e api disegnate: palette e composizione tue. Niente promesse sulla salute.
 
 ## Concept
 
-Un cucchiaio enorme entra dall'alto su un fondo lavanda e cola un filo di miele fra le lettere del nome. Scorrendo, il miele sale, piega le lettere e
-riempie lo schermo; poi resta appeso sopra di noi e gocciola, scoprendo l'arnia. L'arnia si apre, escono i telaini, l'ultimo viene davanti: le
-celle si riempiono e la cera le chiude. Si entra nel favo, un'altra colata scende e apre i quattro mieli.
+Luce, lentezza, trasparenza. Il miele scende davvero dentro la pagina: copre il titolo, lo piega, e dove è passato la pagina è cambiata.
+Il racconto va all'indietro: dal cucchiaio al campo, al vasetto, alle mani, al favo, all'ape, all'arnia.
+**Il gesto**: tieni premuto e muoviti su un campo, il suo miele cola dove passi. Piano si arriccia, veloce tira dritto.
 
-- **Miele** (`miele.js`): shader a tutto schermo. Il liquido è un campo di distanze (filo, livello, colate); da lì spessore e curvatura.
-  La pagina dietro viene rifratta e colorata secondo lo spessore, con un assorbimento diverso per ogni miele.
-- **Gesto**: tieni premuto (mouse, dito, barra spaziatrice o Invio) e il cucchiaio si inclina; spostandosi di lato si versa di più o di meno.
-  Trifoglio corre, melata scende piano. Al rilascio il filo si stacca. Pieno il vasetto, arrivano tappo ed etichetta. Lo scroll resta libero.
-- **Adozione**: il nome scritto compare sulla targhetta dell'arnia, il colore della cassetta cambia.
-- **Tipografia**: Belleza (OFL), un solo peso. Motivo: tratti che si assottigliano come un filo di miele.
-- **Colori**: fondo `#cdc5f1`, testo `#2b1a3d`, accento miele `#eda32f` / `#d9790c`; ogni miele ha il colore del suo fiore.
-- **Pulsanti e menu** a goccia: bordo dritto in alto, tondo in basso.
+| Sezione | Cosa succede |
+|---|---|
+| Cima | la colata (120 fotogrammi) avanza da sola e con lo scroll; il titolo sta dietro al filo e al cucchiaio |
+| I quattro campi | una tenda di miele per ogni passaggio, del colore del campo che arriva; il titolo tramonta dietro colline e alberi; gesto «Tieni premuto e muoviti» |
+| In vasetto | scegli il miele e quello nuovo sale nel vetro; dal bosco di sopra cola la melata |
+| Mani | l'inquadratura passa sulla foto: il coltello, la centrifuga in fondo, poi tutta la scena |
+| Favo | la luce dietro le celle segue il puntatore (sul telefono si muove da sola e segue il dito) |
+| Ape | una foto ferma, che si allarga piano |
+| L'arnia, Adotta | sale il telaino con le api (120 fotogrammi); le frasi sono dipinte sul legno, poi ci dipingi il tuo nome e scegli il colore |
+| Un anno | trascini i mesi: la stessa foto passa dal gelo all'estate all'autunno |
+| La tua cassetta | sei posti: aggiungi e togli vasetti, il riepilogo tiene conto dell'arnia adottata |
+| Domande | sei risposte aperte accanto al filo che finisce nella pozza |
 
-## Storyboard
+## Dove mi sono staccato dalla scheda
 
-| Scena | Schermate di scroll | Immagine | Passaggio |
-|---|---|---|---|
-| Apertura | 0–1,5 | cucchiaio, filo, fiori su più piani | il miele sale e copre |
-| Dentro il miele | 1,5–2,7 | miele e bollicine | la massa scorre via e gocciola |
-| Arnia | 2,7–7,4 | sequenza di 40 fotogrammi | l'ultimo telaino viene davanti |
-| Favo | 7,4–10,6 | fotografia del telaino, vuoto poi pieno | si entra nel favo |
-| Quattro mieli | poi | vasetti e fiori giganti, percorso orizzontale (verticale sul telefono) | una colata dal favo |
-| Fallo colare | | gesto | miele vero in ripresa dal bordo alto |
-| Adotta, domande, contatti | | arnia, margherite, ripresa | |
+- «Fallo colare» non è una sezione a parte: si fa sui quattro campi, dove si capisce che ogni miele ha il suo colore.
+- Il nome si dipinge sull'asse dell'arnia, non su una targhetta: la foto ha un legno perfetto per questo.
+- Il coperchio che si alza non c'è: la ripresa buona comincia con l'arnia già aperta (vedi `media/MEDIA.md`). Il testo dice quello che si vede.
+- Sul telefono l'apertura è una fotografia verticale animata nello shader: il video è orizzontale e tagliato avrebbe perso il cucchiaio.
+- La quarta voce è un bosco e non un fiore: lo dice il testo del bosco, la frase d'apertura resta quella della scheda.
 
-## File
+## Come è fatto
 
-`main.js` regia e sezioni · `miele.js` shader · `dati.js` mieli, tinte, angoli della targhetta · `media/arnia/g`, `media/arnia/p` fotogrammi per
-schermo grande e telefono · `scripts/v6-render/cerachiara/` render e lavorazione delle immagini.
-Render: dell'arnia grande sono definitivi 14 fotogrammi su 40 (uno ogni tre, dove la scena si posa quando lo scroll si ferma). Gli altri, la
-sequenza per telefono, i vasetti e le quattro arnie dell'adozione sono prove a risoluzione minore (circa 450–700 px) ingrandite: la coda era occupata.
-Per finirli: `finali2.sh`, `finali3.sh`, poi `codifica.py`.
-Parametri di prova: `?fermo` (immagini fisse), `?senza` (senza WebGL), `?subito` (salta l'entrata).
+- `fluido.js`: il miele. Una pellicola viscosa simulata in GPU (la portata cresce col cubo dello spessore, la tensione superficiale fa labbro e
+  gocce), poi l'aspetto: assorbimento per spessore e per miele, rifrazione della pagina dietro, riflessi. Il filo del gesto segue il modello
+  geometrico di Brun, Audoly, Ribe, Eaves e Lister (2015): per questo fa i ricci. La maglia è fissa in pixel CSS, quindi corre uguale su ogni schermo.
+- `main.js`: regia delle sezioni. I titoli sono testo vero nel DOM, misurati e dipinti in una texture perché il miele li possa piegare.
+- Motore: `shared/engine/film/`. Cinque canvas WebGL2, creati solo quando servono. Niente Three.js. Se il computer è lento, la risoluzione del vetro cala.
+- Media: Muse Image 2.0 e Muse Video 2.0, elenco e job in `media/MEDIA.md`. Crediti: 26,25.
+- Ricavati dalle stesse foto, senza generare: `*-alta.webp` (tagli verticali, con il cielo allungato nei tre campi), `mensola-*.webp`, `mani-grande.webp`.
+- Caratteri: Belleza e Ysabeau Office, entrambi SIL OFL, in `fonts/`.
+- Senza WebGL restano foto e testi. Con movimento ridotto i passaggi sono dissolvenze e non parte niente da solo. Da tastiera: pulsante «Fai colare il
+  miele», frecce per mesi, vasetti e colori.
 
-## Fonti
+## Dati
 
-I siti del settore non erano raggiungibili da questo ambiente. Visti solo i riassunti nei risultati di ricerca, per sezioni e lessico:
-https://www.3bee.com/en/adotta-alveare · https://www.greenme.it/ambiente/adotta-un-arnia/ ·
-https://freedome.it/attivita/apicoltore-per-un-giorno-vicino-milano/ · https://www.focus.it/ambiente/economia-del-miele-come-nasce-e-come-si-fa
+Sapori, usi e lavori del mese sono nozioni generali di apicoltura: vanno confermate dall'apicoltore. Prezzi, formati, indirizzo e termini
+dell'adozione non ci sono e vanno forniti dal cliente. Nessuna promessa sulla salute. Il modulo non invia nulla.
 
-Le informazioni su cristallizzazione, conservazione, melata e divieto sotto i 12 mesi sono nozioni generali: l'apicoltore deve confermarle.
+## Checklist
 
-## Licenze Envato (progetto «Apicoltura Cerachiara», 24/12/2026)
+- [x] Regola dei tre secondi: prodotto grande e frase concreta nella prima schermata
+- [x] Desktop, tablet, telefono; mouse, tocco e tastiera (browser simulato)
+- [x] Movimento ridotto, pagina senza WebGL, rete lenta
+- [x] Metà ingresso delle sezioni accanto ai canvas: nessun rettangolo nero
+- [x] Nessun errore in console, nessuno scorrimento orizzontale
+- [x] Nessun dato inventato spacciato per vero; `noindex`; modulo di prova
+- [ ] Fluidità su computer e telefoni veri, e Safari: qui il WebGL gira in software, la velocità non si può misurare
+
+## File della prima versione
+
+Non più usati, lasciati in cartella: `miele.js`, `dati.js` e i media elencati qui sotto. Le licenze Envato restano valide per quei file
+(progetto «Apicoltura Cerachiara», 24/12/2026).
+
+`media/`: `arnia/`, `arnia-*.webp`, `colata.mp4`, `colata.jpg`, `cucchiaio*.webp`, `fermo*.webp`, `telaio-*.webp`, `vaso-*.webp`, `trifoglio.webp`,
+`lavanda.webp`, `favo.webp`, `fiordaliso.webp`, `foglia.webp`, `margherite.webp`, `ordine.webp`.
+
+Della nuova serie restano inutilizzati `mani-alta.webp` (taglio di prova, scartato) e le misure per telefono `apiario-p`, `c-*-p`, `favo-macro-p`,
+`mani-p`, `telaino-p`: al loro posto si usano i tagli verticali.
 
 | Tipo | Titolo e autore | Pagina | Licenza |
 |---|---|---|---|
@@ -60,21 +83,3 @@ Le informazioni su cristallizzazione, conservazione, melata e divieto sotto i 12
 | Foto | Drizzling Honey over Wooden Spoon with Golden Liquid, natika | https://app.envato.com/photos/60a1f5a3-0c8a-455a-b702-b4cf8ab4f9f9 | 6476509d-e634-4808-be10-9a6f3c530d9f |
 | Foto | Wildflower Arrangement Isolated on White Background, africaimages | https://app.envato.com/photos/28e1f7ad-6721-432e-9785-c6f699f3aa10 | 2474de05-554c-4b93-9fad-2952e692c399 |
 | Foto | Honeycomb on Wooden Frame with Honey Filling Cells, magone | https://app.envato.com/photos/4fe97987-64a2-481a-b945-9f2ed10c2193 | 060825ed-1961-4e78-a6b3-5e848073d5cc |
-
-`scripts/check-video.sh`: piano sequenza OK, nessun taglio. Ritocchi: scontorni; il telaino vuoto è ricavato dalla stessa fotografia; il colore del miele
-sul cucchiaio cambia con la scelta. Nessuna persona ritratta.
-
-## Dati
-
-Mieli, formato, sapori, abbinamenti, adozione e visite sono esempi. Prezzi, indirizzo, orari e telefono non ci sono: vanno forniti dal cliente.
-I moduli non inviano nulla. Nessuna promessa sulla salute. `noindex`.
-
-## Checklist
-
-- [x] Apertura che dice subito cosa vende, prodotto grande, elementi su più piani
-- [x] Scena legata allo scroll, sempre in avanti
-- [x] Gesto con mouse, tocco e tastiera, senza bloccare lo scroll
-- [x] `prefers-reduced-motion`: pagina completa con immagini fisse
-- [x] Schermate guardate a 1440×810, 1366×640, 1920×1080, 820×1180, 390×844
-- [x] Nessun errore in console, nessuno scorrimento orizzontale
-- [ ] Fluidità su un telefono vero (qui solo browser simulato)

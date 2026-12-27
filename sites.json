@@ -1028,12 +1028,12 @@
       "slug": "cerachiara",
       "name": "APICOLTURA CERACHIARA",
       "sector": "food",
-      "category": "miele e apicoltura · concept",
-      "concept": "Il miele cola dal cucchiaio, riempie lo schermo e scopre l'arnia, telaino per telaino. Scegli il fiore, tieni premuto e riempi il tuo vasetto.",
+      "category": "miele · concept",
+      "concept": "Miele di quattro fiori, in vasetto o con un'arnia da adottare. Una tenda di miele vero scende sullo schermo e cambia il campo; tieni premuto e il filo si arriccia; poi dipingi il tuo nome sulla cassetta delle api.",
       "colors": {
-        "bg": "#cdc5f1",
-        "fg": "#2b1a3d",
-        "accent": "#eda32f"
+        "bg": "#c5bfee",
+        "fg": "#2a183f",
+        "accent": "#f0a01e"
       },
       "netlify": "cerachiara-concept",
       "status": "live",
