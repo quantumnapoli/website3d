@@ -5,4 +5,5 @@
 html.fermo { overflow: hidden; }
 .preso { cursor: grabbing !important; }
 canvas { -webkit-tap-highlight-color: transparent; }
+.senza-foto { visibility: hidden !important; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

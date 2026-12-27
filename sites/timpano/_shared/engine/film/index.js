@@ -196,7 +196,12 @@ export class Quadro {
     const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     this.main = this._prog(this.frag); this.passi = this.defPassi.map((d) => ({ ...d, prog: this._prog(d.frag), A: null, B: null })); this.tex = {}; return true;
   }
-  async _carica() { await Promise.all(Object.entries(this.fonti).map(([n, s]) => this.texture(n, s))); this.sporco = true; return this; }
+  async _carica() {
+    // Finché le foto non ci sono il canvas sarebbe nero: resta nascosto e si vede il colore della sezione. Le Sequenze non contano: spesso partono dopo.
+    const c = this.canvas, tutte = Object.entries(this.fonti).map(([n, s]) => [s, this.texture(n, s)]), foto = tutte.filter(([s]) => typeof s === 'string').map(([, p]) => p);
+    if (foto.length) { c.classList.add('senza-foto'); Promise.all(foto).then(() => { this.sporco = true; requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('senza-foto'))); }); }
+    await Promise.all(tutte.map(([, p]) => p)); this.sporco = true; return this;
+  }
   /** Cambia (o carica) una texture già dichiarata. */
   async texture(n, s) {
     const T = (this.tex[n] ??= { id: null, w: 1, h: 1, ver: -1 }); T.fonte = s;

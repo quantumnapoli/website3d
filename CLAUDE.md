@@ -48,6 +48,15 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `docs/COLLECTION-VOL7.md`: **Collection Vol. 07 «Un oggetto, un colore»** (SORDINA, CORSIA, TINTAUNITA): un oggetto 3D dello stesso colore del fondo pieno,
   titoli piccoli, un gesto. È la direzione di design preferita dal committente.
 - `docs/COLLECTION-VOL8.md`: **Collection Vol. 08 «Dentro il prodotto»** (TIMPANO, pilota): prodotti di design in 3D che si aprono e mostrano gli interni.
+- `docs/COLLECTION-VOL9.md`: **Collection Vol. 09 «Il rifacimento dei venti»** (da Meriggio a Teatro Corvino): venti siti rifatti da zero con foto e
+  video Muse. È il livello di qualità di riferimento per i siti nuovi. `docs/VOL9-MEDIA.md`: come generare coppie di foto allineate e ricavarne
+  fotogrammi. `docs/VOL9-SVILUPPO.md`: come si sviluppa e si verifica un sito di questa collezione.
+- `shared/engine/film/`: motore della collezione Vol. 09, solo WebGL2 senza Three.js: `Quadro` (shader sopra foto allineate), `Sequenza` (video in
+  fotogrammi comandati da scroll o trascinamento), gesti, scroll. Un `Quadro` resta nascosto finché le sue foto non sono
+  arrivate: sotto deve esserci il colore della sezione.
+- `scripts/provino.mjs` (schermate a vari punti, computer, tablet, telefono e movimento ridotto) e `scripts/griglia.py` (le unisce in un foglio).
+- `scripts/salti.cjs`: con rete lenta salta a ogni voce del menu e segnala le schermate nere.
+- `scripts/pacchetto.py`: prepara la cartella da pubblicare lasciando fuori i file non usati.
 - `shared/engine/flat/`: motore della collezione Vol. 03 (puntatore con variante touch, piani `[data-depth]`, inclinazione,
   progresso di sezione, loader). Non importa Three.js; i siti senza canvas WebGL mettono `data-no-webgl` su `<body>`.
 

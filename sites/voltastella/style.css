@@ -41,8 +41,8 @@ canvas,img{display:block}
 .volta .riserva img{object-position:50% 55%}
 .volta .buio{opacity:0;transition:opacity 1.6s}
 #gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s;cursor:grab;outline-offset:-8px}
-#gl.vivo{opacity:1}
-#gl.vivo~h1{color:transparent}
+#gl.vivo{opacity:1;transition-delay:.14s}
+#gl.vivo~h1{color:transparent;transition-duration:.14s} /* il titolo piatto se ne va prima che arrivi quello proiettato: mai due insieme */
 [data-fase=luce] #gl{cursor:default}
 .volta h1{position:absolute;left:0;right:0;top:22%;text-align:center;color:var(--inchiostro);transition:color .5s;pointer-events:none;user-select:none;font-size:var(--titolo);line-height:1}
 .volta h1 .grande{display:block;font-size:clamp(4.4rem,11vw,11rem);letter-spacing:-.045em;line-height:1}
