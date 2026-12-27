@@ -1,39 +1,66 @@
-// Sorsata: la borraccia cade da una sezione all'altra e cambia colore sulla linea di confine; si apre, si smonta, si incide.
-import { THREE, fermo, lim, mix, fra, liscia, $, $$, avvia } from './_shared/engine/prodotto/scena.js';
-import { creaBorraccia, incisione } from './prodotto.js';
-const C = (h) => new THREE.Color(h), html = document.documentElement;
-/* colore della borraccia per sezione: quello della pagina che sta per arrivare */
-const COL = ['#2a63f0', '#12906c', '#97306f', '#f0f0ec', '#f04a22'];
-avvia({ fov: 24, alfa: true, ombra: 2.6, luci: [[-7, 1, 3, 1.6, 9, 9], [7, 0.5, 2.5, 0.9, 9, 7], [0, 7, 2, 8, 3, 6], [0, -7, 2, 10, 5, 1], [2.6, 3, 8, 2.2, 5, 1.6], [0, 1, -8, 12, 5, 1.6]], crea: async (S, avanza) => {
-  const { scene, cam, tel } = S, F = (o) => new THREE.MeshPhysicalMaterial(o), inc = incisione();
-  const u = { yL: { value: -1e5 }, c1: { value: C(COL[0]) }, c2: { value: C(COL[1]) }, sp: { value: 0 }, inc: { value: inc.t }, ki: { value: 0 } };
-  /* due colori divisi dalla linea di schermo + spicchio aperto */
-  const doppio = (m, { taglia = false, scritta = false, tinta = true } = {}) => { m.customProgramCacheKey = () => 'd' + taglia + scritta + tinta; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float yL,sp,ki;uniform vec3 c1,c2;uniform sampler2D inc;')
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${taglia ? 'if(sp>.001&&abs(atan(vO.x,vO.z))<sp)discard;' : ''}${tinta ? 'diffuseColor.rgb*=mix(c2,c1,step(yL,gl_FragCoord.y));' : ''}float sc=0.;${scritta ? 'vec2 q=vec2(atan(vO.x,vO.z)*.53/1.86+.5,(vO.y+.42)/1.86+.5);if(all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.))))sc=texture2D(inc,q).r*ki;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.82,.85),sc);' : ''}`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,1.,sc);roughnessFactor=mix(roughnessFactor,.28,sc);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>'); }; return m; };
-  const M = { corpo: doppio(F({ color: '#fff', roughness: 0.36, clearcoat: 0.35, clearcoatRoughness: 0.35 }), { taglia: true, scritta: true }), tappo: doppio(F({ color: '#d6d6d6', roughness: 0.42 })), gomma: doppio(F({ color: '#b0b0b0', roughness: 0.62 })), acciaio: F({ color: '#e3e6ea', metalness: 1, roughness: 0.2 }), acciaioT: doppio(F({ color: '#d5d9de', metalness: 1, roughness: 0.27 }), { taglia: true, tinta: false }), taglio: F({ color: '#f6f8fa', metalness: 0.4, roughness: 0.35, side: THREE.DoubleSide }), bianco: F({ color: '#f4f4f0', roughness: 0.3, clearcoat: 0.6 }), acqua: F({ color: '#8fd4ff', roughness: 0.04, transparent: true, opacity: 0.42, clearcoat: 1, clearcoatRoughness: 0, depthWrite: false }), ghiaccio: F({ color: '#ffffff', roughness: 0.12, transparent: true, opacity: 0.62, clearcoat: 1, clearcoatRoughness: 0.05 }) };
-  const b = creaBorraccia(M, tel); await avanza(0.7); const perno = new THREE.Group(); perno.add(b.g); scene.add(perno); S.studio('#8d9096'); scene.environmentIntensity = 0.95; S.sole.position.set(-3.4, 5, 6); S.sole.intensity = 1.5;
-  try { await document.fonts.load('600 100px Lexend'); } catch {} const campo = $('#scritta'); let attuale = 'Sorsata'; inc.scrivi(attuale); campo.addEventListener('input', () => { attuale = campo.value.trim() || 'Sorsata'; inc.scrivi(attuale); });
-  const sez = $$('.p'), sotto = sez.map((x) => $$('.dentro > p, .incidi, form', x)), CC = COL.map(C), meta = $('meta[name=theme-color]'), fondi = ['#e2371c', '#1b4fd6', '#0b6a50', '#6b1d52', '#17181d']; let ult = -1;
-  /* posa di riposo di ogni sezione */
-  const RIP = [{ rz: 0.3, rx: 0.12, ry: 0.2 }, { rz: -0.14, rx: 0.14, ry: 0 }, { rz: 0.16, rx: 0.34, ry: 0.5 }, { rz: -0.12, rx: 0.06, ry: 0 }, { rz: 0.22, rx: 0.12, ry: 0.4 }];
-  return (t, tt, dt, pt) => {
-    const v = S.stretto(), i = Math.min(4, Math.floor(t)), p = i === 4 ? 0 : t - i, c = lim((p - 0.5) / 0.5), n = Math.min(4, i + 1), A = RIP[i], B = RIP[n];
-    /* linea di confine: il bordo vero tra le sezioni, in pixel del canvas */
-    const y = i < 4 ? sez[n].getBoundingClientRect().top : S.H * 9, yt = S.forza == null ? y : S.H * (1 - c), px = S.r.getPixelRatio(); u.yL.value = i < 4 && c > 0 ? (S.H - yt) * px : -1e5; u.c1.value.copy(CC[i]); u.c2.value.copy(CC[n]); const q = c > 0.5 ? n : i; if (q !== ult) { ult = q; meta.content = fondi[q]; html.style.setProperty('--fondo', fondi[q]); }
-    cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); const [w, h] = S.larg(10), s = v ? 0.72 : 1.06, os = fermo ? 0 : Math.sin(tt * 0.9) * 0.03;
-    /* caduta: si stacca, sale appena, precipita con una giravolta e rimbalza */
-    const su = Math.sin(lim(c / 0.3) * Math.PI) * 0.16, cade = c < 0.3 ? 0 : (c - 0.3) / 0.7, g = cade < 0.72 ? (cade / 0.72) ** 2 : 1, rim = cade > 0.72 ? Math.abs(Math.sin((cade - 0.72) / 0.28 * Math.PI * 2)) * 0.1 * (1 - (cade - 0.72) / 0.28) : 0, arco = g < 0.5 ? -g * 2 * (h + 2.0) : (1 - g) * 2 * (h + 2.0), giro = liscia(c), dir = i % 2 ? -1 : 1;
-    const e = i === 2 ? fra(p, 0.02, 0.3) * (1 - fra(p, 0.42, 0.56)) : 0, sp = i === 1 ? fra(p, 0.02, 0.26) * (1 - fra(p, 0.42, 0.55)) : 0;
-    perno.scale.setScalar(s * (1 - (v ? 0.2 : 0.36) * e)); perno.position.set(v ? 0.0 : Math.sin(giro * Math.PI) * 0.5 * dir, su + (c > 0 ? arco * 1 : 0) * (g > 0 && g < 1 ? 1 : 0) + rim + os - (v ? 0.0 : 0) - 0.02, 0);
-    perno.rotation.set(mix(A.rx, B.rx, giro) + pt.sy * -0.1, 0, mix(A.rz, B.rz, giro) + dir * giro * Math.PI * 2); b.g.rotation.y = mix(A.ry, B.ry, giro) + pt.rot + pt.sx * 0.25 + os * 2; b.g.position.y = -0.12;
-    sotto.forEach((l, j) => l.forEach((x) => { x.style.opacity = j === i ? 1 - lim(c * 2.6) : j === n ? lim((c - 0.55) * 3) : 0; }));
-    /* spicchio */
-    u.sp.value = sp * 0.95; b.facce.forEach((f) => { f.visible = sp > 0.005; f.rotation.y = -Math.PI / 2 + f.userData.d * u.sp.value; }); b.liquido.visible = sp > 0.005;
-    /* pezzi */
-    for (const [n2, d] of [['tappo', 1.15], ['beccuccio', 0.62], ['anello', 0.3], ['fondo', -0.62]]) b.Z[n2].position.y = d * e; b.Z.corpo.position.y = -0.12 * e; b.Z.tappo.rotation.y = e * 3.2; b.Z.beccuccio.rotation.y = -e * 1.4;
-    u.ki.value = i === 3 ? 1 : (i === 2 ? fra(p, 0.9, 1) : 1);
-    S.r.render(scene, cam);
-  };
-} });
+// Sorsata. La pagina è una vasca: ogni sezione entra come acqua, la borraccia cade, i testi galleggiano.
+import { gsap, ScrollTrigger, ridotto, clamp, segui, ciclo, scorri, progresso, avvia, fermaScorrimento } from './_shared/engine/film/index.js';
+import { $, $$, html, inPiedi, FONDI, TINTE, mare, moto, agita, inclinabile, daChiedere, ascoltaInclinazione } from './acqua.js';
+import * as vasca from './vasca.js'; import * as studio from './studio.js'; import * as giornata from './giornata.js'; import * as finale from './finale.js';
+
+scorri({ lerp: 0.1 });
+
+/* ---------- quadri: uno per volta, quando servono ---------- */
+const parti = [vasca, studio, giornata, finale]; const misura = () => { parti.forEach((p) => p.misura()); voci.forEach((v) => { v.r = null; }); misuraSotto(); approda(); };
+[studio, giornata, finale].forEach((p) => p.vicino(() => { const q = p.crea(); q.pronta.then(() => p.misura()); }));
+
+/* ---------- testata: ogni parola prende l'inchiostro giusto per l'acqua che ha sotto e ci balla sopra ---------- */
+const voci = [$('.nome'), $('.apri'), ...$$('.testa nav a')].map((el) => ({ el, r: null, c: '', y: 0 })), domande = $('#domande'); let ultimo = scrollY, su = 0;
+const inchiostro = (x, y) => finale.inkA(x, y) || (domande.getBoundingClientRect().top < y ? FONDI.prugna : null) || giornata.inkA(x, y) || studio.inkA(x, y) || vasca.inkA(x, y) || FONDI.bianco;
+function testata(dt) {
+  const vert = inPiedi.matches, w = innerWidth; voci.forEach((v, i) => { if (vert && i > 1) return; if (!v.r) { const r = v.el.getBoundingClientRect(); v.r = { x: r.left + r.width / 2, y: 36 }; } if (!v.r.x) return; const c = inchiostro(v.r.x, v.r.y); if (c !== v.c) { v.c = c; v.el.style.color = c; } if (!ridotto) { v.y = segui(v.y, clamp(-mare.quota(v.r.x / w) * 0.09, -6, 6), 9, dt); v.el.style.transform = `translateY(${v.y.toFixed(2)}px)`; } });
+  const d = scrollY - ultimo; ultimo = scrollY; su = d < -2 ? Math.min(su - d, 200) : d > 2 ? 0 : su; const f = !!giornata.suFoto(); html.classList.toggle('via', f && su < 40 && !html.classList.contains('aperto') && !$('.testa').contains(document.activeElement)); html.classList.toggle('fascia-testa', f);
+}
+
+/* ---------- testi che galleggiano: restano indietro, dondolano ---------- */
+const blocchi = [...$$('.blocco').map((el) => ({ el, x: el.classList.contains('s') ? 0.2 : 0.8, k: 0.12, r: 14 })), ...$$('.elenco details').map((el, i) => ({ el, x: 0.3 + ((i * 0.23) % 0.6), k: 0.17, r: 9 })), { el: $('.oggetti'), x: 0.16, k: 0.7, r: 46, l: 10 }].map((b) => ({ ...b, y: 0, vy: 0, a: 0 }));
+function dondola(dt) { if (ridotto) return; for (const b of blocchi) { b.vy += (clamp(moto.v * 0.012, -26, 26) - mare.quota(b.x) * b.k - b.y) * 60 * dt; b.vy *= Math.exp(-dt * 7); b.y += b.vy * dt; b.a = segui(b.a, clamp(-Math.atan(mare.china(b.x, 0.12)) * b.r, -(b.l || 2.4), b.l || 2.4), 5, dt); b.el.style.transform = `translateY(${b.y.toFixed(2)}px) rotate(${b.a.toFixed(3)}deg)`; } }
+
+/* ---------- i testi svaniscono prima di finire sotto la testata ---------- */
+let sotto = [];
+function misuraSotto() {
+  const S = scrollY, prendi = (sel, scena) => $$(sel).map((el) => { const sez = el.closest('section'), sc = scena && el.closest('.scena'), a = sez.getBoundingClientRect(), e = el.getBoundingClientRect(); return { el, k: '', y: sc ? e.top - sc.getBoundingClientRect().top : e.top + S, fine: sc ? a.bottom + S - sc.offsetHeight : 0, scena: !!sc }; });
+  sotto = [...prendi('.resto,.nota,.blocco>*,.elenco>*,#domande>h2', false), ...prendi('.tempo>*,.pareti,#pezzi h2,#come,.incidi>*', true)];
+}
+function svanisci() { const S = scrollY; for (const s of sotto) { const y = s.scena ? (S < s.fine ? 999 : s.y + s.fine - S) : s.y - S, k = y > 92 || y < -900 ? '' : clamp((y - 34) / 58).toFixed(2); if (k !== s.k) { s.k = k; s.el.style.opacity = k; } } }
+
+/** Un ordine solo a ogni fotogramma: prima l'acqua, poi chi la disegna, poi chi ci sta sopra. */
+ciclo((dt, t) => { agita(dt, t); for (const p of parti) p.passo(dt, t); testata(dt); dondola(dt); svanisci(); });
+$$('#tuffo .tempo').forEach((e) => { const da = +e.dataset.da, a = +e.dataset.a; progresso($('#tuffo'), (p) => e.classList.toggle('vivo', p >= da && p < a)); });
+
+/* ---------- menu a tutto schermo ---------- */
+{ const b = $('.apri'), apri = (si) => { html.classList.toggle('aperto', si); b.setAttribute('aria-expanded', si); b.textContent = si ? 'Chiudi' : 'Menu'; fermaScorrimento(si); }; b.addEventListener('click', () => apri(!html.classList.contains('aperto'))); $$('.testa nav a').forEach((a) => a.addEventListener('click', () => apri(false))); addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.classList.contains('aperto')) { apri(false); b.focus(); } }); inPiedi.addEventListener('change', () => apri(false)); }
+
+/* ---------- dal menu si arriva dove la scena è già in piedi, non sull'acqua che entra ---------- */
+const APPRODI = { riempila: 0.04, dentro: 0.02, pezzi: 0.4, nome: 0.5, giornata: 0.015, avviso: 1 };
+function approda() { const H = $('#riempila .scena').clientHeight; for (const [id, k] of Object.entries(APPRODI)) { const s = $('#' + id), v = id === 'dentro' || id === 'giornata' ? H * 0.17 : 0; $(`.testa a[href="#${id}"]`).dataset.scarto = Math.round(v + (s.offsetHeight - v - H) * k); } }
+
+/* ---------- tinta e nome: li ricorda il modulo ---------- */
+const scelta = { tinta: TINTE[3], nome: 'Marta' }, tinte = $('.tinte'), campo = $('#inciso');
+function riassumi() { const n = scelta.nome.trim(); $('#riepilogo').textContent = `Ti scriviamo quando esce: ${scelta.tinta.aggettivo}, ${n ? `con scritto «${n}»` : 'senza nome'}.`; }
+const bottoni = TINTE.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = t.nome; tinte.append(b); b.addEventListener('click', () => tingi(i)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const k = (i + d + TINTE.length) % TINTE.length; tingi(k); bottoni[k].focus({ preventScroll: true }); } }); return b; });
+function tingi(i) { scelta.tinta = TINTE[i]; bottoni.forEach((b, k) => { b.setAttribute('aria-checked', k === i); b.tabIndex = k === i ? 0 : -1; }); studio.tinge(TINTE[i]); finale.tinge(TINTE[i]); riassumi(); }
+tingi(3); campo.addEventListener('input', () => { scelta.nome = campo.value; studio.incidi(campo.value); riassumi(); }); campo.addEventListener('focus', () => campo.select());
+
+/* ---------- domande: ogni risposta che si apre dà un colpo all'acqua, e le altre righe ballano ---------- */
+const righe = $$('.elenco details'), oggetti = $$('.oggetti img'); let mostrato = -1;
+function posa(i) { if (i === mostrato || !oggetti[i]) return; oggetti.forEach((o, k) => { o.classList.toggle('giu', k === mostrato); o.classList.toggle('vivo', k === i); }); mostrato = i; }
+posa(0);
+righe.forEach((d, i) => { d.querySelector('summary').addEventListener('click', () => { mare.impulso(blocchi.find((b) => b.el === d).x, d.open ? 520 : -760, 0.12); mare.sbatti(i % 2 ? 90 : -90, 30); }); d.addEventListener('toggle', () => { if (d.open) posa(i); finale.misura(); misuraSotto(); approda(); }); });
+
+/* ---------- modulo di prova ---------- */
+$('#modulo').addEventListener('submit', (e) => { e.preventDefault(); const m = $('#mail'), ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim()); m.setAttribute('aria-invalid', !ok); $('#esito').textContent = ok ? 'Fatto. È una prova: la mail non è partita.' : 'Manca qualcosa. Scrivila così: nome@posta.it'; if (ok) finale.brinda(); else m.focus(); });
+
+/* ---------- telefono inclinato ---------- */
+if (inclinabile && !ridotto) { if (daChiedere) { const b = $('#inclina'); b.hidden = false; b.addEventListener('click', async () => { if (await ascoltaInclinazione()) b.hidden = true; else b.textContent = 'Il telefono non dà il permesso'; }); } else ascoltaInclinazione(); }
+
+/* ---------- avvio ---------- */
+const livello = $('#attesa i'); misura();
+addEventListener('resize', (() => { let k, w = innerWidth; return () => { clearTimeout(k); k = setTimeout(() => { if (innerWidth === w && inPiedi.matches && Math.abs(innerHeight - html.clientHeight) < 140) { misura(); return; } w = innerWidth; misura(); ScrollTrigger.refresh(); }, 160); }; })());
+document.fonts?.load('900 100px Figtree').then(misura);
+avvia([document.fonts?.load('900 100px Figtree'), vasca.pronta], { avanza: (k) => { livello.style.scale = `1 ${k}`; } }).then(() => { misura(); requestAnimationFrame(() => vasca.apertura()); });

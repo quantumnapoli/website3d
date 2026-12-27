@@ -2,66 +2,167 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sorsata, la borraccia che si smonta tutta</title>
-  <meta name="description" content="Una borraccia in acciaio che cade da una sezione all’altra della pagina e cambia colore a metà. Aprila, smontala, scrivici il tuo nome.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sorsata, borraccia d’acciaio che si smonta e si lava tutta</title>
+  <meta name="description" content="Una borraccia d’acciaio a doppia parete. Tiene il freddo e il caldo, si smonta in cinque pezzi e si lava fino in fondo. Quattro colori, con il tuo nome inciso.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#e2371c">
-  <meta property="og:title" content="Sorsata, la borraccia che si smonta tutta">
+  <meta name="theme-color" content="#f0260f">
+  <meta property="og:title" content="Sorsata, borraccia d’acciaio">
+  <meta property="og:description" content="Tieni premuto e riempi la pagina.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23e2371c' d='M0 0h32v32H0z'/><path fill='%23fff' d='M13 4h6v5l2 4v15H11V13l2-4z'/></svg>">
-  <link rel="preload" href="fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f0260f' d='M0 0h32v32H0z'/><path fill='%231740c9' d='M0 18c5-4 9-4 14-1s10 4 18 0v15H0z'/><path fill='%23fff' d='M12 11h8v-3a4 4 0 0 0-8 0zm-1 1h10v14a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z'/></svg>">
+  <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#parete">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#collo">Vai al contenuto</a>
 
   <header class="testa">
     <a href="#cima" class="nome">Sorsata</a>
-    <nav aria-label="Sezioni"><a href="#parete">Parete</a><a href="#pezzi">Pezzi</a><a href="#nome">Nome</a></nav>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#riempila">Riempila</a><a href="#dentro">Dentro</a><a href="#pezzi">Smontala</a><a href="#nome">Il tuo nome</a><a href="#giornata">Ogni giorno</a><a href="#domande">Domande</a><a href="#avviso">Avvisami</a>
+    </nav>
   </header>
 
   <main>
-    <section id="cima" class="s p " style="--h:2">
-      <div class="dentro">
-      <h1><span>La borraccia</span> <span>che si smonta</span></h1>
-      <p class="nota">Trascinala per farla girare.</p>
+    <div id="caduta">
+      <div class="piano"><canvas id="vasca" aria-hidden="true"></canvas></div>
+
+      <section id="cima">
+        <img class="riserva" src="media/kv.webp" alt="" hidden>
+        <h1><span class="galla">Borraccia</span> <span class="resto">d’acciaio, si&nbsp;smonta e&nbsp;si&nbsp;lava&nbsp;tutta.</span></h1>
+      </section>
+
+      <section id="collo" class="fascia">
+        <p class="nota">Quello che ci metti freddo resta freddo. Quello che ci metti caldo&nbsp;scotta.</p>
+        <div class="blocco s"><h2>Un giro e si&nbsp;apre.</h2><p>Il filetto è corto. Il tappo viene via in un attimo, anche con i&nbsp;guanti.</p></div>
+        <div class="blocco d"><h2>Un dito e la&nbsp;porti&nbsp;via.</h2><p>L’anello è grande apposta. Ci passa il dito, il moschettone, la cinghia dello&nbsp;zaino.</p></div>
+      </section>
+
+      <section id="gelata" class="fascia">
+        <p class="galla" aria-hidden="true">Gelata</p>
+        <div class="blocco d"><h2>Il ghiaccio arriva a&nbsp;pranzo.</h2><p>La riempi prima di uscire. A metà giornata i cubetti battono ancora contro l’acciaio.</p></div>
+        <div class="blocco s"><h2>E il tè scotta&nbsp;ancora.</h2><p>Vale anche al contrario. Quello fatto a casa lo bevi in ufficio, soffiandoci&nbsp;sopra.</p></div>
+      </section>
+
+      <section id="larga" class="fascia">
+        <p class="galla" aria-hidden="true">Larga</p>
+        <div class="blocco s"><h2>Dal collo passano i&nbsp;cubetti.</h2><p>Interi, dritti dalla vaschetta. Non serve&nbsp;romperli.</p></div>
+        <div class="blocco d"><h2>Ci passa anche la&nbsp;spazzola.</h2><p>Arriva fino in fondo, dove di solito non arriva&nbsp;niente.</p></div>
+      </section>
+
+      <section id="riempila">
+        <div class="scena">
+          <h2 id="scritta">Tieni premuto e riempila</h2>
+          <button id="rubinetto" type="button" aria-label="Tieni premuto per riempire la borraccia" aria-describedby="dice"></button>
+          <p id="dice" class="nascosto" role="status"></p>
+          <button id="inclina" type="button" hidden>Muovi l’acqua inclinando lo&nbsp;schermo</button>
+        </div>
+      </section>
+
+      <section id="tuffo">
+        <div class="scena">
+          <img class="riserva" src="media/tuffo/g/064.webp" alt="" loading="lazy" hidden>
+          <div class="tempo s" data-da=".04" data-a=".52"><h2>Se cade in acqua, torna&nbsp;su.</h2><p>Chiusa e mezza vuota galleggia. Piena no, quella tienila&nbsp;stretta.</p></div>
+          <div class="tempo d" data-da=".6" data-a="2"><h2>E arriva col tappo in&nbsp;alto.</h2><p>Così la riprendi per l’anello, senza tuffarti&nbsp;tu.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="studio">
+      <div class="piano"><canvas id="banco" aria-hidden="true"></canvas></div>
+
+      <section id="dentro">
+        <div class="scena">
+          <img class="riserva" src="media/sezione.webp" alt="" loading="lazy" hidden>
+          <h2>Due pareti, e&nbsp;in&nbsp;mezzo niente.</h2>
+          <dl class="pareti">
+            <div><dt>Fuori</dt><dd>La parete che tieni in mano. Non gela e non&nbsp;scotta.</dd></div>
+            <div><dt>In mezzo</dt><dd>Il vuoto. Il caldo non sa da che parte&nbsp;passare.</dd></div>
+            <div><dt>Dentro</dt><dd>Acciaio nudo. Il caffè di ieri non si&nbsp;sente.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="pezzi">
+        <div class="scena">
+          <img class="riserva" src="media/pezzi.webp" alt="" loading="lazy" hidden>
+          <h2>Cinque pezzi. Lo&nbsp;sporco non ha dove&nbsp;nascondersi.</h2>
+          <div class="nomi" role="radiogroup" aria-label="Pezzi della borraccia">
+            <button type="button" role="radio" aria-checked="true">Corpo</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Tappo</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Guarnizione</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Filtro</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Spazzola</button>
+          </div>
+          <p id="come" aria-live="polite">Acqua calda, sapone e spazzola. Poi ad asciugare a testa in&nbsp;giù.</p>
+        </div>
+      </section>
+
+      <section id="nome">
+        <div class="scena">
+          <img class="riserva" src="media/intera.webp" alt="" loading="lazy" hidden>
+          <div class="incidi">
+            <h2>Scrivici il&nbsp;nome.</h2>
+            <p>Togliamo la vernice e sotto esce l’acciaio. In palestra nessuno prende la&nbsp;tua.</p>
+            <label for="inciso">Il nome</label>
+            <input id="inciso" type="text" maxlength="11" autocomplete="off" autocapitalize="words" spellcheck="false" value="Marta">
+            <div class="tinte" role="radiogroup" aria-label="Colore della borraccia"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="giornata">
+      <div class="piano"><canvas id="posti" aria-hidden="true"></canvas></div>
+      <div class="scena">
+        <img class="riserva" src="media/fontana.webp" alt="" loading="lazy" hidden>
+        <div class="posto"><h2>La riempi alla&nbsp;fontanella.</h2><p>È per strada, è fresca e non costa&nbsp;niente.</p></div>
+        <div class="posto"><h2>Sta nella tasca dello&nbsp;zaino.</h2><p>In treno la prendi senza guardare e senza svegliare il&nbsp;vicino.</p></div>
+        <div class="posto"><h2>Sulla scrivania non&nbsp;suda.</h2><p>Il freddo resta dentro, fuori è asciutta. Quel cerchio l’ha lasciato una&nbsp;tazza.</p></div>
+        <div class="posto"><h2>La sera si lava con i&nbsp;piatti.</h2><p>La smonti, la insaponi e la lasci a testa in giù fino a&nbsp;domani.</p></div>
+        <div class="posto"><h2>La domenica sale di&nbsp;quota.</h2><p>Fuori c’è la brina. Il tè, dentro, non se n’è&nbsp;accorto.</p></div>
       </div>
     </section>
-    <section id="parete" class="s p " style="--h:2">
-      <div class="dentro">
-      <h2><span>Doppia</span> <span>parete</span></h2>
-      <p>Acciaio fuori, acciaio dentro e in mezzo il vuoto: il ghiaccio resta ghiaccio.</p>
+
+    <section id="domande">
+      <h2>Domande</h2>
+      <div class="elenco">
+        <details open><summary>Va in lavastoviglie?</summary><p>Il corpo no, a lungo andare si rovina il colore. Tappo, guarnizione e filtro sì, nel cestello di&nbsp;sopra.</p></details>
+        <details><summary>Ci metto l’acqua frizzante?</summary><p>Sì. Però aprila piano, un quarto di giro alla volta, e lascia uscire l’aria.</p></details>
+        <details><summary>E se cade per terra?</summary><p>È acciaio, si ammacca e basta. Se dopo un colpo la senti fredda da fuori, il vuoto se n’è andato e la borraccia va&nbsp;cambiata.</p></details>
+        <details><summary>Perché l’acqua sa di metallo?</summary><p>Succede i primi giorni. Lavala una volta con acqua calda e bicarbonato, poi&nbsp;passa.</p></details>
+        <details><summary>Posso cambiare il nome?</summary><p>No, l’incisione resta. Scrivilo bene la prima&nbsp;volta.</p></details>
+      </div>
+      <div class="oggetti" aria-hidden="true">
+        <img src="media/solo-tappo.webp" alt="" width="340" height="349" loading="lazy">
+        <img src="media/solo-guarnizione.webp" alt="" width="203" height="290" loading="lazy">
+        <img src="media/solo-corpo.webp" alt="" width="416" height="1135" loading="lazy">
+        <img src="media/solo-spazzola.webp" alt="" width="225" height="860" loading="lazy">
+        <img src="media/solo-corpo.webp" alt="" width="416" height="1135" loading="lazy">
       </div>
     </section>
-    <section id="pezzi" class="s p " style="--h:2">
-      <div class="dentro">
-      <h2><span>Cinque</span> <span>pezzi</span></h2>
-      <p>Si svita tutta, così la lavi davvero.</p>
-      </div>
-    </section>
-    <section id="nome" class="s p " style="--h:2">
-      <div class="dentro">
-      <h2><span>Scrivici</span> <span>il nome</span></h2>
-      <div class="incidi"><label for="scritta">Il tuo nome</label><input id="scritta" type="text" maxlength="11" autocomplete="off" placeholder="Scrivi qui"></div>
-      </div>
-    </section>
-    <section id="avviso" class="s p " style="--h:1">
-      <div class="dentro">
-      <h2><span>Quattro</span> <span>colori</span></h2>
-      <form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form>
+
+    <section id="avviso">
+      <div class="piano"><canvas id="fondo" aria-hidden="true"></canvas></div>
+      <div class="scena">
+        <img class="riserva" src="media/tappo.webp" alt="" loading="lazy" hidden>
+        <form id="modulo" novalidate>
+          <h2>La&nbsp;vuoi?</h2>
+          <p id="riepilogo">Ti scriviamo quando esce.</p>
+          <label for="mail">La tua email</label>
+          <div class="campo"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Avvisami</button></div>
+          <p id="esito" role="status"></p>
+        </form>
+        <p class="galla ultima" aria-hidden="true">Sorsata</p>
+        <footer><p>Sorsata è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</p></footer>
       </div>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><style>.attesa body{overflow:auto}#attesa,#rubinetto{display:none}.riserva{display:block!important}canvas{display:none!important}.galla{color:inherit!important}.tempo,.posto{opacity:1!important;position:relative!important}</style></noscript>
 </body>
 </html>
