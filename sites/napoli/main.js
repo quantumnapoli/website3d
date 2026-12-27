@@ -1,6 +1,6 @@
 // Regia della pagina: carica la scena, misura il dispositivo, sceglie la risoluzione e fa partire la ripresa.
 // Se il tempo reale non regge (o manca WebGL2) si vede la stessa ripresa resa fuori linea, in video.
-const $ = (i) => document.getElementById(i), body = document.body, DUR = 16, FILM = 'media/ripresa.mp4', PESO = 39.5e6;
+const $ = (i) => document.getElementById(i), body = document.body, DUR = 16, FILM = 'media/ripresa.mp4', PESO = 52.7e6;
 const par = new URLSearchParams(location.search), touch = matchMedia('(pointer: coarse)').matches, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let R = null, modo = 'video', t = 0, ultimo = 0, gira = false, fermo = 0, scala = 1, raf = 0, media = 16, letti = 0;
 const film = $('film'), gl = $('gl'), nota = (s) => { $('nota').textContent = s; };
@@ -48,6 +48,6 @@ $('pieno').onclick = () => document.fullscreenElement ? document.exitFullscreen(
 addEventListener('keydown', (e) => { if (e.code === 'Space' && !/BUTTON|INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); vai(!gira); } });
 addEventListener('resize', () => { if (R && modo === 'reale') { misura(); fermo = 0; if (!gira) vai(false); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && gira) vai(false); });
 
-// telefoni e tablet: si parte dal video (39 MB di scena in meno), il tempo reale resta a un tocco
+// telefoni e tablet: si parte dal video (quasi 53 MB di scena in meno), il tempo reale resta a un tocco
 segna(); if (par.has('video') || (touch && !par.has('reale'))) video('touch'); else reale();
 window.__napoli = { get r() { return R; }, get modo() { return modo; }, get t() { return t; } };

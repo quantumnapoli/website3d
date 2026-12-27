@@ -39,7 +39,7 @@ def prisma(mat, poly, c0, c1, tint, aux=0., lati=True):
 # ---------- serramenti
 def spalletta(a, b, w, h, d, tint, mat='plaster'):
     a1, b1 = a + w, b + h
-    for p, U, V in (([a, b, -d], [0, 0, d], [0, h, 0]), ([a1, b, 0], [0, 0, -d], [0, h, 0])): B.grid(mat, p, U, V, 1, 6, tint)
+    for p, U, V in (([a, b, 0], [0, 0, -d], [0, h, 0]), ([a1, b, -d], [0, 0, d], [0, h, 0])): B.grid(mat, p, U, V, 3, 8, tint)      # normali verso il vano
     B.grid(mat, [a, b, 0], [w, 0, 0], [0, 0, -d], 3, 1, tint); B.grid(mat, [a, b1, -d], [w, 0, 0], [0, 0, d], 3, 1, tint)
 def stanza(a, b, w, h, d, ct, chiuso=.5):
     """Tenda ondulata e stanza buia dietro il vetro."""
@@ -48,7 +48,7 @@ def stanza(a, b, w, h, d, ct, chiuso=.5):
         x = a + (u0 + (u1 - u0) * s) * w; wz = cz + .022 * np.sin(s * (u1 - u0) * 62 + rng.random() * 6) + .01 * np.sin(s * 23)
         P = np.concatenate([np.stack([x, np.full_like(x, b - .02), wz], 1), np.stack([x, np.full_like(x, b + h + .02), wz * .5 + cz * .5], 1)]); dz = np.gradient(wz, x); N = np.stack([-dz, 0 * dz, np.ones_like(dz)], 1); B.add('curtain', P, np.concatenate([N, N]), P[:, :2], gridtris(n, 1), ct)
     B.grid('room', [a - .3, b - .3, -d - 1.1], [w + .6, 0, 0], [0, h + .6, 0], 1, 1, (.05, .045, .04))
-    for p, U, V in (([a, b, -d - 1.1], [0, 0, 1.1], [0, h, 0]), ([a + w, b, -d], [0, 0, -1.1], [0, h, 0])): B.grid('room', p, U, V, 1, 1, (.07, .06, .05))
+    for p, U, V in (([a, b, -d], [0, 0, -1.1], [0, h, 0]), ([a + w, b, -d - 1.1], [0, 0, 1.1], [0, h, 0])): B.grid('room', p, U, V, 1, 1, (.07, .06, .05))
 def vetro(p, q):
     t = rng.normal(0, .006, 2); p = np.asarray(p, float); P = np.array([p, p + [q[0], 0, 0], p + [q[0], q[1], 0], p + [0, q[1], 0]]); B.add('glass', P, np.tile([t[0], t[1], 1], (4, 1)), P[:, :2], [[0, 1, 2], [0, 2, 3]], (1, 1, 1), rng.random())
 def infisso(a, b, w, h, st, tint, pf, buio=False):
@@ -102,7 +102,7 @@ def mostra(a, b, w, h, st, tipo, sill):
 
 def door(a, b, w, h, style, tint, fan=.42):
     d = .24; a1, b1 = a + w, b + h; T = style['frame']; c = style['door']
-    for p, U, V in (([a, b, -d], [0, 0, d], [0, h, 0]), ([a1, b, 0], [0, 0, -d], [0, h, 0])): B.grid('plaster', p, U, V, 1, 6, tint * .97)
+    for p, U, V in (([a, b, 0], [0, 0, -d], [0, h, 0]), ([a1, b, -d], [0, 0, d], [0, h, 0])): B.grid('plaster', p, U, V, 3, 8, tint * .97)
     B.grid('plaster', [a, b1, -d], [w, 0, 0], [0, 0, d], 3, 1, tint * .97)
     f = .07; z0 = -d; z1 = -d + .10
     B.box('trim', [a, b, z0], [a + f, b1, z1], .008, (1, 6, 1), T); B.box('trim', [a1 - f, b, z0], [a1, b1, z1], .008, (1, 6, 1), T)
@@ -187,9 +187,9 @@ def portone(a, b, w, h, st, tint):
     r = w / 2; ys = b + h - r; xm = a + r; d = .42; t = np.linspace(0, np.pi, 25); arc = np.stack([xm + r * np.cos(t), ys + r * np.sin(t)], 1); P0 = st['pip']
     top = np.stack([np.clip(xm + 1.45 * r * np.cos(t), a, a + w), np.full(25, b + h)], 1); top[:, 1] = np.where(np.abs(np.cos(t)) > .69, np.minimum(b + h, ys + r * np.tan(np.minimum(t, np.pi - t))), b + h)
     P = np.concatenate([np.c_[arc, np.zeros(25)], np.c_[top, np.zeros(25)]]); T = gridtris(24, 1); fn = np.cross(P[T[8, 1]] - P[T[8, 0]], P[T[8, 2]] - P[T[8, 0]]); B.add('plaster', P, np.tile([0, 0, 1.], (50, 1)), P[:, :2], T if fn[2] > 0 else T[:, ::-1], tint)
-    P = np.concatenate([np.c_[arc, np.zeros(25)], np.c_[arc, np.full(25, -d)]]); N = np.tile(np.c_[-np.cos(t), -np.sin(t), 0 * t], (2, 1)); T = gridtris(24, 1); fn = np.cross(P[T[5, 1]] - P[T[5, 0]], P[T[5, 2]] - P[T[5, 0]]); B.add('concrete', P, N, np.concatenate([np.c_[t * r, 0 * t], np.c_[t * r, 0 * t + d]]), T if fn @ N[5] > 0 else T[:, ::-1], P0, 1.)
-    for x, s in ((a, 1), (a + w, -1)): B.grid('concrete', [x, b, -d if s > 0 else 0], [0, 0, d * s], [0, ys - b, 0], 1, 8, P0, 1.)
-    B.grid('concrete', [a, b, 0], [w, 0, 0], [0, 0, -d], 6, 1, P0 * .9, 1.)
+    K = np.linspace(0, -d, 7); P = np.concatenate([np.c_[arc, np.full(25, k)] for k in K]); N = np.tile(np.c_[-np.cos(t), -np.sin(t), 0 * t], (7, 1)); T = gridtris(24, 6); fn = np.cross(P[T[5, 1]] - P[T[5, 0]], P[T[5, 2]] - P[T[5, 0]]); B.add('concrete', P, N, np.concatenate([np.c_[t * r, 0 * t - k] for k in K]), T if fn @ N[5] > 0 else T[:, ::-1], P0, 1.)
+    for x, s in ((a, 1), (a + w, -1)): B.grid('concrete', [x, b, 0 if s > 0 else -d], [0, 0, -d * s], [0, ys - b, 0], 6, 10, P0, 1.)
+    B.grid('concrete', [a, b, 0], [w, 0, 0], [0, 0, -d], 8, 5, P0 * .9, 1.)
     n = int(round((ys - b) / .52)); m = .34
     for sg in (-1, 1):                                                       # stipiti a conci alterni
         for i in range(n):
@@ -210,9 +210,45 @@ def portone(a, b, w, h, st, tint):
     for u in np.linspace(0, np.pi, 10)[1:-1]: B.tube('iron', [[xm + .28 * np.cos(u), ys + .07 + .28 * np.sin(u), z + .05], [xm + (r - .01) * np.cos(u), ys + (r - .01) * np.sin(u), z + .05]], .011, 6, (.03, .03, .03))
     for q in (.28, r * .66): u = np.linspace(0, np.pi, 15); B.tube('iron', np.stack([xm + q * np.cos(u), ys + .06 + q * np.sin(u), 0 * u + z + .05], 1), .012, 6, (.03, .03, .03))
     B.box('metal', [a - m - .42, b + 1.35, 0], [a - m - .22, b + 1.70, .058], .006, tint=srgb('#9a8a5a'))            # citofono
+LUCI = []
+def interno(a, b, w, h, d):
+    """Basso aperto: deposito con pareti a due tinte, scaffali, banco, casse e una lampadina (la sua luce si aggiunge in pack.py)."""
+    o, R = B.o, B.R; q = np.random.default_rng(int(abs(o[1] * 100 + a * 1000)) + 5); D = 2.7; x0, x1, z0, z1, y1 = a - .10, a + w + .10, -d - D, -d + .01, b + h + .12
+    muro = srgb(['#cdbf9f', '#c9c2b2', '#d0b48c'][q.integers(0, 3)]); zoc = srgb(['#5f7a70', '#6b7f8c', '#8a5a48', '#7b7a5c'][q.integers(0, 4)]); legno = srgb('#8a6440'); G = lambda p, U, V, n, m, c, k=1.: B.grid('room', p, U, V, n, m, c, k)
+    for p, U in (([x0, b, z0], [x1 - x0, 0, 0]), ([x0, b, z1], [0, 0, z0 - z1]), ([x1, b, z0], [0, 0, z1 - z0])):
+        n = 14; nn = np.cross(U, [0, 1, 0]); dentro = np.array([(x0 + x1) / 2, b, (z0 + z1) / 2]) - p
+        if nn @ dentro < 0: p, U = (np.array(p) + U).tolist(), (-np.array(U)).tolist()
+        G(p, U, [0, 1.25, 0], n, 7, zoc); G([p[0], b + 1.25, p[2]], U, [0, y1 - b - 1.25, 0], n, 9, muro)
+    G([x0, b, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], 12, 16, srgb('#8f8577')); G([x0, y1, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], 12, 16, muro * .9)
+    box = lambda mn, mx, c, bev=.006, seg=(1, 1, 1): B.box('room', mn, mx, bev, seg, c)
+    tinte = [srgb(k) for k in ('#a8402e', '#c98f3a', '#3f6a86', '#d8cdb4', '#57704a', '#8a6440', '#b7b0a2', '#c4702f')]
+    def scaffale(xa, xb, za, zb, lungo):                                       # montanti, ripiani e roba sopra
+        for x in (xa, xb - .04):
+            for z in (za, zb - .04): box([x, b, z], [x + .04, b + 2.05, z + .04], legno * .7, .004, (1, 6, 1))
+        for y in (.34, .86, 1.38, 1.92):
+            box([xa, b + y, za], [xb, b + y + .03, zb], legno, .004, (8, 1, 2) if lungo == 0 else (2, 1, 8)); s0, s1 = (xa, xb) if lungo == 0 else (za, zb); t = s0 + .06
+            while t < s1 - .16:
+                L = q.uniform(.10, .34); H = q.uniform(.12, .40); L = min(L, s1 - .05 - t); c = tinte[q.integers(0, 8)] * q.uniform(.7, 1.05)
+                if q.random() < .84:
+                    if q.random() < .38: r = min(.075, L / 2); m = (t + r, (za + zb) / 2) if lungo == 0 else ((xa + xb) / 2, t + r); B.lathe('room', [[.0001, 0], [r, 0], [r, H * .7], [r * .92, H * .73], [.0001, H * .73]], (m[0], b + y + .03, m[1]), 12, c); L = 2 * r
+                    else: box([t, b + y + .03, za + .04] if lungo == 0 else [xa + .04, b + y + .03, t], [t + L, b + y + .03 + H, zb - .05] if lungo == 0 else [xb - .05, b + y + .03 + H, t + L], c)
+                t += L + q.uniform(.015, .10)
+    scaffale(x0 + .02, x1 - .02, z0 + .01, z0 + .40, 0)                                 # parete di fondo
+    m = R[0][1] < 0; sa, sb = (x0 + .01, x0 + .36) if m else (x1 - .36, x1 - .01); scaffale(sa, sb, z0 + .48, z1 - .78, 1)
+    ba, bb = (x1 - .60, x1 - .02) if m else (x0 + .02, x0 + .60); za, zb = z0 + .60, z0 + 2.00               # banco da lavoro dall'altra parte
+    box([ba, b + .82, za], [bb, b + .88, zb], legno * 1.1, .008, (3, 1, 7)); [box([x, b, z], [x + .06, b + .82, z + .06], legno * .8, .005, (1, 4, 1)) for x in (ba + .03, bb - .09) for z in (za + .04, zb - .10)]; box([ba + .05, b + .25, za + .05], [bb - .05, b + .28, zb - .05], legno * .8, .004, (3, 1, 6))
+    for i in range(6): z = za + .10 + i * .21; H = q.uniform(.06, .30); box([ba + q.uniform(.05, .15), b + .88, z], [bb - q.uniform(.10, .25), b + .88 + H, z + q.uniform(.08, .18)], tinte[q.integers(0, 8)] * .9)
+    px = x1 - .012 if m else x0 + .012; [box([min(px, px + e), b + 1.45 + .02 * j, za + .15 + j * .42], [max(px, px + e), b + 1.85, za + .42 + j * .42], tinte[k], .002) for j, (k, e) in enumerate(((3, -.01 if m else .01), (6, -.01 if m else .01), (1, -.01 if m else .01)))]
+    for i in range(int(q.integers(3, 6))):                                       # casse della frutta impilate vicino all'ingresso, a stecche
+        cx = (x0 + .34) if m else (x1 - .34); cy = b + .27 * i; j = q.uniform(-.02, .02); c = legno * q.uniform(1., 1.45)
+        for sx in (-1, 1):
+            for y in (.02, .10, .18): box([cx - .25 + j, cy + y, -d - .50 + sx * .17 - .006], [cx + .25 + j, cy + y + .06, -d - .50 + sx * .17 + .006], c, .002, (3, 1, 1)); box([cx + sx * .25 + j - .006, cy + y, -d - .67], [cx + sx * .25 + j + .006, cy + y + .06, -d - .33], c, .002)
+        box([cx - .245 + j, cy + .01, -d - .665], [cx + .245 + j, cy + .025, -d - .335], c * .8, .002, (3, 1, 2))
+    L = np.array([(x0 + x1) / 2 + q.uniform(-.2, .2), b + h - .42, z0 + 1.50]); B.tube('room', [[L[0], y1, L[2]], L + [0, .08, 0]], .006, 5, (.02, .02, .02)); B.lathe('room', [[.02, .10], [.045, .095], [.16, .02], [.165, .01], [.15, .012]], L, 18, srgb('#4d6a5a')); u = np.linspace(-np.pi / 2, np.pi / 2, 7); B.lathe('room', np.c_[.034 * np.cos(u) + 1e-4, .034 * np.sin(u)], L, 12, (1., .86, .62), 2.)
+    LUCI.append([*(L @ R + o), q.uniform(.75, 1.1)])
 def saracinesca(a, b, w, h, st, tint, su=0.):
     d = .16; spalletta(a, b, w, h, d, tint * .9); c = st['ferro']; y0 = b + h * su; n = int((b + h - y0) / .085)
-    if su > .05: B.grid('room', [a, b, -d - 1.2], [w, 0, 0], [0, h, 0], 1, 1, (.05, .04, .03)); B.grid('room', [a, b, -d], [w, 0, 0], [0, 0, -1.2], 1, 1, (.10, .09, .08)); [B.grid('room', p, U, [0, h, 0], 1, 1, (.09, .075, .06)) for p, U in (([a, b, -d - 1.2], [0, 0, 1.2]), ([a + w, b, -d], [0, 0, -1.2]))]
+    if su > .05: interno(a, b, w, h, d)
     p = np.array([[0, 0], [.018, .018], [.024, .042], [.018, .066], [0, .084]]); q = np.concatenate([p + [-d + .03, y0 + i * .085] for i in range(n)]); s = np.linspace(a + .02, a + w - .02, 7); X, I = np.meshgrid(s, np.arange(len(q))); P = np.stack([X, q[I, 1], q[I, 0]], -1).reshape(-1, 3); g = np.tile(np.array([-.75, -.4, 0, .4, .75]), n); N = np.stack([0 * X, np.sin(g)[I], np.cos(g)[I]], -1).reshape(-1, 3)
     B.add('iron', P, N, P[:, :2] * .5, gridtris(6, len(q) - 1), c, 1.); B.box('iron', [a, y0 + n * .085 - .012, -d - .02], [a + w, b + h + .004, -d + .075], .004, (4, 1, 1), c * .75); B.box('iron', [a + .02, y0 - .07, -d + .01], [a + w - .02, y0 + .01, -d + .07], .006, (4, 1, 1), c * .8); [B.box('iron', [x, b, -d + .0], [x + .045, b + h, -d + .10], .004, (1, 5, 1), c * .7) for x in (a, a + w - .045)]
 def grata(a, b, w, h):
@@ -476,5 +512,6 @@ for m, L in B.parts.items():
     for k, v in zip('PNUTCA', (d[0], d[1], d[2], T, t, a)): out[f'{m}_{k}'] = v.astype(np.int32 if k == 'T' else np.float32)
     print(f'{m:11s} v {len(d[0]):8d}  t {len(T):8d}'); tot[0] += len(d[0]); tot[1] += len(T)
 print('totale', tot); np.savez(sys.argv[1], **out)
+np.save(os.path.join(os.path.dirname(sys.argv[1]), 'luci.npy'), np.array(LUCI))
 import json; json.dump(INFO, open(sys.argv[1].replace('.npz', '.json'), 'w'), default=lambda o: o.tolist() if hasattr(o, 'tolist') else float(o))
 json.dump({'y': _ys[::10].tolist(), 'z': _z[::10].tolist()}, open(sys.argv[1].replace('street.npz', 'profile.json'), 'w'))

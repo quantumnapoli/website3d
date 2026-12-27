@@ -111,7 +111,8 @@ void surface(inout Surf s, float mat, vec2 uv, vec3 P, vec3 tint, float aux){
   else if (mat < 9.5){ vec3 c = tint * (.75 + .5 * aux); float vein = smoothstep(.10, .0, abs(uv.x - .5)); c *= 1. + .25 * vein; s.alb = c; s.rough = .66; s.trans = c * vec3(1.25, 1.35, .45) * .55; s.f0 = vec3(.028); s.so *= .55; }
   else if (mat < 10.5){ s.alb = tint * (.92 + .1 * vnoise(uv * 400.)); s.rough = .95; s.so *= .25; s.f0 = vec3(.02); }
   else if (mat < 14.5 && mat > 13.5){ s.alb = tint * (.5 + vnoise(uv * 9.) * .9); s.rough = .9; }
-  else if (mat < 15.5){ s.alb = tint; s.rough = 1.; s.so = 0.; }
+  else if (mat < 15.5){ // interni: muri unti e scrostati, roba impolverata, lampadina accesa
+    float m = texture(tPlM, uv / 1.9).r / .8, k = vnoise(uv * 2.3) * .6 + vnoise(uv * 7.) * .28 + vnoise(uv * 23.) * .12; s.alb = aux > 1.5 ? tint : aux > .5 ? mix(tint * m * (.62 + .5 * k), vec3(.36, .31, .25) * m, smoothstep(.60, .66, k)) * mix(.62, 1., smoothstep(0., .5, uv.y)) : tint * (.80 + .35 * k); s.rough = 1.; s.so = 0.; }
   else if (mat < 16.5){ // citta': finestre procedurali con riflessi del cielo, sfumate alla distanza
     s.rough = .8; s.so = .5; if (aux > .5 && aux < 3.5 && uv.y > .4 && abs(s.Ng.y) < .3){ vec2 c = vec2(3.4, 3.1), q = uv / c, f = fract(q), id = floor(q), fw = fwidth(q); vec2 w = aux < 1.5 ? vec2(.42, .50) : aux < 2.5 ? vec2(.98, .46) : vec2(.92, .88); vec2 a = smoothstep(.5 * w + fw, .5 * w - fw, abs(f - vec2(.5, .52))); float win = mix(a.x * a.y, w.x * w.y, sat(max(fw.x, fw.y) * 1.3)); float r = hash(id + floor(P.xz * .02)); vec3 gl = mix(vec3(.030, .036, .042), vec3(.16, .15, .13), step(.72, r) * (1. - sat(fw.x))); s.alb = mix(tint * (.86 + .2 * hash(floor(uv / vec2(3.4, 40.)))), gl, win); s.rough = mix(.8, .12, win); s.f0 = mix(vec3(.04), vec3(aux > 2.5 ? .16 : .07), win); s.so = mix(.4, 1., win); }
     else if (aux > 4.5 && aux < 5.5) s.alb = tint * (.8 + .25 * step(.5, fract(uv.x * 2.))); }

@@ -54,6 +54,17 @@ def smooth_gi(P, N, T, g, it=3, soglia=.45, cop=None):   # media sui vicini con 
     for _ in range(it):
         L = np.log(G.mean(1) + .01); ww = w * np.exp(-((L[E[:, 0]] - L[E[:, 1]]) / soglia) ** 2); A = coo_matrix((ww, (E[:, 0], E[:, 1])), shape=(n, n)).tocsr(); s = np.asarray(A.sum(1)).ravel(); G = (G + A @ G) / (1 + s)[:, None]
     return G[inv]
+def lampadine(P, N, T, A, g, luci, colore=(1., .70, .40)):   # luce delle lampadine nei bassi aperti: diretta con ombra (raggi verso la sfera) piu' un rimbalzo uniforme nella stanza
+    from mathutils.bvhtree import BVHTree; from mathutils import Vector
+    g = g.copy(); b = BVHTree.FromPolygons(P.tolist(), T[A[T[:, 0]] < 1.5].tolist()); rg = np.random.default_rng(3); J = rg.normal(size=(6, 3)); J = J / np.linalg.norm(J, axis=1)[:, None] * .05
+    for *L, k in luci:
+        L = np.array(L); r = np.linalg.norm(P - L, axis=1)
+        for i in np.flatnonzero((r < 3.6) & (np.abs(P[:, 0]) > 6.70)):
+            if A[i] > 1.5: g[i] = (7., 5.2, 3.2); continue
+            v = 0.; o = Vector(P[i] + N[i] * .004)
+            for j in J: q = Vector(L + j) - o; e = q.length; c = max(0., q.normalized() @ Vector(N[i])); v += c / (e * e + .12) * (c > 0 and b.ray_cast(o, q.normalized(), max(e - .06, .01))[0] is None) / 6
+            g[i] += k * (.36 * min(v, 3.) + .030) * np.array(colore)
+    return g
 def media_foglie(P, T, g, k=28):   # ogni foglia e' un quadratino isolato con la sua luce rumorosa: si usa la media delle foglie vicine, senza lampi
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
     n = len(P); E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]]]); m, c = connected_components(coo_matrix((np.ones(len(E), np.int8), (E[:, 0], E[:, 1])), shape=(n, n)), directed=False); z = np.bincount(c, minlength=m); med = lambda V: np.stack([np.bincount(c, V[:, q], m) / z for q in range(3)], 1)
@@ -67,6 +78,7 @@ if only in ('all', 'geo'):
     for m in sorted({k[:-2] for k in d.files}):
         P = d[m + '_P']; T = d[m + '_T']; N = d[m + '_N']; g = G_('street__' + m, len(P)); g = (media_foglie(P, T, g) if m == 'leaf' else smooth_gi(P, N, T, g, cop=coperti(d, m) if m in ('plaster', 'trim') else np.zeros(len(P)) if m == 'concrete' else None)) if 'street__' + m in gi else g
         U, C, A = d[m + '_U'], d[m + '_C'], d[m + '_A']
+        if m == 'room': g = lampadine(P, N, T, A, smooth_gi(P, N, T, g), np.load(out + '/luci.npy'))
         if m == 'concrete':                                         # gonna sotto il bordo del marciapiede: chiude la fessura sopra lo smusso del cordolo
             for sg in (-1, 1):
                 e = np.flatnonzero((np.abs(P[:, 0] - sg * 4.15) < 1e-4) & (N[:, 2] > .9) & (A == 0)); e = e[np.argsort(P[e, 1])]; n, k = len(P), len(e); assert k > 1000, k
