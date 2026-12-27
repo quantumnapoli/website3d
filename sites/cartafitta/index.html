@@ -1,20 +1,19 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Legatoria Cartafitta: quaderni, libri e scatole cuciti a mano</title>
-  <meta name="description" content="Legatoria artigiana: quaderni e album cuciti a mano, rilegatura di libri e tesi, restauro, scatole su misura e corsi.">
+  <title>Cartafitta, quaderni e libri cuciti a mano</title>
+  <meta name="description" content="Legatoria: quaderni e libri cuciti a mano, restauro, scatole su misura e corsi. Marmorizza la tua copertina qui, con il dito.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ffb08a">
-  <meta property="og:title" content="Legatoria Cartafitta">
+  <meta name="theme-color" content="#ffb98a">
+  <meta property="og:title" content="Cartafitta, quaderni e libri cuciti a mano">
+  <meta property="og:description" content="Fai cadere gli inchiostri, passa il pettine, appoggia il foglio: la copertina è tua.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%232338c8' d='M3 4h26v5H3zM3 23h26v5H3z'/><path fill='%23d42f38' d='M5 10h22v3H5z'/><path fill='%23ffc629' d='M5 14.500h22v3H5z'/><path fill='%230f7a43' d='M5 19h22v3H5z'/><path stroke='%23a5e01e' stroke-width='3' d='M12 6v20M21 6v20'/></svg>">
-  <link rel="preload" href="fonts/alegreya-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="media/libro.webp" as="image" media="(min-aspect-ratio: 1/1)">
-  <link rel="preload" href="media/libro-p.webp" as="image" media="(max-aspect-ratio: 1/1)">
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%232e3f94' d='M0 0h32v32H0z'/><path stroke='%23d8d021' stroke-width='3' d='M19 0v32M0 10h19M0 22h19'/></svg>">
+  <link rel="preload" href="fonts/alegreya-sans-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -22,176 +21,184 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#quaderno">Salta il libro e vai al tuo quaderno</a>
-  <header class="testa" id="testa">
-    <a class="logo" href="#cima" aria-label="Legatoria Cartafitta, torna all’inizio">Cartafitta</a>
-    <nav class="linguette" id="linguette" aria-label="Pagine del libro"></nav>
-    <a class="testa__q" href="#quaderno">Il tuo quaderno</a>
-    <button class="testa__i" id="apriIndice" type="button" aria-expanded="false" aria-controls="indice">Indice</button>
+  <a class="salta" href="#carta">Vai al contenuto</a>
+
+  <nav id="dorso" aria-label="Pagine del sito"><i class="liscio"></i><i class="cucito"></i><div class="punti"></div></nav>
+
+  <header class="testa">
+    <a href="#cima" class="nome">Cartafitta</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#carta">Carta</a><a href="#cucitura">Cucitura</a><a href="#tela">Tela</a><a href="#vasca">Copertina</a><a href="#restauro">Restauro</a><a href="#scatole">Scatole</a><a href="#corsi">Corsi</a><a href="#chiedi">Chiedi</a>
+    </nav>
   </header>
-  <nav class="indice" id="indice" aria-label="Indice" hidden></nav>
 
-  <main id="cima">
-    <section class="libro" id="libro" aria-label="Il libro della legatoria">
-      <div class="scena" id="scena">
-        <div class="aperto" id="aperto" role="group" aria-label="Libro aperto: volta le pagine con le frecce, trascinando un angolo o scorrendo">
-          <article class="pag pag--foto" data-p="1s"><img class="piena" src="media/quaderni.webp" alt="Quaderni cuciti a mano in fila, con copertine in tela scozzese, arancione e azzurra e i fili colorati a vista" width="1100" height="1176"></article>
-          <article class="pag" data-p="1d" id="p-quaderni" style="--c:#9fd0f5">
-            <h2>Quaderni e album</h2>
-            <p class="gr">Fogli piegati, cuciti con il filo e chiusi fra due piatti di tela. Si aprono del tutto e restano aperti.</p>
-            <ul class="righe">
-              <li><b>Tascabile</b><span>9 × 14 cm</span></li>
-              <li><b>Medio</b><span>A5</span></li>
-              <li><b>Grande</b><span>A4</span></li>
-              <li><b>Album per le foto</b><span>su misura</span></li>
-            </ul>
-            <p>Pagine bianche, a righe, a quadretti o puntinate.</p>
-          </article>
-
-          <article class="pag chiara" data-p="2s" id="p-libri" style="--c:#c9242f">
-            <h2>Libri rilegati a mano</h2>
-            <p class="gr">Porta le pagine già stampate: racconti, ricette di casa, dispense. Rileghiamo anche una copia sola.</p>
-            <dl class="righe">
-              <div><dt>Dorso a vista</dt><dd>Si vede la cucitura, il libro resta piatto</dd></div>
-              <div><dt>Cartonato in tela</dt><dd>Piatti rigidi, per i libri da tenere</dd></div>
-              <div><dt>Mezza tela</dt><dd>Dorso in tela, piatti in carta decorata</dd></div>
-              <div><dt>Brossura cucita</dt><dd>Copertina morbida, leggera da portare</dd></div>
-            </dl>
-          </article>
-          <article class="pag pag--foto" data-p="2d"><img class="piena" src="media/dorso.webp" alt="Dorso a vista da vicino: fascicoli di carta colorata legati da un intreccio di filo" loading="eager" width="1100" height="1196"></article>
-
-          <article class="pag pag--foto" data-p="3s"><video class="piena" src="media/cucire.mp4" poster="media/cucire.webp" muted playsinline preload="none" aria-label="Due mani infilano l’ago nella piega dei fogli e cuciono un libro"></video></article>
-          <article class="pag" data-p="3d" id="p-cucitura" style="--c:#ffc629">
-            <h2>Come si cuce un libro</h2>
-            <ol class="passi" id="passi">
-              <li>Pieghiamo i fogli e li raccogliamo in fascicoli.</li>
-              <li>Foriamo la piega con il punteruolo.</li>
-              <li>Cuciamo ogni fascicolo a quello di sotto.</li>
-              <li>Incolliamo il dorso e montiamo la copertina.</li>
-            </ol>
-            <canvas class="punti" id="punti" role="img" aria-label="Il filo entra ed esce da cinque fori"></canvas>
-          </article>
-
-          <article class="pag chiara" data-p="4s" id="p-tesi" style="--c:#0c6f3d">
-            <h2>Tesi di laurea</h2>
-            <p class="gr">Mandaci il PDF: stampiamo le pagine, le rileghiamo e scriviamo il titolo sulla copertina.</p>
-            <ul class="righe">
-              <li><b>Stampa</b><span>su un lato o fronte e retro</span></li>
-              <li><b>Copertina</b><span>in tela, nel colore della facoltà</span></li>
-              <li><b>Titolo</b><span>impresso a caldo, oro o bianco</span></li>
-              <li><b>Consegna</b><span>concordata sulla data della discussione</span></li>
-            </ul>
-          </article>
-          <article class="pag pag--foto" data-p="4d"><img class="piena" src="media/tesi.webp" alt="Tela blu da copertina, forbici e un rotolo di nastro sul tavolo da taglio" width="1080" height="1050"></article>
-
-          <article class="pag pag--foto" data-p="5s"><img class="piena" src="media/restauro.webp" alt="Colla, pennelli, ritagli di tela e attrezzi sul banco della legatoria" width="1020" height="1080"></article>
-          <article class="pag" data-p="5d" id="p-restauro" style="--c:#8fe0c0">
-            <h2>Restauro di libri</h2>
-            <p class="gr">Ricuciamo le pagine che si staccano, rifacciamo il dorso e chiudiamo gli strappi con carta giapponese.</p>
-            <ul class="righe">
-              <li><b>Prima</b><span>guardiamo il libro insieme a te</span></li>
-              <li><b>Poi</b><span>ti diciamo che cosa conviene fare</span></li>
-              <li><b>Infine</b><span>cominciamo, se sei d’accordo</span></li>
-            </ul>
-            <p>I libri antichi sotto tutela vanno affidati a un restauratore abilitato.</p>
-          </article>
-
-          <article class="pag" data-p="6s" id="p-scatole" style="--c:#ff9ec4">
-            <h2>Scatole e cartelle su misura</h2>
-            <p>Per foto, disegni, documenti o un libro che merita una custodia. Dicci le misure del contenuto.</p>
-            <div class="misure" id="misure"></div>
-            <canvas class="sviluppo" id="sviluppo" role="img" aria-label="Sviluppo della scatola, da tagliare e piegare"></canvas>
-          </article>
-          <article class="pag pag--foto" data-p="6d"><video class="piena" src="media/scatole.mp4" poster="media/scatole.webp" muted playsinline preload="none" aria-label="Due mani incollano il cartone sulla tela blu per fare una copertina"></video></article>
-
-          <article class="pag pag--foto" data-p="7s"><img class="piena" src="media/corsi.webp" alt="Due mani infilano un nastro nella cruna di un ago grande" width="1020" height="1080"></article>
-          <article class="pag" data-p="7d" id="p-corsi" style="--c:#c5c0f5">
-            <h2>Corsi di legatoria</h2>
-            <p class="gr">Gruppi piccoli, attrezzi e materiali già sul tavolo. Torni a casa con quello che hai fatto.</p>
-            <dl class="righe">
-              <div><dt>Il primo quaderno</dt><dd>Pieghi, fori e cuci con il dorso a vista</dd></div>
-              <div><dt>La copertina in tela</dt><dd>Tagli il cartone e lo rivesti</dd></div>
-              <div><dt>La scatola con coperchio</dt><dd>Dal disegno alla scatola finita</dd></div>
-            </dl>
-            <a class="lembo" href="#contatti" data-tipo="Corso">Chiedi le prossime date</a>
-          </article>
-
-          <article class="pag pag--camp" data-p="8s" style="--c:#fbfbf9"><img class="ventaglio" src="media/campioni.webp" alt="Mazzetta di carte colorate aperta a ventaglio e chiusa da un anello" width="1600" height="1219"></article>
-          <article class="pag pag--camp" data-p="8d" id="p-carte" style="--c:#fbfbf9">
-            <img class="ventaglio ventaglio--d" src="media/campioni.webp" alt="" width="1600" height="1219">
-            <div class="campT">
-              <h2>Carte e tele</h2>
-              <p class="gr">Vieni a toccarle: si scelgono meglio con le dita che dallo schermo.</p>
-              <ul class="righe">
-                <li><b>Per le pagine</b><span>da 80 a 160 grammi</span></li>
-                <li><b>Per i risguardi</b><span>carte tinte in pasta</span></li>
-                <li><b>Per le copertine</b><span>tela di cotone e di lino</span></li>
-              </ul>
-            </div>
-          </article>
-        </div>
-        <canvas id="gl" aria-hidden="true"></canvas>
-        <canvas class="cucitura" id="cucitura" aria-hidden="true"></canvas>
-        <button class="angolo angolo--avanti" id="avanti" type="button"><span class="sr-only">Volta pagina</span></button>
-        <button class="angolo angolo--indietro" id="indietro" type="button"><span class="sr-only">Torna alla pagina prima</span></button>
-        <p class="invito" id="invito" aria-hidden="true">Trascina l’angolo o scorri</p>
-
-        <div class="apre" id="apre">
-          <canvas id="dorso" role="img" aria-label="Un libro cucito a mano visto di lato: copertina di tela blu, fascicoli di carta di tutti i colori, tre intrecci di filo che finiscono in verde lime"></canvas>
-          <div class="nome" id="nome"><h1><span class="sr-only">Legatoria </span><span id="scritta">Cartafitta</span></h1></div>
-          <canvas id="ricamo" aria-hidden="true"></canvas>
-          <div class="apre__t" id="apreT">
-            <p>Legatoria artigiana: cuciamo a mano quaderni, libri, tesi e scatole su misura.</p>
-            <a class="lembo" href="#quaderno">Componi il tuo quaderno</a>
-            <a class="lembo lembo--b" href="#p-quaderni" data-doppia="1">Sfoglia</a>
+  <main>
+    <section class="foglio" id="cima" data-tono="nero" data-verso="#ffc61f" data-angolo="#ffb07c" style="--tieni:400;--fondo:#ffb98a">
+      <div class="pagina">
+        <canvas id="ventaglio" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/kv.webp" alt="" hidden>
+        <div class="dentro">
+          <h1>Quaderni e&nbsp;libri cuciti a&nbsp;mano, uno per&nbsp;uno.</h1>
+          <p class="sotto-titolo">Carta colorata, tela, un ago curvo. Scorri e&nbsp;si&nbsp;apre.</p>
+          <div class="detti">
+            <p>Si apre fino in fondo e resta aperto.</p>
+            <p>Ogni fascicolo può avere la sua carta.</p>
+            <p>Le pagine bianche sono le tue.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="dopo" id="dopo">
-      <section class="tuo" id="quaderno" aria-labelledby="tuoT">
-        <div class="tuo__v"><canvas id="tinto" role="img" aria-label="Il tuo quaderno, visto dal dorso"></canvas><img class="fermo" src="media/libro.webp" alt="Un quaderno cucito a mano visto dal dorso" loading="lazy" width="1700" height="1561"></div>
-        <div class="tuo__c">
-          <h2 id="tuoT">Il tuo quaderno</h2>
-          <p>Scegli la tela, il filo e la carta: il quaderno della foto cambia con te.</p>
-          <fieldset id="sTela"><legend>Copertina</legend></fieldset>
-          <fieldset id="sFilo"><legend>Filo</legend></fieldset>
-          <fieldset id="sCarta"><legend>Carta</legend></fieldset>
-          <p class="tuo__r" id="riassunto" role="status"></p>
-          <a class="lembo" href="#contatti" data-tipo="Quaderno" id="chiedi">Chiedi questo quaderno</a>
+    <section class="foglio" id="carta" data-tono="nero" data-verso="#ffc61f" data-angolo="#9bc73a" style="--tieni:170;--fondo:#86bf33">
+      <div class="pagina">
+        <canvas id="pila" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/carte.webp" alt="" loading="lazy" hidden>
+        <div class="dentro">
+          <h2>Carta <span id="nome-carta" aria-live="polite">gialla</span></h2>
+          <p class="nota">Nel tuo quaderno ci va quella che tocchi nella&nbsp;pila.</p>
+          <div class="fogli-scelta" role="radiogroup" aria-label="Colore delle pagine"></div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="bottega" id="bottega" aria-labelledby="botT">
-        <video id="vidB" muted playsinline preload="none" aria-label="Il tavolo della legatoria dall’alto: due mani stendono la colla su un cartone, intorno tela blu, forbici, nastro e campioni"></video>
-        <div class="bottega__f">
-          <h2 id="botT">La bottega</h2>
-          <p>Tagliamo, cuciamo e incolliamo su questo tavolo. Se hai un libro da sistemare portalo qui: lo guardiamo insieme e ti diciamo che cosa si può fare.</p>
-          <p class="ore"><b>Orari d’esempio</b><span>da martedì a sabato</span><span>9–13 e 15–19</span></p>
+    <section class="foglio" id="cucitura" data-tono="nero" data-verso="#cdb1d8" data-angolo="#ff9d6b" style="--tieni:260;--fondo:#ffc928">
+      <div class="pagina">
+        <div class="ripresa"><canvas id="ago" aria-hidden="true"></canvas><img class="riserva" src="media/ago.webp" alt="" loading="lazy" hidden></div>
+        <div class="dentro">
+          <h2>Un filo solo tiene insieme&nbsp;tutto.</h2>
+          <ol class="passi">
+            <li>L’ago entra nella piega del&nbsp;fascicolo.</li>
+            <li>Torna fuori e aggancia il punto di&nbsp;sotto.</li>
+            <li>Si tira. Non c’è&nbsp;colla.</li>
+          </ol>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="contatti" id="contatti" aria-labelledby="conT">
-        <div class="contatti__t">
-          <h2 id="conT">Dicci che cosa ti serve</h2>
-          <p>Basta poco: che cos’è, quante pagine ha, quando ti serve.</p>
+    <section class="foglio" id="tela" data-tono="bianco" data-verso="#f3f1ee" data-angolo="#2e3f94" style="--tieni:50;--fondo:#2e3f94">
+      <div class="pagina">
+        <div class="scaffale"><div class="ripiani"><img src="media/scaffale.webp" alt="Tre ripiani di quaderni con il dorso di tela blu, bianca, rossa, lime, ocra, verde acqua e pesca." loading="lazy" width="2200" height="1235"></div></div>
+        <div class="dentro">
+          <h2>Tela <span id="nome-tela" aria-live="polite">blu</span></h2>
+          <p class="nota">Copre il dorso, dove il quaderno si piega. Prendi un quaderno dallo scaffale: il dorso di questa pagina prende la sua&nbsp;tela.</p>
         </div>
-        <form class="modulo" id="modulo" novalidate>
-          <fieldset class="tipi" id="tipi"><legend>Mi serve</legend></fieldset>
-          <label>Nome<input name="nome" autocomplete="name" required></label>
-          <label>Email<input name="email" type="email" autocomplete="email" required></label>
-          <label class="largo">Messaggio<textarea name="testo" rows="4" required></textarea></label>
-          <button class="lembo" type="submit">Prepara il messaggio</button>
-          <p class="esito" id="esito" role="status">Modulo dimostrativo: non spedisce nulla.</p>
-        </form>
-      </section>
-      <canvas class="filo" id="filo" aria-hidden="true"></canvas>
-    </div>
+      </div>
+    </section>
+
+    <section class="foglio" id="vasca" data-tono="nero" data-verso="#f3f1ee" data-angolo="#ffad76" style="--tieni:45;--fondo:#f3f1ee">
+      <div class="pagina">
+        <div class="bagno"><canvas id="acqua" tabindex="0" role="application" aria-label="Vasca per marmorizzare. Con le frecce sposti il pettine, con la barra spaziatrice fai cadere una goccia, con Maiuscole e frecce passi il pettine."></canvas><i class="denti" aria-hidden="true"></i><img class="riserva" src="media/marmo.webp" alt="Carta marmorizzata blu, pesca e lime." loading="lazy" hidden></div>
+        <div class="dentro">
+          <h2>Marmorizza la tua&nbsp;copertina.</h2>
+          <p class="nota">Tocca e cade una goccia. Tieni premuto e ne cadono tante, una dentro l’altra. Trascina e passi il&nbsp;pettine.</p>
+          <p class="senza">Questo browser non riesce a muovere gli inchiostri. La carta che vedi è già&nbsp;pronta.</p>
+          <div class="arnesi">
+            <div class="gruppo inchiostri" role="radiogroup" aria-label="Inchiostri"></div>
+            <div class="gruppo attrezzo" role="radiogroup" aria-label="Che cosa trascini"><button type="button" role="radio" aria-checked="true" data-attrezzo="pettine">Pettine</button><button type="button" role="radio" aria-checked="false" data-attrezzo="stilo" tabindex="-1">Stilo</button></div>
+            <div class="gruppo disegni" role="group" aria-label="Disegni della tradizione"><button type="button" data-disegno="ciottoli">Ciottoli</button><button type="button" data-disegno="pettinato">Pettinato</button><button type="button" data-disegno="pavone">Pavone</button></div>
+            <div class="gruppo rimedi"><button type="button" id="annulla">Annulla</button><button type="button" id="svuota">Svuota<span class="largo">&nbsp;la vasca</span></button></div>
+          </div>
+          <button type="button" class="fai" id="appoggia">Appoggia il foglio</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="foglio" id="quaderno" data-tono="nero" data-verso="#5fa38f" data-angolo="#b2cb3c" style="--tieni:45;--fondo:#ffb280">
+      <div class="pagina">
+        <canvas id="copertina" aria-hidden="true"></canvas>
+        <div class="dentro">
+          <h2>È la tua copertina.</h2>
+          <div class="colonna">
+            <p>Il foglio è più grande del quaderno. Trascina la carta e scegli il&nbsp;pezzo.</p>
+            <div class="tele" role="radiogroup" aria-label="Tela del dorso"></div>
+            <div class="salva"><button type="button" class="fai" id="salva-quaderno">Salva il quaderno</button><button type="button" class="testuale" id="salva-carta">Salva solo la&nbsp;carta</button><a class="testuale" href="#vasca">Rifalla</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="foglio" id="restauro" data-tono="nero" data-verso="#efe3c8" data-angolo="#040b1b" style="--tieni:60;--fondo:#afd038">
+      <div class="pagina">
+        <canvas id="libro-vecchio" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/restauro-dopo.webp" alt="" loading="lazy" hidden>
+        <div class="dentro">
+          <h2>Un libro rotto si&nbsp;ripara.</h2>
+          <p class="nota">Il dorso si rifà, la cucitura si riprende, gli angoli tornano dritti. La macchia resta: è&nbsp;vecchia quanto&nbsp;lui.</p>
+          <div id="tendina" role="slider" tabindex="0" aria-label="Restauro del libro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="foglio" id="scatole" data-tono="bianco" data-verso="#ff9a5c" data-angolo="#74bde6" style="--tieni:160;--fondo:#050d20">
+      <div class="pagina">
+        <div class="luci"><div class="foto-scatole"><img src="media/scatole.webp" alt="Quattro scatole rivestite di tela: una a libro con l’interno arancio, una blu bassa, una verde con il coperchio, una lunga color avorio con un alamaro." loading="lazy" width="2200" height="1235"><div class="accese" aria-hidden="true"></div></div></div>
+        <div class="dentro">
+          <h2>Scatole su&nbsp;misura.</h2>
+          <ul class="misure" role="list">
+            <li><button type="button" data-scatola="0"><b>A libro</b><span>Si apre in due. Per documenti e&nbsp;fotografie.</span></button></li>
+            <li><button type="button" data-scatola="1"><b>Bassa</b><span>Per lettere, cartoline e fogli&nbsp;sciolti.</span></button></li>
+            <li><button type="button" data-scatola="2"><b>Con il coperchio</b><span>Per le cose&nbsp;piccole.</span></button></li>
+            <li><button type="button" data-scatola="3"><b>Lunga</b><span>Si chiude con un alamaro. Per penne e&nbsp;pennelli.</span></button></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="foglio" id="corsi" data-tono="nero" data-verso="#f3f1ee" data-angolo="#2040a0" style="--tieni:50;--fondo:#7cc3ea">
+      <div class="pagina">
+        <div class="dentro">
+          <h2>Vieni a farne&nbsp;uno.</h2>
+          <div class="doppia">
+            <article><div class="scritto"><h3>Cucire un quaderno</h3><p>Pieghi i fogli, li buchi, li cuci. Esci con il quaderno&nbsp;finito.</p><a href="#chiedi" data-chiedi="corso di cucitura">Mi interessa</a></div><img src="media/banco.webp" alt="Un legatore cuce i fogli al telaio, sul banco della bottega." loading="lazy" width="2200" height="1235"></article>
+            <article><div class="scritto"><h3>Marmorizzare la carta</h3><p>Come qui, ma con l’acqua vera. Metti un grembiule: ti sporchi le&nbsp;mani.</p><a href="#chiedi" data-chiedi="corso di carta marmorizzata">Mi interessa</a></div><img src="media/pettine.webp" alt="Due mani passano un pettine di legno nella vasca piena di inchiostri." loading="lazy" width="2200" height="1235"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="foglio" id="domande" data-tono="bianco" data-verso="#ffc61f" data-angolo="#ffffff" style="--tieni:30;--fondo:#1f3f9f">
+      <div class="pagina">
+        <img class="attrezzi" src="media/strumenti.webp" alt="Gli attrezzi del legatore su un piano blu: stecca d’osso, forbici, punteruolo, aghi curvi, cera, rocchetti, compasso, martello, pennello." loading="lazy" width="2200" height="1235">
+        <div class="dentro">
+          <h2>Prima di&nbsp;scriverci.</h2>
+          <div class="risposte">
+            <details name="d" open><summary>Posso scriverci con la stilografica?</summary><p>Sulla carta liscia sì. Quella fatta a mano è ruvida e l’inchiostro si allarga: meglio la&nbsp;matita.</p></details>
+            <details name="d"><summary>E quando finisco le pagine?</summary><p>Si taglia il filo, si aggiungono fascicoli nuovi e si ricuce. La copertina resta&nbsp;quella.</p></details>
+            <details name="d"><summary>Riparate anche i libri antichi?</summary><p>Quelli di casa sì. Se un libro è tutelato serve un restauratore abilitato, e te lo diciamo&nbsp;subito.</p></details>
+            <details name="d"><summary>La carta marmorizzata scolorisce?</summary><p>Al sole forte sì, piano piano. Su uno scaffale resta&nbsp;com’è.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="foglio" id="chiedi" data-tono="nero" style="--tieni:6;--fondo:#ffffff">
+      <div class="pagina">
+        <div class="ritratto"><canvas id="tuo" role="img" aria-label="Il tuo quaderno"></canvas></div>
+        <div class="dentro">
+          <form id="modulo" novalidate>
+            <h2>Chiedi il&nbsp;tuo.</h2>
+            <p id="riepilogo"></p>
+            <fieldset><legend>Che cosa ti serve</legend>
+              <label><input type="radio" name="cosa" value="quaderno" checked><span>Un quaderno</span></label>
+              <label><input type="radio" name="cosa" value="restauro"><span>Un restauro</span></label>
+              <label><input type="radio" name="cosa" value="scatola"><span>Una scatola</span></label>
+              <label><input type="radio" name="cosa" value="corso"><span>Un corso</span></label>
+            </fieldset>
+            <label class="campo" for="mail"><span>La tua email</span><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"></label>
+            <label class="campo" for="testo"><span>Raccontaci in due&nbsp;righe</span><textarea id="testo" name="testo" rows="2"></textarea></label>
+            <button type="submit" class="fai">Invia la richiesta</button>
+            <p id="esito" role="status"></p>
+          </form>
+          <footer>Cartafitta è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</footer>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer class="piede">
-    <img src="media/coda.webp" alt="Fascicoli colorati e fili intrecciati, da vicino" loading="lazy" width="2000" height="900">
-    <div class="piede__t"><p class="piede__n">Legatoria Cartafitta</p><p class="concept-note">Marchio di fantasia, sito dimostrativo. Misure, corsi e orari sono esempi. Foto e riprese: Envato Elements.</p></div>
-  </footer>
+
+  <canvas id="piega" aria-hidden="true"></canvas>
+  <button type="button" id="angolo" aria-label="Volta pagina"></button>
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa body{overflow:auto}#attesa,#angolo,#piega{display:none}.riserva{display:block!important}canvas{display:none}</style></noscript>
 </body>
 </html>

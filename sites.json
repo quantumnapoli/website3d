@@ -1460,12 +1460,12 @@
       "slug": "cartafitta",
       "name": "LEGATORIA CARTAFITTA",
       "sector": "bookbinding",
-      "category": "legatoria artigianale · concept",
-      "concept": "Un libro cucito a mano che si apre e si sfoglia: ogni doppia pagina è una sezione. Trascini l’angolo per voltare pagina e scegli tela, filo e carta del tuo quaderno.",
+      "category": "legatoria · concept",
+      "concept": "Quaderni e libri cuciti a mano. Il sito è un quaderno: scorrendo volti i fogli e il dorso guadagna un punto di filo. Nella vasca marmorizzi la tua carta e la vedi stesa sulla copertina.",
       "colors": {
-        "bg": "#ffb08a",
+        "bg": "#ffb98a",
         "fg": "#151833",
-        "accent": "#a5e01e"
+        "accent": "#2a3a9c"
       },
       "netlify": "cartafitta-concept",
       "status": "live",
