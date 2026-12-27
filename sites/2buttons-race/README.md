@@ -373,7 +373,7 @@ indietro; gamepad con croce o levetta, A, B, LB/RB per il colore e Start. Dopo u
 
 ## Stato e note
 
-- **Rifacimento «Due bottoni, cinque mondi»**: sul branch `vm/gifted-franklin-qtdg10`, anteprima Netlify; in produzione solo dopo il via del committente.
+- **Rifacimento «Due bottoni, cinque mondi»**: in produzione dal 27 dicembre 2026, deploy `6b30dd6eab467c415b0bb978` (codice sul branch `vm/gifted-franklin-qtdg10`). Per tornare indietro: ripristinare su Netlify il deploy precedente `6b22f1ce192bb4229b82bf38`.
 - Prove automatiche del rifacimento: gara intera su desktop e telefono verticale, telefono orizzontale e due giocatori a tratti, cinque mondi; nessun errore in console. Fluidità, audio e gara online tra due dispositivi **non** provati (qui niente scheda video né altoparlanti).
 - Stato: pubblicato su Netlify (progetto `twobuttons-race`, `noindex`), deploy `6b21be92` ready (showroom, otto auto, classifica mondiale).
 - URL: https://twobuttons-race.netlify.app
