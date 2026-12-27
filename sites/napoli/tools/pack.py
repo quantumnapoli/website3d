@@ -1,6 +1,6 @@
 # Impacchetta la scena per il browser: attributi quantizzati, codifica delta, gzip; texture in webp.
 # Coordinate three.js: (x, z, -y). Formato: scene.json descrive ogni colonna dentro geo/<gruppo>.bin (gzip).
-import sys, os, json, gzip, io, numpy as np; sys.path.insert(0, os.path.dirname(__file__))
+import sys, os, math, json, gzip, io, numpy as np; sys.path.insert(0, os.path.dirname(__file__))
 from comune import *; import cv2; from PIL import Image; from concurrent.futures import ThreadPoolExecutor
 out, dst = sys.argv[1], sys.argv[2]; only = sys.argv[3] if len(sys.argv) > 3 else 'all'; SRC = os.path.dirname(out.rstrip('/')) + '/out/'; os.makedirs(dst + '/geo', exist_ok=True); os.makedirs(dst + '/img', exist_ok=True)
 MID = {n: i for i, n in enumerate(['plaster', 'trim', 'woodpaint', 'wood', 'glass', 'metal', 'concrete', 'roof', 'terracotta', 'leaf', 'curtain', 'iron', 'cable', 'road', 'soil', 'room', 'city', 'foliage', 'grip', 'ply', 'cast', 'wheel', 'bolt', 'cloth', 'bird'])}
@@ -27,14 +27,30 @@ def put(bl, P, N, T, U=None, C=None, A=None, M=None, G=None, J=None, W=None, ext
     if extra is not None: e['ao'] = bl.cols(q16(extra[o], 0, 1)[:, None])
     e['idx'] = bl.col(T.astype(np.uint32).ravel()); return e, o
 def gi16(g): return np.clip(np.sqrt(np.clip(g, 0, 8) / 8) * 65535 + .5, 0, 65535).astype(np.uint16)
-def smooth_gi(P, N, T, g, it=3, soglia=.45):   # media sui vicini con normale simile: toglie la grana del bake senza sciogliere le ombre di contatto
+def coperti(d, m, dist=.16):   # vertici con un altro pezzo appoggiato sopra (davanzali, architravi, soglie): un raggio corto lungo la normale lo incontra subito
+    import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
+    if not hasattr(coperti, 'b'):
+        V, F, o = [], [], 0
+        for k in ('trim', 'concrete', 'woodpaint', 'metal', 'plaster'): p, q = d[k + '_P'], d[k + '_T']; c = p[q].mean(1); V.append(p); F.append(q[(c[:, 1] < 135) & (np.abs(c[:, 0]) < 9)] + o); o += len(p)
+        coperti.b = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist())
+    P, N = d[m + '_P'], d[m + '_N']; r = np.zeros(len(P), bool)
+    for i in np.flatnonzero((P[:, 1] < 135) & (np.abs(P[:, 0]) < 8.2)): n = Vector(N[i]); u = n.orthogonal().normalized() * .028; v = n.cross(u); o = Vector(P[i]) + n * .0015; r[i] = sum(coperti.b.ray_cast(o + u * math.cos(k) + v * math.sin(k), n, dist)[0] is not None for k in np.arange(8) * math.pi / 4 + .2) >= 3   # otto raggi in cerchio: prende anche i vertici esattamente sul bordo
+    return r
+def smooth_gi(P, N, T, g, it=3, soglia=.45, cop=None):   # media sui vicini con normale simile: toglie la grana del bake senza sciogliere le ombre di contatto
     from scipy.sparse import coo_matrix; from scipy.spatial import cKDTree
     k = np.round(np.concatenate([P * 2000, N * 6], 1)).astype(np.int64); _, inv = np.unique(k, axis=0, return_inverse=True); inv = inv.ravel(); n = inv.max() + 1; c = np.bincount(inv, minlength=n); G = np.stack([np.bincount(inv, g[:, i], n) / c for i in range(3)], 1); Nm = np.stack([np.bincount(inv, N[:, i], n) / c for i in range(3)], 1); Pm = np.stack([np.bincount(inv, P[:, i], n) / c for i in range(3)], 1)
-    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = inv[E]; E = np.concatenate([E, E[:, ::-1]]); l = np.linalg.norm(Pm[E[:, 0]] - Pm[E[:, 1]], axis=1); w = np.clip((Nm[E[:, 0]] * Nm[E[:, 1]]).sum(1), 0, 1) ** 8 * np.exp(-(l / .30) ** 2); E, w = E[w > .01], w[w > .01]
-    # vertici sepolti sotto cornici, soglie e davanzali: luce zero che annerirebbe il muro visibile accanto. Si riempiono dai vicini, un po' piu' scuri a ogni passo
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = inv[E]; E = np.concatenate([E, E[:, ::-1]]); l = np.linalg.norm(Pm[E[:, 0]] - Pm[E[:, 1]], axis=1); w = np.clip((Nm[E[:, 0]] * Nm[E[:, 1]]).sum(1), 0, 1) ** 8 * np.exp(-(l / .30) ** 2); F, wf = E, np.clip((Nm[E[:, 0]] * Nm[E[:, 1]]).sum(1), 0, 1) ** 8 / (l + .03); E, w = E[w > .01], w[w > .01]
+    # F e wf: tutti gli spigoli, anche i lunghi, per il riempimento. Vertici sepolti sotto cornici, soglie e davanzali: luce zero che annerirebbe il muro visibile accanto. Si riempiono dai vicini, un po' piu' scuri a ogni passo
     buio = G.max(1) < .004
-    for _ in range(4):
-        ok = (~buio).astype(float); A = coo_matrix((w * ok[E[:, 1]], (E[:, 0], E[:, 1])), shape=(n, n)).tocsr(); r = np.asarray(A.sum(1)).ravel(); q = buio & (r > 1e-4); G[q] = (A @ G)[q] / r[q, None] * .82; buio &= ~q
+    if cop is not None:
+        buio |= np.bincount(inv, cop, n) / c > .5
+        for _ in range(3):   # un vertice dieci volte piu' scuro dei vicini e' interrato (sotto il marciapiede, dentro un pezzo), non in ombra
+            ok = ~buio; A = coo_matrix((wf * ok[F[:, 1]], (F[:, 0], F[:, 1])), shape=(n, n)).tocsr(); r = np.asarray(A.sum(1)).ravel(); buio |= (r > 1e-4) & (G.max(1) * np.maximum(r, 1e-9) < .10 * (A @ G.max(1)))
+    for _ in range(9):
+        ok = (~buio).astype(float); A = coo_matrix((wf * ok[F[:, 1]], (F[:, 0], F[:, 1])), shape=(n, n)).tocsr(); r = np.asarray(A.sum(1)).ravel(); q = buio & (r > 1e-4); G[q] = (A @ G)[q] / r[q, None] * .93; buio &= ~q
+    if cop is not None:   # chi non ha vicini illuminati (strisce chiuse fra una fascia e un davanzale) prende i punti piu' vicini della facciata con lo stesso orientamento
+        v = np.flatnonzero(buio & (np.abs(Pm[:, 0]) < 6.75)); ok = np.flatnonzero(~buio & (G.max(1) > .02))
+        if len(v): Q = np.concatenate([Pm, Nm * 3], 1); D, j = cKDTree(Q[ok]).query(Q[v], 6, distance_upper_bound=1.6, workers=-1); m = np.isfinite(D); f = m.any(1); w_ = np.where(m, 1 / (np.where(m, D, 1.) + .05), 0); G[v[f]] = (G[ok[np.where(m, j, 0)]] * w_[..., None]).sum(1)[f] / w_.sum(1)[f, None] * .72
     for _ in range(it):
         L = np.log(G.mean(1) + .01); ww = w * np.exp(-((L[E[:, 0]] - L[E[:, 1]]) / soglia) ** 2); A = coo_matrix((ww, (E[:, 0], E[:, 1])), shape=(n, n)).tocsr(); s = np.asarray(A.sum(1)).ravel(); G = (G + A @ G) / (1 + s)[:, None]
     return G[inv]
@@ -49,7 +65,7 @@ def G_(k, n): return spento(gi[k], .72) if k in gi and k[:4] == 'inst' and len(g
 if only in ('all', 'geo'):
     d = np.load(out + '/street.npz'); L = {k: [] for k in 'PNUTCAMG'}; off = 0
     for m in sorted({k[:-2] for k in d.files}):
-        P = d[m + '_P']; T = d[m + '_T']; N = d[m + '_N']; g = G_('street__' + m, len(P)); g = (media_foglie(P, T, g) if m == 'leaf' else smooth_gi(P, N, T, g)) if 'street__' + m in gi else g
+        P = d[m + '_P']; T = d[m + '_T']; N = d[m + '_N']; g = G_('street__' + m, len(P)); g = (media_foglie(P, T, g) if m == 'leaf' else smooth_gi(P, N, T, g, cop=coperti(d, m) if m in ('plaster', 'trim') else np.zeros(len(P)) if m == 'concrete' else None)) if 'street__' + m in gi else g
         U, C, A = d[m + '_U'], d[m + '_C'], d[m + '_A']
         if m == 'concrete':                                         # gonna sotto il bordo del marciapiede: chiude la fessura sopra lo smusso del cordolo
             for sg in (-1, 1):

@@ -114,7 +114,7 @@ def door(a, b, w, h, style, tint, fan=.42):
         if i: B.box('trim', [x - .011, fb, z0 + .03], [x + .011, ft, z0 + .06], .003, (1, 1, 1), T)
         P = np.array([[x, fb, z0 + .045], [x + q, fb, z0 + .045], [x + q, ft, z0 + .045], [x, ft, z0 + .045]]); t = rng.normal(0, .008, 2)
         B.add('glass', P, np.tile([t[0], t[1], 1], (4, 1)), P[:, :2], [[0, 1, 2], [0, 2, 3]], (1, 1, 1), rng.random())
-    B.grid('room', [a - .1, b, z0 - .5], [w + .2, 0, 0], [0, h, 0], 1, 1, (.03, .025, .02))
+    B.grid('room', [a - .35, b, z0 - .5], [w + .7, 0, 0], [0, h + .3, 0], 1, 1, (.03, .025, .02))
     leaves = 2 if w > 1.05 else 1; lw = (w - 2 * f) / leaves; zf = z0 + .055
     for i in range(leaves):
         x = a + f + lw * i + .003; W = lw - .006; st = .10 if leaves == 2 else .12
@@ -206,15 +206,15 @@ def portone(a, b, w, h, st, tint):
         for q in (0, W - .13): B.box('woodpaint', [x + q, b + .01, z + .03], [x + q + .13, b + H, z + .066], .006, (1, 8, 1), c)
         for y0, y1 in ((.13, .33), (.43, .62), (.70, .95)): B.box('woodpaint', [x + .19, b + H * y0 + .06, z + .02], [x + W - .19, b + H * y1 - .06, z + .055], .02, (2, 2, 1), c * 1.04)
         B.lathe('metal', [[.0001, 0], [.045, .006], [.05, .02], [.03, .035], [.0001, .04]], (x + (W - .07 if i == 0 else .07), b + 1.15, z + .066), 14, srgb('#8d6d35')); 
-    B.grid('room', [a, ys, -d - .05], [w, 0, 0], [0, r, 0], 1, 1, (.025, .022, .02))
+    B.grid('room', [a - .3, ys - .1, -d - .05], [w + .6, 0, 0], [0, r + .4, 0], 1, 1, (.025, .022, .02))
     for u in np.linspace(0, np.pi, 10)[1:-1]: B.tube('iron', [[xm + .28 * np.cos(u), ys + .07 + .28 * np.sin(u), z + .05], [xm + (r - .01) * np.cos(u), ys + (r - .01) * np.sin(u), z + .05]], .011, 6, (.03, .03, .03))
     for q in (.28, r * .66): u = np.linspace(0, np.pi, 15); B.tube('iron', np.stack([xm + q * np.cos(u), ys + .06 + q * np.sin(u), 0 * u + z + .05], 1), .012, 6, (.03, .03, .03))
-    B.box('metal', [a - m - .42, b + 1.35, 0], [a - m - .22, b + 1.70, .03], .006, tint=srgb('#9a8a5a'))            # citofono
+    B.box('metal', [a - m - .42, b + 1.35, 0], [a - m - .22, b + 1.70, .058], .006, tint=srgb('#9a8a5a'))            # citofono
 def saracinesca(a, b, w, h, st, tint, su=0.):
     d = .16; spalletta(a, b, w, h, d, tint * .9); c = st['ferro']; y0 = b + h * su; n = int((b + h - y0) / .085)
     if su > .05: B.grid('room', [a, b, -d - 1.2], [w, 0, 0], [0, h, 0], 1, 1, (.05, .04, .03)); B.grid('room', [a, b, -d], [w, 0, 0], [0, 0, -1.2], 1, 1, (.10, .09, .08)); [B.grid('room', p, U, [0, h, 0], 1, 1, (.09, .075, .06)) for p, U in (([a, b, -d - 1.2], [0, 0, 1.2]), ([a + w, b, -d], [0, 0, -1.2]))]
     p = np.array([[0, 0], [.018, .018], [.024, .042], [.018, .066], [0, .084]]); q = np.concatenate([p + [-d + .03, y0 + i * .085] for i in range(n)]); s = np.linspace(a + .02, a + w - .02, 7); X, I = np.meshgrid(s, np.arange(len(q))); P = np.stack([X, q[I, 1], q[I, 0]], -1).reshape(-1, 3); g = np.tile(np.array([-.75, -.4, 0, .4, .75]), n); N = np.stack([0 * X, np.sin(g)[I], np.cos(g)[I]], -1).reshape(-1, 3)
-    B.add('iron', P, N, P[:, :2] * .5, gridtris(6, len(q) - 1), c); B.box('iron', [a + .02, y0 - .07, -d + .01], [a + w - .02, y0 + .01, -d + .07], .006, (4, 1, 1), c * .8); [B.box('iron', [x, b, -d + .0], [x + .045, b + h, -d + .10], .004, (1, 5, 1), c * .7) for x in (a, a + w - .045)]
+    B.add('iron', P, N, P[:, :2] * .5, gridtris(6, len(q) - 1), c, 1.); B.box('iron', [a, y0 + n * .085 - .012, -d - .02], [a + w, b + h + .004, -d + .075], .004, (4, 1, 1), c * .75); B.box('iron', [a + .02, y0 - .07, -d + .01], [a + w - .02, y0 + .01, -d + .07], .006, (4, 1, 1), c * .8); [B.box('iron', [x, b, -d + .0], [x + .045, b + h, -d + .10], .004, (1, 5, 1), c * .7) for x in (a, a + w - .045)]
 def grata(a, b, w, h):
     n = int(w / .13); [B.tube('iron', [[a + w * i / n, b, .05], [a + w * i / n, b + h, .05]], .009, 6, (.03, .032, .03)) for i in range(n + 1)]; [B.tube('iron', [[a - .04, b + h * q, .05], [a + w + .04, b + h * q, .05]], .010, 6, (.03, .032, .03)) for q in (.04, .35, .66, .96)]
 def lanterna(a, b, s=1.):

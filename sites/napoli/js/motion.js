@@ -43,7 +43,7 @@ export class Path {
   /** Camera in coordinate three (y su, -z avanti) */
   cam(t) {
     const C = this.C, r = this.rider(t), x = this.g(C.x, t), y = this.g(C.y, t), rg = roughAt(y), k = (.30 + .95 * rg) * mix(.55, 1.1, clamp((r.v - 3) / 6)), a = t * (5.5 + r.v * .35), b = t * (11 + r.v * .8);
-    const px = x + k * (.0075 * noise(a, 1) + .0028 * noise(b, 2)), pz = this.g(C.z, t) + 1.78 + .07 * noise(t * .5, 8) - .12 * ss(8, 13, t) + k * (.0095 * noise(a * 1.1, 3) + .0042 * noise(b * 1.13, 4)); const pit = -.158 + .010 * noise(t * .45, 9) + k * (.0034 * noise(a * .9, 5) + .0012 * noise(b, 6)), yaw = this.g(C.yaw, t) + k * (.0026 * noise(a * .85, 7) + .0009 * noise(b * 1.2, 10)), roll = this.g(C.roll, t) + .006 * noise(t * .6, 11) + k * (.0042 * noise(a * .8, 12) + .0012 * noise(b * .9, 13));
+    const px = x + k * (.0075 * noise(a, 1) + .0028 * noise(b, 2)), pz = this.g(C.z, t) + 1.78 + .07 * noise(t * .5, 8) - .12 * ss(8, 13, t) + k * (.0095 * noise(a * 1.1, 3) + .0042 * noise(b * 1.13, 4)); const pit = -.168 + .010 * noise(t * .45, 9) + k * (.0034 * noise(a * .9, 5) + .0012 * noise(b, 6)), yaw = this.g(C.yaw, t) + k * (.0026 * noise(a * .85, 7) + .0009 * noise(b * 1.2, 10)), roll = this.g(C.roll, t) + .006 * noise(t * .6, 11) + k * (.0042 * noise(a * .8, 12) + .0012 * noise(b * .9, 13));
     return { pos: new V3(px, pz, -y), quat: new Q().setFromEuler(new Euler(pit, -yaw, -roll, 'YXZ')) };
   }
 }
