@@ -1333,11 +1333,11 @@
       "name": "TEATRO CORVINO",
       "sector": "culture",
       "category": "teatro · concept",
-      "concept": "Tira il sipario di velluto e le scenografie cambiano davanti a te, una per spettacolo. Poi scegli la poltrona e guardi il palco da lì.",
+      "concept": "Un teatro: tiri il sipario con la mano, cerchi gli spettacoli con l'occhio di bue e le scene cambiano a vista sul palco. Poi scegli la poltrona e vedi da lì.",
       "colors": {
-        "bg": "#1c2fe0",
-        "fg": "#ffc1dc",
-        "accent": "#ffcf2e"
+        "bg": "#070729",
+        "fg": "#efe3cc",
+        "accent": "#f5b13a"
       },
       "netlify": "teatrocorvino-concept",
       "status": "live",

@@ -1,167 +1,159 @@
-// TEATRO CORVINO — regia. Lo scroll apre il sipario, cambia le scene a vista, porta in platea e alla fine richiude.
-import { gsap, ScrollTrigger, smoothScroll, isMobile, finePointer, reducedMotion, clamp, lerp, span, ease } from './_shared/engine/flat/index.js';
-import { SPETTACOLI } from './dati.js';
-import { FILE } from './posti.js';
+// Teatro Corvino, la regia: sipario, buio, cinque scene, intervallo, uscita. Il palco (palco.js) resta fermo e la pagina gli passa davanti.
+import { gsap, ScrollTrigger, ridotto, telefono, dito, clamp, lerp, tratto, dolce, segui, ciclo, scorri, vaiA, trascina, quandoVicino, mentreVisibile, avvia, Sequenza } from './_shared/engine/film/index.js';
+import { creaPalco } from './palco.js';
+import { creaPosto } from './posto.js';
 
-const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], root = document.documentElement, params = new URLSearchParams(location.search);
-const INSCENA = SPETTACOLI.slice(0, 4), TERRA = ['#ff9ac4', '#ff3f86', '#ffcf2e', '#12784c'], CORDA = ['#ff8a3c', '#17b3b0', '#ffcf2e', '#a78bff'];
-let lenis = null, S = null, carnet = new Set(), postoTxt = '';
-const vaiA = (y, d = 1.4) => { if (lenis) setTimeout(() => lenis.scrollTo(y, { duration: d, easing: (x) => (x < 0.5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2), force: true }), 50); else scrollTo(0, typeof y === 'number' ? y : y.getBoundingClientRect().top + scrollY); };
+const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)], H = document.documentElement;
+const lenis = scorri({ lerp: 0.12 }), palcoBox = $('.palco'), P = creaPalco($('#palco')), viva = P.q.ok; if (!viva) H.classList.remove('viva');
+history.scrollRestoration = 'manual';
 
-/* ---------- contenuti ---------- */
-INSCENA.forEach((s, i) => {
-  const d = document.createElement('article'); d.className = 'cartello' + (i === 3 ? ' chiaro' : ''); d.style.cssText = `--tc:${i === 3 ? '#fff' : '#1a0b2e'};--fc:${TERRA[i]};--foto:url(media/scena-${s.id}.webp)`;
-  const p = s.titolo.split(' '), taglio = p.length > 3 ? Math.ceil(p.length / 2) : p.length - 1, righe = [p.slice(0, taglio).join(' '), p.slice(taglio).join(' ')];
-  d.innerHTML = `<div><h2 aria-label="${s.titolo}">${righe.map((r) => `<span class="r" aria-hidden="true"><span>${r}</span></span>`).join('')}</h2></div><div class="txt"><p class="gen">${s.genere}, ${s.chi}</p><p>${s.testo}</p><p class="q">${s.quando[0].toUpperCase() + s.quando.slice(1)}</p></div><a class="ovale" href="#posto" data-show="${i}">Scegli il posto</a>`;
-  $('#cartelli').append(d);
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'tiro'; b.style.setProperty('--c', CORDA[i]); b.setAttribute('aria-label', `Tira la corda: ${s.titolo}`); b.innerHTML = `<i></i><span>${s.titolo}</span>`; $('#tiri').append(b);
-  const o = document.createElement('button'); o.type = 'button'; o.setAttribute('aria-label', s.titolo); o.setAttribute('aria-pressed', String(i === 2)); o.style.setProperty('--c', CORDA[i]); o.innerHTML = '<i></i>'; $('#inscena').append(o);
-  const im = new Image(480, 270); im.alt = ''; im.loading = 'lazy'; im.dataset.id = s.id; im.src = `media/scena-${s.id}.webp`; $('#spia').append(im);
-});
-SPETTACOLI.forEach((s) => {
-  const li = document.createElement('li'); li.className = 'riga'; li.dataset.g = s.genere; li.dataset.id = s.id; li.style.setProperty('--c', s.c);
-  li.innerHTML = `<button type="button"><span class="d"><b>${s.g}${s.a ? `–${s.a}` : ''}</b> <small>${s.m}</small></span><span class="n">${s.titolo}</span><span class="g">${s.genere}</span><span class="x">${s.durata}</span><span class="v"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M2 10h21m-7-7 7 7-7 7"/></svg></span><span class="sr-only">Scegli il posto</span></button>`;
-  $('#righe').append(li);
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = s.titolo; b.dataset.id = s.id; b.style.setProperty('--c', s.c === '#ff5a2a' ? '#ffb08a' : s.c); b.setAttribute('aria-pressed', 'false'); $('#titoli').append(b);
-});
-
-/* ---------- stagione: filtri ---------- */
-$$('#filtri button').forEach((b) => b.addEventListener('click', () => {
-  $$('#filtri button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); const f = b.dataset.f, righe = $$('.riga');
-  righe.forEach((r) => { const su = !f || r.dataset.g === f; if (reducedMotion) { r.hidden = !su; return; } gsap.killTweensOf(r); if (su) { r.hidden = false; gsap.to(r, { height: 'auto', opacity: 1, duration: 0.5, ease: 'power3.out' }); } else gsap.to(r, { height: 0, opacity: 0, duration: 0.45, ease: 'power3.inOut', onComplete: () => { r.hidden = true; } }); });
-  setTimeout(() => ScrollTrigger.refresh(), 560);
-}));
-$$('.riga').forEach((r) => {
-  const i = INSCENA.findIndex((s) => s.id === r.dataset.id); r.querySelector('button').addEventListener('click', () => { if (i >= 0) mettiInScena(i); vaiPosto(); });
-  if (!finePointer || i < 0 || reducedMotion) return; const spia = $('#spia');
-  r.addEventListener('pointerenter', () => { spia.classList.add('su'); [...spia.children].forEach((m) => m.classList.toggle('su', m.dataset.id === r.dataset.id)); }); r.addEventListener('pointerleave', () => spia.classList.remove('su'));
-});
-
-/* ---------- pianta ---------- */
-const mappa = $('#mappa'), U = 24, VY = 0.66, giù = (z, gal) => (z - 3.6) * U * VY + 44 + (gal ? 46 : 0), SEL = { f: 5, p: 8 }; let mostra = 2, cerchi = [];
-{ let h = `<svg viewBox="-246 0 492 354" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="palcoS" d="M-190 6H190V24Q0 44-190 24Z"/><text x="0" y="24">Palco</text>`;
-  FILE.forEach((f, a) => { const m = f.posti[f.posti.length - 1]; h += `<text class="i" x="${m[0] * U + 20}" y="${giù(m[2], f.gal) + 5}">${f.lettera}</text>`; f.posti.forEach(([x, , z], b) => { h += `<circle data-a="${a}" data-b="${b}" cx="${(x * U).toFixed(1)}" cy="${giù(z, f.gal).toFixed(1)}" r="6"/>`; }); });
-  mappa.innerHTML = `${h}<text class="i" x="0" y="266">Galleria</text></svg>`; cerchi = FILE.map((_, a) => [...mappa.querySelectorAll(`[data-a="${a}"]`)]); }
-function scegli(f, p, subito) {
-  f = clamp(f, 0, FILE.length - 1); p = clamp(p, 0, FILE[f].posti.length - 1); cerchi[SEL.f][SEL.p]?.classList.remove('scelto'); cerchi[SEL.f][SEL.p]?.setAttribute('r', 6); SEL.f = f; SEL.p = p; const c = cerchi[f][p]; c.classList.add('scelto'); c.setAttribute('r', 11);
-  const F = FILE[f], [x, y, z] = F.posti[p], m = Math.round(Math.hypot(x, z - 2)), lato = Math.abs(x) < 2.6 ? 'vista centrale' : `vista da ${x < 0 ? 'sinistra' : 'destra'}`; postoTxt = `${F.gal ? 'Galleria' : 'Platea'}, fila ${F.lettera}, posto ${p + 1}`; $('#dove').textContent = `${postoTxt}. A circa ${m} metri dal palco, ${lato}.`;
-  if (S) { S.st.meta = { x, y, z }; if (subito) S.st.posto = { x, y, z }; }
+/* ---------- camera e misure ---------- */
+const RT = P.RT, atti = $$('.scena-n'), Y = {}; let W, A, stretto, scena = [0.5, 0.45, 0.9], apertura = [0.5, 0.45, 0.9];
+const orlo = (c) => c[1] + 0.452 * c[2];
+function misura() {
+  const r = palcoBox.getBoundingClientRect(); W = r.width || innerWidth; A = r.height || innerHeight; stretto = W <= 760 || W / A <= 21 / 20;
+  if (stretto) { const alto = Math.min(W >= 700 ? 0.6 : 0.56, W / 0.47 / RT / A); scena = [0.5, 58 / A + alto / 2, alto]; const h = 0.765 / 0.683; apertura = [0.5, 0.752 - 0.393 * h, h]; }
+  else { const largo = W / A / RT, alto = Math.min(largo, 1.12); scena = [0.5, Math.min(0.845 - 0.44 * alto, alto / 2), alto]; apertura = scena; }
+  H.style.setProperty('--orlo', `${(orlo(scena) * A).toFixed(1)}px`); H.style.setProperty('--orlo0', `${((apertura[1] + 0.462 * apertura[2]) * A).toFixed(1)}px`); const c = apertura, pw = c[2] * A * RT; for (const [k, v] of [['px', c[0] * W - pw / 2], ['py', (c[1] - c[2] / 2) * A], ['pw', pw]]) H.style.setProperty('--' + k, v.toFixed(1) + 'px');
+  H.style.setProperty('--dy', `${((stretto ? 0.36 : scena[1] + (0.545 - 0.5) * scena[2]) * 100).toFixed(1)}%`);
+  H.style.setProperty('--dy1', `${((scena[1] + 0.045 * scena[2]) * 100).toFixed(1)}%`);
+  $$('main > section').forEach((s) => { Y[s.id] = s.offsetTop; }); Y.fine = H.scrollHeight - innerHeight; dipingi(true);
 }
-{ const punta = (e) => { const s = mappa.firstChild, m = s.getScreenCTM(); if (!m) return; const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); let best = 1e9, bf = 0, bp = 0; FILE.forEach((f, a) => f.posti.forEach(([x, , z], b) => { const d = (x * U - q.x) ** 2 + (giù(z, f.gal) - q.y) ** 2; if (d < best) { best = d; bf = a; bp = b; } })); if (best < 1600 && (bf !== SEL.f || bp !== SEL.p)) scegli(bf, bp); };
-  let premuto = false, bloccato = false; mappa.addEventListener('pointerdown', (e) => { premuto = true; bloccato = true; mappa.setPointerCapture(e.pointerId); punta(e); }); mappa.addEventListener('pointermove', (e) => { if (premuto || (e.pointerType === 'mouse' && !bloccato)) punta(e); }); for (const n of ['pointerup', 'pointercancel']) mappa.addEventListener(n, () => { premuto = false; }); mappa.addEventListener('pointerleave', () => { if (!premuto) bloccato = false; });
-  mappa.addEventListener('keydown', (e) => { const k = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (!k) return; e.preventDefault(); const f = clamp(SEL.f + k[0], 0, FILE.length - 1); scegli(f, k[0] ? Math.round((SEL.p / (FILE[SEL.f].posti.length - 1)) * (FILE[f].posti.length - 1)) : SEL.p + k[1]); }); }
-function mettiInScena(i) { mostra = i; $$('#inscena button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $('.posto__fissa').src = root.classList.contains('fermo') ? `media/scena-${INSCENA[i].id}.webp` : 'media/sala.webp'; }
-$$('#inscena button').forEach((b, i) => b.addEventListener('click', () => mettiInScena(i)));
-function vaiPosto() { const p = $('#posto'); vaiA(p.offsetTop + (root.classList.contains('fermo') ? 0 : innerHeight * 1.25), 2); }
-document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#posto"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (a.dataset.show) mettiInScena(+a.dataset.show); chiudiMenu(); vaiPosto(); }, true);
-scegli(5, 8);
 
-/* ---------- abbonamento: i biglietti si aprono a ventaglio ---------- */
-function ventaglio(nuovo) {
-  const v = $('#ventaglio'), ids = SPETTACOLI.filter((s) => carnet.has(s.id)); [...v.children].forEach((b) => { if (!carnet.has(b.dataset.id) && !b.fuori) { b.fuori = true; if (reducedMotion) b.remove(); else gsap.to(b, { y: 500, rotation: '+=30', opacity: 0, duration: 0.6, ease: 'power2.in', onComplete: () => b.remove() }); } });
-  ids.forEach((s, i) => { let b = [...v.children].find((x) => x.dataset.id === s.id && !x.fuori); const n = ids.length, passo = Math.min(22, 84 / Math.max(1, n - 1)), r = (i - (n - 1) / 2) * passo; if (!b) { b = document.createElement('div'); b.className = 'biglietto'; b.dataset.id = s.id; b.style.setProperty('--c', s.c); b.innerHTML = `<span>${s.titolo}</span><small>${s.g}${s.a ? `–${s.a}` : ''} ${s.m}</small>`; v.append(b); if (!reducedMotion) gsap.set(b, { y: -innerHeight * 0.7, rotation: r - 40 }); } b.style.zIndex = i + 1; if (reducedMotion) gsap.set(b, { rotation: r }); else gsap.to(b, { y: s.id === nuovo ? 0 : 0, rotation: r, opacity: 1, duration: 0.9, ease: 'back.out(1.3)', overwrite: true }); });
-  const n = ids.length, sera = n === 1 ? 'uno spettacolo' : `${n} spettacoli`; $('#formula').textContent = !n ? 'Il carnet è vuoto: scegli il primo spettacolo.' : n < 3 ? `Hai scelto ${sera}. ${n === 2 ? 'Ne manca uno' : 'Ne mancano due'} per il carnet.` : n < SPETTACOLI.length ? `Carnet da ${n}: ${postoTxt[0].toLowerCase() + postoTxt.slice(1)}, per tutte le sere.` : `Tutta la stagione: ${postoTxt[0].toLowerCase() + postoTxt.slice(1)} è tuo fino a maggio.`;
+/* ---------- il testo dipinto sul velluto ---------- */
+const PAROLE = { cima: $('#cima .dipinto'), pausa: $('.pausa .dipinto'), uscita: $('#uscita .dipinto') }; let quale = '';
+function dipingi(forza, nome = quale || 'cima') {
+  if (!viva || (nome === quale && !forza)) return; quale = nome; const c = P.scritta, d = Math.min(devicePixelRatio || 1, 1.5); c.width = Math.round(W * d); c.height = Math.round(A * d); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  const box = palcoBox.getBoundingClientRect(); for (const s of $$('span', PAROLE[nome])) { const r = s.getBoundingClientRect(), f = parseFloat(getComputedStyle(s).fontSize); x.font = `850 ultra-condensed ${f * d}px Anybody`; const m = x.measureText(s.textContent), k = Math.min(1.2, r.width / (m.width / d)); x.save(); x.translate((r.left - box.left + r.width / 2) * d, (r.top - box.top + r.height / 2 + f * 0.35) * d); x.scale(k, 1); x.fillText(s.textContent, 0, 0); x.restore(); }
+  P.testo();
 }
-$$('#titoli button').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.id, su = !carnet.has(id); su ? carnet.add(id) : carnet.delete(id); b.setAttribute('aria-pressed', String(su)); ventaglio(su ? id : null); }));
-const dentroCarnet = (id) => { if (carnet.has(id)) return; carnet.add(id); $(`#titoli [data-id="${id}"]`).setAttribute('aria-pressed', 'true'); };
-$('#tieni').addEventListener('click', () => { dentroCarnet(INSCENA[mostra].id); ventaglio(INSCENA[mostra].id); });
 
-/* ---------- menu e modulo ---------- */
-const bMenu = $('#apriMenu'); function chiudiMenu() { root.classList.remove('menu-aperto'); bMenu.setAttribute('aria-expanded', 'false'); bMenu.textContent = 'Menu'; }
-bMenu.addEventListener('click', () => { const su = root.classList.toggle('menu-aperto'); bMenu.setAttribute('aria-expanded', String(su)); bMenu.textContent = su ? 'Chiudi' : 'Menu'; }); $$('#menu a').forEach((a) => a.addEventListener('click', chiudiMenu)); addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudiMenu(); });
-$('#modulo').addEventListener('submit', (e) => { e.preventDefault(); const f = e.target; let primo = null; [...f.elements].forEach((c) => { if (!c.name) return; const ok = c.checkValidity(); c.setAttribute('aria-invalid', String(!ok)); if (!ok && !primo) primo = c; }); $('#esito').textContent = primo ? 'Manca qualcosa: controlla i campi segnati in giallo.' : 'Fatto. È una prova: il messaggio non è stato spedito.'; primo?.focus(); });
-addEventListener('pointermove', (e) => { const o = e.target.closest?.('.ovale'); if (o) { const r = o.getBoundingClientRect(); o.style.setProperty('--ox', `${((e.clientX - r.left) / r.width) * 100}%`); o.style.setProperty('--oy', `${((e.clientY - r.top) / r.height) * 100}%`); } }, { passive: true });
+/* ---------- sipario: lo tira la mano ---------- */
+const S = P.stato, st = { mano: 0, a: 0, preso: false, provato: false, sbircio: 0, buio: 0, pos: 0, meta: 0, verso: 1 }; let riga = $('#cima .riga');
+const righe = $$('.riga'), rCima = $('#cima .riga'), rLuce = $('#luce .riga'), rPausa = $('.pausa'), rUscita = $('#uscita .riga');
+const foto = (x, y, c = P.inq) => [(x / W - c[0]) * (W / A / RT) / c[2] + 0.5, (y / A - c[1]) / c[2] + 0.5];
+let presa = null;
+trascina($('#cima .presa'), {
+  inizio: ({ x, y }) => { const [u, v] = foto(x, y); st.provato = st.preso = true; const lato = u < 0.4985 ? 0 : 1; presa = { lato, v: clamp(v, 0.25, 0.88), da: st.a, x0: x, bordo: P.bordi(clamp(v, 0.25, 0.88), Math.max(st.a, 0.05))[lato] }; P.tocca(u, lato ? 0.5 : -0.5); },
+  muovi: ({ x, dx, tx, tasto }) => { if (tasto || !presa) return; const fuori = presa.lato ? tx : -tx, [u] = foto(x, 0); P.tocca(u, clamp(dx / 14, -1.5, 1.5));
+    if (stretto) st.mano = clamp(presa.da + fuori / (W * 0.62)); else { const m = presa.bordo + (tx / W) * (W / A / RT) / P.inq[2]; st.mano = clamp(fuori <= 0 && presa.da < 0.05 ? Math.min(0.05, -fuori / 4000) : P.apertura(m, presa.v, presa.lato)); } },
+  fine: ({ vx }) => { if (!presa) return; const via = (presa.lato ? vx : -vx) > 0.45; st.preso = false; if (st.mano > 0.3 || (via && st.mano > 0.06)) apri(); else { st.mano = 0; P.soffio(1); } presa = null; },
+});
+function apri() { st.provato = true; if (ridotto) { salta(); return; } st.preso = false; st.andando = true; gsap.to(st, { mano: 1, duration: lerp(2.3, 1, st.a), ease: 'power2.inOut', overwrite: true, onComplete: salta }); }
+/** Aperto a mano: la pagina passa alla quota del palco aperto senza che si veda, cosi' scorrimento e sipario sono d'accordo. */
+function salta() { st.andando = false; if (scrollY < Y.luce) { lenis ? lenis.scrollTo(Y.luce, { immediate: true, force: true }) : scrollTo({ top: Y.luce, behavior: 'instant' }); } st.mano = 0; st.a = Math.max(st.a, 1); }
+$('.tira').addEventListener('click', apri);
+addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || riga !== rCima || st.preso) return; const [u, v] = foto(e.clientX, e.clientY); if (v > 0.2 && v < 0.9 && u > 0.09 && u < 0.91) P.tocca(u, clamp(e.movementX / 26, -1, 1) * tratto(v, 0.2, 0.7)); }, { passive: true });
 
-/* ---------- corde: fotogrammi della ripresa ---------- */
-function corde() {
-  const cv = $('#corde'), cx = cv.getContext('2d'), N = 56, dir = `media/corde/${isMobile ? 'p' : 'g'}/`, im = new Array(N); let att = -1, partita = false, W = 0, H = 0;
-  const carica = () => { if (partita) return; partita = true; const ord = [0]; for (const [a, p] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let k = a; k < N; k += p) if (k) ord.push(k); let j = 0; const uno = () => { if (j >= ord.length) return; const k = ord[j++], m = new Image(); m.onload = () => { im[k] = m; att = -1; F.disegna(F.p); uno(); }; m.onerror = uno; m.src = `${dir}${String(k).padStart(3, '0')}.webp`; }; for (let i = 0; i < 5; i++) uno(); };
-  const F = { p: 0, carica, misura() { W = cv.clientWidth; H = cv.clientHeight; const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * d; cv.height = H * d; att = -1; }, disegna(p) { F.p = p; const f = p * (N - 1); if (Math.abs(f - att) < 0.02) return; let a = Math.floor(f); const cerca = (k) => { for (let e = 0; e < N; e++) { if (im[k - e]) return im[k - e]; if (im[k + e]) return im[k + e]; } }; const A = cerca(a); if (!A) return; att = f; const s = Math.max(cv.width / A.width, cv.height / A.height), w = A.width * s, h = A.height * s, x = (cv.width - w) / 2, y = (cv.height - h) / 2; cx.globalAlpha = 1; cx.drawImage(A, x, y, w, h); const B = im[a + 1]; if (B && im[a]) { cx.globalAlpha = f - a; cx.drawImage(B, x, y, w, h); } } };
-  F.misura(); return F;
+/* ---------- il seguipersona ---------- */
+const CHI = [
+  { x: 0.514, y: 0.7, r: 0.165, scena: 'piove', genere: 'prosa', t: 'Prosa, dal 12 ottobre' }, { x: 0.318, y: 0.69, r: 0.175, scena: 'mare', genere: 'bambini', t: 'Per bambini, 14 e 15 febbraio' }, { x: 0.405, y: 0.4, r: 0.17, scena: 'fili', genere: 'danza', t: 'Danza, dal 20 marzo' },
+  { x: 0.632, y: 0.42, r: 0.16, scena: 'bosco', genere: 'bambini', t: 'Per bambini, 8 e 9 novembre' }, { x: 0.678, y: 0.775, r: 0.165, scena: 'qualcuno', genere: 'prosa', t: 'Prosa, dal 17 gennaio' }];
+const L = { x: 0.62, y: 0.55, r: 0.15, vx: 0, vy: 0, mx: 0.62, my: 0.55, suo: false, giro: -1, attesa: 1.1, fermo: 9 }; let trovato = null; if (ridotto) L.attesa = 0;
+const titolo = $('.trovato h2'), chi = $('.trovato .chi'), generi = $$('[data-genere]'); if (viva) titolo.textContent = 'Cerca con la luce.';
+const punta = (e) => { if (riga !== rLuce) return; const [u, v] = foto(e.clientX, e.clientY); L.mx = clamp(u, 0.1, 0.9); L.my = clamp(v, 0.22, 0.92); L.suo = true; L.fermo = 0; };
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.target.closest?.('.trovato, .fianco, .testa')) punta(e); }, { passive: true });
+trascina($('#luce .presa'), { inizio: ({ e }) => punta(e), muovi: ({ e, tasto }) => { if (!tasto) punta(e); } });
+const verso = (i) => { const c = CHI[i]; L.mx = c.x; L.my = c.y; L.giro = i; };
+generi.forEach((b) => b.addEventListener('click', () => { const di = CHI.map((c, i) => i).filter((i) => CHI[i].genere === b.dataset.genere), k = di.indexOf(CHI.indexOf(trovato)); L.suo = true; L.fermo = 0; verso(di[(k + 1) % di.length]); }));
+function luce(dt) {
+  if (!L.suo && riga === rLuce) { L.attesa -= dt; if (L.attesa < 0) { verso((L.giro + 1) % CHI.length); L.attesa = ridotto ? 1e9 : 3.4; } } else if (L.suo) { L.fermo += dt; if (L.fermo > 14) { L.suo = false; L.attesa = 0; } }
+  let mx = L.mx, my = L.my; let m = null, d = 0.13; for (const c of CHI) { const e = Math.hypot((mx - c.x) * RT, my - c.y); if (e < d) { d = e; m = c; } }
+  if (ridotto) { L.x = mx; L.y = my; } else for (let k = 0, n = Math.ceil(dt / 0.01); k < n; k++) { const h = dt / n, F = L.suo ? 95 : 16, D = L.suo ? 15 : 7; L.vx += ((mx - L.x) * F - L.vx * D) * h; L.vy += ((my - L.y) * F - L.vy * D) * h; L.x += L.vx * h; L.y += L.vy * h; }
+  L.r = segui(L.r, m ? m.r : 0.14, 6, dt);
+  if (riga === rLuce && Math.hypot((L.x - L.mx) * RT, L.y - L.my) < 0.07 && m !== trovato) { trovato = m; cambia(m); }
 }
+function cambia(c) {
+  const nuovo = c ? $(`#${c.scena} h2`).textContent : 'Cerca con la luce.'; generi.forEach((b) => b.setAttribute('aria-pressed', !!c && c.genere === b.dataset.genere));
+  const metti = () => { titolo.textContent = nuovo; chi.hidden = !c; if (c) { chi.firstElementChild.textContent = 'Fammi vedere'; chi.firstElementChild.href = '#' + c.scena; chi.lastElementChild.textContent = c.t; } };
+  if (ridotto) return metti(); gsap.killTweensOf([titolo, chi]); gsap.timeline().to([titolo, chi], { yPercent: 0, y: 26, opacity: 0, duration: 0.16, ease: 'power2.in', onComplete: metti }).fromTo([titolo, chi], { y: 40, opacity: 1, clipPath: 'inset(0 0 100% 0)' }, { y: 0, clipPath: 'inset(-10% -5% -20% 0)', duration: 0.5, ease: 'expo.out', stagger: 0.05 });
+}
+
+/* ---------- la serata, legata allo scorrimento ---------- */
+const FERMA = 0.8; let fermoDa = 0, yPrima = 0, coperto = false;
+function serata(dt, t) {
+  const y = scrollY, h = innerHeight; if (Math.abs(y - yPrima) > 0.5) { st.verso = y > yPrima ? 1 : -1; fermoDa = 0; } else fermoDa += dt; yPrima = y;
+  // coperto dalle sezioni piene: si spegne tutto
+  const c = y > Y.foyer + 4 && y < Y.uscita - h - 4; if (c !== coperto) { coperto = c; P.q.spento = c; palcoBox.style.visibility = c ? 'hidden' : ''; if (!c) P.q.sporco = true; } if (c) { mostra(null); return; }
+  const uscita = y > Y.foyer + 2;
+  let ap, casa = 1, amb = 0.03, riv = 0, faroW = 0, cam = 1, r = null; P.inq = scena;
+  if (uscita) { ap = 1 - tratto(y, Y.uscita - 0.1 * h, Y.uscita + 0.85 * h); riv = 2; casa = lerp(0.95, 0.74, 1 - ap); S.pos = -1; r = ap < 0.93 ? rUscita : null; if (ap < 0.9) dipingi(false, 'uscita'); }
+  else {
+    const aScroll = tratto(y, 0.05 * h, Y.luce - 0.2 * h);
+    if (!st.provato && y < 4 && !ridotto) { st.sbircio += dt; const k = (st.sbircio - 1.8) % 6; st.sb = k > 0 && k < 2.6 ? 0.15 * Math.sin(Math.PI * dolce(k / 2.6)) : 0; if (k > 0 && k < 0.05) P.soffio(1.4); } else st.sb = 0;
+    const meta = Math.max(aScroll, st.mano, st.sb || 0); st.a = ridotto ? Math.round(meta) : segui(st.a, meta, st.preso || st.andando ? 22 : 7, dt); if (Math.abs(st.a - meta) < 0.0006) st.a = meta;
+    // chiusura per l'intervallo
+    const chiude = tratto(y, Y.fili + 0.75 * h, Y.foyer - 1.15 * h); ap = y > Y.fili + 0.7 * h ? 1 - chiude : st.a; if (y > Y.luce) dipingi(false, 'pausa'); else dipingi(false, 'cima');
+    cam = dolce(tratto(st.a, 0.08, 0.95));
+    // le luci di sala calano di colpo, in due tempi, quando il palco e' aperto
+    const spegne = y > Y.luce - 0.12 * h && st.a > 0.9; st.buio = ridotto ? +spegne : clamp(st.buio + (spegne ? dt / 1.1 : -dt / 0.5)); const b = st.buio, giu = b < 0.18 ? b / 0.18 * 0.45 : b < 0.5 ? 0.45 : 0.45 + 0.55 * tratto(b, 0.5, 0.62);
+    amb = lerp(0.92, 0.028, giu); casa = lerp(1, 0.13, giu); faroW = tratto(b, 0.72, 0.8);
+    // dal cerchio di luce alla prima scena
+    const k = tratto(y, Y.luce + 1 * h, Y.piove - 0.08 * h); if (k > 0) { L.mx = lerp(L.mx, CHI[0].x, Math.min(1, k * 6)); L.my = lerp(L.my, CHI[0].y, Math.min(1, k * 6)); L.suo = false; L.attesa = 1; riv = tratto(k, 0.16, 0.34) + tratto(k, 0.8, 0.9); faroW *= 1 - tratto(k, 0.9, 1); const g = tratto(k, 0.4, 1); if (g > 0) L.r = lerp(0.165, 1.75, g * g); casa = lerp(casa, 0.62, tratto(k, 0.75, 1)); }
+    // scene
+    let p = 0; atti.forEach((s, i) => { const top = Y[s.id], alta = s.offsetHeight / h; if (i < 4 && y >= top) p = i + tratto((y - top) / h, FERMA, alta); if (i === 4 && y >= top) p = 4; });
+    // un cambio lasciato a meta' lo finiscono i macchinisti
+    const f = p % 1; if (fermoDa > 0.5 && f > 0.02 && f < 0.98) p = st.verso > 0 ? (f > 0.14 ? Math.ceil(p) : Math.floor(p)) : f < 0.86 ? Math.floor(p) : Math.ceil(p);
+    if (Math.abs(p - st.pos) > 1.3 || ridotto) st.pos = Math.round(p); else { const v = clamp((p - st.pos) * 5, -0.62, 0.62); st.pos = Math.abs(p - st.pos) < 0.0008 ? p : st.pos + v * dt; }
+    if (riv < 2 && y < Y.piove) st.pos = 0; S.pos = st.pos; if (riv >= 2) casa = st.casa = segui(st.casa ?? casa, P.casaScena(), 3, dt); else st.casa = casa; if (y > Y.fili + 0.7 * h) casa = lerp(casa, 0.9, chiude);
+    if (y < Y.luce - 0.12 * h || st.a < 0.9) r = st.a < 0.86 ? rCima : null; else if (y > Y.fili + 0.72 * h) r = ap < 0.45 ? rPausa : null; else if (riv >= 1.6) { const i = Math.round(st.pos); r = Math.abs(st.pos - i) < 0.12 ? $('.riga', atti[i]) : null; } else if (k < 0.1) r = b > 0.7 ? rLuce : null;
+  }
+  luce(dt);
+  if (uscita) cam = 1 - dolce(1 - ap); P.inq = stretto ? scena.map((v, i) => lerp(apertura[i], v, cam)) : scena; if (stretto && riv < 2 && faroW > 0 && !uscita) { const via = clamp((L.x - 0.5) * 0.75, -0.13, 0.13) * scena[2] * RT * A / W * (1 - riv / 2) * (L.r < 0.3 ? 1 : 0); st.pan = segui(st.pan || 0, via, 4, dt); } else st.pan = segui(st.pan || 0, 0, 5, dt); if (stretto && Math.abs(st.pan) > 1e-4) P.inq = [P.inq[0] - st.pan, P.inq[1], P.inq[2]];
+  Object.assign(S, { apre: ap, casa, amb, riv, faro: [L.x, L.y, L.r, faroW], dip: 1, dipInq: quale === 'pausa' ? scena : apertura }); P.passo(dt, t); mostra(r);
+}
+function mostra(r) { if (r === riga) return; riga?.classList.remove('qui'); r?.classList.add('qui'); riga = r; }
+
+/* ---------- testata: chiara sul palco in ombra; dal foyer in poi torna solo risalendo, su una fascia di notte ---------- */
+const testa = $('.testa');
+let yT = 0; function testata() { const y = scrollY, dentro = viva && y > Y.foyer + 30 && y < Y.uscita, aperto = H.classList.contains('menu'); testa.classList.toggle('senza-nome', viva && riga === rCima && y < Y.foyer && !aperto); testa.classList.toggle('fascia', dentro && !aperto); if (Math.abs(y - yT) > 8) { testa.classList.toggle('via', y > yT && y > Y.foyer && y < Y.uscita && !aperto); yT = y; } }
+const apriMenu = $('.apri'); const menu = (si) => { H.classList.toggle('menu', si); apriMenu.setAttribute('aria-expanded', si); apriMenu.textContent = si ? 'Chiudi' : 'Menu'; }; apriMenu.addEventListener('click', () => menu(!H.classList.contains('menu'))); $$('.testa a').forEach((a) => a.addEventListener('click', () => menu(false))); addEventListener('keydown', (e) => { if (e.key === 'Escape' && H.classList.contains('menu')) { menu(false); apriMenu.focus(); } });
+
+/* ---------- foyer: le luci calano due volte ---------- */
+{ const f = $('#foyer img'); if (!ridotto) new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); setTimeout(() => f.classList.add('cala'), 500); } }, { threshold: 0.6 }).observe($('.consigli p:last-child')); }
+
+/* ---------- cartellone: ogni titolo riempie la riga cambiando larghezza alle lettere ---------- */
+const voci = $$('.manifesto li');
+function manifesto() {
+  const largo = $('.manifesto').clientWidth, bordo = parseFloat(getComputedStyle($('.manifesto button')).paddingLeft), utile = largo - bordo * 2, tetto = stretto ? largo * 0.19 : Math.min(innerHeight * 0.165, largo * 0.11); const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-family:Anybody;font-weight:800;letter-spacing:-.008em;font-size:100px;line-height:1'; document.body.append(m);
+  for (const li of voci) { const b = $('button', li); m.textContent = b.textContent; const w = (k) => { m.style.fontStretch = k + '%'; return m.offsetWidth / 100; }; let c = tetto, a = 60, z = 150; if (w(60) * c > utile) { c = utile / w(60); a = z = 60; } else if (w(150) * c < utile) { c = Math.min(utile / w(150), tetto * 1.5); a = z = 150; } else for (let i = 0; i < 12; i++) { const k = (a + z) / 2; if (w(k) * c > utile) z = k; else a = k; } b.style.setProperty('--largo', a.toFixed(1) + '%'); b.style.setProperty('--corpo', c.toFixed(1) + 'px'); }
+  m.remove();
+}
+const apriVoce = (li, si) => { voci.forEach((l) => { const v = l === li && si; l.classList.toggle('aperta', v); $('button', l).setAttribute('aria-expanded', v); }); };
+voci.forEach((li) => $('button', li).addEventListener('click', () => { apriVoce(li, !li.classList.contains('aperta')); setTimeout(() => { misura(); ScrollTrigger.refresh(); }, 620); }));
+new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); if (!$('.manifesto .aperta')) apriVoce(voci[0], true); setTimeout(misura, 620); } }, { threshold: 0.35 }).observe($('.manifesto'));
+
+/* ---------- modulo ---------- */
+const DATE = { piove: ['12 ottobre', '13 ottobre', '14 ottobre'], bosco: ['8 novembre', '9 novembre'], qualcuno: ['17 gennaio', '18 gennaio', '19 gennaio'], mare: ['14 febbraio', '15 febbraio'], fili: ['20 marzo', '21 marzo', '22 marzo'], tutti: ['con l’abbonamento'] };
+const TINTE = { piove: ['#f08a24', '#1c1040'], bosco: ['#a9a2ec', '#150f4d'], qualcuno: ['#efe6d3', '#14100d'], mare: ['#f4766a', '#062c33'], fili: ['#c4120d', '#fff3e4'], tutti: ['#1b2bd0', '#ffffff'] };
+const form = $('form'), F = form.elements, bigl = $('#biglietti'), esito = $('#esito');
+function spettacolo(k) { F.spettacolo.value = k; F.data.innerHTML = DATE[k].map((d) => `<option>${d}</option>`).join(''); $('.giorno').textContent = k === 'tutti' ? '' : /^8/.test(DATE[k][0]) ? 'l’' : 'il'; bigl.style.setProperty('--fondo', TINTE[k][0]); bigl.style.setProperty('--inchiostro', TINTE[k][1]); larghi(); ribalta(k); }
+/** I menu a tendina larghi quanto la parola scelta, anche dove field-sizing non c'e'. */
+function larghi() { if (CSS.supports?.('field-sizing', 'content')) return; const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; $('.detto').append(m); $$('.detto select').forEach((s) => { m.textContent = s.selectedOptions[0]?.textContent || ''; s.style.width = `min(100%, calc(${m.offsetWidth + 2}px + .62em))`; }); m.remove(); }
+/** Sopra la frase il sipario si chiude, la scena cambia, il sipario si riapre. */
+const QUADRI = { piove: 's1', bosco: 's2', qualcuno: 's3', mare: 's4', fili: 's5', tutti: 'compagnia' }, rib = $('.ribalta'); let inScena = 'piove';
+function ribalta(k) { if (k === inScena) return; inScena = k; const i = $('img', rib), n = new Image(); n.src = `media/${QUADRI[k]}${telefono ? '-p' : ''}.webp`; const chiuso = new Promise((r) => setTimeout(r, ridotto ? 0 : 380)); if (!ridotto) rib.classList.add('cambio'); Promise.all([chiuso, n.decode().catch(() => {})]).then(() => { if (k === inScena) i.src = n.src; requestAnimationFrame(() => rib.classList.remove('cambio')); }); }
+spettacolo('piove'); F.spettacolo.addEventListener('change', () => spettacolo(F.spettacolo.value)); F.data.addEventListener('change', () => { $('.giorno').textContent = /^8 /.test(F.data.value) ? 'l’' : F.spettacolo.value === 'tutti' ? '' : 'il'; larghi(); }); form.addEventListener('change', larghi); $$('[data-prendi]').forEach((a) => a.addEventListener('click', () => spettacolo(a.dataset.prendi)));
+form.addEventListener('submit', (e) => { e.preventDefault(); const ok = F.email.validity.valid; F.email.setAttribute('aria-invalid', !ok); if (!ok) { esito.textContent = F.email.value ? 'Manca qualcosa nell’indirizzo. Controllalo, per favore.' : 'Scrivi un indirizzo, così sappiamo a chi rispondere.'; F.email.focus(); return; } esito.textContent = 'Fatto, per finta: questo modulo è una prova e non ha inviato niente.'; });
+
+/* ---------- la poltrona ---------- */
+const accendiVista = creaPosto($('#posto'), { scelto: (z, d) => { F.posto.selectedIndex = z; larghi(); } }); quandoVicino($('#posto'), () => accendiVista(), '100% 0px');
+
+/* ---------- dietro le quinte: i fondali salgono ---------- */
+const fond = [$('.funi'), $('.specchio')], quote = [0, 0]; function quinte(dt) { if (!viva || ridotto && 0) return; const s = $('#dietro'), y = scrollY, h = innerHeight; if (y < Y.dietro - h || y > Y.abbonamento + h) return; const k = (y - Y.dietro) / h; [[0.35, 1.15], [1.5, 2.3]].forEach(([a, b], i) => { let m = tratto(k, a, b); m = ridotto ? Math.round(m) : m * m * (3 - 2 * m); quote[i] = ridotto ? m : segui(quote[i], m, 9, dt); if (Math.abs(m - quote[i]) < 2e-4) quote[i] = m; fond[i].style.transform = `translate3d(0,${(-quote[i] * 101).toFixed(2)}%,0)`; fond[i].style.visibility = quote[i] > 0.999 ? 'hidden' : ''; }); }
+
+/* ---------- l'abbonamento: se non la prendi tu, si posa il corvo ---------- */
+quandoVicino($('#abbonamento'), () => {
+  const tela = $('#corvo'), b = $('.mia'), stato = $('.stato'); const libera = stato.textContent, presa = 'Presa. Da ottobre a marzo è tua, il corvo si cerca un altro posto.'; if (ridotto) { let tua = false; b.addEventListener('click', () => { tua = !tua; stato.textContent = tua ? presa : libera; b.textContent = tua ? 'Lasciala libera' : 'È mia'; }); return; }
+  const seq = new Sequenza('media/corvo', { canvas: tela, adatta: 'cover', fuoco: stretto ? [0.5, 1] : [0.5, 0.6] }); let p = 0, meta = 0, visibile = false, attesa = 2.2, tua = false; const frasi = [libera, 'Occupata. Il corvo ha preso il posto e non si sposta da solo.', presa];
+  const di = (k, t) => { if (stato.textContent !== frasi[k]) stato.textContent = frasi[k]; b.textContent = t; };
+  b.addEventListener('click', () => { tua = !tua; if (tua) { meta = 0; di(2, 'Lasciala libera'); } else { attesa = 1; di(0, 'È mia'); } }); mentreVisibile($('.tua'), { entra: () => { visibile = true; }, esce: () => { visibile = false; } });
+  ciclo((dt) => { if (!visibile || !seq.n) return; if (!tua && meta === 0) { attesa -= dt; if (attesa < 0) { meta = 1; } } const v = meta > p ? dt / 5 : -dt / 1.5; p = clamp(p + (Math.abs(meta - p) < Math.abs(v) ? meta - p : v)); if (!tua && p > 0.46 && meta === 1) di(1, 'Mandalo via, è mia'); seq.vai(p, true); });
+}, '100% 0px');
 
 /* ---------- avvio ---------- */
-let fermo = reducedMotion || params.has('fermo');
-if (!fermo) { try { const { creaScena } = await import('./scena.js'); await document.fonts.load('600 60px Funnel'); S = await creaScena($('#gl'), { mobile: isMobile, font: 'Funnel', foto: 'media/' }); } catch (err) { console.info('Palco in 3D non disponibile, uso le fotografie.', err?.message); fermo = true; } }
-const C = corde();
-if (fermo) { root.classList.add('fermo', 'is-ready'); root.classList.remove('is-boot'); mettiInScena(2); C.carica(); C.disegna(0.35); dentroCarnet('salotto'); dentroCarnet('giallo'); dentroCarnet('mare'); ventaglio(); $('#su').addEventListener('click', () => scrollTo(0, 0)); $('#testa').style.setProperty('--tono', '#fff'); addEventListener('resize', () => { C.misura(); C.disegna(0.35); }); } else regia();
-
-function regia() {
-  lenis = smoothScroll(); const st = S.st, palco = $('#palco'), scena = $('#scena'), telo = $('#telo'), posto = $('#posto'), quinte = $('#quinte'), fine = $('#fine'), testa = $('#testa');
-  let W, H, dpr = Math.min(devicePixelRatio || 1, isMobile ? 1.6 : 1.75), P = {}; const vh = () => innerHeight;
-  st.posto = null; scegli(SEL.f, SEL.p, true);
-  function misura() { W = root.clientWidth; const r = $('#gl').getBoundingClientRect(); H = r.height; S.misura(W, H, dpr); C.misura(); const v = vh(); P = { v, palco: palco.offsetTop, stag: $('#stagione').offsetTop, stagH: $('#stagione').offsetHeight, posto: posto.offsetTop, postoH: posto.offsetHeight, quinte: quinte.offsetTop, quinteH: quinte.offsetHeight, abbo: $('#abbonamenti').offsetTop, bigl: $('#biglietteria').offsetTop, fine: fine.offsetTop, fineH: fine.offsetHeight }; st.spX = isMobile ? 0 : 0.2; st.spY = isMobile ? -0.27 : 0; }
-  misura(); let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (isMobile && root.clientWidth === W) { const v = vh(); if (Math.abs(v - P.v) < 130) return; } misura(); ScrollTrigger.refresh(); }, 120); }); ScrollTrigger.addEventListener('refresh', misura);
-
-  /* tratti del palco, in altezze di schermo */
-  const K = isMobile ? [0.9, 0.42, 0.78, 0.62] : [1, 0.55, 0.9, 0.7]; // apertura, sosta, cambio, sosta
-  const inizio = (i) => K[0] + (i ? K[1] + (i - 1) * (K[2] + K[3]) + K[2] : 0), yShow = (i) => P.palco + (inizio(i) + (i ? K[3] : K[1]) * 0.45) * P.v;
-  const daScroll = (u) => { u -= K[0] + K[1]; if (u <= 0) return 0; for (let i = 0; i < 3; i++) { if (u <= K[2]) return i + u / K[2]; u -= K[2]; if (u <= K[3]) return i + 1; u -= K[3]; } return 3; };
-
-  /* gesto 1: il sipario si prende e si tira */
-  const man = { v: 0, su: false, id: null, x0: 0, base: 0, lato: 1 }, ptr = { x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0, vivo: false };
-  const apertoOra = () => st.apri;
-  scena.addEventListener('pointerdown', (e) => { if (e.target.closest('a, button') || (e.pointerType === 'mouse' && e.button)) return; man.id = e.pointerId; man.x0 = e.clientX; man.y0 = e.clientY; man.base = apertoOra(); man.lato = e.clientX < W / 2 ? -1 : 1; man.su = true; man.preso = e.pointerType === 'mouse'; man.sipario = man.base < 0.6; });
-  addEventListener('pointermove', (e) => { const nx = (e.clientX / W) * 2 - 1, ny = -((e.clientY / H) * 2 - 1); ptr.x = nx; ptr.y = ny; ptr.vivo = true;
-    if (!man.su || e.pointerId !== man.id) return; const dx = e.clientX - man.x0; if (!man.preso) { if (Math.abs(dx) > 8) { man.preso = true; try { scena.setPointerCapture(e.pointerId); } catch { /* il puntatore è già andato */ } } else return; }
-    if (Math.abs(dx) > 3) scena.classList.add('tira');
-    if (man.sipario) { const k = S.sip.aperto * (W / st.Wv); man.v = clamp(man.base + (dx * man.lato) / k); const q = S.daSchermo(nx, ny); S.sip.presa = { lato: man.lato, x: q.x, y: q.y }; } else { st.tira = true; st.quinta = clamp((dx / W) * 7, -2.6, 2.6); } }, { passive: true });
-  const lascia = () => { if (!man.su) return; man.su = false; S.sip.presa = null; st.tira = false; scena.classList.remove('tira'); if (!man.sipario) return; if (man.v > 0.3 && scrollY < yShow(0)) { vaiA(yShow(0), 1.5); gsap.to(man, { v: 1, duration: 0.9, ease: 'power2.out', overwrite: true, onComplete: () => { man.v = 0; } }); } else gsap.to(man, { v: 0, duration: 0.8, ease: 'power2.inOut', overwrite: true }); };
-  for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, lascia);
-  $('#alza').addEventListener('click', () => vaiA(yShow(0), 2.1)); $('#su').addEventListener('click', () => vaiA(0, 2.4));
-
-  /* gesto 2: i tiri. Si tira la corda (o si preme) e la scena cambia a vista */
-  const tiri = $$('.tiro').map((el, i) => ({ el, i, tira: 0, y: 0, on: false, y0: 0 }));
-  const salta = (i) => { const ora = clamp(Math.round(st.scena), 0, 3), d = Math.abs(i - ora); st.strappo = 1; vaiA(yShow(i), 1.1 + d * 0.75); $('#stato').textContent = `In scena: ${INSCENA[i].titolo}`; };
-  tiri.forEach((t) => { let mosso = false; t.el.addEventListener('pointerdown', (e) => { t.on = true; mosso = false; t.y0 = e.clientY; t.el.setPointerCapture(e.pointerId); e.stopPropagation(); }); t.el.addEventListener('pointermove', (e) => { if (!t.on) return; const d = e.clientY - t.y0; if (Math.abs(d) > 5) mosso = true; t.tira = d < 0 ? d * 0.2 : 170 * (1 - Math.exp(-d / 150)); }); const giu = () => { if (!t.on) return; t.on = false; if (mosso) { if (t.tira > 46) salta(t.i); t.salta = true; setTimeout(() => { t.salta = false; }, 60); } gsap.to(t, { tira: 0, duration: 0.9, ease: 'elastic.out(1, .45)', overwrite: true }); }; t.el.addEventListener('pointerup', giu); t.el.addEventListener('pointercancel', giu); t.el.addEventListener('click', () => { if (t.salta) return; gsap.timeline().to(t, { tira: 70, duration: 0.22, ease: 'power2.out' }).to(t, { tira: 0, duration: 0.9, ease: 'elastic.out(1, .45)' }); salta(t.i); }); });
-
-  /* cartelli sul pavimento del palco */
-  const cart = $$('.cartello').map((el) => ({ el, r: [...el.querySelectorAll('.r > span')], altri: [el.querySelector('.txt'), el.querySelector('.ovale')], v: -1 }));
-  const metti = (c, k) => { if (Math.abs(c.v - k) < 0.002) return; c.v = k; const v = Math.abs(k) < 0.999; c.el.style.visibility = v ? 'visible' : 'hidden'; if (!v) return; const a = ease(clamp(Math.abs(k))); c.r.forEach((r, i) => { const q = ease(clamp(Math.abs(k) * 1.25 - i * 0.12)); r.style.transform = `translateY(${(k > 0 ? -112 : 112) * q}%)`; }); c.altri.forEach((e, i) => { e.style.opacity = 1 - clamp(a * 1.7); e.style.transform = `translateY(${-Math.sign(k) * a * 24 * (1 + i * 0.3)}px)`; }); };
-  const apre = $('#apre'), prendi = $('#prendi'), tiriEl = $('#tiri'), spalle = $$('.spalle i'), pianta = $('#pianta'), piede = $('.piede'), corsaS = $('.salita'), salita = $('#salita'), tappe = $$('#tappe li'), giro = $('.giro'), menuA = $$('#menu a');
-  const stile = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; k.startsWith('--') ? el.style.setProperty(k, v) : (el.style[k] = v); } };
-  let carnetPronto = false, sp = { x: 0, y: 0, tx: 0, ty: 0 }; const spia = $('#spia'); if (finePointer) $('#righe').addEventListener('pointermove', (e) => { sp.tx = e.clientX; sp.ty = e.clientY; }, { passive: true });
-
-  let t0 = performance.now(), lento = 0, veloce = 0, entrata = 0; const TEST = params.has('prova'); if (scrollY < 40) gsap.fromTo(man, { v: 0 }, { v: 0, duration: 0.1 }); st.corvo = 0; gsap.to(st, { corvoE: 1, duration: 1.5, delay: 0.25, ease: 'power3.out' }); st.corvoE = 0; void entrata;
-  function giro3(dt, t) {
-    const y = scrollY, v = P.v, u = (y - P.palco) / v, inPosto = (y - P.posto) / v, qF = (y - P.fine) / v, tF = P.fineH / v;
-    const inPalco = y < P.stag + v * 0.02, daPosto = y > P.posto - v * 1.02 && y < P.abbo, daFine = y > P.fine - v * 1.05, visibile = inPalco || daPosto || daFine;
-    ptr.sx += ((ptr.vivo ? ptr.x : 0) - ptr.sx) * Math.min(1, dt * 5); ptr.sy += ((ptr.vivo ? ptr.y : 0) - ptr.sy) * Math.min(1, dt * 5);
-
-    /* testi e corde del palco */
-    const apS = ease(span(u, 0.02, K[0])), ap = Math.max(apS, man.v); if (y < P.stag) {
-      const via = Math.max(span(u, 0.02, 0.3), clamp(man.v * 2.2)); stile(apre, 'opacity', (1 - via).toFixed(3)); stile(apre, 'visibility', via > 0.99 ? 'hidden' : 'visible'); stile(prendi, 'opacity', (st.corvoE * (1 - clamp(via * 1.6)) * (0.8 + 0.2 * Math.sin(t * 2.4))).toFixed(2));
-      const s = daScroll(u); cart.forEach((c, i) => { let k = i === 0 && s < 0.001 ? -(1 - span(ap, 0.62, 1)) : clamp((s - i) * 2.6, -1, 1); if (i && s < i) k = -clamp((i - s) * 2.6); metti(c, k); });
-      const tv = span(ap, 0.7, 1); stile(tiriEl, 'visibility', tv > 0.02 ? 'visible' : 'hidden'); const chi = Math.round(s); tiri.forEach((q) => { const meta = (chi === q.i ? 74 : [16, 34, 6, 26][q.i]) * (isMobile ? 0.55 : 1) + q.tira - (1 - tv) * 260; q.y += (meta - q.y) * Math.min(1, dt * (q.on ? 30 : 9)); stile(q.el, '--y', `${q.y.toFixed(1)}px`); q.el.setAttribute('aria-current', String(chi === q.i)); if (q.on) st.strappo = Math.min(1, q.tira / 160) * 0.5; });
-    }
-    /* stagione: il fondale scende dall'alto */
-    const pS = clamp((y - (P.stag - v)) / v); if (y > P.stag - v * 1.05 && y < P.stag + v * 0.2) { const giu = pS < 1; stile(telo, 'transform', giu ? `translate3d(0, ${(-2 * (1 - pS) * v).toFixed(1)}px, 0)` : 'none'); stile(telo, 'clipPath', giu ? `inset(0 0 calc(100% - ${v}px) 0)` : 'none'); stile(telo, '--asta', giu ? '1' : '0'); stile(telo, 'visibility', pS > 0.001 ? 'visible' : 'hidden'); } else if (y <= P.stag - v * 1.05) stile(telo, 'visibility', 'hidden'); else { stile(telo, 'transform', 'none'); stile(telo, 'clipPath', 'none'); stile(telo, '--asta', '0'); stile(telo, 'visibility', 'visible'); }
-    sp.x += (sp.tx - sp.x) * Math.min(1, dt * 9); sp.y += (sp.ty - sp.y) * Math.min(1, dt * 9); if (spia.classList.contains('su')) spia.style.transform = `translate3d(${(sp.x + 26).toFixed(1)}px, ${(sp.y - 210).toFixed(1)}px, 0) rotate(${((sp.tx - sp.x) * 0.06).toFixed(2)}deg)`;
-
-    /* posto: la pianta entra, poi le quinte si chiudono */
-    if (daPosto) { const e = ease(span(inPosto, 0.35, 0.95)); stile(pianta, 'transform', isMobile ? `translate3d(0, ${((1 - e) * 104).toFixed(2)}%, 0)` : `translate3d(${(-(1 - e) * 104).toFixed(2)}%, 0, 0)`); const f = P.postoH / v - 2.05, q = ease(span(inPosto, f, f + 0.95)); stile(spalle[0], '--x', `${(-101 * (1 - q)).toFixed(2)}%`); stile(spalle[1], '--x', `${(101 * (1 - q)).toFixed(2)}%`); }
-    if (!carnetPronto && y > P.abbo - v * 0.75) { carnetPronto = true; ['salotto', 'giallo'].forEach(dentroCarnet); dentroCarnet(INSCENA[mostra].id); ventaglio(); }
-
-    /* corde */
-    if (y > P.quinte - v * 2.5) C.carica(); const qp = clamp((y - P.quinte) / (P.quinteH - v)); if (y > P.quinte - v && y < P.quinte + P.quinteH) { const sc = clamp((y - P.quinte + v) / v); C.disegna(qp); const k = ease(span(sc, 0.15, 1)); stile(corsaS, 'opacity', k.toFixed(2)); stile(salita, 'transform', `translateY(${(-qp * (corsaS.clientHeight - 74)).toFixed(1)}px)`); const f = qp * 4; tappe.forEach((l, i) => { const d = f - i; let o = i === 3 ? span(d, 0, 0.18) : i === 0 ? 1 - span(d, 0.82, 1) : Math.min(span(d, 0, 0.18), 1 - span(d, 0.82, 1)); stile(l, 'opacity', o.toFixed(3)); stile(l, 'transform', `translateY(${((d < 0.5 ? (1 - o) * 46 : -(1 - o) * 46) * (i === 0 && d < 0.5 ? 0 : 1)).toFixed(1)}px)`); stile(l, 'visibility', o < 0.01 ? 'hidden' : 'visible'); }); void giro; }
-
-    /* testata */
-    testa.classList.toggle('inizio', y < v * 0.3 && man.v < 0.3); testa.classList.toggle('sulpalco', y > P.stag || ap > 0.1); const dove = y >= P.fine - v * 0.5 ? -1 : y >= P.bigl - v * 0.5 ? 4 : y >= P.quinte - v * 0.5 ? 3 : y >= P.abbo - v * 0.5 ? 2 : y >= P.posto - v * 0.3 ? 1 : y >= P.stag - v * 0.3 ? 0 : -1; if (st.dove !== dove) { st.dove = dove; menuA.forEach((a, i) => a.classList.toggle('qui', i === dove)); }
-
-    if (!visibile) return false;
-    /* palcoscenico */
-    st.mira.x = ptr.sx; st.mira.y = ptr.sy; const autoX = Math.sin(t * 0.55) * (st.vert ? 1.6 : 3), autoY = 3.2 + Math.sin(t * 0.8) * 0.8;
-    if (ptr.vivo && finePointer) { const q = S.daSchermo(ptr.x, ptr.y); st.faroX = q.x; st.faroY = q.y; const dx = ptr.x - ptr.px, dy = ptr.y - ptr.py, vel = Math.hypot(dx, dy) / Math.max(dt, 0.008); if (vel > 0.15 && st.apri < 0.98) S.sip.vento.push({ x: q.x, y: q.y, vx: clamp((dx / dt) * 1.6, -9, 9), f: Math.min(2.6, vel) }); ptr.px = ptr.x; ptr.py = ptr.y; } else { st.faroX = autoX + (man.su ? 0 : 0); st.faroY = autoY; if (Math.random() < dt * 0.5) S.sip.vento.push({ x: autoX, y: 2, vx: 3, f: 2.5 }); }
-    if (daFine) { st.sala = 0; st.scena = 3; const c = ease(span(qF, 0.05, tF - 1.25)); st.apri = 1 - c; st.corvo = ease(span(c, 0.72, 1)); const o = span(c, 0.9, 1); stile(piede, 'opacity', o.toFixed(3)); }
-    else if (daPosto) { st.apri = 1; st.corvo = 0; st.sala = span(inPosto, -0.85, 0.75); st.scena += (mostra - st.scena) * Math.min(1, dt * 1.9); if (Math.abs(mostra - st.scena) < 0.004) st.scena = mostra; for (const k of ['x', 'y', 'z']) st.posto[k] += (st.meta[k] - st.posto[k]) * Math.min(1, dt * 4.2); }
-    else { st.sala = 0; st.apri = ap; st.scena = daScroll(u); st.corvo = st.corvoE * (1 - ease(span(ap, 0.08, 0.72))); }
-    S.quadro(t, dt); return true;
-  }
-  let tempo = 0, ferma = false; const passo = () => { if (document.hidden || ferma) { t0 = performance.now(); return; } const n = performance.now(), vero = (n - t0) / 1000, dt = Math.min(0.05, Math.max(0.001, vero)); t0 = n; tempo += dt; const reso = giro3(dt, tempo);
-    // qualità: se i fotogrammi arrivano tardi si abbassa la risoluzione, mai il movimento
-    if (reso && tempo > 2 && !TEST) { if (vero > 0.026) { if (++lento > 40 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.82); S.R.setPixelRatio(dpr); S.R.setSize(W, H, false); giro3(0.001, tempo); lento = 0; } } else lento = Math.max(0, lento - 0.5); } void veloce; };
-  giro3(0.016, 0); gsap.ticker.add(passo); requestAnimationFrame(() => { root.classList.remove('is-boot'); root.classList.add('is-ready'); });
-  gsap.from('.apre__f, .apre__b', { y: 34, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out', delay: 0.35 });
-  gsap.utils.toArray('.abbo h2, .bigl h2, .giro h2').forEach((h) => gsap.from(h, { y: 60, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 92%' } }));
-  window.__teatro = { S, P: () => P, yShow, passo: (dt) => giro3(dt, (tempo += dt)), ferma: (v) => { ferma = v; }, misura };
-}
+let pronto = false; function tutto() { misura(); manifesto(); misura(); larghi(); }
+misura(); P.inq = apertura; ciclo((dt, t) => { if (viva && pronto) serata(dt, t); testata(); quinte(dt); });
+new ResizeObserver(() => { clearTimeout(tutto.t); tutto.t = setTimeout(tutto, 120); }).observe(document.body); addEventListener('resize', () => { clearTimeout(tutto.t); tutto.t = setTimeout(tutto, 120); });
+P.q.pronta.then(async () => { await document.fonts.load('850 100px Anybody').catch(() => {}); pronto = true; tutto(); serata(0.001, 0); requestAnimationFrame(() => requestAnimationFrame(() => { palcoBox.classList.add('acceso'); setTimeout(P.carica, 300); })); });
+avvia([viva ? P.q.pronta : 0], { tetto: 5000 }).then(tutto); if (location.hash && $(location.hash)) setTimeout(() => vaiA($(location.hash), { durata: 0.1 }), 60);

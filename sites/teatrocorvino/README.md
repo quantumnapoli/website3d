@@ -1,74 +1,58 @@
-# Teatro Corvino (Vol. 06, n. 33)
+# TEATRO CORVINO, teatro
 
-- **Slug**: `teatrocorvino`
-- **Settore**: teatro (`theatre`)
-- **Marchio**: di fantasia. Una ricerca sul web del nome esatto non ha dato teatri omonimi (simile: Teatro Corvetto, Milano). Non è una verifica nel registro marchi.
-- **Stato**: dimostrativo, `noindex`, nota nel piè di pagina, nessun link esterno.
+Marchio di fantasia. Rifatto da zero nella collezione Vol. 09 (`docs/COLLECTION-VOL9.md`, scheda 20).
 
-## Prompt del progetto (testuale)
+## Prompt del committente (testuale, 27/12/2026)
 
-Dal documento di collezione (`docs/COLLECTION-VOL6.md`):
-
-> TEATRO CORVINO | Teatro | Il palcoscenico cambia scena a vista | Apre il sipario e muove le quinte
-
-Dal compito assegnato:
-
-> Usa WebGL per il sipario di stoffa e le luci (stoffa credibile, con peso e pieghe vere, non sagoma) e foto o una ripresa vere Envato (velluto, platea, ballerini o attori in scena, quinte, corvo). Scena forte: il sipario si apre con lo scroll e dietro cambiano le scenografie, una per spettacolo, con luci e quinte che scendono e salgono su più piani. Gesto secondo il documento oppure uno migliore motivato (mouse, dito, tastiera). Sezioni concrete: stagione con date segnaposto dichiarate, prosa, danza, bambini, scelta del posto in pianta con vista dal posto, abbonamenti, visita dietro le quinte. Niente stile teatro d'epoca polveroso, niente oro e bordeaux scontati, niente caratteri ornamentali: contemporaneo, coloratissimo, sorprendente. Titoli e compagnie di fantasia (nessuna opera attribuita a persone reali viventi). Non alterare volti o corpi.
+> controlla gli ultimi 20 siti su netlify, cerca di capire se a parte assoumanoidi e humaniide, tutti gli altri se li puoi migliorare drasticamente, sono dei siti basic che mi metto vergogna di fare vedere... dai per favore rifall8 meglio tutto e 20
 
 ## Concept
 
-La pagina è un palcoscenico. Un corvo vero sta in proscenio davanti a un sipario di velluto blu con il nome dipinto sulla stoffa. Il sipario si apre e dietro ci sono quattro scenografie di legno dipinto, una per spettacolo, con dentro figure vere: un attore, una danzatrice, il corvo in barca. I pezzi scendono dalla soffitta o entrano di lato, e quelli vecchi escono mentre entrano i nuovi.
+La pagina è una serata a teatro, dal sipario chiuso all'uscita. Il palco sta fermo e sotto lo scroll cambia quello che c'è sopra, con i mezzi del teatro: teli che volano in soffitta, una botola, quinte su ruote, un fondale che cade. Mai una dissolvenza.
+**Il gesto**: il sipario si tira con la mano, il telo segue il mouse o il dito. Poi si spengono le luci e un seguipersona cerca gli spettacoli dove punti.
 
-1. **Apertura**: nome sulla stoffa, frase concreta, corvo con la sua ombra sul velluto.
-2. **Quattro scene a vista**: Piove in salotto (prosa), Giallo a mezz'aria (danza), Il corvo va al mare (bambini), Il bosco a testa in giù (prosa). Il testo sta sul pavimento del palco.
-3. **Stagione**: un fondale giallo scende dall'alto. Sette titoli, filtri per genere, date dichiarate segnaposto.
-4. **Scelta del posto**: si passa in platea. Pianta di 12 file più galleria; la vista cambia con la poltrona scelta.
-5. **Abbonamenti**: due quinte si chiudono di lato. Gli spettacoli scelti diventano biglietti a ventaglio. Nessun prezzo.
-6. **Dietro le quinte**: la ripresa vera delle corde sale con lo scroll, dalle leve alla graticcia.
-7. **Biglietteria**: domande pratiche e modulo dimostrativo che non invia nulla.
-8. **Chiusura**: il sipario si richiude e il corvo torna.
+| Sezione | Cosa succede |
+|---|---|
+| Cima | nome dipinto sul velluto, che si piega con la stoffa. Il sipario si tira, oppure si apre con lo scroll o dal pulsante. Se nessuno lo tocca, ogni tanto si scosta da solo |
+| Cerca con la luce | sul palco c'è tutta la compagnia, le luci di sala calano in due tempi, il cerchio di luce segue mouse o dito e dice che spettacolo hai trovato |
+| Cinque spettacoli | Piove in salotto, Il bosco a testa in giù, Qualcuno si è alzato, Mare di compensato, Cento fili. Un cambio lasciato a metà lo finiscono i macchinisti |
+| Intervallo, foyer | il sipario si chiude, la gente è al bar, le luci del foyer calano due volte |
+| Cartellone | ogni titolo riempie la riga cambiando larghezza alle lettere; aprendolo prende il colore del suo spettacolo |
+| Poltrone | passi sulla pianta e la vista vola da platea a palco a loggione; anche con le frecce |
+| Quinte | tre fondali uno dietro l'altro che si alzano: graticcia, camerino, sartoria |
+| Abbonamento | una sedia vuota. Se non la prendi, dopo poco ci si posa il corvo |
+| Biglietti | il modulo è una frase; sopra, il sipario si chiude e si riapre sullo spettacolo scelto |
+| Uscita | il sipario si richiude, «Buonanotte» è dipinto dove prima c'era il nome |
 
-### Gesti
+## Dove scheda e materiale non andavano d'accordo
 
-- **Sipario**: si prende con mouse o dito e si tira; se lo lasci presto ricade, se lo tiri abbastanza si apre. Da tastiera: pulsante «Apri il sipario».
-- **Corde di manovra**: quattro tiri colorati in alto a destra cambiano scena, tirandoli o con clic, tocco, Invio.
-- **Quinte**: trascinando di lato sul palco aperto i pezzi scorrono su piani diversi, poi tornano al loro posto.
-- **Faro**: il puntatore guida il seguipersona.
-- **Pianta**: mouse, dito o frecce.
+- **Sipario**: la scheda lo voleva come video comandato dal trascinamento. Nel video i teli non coincidono con la mano e dietro c'è solo il palco vuoto. Dai fotogrammi ho ricavato il profilo dei due teli e la loro maschera (`media/telo/`), così il bordo sta sotto le dita e dietro può esserci qualsiasi scena.
+- **Cambi di scena**: le cinque foto allineate, da sole, permettono solo una sfumatura. Ho ritagliato i pezzi (alberi, onde, balena, stanza, tavolo, danzatrice…) e a fine cambio il palco torna esattamente alla foto.
+- **Scena d'apertura**: la compagnia tutta insieme sul palco non esisteva. È un montaggio delle stesse foto (`media/compagnia.webp`).
+- **`kvp`** è un palco vuoto in un'altra inquadratura e non si allinea: sul telefono la camera si avvicina al palco vero e poi arretra.
+- **Corvo**: la scheda lo metteva in scena durante gli spettacoli. Il video è girato davanti al sipario con una sedia, quindi è diventato l'abbonamento.
+- **Spettacoli**: cinque, uno per scenografia. I sette titoli del sito precedente sono scesi a quelli che si vedono davvero.
 
-Sul telefono il trascinamento verticale resta sempre scroll.
+## Come è fatto
 
-## Dati
+- Motore: `shared/engine/film/`. Niente Three.js. Tre canvas in tutto: palco e poltrone in WebGL2, corvo in 2D.
+- `palco.js`: uno shader che compone sala, teli, pezzi di scena, pioggia e luci, più la regia dei cambi. `pezzi.js` è generato: coordinate degli atlanti e profilo dei teli.
+- `posto.js`: pianta dei posti e volo fra le tre viste. `main.js`: gesti, scroll, cartellone, modulo.
+- Media: Muse Image 2.0 e Muse Video 2.0, elenco e job in `media/MEDIA.md`. Crediti 20,75; nessuna generazione in più per questa versione.
+- Caratteri: **Anybody** (SIL OFL, `fonts/OFL-anybody.txt`), scelto perché ha la larghezza variabile che serve al cartellone, e **Funnel Display** (SIL OFL, `fonts/OFL.txt`) per i testi, già nel sito.
+- Il palco si disegna solo quando qualcosa cambia e si spegne quando è coperto. Le sezioni che gli salgono sopra hanno il fondo al 99,6%: con un fondo pieno Chromium lascia un rettangolo nero.
+- Prima che arrivi il WebGL si vedono già nome, frase, pulsante e la foto del sipario. Senza WebGL o senza JavaScript la pagina è ferma e completa. Con movimento ridotto i cambi sono netti e niente parte da solo.
 
-Tutto è di fantasia e dichiarato in pagina: titoli, compagnie, trame, date, orari, durate. Mancano di proposito prezzi, indirizzo, telefono, email e numero di posti. Le distanze dal palco nella pianta sono quelle della sala 3D inventata.
+## Checklist
 
-## Aspetto
+- [x] Regola dei tre secondi: sipario grande, nome, «Prosa, danza e spettacoli per bambini»
+- [x] Desktop, schermo largo, tavoletta, telefono; mouse, tocco e tastiera (nel browser di prova)
+- [x] Movimento ridotto, pagina senza WebGL e senza JavaScript, rete lenta
+- [x] Video in piano sequenza (`scripts/check-video.sh`, vedi `media/MEDIA.md`)
+- [x] Spettacoli e date di fantasia, dichiarati nel piede; nessun prezzo, indirizzo, autore o compagnia; `noindex`; modulo di prova che non invia nulla
+- [ ] Prova su telefoni veri e Safari
+- [ ] Fluidità misurata su una scheda grafica vera (qui il WebGL era emulato)
 
-- Carattere: **Funnel Display** (variabile, licenza OFL in `fonts/OFL.txt`), usato in due pesi.
-- Colori: blu sipario `#1c2fe0`, rosa `#ffc1dc`, giallo `#ffcf2e`, corallo `#ff6a3c`, verde `#12784c`, testo `#1a0b2e`.
-- Pulsanti ovali come la macchia di luce di un faro.
+## File del sito precedente
 
-## Tecnica
-
-- `sipario.js`: due teli con griglia di pendoli accoppiati 12 × 11; la profondità delle pieghe nasce dalla stoffa in eccesso; velluto e ombre nello shader.
-- `scena.js`: scenografie estruse, figure scontornate, luci con ombre, sala. `posti.js`: poltrone, unica fonte per 3D e pianta. `dati.js`: cartellone. `main.js`: regia.
-- Il disegno 3D si ferma quando il palco è coperto. Se i fotogrammi rallentano, scende la risoluzione.
-- Con `prefers-reduced-motion`, o senza WebGL, la pagina è ferma e completa, con le immagini `media/apertura*.webp`, `media/scena-*.webp`, `media/sala.webp` (catture della stessa scena). Prova: `?fermo`.
-- Nessun render Blender. Gli script di scontorno sono in `scripts/v6-render/teatrocorvino/`.
-
-## Licenze Envato (progetto «Teatro Corvino»)
-
-| Uso | Titolo | Autore | Link | Licenza |
-|---|---|---|---|---|
-| Corvo | Standing Raven with Beak Open on White Background | africaimages | https://app.envato.com/photos/495355d0-14e1-43c5-89ac-aec8a18367f1 | bde61e5d-8226-4733-8729-ecff6a1c74a9 |
-| Danzatrice | Ballerina with Flowing Yellow Fabric on White Background | master1305 | https://app.envato.com/photos/5d261ddc-72e3-49a7-bb62-5849d3469e74 | 22a7c597-80b5-480a-9f98-6fe2dd1f5205 |
-| Attore | Dapper Man with Umbrella and Suitcase on White | LightFieldStudios | https://app.envato.com/photos/72ffd93e-b302-4a50-b14b-3ae49f918486 | 7baedf97-5ac1-4d29-a82a-f36d01a9733b |
-| Corde | Theatre Pulley System with Ropes and Red Handles (video) | BlackBoxGuild | https://app.envato.com/stock-video/5c482a8e-b662-4202-9a74-329a0fb4517e | 2e0d5a7e-6170-4048-aeb5-568a1b67748e |
-
-Le persone sono solo scontornate dal fondo bianco: volti e corpi non sono ritoccati. Il corvo è stato schiarito.
-
-Ripresa delle corde: è continua. `scripts/check-video.sh` non trova tagli, ma segnala «salti» a 27,65–28,74 s e una «dissolvenza» a 19,9 s. Guardando i fotogrammi sono dovuti alla trama fitta delle corde.
-
-## Ricerca di settore
-
-I siti di teatroquirino.it, teatrostabiletorino.it e piccoloteatro.org non erano raggiungibili dalla rete di lavoro: **non sono stati letti**. Sezioni e lessico (prosa, danza, ragazzi, carnet, mini abbonamento) vengono dagli estratti dei risultati di ricerca sulle stagioni 2026/27 di Trento, Latina, Lucca, Fermo e Ragusa.
+Non sono più richiamati e non sono stati cancellati: `dati.js`, `posti.js`, `scena.js`, `sipario.js`, `media/apertura.webp`, `media/apertura-m.webp`, `media/attore.webp`, `media/danza.webp`, `media/sala.webp`, `media/scena-*.webp`, `media/corde/`. Le licenze Envato di attore, danzatrice e corde sono nella versione precedente di questo README, in git.
