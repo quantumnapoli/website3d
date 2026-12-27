@@ -1,8 +1,13 @@
-# PLANETARIO VOLTASTELLA (Vol. 06, n. 36)
+# VOLTASTELLA, planetario
 
-**Settore**: planetario. **Marchio**: di fantasia. **Categoria per l'indice**: `culture`.
+Marchio di fantasia. Rifatto da zero nella collezione Vol. 09 (`docs/COLLECTION-VOL9.md`, scheda 19).
+**Settore**: planetario. **Categoria per l'indice**: `culture`.
 
-## Prompt (testuale)
+## Prompt del committente (testuale, 27/12/2026)
+
+> controlla gli ultimi 20 siti su netlify, cerca di capire se a parte assoumanoidi e humaniide, tutti gli altri se li puoi migliorare drasticamente, sono dei siti basic che mi metto vergogna di fare vedere... dai per favore rifall8 meglio tutto e 20
+
+Prompt della prima versione (Vol. 06), ancora valido per il tema:
 
 > Il tuo sito è il n. 36: slug `voltastella`, PLANETARIO VOLTASTELLA, planetario con spettacoli, visite per scuole e serate al telescopio.
 > Scena forte: la cupola si apre e ci si trova seduti sotto un cielo vero: stelle in posizione, magnitudine e colore reali, Via Lattea credibile,
@@ -11,70 +16,71 @@
 > Qui il cielo si disegna in canvas/WebGL dal codice: niente fotogrammi Cycles, salvo al massimo 4 immagini fisse. Con WebGL assente deve
 > restare una pagina completa. Evita il cliché viola-neon da spazio.
 
-Contesto: `docs/COLLECTION-VOL6.md`. Nome cercato sul web il 24/12/2026 (due ricerche): nessun planetario o osservatorio omonimo trovato.
-Non è una verifica nel registro dei marchi.
+Nome cercato sul web il 24/12/2026 (due ricerche): nessun planetario omonimo trovato. Non è una verifica nel registro dei marchi.
 
 ## Concept
 
-Una notte vera, dalle 20:02 alle 6:34: quella fra il 31 agosto e il 1° settembre 2027 (Luna nuova), vista da 38° N, 15° E.
-Al tramonto c'è lo Scorpione, all'alba sorge Orione: è il mito stesso a fare da trama. In mezzo Cigno, Cassiopea e il viaggio verso Saturno
-(occhio nudo, oculare, fotografia della sonda Cassini). Il Sole che sorge diventa lo sfondo giallo della prima sezione di giorno.
+Sei seduto in sala, le luci sono accese, la gente si sistema. Il titolo è proiettato sul soffitto e segue la curva della cupola.
+**Il gesto**: spegni le luci con la rotella. Il soffitto diventa il cielo vero di stasera, lo giri con la mano, poi alzi la testa e unisci le stelle.
 
-- **Colori**: petrolio `#08161d` / `#0f3440`, giallo sole `#ffd58a`, luce `#eef4f1`, celeste `#cfe3e6`.
-- **Carattere**: Jost variabile (OFL, `@fontsource-variable/jost`), pesi 400 e 500. È il geometrico delle carte del cielo e, come Futura, della targa Apollo.
+Tinte: intonaco illuminato, nero petrolio, ottone, il tramonto delle foto. Impaginazione simmetrica come una cupola: il nome sta al centro della testata,
+la costellazione sull'asse, le parole ai lati. Carattere: Jost, quello delle carte del cielo.
 
-## Gesto
+| Sezione | Cosa succede |
+|---|---|
+| La sala | luci accese, «Planetario» sul soffitto in prospettiva; la rotella spegne le luci e le stelle escono dalla più luminosa alla più debole |
+| La volta | si trascina il cielo; si scelgono città, giorno e ora. «Prova la notte in cui sei nato» |
+| Unisci | lo sguardo sale, la sala sparisce; si uniscono le stelle col dito, col mouse o da tastiera; 23 figure, in elenco solo quelle sopra l'orizzonte adesso |
+| La notte gira | otto ore in uno scroll: ogni stella lascia la sua scia intorno alla Polare, l'orologio avanza |
+| Il proiettore | si accende dalla lente verso l'esterno |
+| Luna e Giove | uno zoom solo, nella stessa scala vera: la Luna riempie lo schermo, poi diventa un puntino accanto a Giove (41 volte più largo) |
+| Anelli di Saturno | volo comandato dallo scroll; rallenta quando gli anelli sono di taglio, perché lì si capisce quanto sono sottili |
+| Scuole | si riaccendono le luci: tre programmi per età |
+| Telescopio | si entra nell'oculare e si mette a fuoco con la ghiera; sfocato si vede quello che vide Galileo |
+| Prima di venire | le cose da sapere, come titoli di coda: parola e frase si incontrano sull'asse |
+| Prenota | per cosa vieni e una email (modulo di prova) |
 
-Unire le stelle cerchiate: trascinando (mouse e dito) o toccandole una alla volta; da tastiera con il pulsante «Unisci due stelle».
-Se due stelle toccate non sono vicine nella figura, le linee fanno il percorso giusto. Dieci costellazioni in tutto: quattro nel racconto,
-sei (Lira, Aquila, Grande Carro, Pegaso, Toro, Sagittario) si possono unire quando passano sullo schermo. Quelle unite si accendono nella mappa del finale.
-Chi scorre e basta vede comunque la figura disegnarsi alla fine di ogni tappa. Il dito che non parte da una stella scorre la pagina.
+## Come è fatto
 
-## File
+- `volta.js`: il cielo, WebGL2 senza librerie. La camera della foto è stata ricostruita (posizione, inclinazione, focale), quindi stelle, scritta e Via Lattea
+  stanno sulla curva vera del soffitto. `media/maschera-*.webp` dice dov'è il soffitto e ritaglia il proiettore.
+- `astro.js`: tempo siderale, precessione, Sole, Luna con parallasse, pianeti. `dati/stelle.bin`: 37.979 stelle. `dati/costellazioni.js`: 23 figure e gli oggetti con un nome.
+- `main.js` regia, `dati.js` testi, `style.css`. Motore condiviso: `shared/engine/film/` (fotogrammi di Saturno, quadro dell'oculare).
+- Media: Muse Image 2.0 e Muse Video 2.0, elenco e job in `media/MEDIA.md`. Crediti: 27,5.
+- `?pieno` nell'indirizzo toglie la riduzione automatica della risoluzione (serve per gli scatti di prova).
 
-- `main.js` regia della notte, camera, gesto · `cielo.js` WebGL2 senza librerie (atmosfera, Via Lattea, 37.979 stelle, colline, cupola, pianeti)
-- `astro.js` tempo siderale, Sole, Luna, pianeti · `sezioni.js` sezioni di giorno · `dati.js` testi · `dati/` stelle e figure generate
-- `scripts/v6-render/voltastella/`: `sala.py` (Cycles, poltrone e proiettore), `dati.py` (catalogo), `media.py` e `via2.py` (foto), `cattura.mjs` e `dischi.py` (immagini fisse)
+### Scelte diverse dalla scheda
 
-Accuratezza: elementi kepleriani medi JPL e serie corta per la Luna (controllo: il 2/8/2027 Sole e Luna coincidono, è il giorno dell'eclissi totale).
-Coordinate J2000 senza precessione (circa 0,4° nel 2027). Non corretto: a occhio non si nota. Colline e luci all'orizzonte sono inventate.
-Lo strumento «Che cosa si vede la sera che scegli» calcola davvero la data scelta.
+- Il video `media/cupola/` non è usato: il passaggio dalla sala al cielo si fa in WebGL, così il cielo che esce è quello vero e si può fermare e girare.
+- `sala-buio` serve solo alla poltrona al buio e alla pagina senza WebGL: la Via Lattea della foto è inventata, quindi con WebGL non si vede.
+- Notte petrolio invece dell'indaco `#070B16`: Veglia è già notturno e blu.
+
+### Quanto è vero il cielo
+
+- Confronto con astropy su quattro momenti (Roma 27/12/2026, Milano 15/7/2027, Catania 3/6/1984, Palermo 10/2/1950): stelle entro 0,01°, Sole 0,01°, pianeti 0,07°, Luna 0,10°.
+- Costellazioni agganciate al catalogo entro 0,002°; 18 stelle principali ricontrollate su coordinate note.
+- Il panorama ESO della Via Lattea è ruotato di 3,9° rispetto alle coordinate galattiche: misurato su nove oggetti (Pleiadi, Orione, Andromeda, Nubi di Magellano...) e corretto. Scarto medio 0,2°, massimo 0,4°.
+- Semplificazioni: Luna ingrandita (ha la fase giusta), pianeti con luminosità media, nessuna rifrazione, scala di Luna e Giove vera ma distanza fra i due no.
+- Se di giorno fuori c'è luce, si apre sul cielo delle 21:30. La posizione si chiede solo scegliendo «Dove sono io» e non lascia il browser.
 
 ## Fonti e licenze
 
 | Cosa | Fonte | Licenza |
 |---|---|---|
-| Stelle e figure | HYG Database 4.1, D. Nash, github.com/astronexus/HYG-Database | CC BY-SA 4.0: vale anche per `dati/stelle.bin` e `dati/figure.js` |
-| Via Lattea | «ESO - Milky Way.jpg», ESO/S. Brunier, Wikimedia Commons; stelle filtrate, tinta rielaborata | CC BY 4.0 (attribuzione nel footer) |
-| Saturno | «Saturn during Equinox.jpg», NASA/JPL/Space Science Institute, Cassini, 23/7/2008, 1,1 milioni di km | pubblico dominio |
-| Titano, Dione | «Titan in true color.jpg», «Dione in natural light.jpg» (PIA09861), NASA/JPL/SSI | pubblico dominio (pagina di Titano non riletta) |
-| Giove | «Jupiter and its shrunken Great Red Spot.jpg», NASA, ESA, A. Simon (Hubble) | pubblico dominio; i metadati citano anche CC BY 3.0: attribuzione nel footer |
-| Marte | «Mars Valles Marineris.jpeg», NASA/USGS, Viking; ombra aggiunta in basso | pubblico dominio |
-| Luna | «Moon nearside LRO.jpg», NASA/GSFC/Arizona State University; schiarita | pubblico dominio |
-| Scuole | Envato, «Children Exploring Science with Telescope in School», AnnaStills, app.envato.com/photos/b89af530-7de9-411f-9672-d07da0fbc886 | progetto «Planetario Voltastella», 9a03a5d5-bc1d-495c-a143-109c4794484d |
-| Telescopio | Envato, «Couple Gazing at Milky Way with Telescope», oscargutzo, app.envato.com/photos/27044f4f-c96d-4a54-aa28-30168dbc6276 | progetto «Planetario Voltastella», 57ed8648-e13f-4f2e-9015-dcbcf7b3e112 |
+| Stelle e figure | HYG Database 4.1, D. Nash, github.com/astronexus/HYG-Database | CC BY-SA 4.0: vale anche per `dati/stelle.bin` e `dati/costellazioni.js` |
+| Via Lattea | «ESO - Milky Way.jpg», ESO/S. Brunier, Wikimedia Commons; stelle filtrate, tinta rielaborata | CC BY 4.0 (attribuzione nel piede) |
+| Luna, Giove, Saturno | immagini **generate** a partire da riferimenti NASA (Giove: NASA, ESA, A. Simon, CC BY 3.0) | non sono fotografie; attribuzione dei riferimenti nel piede |
+| Carattere Jost | `fonts/OFL.txt` | SIL OFL 1.1 |
 
-La foto Envato del telescopio ha un cielo composito dell'autore: non è usata come dato astronomico.
+Spettacoli, durate, età, orari e regole sono inventati e dichiarati nel piede. Il modulo non invia nulla.
 
-## Settore: cosa si aspetta chi visita
+## Checklist
 
-Dai risultati di ricerca (i siti ufficiali di Planetario di Roma e Torre del Sole non erano raggiungibili dalla sessione, quindi **non letti direttamente**):
-spettacoli in cupola con durata ed età, osservazione al telescopio che dipende dal meteo, visite scolastiche su prenotazione con laboratorio, arrivo in anticipo.
-Risultati consultati: turismoroma.it/it/node/166243, mymemo.comune.modena.it/itinerario/19584/pdf, eventsbox.ecodibergamo.it (calendario maggio 2026).
-
-## Senza WebGL o con movimento ridotto
-
-La pagina nasce già completa in HTML con immagini fisse (`html.fermo`): sala, quattro costellazioni disegnate con nome e storia, Saturno, tutte le sezioni.
-In questa versione il gesto non c'è e la mappa è già accesa.
-
-## Dimostrativo
-
-Spettacoli, durate, età, orari e regole di visita sono inventati e dichiarati nel footer. Il modulo non invia nulla.
-
-## Verifiche (24/12/2026, Chromium con WebGL software)
-
-- `scripts/test-sites.mjs --only=voltastella`: superato, desktop e mobile.
-- Schermate riviste a 1440×810, 1366×640, 1920×1080, 820×1180, 390×844: nessuno scorrimento orizzontale, nessun errore, nessuna risorsa mancante o esterna.
-- Gesto provato con mouse, tocco e tastiera; scorrimento col dito dalle zone senza stelle; modulo; movimento ridotto; WebGL assente.
-- Non misurata: la fluidità su dispositivi veri. Se i fotogrammi rallentano, il cielo riduce da solo la risoluzione.
-- `media/sala.webp` è un render Cycles 2200×1238 a 24 campioni; `sala-p.webp` è il ritaglio centrale della stessa immagine.
+- [x] Regola dei tre secondi: «Planetario» e la sala nella prima schermata
+- [x] Desktop, tablet, telefono dritto e coricato, 1920×950; mouse, tocco e tastiera
+- [x] Movimento ridotto; pagina senza WebGL; rete lenta (si entra dopo 4 s con foto e titolo); dati del cielo che non arrivano
+- [x] Contrasto misurato sui pixel sotto i testi (desktop): tutto sopra 4,5:1, salvo «Procione» sulla Via Lattea (4,4, ha un alone scuro)
+- [x] Nessun errore, nessuna risorsa mancante, nessuno scorrimento orizzontale; `noindex`; modulo di prova
+- [ ] Fluidità su dispositivi veri: qui la scheda video è simulata. Il lavoro del processore è sotto i 2 ms per fotogramma; se i fotogrammi rallentano la risoluzione scende da sola
+- [ ] Safari e telefoni veri
+- [ ] Geolocalizzazione e calendario nativo su telefono: provati solo i campi, non le finestre di sistema

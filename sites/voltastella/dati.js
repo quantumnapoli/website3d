@@ -1,24 +1,36 @@
-// Testi del planetario. Spettacoli, durate e percorsi sono dimostrativi; miti e dati astronomici sono reali.
-export const STORIE = {
-  scorpione: ['Scorpione', 'Orione si vantava di poter uccidere ogni animale. Gaia gli mandò contro uno scorpione.', 'La stella rossa è Antares, il cuore.'],
-  cigno: ['Cigno', 'Zeus prese la forma di un cigno per avvicinarsi a Leda, regina di Sparta.', 'Vola lungo la Via Lattea: Deneb è la coda, Albireo il becco.'],
-  cassiopea: ['Cassiopea', 'Una regina che si credeva più bella delle ninfe del mare. Fu legata al suo trono, in cielo.', 'Gira intorno al Polo e dall’Italia non tramonta mai.'],
-  orione: ['Orione', 'Il cacciatore sorge solo quando lo Scorpione è già sceso: in cielo non si incontrano mai.', 'Betelgeuse è la spalla rossa, Rigel il piede azzurro.'],
-  lira: ['Lira', 'Lo strumento di Orfeo. Quando lui morì, Zeus lo mise fra le stelle.', 'Vega è una delle stelle più luminose del cielo.'],
-  aquila: ['Aquila', 'Portava i fulmini di Zeus.', 'La sua luce più viva, Altair, è a soli 17 anni luce.'],
-  orsa: ['Grande Carro', 'Sette stelle dell’Orsa Maggiore, la ninfa Callisto trasformata in orsa.', 'Le due stelle in fondo al carro indicano la Polare.'],
-  pegaso: ['Pegaso', 'Il cavallo alato nato dalla testa di Medusa.', 'Il suo grande quadrato annuncia l’autunno.'],
-  toro: ['Toro', 'Zeus si fece toro bianco per portare Europa fino a Creta.', 'Aldebaran è l’occhio, fra le stelle delle Iadi.'],
-  sagittario: ['Sagittario', 'Un centauro con l’arco puntato verso lo Scorpione.', 'Dietro la freccia c’è il centro della Via Lattea.'],
+// Testi del planetario. Miti e astronomia sono veri; programmi, orari ed età sono inventati (lo dice il piede della pagina).
+export const STORIE = { // nome, come si dice dopo «Unisci», che cosa si racconta
+  orione: ['Orione', 'Orione', 'Un cacciatore. Non incontra mai lo Scorpione che lo ha ucciso: quando uno sorge, l’altro tramonta. La spalla rossa è Betelgeuse.'],
+  scorpione: ['Scorpione', 'lo Scorpione', 'Fu mandato a uccidere Orione. Antares, il cuore, è così grande che al posto del Sole arriverebbe oltre Marte.'],
+  cigno: ['Cigno', 'il Cigno', 'Vola lungo la Via Lattea. Deneb è la coda, Albireo il becco.'],
+  leone: ['Leone', 'il Leone', 'Quello che Ercole vinse a mani nude. Regolo è il cuore, Denebola la coda.'],
+  toro: ['Toro', 'il Toro', 'Zeus diventò un toro bianco per portare Europa fino a Creta. L’occhio arancione è Aldebaran.'],
+  orsa: ['Grande Carro', 'il Grande Carro', 'Sette stelle dell’Orsa Maggiore. Allunga cinque volte la linea fra Merak e Dubhe e trovi la Polare.'],
+  cassiopea: ['Cassiopea', 'Cassiopea', 'Una regina vanitosa, legata al suo trono. È una W che dall’Italia non tramonta mai.'],
+  gemelli: ['Gemelli', 'i Gemelli', 'Castore e Polluce, uno mortale e uno no. Stanno insieme in cielo perché non vollero separarsi.'],
+  auriga: ['Auriga', 'l’Auriga', 'Guida un carro. Capella, la più luminosa, vuol dire capretta: la porta sulla spalla.'],
+  canemaggiore: ['Cane Maggiore', 'il Cane Maggiore', 'Va a caccia dietro a Orione. Sirio è la stella più luminosa di tutta la notte.'],
+  perseo: ['Perseo', 'Perseo', 'Tiene in mano la testa di Medusa. L’occhio è Algol: ogni tre giorni, per qualche ora, perde due terzi della luce.'],
+  andromeda: ['Andromeda', 'Andromeda', 'Era incatenata a uno scoglio, la liberò Perseo. La macchia sfocata lì accanto è un’altra galassia.'],
+  pegaso: ['Pegaso', 'Pegaso', 'Il cavallo alato. Il suo quadrato è quasi vuoto: conta le stelle che ci vedi dentro e sai quanto è buio il tuo cielo.'],
+  boote: ['Boote', 'Boote', 'Il guardiano dell’Orsa. Arturo, arancione, si trova seguendo la curva del timone del Carro.'],
+  lira: ['Lira', 'la Lira', 'Lo strumento di Orfeo. La luce di Vega che vedi adesso è partita venticinque anni fa.'],
+  aquila: ['Aquila', 'l’Aquila', 'Portava i fulmini di Zeus. Altair è una vicina: diciassette anni luce.'],
+  vergine: ['Vergine', 'la Vergine', 'Tiene in mano una spiga di grano. La spiga è Spica.'],
+  sagittario: ['Sagittario', 'il Sagittario', 'Un centauro con l’arco. Dietro la punta della freccia c’è il centro della Via Lattea.'],
+  orsaminore: ['Orsa Minore', 'l’Orsa Minore', 'La punta della coda è la Polare. Tutte le altre stelle le girano intorno.'],
+  ercole: ['Ercole', 'Ercole', 'In cielo sta a testa in giù, con un ginocchio a terra.'],
+  corona: ['Corona Boreale', 'la Corona Boreale', 'La corona di nozze di Arianna. Dioniso la lanciò in cielo.'],
+  cefeo: ['Cefeo', 'Cefeo', 'Il marito di Cassiopea. Sembra una casa disegnata da un bambino, con il tetto a punta.'],
+  ariete: ['Ariete', 'l’Ariete', 'Quello del vello d’oro. Duemila anni fa la primavera cominciava qui.'],
 };
-export const SPETTACOLI = [
-  { id: 'notte', nome: 'La notte di stasera', t: 'Dal vivo, con una guida in sala. Si riconoscono insieme le stelle che poco dopo si vedranno fuori.', d: '50 minuti, dagli 8 anni' },
-  { id: 'saturno', nome: 'Verso Saturno', t: 'Un viaggio dalla Terra agli anelli, costruito sulle fotografie della sonda Cassini.', d: '45 minuti, dai 10 anni' },
-  { id: 'luna', nome: 'La Luna da vicino', t: 'Mari, crateri e luoghi degli allunaggi. Per chi viene in cupola la prima volta.', d: '35 minuti, dai 5 anni' },
-  { id: 'giove', nome: 'Le tempeste di Giove', t: 'Venti, nubi e la Grande Macchia Rossa, una tempesta più larga della Terra.', d: '45 minuti, dai 10 anni' },
+export const CITTA = [ // nome, latitudine, longitudine
+  ['Roma', 41.9028, 12.4964], ['Aosta', 45.7372, 7.3206], ['Bari', 41.1171, 16.8719], ['Bologna', 44.4949, 11.3426], ['Bolzano', 46.4983, 11.3548], ['Cagliari', 39.2238, 9.1217], ['Catania', 37.5079, 15.083],
+  ['Firenze', 43.7696, 11.2558], ['Genova', 44.4056, 8.9463], ['Lecce', 40.3515, 18.175], ['L’Aquila', 42.3498, 13.3995], ['Milano', 45.4642, 9.19], ['Napoli', 40.8518, 14.2681], ['Palermo', 38.1157, 13.3615],
+  ['Perugia', 43.1107, 12.3908], ['Pescara', 42.4618, 14.2161], ['Reggio Calabria', 38.1113, 15.6474], ['Torino', 45.0703, 7.6869], ['Trieste', 45.6495, 13.7768], ['Venezia', 45.4408, 12.3155], ['Verona', 45.4384, 10.9916],
 ];
-export const SCUOLE = {
-  primaria: { nome: 'Primaria', arg: 'Giorno e notte, le fasi della Luna, le prime costellazioni.', p: [['9:30', 'Accoglienza e domande della classe'], ['10:00', 'In cupola: dal tramonto all’alba'], ['10:45', 'Laboratorio: costruire le fasi della Luna'], ['11:30', 'Il Sole al telescopio, con il filtro']] },
-  medie: { nome: 'Secondaria di primo grado', arg: 'Il Sistema solare, le stagioni, le distanze fra i pianeti.', p: [['9:30', 'Accoglienza e domande della classe'], ['10:00', 'In cupola: da Mercurio a Nettuno'], ['10:50', 'Laboratorio: il Sistema solare in scala'], ['11:40', 'Le macchie del Sole al telescopio']] },
-  superiori: { nome: 'Secondaria di secondo grado', arg: 'Vita delle stelle, spettri, galassie, coordinate celesti.', p: [['9:30', 'Presentazione del percorso'], ['10:00', 'In cupola: colore e temperatura delle stelle'], ['11:00', 'Laboratorio: leggere uno spettro'], ['12:00', 'Domande sul lavoro di astronomo']] },
-};
+export const SCUOLE = [
+  ['Primaria', 'Perché di notte è buio, come cambia la Luna, le prime figure in cielo.', [['9:30', 'Le domande della classe'], ['10:00', 'In cupola, dal tramonto all’alba'], ['10:45', 'La Luna fatta con una palla e una lampada'], ['11:30', 'Il Sole al telescopio, con il filtro']]],
+  ['Medie', 'Il Sistema solare, le stagioni, quanto è lontano tutto.', [['9:30', 'Le domande della classe'], ['10:00', 'In cupola, da Mercurio a Nettuno'], ['10:50', 'I pianeti in scala, camminando in giardino'], ['11:40', 'Le macchie del Sole al telescopio']]],
+  ['Superiori', 'Come nasce e come finisce una stella, che cosa racconta la sua luce.', [['9:30', 'Il programma della mattina'], ['10:00', 'In cupola, i colori delle stelle'], ['11:00', 'Leggere uno spettro'], ['12:00', 'Domande a chi fa questo mestiere']]],
+];

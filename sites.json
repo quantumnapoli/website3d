@@ -1109,11 +1109,11 @@
       "name": "PLANETARIO VOLTASTELLA",
       "sector": "culture",
       "category": "planetario · concept",
-      "concept": "La cupola si apre su un cielo vero: unisci le stelle, scopri le costellazioni e viaggia fino a Saturno, dal tramonto all'alba.",
+      "concept": "Un planetario: spegni le luci in sala e il soffitto diventa il cielo vero di stasera sopra la tua città. Lo giri con la mano, unisci le stelle, scegli la notte in cui sei nato.",
       "colors": {
-        "bg": "#08161d",
-        "fg": "#eef4f1",
-        "accent": "#ffd58a"
+        "bg": "#0b1a24",
+        "fg": "#f5ece0",
+        "accent": "#d9a752"
       },
       "netlify": "voltastella-concept",
       "status": "live",
