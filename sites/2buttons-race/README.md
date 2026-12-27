@@ -55,6 +55,12 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
 >
 > A quel punto dobbiamo capire se con le macchine che abbiamo messo possiamo giocare a 3 persone contemporaneamente. Magari possiamo giocare a 4.
 
+Rifacimento come vero gioco (27 dicembre 2026):
+
+> usando blender, rust, ffmpeg e tuttto quello che riesci anche usando https://github.com/vercel-labs/skills/blob/main/skills%2Ffind-skills%2FSKILL.md (installa se non ce l'abbiamo,
+> dovresti migliroare drasticamente https://twobuttons-race.netlify.app/
+> facendola diventare un vero gioco, con effetti super realistici e tutto quello che serve per far perdere 2/3 minuti ad un potenziale cliente e vedere quello che sappiamo fare
+
 ## Dati del progetto
 
 - **Brand**: Two Buttons (agenzia del committente, sito principale in `sites/2buttons/`)
@@ -216,6 +222,46 @@ Con i file FBX di Maggiolino, Jaguar Mk 2, Fiat 500, Fiat 131 Abarth e Nissan Fi
   diversi da quelli già in griglia. L'IA schiva l'auto più vicina davanti.
 - **Due giocatori sulla stessa tastiera** resta a due (schermo diviso).
 
+### Due bottoni, cinque mondi (27 dicembre 2026)
+
+**L'idea.** Il nome dell'agenzia diventa la regola del gioco. Due volte a giro, sotto un portale, l'asfalto ha due bottoni:
+rosso a sinistra, blu a destra. Chi ci passa sopra cambia il mondo per tutti: un'onda parte dal bottone e ridisegna cielo,
+luce, meteo, aderenza e riflessi. Il rosso dà un turbo di 1,3 s, il blu riempie il boost e ripara un terzo dei danni.
+
+| mondo | cartello | cosa cambia |
+|---|---|---|
+| Night | NOTTE | fari di pista, asfalto umido |
+| Sunset | TRAMONTO | sole basso, foschia, asfalto asciutto |
+| Storm | TEMPESTA | pioggia, lampi e tuoni, pista allagata |
+| Winter | AURORA | neve, aurora boreale, meno aderenza |
+| Blueprint | CODICE | la pista in filo di ferro, con draw call, triangoli e particelle veri a schermo |
+
+**Il percorso di chi arriva** (2-3 minuti): dietro al menu corre una gara vera con camere televisive e mondi che cambiano;
+bottone rosso *Race now* = subito in griglia (3 rivali, 3 giri, circa due minuti e mezzo), bottone blu *Garage* = tutte le
+scelte di prima. All'arrivo rallentatore, voto di stile da D a S e *What just ran in your browser*: numeri misurati in
+quella gara, non scritti a mano.
+
+**Guida.** Derapata su `Spazio` (telefono: *Drift*, gamepad: dorsali): più dura più carica, scintille blu e poi rosse, al
+rilascio parte il turbo. Scia dietro le altre auto. Punti stile con combo fino a x5 per derapate, sorpassi, salti, bottoni e
+giri puliti. I rivali hanno un elastico (da -10% a +16%). Sul telefono l'auto accelera da sola (si toglie da Settings).
+
+**Come è fatto.** Tutto in tempo reale, nessun video.
+
+| strumento | cosa produce |
+|---|---|
+| Blender (bpy, `tools/2buttons-race/blender/`) | tribune, box, portali, torri, alberi, skyline con luce precalcolata; copertina in Cycles (`keyart.py`) |
+| Rust → WebAssembly (`tools/2buttons-race/rust/`) | simulazione di 6000 particelle in 31 KB: fumo, scintille, detriti, spruzzi, fiamme |
+| Three.js (`fx/pipeline.js`, `fx/surface.js`) | HDR con antialias, riflessi planari sul bagnato, mosso per pixel, bloom, raggi di luce, gocce sull'obiettivo |
+| ffmpeg | trailer `media/trailer.mp4`, montato da fotogrammi del gioco |
+
+**Prestazioni.** In automatico la risoluzione segue la fluidità; se non basta si tolgono gli effetti a gradini (`setDetail`
+in `main.js`). Sul telefono niente riflessi planari né mosso. Gli shader dei mondi sono uno solo: cambiare mondo non
+ricompila niente. Fotogramma tipico in gara: 500-850 draw call, 1,2-2,5 milioni di triangoli contando tutti i passaggi.
+
+Per ricreare il motore delle particelle: `tools/2buttons-race/rust/build.sh`.
+Copertina: `python tools/2buttons-race/blender/keyart.py mustang-senza-draco.glb uscita.png` (bpy da pip non legge Draco: il GLB
+va prima decompresso, per esempio con gltf-transform).
+
 ## Colonna sonora e font dell'interfaccia
 
 Richiesta del committente: «In primis, devi cambiare questa musica di sfondo che è bruttissima. Poi metti Full Start come font
@@ -295,6 +341,10 @@ indietro; gamepad con croce o levetta, A, B, LB/RB per il colore e Start. Dopo u
 |---|---|
 | `track-data.js` | tracciato (punti di controllo, spline, campioni a 2 m, curvatura), ricerca della posizione sulla pista |
 | `track.js` | pista 3D: asfalto, prato, muri, portale con i semafori, tribuna, torri, alberi, cielo, ambiente per i riflessi |
+| `gameplay.js` | bottoni in pista e portali, scia, punti stile, segni ed effetti a terra |
+| `worlds.js` | i cinque mondi: cielo, luci, meteo, riflessi, transizione a onda |
+| `scenery.js` | scenografia dal kit Blender: tribune, pubblico, alberi, reti, cartelli |
+| `fx/` | `globals.js` stato condiviso degli shader, `surface.js` asfalto e prato, `pipeline.js` resa e post, `particles.js` particelle (WASM) e meteo |
 | `track-ads.js` | portali con le frasi, schermi del portfolio, box e piazzola della corsia box |
 | `garage.js` | showroom del menu: otto pedane, faro, schermi del portfolio, camera e navigazione |
 | `powerups.js` | casse e undici oggetti (missili, mine, scudo, fantasma, …) |
@@ -322,6 +372,8 @@ indietro; gamepad con croce o levetta, A, B, LB/RB per il colore e Start. Dopo u
 
 ## Stato e note
 
+- **Rifacimento «Due bottoni, cinque mondi»**: sul branch `vm/gifted-franklin-qtdg10`, anteprima Netlify; in produzione solo dopo il via del committente.
+- Prove automatiche del rifacimento: gara intera su desktop e telefono verticale, telefono orizzontale e due giocatori a tratti, cinque mondi; nessun errore in console. Fluidità, audio e gara online tra due dispositivi **non** provati (qui niente scheda video né altoparlanti).
 - Stato: pubblicato su Netlify (progetto `twobuttons-race`, `noindex`), deploy `6b21be92` ready (showroom, otto auto, classifica mondiale).
 - URL: https://twobuttons-race.netlify.app
 - Partenza fluida: le fiammate dagli scarichi non hanno più una luce puntiforme per auto. Al via le auto della griglia

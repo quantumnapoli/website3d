@@ -170,7 +170,7 @@ worlds.onThunder = (delay) => setTimeout(() => { if (!document.hidden && !game.p
 const ghost = createGhost(scene, { loadModel, createCar });
 const ach = createAchievements($('.ach'));
 const tilt = createTilt();
-const adaptive = createAdaptive(renderer, { min: touch ? 0.6 : 0.75, max: touch ? 1.25 : 1.5 });
+const adaptive = createAdaptive(renderer, { min: touch ? 0.6 : 0.75, max: touch ? 1.25 : 1.5, onStep: (n) => { if (settings.get().quality !== 'low') setDetail(n); } });
 const camA = stage.camera;
 const camB = new THREE.PerspectiveCamera(60, 1, 0.3, 3200);
 camA.layers.enable(NO_REFLECT); camB.layers.enable(NO_REFLECT);
@@ -282,6 +282,8 @@ async function prewarm(cam) {
       if (v && v.isTexture && !warmTex.has(v)) { warmTex.add(v); renderer.initTexture(v); }
     }
   });
+  // i riflessi degli altri mondi si calcolano adesso, uno alla volta: premere un bottone in pista non deve costare niente
+  for (const k of Object.keys(WORLDS)) { worlds.buildEnv(k); await new Promise((r) => setTimeout(r, 30)); }
   try { await (renderer.compileAsync ? renderer.compileAsync(scene, cam) : renderer.compile(scene, cam)); } catch (e) { console.warn('Precompilazione shader non riuscita', e); }
 }
 // lo showroom si apre sull'auto scelta l'ultima volta
@@ -831,6 +833,15 @@ function padMenu(dt) {
 window.addEventListener('gamepadconnected', (e) => { showBanner(`Gamepad ready · ${game.state === 'menu' ? 'Start to race' : 'drive on'}`, 1800); haptics.pulse(0.4, 120, e.gamepad.index); });
 
 // impostazioni: volumi, qualità grafica, vibrazione; restano su questo dispositivo
+/** Gradini di dettaglio: 0 tutto, 1 riflessi a un quarto, 2 niente riflessi né mosso, 3 anche senza ombre e antialias.
+ *  Il numero di luci e di materiali non cambia mai, quindi nessuno shader si ricompila in gara. */
+function setDetail(n, hi = false) {
+  pipe.configure({
+    samples: n > 2 ? 0 : touch || n > 0 ? 2 : 4, reflect: touch || n > 1 ? 0 : n ? 0.25 : hi ? 0.75 : 0.5,
+    blur: touch || n > 1 ? 0 : 1, bloom: 1, rays: n > 2 ? 0 : 1,
+  });
+  key.shadow.intensity = n > 2 ? 0 : 1; renderer.shadowMap.autoUpdate = n < 3;
+}
 function applySettings(patch = {}) {
   if (Object.keys(patch).length) settings.set(patch);
   const st = settings.get();
@@ -842,10 +853,8 @@ function applySettings(patch = {}) {
   if (st.quality === 'low') adaptive.setRange(0.5, 0.75);
   else if (st.quality === 'high') adaptive.setRange(Math.min(1, dpr), Math.min(2, dpr));
   else adaptive.setRange(touch ? 0.6 : 0.75, touch ? 1.25 : 1.5);
-  // basso: niente riflessi, mosso e ombre; il numero di luci e di materiali non cambia, quindi nessuna ricompilazione
-  const low = st.quality === 'low', hi = st.quality === 'high';
-  pipe.configure({ samples: low ? 0 : touch ? 2 : 4, reflect: low || touch ? 0 : hi ? 0.75 : 0.5, blur: low || touch ? 0 : 1, bloom: 1, rays: low ? 0 : 1 });
-  key.shadow.intensity = low ? 0 : 1; renderer.shadowMap.autoUpdate = !low;
+  const low = st.quality === 'low';
+  setDetail(low ? 3 : 0, st.quality === 'high');
   smoke.scale = low ? 0.4 : touch ? 0.6 : 1;
   $('.js-autogas').checked = st.autoGas !== false;
   $('.js-autogas-row').hidden = !touch;
@@ -943,12 +952,12 @@ function stepRace(dt) {
   order.forEach((p, k) => { p.pos = k + 1; });
   // fine gara: arrivati entrambi, o 15 secondi dopo il primo (in singolo, appena arriva il giocatore umano)
   const all = field.every((p) => p.finished);
-  const humanDone = cfg.mode === 'cpu' && players[0].finished;
+  const humanDone = cfg.mode === 'cpu' && players[0].finished && game.raceT - players[0].finishT > 3.5;   // si aspetta chi è a ruota
   // online: chi è uscito dalla stanza non va aspettato
   const gone = cfg.mode === 'online' && field.every((p) => p.finished || (p.kind === 'remote' && !net.present.has(p.netId)));
   if (gone && players[me()].finished && game.state === 'race') { game.state = 'done'; setTimeout(showResults, 1200); }
   if (all || humanDone || (game.firstFinish && game.raceT - game.firstFinish > 15)) {
-    if (game.state === 'race') { game.state = 'done'; setTimeout(showResults, humanDone && !all ? 2600 : 2200); }
+    if (game.state === 'race') { game.state = 'done'; setTimeout(showResults, humanDone && !all ? 400 : 1600); }
   }
 }
 
@@ -1548,7 +1557,7 @@ $('.js-cars-n').textContent = String(SHOWROOM.length);
 function rubber(p) {
   const h = players[me()];
   if (attract.on || cfg.mode !== 'cpu' || h.kind !== 'human' || game.state !== 'race') return 1;
-  return 1 + Math.max(-0.11, Math.min(0.09, (h.progress - p.progress) / 900));
+  return 1 + Math.max(-0.1, Math.min(0.16, (h.progress - p.progress) / (h.progress > p.progress ? 500 : 900)));
 }
 
 // punti stile, barra della derapata, dati veri della scheda video nel mondo "Source code"
@@ -1627,7 +1636,7 @@ function frame(t, dtReal) {
     for (const p of field) {
       if (p.kind === 'remote') continue;
       if (p.kind === 'human' && game.state !== 'menu') { if (window.__race.auto) window.__race.auto(p, p.input, aiInput(T, p.sim, aheadOf(p), 'hard', aiOut)); else humanInput(p, p.input); }
-      else if (p.kind === 'cpu' && (game.state === 'race' || game.state === 'done' || attract.on)) { Object.assign(p.input, aiInput(T, p.sim, aheadOf(p), cfg.level, aiOut)); p.input.tune = (p.input.tune || 1) * rubber(p); }
+      else if (p.kind === 'cpu' && (game.state === 'race' || game.state === 'done' || attract.on)) { Object.assign(p.input, aiInput(T, p.sim, aheadOf(p), cfg.level, aiOut, worlds.cur.grip * Math.max(0.9, rubber(p)) ** 2)); p.input.tune = (p.input.tune || 1) * rubber(p); }
       else Object.assign(p.input, { throttle: 0, brake: 0, steer: 0, boost: false });
       // dopo l'arrivo l'auto rallenta da sola
       if (p.finished) Object.assign(p.input, { throttle: p.kind === 'cpu' ? 0.3 : 0, brake: Math.abs(p.sim.v) > 20 ? 0.3 : 0, boost: false });
@@ -1638,7 +1647,7 @@ function frame(t, dtReal) {
     const steps = Math.min(12 * game.timeScale, Math.ceil(dt / (1 / 120)));
     const h = dt / steps;
     for (let k = 0; k < steps; k++) {
-      for (const p of field) if (p.kind !== 'remote') stepCar(T, p.sim, p.input, h, { tune: p.kind === 'cpu' ? (p.input.tune || 1) : 1, grip: worlds.cur.grip });
+      for (const p of field) if (p.kind !== 'remote') stepCar(T, p.sim, p.input, h, { tune: p.kind === 'cpu' ? (p.input.tune || 1) : 1, grip: worlds.cur.grip * (p.kind === 'cpu' ? Math.max(1, rubber(p)) ** 2 : 1) });
       for (let a = 0; a < field.length; a++) for (let b = a + 1; b < field.length; b++) collideCars(field[a].sim, field[b].sim);
     }
     if (cfg.mode === 'online' && game.state !== 'menu') netFrame();

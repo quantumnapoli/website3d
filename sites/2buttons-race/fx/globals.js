@@ -59,7 +59,7 @@ vec3 tbFx(vec3 c, vec3 w) {
     float band = smoothstep(-26., -1., e) * (1. - smoothstep(-1., 1.5, e));
     float grid = max(tbLine(w.xz * .5, .5), tbLine(vec2(w.y * .5 + .25, (w.x + w.z) * .35), .5));
     vec3 hue = uG[17].rgb;
-    c += (hue * (grid * 3.2 + .25) * band * band + (hue + .35) * 5. * exp(-abs(e + 1.) * 1.1)) * uG[4].w;
+    c += (hue * (grid * 2. + .1) * band * band + (hue + .14) * 2.2 * exp(-abs(e + 1.) * 1.1)) * uG[4].w;
   }
   return c;
 }

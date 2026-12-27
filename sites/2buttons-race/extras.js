@@ -158,12 +158,14 @@ export function createTilt() {
 // ---------------------------------------------------------------------------------------------
 // Qualità adattiva: se i fotogrammi sono lenti abbassa la risoluzione, se c'è margine la rialza
 // ---------------------------------------------------------------------------------------------
-export function createAdaptive(renderer, { min = 0.6, max = 1.5 } = {}) {
-  let acc = 0, n = 0, ratio = Math.min(max, window.devicePixelRatio || 1), cool = 0;
+export function createAdaptive(renderer, { min = 0.6, max = 1.5, steps = 3, onStep = () => {} } = {}) {
+  // sotto la risoluzione minima si tolgono gli effetti, un gradino alla volta (onStep); non si torna indietro da soli
+  let step = 0, acc = 0, n = 0, ratio = Math.min(max, window.devicePixelRatio || 1), cool = 0;
   return {
     get ratio() { return ratio; },
     /** qualità dalle impostazioni: limiti della risoluzione di rendering */
-    setRange(lo, hi) { min = lo; max = hi; ratio = Math.min(max, Math.max(min, ratio)); renderer.setPixelRatio(ratio); },
+    get step() { return step; },
+    setRange(lo, hi) { step = 0; min = lo; max = hi; ratio = Math.min(max, Math.max(min, ratio)); renderer.setPixelRatio(ratio); },
     frame(dtReal) {
       if (dtReal > 0.25) return;   // scheda in secondo piano o caricamento
       acc += dtReal; n++; cool -= dtReal;
@@ -173,6 +175,7 @@ export function createAdaptive(renderer, { min = 0.6, max = 1.5 } = {}) {
       let r = ratio;
       if (avg > 1 / 40 && ratio > min) r = Math.max(min, ratio - 0.2);
       else if (avg < 1 / 58 && ratio < Math.min(max, window.devicePixelRatio || 1)) r = Math.min(max, ratio + 0.1);
+      else if (avg > 1 / 40 && step < steps) { step++; cool = 2.5; onStep(step); return; }
       if (r !== ratio) { ratio = r; renderer.setPixelRatio(r); cool = 3; }
     },
   };

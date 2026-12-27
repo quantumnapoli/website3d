@@ -272,18 +272,13 @@
 
   <div class="overlay results" role="dialog" aria-modal="true" aria-labelledby="res-title" hidden>
     <div class="card">
+      <div class="res-col">
       <h2 id="res-title" class="js-res-title">You win</h2>
       <ol class="podium js-podium" aria-label="Podium"></ol>
       <table class="res-table">
         <thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col">Time</th><th scope="col">Best lap</th></tr></thead>
         <tbody class="js-res-rows"></tbody>
       </table>
-      <!-- stile e numeri misurati durante questa gara -->
-      <section class="report js-report" hidden>
-        <div class="report__style"><b class="report__grade js-grade">S</b><p><b><span class="js-style-total">0</span> style points</b><span class="js-style-sub"></span></p></div>
-        <h3 class="report__title">What just ran in your browser</h3>
-        <ul class="report__tech js-tech"></ul>
-      </section>
       <p class="res-note js-res-note"></p>
       <!-- classifica globale: il miglior giro di chi ha guidato -->
       <form class="lb-post js-lb-post" hidden>
@@ -298,6 +293,14 @@
       </form>
       <div class="lb js-lb-res" hidden><ol class="lb__list js-lb-list"></ol></div>
       <p class="res-delta js-res-delta" hidden></p>
+      </div>
+      <div class="res-col">
+      <!-- stile e numeri misurati durante questa gara -->
+      <section class="report js-report" hidden>
+        <div class="report__style"><b class="report__grade js-grade">S</b><p><b><span class="js-style-total">0</span> style points</b><span class="js-style-sub"></span></p></div>
+        <h3 class="report__title">What just ran in your browser</h3>
+        <ul class="report__tech js-tech"></ul>
+      </section>
       <!-- chi l'ha fatto: l'agenzia -->
       <aside class="agency">
         <img src="media/logo-two-buttons.svg" alt="Two Buttons" width="72" height="32">
@@ -308,6 +311,7 @@
         <button class="btn js-replay" type="button">Watch replay</button>
         <button class="btn js-share" type="button">Share</button>
         <button class="btn js-menu" type="button">Menu</button>
+      </div>
       </div>
     </div>
   </div>

@@ -359,12 +359,13 @@ function setVel(c, vx, vz) {
 // ---------------------------------------------------------------------------------------------
 export const AI_LEVELS = { easy: { speed: 0.8, tune: 0.88 }, normal: { speed: 0.92, tune: 0.97 }, hard: { speed: 1.0, tune: 1.03 } };
 
-export function aiInput(T, c, opp, level, out = {}) {
+/** pace: ritmo rispetto al livello (elastico) e aderenza del mondo in cui si corre */
+export function aiInput(T, c, opp, level, out = {}, pace = 1) {
   const L = AI_LEVELS[level] || AI_LEVELS.normal;
   const v = Math.max(0, c.v);
   const sNow = c.s;
   // velocità ammessa: guarda avanti quanto serve per frenare (più un margine)
-  const decel = 11, grip = GRIP * 0.94 * L.speed;
+  const decel = 11, grip = GRIP * 0.94 * L.speed * pace;
   let target = 300 / 3.6;
   const look = 30 + (v * v) / (2 * decel);
   for (let d = 0; d < look; d += 4) {

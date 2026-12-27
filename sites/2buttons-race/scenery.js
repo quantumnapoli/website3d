@@ -226,7 +226,7 @@ export function buildTrees(T, lamps, keep, clearance, { mobile = false } = {}) {
         vec4 c = texture2D(tc, vUv); float a = clamp((c.a - .42) / max(fwidth(c.a), 1e-4) + .5, 0., 1.); if (a < .05) discard;
         vec3 q = texture2D(tn, vUv).rgb * 2. - 1.; vec3 n = normalize(vR * q.x + vF * max(q.y, .05) + vec3(0., q.z, 0.));
         vec4 M = tbMat(vW); vec3 al = c.rgb * 1.25;
-        al = mix(al, vec3(.55, .62, .70), M.y * smoothstep(.10, .55, n.y + tbNoise(vW.xy * 1.7) * .35));
+        al = mix(al, vec3(.50, .57, .65), M.y * .85 * smoothstep(.42, .80, n.y + tbNoise(vW.xy * 1.7) * .45));
         float sn = dot(n, gSun); vec3 sun = uG[10].rgb * uG[18].x;
         vec3 L = mix(uG[21].rgb, uG[20].rgb, n.y * .5 + .5) * uG[18].y * (.45 + .55 * vI.w) + sun * (max(sn, 0.) * .8 + .22 * max(-dot(vF, gSun), 0.) * (1. - c.g));
         vec3 ld = normalize(vec3(vI.y, vI.x * .5 + .001, vI.z)); L += vec3(1., .91, .76) * vI.x * M.w * max(dot(n, ld) * .75 + .25, 0.) * 1.5;

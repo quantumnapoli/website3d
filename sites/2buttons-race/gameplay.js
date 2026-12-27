@@ -83,7 +83,7 @@ export function createGameplay(scene, T, { worlds, particles, skids, power, onEv
       S.seen.push(k); S.count++; S[red ? 'tr' : 'tb'] = 0; S.armed = false;
       worlds.press(k, x, z, red ? RED : BLUE);
       const c = red ? '#ff304f' : '#3a56ff';
-      particles.burst(90, v.set(x, 0.3, z), { kind: 1, spread: 11, up: 13, size: 0.05, life: 1.1, color: c });
+      particles.burst(90, v.set(x, 0.3, z), { kind: 1, spread: 12, up: 13, size: 0.028, life: 1.1, color: c });
       for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; particles.emit(v.set(x + Math.cos(a) * 2.6, 0.3, z + Math.sin(a) * 2.6), { size: 1, grow: 1.6, life: 0.9, alpha: 0.25, color: c, vel: [Math.cos(a) * 7, 1.2, Math.sin(a) * 7] }); }
       onEvent({ type: 'button', p, red, world: k, x, z });
       if (p) { if (red) p.sim.turboT = Math.max(p.sim.turboT, 1.3); else { p.sim.charge = 1; p.sim.damage = Math.max(0, p.sim.damage - 0.35); if (p.vis) p.vis.repair(0.35); } award(p, 'Button', SCORE.button); }

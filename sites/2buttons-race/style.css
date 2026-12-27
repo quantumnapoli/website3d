@@ -667,7 +667,7 @@ html.is-racing .set-btn { display: none; }
 .stylepop i { font-style: normal; color: #ffcf5a; }
 .stylepop i:empty { display: none; }
 .stylepop.is-lost { color: #ff8a9b; }
-.meter { position: fixed; z-index: 23; left: 50%; bottom: 31vh; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: 210px; font-size: 13px; color: var(--paper); text-shadow: 0 1px 8px #000; pointer-events: none; }
+.meter { position: fixed; z-index: 23; left: 50%; bottom: 128px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: 210px; font-size: 13px; color: var(--paper); text-shadow: 0 1px 8px #000; pointer-events: none; }
 .meter em { display: block; width: 100%; height: 8px; border-radius: 4px; background: rgba(6, 6, 7, .6); overflow: hidden; }
 .meter em i { display: block; height: 100%; background: var(--paper); transform-origin: left; }
 .meter[data-lv='1'] em i, .meter[data-lv='s'] em i { background: var(--blue-light); }
@@ -713,3 +713,43 @@ html.is-racing .set-btn { display: none; }
 }
 html.is-photo .stylepop, html.is-photo .meter, html.is-photo .code, html.is-photo .hint, html.is-replay .meter, html.is-replay .code { display: none; }
 @media (max-width: 1180px) and (min-width: 901px) { .hint { bottom: 24vh; } }
+
+/* schermo diviso: l'oggetto sta sopra il contachilometri di chi lo ha */
+.is-split:not(.is-split-v) .hud__item { left: auto; right: auto; bottom: 150px; transform: none; padding: 6px 12px 6px 6px; }
+.is-split:not(.is-split-v) .hud[data-p='0'] .hud__item { left: var(--pad); }
+.is-split:not(.is-split-v) .hud[data-p='1'] .hud__item { right: var(--pad); }
+.is-split .hud__item small { display: none; }
+/* telefono in orizzontale: strumenti in basso al centro, pollici liberi ai lati */
+@media (max-height: 520px) {
+  .is-touch .hud__speed { top: auto; bottom: 10px; right: auto; left: 50%; transform: translateX(-50%); }
+  .is-touch .hud__boost { top: auto; bottom: 66px; right: auto; left: 50%; transform: translateX(-50%); }
+  .is-touch .hud__dmg { top: auto; bottom: 74px; right: auto; left: 50%; transform: translateX(-50%); font-size: 0; }
+  .is-touch .hud__item { top: auto; bottom: 88px; left: 50%; }
+  .is-touch .meter { bottom: 134px; }
+  .stylepop { top: 14vh; }
+  .is-touch .hint { top: 47vh; }
+}
+@media (min-height: 521px) { .is-touch .meter { bottom: 40vh; } .is-touch .stylepop { top: 22vh; } }
+
+/* caricamento: la copertina resa in Blender, che lascia il posto alla gara vera */
+.loader { background: #04040a url('media/keyart.webp') center 70% / cover no-repeat; }
+.loader__inner { padding: 22px 26px; border-radius: 18px; background: rgba(4, 4, 10, .62); }
+@media (max-width: 700px) { .loader { background-position: 68% 100%; background-size: auto 62%; background-color: #020207; } }
+
+/* risultati: classifica a sinistra, stile, invito e azioni a destra; una colonna sola sugli schermi stretti */
+.res-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (min-width: 1000px) {
+  .results .card { width: min(1080px, 100%); grid-template-columns: 1fr 1fr; gap: 40px; padding: 34px; }
+  .results .res-table td { padding-block: 8px; }
+}
+/* telefono in verticale: oggetto sopra le frecce, messaggi più in basso di strumenti e mappa */
+@media (max-width: 520px) and (min-height: 521px) {
+  .is-touch .hud__item { top: auto; bottom: 104px; left: 14px; transform: none; max-width: 190px; }
+  .is-touch .hud__speed { padding: 8px 12px 8px 56px; gap: 6px; }
+  .is-touch .hud__speed b { font-size: 22px; }
+  .is-touch .minimap { width: 130px; height: 60px; }
+  .is-touch .stylepop { top: 24.5vh; }
+  .is-touch .banner { top: 31vh; }
+}
+@media (min-width: 1000px) { .results .podium { max-height: 130px; } .results .res-col { gap: 12px; } .results .report { margin-top: 0; } }
+@media (max-width: 520px) and (min-height: 521px) { .is-touch .hud__item { bottom: 100px; padding: 5px; } .is-touch .hud__item-key { display: none; } }
