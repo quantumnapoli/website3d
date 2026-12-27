@@ -1636,12 +1636,12 @@
       "slug": "borbotta",
       "name": "BORBOTTA",
       "sector": "home",
-      "category": "macchina da caffè · concept",
-      "concept": "Una macchina da espresso gialla dentro una finestra che si allarga fino a riempire lo schermo. Gira, si avvicina al beccuccio e il caffè esce finché tieni premuto.",
+      "category": "macchina espresso · concept",
+      "concept": "Una macchina espresso da casa con la leva vera. Tieni premuto e la pagina fa il caffè: l'ago sale, la tazza si riempie, e quando molli ti dice se è un ristretto, un espresso, un lungo o se l'hai bruciato.",
       "colors": {
-        "bg": "#1d1009",
-        "fg": "#fff6e6",
-        "accent": "#f5b80a"
+        "bg": "#f3d04e",
+        "fg": "#28130b",
+        "accent": "#f4b92e"
       },
       "siteId": "87778910-b33f-4e21-bcac-c11d69c203d0",
       "url": "https://borbotta-concept.netlify.app",

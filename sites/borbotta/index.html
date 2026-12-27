@@ -2,51 +2,139 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Borbotta, macchina da caffè da cucina</title>
-  <meta name="description" content="Una macchina da espresso gialla in 3D: la finestra si allarga, la giri, ti avvicini al beccuccio e il caffè lo fai tu.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Borbotta, macchina espresso da casa con la leva</title>
+  <meta name="description" content="Macchina espresso da casa, con la leva vera. Tieni premuto e fai un caffè: ristretto, espresso, lungo o bruciato, dipende da quando molli.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1d1009">
-  <meta property="og:title" content="Borbotta, macchina da caffè da cucina">
+  <meta name="theme-color" content="#2a140a">
+  <meta property="og:title" content="Borbotta, macchina espresso da casa">
+  <meta property="og:description" content="Tieni premuto e fai un caffè. Viene come lo fai tu.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f5b80a' d='M0 0h32v32H0z'/><path fill='%231d1009' d='M7 6h18v7h-6v3h-6v-3H7zM11 19h10v7H11z'/></svg>">
-  <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f4b92e' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='11' fill='%23f3e3c3' stroke='%232a140a' stroke-width='3'/><path stroke='%232a140a' stroke-width='3' stroke-linecap='round' d='m16 16 5-5'/></svg>">
+  <link rel="preload" href="fonts/parkinsans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#vicino">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#quattro">Vai al contenuto</a>
 
-  <header class="testa">
-    <a href="#cima" class="nome">Borbotta</a>
-    <nav aria-label="Sezioni"><a href="#vicino" data-salto="0.7">Da vicino</a><a href="#caffe" data-salto="0.9">Fai un caffè</a><a href="#colori" data-salto="0.9">Colori</a></nav>
+  <header class="piano">
+    <a href="#cima" class="marca">Borbotta</a>
+    <p class="voce" aria-hidden="true"></p>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#quattro">Caffè</a><a href="#gesti">Gesti</a><a href="#latte">Latte</a><a href="#manometro">Dettagli</a><a href="#colori">Colori</a><a href="#pulizia">Pulizia</a><a href="#avviso">Avvisami</a>
+    </nav>
+    <button class="suono" type="button" aria-pressed="true">Suono<i aria-hidden="true"></i></button>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
   </header>
 
   <main>
-    <section id="cima" class="s" style="--h:1">
-      <div class="q" data-da="-1" data-a=".2"><h1>Caffè da bar, macchina da cucina</h1></div>
+    <section id="cima" class="scena">
+      <canvas id="banco" aria-hidden="true"></canvas>
+      <div class="riserve" aria-hidden="true"><i class="ra"><img src="media/kvm.webp" alt=""></i><i class="rd"></i><i class="rc"><img src="media/estrazione-vuota.webp" alt=""></i></div>
+      <p class="insegna" aria-hidden="true">Borbotta</p>
+      <div class="detto">
+        <h1>Macchina espresso da casa, con la leva&nbsp;vera.</h1>
+        <div class="esito" aria-hidden="true"><p class="che"></p><p class="battuta"></p></div>
+      </div>
+      <div class="misura" aria-hidden="true">
+        <div class="tacche"><b>Ristretto</b><b>Espresso</b><b>Lungo</b><b>Bruciato</b></div>
+        <div class="livello"><div class="tacche"><b>Ristretto</b><b>Espresso</b><b>Lungo</b><b>Bruciato</b></div></div>
+      </div>
+      <button id="tieni" type="button" aria-describedby="come"><span class="pieno" aria-hidden="true"></span><b>Tieni premuto</b> <span class="dopo">e fai un&nbsp;caffè.</span></button>
+      <p id="come" class="sr">Tieni premuto con il mouse, con il dito o con la barra spaziatrice, e molla quando vuoi.</p>
+      <div class="mano" aria-hidden="true"><img src="media/quadrante.webp" alt="" width="760" height="760"><img class="ago" src="media/ago.webp" alt="" width="640" height="640"></div>
+      <p class="sr" role="status" id="annuncio"></p>
     </section>
-    <section id="vicino" class="s solo3d" style="--h:2.6">
-      <div class="q scuro" data-da="1.02" data-a="1.45"><h2>Due manopole e una leva</h2><p class="nota">Trascinala per girarla.</p></div>
+
+    <section id="quattro" class="scena">
+      <canvas id="spicchi" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/t-espresso.webp" alt="Una tazza di espresso vista dall’alto." loading="lazy" hidden>
+      <h2>Dipende da quando molli.</h2>
+      <div class="gusti" role="group" aria-label="I quattro caffè">
+        <button type="button" data-i="0" aria-pressed="false"><b>Ristretto</b><span>Molli presto. Poco, denso, finito in due&nbsp;sorsi.</span></button>
+        <button type="button" data-i="1" aria-pressed="false"><b>Espresso</b><span>Molli quando il filo diventa color&nbsp;nocciola.</span></button>
+        <button type="button" data-i="2" aria-pressed="false"><b>Lungo</b><span>Molli tardi. Più acqua, più amaro, più&nbsp;chiacchiere.</span></button>
+        <button type="button" data-i="3" aria-pressed="false"><b>Bruciato</b><span>Non molli. Capita a tutti, di solito di&nbsp;lunedì.</span></button>
+      </div>
     </section>
-    <section id="caffe" class="s solo3d" style="--h:2.6">
-      <div class="q scuro" data-da="2.1" data-a="2.86"><h2 id="stato" aria-live="polite">Il caffè lo fai tu</h2><button id="versa" class="gesto" type="button">Tieni premuto</button></div>
+
+    <section id="gesti" class="lunga" style="--alta:420">
+      <div class="scena">
+        <h2 class="sr">Prima del caffè ci sono tre gesti</h2>
+        <article class="gesto uno"><img src="media/macina.webp" srcset="media/macina-p.webp 1200w, media/macina.webp 2200w" sizes="(max-width:760px) or (max-aspect-ratio:21/20) 130vw, 84vw" alt="Un macinacaffè di legno a manovella e un portafiltro pieno di caffè appena macinato, chicchi sparsi sul piano giallo." width="2200" height="1650" loading="lazy"><div><h3>Macina</h3><p>Al momento, e solo quello che ti serve. Metà del caffè è il profumo che fa&nbsp;adesso.</p></div></article>
+        <article class="gesto due"><img src="media/pressa.webp" srcset="media/pressa-p.webp 1200w, media/pressa.webp 2200w" sizes="(max-width:760px) or (max-aspect-ratio:21/20) 130vw, 84vw" alt="Due mani: una tiene fermo il portafiltro, l’altra schiaccia il caffè con il pressino." width="2200" height="1650" loading="lazy"><div><h3>Pressa</h3><p>Dritto, con il peso del braccio. Se il caffè resta storto, l’acqua scappa tutta da un&nbsp;lato.</p></div></article>
+        <article class="gesto tre"><img src="media/aggancia.webp" srcset="media/aggancia-p.webp 1200w, media/aggancia.webp 2200w" sizes="(max-width:760px) or (max-aspect-ratio:21/20) 130vw, 84vw" alt="Una mano gira il portafiltro e lo blocca sotto la macchina gialla." width="2200" height="1650" loading="lazy"><div><h3>Aggancia</h3><p>Da sinistra a destra, finché si ferma. Adesso metti la tazza e tira la&nbsp;leva.</p></div></article>
+      </div>
     </section>
-    <section id="strati" class="s solo3d" style="--h:1.6">
-      <h2 class="pila"><span>Niente cialde</span><span aria-hidden="true">Niente cialde</span><span aria-hidden="true">Niente cialde</span><span aria-hidden="true">Niente cialde</span></h2>
+
+    <section id="latte" class="lunga" style="--alta:340">
+      <div class="scena">
+        <canvas id="foglia" role="img" aria-label="Una tazza dall’alto: il latte montato scende dal bricco e disegna una foglia sul caffè."></canvas>
+        <div class="bicchiere">
+          <div class="strato"><h2>E se lo vuoi con il&nbsp;latte.</h2><ol><li>Versa dall’alto, al centro. Il latte passa sotto la&nbsp;crema.</li><li>Abbassa il bricco e muovi il polso. Il bianco viene a&nbsp;galla.</li><li>Taglia in mezzo. È una foglia, o&nbsp;quasi.</li></ol></div>
+          <div class="strato bianco" aria-hidden="true"><p class="h2">E se lo vuoi con il&nbsp;latte.</p><ol><li>Versa dall’alto, al centro. Il latte passa sotto la&nbsp;crema.</li><li>Abbassa il bricco e muovi il polso. Il bianco viene a&nbsp;galla.</li><li>Taglia in mezzo. È una foglia, o&nbsp;quasi.</li></ol></div>
+        </div>
+      </div>
     </section>
-    <section id="colori" class="s" style="--h:2">
-      <div class="q" data-da="4.3" data-a="9"><div><h2 id="nomecolore" aria-live="polite">Burro</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore della macchina"></div><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div></div>
+
+    <section id="manometro" class="scena">
+      <div class="ampia"><img src="media/manometro-senza.webp" srcset="media/manometro-senza-p.webp 1200w, media/manometro-senza.webp 2200w" sizes="(max-width:760px) or (max-aspect-ratio:21/20) 110vh, 100vw" alt="Il manometro della macchina da vicino: cornice d’acciaio, tacche nere, nessun numero." width="2200" height="1235" loading="lazy"><img class="ago" src="media/ago.webp" alt="" width="640" height="640" loading="lazy"></div>
+      <div class="accanto"><h2>Il manometro non ha numeri.</h2><p>Se l’ago non sale, hai macinato troppo grosso. Se corre fino in fondo, troppo&nbsp;fino.</p><p class="prova">Qui misura quanto corri con la&nbsp;pagina.</p></div>
+    </section>
+
+    <section id="leva" class="lunga" style="--alta:190">
+      <div class="scena">
+      <picture><source media="(max-width:760px)" srcset="media/leva-p.webp"><img src="media/leva.webp" alt="Una mano tira verso il basso la leva di legno della macchina." width="2200" height="1235" loading="lazy"></picture>
+      <div class="incastro"><h2>La leva la tiri&nbsp;tu.</h2><p>Giù piano, e il caffè scende piano. Non c’è un tasto che lo fa al posto&nbsp;tuo.</p></div>
+      </div>
+    </section>
+
+    <section id="colori" class="scena">
+      <div class="testo"><h2>Di che colore è la tua&nbsp;cucina?</h2><div class="scelta" aria-live="polite"><p class="nome"></p><p class="riga">Aprine una.</p></div></div>
+      <div class="ante" role="radiogroup" aria-label="Colore della macchina"><canvas id="tinte" aria-hidden="true"></canvas></div>
+    </section>
+
+    <section id="cucina" class="lunga" style="--alta:300">
+      <div class="scena">
+        <canvas id="finestra" role="img" aria-label="Una cucina la domenica mattina: la macchina gialla fuma sul marmo, un uomo legge il giornale, una donna ride con il bricco in mano."></canvas>
+        <img class="riserva" src="media/cucina.webp" alt="" loading="lazy" hidden>
+        <h2>La domenica ne fai due.</h2>
+        <p class="sotto">Uno appena sveglio, da solo. L’altro quando si alzano&nbsp;tutti.</p>
+      </div>
+    </section>
+
+    <section id="pulizia">
+      <div class="cassetto"><picture><source media="(max-width:760px),(max-aspect-ratio:21/20)" srcset="media/vaschetta-p.webp"><img src="media/vaschetta.webp" alt="La base della macchina: la griglia d’acciaio, la tazza e una goccia di caffè rimasta lì." width="1395" height="476" loading="lazy"></picture><i class="asciuga" aria-hidden="true"></i><button type="button" class="goccia" aria-label="Togli la goccia di caffè dalla griglia"></button></div>
+      <h2>Quella goccia si toglie in un&nbsp;attimo.</h2>
+      <p class="invito" role="status">Provaci: passaci&nbsp;sopra.</p>
+      <dl>
+        <div><dt>Dopo ogni caffè</dt><dd>Butta il fondo e sciacqua il filtro sotto il&nbsp;rubinetto.</dd></div>
+        <div><dt>La sera</dt><dd>Sfila la vaschetta, svuotala, asciuga la&nbsp;griglia.</dd></div>
+        <div><dt>La domenica</dt><dd>Lascia il beccuccio a bagno in acqua calda. Senza&nbsp;sapone.</dd></div>
+        <div><dt>Ogni tanto</dt><dd>Togli il calcare. Dipende da quanto è dura la tua&nbsp;acqua.</dd></div>
+      </dl>
+    </section>
+
+    <section id="avviso">
+      <div class="vetrina" aria-hidden="true"><img src="media/kvm.webp" alt="" loading="lazy" width="2200" height="1235"></div>
+      <a class="tuo" href="#cima"><img src="media/t-espresso-p.webp" alt="" loading="lazy" width="1200" height="900" hidden><p></p></a>
+      <form id="modulo" novalidate>
+        <h2>Ti avvisiamo quando&nbsp;esce.</h2>
+        <fieldset><legend>Il colore</legend><div class="parole"></div></fieldset>
+        <label for="mail">La tua email</label>
+        <div class="riga"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="risposta"><button type="submit">Avvisami</button></div>
+        <p id="risposta" role="status"></p>
+        <p class="legale">Borbotta è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</p>
+      </form>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><style>.attesa body{overflow:auto}#attesa,canvas,.misura{display:none}.riserve{display:block!important}.riserva{display:block!important}.gesto{position:relative!important;height:100svh;transform:none!important}#gesti,#gesti .scena{height:auto!important}</style></noscript>
 </body>
 </html>
