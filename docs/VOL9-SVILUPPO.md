@@ -37,8 +37,7 @@ Pagina: `gsap`, `ScrollTrigger`, `lenis` come script `defer` da `_shared/vendor/
 - Marchio di fantasia: nessun prezzo, premio, recensione, cliente, indirizzo, certificazione, numero tecnico spacciato per vero. `noindex`. Nessun link ad altri siti. Piede: «<Nome> è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.»
 - Suoni solo se la scheda li chiede: WebAudio sintetizzato, dopo un gesto, con un pulsante per spegnere.
 - `README.md` del sito riscritto come quello del pilota: prompt testuale, concept, tabella delle sezioni, come è fatto, checklist onesta.
-- A fine lavoro togli da `sites/<slug>/` i file del **vecchio** sito che non usi più (vecchio `prodotto.js`, `media/fermo.webp`, modelli, fotogrammi e caratteri vecchi): prima controlla con `grep` che non siano richiamati, poi `git rm` **non** serve, basta `rm` file per file con il percorso scritto per intero.
-  Non cancellare `thumb.jpg`, `MEDIA.md`, `netlify.toml`.
+- I file del **vecchio** sito che non usi più (vecchio `prodotto.js`, `media/fermo.webp`, modelli, fotogrammi e caratteri vecchi) **non si cancellano**: controlla con `grep` che non siano richiamati ed elencali nel rapporto. Decide il committente.
 
 ## Prove (obbligatorie, e ogni schermata va guardata)
 - `NODE_PATH=$(npm root -g) PASSI='#a,#b+0.5' MODI=d timeout 58 node scripts/provino.mjs <cartella> <slug>`: leggi l'intestazione dello script. Un comando per modo (`d`, `m`, `t`, `r`), pochi passi per volta, **al massimo due insieme**: il computer è condiviso.
