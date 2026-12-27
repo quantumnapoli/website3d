@@ -136,8 +136,9 @@ per il peso: i dati già pronti stanno in `media/geo`, `media/img` e `media/tex`
       10⁻¹⁵). Piloti automatici a 60 e 24 fotogrammi al secondo: chi guida bene arriva senza urti, chi va dritto sbatte.
       Tastiera, mouse, dito, urto, arrivo, uscita e rientro provati nella pagina, senza errori.
 - [x] Oltre i 128 m, dove la ripresa non arrivava da vicino, corretta la luce di portoni, davanzali e muri di tufo (`tools/pack.py`).
-- [ ] **Fluidità in tempo reale su una vera scheda grafica: non misurata.** Le prove sono state fatte senza GPU. La pagina
-      si adatta da sola e in caso passa al video, ma la soglia va verificata su un computer reale.
+- [x] Fluidità in tempo reale su computer: il committente ha provato "Guida tu" sul proprio e riferisce che va fluida
+      (giudizio a occhio, fotogrammi al secondo non misurati; le prove automatiche sono state fatte senza GPU).
+- [ ] **Telefono vero: non provato.** Comandi e schermate sono stati verificati solo su un telefono simulato.
 
 Limiti noti: niente pali di legno (in questa strada cavi e lampade sono tesi tra le facciate); il cielo HDR è calcolato,
 non fotografico; auto e minibus sono modelli generati e da molto vicino mostrano lamiere un po' ondulate; il tempo reale
