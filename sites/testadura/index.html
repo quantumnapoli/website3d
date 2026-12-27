@@ -2,48 +2,135 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Testadura, casco integrale</title>
-  <meta name="description" content="Un casco integrale che appare sotto il mouse: passi sulla testa e il casco si forma, liquido. Poi si apre strato per strato.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Testadura, caschi integrali da strada</title>
+  <meta name="description" content="Caschi integrali da strada, leggeri fuori e morbidi dentro. Quattro colori, sei taglie, una visiera che si cambia.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#c6f135">
-  <meta property="og:title" content="Testadura, casco integrale">
+  <meta name="theme-color" content="#c2e000">
+  <meta property="og:title" content="Testadura, caschi integrali da strada">
+  <meta property="og:description" content="Passa sulla visiera: sotto c’è qualcuno.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23c6f135' d='M0 0h32v32H0z'/><path fill='%2310130a' d='M6 18C6 10 11 5 17 5s10 5 10 11v9H12c-4 0-6-3-6-7z'/><path fill='%238f6bff' d='M15 12h12v7H15z'/></svg>">
-  <link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23c2e000' d='M0 0h32v32H0z'/><path fill='%230b0c08' d='M6 17C6 9 10 4 16 4s10 5 10 13c0 7-4 11-10 11S6 24 6 17z'/><path fill='%233a6bff' d='M8 13h16v7H8z'/></svg>">
+  <link rel="preload" href="fonts/hubot-stretto.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/hubot.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#visiera">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#giro">Vai al contenuto</a>
 
   <header class="testa">
     <a href="#cima" class="nome">Testadura</a>
-    <nav aria-label="Sezioni"><a href="#visiera" data-salto="0.6">Visiera</a><a href="#dentro" data-salto="0.8">Dentro</a><a href="#colori">Colori</a></nav>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#giro">Il casco</a><a href="#visiera">Visiera</a><a href="#dentro">Dentro</a><a href="#colori">Colori</a><a href="#taglia">Taglia</a><a href="#avviso">Provalo</a>
+    </nav>
   </header>
 
   <main>
-    <section id="cima" class="s" style="--h:1.8">
-      <div class="q" data-da="-1" data-a=".45"><h1>Il casco che non vedi l’ora di mettere</h1><p class="nota">Passa sulla testa.</p></div>
+    <section id="cima" class="scena lime" data-tono="nero">
+      <canvas id="volto" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/kv.webp" alt="" hidden>
+      <h1><span class="dietro a">Caschi</span> <span class="dietro b">integrali</span> <span class="resto">da strada. Leggeri fuori, morbidi&nbsp;dentro.</span></h1>
+      <p class="invito">Passa sulla visiera. Sotto c’è&nbsp;qualcuno.</p>
+      <button class="solo-tasti" id="togli" type="button" aria-pressed="false">Togli il casco</button>
     </section>
-    <section id="visiera" class="s solo3d" style="--h:2.2">
-      <div class="q" data-da="1.05" data-a="1.75"><h2>Visiera a specchio</h2><button id="alza" class="gesto" type="button" aria-pressed="false">Alza la visiera</button></div>
+
+    <section id="giro" class="scena osso" data-tono="nero">
+      <canvas id="tondo" tabindex="0" role="img" aria-label="Il casco nero visto da ogni lato. Trascina o usa le frecce per girarlo."></canvas>
+      <h2>Giralo.</h2>
+      <div class="lati" aria-live="off">
+        <p data-lato="0">Davanti, due prese d’aria sulla fronte e una sul mento. Si aprono anche con i guanti.</p>
+        <p data-lato="1">Di lato, un perno solo. La visiera si sgancia con due dita e senza attrezzi.</p>
+        <p data-lato="2">Dietro, la calotta si allunga. In velocità la testa resta dov’è.</p>
+      </div>
     </section>
-    <section id="dentro" class="s solo3d" style="--h:2.6">
-      <div class="q" data-da="2.12" data-a="2.82"><h2>Tre strati tra te e l’asfalto</h2><p class="nota">Calotta, schiuma, imbottitura.</p></div>
+
+    <section id="citta" class="lunga" data-tono="bianco" style="--alta:320">
+      <div class="scena nera">
+        <canvas id="riflesso" aria-hidden="true"></canvas>
+        <h2>Larga quanto lo&nbsp;sguardo.</h2>
+      </div>
     </section>
-    <section id="colori" class="s" style="--h:1.4">
-      <div class="q" data-da="2.97" data-a="9"><div><h2 id="nomecolore" aria-live="polite">Nero</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore del casco"></div></div><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+
+    <section id="visiera" class="scena lime" data-tono="nero">
+      <canvas id="modi" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/chiara.webp" alt="" loading="lazy" hidden>
+      <h2>La visiera si&nbsp;cambia.</h2>
+      <div class="scelta" role="radiogroup" aria-label="Visiera">
+        <button type="button" role="radio" aria-checked="true" data-modo="0"><b>A specchio</b><span>Di giorno, con il sole in faccia.</span></button>
+        <button type="button" role="radio" aria-checked="false" data-modo="1" tabindex="-1"><b>Trasparente</b><span>La sera, con la pioggia, in galleria.</span></button>
+        <button type="button" role="radio" aria-checked="false" data-modo="2" tabindex="-1"><b>Alzata</b><span>Al semaforo, per respirare.</span></button>
+      </div>
+    </section>
+
+    <section id="dentro" class="lunga" data-tono="nero" style="--alta:420">
+      <div class="scena">
+        <canvas id="taglio" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/sezione.webp" alt="" loading="lazy" hidden>
+        <svg class="fili" aria-hidden="true"><g><path pathLength="1"/><circle r="4.5"/></g><g><path pathLength="1"/><circle r="4.5"/></g><g><path pathLength="1"/><circle r="4.5"/></g><g><path pathLength="1"/><circle r="4.5"/></g></svg>
+        <h2>Dentro ci sono quattro&nbsp;strati.</h2>
+        <ol class="strati">
+          <li><b>Guscio</b><span>Sottile e rigido. Allarga il colpo su tutta la calotta.</span></li>
+          <li><b>Schiuma</b><span>Si schiaccia lei, al posto tuo.</span></li>
+          <li><b>Spugna</b><span>Tiene ferma la testa senza stringerla.</span></li>
+          <li><b>Tessuto</b><span>Asciuga in fretta. Si stacca e si lava.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="colori" class="lunga" style="--alta:560">
+      <div class="scena">
+        <canvas id="teste" aria-hidden="true"></canvas>
+        <div class="tinta" data-tinta="0" data-tono="nero"><h2>Nero</h2><p>Lucido, su qualunque&nbsp;moto.</p></div>
+        <div class="tinta" data-tinta="1" data-tono="nero"><h2>Arancio</h2><p>Ti vedono dal fondo della&nbsp;via.</p></div>
+        <div class="tinta" data-tinta="2" data-tono="bianco"><h2>Blu</h2><p>Con la visiera color&nbsp;argento.</p></div>
+        <div class="tinta" data-tinta="3" data-tono="nero"><h2>Rosa</h2><p>Con la visiera ramata, per il&nbsp;tramonto.</p></div>
+        <div class="tavolozza" role="radiogroup" aria-label="Colore del casco"></div>
+      </div>
+    </section>
+
+    <section id="strada" class="scena nera" data-tono="bianco">
+      <picture><source media="(max-width:760px)" srcset="media/strada-p.webp"><img src="media/strada.webp" alt="Una moto ferma al semaforo rosso, di notte, sulla strada bagnata. Chi guida ha il casco nero." loading="lazy" width="2200" height="1235"></picture>
+      <h2>Per andare al lavoro e per tornare&nbsp;tardi.</h2>
+    </section>
+
+    <section id="taglia" class="lime" data-tono="nero">
+      <div class="istruzioni"><h2>Trova la taglia.</h2><p>Passa il metro sopra le sopracciglia e nel punto più largo dietro. Poi trascina qui sotto fino alla tua misura.</p></div>
+      <output id="lettera" for="metro">M</output>
+      <div id="metro" role="slider" tabindex="0" aria-label="Circonferenza della testa in centimetri" aria-valuemin="53" aria-valuemax="64" aria-valuenow="57"><canvas aria-hidden="true"></canvas><i></i></div>
+      <p id="cm">57&nbsp;cm</p>
+    </section>
+
+    <section id="cura" data-tono="bianco">
+      <picture><source media="(max-width:760px)" srcset="media/interno-p.webp"><img src="media/interno.webp" alt="L’interno del casco: tessuto nero traforato, un bordo verde acido, un bottone automatico." loading="lazy" width="2200" height="1235"></picture>
+      <div class="domande">
+        <details open><summary>Come si lava?</summary><p>L’interno si stacca con i bottoni. A mano, in acqua tiepida, poi si asciuga all’aria lontano dal termosifone.</p></details>
+        <details><summary>È caduto. Si usa ancora?</summary><p>Se ha preso un colpo vero, no. La schiuma si schiaccia una volta sola, anche quando fuori non si vede niente.</p></details>
+        <details><summary>La visiera è graffiata.</summary><p>Si cambia da sola, senza cambiare il casco. Per pulirla bastano acqua, sapone neutro e un panno morbido.</p></details>
+        <details><summary>Porto gli occhiali.</summary><p>Metti prima il casco, poi gli occhiali. Nei guanciali c’è il posto per le stanghette.</p></details>
+      </div>
+    </section>
+
+    <section id="avviso" data-tono="nero">
+      <img id="scelto" src="media/kv.webp" alt="" loading="lazy" width="2200" height="1235">
+      <form id="modulo" novalidate>
+        <h2>Vuoi provarlo?</h2>
+        <p><span id="riepilogo">Nero, taglia M.</span> Ti scriviamo quando&nbsp;esce.</p>
+        <div class="tavolozza" role="radiogroup" aria-label="Colore"></div>
+        <label for="mail">La tua email</label>
+        <div class="riga"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Avvisami</button></div>
+        <p id="esito" role="status"></p>
+      </form>
+      <footer><p>Testadura è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.</p></footer>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><style>.attesa body{overflow:auto}#attesa{display:none}.riserva{display:block!important}canvas{display:none}</style></noscript>
 </body>
 </html>

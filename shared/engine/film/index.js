@@ -146,6 +146,12 @@ export const GLSL = `
 vec2 copri(vec2 uv, vec2 dim, vec2 fuoco){ float rq=ris.x/ris.y, rt=dim.x/dim.y; vec2 s = rq>rt ? vec2(1.,rt/rq) : vec2(rq/rt,1.); return (uv-fuoco)*s + mix(s*.5, 1.-s*.5, fuoco) + (fuoco-.5)*s; }
 vec2 copri(vec2 uv, vec2 dim){ return copri(uv, dim, vec2(.5)); }
 vec2 contieni(vec2 uv, vec2 dim){ float rq=ris.x/ris.y, rt=dim.x/dim.y; vec2 s = rq<rt ? vec2(1.,rt/rq) : vec2(rq/rt,1.); return (uv-.5)*s+.5; }
+/* Mette la foto dove si vuole: centro sullo schermo (0..1) e altezza in frazioni di schermo. Fuori dalla foto le coordinate escono da 0..1: leggerla con stesa(). */
+vec2 colloca(vec2 uv, vec2 dim, vec2 centro, float alto){ return (uv-centro)*vec2((ris.x/ris.y)/(dim.x/dim.y),1.)/alto+.5; }
+/* Legge una foto su fondo pieno e, oltre i bordi, continua il fondo senza righe né stacchi (prende la tinta dai due lati). */
+vec3 stesa(sampler2D s, vec2 u, vec2 dx, vec2 dy){ vec3 c=textureGrad(s,u,dx,dy).rgb; float y=clamp(u.y,.04,.96), f=max(max(smoothstep(.022,0.,u.y),smoothstep(.985,1.,u.y)*step(1.0001,u.y)),max(smoothstep(.02,0.,u.x),smoothstep(.98,1.,u.x)));
+  if(f<=0.) return c; return mix(c, mix(textureLod(s,vec2(.015,y),5.).rgb, textureLod(s,vec2(.985,y),5.).rgb, smoothstep(0.,1.,u.x)), f); }
+vec3 stesa(sampler2D s, vec2 u){ return stesa(s,u,dFdx(u),dFdy(u)); }
 vec3 lin(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.04045, c)); }
 vec3 srgb(vec3 c){ c=max(c,0.); return mix(c*12.92, 1.055*pow(c, vec3(1./2.4))-.055, step(.0031308, c)); }
 float caso(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -236,7 +242,7 @@ export class Quadro {
  * Va in `passi`; valori da dichiarare: ago:[x,y,x0,y0] (0..1), forza:0..1, raggio:.12, durata:.985. Rosso = quantità (0..1).
  */
 export const SCIA = { nome: 'scia', scala: 0.25, frag: `void main(){ vec2 px=1./sciad; float m=texture(scia,vec2(v.x,1.-v.y)).r; vec2 q=vec2(v.x,1.-v.y);
-  float s=(texture(scia,q+px*vec2(1.5,0)).r+texture(scia,q-px*vec2(1.5,0)).r+texture(scia,q+px*vec2(0,1.5)).r+texture(scia,q-px*vec2(0,1.5)).r)*.25; m=mix(m,s,.55)*durata-.0012;
+  float s=(texture(scia,q+px*vec2(1.5,0)).r+texture(scia,q-px*vec2(1.5,0)).r+texture(scia,q+px*vec2(0,1.5)).r+texture(scia,q-px*vec2(0,1.5)).r)*.25; float k=min(dt*60.,3.); m=mix(m,s,.55)*pow(durata,k)-.0012*k;
   vec2 R=vec2(ris.x/ris.y,1.); vec2 a=ago.zw*R,b=ago.xy*R,p=v*R; vec2 d=b-a; float h=clamp(dot(p-a,d)/max(dot(d,d),1e-6),0.,1.); float D=length(p-a-d*h);
   D+=(rumore(p*7.+t*.35)-.5)*raggio*.55; m=max(m, forza*smoothstep(raggio, raggio*.12, D)); o=vec4(clamp(m,0.,1.),0.,0.,1.); }` };
 /** Nei frammenti: float m = macchia(v) → 0 fuori, 1 dentro, bordo netto e liquido. */

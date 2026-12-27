@@ -22,7 +22,7 @@ async function uno(slug, modo) {
   pg.on('response', async (r) => { if (r.status() >= 400) err.push(r.status() + ' ' + r.url()); });
   const scatta = (k) => pg.screenshot({ path: `${out}/${nome}-${modo}-${k}.jpg`, type: 'jpeg', quality: 74, timeout: 60000, scale: 'css' });
   try {
-    await pg.goto(`http://localhost:${srv.address().port}/`, { waitUntil: 'load', timeout: 45000 }); await pg.waitForFunction(() => !document.documentElement.classList.contains('attesa'), null, { timeout: 20000 }).catch(() => err.push('ATTESA mai finita')); await pg.waitForTimeout(+(E.ATTESA || 2500));
+    await pg.goto(`http://localhost:${srv.address().port}/${E.CODA || ''}`, { waitUntil: 'load', timeout: 45000 }); await pg.waitForFunction(() => !document.documentElement.classList.contains('attesa'), null, { timeout: 20000 }).catch(() => err.push('ATTESA mai finita')); await pg.waitForTimeout(+(E.ATTESA || 2500));
     if (gesto) await gesto(pg, scatta, modo);
     else for (const [i, s] of passi.entries()) {
       const y = await pg.evaluate((s) => { const M = document.documentElement.scrollHeight - innerHeight; if (s[0] !== '#') return M * +s; const [q, f] = s.split('+'), e = document.querySelector(q); const r = e.getBoundingClientRect(); return Math.min(M, r.top + scrollY + (+f || 0) * Math.max(0, r.height - innerHeight)); }, s);
@@ -31,6 +31,6 @@ async function uno(slug, modo) {
     const x = await pg.evaluate(() => ({ alt: document.documentElement.scrollHeight, largo: document.documentElement.scrollWidth - innerWidth, sgranate: [...document.images].filter((i) => i.naturalWidth && i.clientWidth > i.naturalWidth * 1.15).map((i) => i.getAttribute('src')), piccoli: [...document.querySelectorAll('body *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12).length }));
     console.log(nome, modo, `alta ${x.alt}px`, x.largo > 1 ? `SCROLL ORIZZONTALE +${x.largo}` : '', x.sgranate.length ? 'SGRANATE ' + x.sgranate : '', x.piccoli ? `testi sotto 12px: ${x.piccoli}` : '', err.length ? [...new Set(err)].slice(0, 6) : 'nessun errore');
   } catch (e) { console.log(nome, modo, 'FALLITO', e.message.slice(0, 300), err.slice(0, 5)); }
-  await ctx.close(); srv.close();
+  await ctx.close().catch(() => {}); srv.close();
 }
 const coda = slugs.flatMap((s) => modi.map((m) => [s, m])); await Promise.all(Array.from({ length: +(E.PAR || 2) }, async () => { while (coda.length) await uno(...coda.shift()); })); await b.close();

@@ -1,43 +1,168 @@
-// Testadura: la testa è nuda, il casco si forma dove passi. Poi resta, alza la visiera e si apre in tre strati.
-import { THREE, gsap, fermo, lim, mix, fra, $, avvia, pose, tinte } from './_shared/engine/prodotto/scena.js';
-import { creaTesta, gusci, forma } from './prodotto.js';
-import { tornio, tonda, tubo, mesh, gruppo, grana } from './_shared/engine/prodotto/forme.js';
-const C = (h) => new THREE.Color(h), TINTE = [['Nero', '#16171a', '#c6f135'], ['Arancio', '#ff5a1f', '#ffd9c7'], ['Bianco', '#f4f4f0', '#ff6f91'], ['Viola', '#5a2bff', '#c6f135']];
-avvia({ fov: 24, ombra: 3, luci: [[0, 7, 2.5, 5, 3, 8], [-7, 1.5, 2.5, 1.4, 9, 9], [7, 0.5, 2, 1.2, 9, 7], [0, -7, 2, 10, 5, 1.2, 1], [3.4, 3, 8, 1.4, 5, 3], [0, 2, -8, 12, 5, 2]], crea: async (S, avanza) => {
-  const { scene, cam, U, tel } = S, F = (o) => new THREE.MeshPhysicalMaterial(o), u = { uV: { value: 0 }, uTu: { value: 0 }, uSp: { value: 0 } };
-  /* ritaglio: bocca del casco (collo) e oblò, più la maschera liquida al contrario: il casco c'è dove passa il dito */
-  const casco = (m, { oblo = true, vis = false, lib = false } = {}) => { m.customProgramCacheKey = () => 'casco' + oblo + vis + lib; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO;uniform sampler2D uM;uniform vec2 uR;uniform float uTu;
-      float ob(vec3 p,float g){vec2 q=vec2(atan(p.x,p.z+.06),p.y-.13);q.y+=.06*q.x*q.x;vec2 d=abs(q)-vec2(1.04+g,.285+g)+.16;return length(max(d,0.))+min(max(d.x,d.y),0.)-.16;}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>\n${lib ? '' : 'if(vO.y<-.80-.10*smoothstep(-.2,.9,vO.z))discard;'}${vis ? 'if(ob(vO,.055)>0.)discard;' : oblo ? 'if(ob(vO,0.)<0.)discard;' : ''}float mk=max(texture2D(uM,gl_FragCoord.xy/uR).r,uTu*1.2-.1);if(mk<.4)discard;float bo=1.-smoothstep(.4,.52,mk);${vis ? 'float gi=smoothstep(.03,-.0,ob(vO,.055)+.035);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.015),1.-gi);' : oblo ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012),1.-smoothstep(.022,.026,ob(vO,0.)));' : ''}`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.45,.2,1.)*bo*bo*2.2;'); }; return m; };
-  const gr = grana(256); gr.repeat.set(10, 10);
-  const M = { calotta: casco(F({ color: TINTE[0][1], roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, envMap: S.neutro })), interno: casco(F({ color: '#22242a', roughness: 0.6, side: THREE.BackSide })), schiuma: casco(F({ color: '#ff7a3c', roughness: 0.9, bumpMap: gr, bumpScale: 2 })), schiumaI: casco(F({ color: '#ff7a3c', roughness: 0.9, side: THREE.BackSide })), fodera: casco(F({ color: '#7a4dff', roughness: 0.85, sheen: 1, sheenRoughness: 0.5, sheenColor: C('#cdbcff') })), foderaI: casco(F({ color: '#5a35d0', roughness: 0.9, side: THREE.BackSide })), visiera: casco(F({ color: '#6b46ff', metalness: 1, roughness: 0.06, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [180, 420], clearcoat: 1, clearcoatRoughness: 0.02, envMap: S.neutro, envMapIntensity: 1.15 }), { vis: true }), nero: casco(F({ color: '#17181b', roughness: 0.45, envMap: S.neutro }), { oblo: false, lib: true }), metallo: casco(F({ color: '#dfe2e6', metalness: 1, roughness: 0.2, envMap: S.neutro }), { oblo: false, lib: true }), pelle: F({ color: '#f2f3ea', roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.4, envMap: S.neutro }) };
-  const perno = new THREE.Group(); scene.add(perno); const T = creaTesta(tel), testa = gruppo(mesh(T.testa, M.pelle), mesh(T.collo, M.pelle), ...T.orecchie.map((o) => mesh(o, M.pelle))); testa.position.set(0, -0.06, 0.05); perno.add(testa); await avanza(0.5);
-  const G = gusci(tel); await avanza(0.8); const cal = gruppo(mesh(G.calotta, M.calotta), mesh(G.interno, M.interno)), sch = gruppo(mesh(G.schiuma, M.schiuma), mesh(G.schiumaI, M.schiumaI)), fod = gruppo(mesh(G.fodera, M.fodera), mesh(G.foderaI, M.foderaI)), vis = new THREE.Group(), vm = mesh(G.visiera, M.visiera); vis.add(vm); perno.add(cal, sch, fod, vis); for (const g of [sch, fod]) g.children.forEach((m) => { m.castShadow = false; });
-  /* prese d'aria sul mento e sulla fronte, perni della visiera, profilo del collo */
-  const dir = (a, y, d) => { const r = Math.sqrt(Math.max(0, 1 - y * y)); return new THREE.Vector3(...forma(Math.sin(a) * r, y, Math.cos(a) * r, d)); }, posa = (o, a, y, d = 0) => { const p = dir(a, y, d), q = dir(a, y, d - 0.2); o.position.copy(p); o.lookAt(q); cal.add(o); return o; };
-  for (const [a, y, w] of [[-0.2, -0.62, 0.2], [0.2, -0.62, 0.2], [-0.24, 0.78, 0.17], [0.24, 0.78, 0.17]]) { posa(mesh(tonda(w, 0.075, 0.05, 0.022, 4), M.nero), a, y, 0.006); for (let i = 0; i < 4; i++) { const l = mesh(tonda(0.012, 0.05, 0.03, 0.005, 1), M.metallo); posa(l, a + (i - 1.5) * w * 0.27, y, -0.012); } }
-  for (const s of [-1, 1]) { const d = mesh(tornio([[0, 0], [0.135, 0, 0.01], [0.135, 0.03, 0.02], [0.05, 0.045, 0.01], [0.045, 0.036], [0, 0.036]], 80).rotateX(Math.PI / 2), M.nero), v = mesh(tornio([[0, 0.03], [0.034, 0.03, 0.004], [0.034, 0.046, 0.006], [0, 0.047]], 40).rotateX(Math.PI / 2), M.metallo); const q = gruppo(d, v); posa(q, s * 1.42, 0.12, -0.012); }
-  S.studio('#c6f135'); scene.environmentIntensity = 0.95; S.sole.position.set(-3, 5.5, 6); S.sole.intensity = 1.7;
-  const fc = C(TINTE[0][2]), meta = $('meta[name=theme-color]'); tinte($('#tinte'), TINTE.map((t) => [t[0], t[1]]), (i, sub) => { const [n, c, f] = TINTE[i]; $('#nomecolore').textContent = n; const A = M.calotta.color.clone(), B = C(c), D = fc.clone(), E = C(f), o = { k: 0 }, v = () => { M.calotta.color.lerpColors(A, B, o.k); fc.lerpColors(D, E, o.k); }; if (sub || fermo) { o.k = 1; v(); } else { gsap.to(o, { k: 1, duration: 0.7, onUpdate: v }); gsap.fromTo(cal.userData, { g: -0.9 }, { g: 0, duration: 1.2, ease: 'power3.out' }); } }); cal.userData.g = 0;
-  const st = { v: 0 }, bt = $('#alza'); let su = false; bt.onclick = () => { su = !su; bt.setAttribute('aria-pressed', su); bt.textContent = su ? 'Abbassa la visiera' : 'Alza la visiera'; gsap.to(st, { v: +su, duration: fermo ? 0 : 0.9, ease: su ? 'back.out(1.3)' : 'power3.inOut', overwrite: true }); };
-  let K = []; const fai = () => { const v = S.stretto(); K = [[0, { d: v ? 14 : 9.2, x: v ? 0 : -0.62, y: v ? -0.75 : -0.35, a: -0.38, e: 0.02 }], [0.55, { d: v ? 14 : 9.2, x: v ? 0 : -0.5, y: v ? -0.75 : -0.35, a: -0.3, e: 0.02 }], [1.15, { d: v ? 11.5 : 7, x: 0, y: v ? -0.5 : -0.2, a: 0.55, e: 0.04 }], [1.75, { d: v ? 11.5 : 7, x: 0, y: v ? -0.5 : -0.2, a: 0.9, e: 0.06 }], [2.3, { d: v ? 20 : 11, x: v ? 0.12 : 0, y: v ? -0.72 : 0.1, a: 1.25, e: 0.06 }], [2.8, { d: v ? 20 : 11, x: v ? 0.12 : 0, y: v ? -0.72 : 0.1, a: 1.45, e: 0.06 }], [3.15, { d: v ? 14 : 9, x: 0, y: v ? -0.95 : -0.35, a: 0.5, e: 0.04 }], [4, { d: v ? 14 : 9, x: 0, y: v ? -0.95 : -0.35, a: 0.4, e: 0.04 }]]; }; fai(); addEventListener('resize', fai);
-  /* finché nessuno tocca, una mano invisibile passa sulla testa e mostra il gesto */
-  let px = 0, py = 0, prima = true; const hx = new THREE.Vector3(), base = C('#c6f135'), sf = C('#c6f135'); let ult = '';
-  return (t, tt, dt, pt) => {
-    const c = pose(K, t), attivo = pt.vivo && performance.now() - pt.t < 1600, tutto = fermo ? 1 : fra(t, 0.5, 0.95); u.uTu.value = tutto;
-    let x, y, f = 0.95; if (attivo) { x = pt.x; y = pt.y; } else { hx.set(-0.1, 0.1, 0.6).project(cam); const w = S.H * 0.2; x = (hx.x + 1) / 2 * S.W + Math.cos(tt * 1.15 + 2.6) * w; y = (1 - hx.y) / 2 * S.H + Math.sin(tt * 2.3 + 1) * w * 0.42; }
-    if (prima) { px = x; py = y; prima = false; } if (tutto < 1) S.macchia(x, y, px, py, S.stretto() ? 0.085 : 0.115, f, dt); else if (!U.uM.value) S.macchia(x, y, px, py, 0.1, 0, dt); px = x; py = y;
-    const a = c.a + pt.sx * 0.16 + (t > 1 ? pt.rot : 0), e = c.e - pt.sy * 0.08; cam.position.set(c.x + Math.sin(-a) * Math.cos(e) * c.d * -1, c.y + Math.sin(e) * c.d, Math.cos(a) * Math.cos(e) * c.d); cam.lookAt(c.x, c.y, 0);
-    perno.rotation.y = cal.userData.g + (fermo ? 0 : Math.sin(tt * 0.5) * 0.04); perno.position.y = fermo ? 0 : Math.sin(tt * 0.8) * 0.02;
-    /* apertura in strati, lungo l'asse avanti-dietro e in alto */
-    const o = fra(t, 1.95, 2.35) * (1 - fra(t, 2.8, 3.08)); const w = S.stretto(); sch.visible = fod.visible = tutto > 0.02 || t > 1.2;
-    cal.position.set(0, o * (w ? 1.75 : 1.0), -o * (w ? 0.55 : 1.6)); sch.position.set(0, o * (w ? 0.55 : 0.45), -o * (w ? 0.05 : 0.35)); fod.position.set(0, -o * (w ? 0.95 : 0.1), o * (w ? 0.35 : 0.75)); testa.position.set(0, -0.06 - fra(t, 2.0, 2.3) * (1 - fra(t, 2.8, 3.1)) * 9, 0.05);
-    const v = Math.max(st.v * (t > 1 && t < 2.1 ? 1 : 0), 0); vis.rotation.x = -v * 0.72;
-    vis.position.z = 0.02 + v * 0.03 + o * (w ? 0.7 : 1.7); vis.position.y = v * 0.12 + o * (w ? -2.0 : 0.35);
-    sf.lerpColors(base, fc, fra(t, 2.8, 3.05)); scene.background.copy(sf); const h = '#' + sf.getHexString(); if (h !== ult) { ult = h; meta.content = h; document.documentElement.style.setProperty('--fondo', h); }
-    S.r.render(scene, cam);
+// Testadura. Il casco si toglie passando il dito, le tinte cambiano su una riga netta che segue lo scroll.
+import { gsap, ScrollTrigger, ridotto, telefono, dito, clamp, lerp, tratto, dolce, segui, ciclo, scorri, vaiA, progresso, quandoVicino, mentreVisibile, Sequenza, Quadro, SCIA, trascina, avvia, foto } from './_shared/engine/film/index.js';
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const M = 'media/', html = document.documentElement;
+const stato = { vista: 0, scelta: 0, cm: 57 }; // vista = tinta a schermo, scelta = quella toccata
+const TINTE = [
+  { nome: 'Nero', fondo: '#bfde00', punto: '#0b0c08', casco: 'kv', volto: 'volto', inchiostro: 'nero' },
+  { nome: 'Arancio', fondo: '#fe5e00', punto: '#ff6a00', casco: 'p1-casco', volto: 'p1-volto', inchiostro: 'nero' },
+  { nome: 'Blu', fondo: '#0037bb', punto: '#0a45e0', casco: 'p2-casco', volto: 'p2-volto', inchiostro: 'bianco' },
+  { nome: 'Rosa', fondo: '#fc77b3', punto: '#ff74b4', casco: 'p3-casco', volto: 'p3-volto', inchiostro: 'nero' },
+];
+scorri();
+
+/* ---------- GLSL comune: inquadratura e bordo liquido ---------- */
+// Su schermo largo la testa sta al centro, sotto il menu; in verticale sta in basso. Oltre la foto il fondo pieno continua.
+const POSA = `
+vec2 posa(vec2 uv, vec2 d, float largo){ float rq=ris.x/ris.y, rt=d.x/d.y; if(rt<1.) return copri(uv,d,vec2(.5,1.)); float alto=rq>1.05?.9:rq/rt/largo; return colloca(uv,d,vec2(.5,1.-alto*.5),alto); }
+float campo(vec2 u){ return texture(scia, vec2(u.x,1.-u.y)).r; }
+vec3 liquido(vec2 u, out float m){ vec2 e=2./sciad; float f=campo(u); vec2 g=vec2(campo(u+vec2(e.x,0.))-campo(u-vec2(e.x,0.)), campo(u+vec2(0.,e.y))-campo(u-vec2(0.,e.y)));
+  m=smoothstep(.36,.385,f); float b=smoothstep(.2,.37,f)*(1.-smoothstep(.37,.62,f)); return vec3(g*b, b); }
+float lucido(vec3 l){ vec3 n=normalize(vec3(-l.xy*9., .55)); return pow(max(dot(n, normalize(vec3(-.45,-.62,.64))),0.),18.)*l.z; }
+`;
+
+/** Collega una scia a mouse e dito; `idea` disegna il gesto da sola finché nessuno prova. */
+function conScia(q, zona, { idea } = {}) {
+  let x = 0.5, y = 0.4, px = x, py = y, dentro = 0, vita = 0, provato = false, attesa = 1.6;
+  const su = (e) => { const r = zona.getBoundingClientRect(); x = (e.clientX - r.left) / r.width; y = (e.clientY - r.top) / r.height; if (!dentro) { px = x; py = y; } dentro = 1; vita = 4; if (e.isTrusted) provato = true; };
+  zona.addEventListener('pointermove', su); zona.addEventListener('pointerdown', su);
+  ['pointerleave', 'pointerup', 'pointercancel'].forEach((k) => zona.addEventListener(k, (e) => { if (k === 'pointerup' && e.pointerType === 'mouse') return; dentro = 0; }));
+  let fase = 0;
+  q.prima = (dt) => {
+    let f = dentro;
+    if (!provato && idea && !ridotto && html.classList.contains('pronta')) { attesa -= dt; if (attesa < 0) { fase += dt / 2.1; const p = idea(dolce(clamp(fase))); x = p[0]; y = p[1]; f = 1; vita = 4; if (fase < dt) { px = x; py = y; } if (fase >= 1) { fase = 0; attesa = 3.4; px = x; py = y; } } }
+    q.set('ago', [x, y, px, py]); q.set('forza', f); px = x; py = y; vita -= dt; q.continuo = vita > 0;
   };
-} });
+  return { mostra(si) { provato = true; vita = 1e9; q.set('tutto', si ? 1 : 0); } };
+}
+
+/* ---------- 1. Cima ---------- */
+const cima = $('#cima'), tela = $('#volto'), scritta = document.createElement('canvas');
+const verticale = innerWidth / innerHeight < 1.05, stretto = innerWidth / innerHeight < 0.62; // telefono: foto verticale
+const qCima = new Quadro(tela, {
+  texture: { C: foto(M + (stretto ? 'kvp' : 'kv')), V: foto(M + (stretto ? 'kvp-volto' : 'volto')), T: scritta }, passi: [SCIA],
+  valori: { ago: [0.5, 0.4, 0.5, 0.4], forza: 0, raggio: verticale ? 0.075 : 0.13, durata: 0.982, veste: 0, tutto: 0, sguardo: [0, 0] },
+  frag: POSA + `void main(){ float m; vec3 l=liquido(v,m); m=max(m,tutto); vec2 q=v+l.xy*.075+sguardo*.012; vec2 u=posa(q,Cd,.62);
+    float onda=veste*1.5-.25-v.y+(nuvola(vec2(v.x*3.,v.y*2.-t*.2))-.5)*.16; float w=smoothstep(-.004,.004,onda); float bw=smoothstep(-.05,0.,onda)*(1.-smoothstep(0.,.05,onda))*step(veste,.999);
+    vec3 casco=stesa(C,u), volto=stesa(V,u+vec2(0.,bw*.012)); vec3 c=mix(volto,casco,mix(m,1.-m,w));
+    vec3 fondo=vec3(.749,.871,0.); float d=distance(aLab(c).yz,aLab(fondo).yz); float dietro=1.-smoothstep(.05,.13,d); c*=1.-texture(T,v).a*dietro;
+    c+=lucido(l)*.55*smoothstep(.05,.3,distance(casco,volto)); o=vec4(c,1.); }`,
+});
+/** Riporta nella texture le parole che stanno dietro la testa, lette dall'impaginazione vera. */
+function scrivi() {
+  const r = tela.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 1.5); if (!r.width) return; scritta.width = Math.round(r.width * k); scritta.height = Math.round(r.height * k);
+  const x = scritta.getContext('2d'); x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+  $$('.dietro').forEach((s) => { const b = s.getBoundingClientRect(), st = getComputedStyle(s), g = parseFloat(st.fontSize) * k; x.font = `900 ${g}px "Hubot stretto"`; if ('letterSpacing' in x) x.letterSpacing = parseFloat(st.letterSpacing) * k + 'px'; const m = x.measureText(s.textContent); const alto = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent; x.fillText(s.textContent, (b.left - r.left) * k, (b.top - r.top) * k + (b.height * k - alto) / 2 + m.fontBoundingBoxAscent); });
+  if (qCima.ok) qCima.texture('T', scritta);
+}
+const sciaCima = conScia(qCima, cima, { idea: (t) => (verticale ? [lerp(0.24, 0.76, t), 0.6 + Math.sin(t * 6.3) * 0.04] : [lerp(0.38, 0.62, t), 0.44 + Math.sin(t * 6.3) * 0.05]) });
+$('#togli').addEventListener('click', (e) => { const si = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', si); e.currentTarget.textContent = si ? 'Metti il casco' : 'Togli il casco'; sciaCima.mostra(si); qCima.sporco = true; });
+if (!dito && !ridotto) { let sx = 0, sy = 0, mx = 0, my = 0; addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true }); ciclo((dt) => { if (!qCima.visibile) return; sx = segui(sx, mx, 5, dt); sy = segui(sy, my, 5, dt); qCima.set('sguardo', [sx, sy]); }); }
+
+/* ---------- 2. Giro ---------- */
+const giro = new Sequenza(M + 'giro', { ciclica: true, subito: false });
+quandoVicino($('#giro'), () => { giro.carica(); new Quadro($('#tondo'), { texture: { S: giro }, valori: { largo: 0.5 }, frag: `void main(){ float rq=ris.x/ris.y, rt=Sd.x/Sd.y; float alto=rq>1.05?1.:rq/rt/largo; vec2 u=colloca(v,Sd,vec2(.5,rq>1.05?.53:.5),alto); o=vec4(ricolora(stesa(S,u), vec3(.722,.878,0.), vec3(.88,.9,.84)),1.); }` }); });
+{ let a = 0, vel = 0.045, preso = false, vista = false, ferma = 0; const lati = $$('.lati p');
+  mentreVisibile($('#giro'), { entra: () => { vista = true; }, esce: () => { vista = false; } });
+  trascina($('#tondo'), { passoTasti: innerWidth / 16, inizio: () => { preso = true; }, muovi: (g) => { a -= g.dx / innerWidth * (telefono ? 1.1 : 0.8); vel = 0; ferma = 2.5; }, fine: (g) => { preso = false; vel = -g.vx * 1000 / innerWidth * 0.8; } });
+  ciclo((dt) => { if (!vista) return; if (!preso) { ferma -= dt; const base = ridotto || ferma > 0 ? 0 : 0.045; vel = segui(vel, base, 2.2, dt); a += vel * dt; } giro.vai(a); const g = ((a % 1) + 1) % 1; const l = g < 0.14 || g > 0.86 ? 0 : g > 0.36 && g < 0.64 ? 2 : 1; lati.forEach((p) => p.classList.toggle('vivo', +p.dataset.lato === l)); }); }
+
+/* ---------- 3. Città ---------- */
+const citta = new Sequenza(M + 'visiera', { canvas: $('#riflesso'), subito: false, inerzia: 0.12, fondo: '#050505' });
+quandoVicino($('#citta'), () => citta.carica());
+progresso($('#citta'), (p) => citta.vai(p), { inizio: 'top bottom', fine: 'bottom top' });
+
+/* ---------- 4. Visiera ---------- */
+let qModi;
+quandoVicino($('#visiera'), () => {
+  qModi = new Quadro($('#modi'), { texture: { A: foto(M + 'kv'), B: foto(M + 'chiara'), C: foto(M + 'alzata') }, valori: { da: 0, a: 0, k: 1 },
+    frag: POSA.split('float campo')[0] + `vec3 uno(float i, vec2 u, vec2 dx, vec2 dy){ if(i<.5) return stesa(A,u,dx,dy); if(i<1.5) return stesa(B,u,dx,dy); return stesa(C,u,dx,dy); }
+    void main(){ vec2 u=posa(v,Ad,.5); bool su=a>1.5||da>1.5; float dir=su?(.86-u.y)/.84:(u.x-.32)/.36; if(da>1.5) dir=1.-dir; float f=k*1.24-.12-dir+(nuvola(u*vec2(16.,9.))-.5)*.14; float m=smoothstep(-.006,.006,f); float b=smoothstep(-.05,0.,f)*(1.-smoothstep(0.,.06,f))*step(k,.999)*step(.001,k);
+      vec2 q=u+vec2(b*.008,b*.004); vec2 dx=dFdx(u), dy=dFdy(u); vec3 x=uno(da,q,dx,dy), y=uno(a,q,dx,dy); o=vec4(mix(x,y,m)+b*.16*smoothstep(.05,.3,distance(x,y)),1.); }` });
+});
+{ const b = $$('.scelta button'); let ora = 0, tw;
+  const vai = (i, fuoco) => { if (i === ora) return; b.forEach((x, k) => { x.setAttribute('aria-checked', k === i); x.tabIndex = k === i ? 0 : -1; }); if (fuoco) b[i].focus(); const r = $('#visiera .riserva'); r.src = M + ['kv', 'chiara', 'alzata'][i] + '.webp'; const prima = ora; ora = i; if (!qModi?.ok) return; tw?.kill(); const s = { k: 0 }; qModi.set('da', prima); qModi.set('a', i); qModi.set('k', 0); tw = gsap.to(s, { k: 1, duration: ridotto ? 0.01 : 1.05, ease: 'power2.inOut', onUpdate: () => qModi.set('k', s.k) }); };
+  b.forEach((x, i) => { x.addEventListener('click', () => vai(i)); x.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); vai((i + d + 3) % 3, true); } }); }); }
+
+/* ---------- 5. Dentro ---------- */
+let qTaglio, pTaglio = 0;
+quandoVicino($('#dentro'), () => {
+  qTaglio = new Quadro($('#taglio'), { texture: { A: foto(M + 'lato'), B: foto(M + 'sezione') }, valori: { p: pTaglio },
+    frag: `void main(){ float rq=ris.x/ris.y, rt=Ad.x/Ad.y; vec2 u=colloca(v,Ad,rq>1.05?vec2(.47,.53):vec2(.5,.45),rq>1.05?1.06:rq/rt/.52); float x=mix(.76,.24,p); float s=u.x-x+(u.y-.5)*.12; float m=smoothstep(-.0008,.0008,s); vec3 a=stesa(A,u),b=stesa(B,u); vec3 c=mix(a,b,m); float riga=1.-smoothstep(.0008,.0022,abs(s)); riga*=step(.001,p)*step(p,.999); c=mix(c,vec3(.97,.98,.92),riga); o=vec4(c,1.); }` });
+});
+{ const li = $$('.strati li'), scena = $('#dentro .scena'), svg = $('.fili'), vie = $$('.fili path'), punti = $$('.fili circle');
+  const ANCORE = [[0.717, 0.365], [0.699, 0.43], [0.676, 0.505], [0.622, 0.6]]; // guscio, schiuma, spugna, tessuto: posizione nella foto della sezione
+  const fili = () => { const W = scena.clientWidth, H = scena.clientHeight, rq = W / H, rt = 2200 / 1235; if (rq <= 1.05) { svg.style.display = 'none'; return; } svg.style.display = ''; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    li.forEach((l, i) => { const x = (0.47 + (ANCORE[i][0] - 0.5) * 1.06 * rt / rq) * W, y = (0.53 + (ANCORE[i][1] - 0.5) * 1.06) * H, r = l.firstElementChild.getBoundingClientRect(), o = scena.getBoundingClientRect(), X = r.left - o.left - 12, Y = r.top - o.top + r.height / 2 - (l.classList.contains('vivo') ? 0 : 12); vie[i].setAttribute('d', `M${X} ${Y}L${x} ${y}`); punti[i].setAttribute('cx', x); punti[i].setAttribute('cy', y); }); };
+  new ResizeObserver(fili).observe(scena); document.fonts?.ready.then(fili);
+  progresso($('#dentro'), (p) => { pTaglio = dolce(tratto(p, 0.04, 0.42)); qTaglio?.set('p', pTaglio); li.forEach((x, i) => { const si = p > 0.4 + i * 0.12; x.classList.toggle('vivo', si); vie[i].parentNode.classList.toggle('vivo', si); }); }); }
+
+/* ---------- 6. Colori ---------- */
+const N = TINTE.length, strati = $$('.tinta');
+/** Una riga di pallini: frecce per spostarsi, tocco per scegliere. */
+function tavolozza(el, quando) {
+  const b = TINTE.map((t, i) => {
+    const x = document.createElement('button'); x.type = 'button'; x.setAttribute('role', 'radio'); x.setAttribute('aria-label', t.nome); x.style.setProperty('--c', t.punto); x.innerHTML = '<i></i>'; el.append(x);
+    x.addEventListener('click', () => quando(i));
+    x.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const k = (i + d + N) % N; quando(k); b[k].focus({ preventScroll: true }); } });
+    return x;
+  });
+  const segna = (k) => b.forEach((x, i) => { x.setAttribute('aria-checked', i === k); x.tabIndex = i === k ? 0 : -1; }); segna(0); return segna;
+}
+let qTeste, riga = 0; const sezColori = $('#colori');
+const segnaVista = tavolozza($('#colori .tavolozza'), (i) => { stato.scelta = i; aggiorna(); const r = sezColori.getBoundingClientRect(); vaiA(r.top + scrollY + (r.height - innerHeight) * (i / (N - 1)), { durata: 1.2 }); });
+const segnaScelta = tavolozza($('#modulo .tavolozza'), (i) => { stato.scelta = i; aggiorna(); });
+quandoVicino(sezColori, () => {
+  const T = {}; TINTE.forEach((t, i) => { T['K' + i] = foto(M + t.casco); T['V' + i] = foto(M + t.volto); });
+  const scegli = (n) => `vec3 ${n}(int i, vec2 u, vec2 dx, vec2 dy){ ${TINTE.map((_, i) => `if(i==${i}) return stesa(${n}${i},u,dx,dy);`).join(' ')} return vec3(0.); }`;
+  qTeste = new Quadro($('#teste'), { texture: T, passi: [SCIA], valori: { ago: [0.5, 0.4, 0.5, 0.4], forza: 0, raggio: telefono ? 0.075 : 0.13, durata: 0.982, riga, tutto: 0 },
+    frag: POSA + scegli('K') + scegli('V') + `void main(){ float m; vec3 l=liquido(v,m); vec2 u=posa(v+l.xy*.075,K0d,.5), dx=dFdx(posa(v,K0d,.5)), dy=dFdy(posa(v,K0d,.5)); float g=floor(riga), f=riga-g; int i=int(g)+(v.y>1.-f?1:0); vec3 x=K(i,u,dx,dy), y=V(i,u,dx,dy), c=mix(x,y,m); c+=lucido(l)*.5*smoothstep(.05,.3,distance(x,y)); o=vec4(c,1.); }` });
+  qTeste.set('riga', riga); conScia(qTeste, $('#colori .scena'), { idea: (t) => (verticale ? [lerp(0.24, 0.76, t), 0.64 + Math.sin(t * 6.3) * 0.03] : [lerp(0.38, 0.62, t), 0.45 + Math.sin(t * 6.3) * 0.05]) });
+});
+const PIANO = 0.42; // quota di ogni passo in cui la tinta resta ferma
+progresso(sezColori, (p) => {
+  const g = p * (N - 1) * 0.9999, i = Math.floor(g), f = dolce(tratto(g - i, PIANO / 2, 1 - PIANO / 2)); riga = Math.min(i + f, N - 1 - 1e-4); if (i + f >= N - 1) riga = N - 1; qTeste?.set('riga', riga);
+  strati.forEach((s, k) => { const alto = clamp(1 - (riga - (k - 1))) * 100, basso = clamp(riga - k) * 100; s.style.clipPath = `inset(${k ? alto : 0}% 0 ${basso}% 0)`; s.style.visibility = (k && alto >= 100) || basso >= 100 ? 'hidden' : 'visible'; });
+  const t = Math.round(riga); if (t !== stato.vista) { stato.vista = t; segnaVista(t); }
+});
+
+/* ---------- 8. Taglia ---------- */
+const metro = $('#metro'), nastro = $('#metro canvas'), lettera = $('#lettera'), LETTERE = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const tagliaDi = (cm) => LETTERE[clamp(Math.floor((Math.round(cm) - 53) / 2), 0, 5)]; let cm = 57, meta = 57;
+function disegnaNastro() {
+  const r = nastro.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2), x = nastro.getContext('2d'); if (!r.width) return; if (nastro.width !== Math.round(r.width * k)) { nastro.width = Math.round(r.width * k); nastro.height = Math.round(r.height * k); }
+  x.setTransform(k, 0, 0, k, 0, 0); const w = r.width, h = r.height, u = Math.max(74, w / 13); x.fillStyle = '#f6f7ef'; x.fillRect(0, 0, w, h); x.fillStyle = '#0b0c08';
+  for (let c = Math.floor((cm - w / 2 / u) * 10) - 1; c <= (cm + w / 2 / u) * 10 + 1; c++) { const px = w / 2 + (c / 10 - cm) * u, i = c % 10 === 0, m = c % 5 === 0; x.fillRect(px - (i ? 1 : 0.5), 0, i ? 2 : 1, h * (i ? 0.34 : m ? 0.24 : 0.14)); if (i) { x.font = `600 ${Math.min(h * 0.36, u * 0.42)}px Hubot`; x.textAlign = 'center'; x.fillText(c / 10, px, h * 0.8); } }
+}
+function leggiMetro() { const v = Math.round(clamp(cm, 53, 64)), t = tagliaDi(v); if (lettera.textContent !== t) { lettera.textContent = t; misuraLettera(); if (!ridotto) gsap.fromTo(lettera, { yPercent: 9 }, { yPercent: 0, duration: 0.5, ease: 'expo.out' }); } $('#cm').textContent = `${v}\u00a0cm`; metro.setAttribute('aria-valuenow', v); metro.setAttribute('aria-valuetext', `${v} centimetri, taglia ${t}`); if (stato.cm !== v) { stato.cm = v; aggiorna(); } }
+/** La lettera riempie lo spazio che c'è, qualunque taglia sia. */
+function misuraLettera() { const x = document.createElement('canvas').getContext('2d'); x.font = '900 100px "Hubot stretto"'; const r = lettera.getBoundingClientRect(), w = x.measureText(lettera.textContent).width / 100 - 0.03 * lettera.textContent.length; lettera.style.fontSize = Math.min(r.height / 0.735, (r.width * (telefono ? 0.9 : 0.8)) / w) + 'px'; }
+new ResizeObserver(misuraLettera).observe(lettera);
+{ let preso = false, vista = false; const u = () => Math.max(74, nastro.clientWidth / 13);
+  mentreVisibile(metro, { entra: () => { vista = true; disegnaNastro(); }, esce: () => { vista = false; } });
+  trascina(metro, { passoTasti: 1, inizio: () => { preso = true; }, muovi: (g) => { if (g.tasto) { meta = clamp(Math.round(meta) + g.dx, 53, 64); return; } meta = clamp(cm - g.dx / u(), 52.4, 64.6); cm = meta; }, fine: (g) => { preso = false; meta = clamp(Math.round(cm - g.vx * 130 / u()), 53, 64); } });
+  metro.addEventListener('keydown', (e) => { if (e.key === 'Home') { meta = 53; e.preventDefault(); } if (e.key === 'End') { meta = 64; e.preventDefault(); } });
+  ciclo((dt) => { if (!vista) return; if (!preso && Math.abs(cm - meta) > 0.001) cm = segui(cm, meta, 9, dt); disegnaNastro(); leggiMetro(); }); }
+
+/* ---------- 10. Avviso ---------- */
+function aggiorna() {
+  const t = TINTE[stato.scelta]; segnaScelta(stato.scelta);
+  $('#riepilogo').textContent = `${t.nome}, taglia ${tagliaDi(stato.cm)}.`; $('#scelto').src = foto(M + t.casco); const a = $('#avviso'); a.style.setProperty('--fondo', t.fondo); a.dataset.tono = t.inchiostro; if (html.classList.contains('pronta')) tono();
+}
+$('#modulo').addEventListener('submit', (e) => { e.preventDefault(); const m = $('#mail'), ok = m.value.trim() && m.checkValidity(); m.setAttribute('aria-invalid', !ok); $('#esito').textContent = ok ? 'È una prova: non abbiamo inviato né salvato niente.' : 'Controlla l’indirizzo email.'; if (!ok) m.focus(); });
+
+/* ---------- testata: il colore segue ciò che ha sotto ---------- */
+const zone = [...$$('main > section:not(#colori)'), ...strati];
+function tono() { const y = 36; let t = 'nero'; for (const z of zone) { const r = z.getBoundingClientRect(); if (z.classList.contains('tinta')) { if (z.style.visibility === 'hidden') continue; const i = +z.dataset.tinta, alto = clamp(1 - (riga - (i - 1))) * (i ? 1 : 0), basso = 1 - clamp(riga - i); if (y >= r.top + r.height * alto && y < r.top + r.height * basso) t = z.dataset.tono; } else if (r.top <= y && r.bottom > y) t = z.dataset.tono; } html.style.setProperty('--inchiostro', t === 'bianco' ? '#f6f7ef' : '#0b0c08'); }
+addEventListener('scroll', tono, { passive: true });
+{ const v = $$('.testa nav a'); const o = new IntersectionObserver((x) => x.forEach((e) => { if (e.isIntersecting) v.forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -45% 0px' }); $$('main > section').forEach((s) => o.observe(s)); }
+const apri = $('.apri'), chiudi = () => { html.classList.remove('aperto'); apri.setAttribute('aria-expanded', false); apri.textContent = 'Menu'; };
+apri.addEventListener('click', () => { const si = html.classList.toggle('aperto'); apri.setAttribute('aria-expanded', si); apri.textContent = si ? 'Chiudi' : 'Menu'; });
+$('#voci').addEventListener('click', (e) => { if (e.target.closest('a')) chiudi(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudi(); });
+
+/* ---------- avvio ---------- */
+let largo = innerWidth; addEventListener('resize', () => { if (telefono && innerWidth === largo) return; largo = innerWidth; scrivi(); });
+await avvia([qCima.pronta, document.fonts.load('900 100px "Hubot stretto"').then(scrivi)], { avanza: (k) => $('#attesa').style.setProperty('--k', k) });
+tono(); aggiorna();
+const s = { v: ridotto ? 1 : 0 }; qCima.set('veste', s.v); if (!ridotto) { const via = ciclo(() => { qCima.sporco = true; }); gsap.to(s, { v: 1, duration: 1.7, delay: 0.55, ease: 'power2.inOut', onUpdate: () => qCima.set('veste', s.v), onComplete: via }); }
