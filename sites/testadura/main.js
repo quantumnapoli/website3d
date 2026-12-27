@@ -166,3 +166,6 @@ let largo = innerWidth; addEventListener('resize', () => { if (telefono && inner
 await avvia([qCima.pronta, document.fonts.load('900 100px "Hubot stretto"').then(scrivi)], { avanza: (k) => $('#attesa').style.setProperty('--k', k) });
 tono(); aggiorna();
 const s = { v: ridotto ? 1 : 0 }; qCima.set('veste', s.v); if (!ridotto) { const via = ciclo(() => { qCima.sporco = true; }); gsap.to(s, { v: 1, duration: 1.7, delay: 0.55, ease: 'power2.inOut', onUpdate: () => qCima.set('veste', s.v), onComplete: via }); }
+
+/* la testata si toglie mentre si scende e torna appena si risale: così non passa mai sopra i testi */
+{ let ieri = scrollY; const testa = document.querySelector('.testa'); addEventListener('scroll', () => { const d = scrollY - ieri; if (Math.abs(d) < 4) return; ieri = scrollY; testa.classList.toggle('via', d > 0 && scrollY > innerHeight * 0.5 && !document.documentElement.classList.contains('aperto')); }, { passive: true }); }

@@ -200,3 +200,6 @@ addEventListener('resize', rimisura); new ResizeObserver(() => { misura(); Scrol
 luna.carica(); rimisura();
 await avvia([qMano.pronta], { avanza: (k) => $('#attesa').style.setProperty('--k', k) });
 rimisura(); if (!ridotto) gsap.to(cima, { apri: 1, duration: 3.2, delay: 0.3, ease: 'power2.inOut', onUpdate: posaCima }); else posaCima();
+
+/* la testata si toglie mentre si scende e torna appena si risale: così non passa mai sopra i testi. Durante la notte resta, perché segna l'ora */
+{ let ieri = scrollY; const testa = document.querySelector('.testa'), notte = document.querySelector('#notte'); addEventListener('scroll', () => { const n = notte.getBoundingClientRect(); if (n.top <= 0 && n.bottom >= innerHeight) { ieri = scrollY; testa.classList.remove('via'); return; } const d = scrollY - ieri; if (Math.abs(d) < 4) return; ieri = scrollY; testa.classList.toggle('via', d > 0 && scrollY > innerHeight * 0.5 && !document.documentElement.classList.contains('aperto')); }, { passive: true }); }

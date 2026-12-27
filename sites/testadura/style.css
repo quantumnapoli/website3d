@@ -170,3 +170,8 @@ footer p{max-width:36em;font-size:.875rem}
 }
 @media (max-width:760px) and (max-height:700px){.strati span{font-size:.94rem}.strati{gap:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* testata: via mentre si scende, torna risalendo o con la tastiera */
+.testa{transition:color .15s,translate .5s cubic-bezier(.2,.8,.2,1)}
+.testa.via:not(:has(:focus-visible)){translate:0 -110%}
+@media (prefers-reduced-motion:reduce){.testa{transition:none}}

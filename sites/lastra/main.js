@@ -304,3 +304,6 @@ if (!ridotto && q.ok) { // la lama si accende nel buio, scorre, poi si accende l
 }
 // il resto del viaggio si carica dopo la prima schermata
 if (!quieto) { strati.carica(); q.texture('S', strati); const piu = () => { q.texture('E', foto(M + 'strati-aperto')); lente.carica(); q.texture('O', lente); q.texture('Z', foto(M + 'sensore')); q.texture('N', foto(M + 'piazza-notte')); q.texture('G', foto(M + 'piazza-giorno')); }; setTimeout(piu, 1200); }
+
+/* la testata si toglie mentre si scende e torna appena si risale: così non passa mai sopra i testi */
+{ let ieri = scrollY; const testa = document.querySelector('.testa'); addEventListener('scroll', () => { const d = scrollY - ieri; if (Math.abs(d) < 4) return; ieri = scrollY; testa.classList.toggle('via', d > 0 && scrollY > innerHeight * 0.5 && !document.documentElement.classList.contains('aperto')); }, { passive: true }); }

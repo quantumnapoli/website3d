@@ -239,3 +239,8 @@ footer p{max-width:44em;font-size:.875rem}
 /* telefono di traverso: poco spazio in altezza, un nome alla volta */
 @media (max-height:520px) and (orientation:landscape){.pezzi .mostra b{opacity:0}.pezzi .vivo.mostra b{opacity:1}.testa nav{gap:14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important}}
+
+/* testata: via mentre si scende, torna risalendo o con la tastiera */
+.testa{transition:color .15s,translate .5s cubic-bezier(.2,.8,.2,1)}
+.testa.via:not(:has(:focus-visible)){translate:0 -110%}
+@media (prefers-reduced-motion:reduce){.testa{transition:none}}

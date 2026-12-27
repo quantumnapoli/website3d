@@ -320,3 +320,6 @@ else {
   const s = { f: 119, n: 0, w: 75 };
   cima.entrata = gsap.timeline({ onComplete: () => { cima.entrata = null; cima.sporca = true; pizzica(0.02, 0.5, 0.06); } }).to(s, { f: 0, duration: 2.5, ease: 'power2.inOut', onUpdate: () => { cima.fot = s.f; } }, 0.35).to(s, { n: 1, duration: 1.1, ease: 'none', onUpdate: () => { cima.nomi = s.n; } }, 2.3).to(s, { w: 125, duration: 1.7, ease: 'expo.out', onUpdate: () => { h1.style.fontStretch = s.w + '%'; } }, 0.2);
 }
+
+/* la testata si toglie mentre si scende e torna appena si risale: così non passa mai sopra i testi */
+{ let ieri = scrollY; const testa = document.querySelector('.testa'); addEventListener('scroll', () => { const d = scrollY - ieri; if (Math.abs(d) < 4) return; ieri = scrollY; testa.classList.toggle('via', d > 0 && scrollY > innerHeight * 0.5 && !document.documentElement.classList.contains('aperto')); }, { passive: true }); }

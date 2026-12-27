@@ -208,3 +208,8 @@ footer{position:absolute;left:var(--bordo);right:var(--bordo);bottom:clamp(14px,
 @media (max-aspect-ratio:21/20){img.riserva{object-fit:contain}}
 @media (max-height:640px) and (min-aspect-ratio:21/20){.invito p,#figura{font-size:.95rem}.posti p{font-size:.95rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* testata: via mentre si scende, torna risalendo o con la tastiera */
+.testa{transition:color .15s,translate .5s cubic-bezier(.2,.8,.2,1)}
+.testa.via:not(:has(:focus-visible)){translate:0 -110%}
+@media (prefers-reduced-motion:reduce){.testa{transition:none}}

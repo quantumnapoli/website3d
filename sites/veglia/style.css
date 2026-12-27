@@ -223,3 +223,8 @@ footer p{font-size:.9375rem;max-width:27.5em}
 @keyframes batte{0%{transform:scale(1);opacity:.5}60%,100%{transform:scale(3.4);opacity:0}}
 #modulo.fatto label,#modulo.fatto .campo,#modulo.fatto #riepilogo{display:none}
 @media (prefers-reduced-motion:reduce){#punto::after{animation:none!important}}
+
+/* testata: via mentre si scende, torna risalendo o con la tastiera */
+.testa{transition:color .15s,translate .5s cubic-bezier(.2,.8,.2,1)}
+.testa.via:not(:has(:focus-visible)){translate:0 -110%}
+@media (prefers-reduced-motion:reduce){.testa{transition:none}}
