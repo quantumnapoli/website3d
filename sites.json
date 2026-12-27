@@ -856,6 +856,20 @@
       "siteId": "1623cb2e-29be-49f5-bb5f-45d9370308fc",
       "url": "https://dariofoschini.com",
       "status": "live"
+    },
+    {
+      "slug": "bokaap",
+      "name": "Bo-Kaap, sedici secondi in discesa",
+      "sector": "lab",
+      "status": "wip",
+      "lab": false,
+      "category": "Dimostrazione · ripresa in tempo reale",
+      "concept": "Un longboard scende una strada bagnata di Bo-Kaap verso il porto: 16 secondi calcolati nel browser, con lo stesso piano anche in video",
+      "colors": {
+        "bg": "#0d0c0d",
+        "fg": "#f3efe9",
+        "accent": "#b5121b"
+      }
     }
   ]
 }

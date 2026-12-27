@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- Pagina di servizio per tools/render.mjs: rende i fotogrammi fuori linea, uno alla volta -->
+<html lang="it"><head><meta charset="utf-8"><base href="../"><meta name="robots" content="noindex"><title>Render Bo-Kaap</title>
+<script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script></head>
+<body style="margin:0;background:#000"><canvas id="c"></canvas><script type="module">
+import { Ripresa } from './js/ripresa.js';
+const p = new URLSearchParams(location.search);
+try { const R = window.__r = new Ripresa(document.getElementById('c'), { qualita: p.get('q') || 'offline', offline: true }); await R.load(); R.resize(+(p.get('w') || 1920), +(p.get('h') || 1080)); window.__ok = true; } catch (e) { window.__e = String(e.stack || e); }
+</script></body></html>
