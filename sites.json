@@ -1509,11 +1509,11 @@
       "name": "PASTICCERIA MONTEZUCCHERO",
       "sector": "bakery",
       "category": "torte su misura · concept",
-      "concept": "Torte su misura fotografate su fondi pieni: la torta si apre e mostra l’interno, poi scorre nella successiva. Componi la tua e vedi quante porzioni vengono.",
+      "concept": "Torte su misura per compleanni, matrimoni e feste. Prendi il coltello e taglia: la torta si apre dove passi e dentro ci sono gli strati veri. Poi componi la tua e la ordini con una frase già scritta.",
       "colors": {
-        "bg": "#5e3a9b",
-        "fg": "#ffffff",
-        "accent": "#9a1230"
+        "bg": "#6a3fb5",
+        "fg": "#ead9fa",
+        "accent": "#f7db4a"
       },
       "netlify": "montezucchero-concept",
       "status": "live",

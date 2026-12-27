@@ -1,69 +1,74 @@
-# PASTICCERIA MONTEZUCCHERO
+# MONTEZUCCHERO, torte su misura
 
-- **Slug**: `montezucchero` · **Settore**: `pastry` · **Collezione**: V6
-- **Marchio di fantasia.** Ricerca web «"Montezucchero" pasticceria»: nessuna attività trovata con questo nome (non è una verifica di marchio registrato).
+Marchio di fantasia, settore `pastry`. Rifatto da zero nella collezione Vol. 09 (`docs/COLLECTION-VOL9.md`, scheda 15).
 
-## Prompt del committente (testuale)
+## Prompt del committente (testuale, 27/12/2026)
 
-> PASTICCERIA MONTEZUCCHERO (nome da verificare sul web prima di partire), torte su misura per compleanni, matrimoni e feste, con ritiro in negozio. Scena forte: la torta cresce piano dopo piano con lo scroll: pan di Spagna, bagna, crema che si stende, glassa che cola, decorazioni che si posano; poi un taglio e si vede la fetta con gli strati. Gesto: comporre la propria torta (piani, gusto, glassa, decorazione), con anteprima credibile che cambia davvero, e porzioni calcolate. La torta è geometrica: si presta a render Cycles molto curati (crema con ondulazioni vere, sottosuperficie, briciole), ma usa foto e una ripresa Envato per frutta, glassa che cola o cioccolato se vengono meglio. Massimo 40 fotogrammi finali. Niente rosa confetto scontato, niente corsivi, niente calligrafia.
+> controlla gli ultimi 20 siti su netlify, cerca di capire se a parte assoumanoidi e humaniide, tutti gli altri se li puoi migliorare drasticamente, sono dei siti basic che mi metto vergogna di fare vedere... dai per favore rifall8 meglio tutto e 20
 
-### Indicazioni successive (coordinatore, in sintesi)
+> secondo me se utilizzi muse, che costa .25 a foto e 10 crediti per 10 secondi di video, con 500 totali se già molto largo
 
-1. Zero render: le torte devono essere fotografate.
-2. Super minimal e contemporaneo, niente allegorie: per ogni schermata un fondo pieno, una torta vera, un titolo piccolo, una riga di testo.
-   Menu di sole parole, pochi effetti precisi. Quattro parti: apertura, torte, componi, ordina. Valgono sul prompt iniziale.
+La scheda: «Torte su misura per compleanni, matrimoni e feste.» Gesto «Taglia». Un fondo pieno per ogni torta.
 
 ## Concept
 
-Una torta per schermata, su un colore pieno.
+Pasticceria allegra: un colore pieno per torta, forme grandi e morbide, glassa che cola su titoli e sezioni.
+**Il gesto**: passi la lama sulla torta intera, col mouse o col dito, e la torta si apre dove tagli. I due pezzi si spostano, si vedono
+le facce interne, cadono le briciole; quando lasci, i pezzi escono e resta la metà tagliata con i nomi degli strati.
 
-- **Torte.** La sequenza resta ferma sullo schermo e avanza con lo scroll. La torta al pistacchio dell'apertura si apre: la metà davanti scivola
-  di lato e si vede l'interno. Da lì in poi una riga netta sale, toglie una torta e scopre la successiva mentre il fondo cambia colore.
-  Il testo vecchio esce prima che entri il nuovo: niente passa sopra le parole.
-- **Componi.** Piani, crema, decorazione; il numero di persone sceglie i diametri. Crema e colata cambiano colore sulla foto con maschere.
-  La colata dipende dalla crema, così restano solo le combinazioni credibili; a tre piani ci sono solo i fiori.
-- **Porzioni.** Una fetta da dessert copre circa 28 cm² di torta alta 10 cm; il conto sceglie i diametri più piccoli che bastano (`dati.js`).
-- **Tipografia**: Afacad (OFL), pesi 400 e 600, titoli al massimo di 48 px.
-- **Fondi**: viola `#5e3c9c`, amarena `#9b1433`, giallo `#f0bd4c`, verde `#1c5a46`, arancio `#c43e22`, pistacchio chiaro `#dfe5a9`;
-  in «Componi» anche pesca `#f3cda6` e petrolio `#1d5f6b`. Testo bianco o notte `#25143f`.
-
-## File
-
-| File | Cosa fa |
+| Sezione | Cosa succede |
 |---|---|
-| `main.js` | sequenza delle torte, componi, ordine |
-| `dati.js` | scelte, foto collegate, allergeni, conto delle porzioni |
-| `media/torte` | torte scontornate e ricolorate |
+| Cima | la torta ai mirtilli e «Torte su misura» dietro i frutti, con le lettere che colano. La lama taglia da sola una volta, finché nessuno prova |
+| Torte | limone, pistacchio, cacao, fragola, nozze: a tutto schermo sul proprio colore, tutte da tagliare. Fra una e l'altra la glassa della prossima cola dall'alto e porta il suo fondo |
+| Glassa | la glassa a specchio si versa con lo scroll (video) |
+| A mano | foto delle mani con la sac à poche; la glassa della scena prima scende sulla foto |
+| Laboratorio | il banco dentro un centrino di carta che gira piano con lo scroll |
+| La fetta | due tagli e la paletta che estrae la fetta (video, scroll) |
+| Quanti siete | il numero di persone decide i diametri; la torta vista dall'alto si divide in fette, si può anche girare a mano |
+| Componi | piani, crema, sopra, dentro: la torta cambia sotto una colata e il fondo la segue. Misure, allergeni, «Ordina questa» |
+| La scatola | come si trasporta e come si conserva |
+| Prima di ordinare | cinque domande in chiaro |
+| Ordina | un modulo scritto come una frase, con dentro la torta, le persone e la data già scelte |
 
-Lavorazione delle foto (scontorno, maschere, colori, esportazione): `scripts/v6-render/montezucchero/`. I percorsi puntano alla cartella di lavoro
-della sessione: vanno cambiati per rilanciarli.
+## Come è fatto
 
-## Fonti
+- **Motore**: `shared/engine/film/` (sequenze di fotogrammi, quadri WebGL2). Niente Three.js. Quattro canvas WebGL, creati quando servono.
+- **Il taglio** (`vetro.js`): la foto tagliata sta sotto; quella intera è divisa in due pezzi rigidi con una maschera (`media/*-m.webp`, fatte a mano
+  dalle foto). La faccia interna di ogni pezzo è la foto tagliata vista di scorcio. Nessuna dissolvenza: tra intera e tagliata le decorazioni cambiano.
+- **La colata**: un solo disegno di gocce, calcolato uguale nello shader e in JavaScript, che ritaglia anche i testi lungo il bordo della glassa.
+- **File**: `main.js` regia e gesti, `vetro.js` shader, `dati.js` torte, scelte e conto delle porzioni, `style.css`.
+- **Porzioni**: una fetta da dessert copre circa 28 cm² di torta; si scelgono i diametri più piccoli che bastano.
+- **Caratteri**: Afacad (SIL OFL) per i testi. «Tondo» per i titoli è una versione modificata di Afacad, ingrossata e arrotondata: stessa licenza, in `fonts/OFL.txt`.
+- **Media**: Muse Image 2.0 e Muse Video 2.0, elenco e job in `media/MEDIA.md`. Crediti: 22,5.
+- **Senza WebGL** restano foto, testi, tagli con il pulsante e la torta composta. **Con movimento ridotto** niente gesti automatici, le torte si cambiano di netto.
+  **Da tastiera** Tab passa da una torta all'altra e Invio la taglia.
 
-Lette solo nelle pagine dei risultati di ricerca, per sezioni, tempi e lessico (anticipo, assaggio, minimo di porzioni, ritiro, intolleranze):
-https://www.matrimonio.com/torte-nuziali/pasticceria-orlandi--e152388 ·
-https://www.matrimonio.com/torte-nuziali/pasticceria-su-misura--e53557 ·
-https://www.matrimonio.com/torte-nuziali/cakedesign-me--e421423 ·
-https://form.jotform.com/201063506330339
+## Scheda e materiale: cosa ho deciso
+
+- Le torte da tagliare sono sei. La nuziale chiude la serie ed è l'unica a tre piani.
+- `v-fetta` mostra per poco le dita di chi taglia. Sul computer l'inquadratura è più stretta e restano fuori; sul telefono si vede solo il manico, voluto.
+- La glassa colata viola scuro del video non è quella lilla della torta ai mirtilli: è trattata come una lavorazione a sé, non come «la stessa torta».
+- «Componi» usa le foto con licenza in `media/torte/`. La colata sul bordo dipende dalla crema e a tre piani ci sono solo i fiori: restano le combinazioni credibili.
+- Il laboratorio viene prima della fetta: spezza due scene che si muovono con lo scroll.
 
 ## Licenze Envato (progetto «Pasticceria Montezucchero», 24/12/2026)
 
-Usate nel sito:
+Usate nel sito, in «Componi», «Prima di ordinare» e «Ordina»:
 
 | Dove | Titolo e autore | Pagina | Licenza |
 |---|---|---|---|
-| Tre piani e fresie; componi, 3 piani | Elegant Three Tier Wedding Cake with White Flowers, africaimages | https://app.envato.com/photos/04c108be-712e-46c2-a43f-16ebcacc18ff | 604b925c-1095-4f1e-b956-e7375eb2b3b4 |
-| Fragole e cioccolato; componi, 2 piani | Delicious two tier cake with chocolate and berries, AntAlexStudio | https://app.envato.com/photos/42dfb389-204e-4d33-ae6e-d713be9b75f8 | 6a3b6703-40fa-4cde-a06c-b1f7799cdbae |
-| Apertura | Elegant Green Pistachio Cake With Fresh Raspberries On Glass Pedestal, sprmax | https://app.envato.com/photos/3c4f4ea5-cbd5-4838-8769-01251f3cdbc9 | 388a1eac-9f14-4bd4-b3b0-da2d57023481 |
-| Pistacchio e lamponi | Cross-Section Slice of Layered Pistachio and Raspberry Cake, sprmax | https://app.envato.com/photos/c9520355-85b3-414e-8b28-4f38c086980c | 06de2715-36fc-49a0-97e4-f802562a1db3 |
-| Caramello e macaron; componi, 1 piano | Delicious Cake Topped with Caramel and Macarons, africaimages | https://app.envato.com/photos/5247695a-f970-4bd4-b725-1f9498144e91 | 754e1856-0394-4c0c-b991-78f0c5adc7d8 |
-| Componi, 1 piano con frutta | Delicious Cake with Fresh Berries and Chocolate Drizzle, StudioPeace | https://app.envato.com/photos/0377ed2f-77f3-4028-90de-2952d0dd4986 | 863318c0-9f6b-41ba-8e23-c93b7e17fa83 |
-| Componi, 2 piani con macaron | Colorful Macarons on a White Background, spamas | https://app.envato.com/photos/4c4acc94-d4ef-4164-a800-9d2a651496ed | da8a5b41-6c90-4cf0-9fa2-7fc7013e6c3f |
+| Componi, tre piani e fresie | Elegant Three Tier Wedding Cake with White Flowers, africaimages | https://app.envato.com/photos/04c108be-712e-46c2-a43f-16ebcacc18ff | 604b925c-1095-4f1e-b956-e7375eb2b3b4 |
+| Componi, due piani con frutta | Delicious two tier cake with chocolate and berries, AntAlexStudio | https://app.envato.com/photos/42dfb389-204e-4d33-ae6e-d713be9b75f8 | 6a3b6703-40fa-4cde-a06c-b1f7799cdbae |
+| Componi, un piano con macaron | Delicious Cake Topped with Caramel and Macarons, africaimages | https://app.envato.com/photos/5247695a-f970-4bd4-b725-1f9498144e91 | 754e1856-0394-4c0c-b991-78f0c5adc7d8 |
+| Componi, un piano con frutta | Delicious Cake with Fresh Berries and Chocolate Drizzle, StudioPeace | https://app.envato.com/photos/0377ed2f-77f3-4028-90de-2952d0dd4986 | 863318c0-9f6b-41ba-8e23-c93b7e17fa83 |
+| Componi, i macaron dei due piani | Colorful Macarons on a White Background, spamas | https://app.envato.com/photos/4c4acc94-d4ef-4164-a800-9d2a651496ed | da8a5b41-6c90-4cf0-9fa2-7fc7013e6c3f |
 
 Scaricate per le versioni precedenti e non più usate:
 
 | Tipo | Titolo e autore | Pagina | Licenza |
 |---|---|---|---|
+| Foto | Elegant Green Pistachio Cake With Fresh Raspberries On Glass Pedestal, sprmax | https://app.envato.com/photos/3c4f4ea5-cbd5-4838-8769-01251f3cdbc9 | 388a1eac-9f14-4bd4-b3b0-da2d57023481 |
+| Foto | Cross-Section Slice of Layered Pistachio and Raspberry Cake, sprmax | https://app.envato.com/photos/c9520355-85b3-414e-8b28-4f38c086980c | 06de2715-36fc-49a0-97e4-f802562a1db3 |
 | Foto | Assortment of Colorful Layered Cakes on White Background, AntAlexStudio | https://app.envato.com/photos/57bcfc07-7198-4968-9212-bae3851aaaf1 | 0bf0933b-7d7c-4beb-9e5f-f37e66f493bb |
 | Foto | Close Up of Hands Cutting a Wedding Cake at a Celebration, Rawpixel | https://app.envato.com/photos/58e3cbe1-0ab0-45e0-91e7-c6ba8bb5ff23 | 72cbf968-bed5-44c2-bd1c-d2564760a7c7 |
 | Foto | Cutting the Cake at a Garden Party, davidpereiras | https://app.envato.com/photos/59644be9-d9c0-41b3-a178-919b7ed20f02 | da1c3107-043a-4bb8-a366-d7ba66d9afe3 |
@@ -75,14 +80,20 @@ Scaricate per le versioni precedenti e non più usate:
 
 ## Dati
 
-Gusti, tempi, orari, allergeni e misure sono esempi da sostituire. Indirizzo, telefono e prezzi non ci sono: vanno forniti dal cliente.
-Il modulo è dimostrativo e non invia nulla. `noindex`.
+Gusti, tempi, allergeni e misure sono esempi da sostituire con quelli del cliente. Prezzi, indirizzo e telefono non ci sono.
+Il modulo è una prova e non invia nulla. `noindex`.
+Tempi, assaggi e lessico vengono dalle ricerche della prima versione (pagine dei risultati):
+https://www.matrimonio.com/torte-nuziali/pasticceria-orlandi--e152388 ·
+https://www.matrimonio.com/torte-nuziali/pasticceria-su-misura--e53557 ·
+https://www.matrimonio.com/torte-nuziali/cakedesign-me--e421423 ·
+https://form.jotform.com/201063506330339
 
 ## Checklist
 
-- [x] Prima schermata: nome, cosa vende, una torta grande
-- [x] Scroll sempre in avanti, testi mai coperti
-- [x] Componi con mouse, tocco e tastiera; porzioni calcolate
-- [x] Movimento ridotto: pagina completa con immagini ferme
-- [x] Provato in Chromium a 1366×700, 1440×810, 1920×1080, 820×1180, 390×844
-- [ ] Prova su telefoni veri e su Safari
+- [x] Regola dei tre secondi: prodotto grande e frase concreta nella prima schermata
+- [x] Taglio con mouse, dito e tastiera; demo automatica che smette appena si prova
+- [x] Chromium a 1920×1080, 1440×900, 1180×820, 844×390, 820×1180, 390×844
+- [x] Movimento ridotto, pagina senza WebGL, rete lenta con salto dal menu
+- [x] Nessun errore in console, nessun 404, nessuno scroll orizzontale
+- [x] Nessun prezzo, premio o recensione; `noindex`; modulo di prova
+- [ ] Prova su telefoni veri e Safari: la fluidità è stata vista solo in Chromium su questa macchina

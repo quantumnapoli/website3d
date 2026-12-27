@@ -1,75 +1,181 @@
 <!doctype html>
-<html lang="it" class="is-boot">
+<html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pasticceria Montezucchero: torte su misura per compleanni, matrimoni e feste</title>
-  <meta name="description" content="Torte su misura per compleanni, matrimoni e feste: scegli piani, crema e decorazione, vedi quante porzioni vengono e la ritiri in negozio.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Montezucchero, torte su misura</title>
+  <meta name="description" content="Torte su misura per compleanni, matrimoni e feste. Tagliale con il dito e guarda come sono fatte dentro.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#5e3c9c">
-  <meta property="og:title" content="Pasticceria Montezucchero: torte su misura">
+  <meta name="theme-color" content="#6f49b8">
+  <meta property="og:title" content="Montezucchero, torte su misura">
+  <meta property="og:description" content="Per compleanni, matrimoni e feste. Tagliale con il dito e guarda come sono fatte dentro.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%235e3c9c'/><path d='M12 48V18h7l13 17 13-17h7v30h-8V31L32 46 20 31v17z' fill='%23fff'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%236f49b8' d='M0 0h32v32H0z'/><path fill='%23ead9fa' d='M4 10h24v17H4z'/><path fill='%23fde35a' d='M3 6h26v9a2.500 2.500 0 0 1-5 0v-1a2 2 0 0 0-4 0v5a2.500 2.500 0 0 1-5 0v-4a2 2 0 0 0-4 0v1a2.500 2.500 0 0 1-5 0v-1a1.500 1.500 0 0 0-3 0z'/></svg>">
+  <link rel="preload" href="fonts/tondo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/afacad.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="media/torte/pistacchio.webp" as="image">
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body data-no-webgl>
-  <a class="salta" href="#componi">Vai a componi la torta</a>
-  <main id="cima">
-    <section class="torte" id="torte" aria-label="Le torte">
-      <div class="palco" id="palco">
-        <header class="testata">
-          <a href="#cima" aria-label="Pasticceria Montezucchero"><span>Pasticceria&nbsp;</span>Montezucchero</a>
-          <nav aria-label="Menu"><a href="#pistacchio" id="vaiTorte">Torte</a><a href="#componi">Componi</a><a href="#ordina">Ordina</a></nav>
-        </header>
+<body>
+  <a class="salta" href="#mani">Vai al contenuto</a>
 
-        <div class="torta aperta" id="aperta"><div class="pezzo taglio"><i class="ombra"></i><img class="dietro" src="media/torte/pistacchio.webp" alt="Torta al pistacchio con lamponi e ciuffi di crema" width="1385" height="1193"><img class="sez" src="media/torte/sezione.webp" alt="La stessa torta tagliata: quattro dischi di pan di Spagna, crema e lamponi" width="1500" height="1119"><img class="davanti" src="media/torte/pistacchio.webp" alt="" width="1385" height="1193"></div></div>
+  <header class="testa">
+    <a href="#cima" class="nome">Montezucchero</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#torte">Torte</a><a href="#glassa">Glassa</a><a href="#laboratorio">Laboratorio</a><a href="#quanti">Quanti siete</a><a href="#componi">Componi</a><a href="#ordina">Ordina</a>
+    </nav>
+  </header>
 
-        <article class="schermo" data-f="#5e3c9c" data-i="#ffffff"><div class="testo"><h1>Torte su misura</h1><p>Per compleanni, matrimoni e feste. Le ritiri in negozio.</p><a class="filo" href="#componi">Componi la tua</a></div></article>
-        <article class="schermo" id="pistacchio" data-f="#9b1433" data-i="#ffffff"><div class="testo"><h2>Pistacchio e lamponi</h2><p>Quattro dischi di pan di Spagna, crema al pistacchio, lamponi.</p></div></article>
-        <article class="schermo" data-f="#f0bd4c" data-i="#25143f"><div class="testo"><h2>Fragole e cioccolato</h2><p>Due piani di crema alla panna e una colata di fondente.</p></div><div class="torta"><div class="pezzo alta"><i class="ombra"></i><img src="media/torte/due_panna_fondente.webp" alt="Torta bianca a due piani con cioccolato che cola, fragole e mirtilli" width="765" height="1450"></div></div></article>
-        <article class="schermo" data-f="#1c5a46" data-i="#ffffff"><div class="testo"><h2>Caramello e macaron</h2><p>Un piano solo, per una cena o un compleanno in casa.</p></div><div class="torta"><div class="pezzo larga"><i class="ombra"></i><img src="media/torte/cara_panna_caramello.webp" alt="Torta bianca con caramello che cola, macaron e marshmallow" width="1200" height="918"></div></div></article>
-        <article class="schermo" data-f="#c43e22" data-i="#ffffff"><div class="testo"><h2>Tre piani e fresie</h2><p>Per un matrimonio. Si comincia un mese prima, con un assaggio.</p></div><div class="torta"><div class="pezzo alta"><i class="ombra"></i><img src="media/torte/nozze_panna.webp" alt="Torta da matrimonio a tre piani color avorio con fresie bianche" width="990" height="1450"></div></div></article>
+  <main>
+    <section id="cima" aria-label="Le torte">
+      <i class="segno" id="torte"></i><i class="segno" id="glassa"></i>
+      <div class="scena">
+        <canvas id="tela" aria-hidden="true"></canvas>
+        <canvas id="briciole" aria-hidden="true"></canvas>
+        <div class="lama" aria-hidden="true"><img src="media/lama.webp" alt="" width="132" height="1500"><i></i></div>
+
+        <article class="strato apertura" data-torta="viola">
+          <img class="riserva" src="media/viola.webp" alt="Torta ai mirtilli con glassa lilla che cola, more e timo" loading="lazy">
+          <h1><span class="grande"><span>Torte</span> <span>su&nbsp;misura</span></span> <span class="per">per compleanni, matrimoni e&nbsp;feste.</span></h1>
+          <p class="invito"><span class="mouse">Premi sulla torta e&nbsp;trascina.</span><span class="tocco">Passa il dito sulla&nbsp;torta.</span> Si apre dove&nbsp;tagli.</p>
+          <ul class="interno"></ul>
+          <button class="taglia" type="button" aria-pressed="false">Tagliala</button>
+        </article>
+        <article class="strato" data-torta="limone">
+          <img class="riserva" src="media/limone.webp" alt="Torta al limone coperta di meringa bruciata" loading="lazy">
+          <h2>Limone</h2><p class="com">La meringa si brucia con il cannello, un ciuffo alla volta. Dentro è&nbsp;acida.</p>
+          <ul class="interno"></ul><button class="taglia" type="button" aria-pressed="false">Tagliala</button>
+        </article>
+        <article class="strato" data-torta="pistacchio">
+          <img class="riserva" src="media/pistacchio.webp" alt="Torta al pistacchio con lamponi e granella" loading="lazy">
+          <h2>Pistacchio</h2><p class="com">Fuori crema e granella. Dentro, una fila di lamponi&nbsp;interi.</p>
+          <ul class="interno"></ul><button class="taglia" type="button" aria-pressed="false">Tagliala</button>
+        </article>
+        <article class="strato" data-torta="cacao">
+          <img class="riserva" src="media/cacao.webp" alt="Torta al cacao con glassa a specchio e scaglie di cioccolato" loading="lazy">
+          <h2>Cacao</h2><p class="com">Mousse e biscotto. In mezzo c’è il caramello, che al taglio&nbsp;cola.</p>
+          <ul class="interno"></ul><button class="taglia" type="button" aria-pressed="false">Tagliala</button>
+        </article>
+        <article class="strato" data-torta="fragola">
+          <img class="riserva" src="media/fragola.webp" alt="Torta di panna montata coperta di fragole" loading="lazy">
+          <h2>Fragola</h2><p class="com">Panna montata e fragole intere. Si fa quando le fragole sanno di&nbsp;fragola.</p>
+          <ul class="interno"></ul><button class="taglia" type="button" aria-pressed="false">Tagliala</button>
+        </article>
+        <article class="strato" data-torta="nozze">
+          <img class="riserva" src="media/nozze.webp" alt="Torta nuziale a tre piani con ranuncoli bianchi" loading="lazy">
+          <h2>Nozze</h2><p class="com">Tre piani, tre ripieni diversi. I fiori li portate voi o li scegliamo&nbsp;insieme.</p>
+          <ul class="interno"></ul><button class="taglia" type="button" aria-pressed="false">Tagliala</button>
+        </article>
+        <article class="strato versata">
+          <img class="riserva" src="media/v-glassa/g/070.webp" alt="Glassa viola lucida che cola su una torta" loading="lazy">
+          <h2>La glassa si versa una volta&nbsp;sola.</h2>
+          <p class="com">Tiepida, tutta insieme, sulla torta fredda. Se ci ripassi con la spatola, si&nbsp;vede.</p>
+        </article>
       </div>
     </section>
 
-    <section class="componi" id="componi" aria-labelledby="componiT">
-      <div class="intesta"><h2 id="componiT">Componi la tua torta</h2><p id="riassunto" role="status"></p></div>
-      <div class="banco" id="banco" aria-hidden="true"></div>
-      <form class="scelte" id="scelte" onsubmit="return false">
-        <fieldset><legend>Piani</legend><div class="voci" id="gPiani"></div></fieldset>
-        <fieldset><legend>Crema</legend><div class="voci" id="gCrema"></div></fieldset>
-        <fieldset><legend>Sopra</legend><div class="voci" id="gSopra"></div></fieldset>
-        <div class="persone"><label for="persone">Quanti siete</label><output id="personeN" for="persone">24</output><input type="range" id="persone" min="6" max="120" step="1" value="24"></div>
-        <div class="porzioni"><p><b id="porzioni">32</b> porzioni</p><a class="filo" href="#ordina">Ordinala</a></div>
-      </form>
+    <section id="mani">
+      <svg class="orlo" data-seme="7" data-base data-lungo=".34" data-tinte="#4a2b92" aria-hidden="true"></svg>
+      <picture><source media="(max-width:760px)" srcset="media/mani-p.webp"><img src="media/mani.webp" alt="Due mani premono la sac à poche e posano ciuffi di crema lilla sul bordo di una torta ai mirtilli" width="2200" height="1235" loading="lazy"></picture>
+      <div class="detto">
+        <h2>Poi si decora a&nbsp;mano.</h2>
+        <p>Un ciuffo dopo l’altro, girando la torta e mai il polso. La frutta va su per ultima, il giorno del&nbsp;ritiro.</p>
+      </div>
     </section>
 
-    <section class="ordina" id="ordina" aria-labelledby="ordinaT">
-      <div class="tua"><img id="scatola" src="media/torte/due_panna_fondente.webp" alt="La torta che hai composto" loading="lazy" decoding="async"></div>
-      <form class="ordine" id="ordine" novalidate>
-        <h2 id="ordinaT">Ordina</h2>
-        <p id="tua"></p>
-        <div class="campi">
-          <label>Per che festa<select id="festa"><option>Compleanno</option><option>Matrimonio</option><option>Laurea o battesimo</option><option>Altro</option></select></label>
-          <label>Dentro<select id="dentro"></select></label>
-          <label>Giorno del ritiro<input type="date" id="giorno" required></label>
-          <label>Ora<select id="ora"><option>9.00</option><option>10.30</option><option selected>12.00</option><option>16.00</option><option>17.30</option><option>19.00</option></select></label>
-          <label>Nome<input type="text" id="chi" autocomplete="given-name" required></label>
-          <label>Allergie o scritta<input type="text" id="note"></label>
-        </div>
-        <p class="nota" id="nota"></p>
-        <button class="rett" type="submit">Chiedi la torta</button>
-        <p class="esito" id="esito" role="status">Modulo dimostrativo: non parte nessun messaggio.</p>
+    <section id="laboratorio">
+      <div class="centrino"><div class="gira"><img src="media/banco.webp" srcset="media/banco-p.webp 1200w, media/banco.webp 2200w" sizes="(max-width:760px) 237vw, (max-aspect-ratio:21/20) 237vw, 126vw" alt="Il laboratorio all’alba: un banco di marmo infarinato, ciotole di crema, fragole, gusci d’uovo, una torta spalmata a metà. In fondo una pasticciera lavora." width="2200" height="1235" loading="lazy"></div></div>
+      <div class="detto">
+        <h2>Si comincia che fuori è&nbsp;buio.</h2>
+        <p>Il pan di Spagna si cuoce la sera e si taglia la mattina. Appena sfornato si&nbsp;sbriciola.</p>
+        <p>Le creme si fanno il giorno stesso. In frigo ci sta la torta finita, non la&nbsp;crema.</p>
+      </div>
+    </section>
+
+    <section id="fetta">
+      <div class="scena">
+        <canvas id="esce" role="img" aria-label="Un coltello taglia la torta di panna e fragole, una paletta porta via la fetta e si vedono gli strati."></canvas>
+        <img class="riserva" src="media/v-fetta/g/114.webp" alt="Una fetta di torta con panna e fragole sulla paletta" loading="lazy">
+        <h2>Una fetta è larga due&nbsp;dita.</h2>
+        <p>È alta quanto la torta. Le porzioni le contiamo&nbsp;così.</p>
+      </div>
+    </section>
+
+    <section id="quanti">
+      <svg class="orlo" data-seme="19" data-base data-tinte="#a00b12" aria-hidden="true"></svg>
+      <div class="conto">
+        <h2>Quanti siete?</h2>
+        <p class="numero" aria-hidden="true"><b>18</b></p>
+        <label for="persone">Persone</label>
+        <input id="persone" type="range" min="4" max="80" value="18">
+        <p class="misura" aria-live="polite"></p>
+      </div>
+      <canvas id="dallalto" aria-hidden="true"></canvas>
+    </section>
+
+    <section id="componi">
+      <canvas id="torta" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/torte/due_panna_fondente.webp" alt="" loading="lazy">
+      <form class="scelte" aria-label="Componi la torta">
+        <h2>Componi <br>la&nbsp;tua.</h2>
+        <fieldset data-voce="piani"><legend>Piani</legend><div></div></fieldset>
+        <fieldset data-voce="crema"><legend>Fuori</legend><div></div></fieldset>
+        <fieldset data-voce="sopra"><legend>Sopra</legend><div></div></fieldset>
+        <fieldset data-voce="dentro"><legend>Dentro</legend><div></div></fieldset>
+      </form>
+      <div class="insieme"><p class="riassunto" aria-live="polite"></p><p class="allergeni"></p><a class="vai" href="#ordina" id="questa">Ordina questa</a></div>
+    </section>
+
+    <section id="scatola">
+      <div class="sopra">
+        <h2>Viaggia in piano, nel&nbsp;bagagliaio.</h2>
+        <ul>
+          <li>Non sulle ginocchia e non sul sedile, che&nbsp;pende.</li>
+          <li>Se c’è la panna, aria fredda in macchina anche&nbsp;d’inverno.</li>
+          <li>A casa va in frigo con la sua scatola. Fuori mezz’ora prima di&nbsp;tagliarla.</li>
+        </ul>
+      </div>
+      <div class="auto">
+        <svg class="orlo" data-seme="31" data-tinte="#d9c3ef" aria-hidden="true"></svg>
+        <picture><source media="(max-width:760px)" srcset="media/scatola-p.webp"><img src="media/scatola.webp" alt="La torta ai mirtilli nella scatola bianca aperta, posata nel bagagliaio di un’auto, al tramonto" width="2200" height="1235" loading="lazy"></picture>
+      </div>
+    </section>
+
+    <section id="domande">
+      <h2>Prima di&nbsp;ordinare</h2>
+      <img class="posata" src="media/torte/duemac_panna_fondente.webp" alt="" width="765" height="1450" loading="lazy">
+      <dl>
+        <div><dt>Con quanto anticipo?</dt><dd>Una settimana basta quasi sempre. Per un matrimonio scrivici due mesi prima, così c’è tempo per&nbsp;l’assaggio.</dd></div>
+        <div><dt>Si può assaggiare?</dt><dd>Per i matrimoni sì. Scegli tre gusti e li provi qui in&nbsp;laboratorio.</dd></div>
+        <div><dt>E le allergie?</dt><dd>Scrivile quando ordini. Farina, uova, latte e frutta secca passano sullo stesso banco: le tracce non le possiamo&nbsp;escludere.</dd></div>
+        <div><dt>Quanto dura?</dt><dd>Due giorni in frigo, coperta. La meringa uno&nbsp;solo.</dd></div>
+        <div><dt>Ci si scrive sopra?</dt><dd>Un nome e un numero ci stanno. Una poesia&nbsp;no.</dd></div>
+      </dl>
+    </section>
+
+    <section id="ordina">
+      <canvas id="scelta" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/viola.webp" alt="" loading="lazy">
+      <form id="modulo" novalidate>
+        <h2 class="nascosto">Ordina</h2>
+        <p class="frase">Vorrei <label class="nascosto" for="quale">La torta</label><select id="quale" name="quale"></select> per <label class="nascosto" for="quante">Persone</label><input id="quante" name="quante" type="number" inputmode="numeric" min="4" max="80" value="18"> persone, <label class="nascosto" for="festa">L’occasione</label><select id="festa" name="festa"><option>per un compleanno</option><option>per un matrimonio</option><option>per una festa</option><option>senza un motivo</option></select>, il <label class="nascosto" for="giorno">Il giorno del ritiro</label><input id="giorno" name="giorno" type="date" required>.</p>
+        <div class="riga"><label for="mail">La tua email</label><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Chiedi la torta</button></div>
+        <p id="esito" role="status"></p>
       </form>
     </section>
   </main>
-  <footer class="piede"><p class="concept-note">Pasticceria Montezucchero è un marchio di fantasia, creato per mostrare un sito. Le torte sono fotografie di repertorio: in «Componi» crema e colata cambiano colore sulla foto. Tempi, porzioni e allergeni sono esempi da sostituire con quelli della pasticceria.</p></footer>
+
+  <footer>
+    <p class="firma" aria-hidden="true">Montezucchero</p>
+    <p>Montezucchero è un marchio di fantasia. Le immagini sono generate, tranne le torte di «Componi», che sono fotografie. Il modulo è una prova e non invia&nbsp;nulla.</p>
+  </footer>
+
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><b aria-hidden="true">Montezucchero</b><i></i></div>
+  <noscript><style>.attesa body{overflow:auto}#attesa,.lama{display:none!important}#cima,#fetta{height:auto!important}#cima .scena{position:relative;height:auto}.strato{position:relative;height:100svh;visibility:visible!important}.riserva{display:block!important}canvas{display:none!important}.grande{color:#ead9fa!important}</style></noscript>
 </body>
 </html>
