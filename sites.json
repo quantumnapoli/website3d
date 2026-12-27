@@ -1732,12 +1732,12 @@
       "slug": "nerofumo",
       "name": "NEROFUMO",
       "sector": "tech",
-      "category": "macchina fotografica · concept",
-      "concept": "Una macchina a telemetro tutta nera, ferma nel fumo tra le braci. Il dito sposta il fumo, il tocco scatta: il flash accende la stanza per un attimo. Poi l’obiettivo si apre lente per lente.",
+      "category": "fotocamera a pellicola · concept",
+      "concept": "Una macchina a pellicola per chi fotografa di notte. Inquadri la strada, scegli diaframma e tempo e scatti: la foto cambia davvero, affiora nella bacinella rossa e finisce sul provino, che puoi salvare.",
       "colors": {
-        "bg": "#120b0a",
-        "fg": "#fff1e6",
-        "accent": "#ff5a1f"
+        "bg": "#0b0706",
+        "fg": "#f2ebe3",
+        "accent": "#ff2f17"
       },
       "siteId": "1a72d54a-30c2-4c53-b71c-9b512d5faead",
       "url": "https://nerofumo-concept.netlify.app",

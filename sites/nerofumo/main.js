@@ -1,40 +1,114 @@
-// Nerofumo: la macchina sta nel fumo tra le braci, il dito sposta il fumo, il tocco fa scattare il flash; inchiostro strappato in chiusura.
-import { THREE, gsap, fermo, lim, mix, fra, $, avvia, pose, RUMORE } from './_shared/engine/prodotto/scena.js';
-import { creaMacchina } from './prodotto.js';
-avvia({ fov: 24, ombra: 2.6, luci: [[-7, 2.5, -1, 1, 7, 9], [7, 1, 0.5, 0.9, 8, 8], [0, 7, 1, 6, 1.4, 7], [0, -6, 3, 8, 2, 1.4, 1], [3.4, 2.4, 8, 1, 3.4, 3.6], [-3.5, 1, 8, 0.6, 5, 1.6]], crea: async (S, avanza) => {
-  const { scene, cam, tel, U } = S, F = (o) => new THREE.MeshPhysicalMaterial(o); try { await document.fonts.load('600 54px "Instrument Sans"'); } catch {}
-  const vt = (c, a) => F({ color: c, roughness: 0.02, transparent: true, opacity: a, clearcoat: 1, clearcoatRoughness: 0, iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [240, 480], depthWrite: false, side: THREE.DoubleSide });
-  const M = { pelle: F({ color: '#1b1614', roughness: 0.62 }), nero: F({ color: '#1a1716', metalness: 0.7, roughness: 0.42 }), lucido: F({ color: '#1c1918', metalness: 0.75, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15 }), cromo: F({ color: '#d9d5d0', metalness: 1, roughness: 0.22 }), ottone: F({ color: '#d99a4a', metalness: 1, roughness: 0.25 }), rosso: F({ color: '#ff4a14', roughness: 0.3, clearcoat: 1 }), iris: new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { a: { value: 0.3 }, fl: { value: 0 } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 p;uniform float a,fl;void main(){float r=length(p),g=atan(p.y,p.x)+(.3-a)*2.6,P=.7853982;float m=mod(g+P*.5,P)-P*.5;float d=r*cos(m)-a;if(d<0.)discard;float s=(g+acos(clamp(a/r,0.,1.)))/P,i=floor(s),q=s-i;float u=g-(i+.5)*P;float l=.5+.5*cos(i*P+.9);vec3 c=mix(vec3(.018,.015,.014),vec3(.16,.135,.125),l*l)*(.65+.6*q);c+=vec3(.5,.2,.08)*smoothstep(.012,.0,d)*.55;c*=.35+.65*smoothstep(0.,.09,q)*smoothstep(0.,.02,1.-q);c+=vec3(.35,.3,.26)*smoothstep(.03,.0,1.-q)*.35;c+=c*fl*3.;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}` }), vetro: F({ color: '#0a0d18', roughness: 0.03, clearcoat: 1, iridescence: 0.7, iridescenceIOR: 1.6 }), opale: F({ color: '#e8dccc', roughness: 0.5, emissive: '#ffd9b0', emissiveIntensity: 0 }), v1: vt('#3a56ff', 0.24), v2: vt('#ff8a4a', 0.2) };
-  const m = creaMacchina(M, tel), perno = new THREE.Group(); perno.add(m.g); scene.add(perno); await avanza(0.7); S.studio('#4a2114'); scene.environmentIntensity = 0.8; S.sole.intensity = 0.9; S.sole.color.set('#ffb98a'); S.sole.position.set(-3, 4, 4);
-  /* l'occhio: una brace dentro l'obiettivo */
-  const brace = new THREE.PointLight('#ff4a10', 3, 2.2, 1.6); brace.position.set(0, 0, 0.18); m.ob.add(brace); const iride = new THREE.Mesh(new THREE.CircleGeometry(0.3, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, k: { value: 1 } }, vertexShader: 'varying vec2 p;void main(){p=position.xy/.3;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 p;uniform float t,k;${RUMORE}void main(){float r=length(p),n=fb(vec3(p*3.2,t*.35)),m=fb(vec3(p*6.+n*2.,t*.5+4.));float a=smoothstep(1.,.5,r);vec3 c=mix(vec3(.35,.02,.0),vec3(1.,.42,.06),smoothstep(.35,.72,n));c=mix(c,vec3(1.,.85,.45),smoothstep(.55,.78,m)*.7);gl_FragColor=vec4(c*a*(.35+m*1.1)*k,1.);}` })); iride.position.z = 0.02; m.ob.add(iride);
-  const dietro = new THREE.PointLight('#ff5a1a', 26, 12, 1.5); dietro.position.set(0.6, -0.5, -2.4); scene.add(dietro); const lampo = new THREE.PointLight('#fff4ea', 0, 40, 1.1); lampo.position.set(1.4, 1.8, 4.5); scene.add(lampo);
-  /* fumo: due strati a tutto schermo, uno dietro e uno davanti; la maschera del dito lo sposta */
-  const uf = { t: { value: 0 }, asp: { value: 1 }, k: { value: 1 }, fl: { value: 0 }, ink: { value: 0 }, uM: U.uM, uR: U.uR }; const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,ZZ,1.);}';
-  const FUMO = `varying vec2 u;uniform float t,asp,k,fl;uniform sampler2D uM;${RUMORE}
-    float fumo(vec2 p,float s){vec2 q=vec2(fb(vec3(p*1.1,t*.05+s)),fb(vec3(p*1.1+5.,t*.05+s)));return fb(vec3(p*1.25+q*1.5+vec2(t*.03,-t*.06),t*.045+s));}`;
-  const fondo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: uf, depthTest: false, depthWrite: false, vertexShader: VS.replace('ZZ', '.999'), fragmentShader: `${FUMO}void main(){vec2 p=vec2((u.x-.5)*asp,u.y-.5);float n=fumo(p*1.6,0.);float l=exp(-length((p-vec2(.12,-.06))*vec2(1.,1.35))*2.6);vec3 c=vec3(.0035,.002,.0018)+vec3(.95,.17,.022)*l*pow(smoothstep(.22,.8,n),1.5)*1.15+vec3(.028,.016,.014)*n*n;c+=vec3(1.,.8,.66)*fl*(.25+n*.6)*exp(-length(p)*1.3);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}` })); fondo.renderOrder = -10; fondo.frustumCulled = false; scene.add(fondo);
-  const avanti = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: uf, transparent: true, depthTest: false, depthWrite: false, vertexShader: VS.replace('ZZ', '-.99'), fragmentShader: `${FUMO}void main(){vec2 p=vec2((u.x-.5)*asp,u.y-.5);float mk=texture2D(uM,u).r;float n=fumo(p*1.35+mk*.25,3.7);float bas=smoothstep(.12,-.5,p.y)*.55;float a=smoothstep(.40,.70,n+bas*.4)*.95*k;a*=1.-smoothstep(.02,.45,mk);float l=exp(-length(p-vec2(.1,-.12))*2.2);vec3 c=mix(vec3(.007,.0045,.004),vec3(.34,.065,.012),l*smoothstep(.35,.85,n))+vec3(.9,.78,.7)*fl*.8;gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}` })); avanti.renderOrder = 20; avanti.frustumCulled = false; scene.add(avanti);
-  /* braci che salgono */
-  const nB = tel ? 130 : 300, pb = new Float32Array(nB * 4); let sd = 9; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647; const pz = new Float32Array(nB * 3); for (let i = 0; i < nB; i++) { pz[i * 3] = (R() - 0.5) * 9; pz[i * 3 + 1] = R() * 6; pz[i * 3 + 2] = -2.5 + R() * 6.5; pb.set([R(), R(), R(), R()], i * 4); } const gb = new THREE.BufferGeometry(); gb.setAttribute('position', new THREE.BufferAttribute(pz, 3)); gb.setAttribute('q', new THREE.BufferAttribute(pb, 4)); const ub = { t: { value: 0 }, px: { value: 1 }, k: { value: 1 } }, braci = new THREE.Points(gb, new THREE.ShaderMaterial({ uniforms: ub, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec4 q;uniform float t,px;varying float a;varying float h;void main(){vec3 p=position;float v=.22+q.x*.55;p.y=mod(p.y+t*v,6.)-3.;p.x+=sin(t*(.5+q.y)+q.z*20.)*.28+sin(p.y*2.+q.w*9.)*.2;p.z+=cos(t*.4+q.w*20.)*.2;vec4 m=modelViewMatrix*vec4(p,1.);h=q.z;a=(.45+.55*sin(t*(3.+q.y*7.)+q.z*30.))*smoothstep(3.,1.2,p.y)*smoothstep(-3.,-2.2,p.y);gl_PointSize=px*clamp((26.+pow(q.w,3.)*130.)/-m.z,2.,30.);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float a,h;uniform float k;void main(){float d=length(gl_PointCoord-.5);float f=smoothstep(.5,.0,d);gl_FragColor=vec4((vec3(1.,.28,.05)*f*f+vec3(1.,.75,.35)*pow(f,7.))*a*k*1.3,1.);}' })); braci.renderOrder = 12; braci.frustumCulled = false; scene.add(braci);
-  /* inchiostro: la chiusura arriva dal basso con un bordo strappato */
-  const inch = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: uf, transparent: true, depthTest: false, depthWrite: false, vertexShader: VS.replace('ZZ', '-.995'), fragmentShader: `varying vec2 u;uniform float ink,asp,t;${RUMORE}void main(){vec2 p=vec2(u.x*asp,u.y);float n=fb(vec3(p.x*2.6,p.y*2.6,1.))-.5,f=fb(vec3(p*vec2(17.,9.),4.))-.5,g=fb(vec3(p.x*46.,p.y*7.,9.))-.5;float b=ink+(n*.24+f*.1+g*.05)*step(.001,ink)*(1.-ink*.0);float d=b-u.y;float a=smoothstep(0.,.0035,d);float sp=smoothstep(.735,.75,fb(vec3(p*24.,2.)))*smoothstep(-.13,0.,d)*step(d,0.);vec3 c=mix(vec3(.62,.13,.02),vec3(1.,.352,.12),smoothstep(0.,.05,d+f*.05));gl_FragColor=vec4(c*c,max(a,sp));\n#include <colorspace_fragment>\n}` })); inch.renderOrder = 30; inch.frustumCulled = false; scene.add(inch);
-  /* scatto */
-  const st = { fl: 0, giu: 0, ap: 1 }; let ultimo = 0; const scatta = () => { const n = performance.now(); if (n - ultimo < 450) return; ultimo = n; if (fermo) { gsap.fromTo(st, { fl: 0.35 }, { fl: 0, duration: 0.8 }); return; } gsap.fromTo(st, { giu: 0 }, { giu: 1, duration: 0.07, yoyo: true, repeat: 1 }); gsap.fromTo(st, { fl: 1 }, { fl: 0, duration: 1.5, ease: 'power3.out', delay: 0.06 }); }; $('#scatta').onclick = scatta; addEventListener('click', (e) => { if (S.t < 0.6 && !e.target.closest('a,button,input,form')) scatta(); });
-  const EF = ['1,4', '2', '2,8', '4', '5,6', '8', '16'], ef = $('#effe'), ap = $('#apri'); let ape = 1 / 6; ap.oninput = () => { ef.textContent = 'Apertura ' + EF[+ap.value]; ap.setAttribute('aria-valuetext', 'f ' + EF[+ap.value]); ape = ap.value / 6; }; let av = ape;
-  let K = []; const fai = () => { const v = S.stretto(); K = [[0, { d: v ? 15 : 8.2, x: v ? 0 : -0.42, y: v ? -0.7 : -0.08, a: -0.42, e: 0.1 }], [0.7, { d: v ? 15 : 7.4, x: v ? 0 : -0.3, y: v ? -0.7 : -0.05, a: -0.2, e: 0.06 }], [1.4, { d: v ? 21 : 9.4, x: v ? -0.35 : 0.0, y: v ? -0.7 : -0.1, a: v ? -0.95 : -1.05, e: 0.14 }], [1.78, { d: v ? 21 : 9.4, x: v ? -0.35 : 0.0, y: v ? -0.7 : -0.1, a: v ? -1.0 : -1.2, e: 0.18 }], [2.2, { d: v ? 5.6 : 3.7, x: -0.22, y: v ? -0.36 : -0.2, a: 0.14, e: 0.04 }], [2.7, { d: v ? 5.4 : 3.5, x: -0.22, y: v ? -0.36 : -0.2, a: -0.1, e: 0.04 }], [3.4, { d: v ? 15 : 7.4, x: 0, y: v ? -0.62 : -0.3, a: 0.35, e: 0.16 }], [4, { d: v ? 15 : 7.4, x: 0, y: v ? -0.62 : -0.3, a: 0.3, e: 0.16 }]]; }; fai(); addEventListener('resize', fai);
-  let px = 0, py = 0, prima = true; const hx = new THREE.Vector3();
-  return (t, tt, dt, pt) => {
-    const v = S.stretto(), c = pose(K, t); uf.t.value = tt; uf.asp.value = S.W / S.H; ub.t.value = tt; ub.px.value = S.r.getPixelRatio(); iride.material.uniforms.t.value = tt;
-    const att = pt.vivo && performance.now() - pt.t < 1500; let x = pt.x, y = pt.y; if (!att) { hx.set(-0.1, 0, 0.5).project(cam); x = (hx.x + 1) / 2 * S.W + Math.cos(tt * 0.6) * S.H * 0.14; y = (1 - hx.y) / 2 * S.H + Math.sin(tt * 0.9) * S.H * 0.06; } if (prima) { px = x; py = y; prima = false; } S.macchia(x, y, px, py, att ? 0.13 : 0.2, 1, dt); px = x; py = y;
-    const a = c.a + (t > 0.9 ? pt.rot : pt.rot * 0.7) + pt.sx * 0.12, e = c.e - pt.sy * 0.06; cam.position.set(c.x + Math.sin(-a) * Math.cos(e) * c.d, c.y + Math.sin(e) * c.d, Math.cos(a) * Math.cos(e) * c.d); cam.lookAt(c.x, c.y, 0);
-    const o = fra(t, 1.02, 1.42) * (1 - fra(t, 1.82, 2.12)); m.parti.forEach((p) => { p.o.position.z = p.a * o * (v ? 0.72 : 1); }); perno.position.set(o * (v ? 0 : 0.0), (fermo ? 0 : Math.sin(tt * 0.7) * 0.02), -o * (v ? 1.2 : 1.6));
-    /* diaframma */
-    av += (ape - av) * (1 - Math.exp(-dt * 9)); M.iris.uniforms.a.value = Math.max(0.0, mix(0.315, 0.035, Math.pow(av, 0.7)) * (1 - st.giu)); M.iris.uniforms.fl.value = st.fl; m.gha.rotation.z = av * 1.6; m.scatto.children[1].position.y = -st.giu * 0.025;
-    const vic = fra(t, 1.9, 2.2) * (1 - fra(t, 2.75, 3)); const ch = 1 - o; M.v1.opacity = mix(0.3, 0.045, ch); M.v2.opacity = mix(0.26, 0.045, ch); M.v1.iridescence = M.v2.iridescence = mix(1, 0.35, ch);
-    const f = st.fl; lampo.intensity = f * 190; uf.fl.value = f; M.opale.emissiveIntensity = f * 3; brace.intensity = 3 + Math.sin(tt * 2.2) * 0.6; iride.material.uniforms.k.value = 1 - o * 0.6; uf.k.value = mix(1, 0.32, fra(t, 0.75, 1.15)); ub.k.value = 1 - fra(t, 2.8, 3) * 0.4;
-    S.sole.intensity = mix(0.9, 1.7, Math.max(o, vic)); scene.environmentIntensity = mix(0.8, 1.15, Math.max(o, vic));
-    const k = fra(t, 2.72, 3.12); uf.ink.value = k * (v ? 0.47 : 0.36) - (k < 0.001 ? 1 : 0); inch.visible = k > 0;
-    S.r.render(scene, cam);
-  };
-} });
+// Nerofumo. La pagina segue la luce: fumo, vetri, diaframma, strada, bacinella, provino.
+import { gsap, ScrollTrigger, ridotto, telefono, dito, clamp, lerp, tratto, segui, ciclo, scorri, vaiA, progresso, quandoVicino, mentreVisibile, avvia, foto } from './_shared/engine/film/index.js';
+import * as V from './viaggio.js';
+import * as Mi from './mirino.js';
+import './provino.js';
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], html = document.documentElement;
+scorri();
+
+/* ---------- la ripresa ---------- */
+const palco = $('.palco'), viaggio = $('#viaggio'), cRipresa = $('#ripresa'), cMirino = $('#mirino');
+const qV = V.crea(cRipresa), webgl = qV.ok; let qM = null;
+if (!webgl) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fermo.css'; document.head.append(l); }
+const lente = () => { const [x, y] = V.lente(); html.style.setProperty('--lx', x * 100 + '%'); html.style.setProperty('--ly', y * 100 + '%'); }; lente();
+let s = 0, mostrato = -1;
+progresso(viaggio, (p) => { s = p * V.T.fine; });
+const passi = { cima: $('#p-cima'), vetri: $('#p-vetri'), diaframma: $('#p-diaframma'), scatta: $('#p-scatta') }, h1 = $('h1'), invito = $('.invito'), pezzi = $$('.pezzi li'), lati = $$('.lato'), corpo = $('.corpo');
+const mostra = (el, k, y = 0) => { el.style.visibility = k > 0.002 ? 'visible' : 'hidden'; el.style.opacity = k; if (y !== null) el.style.transform = y ? `translateY(${y}px)` : ''; };
+
+function testi() {
+  const T = V.T, H = innerHeight;
+  const a = 1 - tratto(s, 0.12, 0.5); mostra(h1, a, ridotto ? 0 : -s * H * 0.22); mostra(invito, 1 - tratto(s, 0.03, 0.25)); passi.cima.style.visibility = a > 0 ? 'visible' : 'hidden';
+  const b = tratto(s, T.lente - 0.1, T.lente + 0.12) * (1 - tratto(s, T.vetri - 0.02, T.vetri + 0.2)); mostra(passi.vetri, b); if (b > 0) didascalie(); // le misure sono del fotogramma prima: non si vede
+  const c = tratto(s, T.dentro - 0.1, T.dentro) * (1 - tratto(s, T.fuori[0] - 0.02, T.fuori[0] + 0.14)); mostra(passi.diaframma, c); const l = s < 3.98 ? 0 : 1; lati.forEach((x, i) => x.classList.toggle('vivo', i === l));
+  const d = tratto(s, ...T.fascia), e = d * d * (3 - 2 * d); V.st.basso = e; passi.scatta.style.opacity = s > T.fuori[1] - 0.02 ? 1 : 0; passi.scatta.style.pointerEvents = d > 0.6 ? 'auto' : 'none'; corpo.style.translate = `0 ${(1 - e) * 100}%`; $('#quadro').style.opacity = e; Mi.m.attivo = d > 0.9;
+}
+/** Le didascalie stanno sotto il loro pezzo; sul telefono si vede solo quella del pezzo inquadrato. */
+function didascalie() {
+  const g = V.misure; if (g.v) { let k = 0, m = 9; pezzi.forEach((p, i) => { const d = Math.abs(+p.style.getPropertyValue('--x') - g.cx); if (d < m) { m = d; k = i; } }); pezzi.forEach((p, i) => p.classList.toggle('vivo', g.arrivo > 0.9 && i === k)); return; }
+  const f = V.fronte(s); pezzi.forEach((p) => { const x = +p.style.getPropertyValue('--x'); p.style.setProperty('--px', g.len.x + x * g.len.w); p.style.setProperty('--py', g.len.y + 0.735 * g.len.h); p.classList.toggle('vivo', g.arrivo > 0.93 && f > x + 0.02); });
+}
+// col tasto Tab si entra nel mirino da qualunque punto: la pagina ci arriva da sola
+if (webgl) passi.scatta.addEventListener('focusin', () => { if (s < V.T.fascia[1]) vaiA($('#scatta')); });
+let W = 0, H = 0;
+function misura() { const r = palco.getBoundingClientRect(); if (telefono && W === innerWidth && Math.abs(r.height - H) < 90 && H) return; W = innerWidth; H = r.height || innerHeight; V.misura(W, H); Mi.misura(); lente(); mostrato = -1; }
+if (webgl) {
+  misura(); addEventListener('resize', misura); V.mano(palco);
+  const L = Mi.riquadro();
+  ciclo((dt) => {
+    if (palco.getBoundingClientRect().bottom < -60) { Mi.m.attivo = false; return; }
+    const m = Mi.m, r = Mi.riquadro(); V.st.s = s; V.st.tx = clamp((m.x - r.w / 2 - 0.006) / (1 - r.w - 0.012)); void L;
+    if (s !== mostrato) { testi(); mostrato = s; }
+    V.regia(); const pronto = qM && qM.pronto, sul = pronto && s >= V.T.fuori[1] - 0.004; cMirino.style.visibility = sul ? 'visible' : 'hidden'; cRipresa.style.visibility = sul ? 'hidden' : 'visible'; qV.spento = sul; if (qM) qM.spento = !(sul || (qM.scalda = (qM.scalda || 0) - 1) > 0);
+    if (sul) Mi.passo(dt, V.st.basso); else if (s < V.T.fuori[1] - 0.6 && m.modo === 'vasca') Mi.torna();
+  });
+} else { let qui = false; mentreVisibile(passi.scatta, { entra: () => { qui = true; }, esce: () => { qui = false; } }); ciclo((dt) => { if (qui) Mi.passoFermo(dt); }); }
+
+/* ---------- le notti: la pellicola avanza con lo scroll ---------- */
+const notti = $('#notti'), striscia = $('.striscia'), foto_ = $$('#notti figure img'); const piatto = () => innerWidth <= 760 || innerWidth / innerHeight < 1.05;
+const lunga = () => { notti.style.height = ''; if (piatto() || !webgl) { striscia.style.transform = ''; return; } notti.style.height = striscia.scrollWidth - innerWidth + innerHeight + 'px'; };
+lunga(); ScrollTrigger.addEventListener('refreshInit', lunga);
+progresso(notti, (p) => { if (piatto() || !webgl) return; striscia.style.transform = `translate3d(${-p * (striscia.scrollWidth - innerWidth)}px,0,0)`; espone(); });
+/** Ogni foto è al buio finché non entra: la luce le arriva da destra a sinistra. */
+function espone() { foto_.forEach((f) => { const r = f.getBoundingClientRect(); if (r.left > innerWidth * 1.3 || r.right < 0) return; f.style.setProperty('--luce', ridotto ? 1 : clamp(0.16 + 1.15 * tratto((innerWidth - r.left) / Math.min(r.width, innerWidth), 0.12, 0.6))); }); }
+
+/* ---------- i comandi: una luce che segue le dita ---------- */
+{
+  const COMANDI = [
+    { n: 'Leva', t: 'Un colpo di pollice e la pellicola avanza di una foto.', x: 76.5, y: 36.5, w: 15, h: 17, r: 11 },
+    { n: 'Pulsante', t: 'Ha la filettatura per il cavetto: nei tempi lunghi non la tocchi.', x: 61, y: 38.2, w: 7, h: 12, r: 6.5 },
+    { n: 'Tempi', t: 'Conti gli scatti dal punto rosso, senza guardare.', x: 49.7, y: 37.7, w: 11.5, h: 19, r: 9 },
+    { n: 'Messa a fuoco', t: 'L’anello vicino al corpo. Mezzo giro, dal tavolino all’infinito.', x: 53.7, y: 59, w: 24, h: 9, r: 13 },
+    { n: 'Diaframma', t: 'L’anello più avanti. È zigrinato a rombi: lo trovi anche con i guanti.', x: 53.7, y: 70, w: 24, h: 10, r: 13 },
+    { n: 'Slitta', t: 'Per il flash, quando la luce proprio non c’è.', x: 38.8, y: 36, w: 10, h: 16, r: 7.5 },
+    { n: 'Manovella', t: 'A fine rullino la sollevi e giri: la pellicola rientra.', x: 26, y: 38.5, w: 12, h: 20, r: 9.5 },
+  ];
+  const banco = $('.banco'), detto = $('#comando'); let ora = -1, visto = false, toccato = false, giro = 0, lx = 60, ly = 38, lr = 0, mx = 76, my = 36, mr = 11, libero = 0;
+  const dico = (k) => { if (k === ora) return; ora = k; const c = COMANDI[k]; detto.innerHTML = `<b>${c.n}</b>${c.t}`; detto.setAttribute('aria-live', toccato ? 'polite' : 'off'); };
+  const punta = (k) => { const c = COMANDI[k]; mx = c.x; my = c.y; mr = c.r; dico(k); };
+  COMANDI.forEach((c, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c.n); b.style.cssText = `left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%`; banco.append(b); const su = () => { toccato = true; libero = 0; punta(k); }; b.addEventListener('focus', su); b.addEventListener('click', su); b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') su(); }); });
+  $('#comandi').addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || piatto()) return; toccato = true; if (e.target.closest('.banco button')) return; const r = banco.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * 100; my = ((e.clientY - r.top) / r.height) * 100; mr = 9; });
+  mentreVisibile($('#comandi'), { entra: () => { visto = true; }, esce: () => { visto = false; toccato = false; } }); punta(0);
+  ciclo((dt) => { if (!visto) return; if (!toccato && !ridotto) { giro += dt; if (giro > 2.6) { giro = 0; punta((ora + 1) % COMANDI.length); } } lx = segui(lx, mx, 7, dt); ly = segui(ly, my, 7, dt); lr = segui(lr, mr * 2.2, 5, dt); banco.style.setProperty('--lx', lx.toFixed(2)); banco.style.setProperty('--ly', ly.toFixed(2)); banco.style.setProperty('--lr', lr.toFixed(2)); });
+}
+
+/* ---------- il rullino: la ripresa arretra lungo la pellicola, una mossa alla volta ---------- */
+{
+  const im = $('#rullino img'), mosse = $$('#rullino li');
+  progresso($('#rullino'), (p) => {
+    if (piatto()) { im.style.transform = ''; return; }
+    im.style.transform = ridotto ? '' : `scale(${(1.55 - 0.55 * (1 - (1 - tratto(p, 0, 0.86)) ** 2)).toFixed(4)})`;
+    mosse.forEach((l, i) => l.classList.toggle('fatta', p > 0.04 + i * 0.2));
+  });
+}
+
+/* ---------- avviso ---------- */
+$('#modulo').addEventListener('submit', (e) => { e.preventDefault(); const m = $('#mail'), ok = m.value.trim() && m.checkValidity(); m.setAttribute('aria-invalid', !ok); $('#esito').textContent = ok ? 'È una prova: non abbiamo inviato né salvato niente.' : 'Controlla l’indirizzo email.'; if (!ok) m.focus(); });
+
+/* ---------- testata ---------- */
+const zone = $$('main > section'), voci = $$('.testa nav a'); let attuale = '';
+function tono() {
+  let t = 'bianco', id = ''; for (const z of zone) { const r = z.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34) t = z.dataset.tono; if (r.top <= innerHeight * 0.5 && r.bottom > innerHeight * 0.5) id = z.id; }
+  if (!id && viaggio.getBoundingClientRect().bottom > innerHeight * 0.5) id = s > V.T.fuori[1] - 0.2 ? 'scatta' : s > V.T.dentro - 0.2 ? 'diaframma' : s > V.T.lente - 0.1 ? 'vetri' : 'cima';
+  html.style.setProperty('--inchiostro', t === 'nero' ? '#0a0706' : html.classList.contains('in-rosso') && (id === 'scatta') ? '#ffd6cc' : '#efebe4'); if (id !== attuale) { attuale = id; voci.forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + id)); }
+}
+addEventListener('scroll', tono, { passive: true });
+// fuori dalla ripresa la testata si toglie mentre si scende e torna appena si risale
+let ieri = 0; addEventListener('scroll', () => { const y = scrollY, d = y - ieri; if (Math.abs(d) < 4) return; ieri = y; $('.testa').classList.toggle('via', d > 0 && viaggio.getBoundingClientRect().bottom < innerHeight * 0.9 && !html.classList.contains('aperto')); }, { passive: true }); new MutationObserver(tono).observe(html, { attributeFilter: ['class'] });
+const apri = $('.apri'), chiudi = () => { html.classList.remove('aperto'); apri.setAttribute('aria-expanded', false); apri.textContent = 'Menu'; };
+apri.addEventListener('click', () => { const si = html.classList.toggle('aperto'); apri.setAttribute('aria-expanded', si); apri.textContent = si ? 'Chiudi' : 'Menu'; });
+$('#voci').addEventListener('click', (e) => { if (e.target.closest('a')) chiudi(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudi(); });
+
+/* ---------- avvio ---------- */
+Mi.gesti();
+await avvia(webgl ? [V.fumo.pronta, qV.pronta] : [], { avanza: (k) => $('#attesa').style.setProperty('--k', k) });
+tono();
+if (webgl) {
+  if (ridotto) { V.fumo.vai(1); qV.set('nitida', 1); } else {
+    // il fumo si dirada: veloce finché si riconosce la macchina, poi con calma
+    const f = { p: 0.1, n: 0 }; V.fumo.vai(f.p, true); gsap.timeline().to(f, { p: 0.5, duration: 1.5, ease: 'power1.inOut', onUpdate: () => V.fumo.vai(f.p) }).to(f, { p: 1, duration: 3.6, ease: 'power1.out', onUpdate: () => V.fumo.vai(f.p) }).to(f, { n: 1, duration: 1.1, ease: 'none', onUpdate: () => qV.set('nitida', f.n) }, '-=.25');
+    gsap.fromTo([h1, invito], { opacity: 0 }, { opacity: 1, duration: 1.1, stagger: 0.25, ease: 'power1.out', onUpdate: () => { if (s > 0.05) mostrato = -1; } });
+  }
+  await V.carica(); quandoVicino(viaggio, async () => { qM = Mi.crea(cMirino); qM.pronto = false; await qM.pronta; qM.scalda = 3; qM.pronto = true; });
+}

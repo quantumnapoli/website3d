@@ -2,48 +2,170 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nerofumo, macchina fotografica</title>
-  <meta name="description" content="Una macchina fotografica nera che esce dal fumo tra le braci: sposti il fumo con il dito, scatti, e il flash illumina tutto.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nerofumo, macchina fotografica a pellicola</title>
+  <meta name="description" content="Una macchina a pellicola per chi fotografa di notte. Scegli diaframma e tempo, inquadra la strada, scatta: la stampa affiora nella bacinella.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#120b0a">
-  <meta property="og:title" content="Nerofumo, macchina fotografica">
+  <meta name="theme-color" content="#050101">
+  <meta property="og:title" content="Nerofumo, macchina fotografica a pellicola">
+  <meta property="og:description" content="Inquadra la strada di notte e scatta. La stampa affiora nella bacinella.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23120b0a' d='M0 0h32v32H0z'/><path fill='%233a2f2c' d='M4 10h7l2-3h7l2 3h6v15H4z'/><circle cx='16' cy='17' r='5.5' fill='%23ff5a1f'/><circle cx='16' cy='17' r='2.4' fill='%23120b0a'/></svg>">
-  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23050101' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='11' fill='%23c9c4bc'/><circle cx='16' cy='16' r='9' fill='%23050101'/><circle cx='16' cy='16' r='4' fill='%23ff2a12'/></svg>">
+  <link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#obiettivo">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#scatta">Vai al mirino</a>
 
   <header class="testa">
     <a href="#cima" class="nome">Nerofumo</a>
-    <nav aria-label="Sezioni"><a href="#obiettivo" data-salto="0.8">Lenti</a><a href="#diaframma" data-salto="0.6">Apertura</a><a href="#avviso">Avviso</a></nav>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#vetri">Vetri</a><a href="#diaframma">Diaframma</a><a href="#scatta">Scatta</a><a href="#provino">Provino</a><a href="#notti">Notti</a><a href="#comandi">Comandi</a><a href="#avviso">Avviso</a>
+    </nav>
   </header>
 
   <main>
-    <section id="cima" class="s" style="--h:2">
-      <div class="q" data-da="-1" data-a=".5"><h1>La macchina fotografica per chi esce di notte</h1><button id="scatta" class="gesto" type="button">Scatta</button></div>
+    <!-- Un'unica ripresa: fumo, vetri, diaframma, strada, bacinella -->
+    <div id="viaggio">
+      <i class="tappa" id="cima" style="--s:0"></i><i class="tappa" id="vetri" style="--s:2.35"></i><i class="tappa" id="diaframma" style="--s:3.45"></i><i class="tappa" id="scatta" style="--s:6.25"></i>
+      <div class="palco">
+        <canvas id="ripresa" aria-hidden="true"></canvas>
+        <canvas id="mirino" aria-hidden="true"></canvas>
+
+        <section class="passo" id="p-cima" aria-label="Nerofumo">
+          <picture class="riserva"><source media="(max-aspect-ratio:21/20)" srcset="media/kvp-p.webp"><img src="media/kv.webp" alt=""></picture>
+          <h1>Una macchina a&nbsp;pellicola per&nbsp;chi fotografa di&nbsp;notte.</h1>
+          <p class="invito">Niente schermo, niente menu. Due anelli, una leva e&nbsp;il&nbsp;buio.</p>
+        </section>
+
+        <section class="passo" id="p-vetri" aria-labelledby="t-vetri">
+          <img class="riserva" src="media/lenti.webp" alt="" loading="lazy">
+          <h2 id="t-vetri">Qui dentro passa la&nbsp;luce.</h2>
+          <ul class="pezzi">
+            <li style="--x:.172"><b>Ghiera</b> Ferma i&nbsp;riflessi dei&nbsp;lampioni.</li>
+            <li style="--x:.352"><b>Vetri davanti</b> Raccolgono la&nbsp;luce che&nbsp;c’è, anche poca.</li>
+            <li style="--x:.552"><b>Diaframma</b> Decide quanta ne&nbsp;passa.</li>
+            <li style="--x:.668"><b>Vetri dietro</b> La&nbsp;stendono sulla pellicola.</li>
+            <li style="--x:.773"><b>Elicoide</b> È&nbsp;d’ottone. Gira e&nbsp;mette a&nbsp;fuoco.</li>
+          </ul>
+        </section>
+
+        <section class="passo" id="p-diaframma" aria-label="Il diaframma">
+          <img class="riserva" src="media/iride/g/080.webp" alt="" loading="lazy">
+          <div class="lato" data-lato="0"><h2>Aperto</h2><p>Entra tutta la&nbsp;luce che&nbsp;c’è. A&nbsp;fuoco resta una cosa&nbsp;sola.</p></div>
+          <div class="lato" data-lato="1"><h2>Chiuso</h2><p>Ne passa un&nbsp;filo. A&nbsp;fuoco c’è&nbsp;tutta la&nbsp;via, ma&nbsp;bisogna aspettare.</p></div>
+        </section>
+
+        <section class="passo" id="p-scatta" aria-labelledby="t-scatta">
+          <img class="riserva" src="media/strada.webp" alt="Una via italiana di notte dopo la pioggia: un tram arancione, uno scooter, passanti e una donna in cappotto nero davanti a un caffè." loading="lazy">
+          <div id="quadro" tabindex="0" role="application" aria-label="Mirino. Sposta l’inquadratura con le frecce, scatta con la barra spaziatrice."></div>
+          <div class="corpo">
+            <div class="detto">
+              <h2 id="t-scatta">Inquadra e&nbsp;scatta.</h2>
+              <p id="frase"></p>
+              <p id="conta">Rullino da&nbsp;sei</p>
+              <button id="suono" type="button" aria-pressed="true">Suono acceso</button>
+            </div>
+            <div class="comandi-mirino">
+              <div class="ghiera"><span id="l-n">Diaframma</span><canvas id="gh-n" role="slider" tabindex="0" aria-labelledby="l-n" aria-valuemin="0" aria-valuemax="6"></canvas></div>
+              <button id="scatto" type="button">Scatta</button>
+              <div class="ghiera"><span id="l-t">Tempo</span><canvas id="gh-t" role="slider" tabindex="0" aria-labelledby="l-t" aria-valuemin="0" aria-valuemax="7"></canvas></div>
+            </div>
+            <div class="bacinella" hidden>
+              <p id="affiora" role="status"></p>
+              <div><button id="ancora" type="button">Scatta ancora</button><a href="#provino">Guarda il&nbsp;provino</a></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section id="provino" data-tono="nero" aria-labelledby="t-provino">
+      <div class="capo">
+        <h2 id="t-provino">Sei foto, la&nbsp;stessa&nbsp;strada.</h2>
+        <p id="stato" role="status">Queste sono nostre. Scatta le&nbsp;tue e&nbsp;prendono il&nbsp;loro&nbsp;posto.</p>
+      </div>
+      <div class="fogli">
+        <div class="pellicola"><noscript><span class="posa"><img src="media/c1.webp" alt=""></span><span class="posa"><img src="media/c2.webp" alt=""></span><span class="posa"><img src="media/c3.webp" alt=""></span></noscript></div>
+        <div class="pellicola"><noscript><span class="posa"><img src="media/c4.webp" alt=""></span><span class="posa"><img src="media/c5.webp" alt=""></span><span class="posa"><img src="media/c6.webp" alt=""></span></noscript></div>
+        <canvas id="lentino" aria-hidden="true"></canvas>
+      </div>
+      <div class="sotto">
+        <p id="dati">Tocca una foto per&nbsp;segnarla con&nbsp;la&nbsp;matita&nbsp;rossa.</p>
+        <div class="carta" role="radiogroup" aria-label="Carta">
+          <button type="button" role="radio" aria-checked="true" data-carta="neutra">Bianco e&nbsp;nero</button>
+          <button type="button" role="radio" aria-checked="false" data-carta="calda" tabindex="-1">Carta calda</button>
+        </div>
+        <div class="fai"><button id="salva" type="button" disabled>Salva la&nbsp;stampa</button><a href="#scatta">Torna al&nbsp;mirino</a></div>
+      </div>
     </section>
-    <section id="obiettivo" class="s solo3d" style="--h:2.6">
-      <div class="q" data-da="1.08" data-a="1.8"><h2>Sei lenti in fila</h2><p class="nota">Trascina per guardarle.</p></div>
+
+    <section id="notti" data-tono="bianco" aria-labelledby="t-notti">
+      <div class="finestra">
+        <div class="striscia">
+          <h2 id="t-notti">Solo la&nbsp;luce che&nbsp;c’era. Tranne&nbsp;una.</h2>
+          <figure style="--r:1.496;--h:1;--y:0"><img src="media/n3.webp" srcset="media/n3-p.webp 1200w, media/n3.webp 2200w" sizes="(max-aspect-ratio:21/20) 100vw, 150vh" alt="Un bar visto da fuori attraverso il vetro bagnato: il barista asciuga una tazza, un cliente dorme sul tavolino." loading="lazy" width="2200" height="1471"><figcaption><b>Ultimo caffè.</b> Attraverso il vetro bagnato, fuoco sul&nbsp;banco.</figcaption></figure>
+          <figure style="--r:.6686;--h:.8;--y:0"><img src="media/n5.webp" srcset="media/n5-p.webp 803w, media/n5.webp 1471w" sizes="(max-aspect-ratio:21/20) 80vw, 54vh" alt="Una tromba di scale vista dall’alto, con una sola lampadina in fondo e una donna che scende." loading="lazy" width="1471" height="2200"><figcaption><b>La scala.</b> Una lampadina in&nbsp;fondo, nient’altro.</figcaption></figure>
+          <figure style="--r:1.496;--h:.66;--y:1"><img src="media/n2.webp" srcset="media/n2-p.webp 1200w, media/n2.webp 2200w" sizes="(max-aspect-ratio:21/20) 100vw, 100vh" alt="Un molo deserto di notte, un lampione acceso e un pescatore seduto." loading="lazy" width="2200" height="1471"><figcaption><b>Il molo.</b> Tempo lungo, la macchina appoggiata al&nbsp;muretto.</figcaption></figure>
+          <figure style="--r:1.496;--h:1;--y:0"><img src="media/n4.webp" srcset="media/n4-p.webp 1200w, media/n4.webp 2200w" sizes="(max-aspect-ratio:21/20) 100vw, 150vh" alt="Un cane bagnato corre verso l’obiettivo sotto i portici, con gli occhi accesi dal flash." loading="lazy" width="2200" height="1471"><figcaption><b>Il cane.</b> Correva: è&nbsp;l’unica con il&nbsp;flash.</figcaption></figure>
+          <figure style="--r:1.496;--h:.72;--y:0"><img src="media/n1.webp" srcset="media/n1-p.webp 1200w, media/n1.webp 2200w" sizes="(max-aspect-ratio:21/20) 100vw, 108vh" alt="Una cantante piegata sul microfono in controluce, davanti le mani del pubblico." loading="lazy" width="2200" height="1471"><figcaption><b>Il concerto.</b> Diaframma tutto aperto, lei ferma un&nbsp;attimo.</figcaption></figure>
+          <figure style="--r:1.496;--h:1;--y:0"><img src="media/n6.webp" srcset="media/n6-p.webp 1200w, media/n6.webp 2200w" sizes="(max-aspect-ratio:21/20) 100vw, 150vh" alt="Una coppia anziana di spalle sotto un ombrello, su un marciapiede bagnato." loading="lazy" width="2200" height="1471"><figcaption><b>Verso casa.</b> Pioggia, fari e un&nbsp;ombrello in&nbsp;due.</figcaption></figure>
+        </div>
+      </div>
     </section>
-    <section id="diaframma" class="s solo3d" style="--h:2.2">
-      <div class="q" data-da="2.1" data-a="2.74"><h2 id="effe" aria-live="polite">Apertura 2</h2><label class="calore"><span>Aperto</span><input id="apri" type="range" min="0" max="6" step="1" value="1" aria-label="Apertura del diaframma"><span>Chiuso</span></label></div>
+
+    <section id="comandi" data-tono="bianco" aria-labelledby="t-comandi">
+      <div class="banco">
+        <img class="spento" src="media/comandi.webp" alt="La macchina vista da sopra: manovella, slitta, ghiera dei tempi, pulsante, leva e due anelli zigrinati." loading="lazy" width="2200" height="1235">
+        <img class="acceso" src="media/comandi.webp" alt="" loading="lazy" width="2200" height="1235">
+      </div>
+      <h2 id="t-comandi">Si usa al&nbsp;buio, con&nbsp;le&nbsp;dita.</h2>
+      <p id="comando" aria-live="polite"></p>
     </section>
-    <section id="avviso" class="s" style="--h:1.6">
-      <div class="q carta" data-da="2.96" data-a="9"><h2>Ora tocca a te</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+
+    <section id="rullino" data-tono="bianco" aria-labelledby="t-rullino">
+      <div class="tavolo">
+      <img src="media/rullino.webp" srcset="media/rullino-p.webp 1200w, media/rullino.webp 2200w" sizes="(max-aspect-ratio:21/20) 170vw, 100vw" alt="Un rullino nero aperto, con la pellicola che esce e prende la luce rossa." loading="lazy" width="2200" height="1235">
+      <h2 id="t-rullino">Si carica in&nbsp;quattro&nbsp;mosse.</h2>
+      <ol>
+        <li>Apri il&nbsp;dorso e&nbsp;appoggia il&nbsp;rullino a&nbsp;sinistra.</li>
+        <li>Tira la&nbsp;linguetta fino al&nbsp;segno e&nbsp;infilala nel&nbsp;rocchetto.</li>
+        <li>Chiudi. Due colpi di&nbsp;leva, due scatti a&nbsp;vuoto.</li>
+        <li>Guarda la&nbsp;manovella: se&nbsp;gira, la&nbsp;pellicola sta&nbsp;avanzando.</li>
+      </ol>
+      </div>
+    </section>
+
+    <section id="domande" data-tono="nero" aria-label="Domande">
+      <dl>
+        <div><dt>Che pellicola ci&nbsp;metto?</dt><dd>Quella da&nbsp;35 millimetri che trovi in&nbsp;ogni negozio di&nbsp;fotografia. Di&nbsp;notte parti da&nbsp;una molto sensibile: la&nbsp;grana si&nbsp;vede, ma&nbsp;la&nbsp;foto&nbsp;c’è.</dd></div>
+        <div><dt>Funziona senza&nbsp;pile?</dt><dd>Sì. L’otturatore va&nbsp;a&nbsp;molla. La&nbsp;pila serve solo all’ago che misura la&nbsp;luce.</dd></div>
+        <div><dt>Chi mi&nbsp;sviluppa il&nbsp;rullino?</dt><dd>Un&nbsp;laboratorio, anche per&nbsp;posta. I&nbsp;provini puoi stamparli tu: una stanza buia, tre bacinelle, una lampada&nbsp;rossa.</dd></div>
+        <div><dt>La vernice si&nbsp;consuma.</dt><dd>È&nbsp;fatta così. Sotto c’è&nbsp;l’ottone, e&nbsp;dopo qualche anno di&nbsp;tasca comincia a&nbsp;vedersi negli&nbsp;angoli.</dd></div>
+        <div><dt>Come la&nbsp;tengo?</dt><dd>Asciutta. Un&nbsp;panno morbido sul&nbsp;metallo, una pompetta sui&nbsp;vetri. Se&nbsp;resta ferma un&nbsp;mese, lasciala con&nbsp;l’otturatore scarico.</dd></div>
+      </dl>
+    </section>
+
+    <section id="avviso" data-tono="bianco" aria-labelledby="t-avviso">
+      <picture><source media="(max-aspect-ratio:21/20)" srcset="media/mano-p.webp"><img src="media/mano.webp" alt="Due mani tengono la macchina in strada, di notte. Un dito è sul pulsante." loading="lazy" width="2200" height="1235"></picture>
+      <form id="modulo" novalidate>
+        <h2 id="t-avviso">Vuoi prenderla in&nbsp;mano?</h2>
+        <p>Lascia la&nbsp;tua email. Ti&nbsp;scriviamo quando&nbsp;esce.</p>
+        <label for="mail">Email</label>
+        <div class="riga"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Avvisami</button></div>
+        <p id="esito" role="status"></p>
+      </form>
+      <footer><p>Nerofumo è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.</p></footer>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><link rel="stylesheet" href="fermo.css"></noscript>
 </body>
 </html>

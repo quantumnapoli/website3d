@@ -1,0 +1,20 @@
+/* Pagina senza WebGL o senza JavaScript: le scene diventano foto a tutto schermo, una sotto l'altra. */
+.attesa body{overflow:auto}
+#attesa,.palco>canvas,#p-scatta .comandi-mirino,#p-scatta .bacinella,#quadro{display:none}
+#viaggio{height:auto}
+.palco{position:static;height:auto}
+.tappa{position:relative;display:block;top:0}
+.passo,#p-scatta{position:relative;height:100vh;height:100svh;visibility:visible;opacity:1;pointer-events:auto;overflow:clip}
+.riserva{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+picture.riserva img{width:100%;height:100%;object-fit:cover}
+.pezzi{position:absolute;left:var(--bordo);right:var(--bordo);bottom:5vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px}
+.pezzi li{position:static;translate:none;width:auto;opacity:1;text-align:left;font-size:1rem}.pezzi b{font-size:1em}
+.lato{opacity:1}.lato[data-lato="0"]{right:auto;left:var(--bordo)}
+.corpo{translate:none;height:auto}.detto h2{position:static}#suono,#conta{display:none}
+#notti{height:auto!important}.finestra{overflow-x:auto}
+/* con JavaScript ma senza WebGL il mirino funziona lo stesso */
+.no-webgl #p-scatta .comandi-mirino{display:grid}.no-webgl .corpo{height:var(--fascia)}.no-webgl #conta{display:block}
+.no-webgl #quadro{display:block;border:2px solid #fff;box-shadow:0 0 0 200vmax rgb(5 1 1/.55);box-sizing:border-box}
+.no-webgl #p-scatta .riserva{max-width:none}
+.pellicola noscript{display:contents}
+#rullino{height:auto}#rullino li{opacity:1}.tavolo{position:relative}
