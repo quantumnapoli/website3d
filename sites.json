@@ -1653,11 +1653,11 @@
       "name": "QUATTROGAMBE",
       "sector": "home",
       "category": "sedia · concept",
-      "concept": "Una sedia stampata in un pezzo solo, in quattro colori. Le sedie volano davanti e dietro a una scritta che corre in orizzontale, poi cadono e si impilano: chi visita ne aggiunge altre.",
+      "concept": "Una sedia sola, sempre nello stesso punto dello schermo, mentre intorno cambia il mondo: cucina di notte, lavanderia, neve, spiaggia all'alba. Poi la giri, la impili e scegli quanti siete a tavola.",
       "colors": {
-        "bg": "#b9a4ff",
-        "fg": "#1b1040",
-        "accent": "#ff4a26"
+        "bg": "#c9281a",
+        "fg": "#fff1de",
+        "accent": "#fbbf14"
       },
       "siteId": "1da4721d-2ed5-419a-8e7c-896f92ed3755",
       "url": "https://quattrogambe-concept.netlify.app",

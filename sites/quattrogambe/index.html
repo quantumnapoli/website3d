@@ -2,46 +2,137 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quattrogambe, la sedia in un pezzo solo</title>
-  <meta name="description" content="Una sedia colorata in un pezzo solo: vola davanti e dietro a una scritta gigante, poi si impila sotto le tue dita.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quattrogambe, una sedia sola per tutte le stanze</title>
+  <meta name="description" content="Una sedia in un pezzo solo, in cinque colori. Sta dentro e fuori, si lava con l’acqua e si impila.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#b9a4ff">
-  <meta property="og:title" content="Quattrogambe, la sedia in un pezzo solo">
+  <meta name="theme-color" content="#cf2917">
+  <meta property="og:title" content="Quattrogambe, una sedia sola per tutte le stanze">
+  <meta property="og:description" content="Lei resta ferma. Intorno cambia tutto.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23b9a4ff' d='M0 0h32v32H0z'/><path fill='%23ff4a26' d='M9 4h4v11h10v4h-1l2 9h-3l-2-9h-6l-1 9H9z'/></svg>">
-  <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffeedd' d='M0 0h32v32H0z'/><path fill='%23e8321f' d='M12 4c5-1 10-1 12 1 1 2 0 8-2 12l3 11h-3l-4-9-1 11h-3L13 19 9 28H6l3-11c-2-1-3-2-2-4 2-2 3-7 5-9z'/></svg>">
+  <link rel="preload" href="fonts/bricolage-stretto.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#impila">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#mensa">Vai al contenuto dopo le stanze</a>
 
   <header class="testa">
     <a href="#cima" class="nome">Quattrogambe</a>
-    <nav aria-label="Sezioni"><a href="#impila" data-salto="0.9">Si impila</a><a href="#colori">Colori</a></nav>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <div><a href="#stanze">Stanze</a><a href="#giro">Giro</a><a href="#colori">Colori</a></div>
+      <div><a href="#pila">Pila</a><a href="#quante">Quante</a><a href="#avviso">Avvisami</a></div>
+    </nav>
   </header>
 
   <main>
-    <section id="cima" class="s" style="--h:4.4">
-      <div class="q" data-da="-1" data-a=".16"><h1>La sedia in un pezzo solo</h1><p class="nota">Trascina per girarle.</p></div>
-      <p class="voce">Niente viti, niente colla, niente attrezzi.</p>
+    <!-- Un palco solo per tutto il viaggio: la sedia non cambia mai posto. I segni sono le quote a cui puntano i link. -->
+    <div id="unica">
+      <i class="segno" id="cima"></i><i class="segno" id="stanze"></i><i class="segno" id="giro"></i><i class="segno" id="colori"></i><i class="segno" id="pila"></i>
+      <div class="palco">
+        <div class="riserva" aria-hidden="true"><img class="foto" src="media/kv.webp" alt=""><b>Sedia</b><img class="taglio" src="media/s-rosso.webp" alt=""></div>
+        <canvas id="mondo" aria-hidden="true"></canvas>
+        <div id="presa" tabindex="0" role="group" aria-roledescription="scena da trascinare" aria-label="Una sedia rossa al centro. Trascina di lato, o usa le frecce, per cambiare stanza."></div>
+
+        <section class="strato" data-strato="cima" aria-label="Quattrogambe">
+          <div class="nota capo" data-nota="0">
+            <h1>Una sedia sola, per tutte le&nbsp;stanze.</h1>
+            <p>In un pezzo solo. Sta dentro, sta fuori, si lava e si&nbsp;impila.</p>
+          </div>
+        </section>
+
+        <section class="strato" data-strato="stanze" aria-label="Le stanze">
+          <article class="nota" data-nota="1"><h2>Pranzo</h2><p>Può restare in terrazza tutto l’anno.</p><p>Il colore è dentro, non sopra: al sole non si&nbsp;spella.</p></article>
+          <article class="nota" data-nota="2"><h2>Lezione</h2><p>Il bordo davanti è&nbsp;tondo.</p><p>Dopo un’ora le gambe non hanno il&nbsp;segno.</p></article>
+          <article class="nota" data-nota="3"><h2>Fame</h2><p>I piedini sono di&nbsp;gomma.</p><p>Alle tre di notte la sposti e non svegli&nbsp;nessuno.</p></article>
+          <article class="nota" data-nota="4"><h2>Prova</h2><p>La porti con una mano&nbsp;sola.</p><p>Il cambio di scena si fa al buio, in un viaggio&nbsp;solo.</p></article>
+          <article class="nota" data-nota="5"><h2>Attesa</h2><p>Si lava con acqua e&nbsp;sapone.</p><p>È un pezzo solo: lo sporco non trova&nbsp;fessure.</p></article>
+          <article class="nota" data-nota="6"><h2>Pausa</h2><p>Di giorno la guardano in&nbsp;tanti.</p><p>Poi passa il custode, e ci si&nbsp;siede.</p></article>
+          <article class="nota" data-nota="7"><h2>Freddo</h2><p>Niente ferro e niente&nbsp;viti.</p><p>Quindi niente ruggine, nemmeno&nbsp;qui.</p></article>
+          <article class="nota" data-nota="8"><h2>Alba</h2><p>Sabbia e sale vanno via con un secchio&nbsp;d’acqua.</p><p>Poi la rimetti in&nbsp;cucina.</p></article>
+          <nav class="elenco" aria-label="Scegli la stanza">
+            <button type="button" data-vai="1">Terrazza</button><button type="button" data-vai="2">Scuola</button><button type="button" data-vai="3">Cucina</button><button type="button" data-vai="4">Teatro</button><button type="button" data-vai="5">Lavanderia</button><button type="button" data-vai="6">Museo</button><button type="button" data-vai="7">Neve</button><button type="button" data-vai="8">Spiaggia</button>
+          </nav>
+        </section>
+
+        <section class="strato" data-strato="giro" aria-labelledby="t-giro">
+          <h2 id="t-giro" class="fuori">Il giro completo</h2>
+          <div class="nota" data-lato="0"><p>Il sedile è largo e un po’&nbsp;incavato.</p><p>Ti appoggi indietro e non scivoli in&nbsp;avanti.</p></div>
+          <div class="nota" data-lato="1"><p>Di fianco si vede bene: è un pezzo&nbsp;solo.</p><p>Quando ti appoggi, lo schienale cede&nbsp;un&nbsp;poco.</p></div>
+          <div class="nota" data-lato="2"><p>Dietro non c’è niente da&nbsp;nascondere.</p><p>Sta bene in mezzo alla stanza, non solo contro il&nbsp;muro.</p></div>
+          <p class="fai">Trascina per girarla</p>
+        </section>
+
+        <section class="strato" data-strato="colori" aria-labelledby="t-colori">
+          <h2 id="t-colori" class="fuori">I cinque colori</h2>
+          <div class="fasce" role="radiogroup" aria-labelledby="t-colori"></div>
+        </section>
+
+        <section class="strato" data-strato="pila" aria-labelledby="t-pila">
+          <h2 id="t-pila" class="fuori">Cinque sedie una sull’altra</h2>
+          <div class="nota" data-pila><p>Si infilano una sull’altra e restano&nbsp;dritte.</p><p>Cinque, nel posto di&nbsp;una.</p></div>
+        </section>
+      </div>
+    </div>
+
+    <section id="mensa" data-tono="scuro">
+      <div class="ferma">
+        <img class="sala" src="media/mensa.webp" srcset="media/mensa-p.webp 1200w, media/mensa.webp 2200w" sizes="(max-aspect-ratio:21/20) 180vh, 110vw" alt="Una mensa con due tavolate lunghissime e la stessa sedia ripetuta in cinque colori: rosso, giallo, verde, blu e panna." loading="lazy" width="2200" height="1235">
+        <div class="anta sx"><h2>La stessa,</h2><p>Si spostano a due a due, una per&nbsp;mano.</p></div>
+        <div class="anta dx"><p class="grande" role="presentation">a tutti i&nbsp;tavoli.</p><p>Finito il pranzo si impilano e si lava per&nbsp;terra.</p></div>
+      </div>
     </section>
-    <section id="impila" class="s solo3d" style="--h:2.8">
-      <div class="q" data-da="1.2" data-a="1.8"><h2 id="conta" aria-live="polite">Cinque nello spazio di una</h2><button id="piu" class="gesto" type="button">Aggiungine una</button></div>
+
+    <section id="vicino" data-tono="chiaro">
+      <div class="ferma">
+        <div class="posa" data-colore="rosso"><img class="foto" src="media/kv.webp" alt="" loading="lazy" width="2200" height="1235"></div>
+        <div class="nota vivo"><h2>Vieni più&nbsp;vicino.</h2><p>Le cose che si sentono con le mani, prima di&nbsp;sedersi.</p></div>
+        <article class="macro bordo"><img src="media/bordo.webp" alt="Il bordo dello schienale, spesso e arrotondato." loading="lazy" width="2200" height="1235"><h3>Il bordo è&nbsp;tondo.</h3><p>Lo prendi per spostarla e non taglia le dita. Se ci sbatti contro, non è&nbsp;niente.</p></article>
+        <article class="macro piedino"><img src="media/piedino.webp" alt="La punta di una gamba con il piedino di gomma." loading="lazy" width="2200" height="1235"><h3>I piedini si&nbsp;cambiano.</h3><p>Quando sono consumati li sfili con le dita e ne metti quattro nuovi. Il pavimento&nbsp;ringrazia.</p></article>
+        <article class="macro sotto"><img src="media/sotto.webp" alt="La sedia capovolta: sotto il sedile due nervature uniscono le gambe." loading="lazy" width="2200" height="1235"><h3>Sotto è finita come&nbsp;sopra.</h3><p>Due nervature tengono le gambe. Nessuna vite da&nbsp;stringere.</p></article>
+      </div>
     </section>
-    <section id="colori" class="s" style="--h:1.5">
-      <div class="q" data-da="1.95" data-a="9"><div><h2 id="nomecolore" aria-live="polite">Pomodoro</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore della sedia"></div></div><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+
+    <section id="quante" data-tono="scuro">
+      <div class="fila" tabindex="0" role="slider" aria-label="Quante sedie" aria-valuemin="1" aria-valuemax="12" aria-valuenow="4">
+        <h2 class="siamo"><span>Siamo in</span> <output id="conta">4</output></h2>
+        <div class="posti" aria-hidden="true"></div>
+      </div>
+      <div class="scelte">
+        <p id="riassunto" aria-live="polite"></p>
+        <div class="tasti"><button type="button" id="meno" aria-label="Una in meno">−</button><button type="button" id="piu" aria-label="Una in più">+</button></div>
+        <div class="tinte" role="radiogroup" aria-label="Colore delle sedie"></div>
+      </div>
+    </section>
+
+    <section id="domande" data-tono="chiaro">
+      <h2 class="fuori">Domande</h2>
+      <dl>
+        <div><dt>Va montata?</dt><dd>No. Esce dalla scatola ed è già una&nbsp;sedia.</dd></div>
+        <div><dt>E se si graffia?</dt><dd>Il colore è lo stesso fino in fondo, quindi il graffio si vede poco. Quelli leggeri vanno via con una spugna.</dd></div>
+        <div><dt>Ci posso salire in&nbsp;piedi?</dt><dd>È fatta per sedersi. Per la lampadina c’è la&nbsp;scala.</dd></div>
+        <div><dt>D’inverno la devo&nbsp;coprire?</dt><dd>No. Impilale, così occupano meno balcone, e a primavera sciacquale.</dd></div>
+        <div><dt>È comoda?</dt><dd>Per una cena lunga sì. Se ci lavori otto ore, mettici un cuscino.</dd></div>
+      </dl>
+    </section>
+
+    <section id="avviso" data-tono="chiaro">
+      <div class="posa" data-colore="rosso"><img class="foto" src="media/kv.webp" alt="" loading="lazy" width="2200" height="1235"><b class="gigante" aria-hidden="true">Siediti</b><img class="taglio" src="media/s-rosso.webp" alt="Una sedia vuota, di fronte." loading="lazy" width="800" height="1023"></div>
+      <form id="modulo" novalidate>
+        <div class="sx"><h2>Ti scriviamo quando è&nbsp;pronta.</h2><p id="riepilogo">Per te: quattro sedie, una per&nbsp;colore.</p></div>
+        <div class="dx"><label for="mail">La tua email</label><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Avvisami</button><p id="esito" role="status"></p></div>
+      </form>
+      <footer><p>Quattrogambe è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</p></footer>
     </section>
   </main>
-  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+
+  <noscript><style>.attesa body{overflow:auto}.riserva{display:block!important}#unica{height:100vh!important}.strato:not([data-strato=cima]){display:none!important}.nota{opacity:1!important}#mondo{display:none}</style></noscript>
 </body>
 </html>
