@@ -1684,12 +1684,12 @@
       "slug": "testadura",
       "name": "TESTADURA",
       "sector": "motori",
-      "category": "casco integrale · concept",
-      "concept": "Una testa liscia, senza volto. Dove passa il dito il casco si forma, liquido, e dopo un attimo si ritira. Scorrendo resta addosso, si gira, si alza la visiera e si apre negli strati.",
+      "category": "caschi integrali · concept",
+      "concept": "Caschi integrali da strada, leggeri fuori e morbidi dentro. Passi il dito sulla visiera e il casco si toglie, liquido: sotto c'è una persona vera. Poi si gira a 360°, cambia visiera, si apre negli strati, cambia colore su una riga netta e trova la taglia col metro da sarto.",
       "colors": {
-        "bg": "#c6f135",
-        "fg": "#10130a",
-        "accent": "#6a35ff"
+        "bg": "#bfde00",
+        "fg": "#0b0c08",
+        "accent": "#0037bb"
       },
       "siteId": "3ab85ee2-ac07-4c6a-8a3d-34d384d777cd",
       "url": "https://testadura-concept.netlify.app",
