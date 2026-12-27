@@ -2,47 +2,134 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Corsia, il trolley da cabina che si gira con un dito</title>
-  <meta name="description" content="Trolley da cabina in policarbonato, quattro ruote doppie, cinque colori pieni. Trascinalo e fallo girare.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Corsia, il trolley da cabina che giri con un dito</title>
+  <meta name="description" content="Trolley da cabina con quattro ruote doppie. Spingilo su cinque pavimenti, fai la valigia, scegli la tinta.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ffc21a">
-  <meta property="og:title" content="Corsia, trolley da cabina">
+  <meta name="theme-color" content="#fec107">
+  <meta property="og:title" content="Corsia, il trolley da cabina che giri con un dito">
+  <meta property="og:description" content="Spingilo su cinque pavimenti, poi fai la valigia.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffc21a' d='M0 0h16v32H0z'/><path fill='%231f5bff' d='M16 0h16v32H16z'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23191303' d='M0 0h32v32H0z'/><path fill='%23fec107' d='M0 20h32v7H0z'/><path fill='%23fec107' d='M11 6h10v14H11z'/></svg>">
   <link rel="preload" href="fonts/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#ordina">Vai all’ordine</a>
-  <div id="fondo" aria-hidden="true"></div><div id="fondo2" aria-hidden="true"></div>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#valigia">Salta la strada, vai alla valigia</a>
 
-  <main id="corsa">
-    <div id="telaio">
-      <div id="nastro">
-        <section class="p" id="cima" data-c="#ffc21a"><h1>Il trolley da cabina che giri con un dito</h1><p class="nota">Trascinalo.</p></section>
-        <section class="p" id="misure" data-c="#ff7a59"><h2>Entra in cabina</h2><p>55 × 40 × 23 centimetri, ruote comprese.</p></section>
-        <section class="p" id="dentro" data-c="#8fd3b6"><h2>Si apre a libro</h2><p>Due gusci uguali, una zip e una cerniera.</p></section>
-        <section class="p" id="ruote" data-c="#a9c4ff"><h2>Quattro ruote doppie</h2><p>Girano su sé stesse e si cambiano con una vite.</p></section>
-        <section class="p" id="ordina" data-c="#f2ede4"><h2 id="nomecolore" aria-live="polite">Gesso</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore del trolley"></div><button id="ordine" type="button">Ordina</button><p id="esito" role="status"></p></section>
-      </div>
-      <div id="giro" role="slider" tabindex="0" aria-label="Gira il trolley" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></div>
-      <ul id="quote" aria-hidden="true"><li>55 cm</li><li>40 cm</li></ul>
+  <svg width="0" height="0" aria-hidden="true" class="simboli"><symbol id="rampa" viewBox="0 0 62 100" preserveAspectRatio="none"><path d="M0 84L1.55 84L3.10 84L4.65 84L6.20 84L7.75 84L9.30 83.95L10.85 83.78L12.40 83.47L13.95 82.98L15.50 82.26L17.05 81.27L18.60 79.97L20.15 78.31L21.70 76.24L23.25 73.74L24.80 70.77L26.35 67.32L27.90 63.39L29.45 59.04L31 54.31L32.55 49.29L34.10 44.1L35.65 38.85L37.20 33.69L38.75 28.72L40.30 24.06L41.85 19.78L43.40 15.96L44.95 12.6L46.50 9.72L48.05 7.31L49.60 5.33L51.15 3.74L52.70 2.51L54.25 1.58L55.80 0.91L57.35 0.45L58.90 0.17L60.45 0.04L62 0L62 100L60.45 100L58.90 99.99L57.35 99.98L55.80 99.96L54.25 99.92L52.70 99.88L51.15 99.82L49.60 99.75L48.05 99.65L46.50 99.54L44.95 99.40L43.40 99.24L41.85 99.06L40.30 98.85L38.75 98.63L37.20 98.40L35.65 98.15L34.10 97.90L32.55 97.65L31 97.41L29.45 97.19L27.90 96.98L26.35 96.79L24.80 96.63L23.25 96.49L21.70 96.37L20.15 96.27L18.60 96.19L17.05 96.13L15.50 96.08L13.95 96.05L12.40 96.03L10.85 96.01L9.30 96L7.75 96L6.20 96L4.65 96L3.10 96L1.55 96L0 96Z"/></symbol></svg>
+
+  <header class="testa">
+    <a href="#cima" class="nome" data-tinge>Corsia</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci" data-tinge>Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#strada" data-tinge>Strada</a><a href="#valigia" data-tinge>Valigia</a><a href="#tinte" data-tinge>Tinte</a><a href="#domande" data-tinge>Domande</a><a href="#avviso" data-tinge>Avvisami</a>
+      <button id="suono" type="button" aria-pressed="false" data-tinge>Accendi il suono</button>
+    </nav>
+  </header>
+
+  <main id="pista">
+    <div class="scena">
+
+      <section class="p p-cima" data-p="cima" data-segno="cima" id="cima">
+        <canvas id="giro" tabindex="0" role="img" aria-label="Il trolley giallo Corsia. Trascina o usa le frecce per girarlo."></canvas>
+        <img class="riserva" src="media/kv.webp" alt="Il trolley giallo Corsia, di tre quarti, su fondo giallo." hidden>
+        <h1><span>Il trolley</span> <span>da cabina</span> <span>che giri con</span> <span>un dito.</span></h1>
+        <p class="invito">Trascina e gira.<br>Scorri e parte.</p>
+        <svg class="rampa esce" aria-hidden="true"><use href="#rampa"/></svg>
+      </section>
+
+      <section class="p amb" data-p="casa" data-segno="strada" id="strada" aria-label="In casa">
+        <h2 class="solo-voce">Cinque pavimenti, un trolley solo</h2>
+        <picture><source media="(max-width:760px)" srcset="media/s-casa-p.webp"><img src="media/s-casa.webp" width="2834" height="1200" loading="lazy" decoding="async" draggable="false" alt="L’ingresso di una casa: cappotti appesi, scarpe sotto la panca, la porta aperta. Una corsia gialla è dipinta sul parquet."></picture>
+        <p class="terra" style="--x:29%">Sul parquet non lascia righe. Spingilo&nbsp;pure.</p>
+      </section>
+      <section class="p amb" data-p="vicolo" aria-label="Nel vicolo">
+        <picture><source media="(max-width:760px)" srcset="media/s-vicolo-p.webp"><img src="media/s-vicolo.webp" width="2800" height="1200" loading="lazy" decoding="async" draggable="false" alt="Un vicolo di ciottoli con persiane verdi, gerani, una bicicletta e un gatto che dorme sul gradino."></picture>
+        <p class="terra" style="--x:20%">Sui ciottoli balla, ma resta in&nbsp;piedi.</p>
+      </section>
+      <section class="p isola" data-p="ruote">
+        <picture><source media="(max-width:760px)" srcset="media/i-ruote-p.webp"><img src="media/i-ruote.webp" width="2626" height="1200" loading="lazy" decoding="async" draggable="false" alt="Una ruota doppia vista da vicino, con qualche sassolino rimasto nella gomma."></picture>
+        <div class="detto"><h2>Quattro ruote doppie.</h2><p>Dopo i ciottoli resta qualche sassolino. Viene via con un’unghia.</p></div>
+      </section>
+      <section class="p amb" data-p="binario" aria-label="Al binario">
+        <picture><source media="(max-width:760px)" srcset="media/s-binario-p.webp"><img src="media/s-binario.webp" width="2804" height="1200" loading="lazy" decoding="async" draggable="false" alt="Un treno blu e argento fermo al binario, sotto la tettoia di vetro della stazione."></picture>
+        <p class="terra" style="--x:24%">Sul binario lo spingi anche di&nbsp;fianco.</p>
+      </section>
+      <section class="p isola" data-p="maniglia">
+        <picture><source media="(max-width:760px)" srcset="media/i-maniglia-p.webp"><img src="media/i-maniglia.webp" width="2754" height="1200" loading="lazy" decoding="async" draggable="false" alt="Una mano impugna la maniglia del trolley, con il pollice vicino al tasto."></picture>
+        <div class="detto"><h2>Un tasto sotto il&nbsp;palmo.</h2><p>La maniglia sale e si ferma dove la lasci. Va bene per chi è alto e per chi&nbsp;no.</p></div>
+      </section>
+      <section class="p amb" data-p="aeroporto" aria-label="In aeroporto">
+        <picture><source media="(max-width:760px)" srcset="media/s-aeroporto-p.webp"><img src="media/s-aeroporto.webp" width="3095" height="1200" loading="lazy" decoding="async" draggable="false" alt="Una sala d’attesa davanti alla pista: un aereo bianco fuori, un uomo che dorme su quattro sedie."></picture>
+        <p class="terra" style="--x:25%">Sul liscio basta un dito, e va da&nbsp;solo.</p>
+      </section>
+      <section class="p amb sopra" data-p="cappelliera" aria-label="In aereo">
+        <picture><source media="(max-width:760px)" srcset="media/s-cappelliera-p.webp"><img src="media/s-cappelliera.webp" width="2138" height="1200" loading="lazy" decoding="async" draggable="false" alt="Il trolley giallo sdraiato nella cappelliera di un aereo, fra un cappotto e uno zaino."></picture>
+        <p class="terra" style="--x:9%">In cappelliera sta&nbsp;sdraiato.</p>
+      </section>
+      <section class="p amb" data-p="albergo" aria-label="In albergo">
+        <picture><source media="(max-width:760px)" srcset="media/s-albergo-p.webp"><img src="media/s-albergo.webp" width="2838" height="1200" loading="lazy" decoding="async" draggable="false" alt="Il corridoio di un albergo di notte: porte di legno, due lampade accese, un paio di scarpe fuori dalla porta."></picture>
+        <p class="terra" style="--x:16%">Sulla moquette non sveglia&nbsp;nessuno.</p>
+      </section>
+
+      <section class="p p-valigia" data-p="valigia" data-segno="valigia" id="valigia">
+        <svg class="rampa entra" aria-hidden="true"><use href="#rampa"/></svg>
+        <canvas id="banco" aria-hidden="true"></canvas>
+        <h2 class="v-titolo"><span>Fai la</span> <span>valigia.</span></h2>
+        <div class="v-guida">
+          <p id="presa">Trascina le cose dal nastro. O&nbsp;toccale.</p>
+          <div class="v-tasti"><button id="falla" type="button">Fai tu</button><button id="svuota" type="button" hidden>Svuota</button></div>
+        </div>
+        <div class="v-conti">
+          <p><b id="spazio">0%</b> <span>di spazio</span></p><p><b id="peso">0,0</b> <span>chili</span></p>
+          <small>A occhio: è&nbsp;un&nbsp;gioco.</small>
+        </div>
+        <div class="v-fine"><h3><span>Ci sta</span> <span>tutto.</span></h3><p id="esito-valigia">Ventiquattro cose, sette chili a&nbsp;occhio.</p><button id="rifai" class="riprova" type="button">Rifalla da capo</button></div>
+        <div class="v-nastro" aria-hidden="true"></div>
+        <ul id="cose" aria-label="Ventiquattro cose da mettere in valigia. Le frecce passano da una all’altra, Invio le mette dentro o le toglie."></ul>
+        <p id="voce" class="solo-voce" role="status"></p>
+      </section>
+
+      <section class="p p-tinte" data-p="tinte" data-segno="tinte" id="tinte">
+        <canvas id="tinteggia" aria-hidden="true"></canvas>
+        <img class="riserva" src="media/lato-giallo.webp" alt="" loading="lazy" hidden>
+        <div class="detto"><h2>Cinque tinte, prese per&nbsp;strada.</h2><p id="nota-tinta" aria-live="polite"></p></div>
+        <div class="tavola" role="radiogroup" aria-label="Tinta del trolley"></div>
+      </section>
+
+      <section class="p p-domande" data-p="domande" data-segno="domande" id="domande">
+        <div class="domande">
+          <details name="d" open><summary>Entra in cabina?</summary><p>È fatto per quello. Le misure ammesse però cambiano da compagnia a compagnia: guarda quelle del tuo biglietto prima di&nbsp;partire.</p></details>
+          <details name="d"><summary>E se una ruota si rompe?</summary><p>Si cambia quella, non il trolley. È tenuta da una vite, basta un cacciavite&nbsp;normale.</p></details>
+          <details name="d"><summary>Si graffia?</summary><p>Sì, come tutte le valigie che viaggiano. Il guscio è colorato in tutto lo spessore, quindi il graffio non diventa&nbsp;bianco.</p></details>
+          <details name="d"><summary>Come si pulisce?</summary><p>Acqua tiepida, sapone neutro e un panno. Per le ruote va benissimo uno spazzolino&nbsp;vecchio.</p></details>
+          <details name="d"><summary>Posso anche imbarcarlo?</summary><p>Certo. Prima togli passaporto, medicine e batterie: quelle viaggiano con&nbsp;te.</p></details>
+        </div>
+        <div class="fascia"><h2>Prima di&nbsp;partire.</h2></div>
+      </section>
+
+      <section class="p p-avviso" data-p="avviso" data-segno="avviso" id="avviso">
+        <div class="detto"><h2>Ti avvisiamo quando&nbsp;esce.</h2><p><span id="scelta">Per ora lo vedi in giallo.</span> <a href="#tinte">Cambia&nbsp;tinta</a></p></div>
+        <form id="modulo" novalidate>
+          <label for="mail">La tua email</label>
+          <div class="fascia"><input id="mail" type="email" autocomplete="email" inputmode="email" required placeholder="nome@posta.it" aria-describedby="esito"><button type="submit">Avvisami</button></div>
+          <p id="esito" role="status"></p>
+        </form>
+      </section>
+
+      <div id="trolley" aria-hidden="true"><i></i><img class="specchio" src="media/lato-giallo.webp" alt="" draggable="false"><img class="corpo" src="media/lato-giallo.webp" alt="" draggable="false"></div>
     </div>
   </main>
 
-  <footer class="piede">
-    <a href="#cima" class="nome">Corsia</a>
-    <nav aria-label="Sezioni"><a href="#misure">Misure</a><a href="#dentro">Dentro</a><a href="#ruote">Ruote</a><a href="#ordina">Ordina</a></nav>
-    <p>Marchio di fantasia</p>
-  </footer>
-  <div id="attesa" aria-hidden="true"><i></i></div>
+  <footer><p>Corsia è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</p><a href="#cima">Torna alla partenza</a></footer>
+
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>#attesa{display:none}.attesa body{overflow:auto}canvas,.v-guida,.v-conti,.v-fine,.invito,#suono{display:none!important}.p-valigia{background:var(--tinta) url(media/chiusa.webp) 22% 50%/cover}.riserva{display:block!important}</style></noscript>
 </body>
 </html>

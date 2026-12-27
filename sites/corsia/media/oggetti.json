@@ -1,0 +1,362 @@
+{
+ "camicia": {
+  "file": "ogg-camicia.webp",
+  "w": 388,
+  "h": 418,
+  "cm": [
+   26,
+   28.0
+  ],
+  "larghezza_pct": 14,
+  "posto": [
+   39.6,
+   56,
+   0
+  ]
+ },
+ "maglione": {
+  "file": "ogg-maglione.webp",
+  "w": 426,
+  "h": 431,
+  "cm": [
+   29,
+   29.3
+  ],
+  "larghezza_pct": 15.2,
+  "posto": [
+   22.2,
+   54,
+   0
+  ]
+ },
+ "jeans": {
+  "file": "ogg-jeans.webp",
+  "w": 361,
+  "h": 450,
+  "cm": [
+   24,
+   29.9
+  ],
+  "larghezza_pct": 12.6,
+  "posto": [
+   21.2,
+   27,
+   0
+  ]
+ },
+ "maglietta": {
+  "file": "ogg-maglietta.webp",
+  "w": 363,
+  "h": 417,
+  "cm": [
+   25,
+   28.7
+  ],
+  "larghezza_pct": 13.2,
+  "posto": [
+   39.6,
+   79,
+   0
+  ]
+ },
+ "scarpe": {
+  "file": "ogg-scarpe.webp",
+  "w": 310,
+  "h": 389,
+  "cm": [
+   21,
+   26.4
+  ],
+  "larghezza_pct": 10.6,
+  "posto": [
+   77.6,
+   27,
+   0
+  ]
+ },
+ "sandali": {
+  "file": "ogg-sandali.webp",
+  "w": 374,
+  "h": 393,
+  "cm": [
+   24,
+   25.2
+  ],
+  "larghezza_pct": 11,
+  "posto": [
+   62,
+   70.5,
+   0
+  ]
+ },
+ "calzini": {
+  "file": "ogg-calzini.webp",
+  "w": 317,
+  "h": 144,
+  "cm": [
+   13,
+   5.9
+  ],
+  "larghezza_pct": 7,
+  "posto": [
+   30.5,
+   66,
+   8
+  ]
+ },
+ "costume": {
+  "file": "ogg-costume.webp",
+  "w": 436,
+  "h": 393,
+  "cm": [
+   28,
+   25.2
+  ],
+  "larghezza_pct": 12.4,
+  "posto": [
+   30.6,
+   42,
+   -6
+  ]
+ },
+ "cintura": {
+  "file": "ogg-cintura.webp",
+  "w": 276,
+  "h": 241,
+  "cm": [
+   13,
+   11.4
+  ],
+  "larghezza_pct": 6.4,
+  "posto": [
+   30.6,
+   82,
+   0
+  ]
+ },
+ "cappello": {
+  "file": "ogg-cappello.webp",
+  "w": 472,
+  "h": 480,
+  "cm": [
+   32,
+   32.5
+  ],
+  "larghezza_pct": 17,
+  "posto": [
+   62.6,
+   27.5,
+   0
+  ]
+ },
+ "sciarpa": {
+  "file": "ogg-sciarpa.webp",
+  "w": 398,
+  "h": 437,
+  "cm": [
+   26,
+   28.5
+  ],
+  "larghezza_pct": 13.4,
+  "posto": [
+   21.6,
+   79,
+   0
+  ]
+ },
+ "pigiama": {
+  "file": "ogg-pigiama.webp",
+  "w": 409,
+  "h": 411,
+  "cm": [
+   27,
+   27.1
+  ],
+  "larghezza_pct": 14.6,
+  "posto": [
+   39.5,
+   28,
+   0
+  ]
+ },
+ "occhiali": {
+  "file": "ogg-occhiali.webp",
+  "w": 468,
+  "h": 157,
+  "cm": [
+   14.5,
+   4.9
+  ],
+  "larghezza_pct": 9,
+  "posto": [
+   77.5,
+   47.5,
+   -4
+  ]
+ },
+ "beauty": {
+  "file": "ogg-beauty.webp",
+  "w": 801,
+  "h": 390,
+  "cm": [
+   27,
+   13.1
+  ],
+  "larghezza_pct": 16.6,
+  "posto": [
+   76.6,
+   56,
+   -3
+  ]
+ },
+ "spazzolino": {
+  "file": "ogg-spazzolino.webp",
+  "w": 69,
+  "h": 629,
+  "cm": [
+   2,
+   18.2
+  ],
+  "larghezza_pct": 1.3,
+  "posto": [
+   67.6,
+   49,
+   3
+  ]
+ },
+ "crema": {
+  "file": "ogg-crema.webp",
+  "w": 201,
+  "h": 509,
+  "cm": [
+   5.5,
+   13.9
+  ],
+  "larghezza_pct": 3.4,
+  "posto": [
+   83.4,
+   81.5,
+   2
+  ]
+ },
+ "libro": {
+  "file": "ogg-libro.webp",
+  "w": 426,
+  "h": 592,
+  "cm": [
+   13.5,
+   18.8
+  ],
+  "larghezza_pct": 9,
+  "posto": [
+   59.8,
+   51,
+   2
+  ]
+ },
+ "macchina": {
+  "file": "ogg-macchina.webp",
+  "w": 445,
+  "h": 393,
+  "cm": [
+   14,
+   12.4
+  ],
+  "larghezza_pct": 8.6,
+  "posto": [
+   70.6,
+   63.5,
+   -5
+  ]
+ },
+ "cuffie": {
+  "file": "ogg-cuffie.webp",
+  "w": 443,
+  "h": 487,
+  "cm": [
+   17,
+   18.7
+  ],
+  "larghezza_pct": 10,
+  "posto": [
+   61.5,
+   27,
+   0
+  ]
+ },
+ "caricatore": {
+  "file": "ogg-caricatore.webp",
+  "w": 536,
+  "h": 270,
+  "cm": [
+   16,
+   8.1
+  ],
+  "larghezza_pct": 8,
+  "posto": [
+   81,
+   63.5,
+   0
+  ]
+ },
+ "ombrello": {
+  "file": "ogg-ombrello.webp",
+  "w": 519,
+  "h": 286,
+  "cm": [
+   20,
+   11.0
+  ],
+  "larghezza_pct": 12.4,
+  "posto": [
+   77.9,
+   86,
+   4
+  ]
+ },
+ "borraccia": {
+  "file": "ogg-borraccia.webp",
+  "w": 677,
+  "h": 204,
+  "cm": [
+   22,
+   6.6
+  ],
+  "larghezza_pct": 14,
+  "posto": [
+   63.5,
+   86.5,
+   0
+  ]
+ },
+ "passaporto": {
+  "file": "ogg-passaporto.webp",
+  "w": 284,
+  "h": 379,
+  "cm": [
+   9,
+   12.0
+  ],
+  "larghezza_pct": 5.4,
+  "posto": [
+   82.3,
+   72.5,
+   3
+  ]
+ },
+ "taccuino": {
+  "file": "ogg-taccuino.webp",
+  "w": 460,
+  "h": 492,
+  "cm": [
+   14.5,
+   15.5
+  ],
+  "larghezza_pct": 9.6,
+  "posto": [
+   72.5,
+   78,
+   0
+  ]
+ }
+}

@@ -1541,11 +1541,11 @@
       "name": "CORSIA",
       "sector": "travel",
       "category": "trolley da cabina · concept",
-      "concept": "Un trolley in 3D rotola attraverso cinque stanze di colore pieno: il confine tra due colori gli passa sopra e lo taglia a metà. Lo giri con un dito e si apre a libro.",
+      "concept": "Un trolley da cabina che giri con un dito. Una corsia gialla attraversa casa, vicolo, binario, aeroporto e albergo e lui ci corre sopra; poi si apre e lo riempi tu, oggetto per oggetto.",
       "colors": {
-        "bg": "#ffc21a",
-        "fg": "#12100c",
-        "accent": "#a9c4ff"
+        "bg": "#ffc20d",
+        "fg": "#17130a",
+        "accent": "#1c4a93"
       },
       "netlify": "corsia-concept",
       "status": "live",

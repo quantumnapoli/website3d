@@ -1,0 +1,8 @@
+/* website3d — base del motore «film». Solo comportamento: niente aspetto, lo decide il sito. */
+.fr-r { display: block; overflow: clip; overflow-clip-margin: .02em; padding: .06em 0 .16em; margin: -.06em 0 -.16em; }
+.fr-r > span { display: block; will-change: transform; }
+.fr-p { display: inline-block; }
+html.fermo { overflow: hidden; }
+.preso { cursor: grabbing !important; }
+canvas { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
