@@ -38,3 +38,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; bord
 .nota { margin: 6px 0 0; min-height: 1.3em; font-size: 14px; color: rgb(244 239 233 / .86); }
 .nota:empty { display: none; }
 @media (max-width: 640px) { .comandi { gap: 6px; flex-wrap: wrap; } input[type=range] { order: -1; flex: 1 0 100%; } #ora { margin-right: auto; text-align: left; padding-left: 6px; } }
+@media (max-width: 385px) { .comandi button { padding: 0 8px; } #ora { min-width: 3.2em; padding-left: 2px; } }
+/* piano gratuito di Netlify: il suo badge (201x64 px, in basso a destra) non deve coprire i comandi */
+html:has(#nl-badge-frame) :is(.regia, .attesa p) { padding-right: 214px; }
+@media (max-width: 640px) { html:has(#nl-badge-frame) :is(.regia, .attesa p) { padding-right: clamp(14px, 3vw, 40px); padding-bottom: 72px; } }
