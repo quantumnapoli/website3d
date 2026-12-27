@@ -1,152 +1,131 @@
-// MONTAMONDO — regia. Lo scroll scorre i fotogrammi dei cinque cantieri.
-// g: 0–1 apertura, da i+1 a i+2 il monumento i, da 6 a 7 tutti insieme nella stessa scala.
-import { gsap, ScrollTrigger, smoothScroll, createPointer, isMobile, reducedMotion, clamp, span } from './_shared/engine/flat/index.js';
-import { MONUMENTI } from './dati.js';
-import { QUOTE } from './quote.js';
+// Montamondo: regia. Lo scorrimento è l'unica fonte: tenere premuto, trascinare e toccare spostano la pagina (o il pezzo), e il monumento segue.
+import { gsap, ScrollTrigger, telefono, ridotto, dito, clamp, lerp, tratto, dolce, segui, ciclo, scorri, vaiA, fermaScorrimento, progresso, quandoVicino, premi, avvia } from './_shared/engine/film/index.js';
+import { Cantiere, stretto, FOTO, PEZZI, riposa, sequenza } from './cantiere.js';
+import { apriStampa } from './stampa.js';
+import { apriCima } from './cima.js';
+import { apriTrova, apriOmini, apriScala } from './gioco.js';
+import { clic, tac } from './suono.js';
 
-const $ = (s) => document.querySelector(s), root = document.documentElement, N = MONUMENTI.length, NF = 64, PASSO = 1, RAP = 1.25;
-const FINITO = 0.8, PESI = [0.55, 1, 1, 1, 1, 1, 0.8], TOT = PESI.reduce((a, b) => a + b, 0), liscia = (t) => t * t * (3 - 2 * t);
-const params = new URLSearchParams(location.search), fermo = reducedMotion || params.has('fermo');
-const foto = (m) => `media/${m.id}.webp`;
+const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
+const lenis = scorri({ lerp: .12 });
+const subito = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
 
-/* elenco finale: è anche la versione con movimento ridotto */
-let vai = () => {};
-MONUMENTI.forEach((m, i) => {
-  const b = document.createElement(fermo ? 'div' : 'button'); b.className = 'opera'; b.style.setProperty('--mc', m.testo); if (!fermo) b.type = 'button';
-  b.innerHTML = `<span class="opera__f"><img src="${foto(m)}" alt="${m.nome}, modello in miniatura" width="1500" height="1200" loading="lazy" decoding="async"></span><b>${m.nome}</b><span>${m.luogo}, ${m.metri} m</span>`;
-  if (!fermo) b.addEventListener('click', () => vai(i, true)); $('#griglia').append(b);
-});
-if (fermo) { root.classList.remove('is-boot'); root.classList.add('fermo'); } else avvia();
+/* ---------- testata: via scendendo, torna salendo, del colore della sezione ---------- */
+{
+  const t = $('.testa'), apri = $('.apri'); let prima = scrollY, fatta = 0;
+  const chiudi = () => { if (!t.classList.contains('aperta')) return; t.classList.remove('aperta'); apri.setAttribute('aria-expanded', 'false'); apri.textContent = 'Menu'; fermaScorrimento(false); };
+  apri.addEventListener('click', () => { if (t.classList.contains('aperta')) { chiudi(); return; } t.classList.add('aperta'); apri.setAttribute('aria-expanded', 'true'); apri.textContent = 'Chiudi'; fermaScorrimento(true); });
+  $('#voci').addEventListener('click', (e) => { if (e.target.closest('a')) chiudi(); }, true); addEventListener('keydown', (e) => { if (e.key === 'Escape') { chiudi(); } });
+  addEventListener('scroll', () => { const y = scrollY, d = y - prima; if (Math.abs(d) < 3) return; fatta = Math.sign(d) === Math.sign(fatta) ? fatta + d : d; prima = y; if (t.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return; if (y < 40 || fatta < -50) t.classList.remove('via'); else if (fatta > 24) t.classList.add('via'); }, { passive: true });
+  t.addEventListener('focusin', () => t.classList.remove('via')); addEventListener('resize', () => { if (!stretto()) chiudi(); });
+}
+const testaNotte = (si) => $('.testa').classList.toggle('notte', si);
 
-/* pellicola: i fotogrammi restano compressi in memoria, se ne decodifica solo una finestra intorno a quello in mostra */
-function pellicola(i) {
-  const dir = `media/${isMobile ? 'p' : 'g'}/${MONUMENTI[i].id}/`, blob = new Array(NF), bmp = new Map(), corso = new Set(); let avviata = null, qui = 0;
-  const raggio = isMobile ? 9 : 11;
-  const decodifica = (k) => { if (!blob[k] || bmp.has(k) || corso.has(k)) return; corso.add(k); createImageBitmap(blob[k]).then((b) => { corso.delete(k); if (Math.abs(k - qui) > raggio + 4) { b.close(); return; } bmp.set(k, b); F.nuovo = true; }, () => corso.delete(k)); };
-  const F = {
-    nuovo: false,
-    carica() {
-      if (avviata) return avviata;
-      const ord = []; for (const [a, p] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let k = a; k < NF; k += p) if (k % PASSO === 0) ord.push(k); ord.splice(1, 0, NF - 1);
-      let j = 0; const uno = async () => { while (j < ord.length) { const k = ord[j++]; if (blob[k]) continue; try { const r = await fetch(`${dir}${String(k).padStart(3, '0')}.webp`); if (r.ok) { blob[k] = await r.blob(); if (Math.abs(k - qui) <= raggio) decodifica(k); } } catch { /* il fotogramma vicino lo sostituisce */ } } };
-      return (avviata = Promise.all(Array.from({ length: 6 }, uno)));
+/** Collega una sezione lunga al suo cantiere: p di scorrimento → p di costruzione. */
+const daA = { eiffel: [.05, .86], colosseo: [.04, .8], tower: [.05, .82], opera: [.03, .56] };
+function lega(k, cant, extra) {
+  const sez = $(`#${k}`), scena = $('.scena', sez), [a, b] = daA[k]; const vai = (x, secco) => { const p = tratto(x, a, b); cant.vai(p, secco); scena.classList.toggle('fatta', p >= .995); extra?.(p, x); };
+  quandoVicino(sez, () => cant.carica()); new IntersectionObserver((v) => { if (!v[0].isIntersecting) riposa(k); }, { rootMargin: '150% 0px' }).observe(sez);
+  if (ridotto) { vai(1, true); return sez; } let primo = true; progresso(sez, (x) => { vai(x, primo); primo = false; }); return sez;
+}
+
+/* ---------- 1 ---------- */
+const cima = apriCima();
+
+/* ---------- 2. Torre Eiffel: tieni premuto ---------- */
+{
+  const sez = $('#eiffel'), scena = $('.scena', sez), tela = $('canvas', sez), b = $('.tieni', sez), voce = $('.voce', b), pieno = $('.pieno', b); let p = 0, senso = 1;
+  // mezza larghezza della torre a ogni altezza della foto: le etichette si appoggiano al suo profilo
+  const profilo = [[.03, .008], [.12, .02], [.3, .034], [.5, .05], [.64, .088], [.72, .13], [.8, .232]]; const mezza = (y) => { for (let i = 1; i < profilo.length; i++) if (y <= profilo[i][0]) { const [u, v] = [profilo[i - 1], profilo[i]]; return lerp(u[1], v[1], tratto(y, u[0], v[0])); } return .25; };
+  const parti = $$('.parti li', sez).map((el) => ({ el, y: +el.dataset.y, da: +el.dataset.da, w: 0 })); const mis = () => parti.forEach((o) => { o.w = o.el.offsetWidth; }); document.fonts.ready.then(mis); addEventListener('resize', mis);
+  const cant = new Cantiere(tela, 'eiffel', { tinta: '#b3261e',
+    inquadra(t, L, A) {
+      const e = dolce(tratto(t, .1, .95)), st = stretto(); const fondo = st ? A - (L < 500 ? 104 : 120) : A - 22, w1 = st ? Math.min((L - 6) / .466, (fondo - 72 - L * .164 - 110) / .95 * FOTO) : Math.min((A - 48) / .95 * FOTO, L * 1.25), w = w1 * (1 + .13 * Math.sin(Math.PI * e)), cx = st ? .5 : .625; return { x: L * cx - w * .5, y: fondo - .98 * w / FOTO, w };
     },
-    vicino(f) { let best = null, d = 99; for (const [k, b] of bmp) { const e = Math.abs(k - f); if (e < d) { d = e; best = b; } } return best; },
-    punta(f) { qui = Math.round(f); for (let e = 0; e <= raggio; e++) { decodifica(qui + e); if (e) decodifica(qui - e); } for (const [k, b] of bmp) if (Math.abs(k - qui) > raggio + 4) { b.close(); bmp.delete(k); } },
-    ha: (k) => bmp.get(k), libera() { for (const b of bmp.values()) b.close(); bmp.clear(); },
-  };
-  return F;
+    cambia(t, q) {
+      pieno.style.transform = `scaleX(${t})`; const L = scena.clientWidth, st = stretto(); let ultima = null; parti.forEach((o) => { let x = q.x + q.w * (.5 + mezza(o.y)) + (st ? 10 : 20); const su = t >= o.da - .001 && x < L - o.w - 10; o.el.classList.toggle('su', su); if (su) ultima = o; o.el.style.transform = `translate(${x}px, ${q.y + o.y * q.w / FOTO}px) translateY(-50%)`; }); parti.forEach((o) => o.el.classList.toggle('ora', o === ultima && t < .999));
+    },
+  });
+  const scrivi = () => { if (p >= .995) senso = -1; else if (p <= .005) senso = 1; voce.textContent = ridotto ? (senso > 0 ? 'Monta un piano' : 'Smontala') : senso > 0 ? 'Tieni premuto e monta' : 'Tieni premuto e smonta'; };
+  lega('eiffel', cant, (x) => { p = x; scrivi(); });
+  if (ridotto) { $('.prima', sez).textContent = 'Un tocco, un piano. Quando è finita, un altro tocco la smonta.'; b.addEventListener('click', () => { p = senso < 0 ? 0 : Math.min(1, p + 1 / 6); cant.vai(p, true); tac('ferro', p, senso < 0); scena.classList.toggle('fatta', p > .99); scrivi(); }); } else {
+    // tenere premuto fa scorrere la pagina: così costruzione e scorrimento non litigano mai
+    let verso = 0, y = 0, forza = 0; const lim = () => { const r = sez.getBoundingClientRect(), s = r.top + scrollY, h = sez.offsetHeight - innerHeight, [a, z] = daA.eiffel; return [s + h * a * .6, s + h * (z + .015), h * (z - a)]; };
+    const giu = () => { verso = senso; y = scrollY; forza = 0; }, su = () => { verso = 0; };
+    ciclo((dt) => { if (!verso) return; const [i, f, corsa] = lim(); forza = segui(forza, 1, 5, dt); y = clamp(y + verso * forza * corsa / 5.4 * dt, i, f); subito(y); if (y === (verso > 0 ? f : i)) verso = 0; }); premi(b, { giu, su }); b.style.touchAction = 'none';
+    // anche sul modello: fermo = tieni premuto, mosso = lo tiri su o giù
+    let id = null, Y = 0, t = 0, tira = false; tela.style.cursor = 'grab'; tela.addEventListener('contextmenu', (e) => e.preventDefault());
+    tela.addEventListener('pointerdown', (e) => { if (e.button) return; id = e.pointerId; Y = e.clientY; tira = false; if (e.pointerType === 'mouse') { tela.setPointerCapture(id); tela.style.cursor = 'grabbing'; } t = setTimeout(giu, 170); });
+    tela.addEventListener('pointermove', (e) => { if (e.pointerId !== id || e.pointerType !== 'mouse') return; const d = e.clientY - Y; if (!tira && Math.abs(d) < 6) return; if (!tira) { tira = true; clearTimeout(t); su(); y = scrollY; } Y = e.clientY; const [i, f] = lim(); y = clamp(y - d * 3, i, f); subito(y); });
+    const molla = (e) => { if (e.pointerId !== id) return; id = null; clearTimeout(t); su(); tela.style.cursor = 'grab'; }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((k) => tela.addEventListener(k, molla));
+  }
 }
 
-async function avvia() {
-  const lenis = smoothScroll(), P = createPointer(), viaggio = $('#viaggio'), cv = $('#film'), cx = cv.getContext('2d'), FILM = MONUMENTI.map((_, i) => pellicola(i));
-  const st = { g: 0, gv: 0, smonta: 0, i: -1, apre: 0 };
-
-  /* navigazione */
-  const taccheOl = $('#tacche');
-  MONUMENTI.forEach((m, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button" aria-label="${m.nome}">${m.nome}</button>`; li.firstChild.style.setProperty('--mc', m.c); li.firstChild.addEventListener('click', () => vai(i)); taccheOl.append(li); });
-  const tacche = [...taccheOl.children].map((l) => [l, l.firstChild]);
-  const daG = (g) => { const i = Math.min(6, Math.floor(g)); let s = 0; for (let k = 0; k < i; k++) s += PESI[k]; return (s + (g - i) * PESI[i]) / TOT; }, aG = (p) => { let s = p * TOT; for (let k = 0; k < 7; k++) { if (s <= PESI[k] || k === 6) return k + clamp(s / PESI[k]); s -= PESI[k]; } return 7; };
-  const yDi = (g) => viaggio.offsetTop + daG(g) * (viaggio.offsetHeight - innerHeight);
-  const salta = (g) => { if (lenis) lenis.scrollTo(yDi(g), { immediate: true, force: true }); else scrollTo(0, yDi(g)); st.g = st.gv = g; };
-  vai = (i, daZero) => {
-    i = clamp(i, -1, N); const g = i < 0 ? 0 : i === N ? 6.9 : i + 1 + FINITO, d = Math.abs(g - st.g);
-    if (i >= 0 && (daZero || d > 1.5)) salta(Math.max(0, i + 0.9)); // nei salti lunghi si vede sempre il cantiere intero
-    const t = clamp(Math.abs(g - st.g) * 4.6, 1.1, 5);
-    if (lenis) lenis.scrollTo(yDi(g), { duration: t, easing: (x) => (x < 0.5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2), force: true }); else scrollTo({ top: yDi(g), behavior: 'smooth' });
-  };
-  const ora = () => Math.floor(st.g + 0.06) - 1;
-  $('#prima').addEventListener('click', () => vai(ora() - 1));
-  $('#dopo').addEventListener('click', () => { const i = ora(); vai(i >= 0 && st.g - i - 1 < FINITO - 0.05 ? i : i + 1); });
-  $('#su').addEventListener('click', () => { if (lenis) lenis.scrollTo(0, { duration: 1.6 }); else scrollTo(0, 0); });
-
-  /* tieni premuto: il cantiere torna indietro */
-  const bt = $('#smonta'), giu = (v) => { if (bt.classList.contains('giu') === v) return; bt.classList.toggle('giu', v); gsap.to(st, { smonta: v ? 1 : 0, duration: v ? 1.9 : 1.7, ease: 'power1.inOut', overwrite: 'auto' }); };
-  bt.addEventListener('pointerdown', (e) => { bt.setPointerCapture(e.pointerId); giu(true); }); for (const e of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) bt.addEventListener(e, () => giu(false));
-  bt.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); giu(true); } }); bt.addEventListener('keyup', () => giu(false)); bt.addEventListener('contextmenu', (e) => e.preventDefault());
-
-  /* testi: il nome entra lettera per lettera */
-  const T = { titolo: $('#titolo'), dove: $('#dove'), frase: $('#frase'), metri: $('#metri'), fase: $('#fase'), faseT: $('#faseT'), fatti: $('#fatti'), dati: $('#dati') };
-  function testi(i) {
-    if (st.i === i) return; st.i = i; const m = MONUMENTI[i];
-    root.style.setProperty('--c', m.c); root.style.setProperty('--testo', m.testo);
-    T.titolo.setAttribute('aria-label', m.nome); T.titolo.innerHTML = m.nome.split(' ').map((p) => `<span class="p" aria-hidden="true">${[...p].map((l) => `<span class="l">${l}</span>`).join('')}</span>`).join('');
-    gsap.fromTo(T.titolo.querySelectorAll('.l'), { yPercent: 112, rotate: 6 }, { yPercent: 0, rotate: 0, duration: 0.85, ease: 'power4.out', stagger: 0.028 });
-    T.dove.textContent = `${m.luogo}, ${m.anni}`; T.frase.textContent = m.frase; T.dati.innerHTML = m.fatti.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); $('#stato').textContent = `${m.nome}, ${m.luogo}, ${m.metri} metri`;
-  }
-
-  /* apertura: i cinque modelli finiti, ognuno sospeso al suo ritmo */
-  const img = (m) => { const e = new Image(1500, 1200); e.src = foto(m); e.alt = ''; e.decoding = 'async'; return e; };
-  // centro x, terra y (frazioni dello schermo), larghezza (in vw, o in vh se lo schermo è basso), profondità
-  const POSA = { d: [[0.775, 0.885, 0.765, 0.4], [0.17, 0.83, 0.43, 0.9], [0.455, 0.9, 0.42, 1.2], [0.6, 0.66, 0.31, 0.6], [0.35, 0.665, 0.25, 0.5]], m: [[0.67, 0.605, 1.36, 0.4], [0.3, 0.685, 0.68, 1], [0.76, 0.715, 0.6, 1.2], [0.2, 0.505, 0.52, 0.6], [0.24, 0.345, 0.42, 0.5]] };
-  const modelli = MONUMENTI.map((m, i) => { const d = document.createElement('div'); d.className = 'modello'; d.append(img(m)); d.style.zIndex = [1, 4, 5, 2, 2][i]; $('#modelli').append(d); return d; });
-  const fila = MONUMENTI.map((m) => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'pezzo'; d.append(img(m)); p.className = 'targa'; p.style.setProperty('--mc', m.testo); p.innerHTML = `<b>${m.nome}</b><span>${m.metri} m</span>`; $('#fila').append(d, p); return [d, p]; });
-
-  /* misure */
-  let W, H, mob, dpr, posa = []; const Q = [];
-  function misura() {
-    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; mob = W < 761; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); st.firma = '';
-    MONUMENTI.forEach((m, i) => { if (mob) { const l = W * m.mob; Q[i] = { l, x: W / 2, y: i ? H * 0.34 : H * 0.565 - (m.terra - 0.5) * l / RAP - 26 }; } else { const l = Math.min(W * 0.69, (H - 88) * 1.03 * RAP); Q[i] = { l, x: Math.max(W * 0.66, W - W * 0.02 - l / 2), y: (H - 66) / 2 + (i ? 8 : 4) }; } });
-    posa = POSA[mob ? 'm' : 'd'].map(([x, y, l, z], i) => { const w = mob ? l * W : l * Math.min(W, H * 1.75); return { x: x * W - w / 2, y: y * H - (MONUMENTI[i].terra * w) / RAP, l: w, z }; });
-    modelli.forEach((d, i) => { d.style.width = `${posa[i].l}px`; });
-    // fila finale: stessi pixel per metro per tutti
-    const corpi = MONUMENTI.map((m) => m.largo * m.corpo), tot = corpi.reduce((a, b) => a + b, 0), righe = mob ? [[1, 0], [3, 2], [4]] : [[1, 0, 2, 3, 4]];
-    const k = mob ? Math.min((W * 1.0) / 480, H * 0.72 / 700) : Math.min((W * 1.02) / tot, (H * 0.62) / 330);
-    righe.forEach((r, n) => { const larg = r.map((i) => corpi[i] * k * 0.96), s = larg.reduce((a, b) => a + b, 0), terra = mob ? H * [0.5, 0.675, 0.835][n] : Math.min(H * 0.725, H - 190); let x = (W - s) / 2; r.forEach((i, j) => { const [d, p] = fila[i], w = MONUMENTI[i].largo * k, c = x + larg[j] / 2; x += larg[j]; d.style.width = `${w}px`; d.style.left = `${c - w / 2}px`; d.style.top = `${terra - (MONUMENTI[i].terra * w) / RAP}px`; p.style.left = `${c}px`; p.style.top = `${terra + (mob ? 36 : 0.03 * H + (H < 700 ? 34 : 48))}px`; }); });
-  }
-  misura(); addEventListener('resize', () => { misura(); ScrollTrigger.refresh(); });
-
-  /* un fotogramma sulla tela: due fotogrammi vicini si fondono, così il movimento resta continuo */
-  const HD = MONUMENTI.map(() => null);
-  function posaFilm(i, f, dx, dy, sc, op) {
-    const F = FILM[i], q = Q[i], l = q.l * sc, h = l / RAP, x = (q.x + dx - l / 2) * dpr, y = (q.y + dy - h / 2) * dpr, w = l * dpr, a = f >= NF - 1 ? NF - 1 : Math.floor(f / PASSO) * PASSO, b = Math.min(NF - 1, a + PASSO), t = b > a ? (f - a) / (b - a) : 0;
-    F.punta(f); const A = F.ha(a) || F.vicino(f), B = t > 0.02 ? F.ha(b) : null; if (!A) return;
-    cx.globalAlpha = op; cx.drawImage(f > NF - 1.02 && HD[i] ? HD[i] : A, x, y, w, h * dpr); if (B && F.ha(a)) { cx.globalAlpha = op * t; cx.drawImage(B, x, y, w, h * dpr); } cx.globalAlpha = 1;
-  }
-
-  const opa = (el, v) => { const o = v.toFixed(3); if (el._o !== o) { el._o = o; el.style.opacity = o; el.style.visibility = v < 0.004 ? 'hidden' : 'visible'; } };
-  const apre = $('#apre'), scheda = $('#scheda'), insieme = $('#insieme'), h1 = apre.querySelectorAll('.r > span'), par = $('.apre__p');
-  function quadro(t, dt) {
-    st.gv += (st.g - st.gv) * Math.min(1, dt * (isMobile ? 14 : 10)); if (Math.abs(st.g - st.gv) < 0.0003) st.gv = st.g;
-    const g = clamp(st.gv, 0, 7), i = clamp(Math.floor(g) - 1, 0, N - 1), q = g < 1 ? 0 : g >= 6 ? 1 : g - 1 - i;
-    /* apertura */
-    const u = span(g, 0.12, 0.92), via = liscia(u); opa(apre, g < 1 ? 1 : 0);
-    if (g < 1) {
-      modelli.forEach((d, k) => { const p = posa[k], e = st['e' + k] ?? 0, f = 1 - e, on = Math.sin(t * (0.55 + k * 0.09) + k * 1.7), lato = p.x + p.l / 2 < W / 2 ? -1 : 1; d.style.transform = `translate3d(${(p.x + P.sx * 16 * p.z + via * lato * W * (0.55 + p.z * 0.35)).toFixed(1)}px, ${(p.y + on * 7 * p.z + P.sy * 8 * p.z + f * H * 0.5 + via * H * 0.12).toFixed(1)}px, 0) scale(${(1 - via * 0.12).toFixed(4)})`; d.style.opacity = Math.min(1, e * 1.6) * (1 - span(u, 0.55, 0.95)); });
-      h1.forEach((s, k) => { s.style.transform = `translateY(${(-115 * liscia(span(u, k * 0.12, 0.6 + k * 0.12)) + (st.tit ? 0 : 115)).toFixed(2)}%)`; }); par.style.opacity = st.par ? 1 - span(u, 0, 0.35) : 0;
-    }
-    /* cantieri */
-    const m = MONUMENTI[i], c = span(q, 0.05, FINITO - 0.03), f = c * (NF - 1) * (1 - st.smonta), k = i < N - 1 ? liscia(span(q, 0.88, 1)) : 0, entra = i ? 1 : liscia(span(g, 0.28, 0.74)), esce = i === N - 1 ? liscia(span(q, 0.9, 1)) : 0;
-    const op = entra * (1 - esce), firma = [i, f.toFixed(2), k.toFixed(4), entra.toFixed(3), esce.toFixed(3), W, H].join();
-    if (firma !== st.firma || FILM[i].nuovo || FILM[Math.min(N - 1, i + 1)].nuovo) {
-      st.firma = firma; FILM[i].nuovo = FILM[Math.min(N - 1, i + 1)].nuovo = false; cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, cv.width, cv.height);
-      if (op > 0) { const pas = W * (mob ? 1.15 : 0.95); posaFilm(i, f, -pas * k, (1 - entra) * H * 0.35, 1 - 0.1 * k + (1 - entra) * 0.08 - esce * 0.25, op); if (k > 0) { cx.globalCompositeOperation = 'multiply'; posaFilm(i + 1, 0, pas * (1 - k), 0, 0.9 + 0.1 * k, 1); } }
-    }
-    if (st.carico !== i) { st.carico = i; FILM.forEach((F, j) => { if (Math.abs(j - i) > 1) F.libera(); }); FILM[i].carica().then(() => FILM[i + 1]?.carica()); }
-    /* interfaccia */
-    const ii = q > 0.945 && i < N - 1 ? i + 1 : i, v = g < 1 ? span(g, 0.72, 0.9) : g >= 6 ? 0 : 1 - span(q, 0.86, 0.92) + (i < N - 1 ? span(q, 0.945, 0.975) : 0);
-    if (g > 0.72) testi(ii); else st.i = -1; opa(scheda, v);
-    const fatto = ii === i ? c * (1 - st.smonta) : 0, bb = clamp(fatto / 0.7), fin = span(fatto, 0.72, 0.84) , mm = MONUMENTI[ii]; let fs = 0; mm.fasi.forEach(([, a], j) => { if (bb >= a) fs = j; });
-    const metri = QUOTE[mm.id][Math.round(fatto * (NF - 1))]; if (T.metri.textContent !== String(metri)) T.metri.textContent = metri;
-    if (T.faseT.textContent !== mm.fasi[fs][0]) T.faseT.textContent = mm.fasi[fs][0]; T.fase.style.setProperty('--p', bb.toFixed(4)); opa(T.fase, 1 - span(fatto, 0.7, 0.77)); opa(T.fatti, fin); bt.style.setProperty('--k', st.smonta.toFixed(3)); opa(bt, Math.max(span(fatto, 0.72, 0.84), st.smonta > 0 || bt.classList.contains('giu') ? 1 : 0));
-    tacche.forEach(([l, b], j) => { b.style.setProperty('--p', g >= 6 || j < i ? 1 : j === i && g > 1 ? span(q, 0, FINITO).toFixed(4) : 0); l.classList.toggle('on', g > 0.72 && g < 6 && j === ii); });
-    if (st.cop !== g < 0.72) { st.cop = g < 0.72; $('#tappe').classList.toggle('inizio', st.cop); }
-    /* tutti insieme */
-    const z = g - 6; opa(insieme, z > 0 ? 1 : 0); if (z > 0) fila.forEach(([d, p], j) => { const e = liscia(span(z, 0.02 + j * 0.05, 0.4 + j * 0.05)); d.style.transform = `translate3d(0, ${((1 - e) * H * 0.12).toFixed(1)}px, 0)`; d.style.opacity = e; p.style.opacity = span(z, 0.3 + j * 0.05, 0.45 + j * 0.05); });
-  }
-
-  ScrollTrigger.create({ trigger: viaggio, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { st.g = aG(s.progress); }, onRefresh: (s) => { st.g = aG(s.progress); } });
-  ScrollTrigger.create({ trigger: '#elenco', start: 'top 94%', onEnter: () => $('.testa').classList.add('via'), onLeaveBack: () => $('.testa').classList.remove('via') });
-  let vista = true; new IntersectionObserver(([e]) => { vista = e.isIntersecting; }).observe(viaggio);
-
-  await Promise.all([document.fonts.ready, ...modelli.map((d) => d.firstChild.decode().catch(() => {}))]);
-  MONUMENTI.forEach((_, i) => { HD[i] = modelli[i].firstChild; });
-  st.gv = st.g; let t0 = performance.now(); quadro(0, 0.016); root.classList.remove('is-boot'); root.classList.add('is-ready');
-  gsap.ticker.add(() => { const n = performance.now(), dt = Math.min(0.05, (n - t0) / 1000); t0 = n; if (vista && !document.hidden) quadro(n / 1000, dt); });
-  /* entrata: i modelli salgono dal basso, il titolo esce dalla riga */
-  const tl = gsap.timeline(); st.tit = true; gsap.set('#tappe', { opacity: 0 });
-  [0, 2, 1, 3, 4].forEach((k, n) => tl.to(st, { ['e' + k]: 1, duration: 1.5, ease: 'expo.out' }, 0.1 + n * 0.12));
-  tl.from('.apre h1', { yPercent: 18, opacity: 0, duration: 1, ease: 'power3.out' }, 0.15).add(() => { st.par = 1; }, 0.7).from(par, { y: 18, duration: 0.8, ease: 'power3.out' }, 0.7).to('#tappe', { opacity: 1, duration: 0.7, clearProps: 'opacity' }, 0.9);
-  if (st.g > 0.15 || params.has('subito')) tl.progress(1);
-  if (location.hostname === '127.0.0.1') window.__M = { st, salta, FILM };
+/* ---------- 3. Colosseo ---------- */
+{
+  const inquadra = (t, L, A) => { const e = dolce(tratto(t, .2, 1)); if (stretto()) { const w = lerp(L * 1.86, L * 1.36, e); return { x: L * .5 - w * lerp(.507, .5, e), y: A * lerp(.62, .6, e) - w / FOTO * .5, w }; } const w1 = Math.min(L * .96, (A - 150) / .92 * FOTO), w = lerp(Math.min(L * 1.3, A * 1.62), w1, e), h = w / FOTO; return { x: L * .5 - w * lerp(.51, .5, e), y: lerp(A * .55 - h * .53, A - 14 - h * .985, e), w }; };
+  const c = apriStampa($('#colosseo canvas'), 'colosseo', { inquadra, testo: [['Qui va', 'il Colosseo'], { centro: [.507, .475], asseX: [1, -.075], asseY: [.1, .64], corpo: .092, tinta: '#8f5200' }] }); lega('colosseo', c);
 }
+
+/* ---------- 4, 6 ---------- */
+apriTrova(); apriOmini();
+
+/* ---------- 5. Tower Bridge: anche il titolo si congiunge ---------- */
+{
+  const sez = $('#tower'), h = $('h2', sez), [a, b] = $$('span', h); let W = 0, wa = 0, wb = 0, H = 0, lato = 0, sottoTesto = 0, sottoTitolo = 0; const mis = () => { W = h.clientWidth; wa = a.offsetWidth; wb = b.offsetWidth; H = b.offsetHeight; const n = $('.nota', sez); lato = parseFloat(getComputedStyle(n).left) || 20; sottoTesto = n.offsetTop + n.offsetHeight + 14; sottoTitolo = h.offsetTop + H * .98; }; mis(); document.fonts.ready.then(mis); addEventListener('resize', mis);
+  const cant = new Cantiere($('canvas', sez), 'tower', { tinta: '#1d4fb8',
+    inquadra(t, L, A) { const e = dolce(tratto(t, .15, 1)); if (stretto()) { const w = Math.min(lerp(L * 2.6, L * 2.02, e), (A * .92 - sottoTesto) * FOTO / .635); return { x: L * .5 - w * lerp(.38, .507, dolce(tratto(t, 0, .85))), y: A * .92 - w / FOTO * .82, w }; } const terra = Math.max(A * .905, A - 84), w = Math.min(lerp(1.12, 1.03, e) * L, (terra - sottoTitolo) * FOTO / .615), h1 = w / FOTO; return { x: L * .5 - w * lerp(.52, .51, e), y: terra - h1 * .805, w }; },
+    cambia(t) { const g = tratto(t, .5, .72), e = g * g * (3 - 2 * g); if (stretto()) { a.style.transform = `translateX(${lato}px)`; b.style.transform = `translate(${lerp(W - lato - wb, lato, e)}px, ${H * .97}px)`; return; } const spazio = W * .022, tot = wa + wb + spazio; a.style.transform = `translateX(${lerp(lato, (W - tot) / 2, e)}px)`; b.style.transform = `translateX(${lerp(W - lato - wb, (W - tot) / 2 + wa + spazio, e)}px)`; },
+  }); lega('tower', cant);
+}
+
+/* ---------- 7. Taj Mahal: un tocco, un pezzo ---------- */
+{
+  const sez = $('#taj'), scena = $('.scena', sez), b = $('.tocco', sez), N = PEZZI.taj; let i = 0, mano = false, t = null, giu = false;
+  const cant = new Cantiere($('canvas', sez), 'taj', { tinta: '#a8434a', inquadra(t, L, A) { if (stretto()) { const w = Math.min(L * 1.62, (A - 170 - 72 - L * .2) * FOTO); return { x: L * .5 - w * .502, y: A - 178 - w / FOTO * .975, w }; } const h = Math.min((A - 104 - Math.min(214, A * .1 + L * .096)) / .945, L * .56), w = h * FOTO; return { x: L * .5 - w * .502, y: A - 104 - h * .985, w }; } });
+  const stato = () => { cant.vai(i / N, false); scena.classList.toggle('fatta', i === N); b.textContent = i === N ? 'Smontalo' : 'Metti un pezzo'; };
+  const tocca = () => { clearInterval(t); if (i === N || giu) { if (giu) return; giu = true; t = setInterval(() => { i--; if (i <= 0) { i = 0; clearInterval(t); giu = false; } stato(); }, 130); return; } i++; stato(); };
+  b.addEventListener('click', () => { mano = true; tocca(); }); $('canvas', sez).addEventListener('click', () => { mano = true; tocca(); }); $('canvas', sez).style.cursor = 'pointer';
+  quandoVicino(sez, () => cant.carica()); new IntersectionObserver((v) => { if (!v[0].isIntersecting) riposa('taj'); }, { rootMargin: '150% 0px' }).observe(sez);
+  if (ridotto) { i = N; stato(); cant.vai(1, true); } else new IntersectionObserver((v, io) => { if (!v[0].isIntersecting) return; io.disconnect(); setTimeout(() => { if (mano) return; t = setInterval(() => { if (mano || i >= N) { clearInterval(t); return; } i++; stato(); }, 820); }, 500); }, { threshold: .55 }).observe(scena);
+}
+
+/* ---------- 8. Opera House, poi la notte ---------- */
+{
+  const sez = $('#opera'), titolo = $('h2', sez), int = $('.interruttore', sez), quali = $$('.quali button', sez); let notte = false, auto = null, scelto = 'opera'; const NOMI = Object.fromEntries(quali.map((b) => [b.dataset.n, b.textContent]));
+  const inquadra = (t, L, A) => {
+    const e = dolce(tratto(t, .1, 1)), st = stretto(); let q; if (st) { const w = lerp(L * 1.66, L * 1.42, e); q = { x: L * .5 - w * lerp(.46, .49, e), y: A * lerp(.56, .54, e) - w / FOTO * .5, w }; } else { const w = lerp(1.22, 1.0, e) * Math.min(L, A * 1.72), h = w / FOTO; q = { x: L * .5 - Math.max(0, L - A * 1.72) * .25 - w * lerp(.47, .5, e), y: lerp(A * 1.03, A - 6, e) - h * .965, w }; }
+    if (scelto !== 'opera') { const d = { eiffel: st ? [1.95, .5, .52] : [A * .97 * FOTO / L, .5, .5], colosseo: st ? [1.38, .5, .52] : [.86, .5, .52], tower: st ? [1.5, .507, .5] : [1, .51, .52], taj: st ? [1.6, .502, .5] : [.86, .502, .5] }[scelto], w = L * d[0]; q = { x: L * .5 - w * d[1], y: A * (st ? .47 : .53) - w / FOTO * d[2], w }; if (!st) q.y = Math.min(q.y, A * .985 - w / FOTO * ({ eiffel: .985, tower: .86 }[scelto] || .97)); } return q;
+  };
+  const c = apriStampa($('canvas', sez), 'opera', { inquadra, testo: [['Qui va', 'l’Opera House'], { centro: [.42, .545], asseX: [.93, -.345], asseY: [.62, .27], corpo: .074, tinta: '#0b6a5e' }] });
+  const luce = (si, suona) => { if (si === notte) return; notte = si; sez.classList.toggle('buia', si); int.textContent = si ? 'Accendi la luce' : 'Spegni la luce'; int.setAttribute('aria-pressed', si); testa(); c.notte(si); if (suona) clic(); };
+  const scegli = (k) => { scelto = k; quali.forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === k)); titolo.textContent = NOMI[k]; c.mostra(k); };
+  const testa = () => { const r = sez.getBoundingClientRect(); testaNotte(notte && r.top < 50 && r.bottom > 50); }; addEventListener('scroll', testa, { passive: true });
+  int.addEventListener('click', () => luce(!notte, true)); quali.forEach((b) => b.addEventListener('click', () => { scegli(b.dataset.n); tac('ceramica', .4); }));
+  lega('opera', c, (p, x) => { if (ridotto) return; if (p < .985) { luce(false); if (scelto !== 'opera') scegli('opera'); } const ora = x > .72; if (auto !== null && ora !== auto) luce(ora && p > .98, true); auto = ora; });
+  $$('a[data-parte="notte"]').forEach((a) => a.addEventListener('click', (e) => { if (ridotto) { setTimeout(() => luce(true), 300); return; } e.preventDefault(); e.stopPropagation(); const s = sez.getBoundingClientRect().top + scrollY; vaiA(s + (sez.offsetHeight - innerHeight) * .84, { durata: 1.8 }); sez.setAttribute('tabindex', '-1'); sez.focus({ preventScroll: true }); }));
+}
+
+// le basette vuote arrivano presto: con una rete lenta si vede subito da dove si parte
+const anticipa = () => ['eiffel', 'colosseo', 'tower', 'taj', 'opera'].forEach((k) => { new Image().src = `media/monta-${k}/${telefono ? 'p' : 'g'}/000.webp`; });
+
+/* ---------- 9 ---------- */
+{ const dai = apriScala(); if (!ridotto) progresso($('#scala'), (x) => dai(tratto(x, .08, .8))); }
+
+/* ---------- 11. scegli il primo ---------- */
+{
+  const sez = $('#primo'), v = $('.vetrina', sez), bot = $$('.scelta button', sez), nome = $('.scelto', sez), form = $('form', sez), detto = $('#detto'), posta = $('#posta'); const ART = { eiffel: 'la Torre Eiffel', colosseo: 'il Colosseo', tower: 'il Tower Bridge', taj: 'il Taj Mahal', opera: 'l’Opera House' };
+  const INQ = { eiffel: [.29, .71, .02, .985], colosseo: [.08, .93, .05, .985], tower: [.04, .975, .19, .81], taj: [.06, .945, .03, .975], opera: [.03, .975, .06, .97] }; let cant = null, k = 'eiffel', tw = null;
+  const inquadra = (t, L, A) => { const [a, b, c, d] = INQ[k], m = stretto() ? 14 : 0, w = Math.min((L - m) / (b - a), (A - 6) / (d - c) * FOTO), h = w / FOTO; return { x: L * .5 - w * (a + b) / 2, y: A - 4 - h * d, w }; };
+  function mostra(n, subito) {
+    k = n; bot.forEach((b) => { const s = b.dataset.n === n; b.setAttribute('aria-checked', s); b.tabIndex = s ? 0 : -1; if (s) sez.style.setProperty('--c', b.style.getPropertyValue('--c')); }); const lab = $('label', form); lab.innerHTML = `Ti scriviamo quando si può ordinare <span class="scelto">${ART[n]}</span>.`; if (!cant) return;
+    tw?.kill(); cant.seq = sequenza(n); cant.k = n; cant.hd = null; cant.fino = 0; cant._c = null; cant.scatti.k = n; cant.scatti.n = PEZZI[n]; cant.carica(); const mio = n; const o = { p: 0 }; cant.vai(ridotto || subito ? 1 : 0, true); cant.p = cant.meta; cant.ver = -1;
+    if (!ridotto && !subito) cant.seq.pronta.then(() => { if (k === mio) tw = gsap.to(o, { p: 1, duration: 2.3, ease: 'none', delay: .1, onUpdate: () => cant.vai(o.p) }); });
+  }
+  bot.forEach((b, i) => { b.addEventListener('click', () => mostra(b.dataset.n)); b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = bot[(i + d + bot.length) % bot.length]; n.focus(); mostra(n.dataset.n); }); }); mostra('eiffel');
+  quandoVicino(sez, () => { cant = new Cantiere($('canvas', v), 'eiffel', { inquadra }); cant.carica(); if (ridotto) mostra('eiffel', true); else new IntersectionObserver((x, io) => { if (x[0].isIntersecting) { io.disconnect(); mostra(k); } }, { threshold: .35 }).observe(v); }, '60% 0px');
+  form.addEventListener('submit', (e) => { e.preventDefault(); const ok = posta.validity.valid && posta.value; posta.setAttribute('aria-invalid', !ok); detto.textContent = ok ? `Segnato: ${ART[k]}. È una prova, non parte nessuna email.` : 'Manca un indirizzo email scritto per bene.'; if (ok) tac('omino', .6); else posta.focus(); });
+}
+
+avvia([cima.pronta], { tetto: 7000 }).then(() => { cima.nasci(); ScrollTrigger.refresh(); setTimeout(anticipa, 1200); });
+addEventListener('load', () => ScrollTrigger.refresh());

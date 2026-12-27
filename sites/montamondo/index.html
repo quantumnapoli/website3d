@@ -1,74 +1,222 @@
 <!doctype html>
-<html lang="it" class="is-boot">
+<html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Montamondo: scorri e costruisci cinque monumenti</title>
-  <meta name="description" content="Torre Eiffel, Colosseo, Tower Bridge, Taj Mahal e Opera House di Sydney in miniatura: scorri la pagina e li vedi crescere da terra, dalle fondamenta alla cima.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Montamondo, monumenti in miniatura da montare in casa</title>
+  <meta name="description" content="Torre Eiffel, Colosseo, Tower Bridge, Taj Mahal e Opera House in miniatura, da montare in casa. Provali qui: tieni premuto e salgono.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="Montamondo: scorri e costruisci cinque monumenti">
+  <meta property="og:title" content="Montamondo, monumenti in miniatura da montare in casa">
+  <meta property="og:description" content="Tieni premuto e la Torre Eiffel sale, dai quattro piedi fino all’antenna.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 38 30 54 60H42c0-7-4-11-10-11s-10 4-10 11H10l16-30z' fill='%23c5391d'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23fff' d='M0 0h32v32H0z'/><path fill='%23b3261e' d='M14.5 3h3v7h-3z'/><path fill='%231d4fb8' d='M11 11h10v6H11z'/><path fill='%230b6a5e' d='M7 18h18v6H7z'/><path fill='%23111' d='M3 25h26v4H3z'/></svg>">
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body data-no-webgl>
-  <a class="salta" href="#elenco">Vai all’elenco dei monumenti</a>
+<body>
+  <a class="salta" href="#eiffel">Vai al contenuto</a>
+
   <header class="testa">
-    <a class="logo" href="#cima">Montamondo</a>
+    <a href="#cima" class="nome">Montamondo</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#eiffel">Monta</a><a href="#trova">Trova</a><a href="#omini">Nella scatola</a><a href="#opera" data-parte="notte">Di notte</a><a href="#scala">Dal vero</a><a href="#primo">Scegli</a>
+      <button class="suono" type="button" aria-pressed="true">Suono acceso</button>
+    </nav>
   </header>
 
-  <main id="cima">
-    <section class="viaggio" id="viaggio" aria-label="I cinque monumenti">
-      <div class="palco">
-        <canvas id="film" aria-hidden="true"></canvas>
-
-        <div class="apre" id="apre">
-          <h1><span class="r"><span>Scorri e costruisci</span></span> <span class="r"><span>cinque monumenti</span></span></h1>
-          <p class="apre__p">Parigi, Roma, Londra, Agra e Sydney in miniatura. Ogni monumento parte da un terreno vuoto e cresce fino alla cima.</p>
-          <div class="apre__m" id="modelli" aria-hidden="true"></div>
+  <main>
+    <!-- 1. i cinque sul tavolo: si montano da soli, poi scorrendo si smontano -->
+    <section id="cima" class="lunga">
+      <div class="scena">
+        <picture class="sotto" aria-hidden="true">
+          <source media="(max-width:760px),(max-aspect-ratio:21/20)" srcset="media/kvp-vuoto-p.webp">
+          <img src="media/kv-vuoto.webp" alt="">
+        </picture>
+        <picture class="riserva" aria-hidden="true">
+          <source media="(max-width:760px),(max-aspect-ratio:21/20)" srcset="media/kvp-p.webp">
+          <img src="media/kv.webp" alt="" loading="lazy">
+        </picture>
+        <canvas id="tavolo" aria-hidden="true"></canvas>
+        <div class="apertura">
+          <h1>Monumenti in miniatura da montare in casa.</h1>
+          <p>Scendi e li smontiamo. Poi tocca a te.</p>
         </div>
-
-        <div class="scheda" id="scheda">
-          <h2 id="titolo" aria-label="Torre Eiffel"></h2>
-          <p class="dove" id="dove"></p>
-          <p class="metri" aria-hidden="true"><span id="metri">0</span><small>metri</small></p>
-          <div class="sotto">
-            <p class="fase" id="fase"><span id="faseT"></span><i aria-hidden="true"></i></p>
-            <div class="fatti" id="fatti"><p id="frase"></p><dl id="dati"></dl></div>
-          </div>
-          <button class="smonta" id="smonta" type="button"><i aria-hidden="true"></i><span>Tieni premuto per smontarlo</span></button>
-        </div>
-
-        <div class="insieme" id="insieme">
-          <h2>Tutti e cinque, nella stessa scala</h2>
-          <div class="fila" id="fila"></div>
-        </div>
-
-        <nav class="tappe" id="tappe" aria-label="Scegli il monumento">
-          <button class="freccia" id="prima" type="button" aria-label="Monumento precedente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4.5-4.5L3 8l4.5 4.5"/></svg></button>
-          <ol id="tacche"></ol>
-          <button class="freccia" id="dopo" type="button" aria-label="Monumento successivo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg></button>
-        </nav>
-        <p class="sr-only" role="status" id="stato"></p>
+        <p class="tocca-a-te" aria-hidden="true">Adesso montali tu.</p>
+        <ul class="cinque" aria-label="I cinque monumenti">
+          <li><a href="#eiffel" data-k="1">Torre Eiffel</a></li>
+          <li><a href="#colosseo" data-k="2">Colosseo</a></li>
+          <li><a href="#tower" data-k="3">Tower Bridge</a></li>
+          <li><a href="#taj" data-k="4">Taj Mahal</a></li>
+          <li><a href="#opera" data-k="5">Opera House</a></li>
+        </ul>
       </div>
     </section>
 
-    <section class="elenco" id="elenco" aria-labelledby="elT">
-      <h2 id="elT">I cinque monumenti</h2>
-      <div class="elenco__g" id="griglia"></div>
+    <!-- 2. il gesto: tieni premuto e sale -->
+    <section id="eiffel" class="lunga cantiere" style="--c:#b3261e">
+      <div class="scena">
+        <canvas role="img" aria-label="La Torre Eiffel in miniatura che si monta dal basso verso l’alto."></canvas>
+        <div class="blocco">
+          <h2>Torre Eiffel</h2>
+          <div class="cambia">
+            <p class="prima">Tieni premuto e sale. Se molli si ferma, se torni indietro si smonta.</p>
+            <p class="dopo">Quella vera è alta 330&nbsp;metri. L’hanno montata fra il 1887 e il 1889 con 18.038&nbsp;pezzi di&nbsp;ferro.</p>
+          </div>
+          <div class="comandi">
+            <button class="tieni" type="button"><span class="pieno" aria-hidden="true"></span><span class="voce">Tieni premuto e monta</span></button>
+            <button class="suono testo" type="button" aria-pressed="true">Suono acceso</button>
+          </div>
+        </div>
+        <ol class="parti" aria-label="Le parti, dal basso">
+          <li data-y=".835" data-da=".09">Quattro piedi</li>
+          <li data-y=".725" data-da=".25">Archi</li>
+          <li data-y=".645" data-da=".34">Primo piano</li>
+          <li data-y=".495" data-da=".5">Secondo piano</li>
+          <li data-y=".31" data-da=".66">Fusto</li>
+          <li data-y=".13" data-da=".93">Terzo piano</li>
+          <li data-y=".04" data-da=".985">Antenna</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. la basetta stampata: i muri coprono la scritta -->
+    <section id="colosseo" class="lunga cantiere" style="--c:#8f5200">
+      <div class="scena">
+        <canvas role="img" aria-label="Il Colosseo in miniatura che cresce sulla sua basetta, dall’anello di archi fino alle mura alte."></canvas>
+        <h2>Colosseo</h2>
+        <p class="nota prima">Il posto è segnato sulla basetta. Si parte dall’anello di&nbsp;archi.</p>
+        <p class="nota dopo">Quello vero ha 80&nbsp;arcate per piano e misura 188&nbsp;metri per&nbsp;156.</p>
+      </div>
+    </section>
+
+    <!-- 4. da vicino c'è gente: si cerca -->
+    <section id="trova" style="--c:#b3261e">
+      <div class="domanda">
+        <h2 aria-live="polite">Trova il cane</h2>
+        <p class="esito" aria-live="polite">È nella foto qui sotto. Toccalo.</p>
+        <button class="testo salta-foto" type="button">Un’altra foto</button>
+      </div>
+      <div class="lente" tabindex="-1"><div class="lastra"></div></div>
+    </section>
+
+    <!-- 5. il ponte: anche il titolo si congiunge -->
+    <section id="tower" class="lunga cantiere" style="--c:#1d4fb8">
+      <div class="scena">
+        <canvas role="img" aria-label="Il Tower Bridge in miniatura: salgono i piloni, poi la strada, poi le passerelle che li uniscono."></canvas>
+        <h2 aria-label="Tower Bridge"><span class="a" aria-hidden="true">Tower</span><span class="b" aria-hidden="true">Bridge</span></h2>
+        <p class="nota prima">Le due torri salgono da sole. Si tengono quando arrivano le&nbsp;passerelle.</p>
+        <p class="nota dopo">A Londra è aperto dal 1894. È lungo 244&nbsp;metri, le torri sono alte&nbsp;65.</p>
+      </div>
+    </section>
+
+    <!-- 6. i personaggi: si prendono e si spostano -->
+    <section id="omini" style="--c:#1d4fb8">
+      <div class="testo-omini">
+        <h2>Nella scatola ci sono anche loro.</h2>
+        <p>Già dipinti. Prendili e mettili dove&nbsp;vuoi.</p>
+      </div>
+      <div class="piano" aria-label="Personaggi da spostare"></div>
+      <div class="contenuto">
+        <h3>E poi</h3>
+        <ul>
+          <li>la basetta, con le linee dove vanno i pezzi</li>
+          <li>i pezzi in ordine di montaggio, piano per piano</li>
+          <li>gli alberi e le siepi</li>
+          <li>le luci per la notte</li>
+          <li>il libretto con i disegni</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7. un tocco, un pezzo -->
+    <section id="taj" class="cantiere" style="--c:#a8434a">
+      <div class="scena">
+        <canvas role="img" aria-label="Il Taj Mahal in miniatura: ogni tocco aggiunge un pezzo, la cupola arriva alla fine."></canvas>
+        <h2>Taj Mahal</h2>
+        <p class="nota prima">Un tocco, un pezzo. La cupola si posa alla&nbsp;fine.</p>
+        <p class="nota dopo">Quello vero è alto 73&nbsp;metri. Lo hanno costruito fra il 1632 e il&nbsp;1653.</p>
+        <button class="tocco" type="button">Metti un pezzo</button>
+      </div>
+    </section>
+
+    <!-- 8. si monta di giorno, poi si spegne la luce -->
+    <section id="opera" class="lunga cantiere" style="--c:#0b6a5e">
+      <div class="scena">
+        <canvas role="img" aria-label="L’Opera House di Sydney in miniatura, montata di giorno e poi illuminata di notte."></canvas>
+        <h2>Opera House</h2>
+        <p class="nota prima">Il posto dei gusci è disegnato. Scorri e&nbsp;si&nbsp;alzano.</p>
+        <div class="luce">
+          <button class="interruttore" type="button" aria-pressed="false">Spegni la luce</button>
+          <ul class="quali" aria-label="Quale vedere di notte">
+            <li><button type="button" data-n="opera" aria-pressed="true">Opera House</button></li>
+            <li><button type="button" data-n="eiffel" aria-pressed="false">Torre Eiffel</button></li>
+            <li><button type="button" data-n="colosseo" aria-pressed="false">Colosseo</button></li>
+            <li><button type="button" data-n="tower" aria-pressed="false">Tower Bridge</button></li>
+            <li><button type="button" data-n="taj" aria-pressed="false">Taj Mahal</button></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. sulla mensola uguali, dal vero no -->
+    <section id="scala" class="lunga">
+      <div class="scena">
+        <h2><span class="a">Sulla mensola stanno insieme.</span><span class="b">Dal vero sono così.</span></h2>
+        <div class="mensola">
+          <figure data-k="colosseo"><img src="media/colosseo-p.webp" alt="Colosseo" loading="lazy"><figcaption><b>188&nbsp;m</b> Colosseo, lato lungo</figcaption></figure>
+          <figure data-k="taj"><img src="media/taj-p.webp" alt="Taj Mahal" loading="lazy"><figcaption><b>73&nbsp;m</b> Taj Mahal, altezza</figcaption></figure>
+          <figure data-k="eiffel"><picture><source media="(min-width: 761px)" srcset="media/eiffel.webp"><img src="media/eiffel-p.webp" alt="Torre Eiffel" loading="lazy"></picture><figcaption><b>330&nbsp;m</b> Torre Eiffel, altezza</figcaption></figure>
+          <figure data-k="tower"><img src="media/tower-p.webp" alt="Tower Bridge" loading="lazy"><figcaption><b>244&nbsp;m</b> Tower Bridge, lunghezza</figcaption></figure>
+          <figure data-k="opera"><img src="media/opera-p.webp" alt="Opera House" loading="lazy"><figcaption><b>67&nbsp;m</b> Opera House, altezza</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. domande -->
+    <section id="domande">
+      <h2>Prima di aprire la&nbsp;scatola</h2>
+      <div class="risposte">
+        <details name="d" open><summary>Serve la colla?</summary><p>No. I pezzi si incastrano uno sull’altro, a partire dalla basetta.</p></details>
+        <details name="d"><summary>Quale scelgo se non ho mai montato niente?</summary><p>Il Tower Bridge. Le due torri sono uguali, quindi la seconda viene da sola.</p></details>
+        <details name="d"><summary>E se voglio complicarmi la vita?</summary><p>Il Colosseo. Le mura girano tutte in tondo e i muretti dell’arena sono diversi uno dall’altro.</p></details>
+        <details name="d"><summary>Posso smontarlo?</summary><p>Sì, al contrario: dall’ultimo pezzo al primo. Torna nella scatola e lo rifai quando vuoi.</p></details>
+        <details name="d"><summary>I pezzi vanno dipinti?</summary><p>No, arrivano già del loro colore. Anche i personaggi.</p></details>
+      </div>
+    </section>
+
+    <!-- 11. scegli il primo, si monta mentre lo scegli -->
+    <section id="primo">
+      <h2>Quale monti per&nbsp;primo?</h2>
+      <div class="scelta" role="radiogroup" aria-label="Scegli il primo monumento">
+        <button type="button" role="radio" aria-checked="true" data-n="eiffel" style="--c:#b3261e">Torre Eiffel</button>
+        <button type="button" role="radio" aria-checked="false" data-n="colosseo" style="--c:#8f5200">Colosseo</button>
+        <button type="button" role="radio" aria-checked="false" data-n="tower" style="--c:#1d4fb8">Tower Bridge</button>
+        <button type="button" role="radio" aria-checked="false" data-n="taj" style="--c:#a8434a">Taj Mahal</button>
+        <button type="button" role="radio" aria-checked="false" data-n="opera" style="--c:#0b6a5e">Opera House</button>
+      </div>
+      <div class="vetrina"><canvas aria-hidden="true"></canvas></div>
+      <form novalidate>
+        <label for="posta">Ti scriviamo quando la <span class="scelto">Torre Eiffel</span> è pronta.</label>
+        <div class="riga"><input id="posta" name="posta" type="email" autocomplete="email" placeholder="nome@esempio.it" required aria-describedby="detto"><button type="submit">Avvisami</button></div>
+        <p id="detto" role="status"></p>
+      </form>
     </section>
   </main>
 
-  <footer class="piede">
-    <p class="concept-note">Montamondo è un progetto dimostrativo: i modelli sono ricostruzioni semplificate, disegnate e fotografate al computer. Altezze, date e misure sono quelle reali. Nessun legame con gli enti che gestiscono i monumenti.</p>
-    <button type="button" id="su">Ricomincia da Parigi</button>
+  <footer>
+    <div class="fonti">
+      <h2>I numeri sono dei monumenti veri</h2>
+      <p>Torre Eiffel: toureiffel.paris. Colosseo: worldhistory.org e didatticarte.it. Tower Bridge: Wikipedia e pbs.org. Taj Mahal: Wikipedia. Opera House: sydneyoperahouse.com e Wikipedia. Le misure sono arrotondate al metro.</p>
+    </div>
+    <p class="marchio">Montamondo</p>
+    <p class="avvertenza">Montamondo è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.</p>
   </footer>
 </body>
 </html>
