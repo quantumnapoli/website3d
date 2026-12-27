@@ -2,51 +2,174 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rimbombo, la cassa portatile da prato</title>
-  <meta name="description" content="Una cassa portatile arancione in mezzo a un prato vero, in 3D. Tocca l’erba e senti dove arrivano i bassi.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rimbombo, cassa portatile per chi suona all’aperto</title>
+  <meta name="description" content="Cassa portatile arancione con due coni, scocca di legno e una maniglia d’acciaio. La suoni direttamente da questa pagina.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1c7a3a">
-  <meta property="og:title" content="Rimbombo, la cassa portatile da prato">
+  <meta name="theme-color" content="#f0651e">
+  <meta property="og:title" content="Rimbombo, cassa portatile per chi suona all’aperto">
+  <meta property="og:description" content="Tocca un tasto: il cono si muove e l’erba si piega.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%231c7a3a' d='M0 0h32v32H0z'/><rect x='10' y='6' width='12' height='20' rx='4' fill='%23ff6a1f'/></svg>">
-  <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f0651e' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='11' fill='%231b1608'/><circle cx='16' cy='16' r='8' fill='%23f2e7cf'/><circle cx='16' cy='16' r='3' fill='%23c9b48c'/></svg>">
+  <link rel="preload" href="fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/cono-solo.webp" as="image">
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#volume">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#sera">Vai al contenuto</a>
+  <canvas id="palco" aria-hidden="true"></canvas>
+  <canvas id="aria" aria-hidden="true"></canvas>
 
   <header class="testa">
-    <a href="#cima" class="nome">Rimbombo</a>
-    <nav aria-label="Sezioni"><a href="#volume" data-salto="0.6">Volume</a><a href="#dentro" data-salto="1.1">Dentro</a><a href="#avviso">Avvisami</a></nav>
+    <a href="#cima" class="nome" data-tinta>Rimbombo</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci" data-tinta>Menu</button>
+    <nav id="voci" aria-label="Sezioni" data-tinta>
+      <a href="#suono">Suono</a><a href="#dentro">Dentro</a><a href="#comandi">Comandi</a><a href="#spiaggia">Dove</a><a href="#domande">Domande</a><a href="#avviso">Avvisami</a>
+    </nav>
   </header>
 
+  <div class="plancia" role="group" aria-label="Suona la cassa">
+    <div class="suoni">
+      <button type="button" class="tasto" data-voce="0" aria-label="Bum, la cassa"><b>Bum</b><kbd>A</kbd><i class="giro"></i></button>
+      <button type="button" class="tasto" data-voce="1" aria-label="Mmm, il basso, dura finché tieni premuto"><b>Mmm</b><kbd>S</kbd><i class="giro"></i></button>
+      <button type="button" class="tasto" data-voce="2" aria-label="Ciac, le mani"><b>Ciac</b><kbd>D</kbd><i class="giro"></i></button>
+      <button type="button" class="tasto" data-voce="3" aria-label="Tss, il piatto"><b>Tss</b><kbd>F</kbd><i class="giro"></i></button>
+    </div>
+    <div class="servizi">
+      <button type="button" id="registra" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg><span>Registra</span></button>
+      <button type="button" id="ritmo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="va" d="M7 4.5v15l12.5-7.5z"/><path class="sta" d="M6 6h12v12H6z"/></svg><span>Ritmo</span></button>
+      <button type="button" id="zitto" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/><path class="croce" d="M16.5 9.5l5 5m0-5l-5 5"/></svg><span>Zitto</span></button>
+    </div>
+  </div>
+  <p id="voce" class="nascosto" role="status"></p>
+
   <main>
-    <section id="cima" class="s" style="--h:1">
-      <div class="q" data-da="-1" data-a=".3"><h1>La cassa portatile che muove il prato</h1><p class="nota">Tocca l’erba.</p></div>
+    <section id="cima" data-scena="tramonto" data-tono="scuro" style="--alta:150">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/kv-v.webp"><img src="media/kv.webp" alt="" loading="lazy"></picture>
+        <h1>Cassa portatile <br class="largo">per chi suona all’aperto.</h1>
+        <p class="invito">Provala da qui: tocca i tasti, oppure i&nbsp;coni.</p>
+      </div>
     </section>
-    <section id="volume" class="s solo3d" style="--h:2.6">
-      <div class="q" data-da=".98" data-a="1.75"><h2>Alza il volume</h2><div class="gesto"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="60"></div></div>
+
+    <section id="sera" data-scena="notte" data-tono="chiaro" style="--alta:170">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/notte-v.webp"><img src="media/notte.webp" alt="" loading="lazy"></picture>
+        <h2>Di notte si sente di&nbsp;più.</h2>
+        <p>Il traffico smette, il prato resta. La tieni bassa e il suono arriva lo stesso in fondo al&nbsp;campo.</p>
+      </div>
     </section>
-    <section id="dentro" class="s solo3d" style="--h:2.8">
-      <div class="q" data-da="2.2" data-a="2.85"><h2>Tre altoparlanti, smontati per te</h2></div>
+
+    <section id="suono" data-scena="farina" data-tono="chiaro" style="--alta:180">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/cono-fermo-v.webp"><img src="media/cono-fermo.webp" alt="" loading="lazy"></picture>
+        <h2>La farina fa vedere il&nbsp;colpo.</h2>
+        <p>Ne abbiamo versata una manciata sul cono. Premi Bum e guarda dove&nbsp;finisce.</p>
+      </div>
     </section>
-    <section id="ore" class="s solo3d" style="--h:2">
-      <div class="q" data-da="3.05" data-a="3.85"><h2>Dal pomeriggio alla notte</h2></div>
+
+    <section id="cerchi" data-scena="alto" data-tono="chiaro" style="--alta:260">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/prato-alto-v.webp"><img src="media/prato-alto.webp" alt="" loading="lazy"></picture>
+        <h2>I bassi vanno in&nbsp;cerchio.</h2>
+        <p>Gli acuti escono da davanti. I bassi girano attorno alla cassa, quindi chi sta dietro balla lo&nbsp;stesso.</p>
+      </div>
     </section>
-    <section id="avviso" class="s" style="--h:1">
-      <div class="q" data-da="3.92" data-a="9"><h2>Portala fuori</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+
+    <section id="dentro" data-scena="smontata" data-tono="scuro" style="--alta:380">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/aperta-v.webp"><img src="media/aperta.webp" alt="" loading="lazy"></picture>
+        <h2>Quattro viti e&nbsp;si&nbsp;apre.</h2>
+        <ol class="pezzi">
+          <li><button type="button">Coni</button><p>Due, di carta spessa. Attorno hanno un bordo di gomma che li lascia andare avanti e&nbsp;indietro.</p></li>
+          <li><button type="button">Scheda</button><p>Prende un segnale piccolo e lo rende abbastanza forte per un&nbsp;cortile.</p></li>
+          <li><button type="button">Batteria</button><p>Sta in basso, così la cassa non si ribalta. Si stacca da un connettore e si&nbsp;cambia.</p></li>
+          <li><button type="button">Scocca</button><p>Legno, non plastica. Vibra meno per conto suo e il suono resta quello dei&nbsp;coni.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="comandi" data-scena="comandi" data-tono="scuro" style="--alta:190">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/manopole-v.webp"><img src="media/manopole.webp" alt="" loading="lazy"></picture>
+        <div class="testo"><h2>Girale, funzionano.</h2><p>Quello che cambi qui lo senti in tutta la pagina. Più bassi, onde più&nbsp;larghe.</p></div>
+        <div class="manopola" role="slider" tabindex="0" data-v="volume" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><b>Volume</b></div>
+        <div class="manopola" role="slider" tabindex="0" data-v="bassi" aria-label="Bassi" aria-valuemin="0" aria-valuemax="100"><b>Bassi</b></div>
+        <div class="manopola" role="slider" tabindex="0" data-v="eco" aria-label="Eco" aria-valuemin="0" aria-valuemax="100"><b>Eco</b></div>
+      </div>
+    </section>
+
+    <section id="spiaggia" class="posto" data-scena="spiaggia" data-tono="scuro" style="--alta:160">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/spiaggia-v.webp"><img src="media/spiaggia.webp" alt="" loading="lazy"></picture>
+        <h2>In spiaggia</h2>
+        <p>La sabbia si spazzola via. Per la salsedine basta un panno&nbsp;umido.</p>
+      </div>
+    </section>
+
+    <section id="cortile" class="posto" data-scena="cortile" data-tono="chiaro" style="--alta:160">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/cortile-v.webp"><img src="media/cortile.webp" alt="" loading="lazy"></picture>
+        <h2>In cortile</h2>
+        <p>Una sedia di plastica va benissimo. Arriva fino al balcone, dove c’è già chi&nbsp;ascolta.</p>
+      </div>
+    </section>
+
+    <section id="bici" class="posto" data-scena="bici" data-tono="scuro" data-tono-basso="chiaro" style="--alta:160">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/bici-v.webp"><img src="media/bici.webp" alt="" loading="lazy"></picture>
+        <h2>In bici</h2>
+        <p>Due elastici attorno alla maniglia e resta ferma sul portapacchi, anche sullo&nbsp;sterrato.</p>
+      </div>
+    </section>
+
+    <section id="maniglia" data-scena="maniglia" data-tono="chiaro" data-tono-piedi="scuro" style="--alta:130">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/maniglia-v.webp"><img src="media/maniglia.webp" alt="" loading="lazy"></picture>
+        <div class="testo"><h2>La prendi e&nbsp;vai.</h2>
+        <p>Un tubo d’acciaio fissato ai fianchi. Ci entra la mano anche con il&nbsp;guanto.</p></div>
+      </div>
+    </section>
+
+    <section id="domande" data-tono="scuro">
+      <h2>Domande</h2>
+      <button type="button" class="altoparlante" aria-label="Bum, suona il cono"><img src="media/cono-solo.webp" alt="" width="640" height="640" loading="lazy"><img class="membrana" src="media/cono-solo.webp" alt="" width="640" height="640" loading="lazy"></button>
+      <dl>
+        <div><dt>Ci attacco la chitarra?</dt><dd>Sì. Sul fianco c’è uno sportellino nero: sotto trovi l’ingresso per uno strumento o un&nbsp;microfono.</dd></div>
+        <div><dt>E il telefono?</dt><dd>Si collega senza fili. Metti una base dal telefono e ci suoni&nbsp;sopra.</dd></div>
+        <div><dt>Se piove?</dt><dd>Due gocce non le fanno niente. Se viene giù forte mettila al coperto, e asciugala prima di&nbsp;ricaricarla.</dd></div>
+        <div><dt>Quanto dura la batteria?</dt><dd>Una notte, se non la tieni al massimo. Le ore precise le scriviamo quando abbiamo finito di&nbsp;provarla.</dd></div>
+        <div><dt>E i vicini?</dt><dd>Abbassa <a href="#comandi">la seconda manopola</a>. Sono i bassi a passare dai&nbsp;muri.</dd></div>
+      </dl>
+    </section>
+
+    <section id="veglia" data-scena="veglia" data-tono="chiaro" style="--alta:170">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/notte-v.webp"><img src="media/notte.webp" alt="" loading="lazy"></picture>
+        <h2>La carichi il pomeriggio, suona fino al&nbsp;mattino.</h2>
+      </div>
+    </section>
+
+    <section id="avviso" data-scena="alba" data-tono="scuro" style="--alta:100">
+      <div class="strato">
+        <picture class="riserva" hidden><source media="(max-aspect-ratio:21/20)" srcset="media/alba-v.webp"><img src="media/alba.webp" alt="" loading="lazy"></picture>
+        <h2>Ti avvisiamo quando&nbsp;esce.</h2>
+        <form id="modulo" novalidate>
+          <label for="mail">La tua email</label>
+          <div class="riga"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Avvisami</button></div>
+          <p id="esito" role="status"></p>
+        </form>
+        <footer><p>Rimbombo è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.</p></footer>
+      </div>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><style>.attesa body{overflow:auto}#attesa,.plancia{display:none}.riserva{display:block!important}</style></noscript>
 </body>
 </html>

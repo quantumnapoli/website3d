@@ -41,6 +41,8 @@ Pagina: `gsap`, `ScrollTrigger`, `lenis` come script `defer` da `_shared/vendor/
 
 - `Quadro` dipinge **nero** finché le texture non sono arrivate: si vede se si salta subito a una sezione dal menu con una rete lenta. Tieni il canvas invisibile finché `q.pronta` non è risolta e lascia sotto una foto o la tinta giusta. Provalo rallentando la rete.
 
+- **Blocco nero sopra una sezione**: se una sezione con fondo del tutto opaco sale sopra un canvas WebGL fisso o `sticky`, Chromium può ritagliare il canvas dal lato sbagliato e lasciare un rettangolo nero. Rimedio provato: fondo di quella sezione al 99,6% (`rgb(242 231 207 / .996)`). Controlla con scatti a metà di ogni ingresso (`#sezione` meno 40% e 60% dello schermo).
+
 ## Prove (obbligatorie, e ogni schermata va guardata)
 - `NODE_PATH=$(npm root -g) PASSI='#a,#b+0.5' MODI=d timeout 58 node scripts/provino.mjs <cartella> <slug>`: leggi l'intestazione dello script. Un comando per modo (`d`, `m`, `t`, `r`), pochi passi per volta, **al massimo due insieme**: il computer è condiviso.
   Ogni comando deve finire entro un minuto. Usa una cartella nuova per ogni giro, nel tuo spazio temporaneo: niente `rm -rf`.
