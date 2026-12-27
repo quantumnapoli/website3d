@@ -56,7 +56,7 @@ gradini, camera e luce. La versione di Bo-Kaap è nella storia di git, commit `2
 
 | Richiesta | Dove | Come |
 |---|---|---|
-| Palazzi, portoni, balconi, persiane, bassi, vicoli, giardini, cavi | `tools/street.py`, `tools/props.py` | geometria generata in Blender; cornici, infissi, stecche delle persiane, ringhiere e gradini sono modellati, non dipinti |
+| Palazzi, portoni, balconi, persiane, bassi, vicoli, giardini, cavi | `tools/street.py`, `tools/props.py` | geometria generata in Blender; cornici, infissi, stecche delle persiane, ringhiere, gradini e interno dei bassi aperti sono modellati, non dipinti |
 | Vesuvio, città, porto, golfo | `tools/vesuvio.py`, `tools/city.py` | vulcano modellato e reso in panorama, città e porto in geometria, mare nello shader |
 | Intonaci scrostati, muri di tufo | `surface()` in `js/glsl.js` | distacchi, bordi, colature e umidità alla base, calcolati per ogni parete |
 | Asfalto bagnato, pozzanghere, crepe, ghiaia | `tools/textures.py`, `road()` in `js/glsl.js` | mappe normale/rugosità procedurali; la quota dell'acqua decide film umido e pozza |
@@ -73,7 +73,8 @@ Il fotogramma dipende solo dal tempo: la stessa funzione `Ripresa.frame(t, dt)` 
 
 - Computer: parte in **tempo reale**. Durante il caricamento la pagina misura il costo di un fotogramma e adatta la
   risoluzione; se il dispositivo non regge, mostra la stessa ripresa in video.
-- Telefoni e tablet: parte il **video** (`media/ripresa.mp4`), il tempo reale resta a un tocco.
+- Telefoni e tablet: parte il **video**, il tempo reale resta a un tocco. Fino a 940 px di larghezza arriva
+  `media/ripresa-mobile.mp4`, più leggero; su schermi verticali il ritaglio segue il rider nelle curve.
 - Parametri utili: `?reale` forza il tempo reale, `?video` forza il video, `?q=alta|media|leggera` fissa la qualità.
 - Con "riduci movimento" attivo la ripresa resta ferma finché non si preme play.
 
@@ -92,4 +93,19 @@ per il peso: i dati già pronti stanno in `media/geo`, `media/img` e `media/tex`
 
 ## Checklist
 
-In corso: render finale e verifiche.
+- [x] 384 fotogrammi (16 s a 24 al secondo, 1920×1080) renderizzati dalla stessa funzione che disegna la pagina.
+- [x] Controllo automatico su tutti: nessuno mancante o duplicato, luminosità senza salti, nessuna giunta visibile tra i
+      tre processi di render. `scripts/check-video.sh`: un'unica ripresa, nessun taglio.
+- [x] Controllo a occhio: provini dell'intera sequenza (un fotogramma ogni 5-7) e 12 fotogrammi del render definitivo a piena
+      risoluzione, scelti dove ci sono auto, persone, piccioni, pozze e vani. Gli altri li ha esaminati solo il controllo
+      automatico.
+- [x] Difetti trovati e corretti: bassi aperti neri e vuoti (ora arredati e illuminati), spallette di porte e portoni
+      buie, un cuneo nero sulla soglia dei bassi, ruote tagliate dall'inquadratura, persiane annodate, bordi delle pozze a gradini.
+- [x] Pagina provata su computer, telefono verticale e orizzontale, tablet, con movimento ridotto, in tempo reale e con il
+      ripiego automatico sul video: nessun errore. `scripts/test-sites.mjs --only=napoli`: PASS.
+- [ ] **Fluidità in tempo reale su una vera scheda grafica: non misurata.** Le prove sono state fatte senza GPU. La pagina
+      si adatta da sola e in caso passa al video, ma la soglia va verificata su un computer reale.
+
+Limiti noti: niente pali di legno (in questa strada cavi e lampade sono tesi tra le facciate); il cielo HDR è calcolato,
+non fotografico; auto e minibus sono modelli generati e da molto vicino mostrano lamiere un po' ondulate; il tempo reale
+scarica circa 53 MB.

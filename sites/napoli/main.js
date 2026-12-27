@@ -1,7 +1,8 @@
 // Regia della pagina: carica la scena, misura il dispositivo, sceglie la risoluzione e fa partire la ripresa.
 // Se il tempo reale non regge (o manca WebGL2) si vede la stessa ripresa resa fuori linea, in video.
-const $ = (i) => document.getElementById(i), body = document.body, DUR = 16, FILM = 'media/ripresa.mp4', PESO = 52.7e6;
+const $ = (i) => document.getElementById(i), body = document.body, DUR = 16, PESO = 52.8e6;
 const par = new URLSearchParams(location.search), touch = matchMedia('(pointer: coarse)').matches, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FILM = matchMedia('(pointer: coarse) and (max-width: 940px)').matches ? 'media/ripresa-mobile.mp4' : 'media/ripresa.mp4';
 let R = null, modo = 'video', t = 0, ultimo = 0, gira = false, fermo = 0, scala = 1, raf = 0, media = 16, letti = 0;
 const film = $('film'), gl = $('gl'), nota = (s) => { $('nota').textContent = s; };
 
@@ -22,6 +23,14 @@ function video(motivo = '') {
   modo = 'video'; gl.hidden = true; film.hidden = false; if (!film.src) film.src = FILM; $('modo').textContent = 'Torna al tempo reale'; $('modo').hidden = !R && !!motivo && motivo !== 'touch'; if (!R) $('modo').textContent = 'Avvia in tempo reale'; if (motivo && motivo !== 'touch') nota(motivo);
   film.currentTime = t; body.classList.remove('is-loading'); vai(!calmo);
 }
+// schermi diversi dal 16:9: il ritaglio del video segue il rider (posizione orizzontale nel fotogramma, in millesimi, ogni 0,25 s)
+const RIDER = [514,517,520,520,518,515,513,511,510,510,511,511,513,524,539,554,559,553,535,509,477,459,448,445,448,459,476,498,519,540,558,572,581,582,572,559,536,510,487,457,439,426,423,429,442,464,488,514,538,560,574,583,583,577,564,546,528,506,483,467,456,453,457,469,488];
+function ritaglia() {
+  const vis = innerWidth / innerHeight / (16 / 9); if (vis >= 1) { film.style.objectPosition = '50% 28%'; return; }   // schermi piu' larghi: si taglia l'asfalto, non la cima del Vesuvio
+  const q = Math.min(RIDER.length - 1.001, film.currentTime * 4), i = q | 0, f = q - i, [a, b, c, d] = [-1, 0, 1, 2].map(k => RIDER[Math.max(0, Math.min(RIDER.length - 1, i + k))]), x = (b + .5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)))) / 1000 - .018;
+  film.style.objectPosition = (Math.max(0, Math.min(1, (x - vis / 2) / (1 - vis))) * 100).toFixed(2) + '% 50%';
+}
+(function segui() { if (modo === 'video' && !film.hidden && film.readyState) ritaglia(); requestAnimationFrame(segui); })();
 film.addEventListener('timeupdate', () => { if (modo === 'video') { t = film.currentTime; segna(); } }); film.addEventListener('ended', () => { t = DUR; segna(); stato(false); }); film.addEventListener('error', () => nota('Il video non si carica. Ricarica la pagina per riprovare.'));
 
 async function reale(forza = false) {

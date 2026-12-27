@@ -37,10 +37,10 @@ def prisma(mat, poly, c0, c1, tint, aux=0., lati=True):
         P = np.array([[*a, c0], [*b, c0], [*b, c1], [*a, c1]]); B.add(mat, P, np.tile([d[1] / l, -d[0] / l, 0], (4, 1)), [[0, c0], [l, c0], [l, c1], [0, c1]], [[0, 1, 2], [0, 2, 3]], tint, aux)
 
 # ---------- serramenti
-def spalletta(a, b, w, h, d, tint, mat='plaster'):
+def spalletta(a, b, w, h, d, tint, mat='plaster', soglia=0.):
     a1, b1 = a + w, b + h
     for p, U, V in (([a, b, 0], [0, 0, -d], [0, h, 0]), ([a1, b, -d], [0, 0, d], [0, h, 0])): B.grid(mat, p, U, V, 3, 8, tint)      # normali verso il vano
-    B.grid(mat, [a, b, 0], [w, 0, 0], [0, 0, -d], 3, 1, tint); B.grid(mat, [a, b1, -d], [w, 0, 0], [0, 0, d], 3, 1, tint)
+    B.grid(mat, [a, b + soglia, 0], [w, 0, 0], [0, 0, -d], 3, 1, tint); B.grid(mat, [a, b1, -d], [w, 0, 0], [0, 0, d], 3, 1, tint)
 def stanza(a, b, w, h, d, ct, chiuso=.5):
     """Tenda ondulata e stanza buia dietro il vetro."""
     cz = -d - .10; n = 26; s = np.linspace(0, 1, n + 1); m = rng.integers(0, 3)
@@ -247,7 +247,8 @@ def interno(a, b, w, h, d):
     L = np.array([(x0 + x1) / 2 + q.uniform(-.2, .2), b + h - .42, z0 + 1.50]); B.tube('room', [[L[0], y1, L[2]], L + [0, .08, 0]], .006, 5, (.02, .02, .02)); B.lathe('room', [[.02, .10], [.045, .095], [.16, .02], [.165, .01], [.15, .012]], L, 18, srgb('#4d6a5a')); u = np.linspace(-np.pi / 2, np.pi / 2, 7); B.lathe('room', np.c_[.034 * np.cos(u) + 1e-4, .034 * np.sin(u)], L, 12, (1., .86, .62), 2.)
     LUCI.append([*(L @ R + o), q.uniform(.75, 1.1)])
 def saracinesca(a, b, w, h, st, tint, su=0.):
-    d = .16; spalletta(a, b, w, h, d, tint * .9); c = st['ferro']; y0 = b + h * su; n = int((b + h - y0) / .085)
+    d = .16; spalletta(a, b, w, h, d, tint * .9, soglia=.008 if su > .05 else 0.);      # la soglia sta sopra il gradino, non alla stessa quota
+    c = st['ferro']; y0 = b + h * su; n = int((b + h - y0) / .085)
     if su > .05: interno(a, b, w, h, d)
     p = np.array([[0, 0], [.018, .018], [.024, .042], [.018, .066], [0, .084]]); q = np.concatenate([p + [-d + .03, y0 + i * .085] for i in range(n)]); s = np.linspace(a + .02, a + w - .02, 7); X, I = np.meshgrid(s, np.arange(len(q))); P = np.stack([X, q[I, 1], q[I, 0]], -1).reshape(-1, 3); g = np.tile(np.array([-.75, -.4, 0, .4, .75]), n); N = np.stack([0 * X, np.sin(g)[I], np.cos(g)[I]], -1).reshape(-1, 3)
     B.add('iron', P, N, P[:, :2] * .5, gridtris(6, len(q) - 1), c, 1.); B.box('iron', [a, y0 + n * .085 - .012, -d - .02], [a + w, b + h + .004, -d + .075], .004, (4, 1, 1), c * .75); B.box('iron', [a + .02, y0 - .07, -d + .01], [a + w - .02, y0 + .01, -d + .07], .006, (4, 1, 1), c * .8); [B.box('iron', [x, b, -d + .0], [x + .045, b + h, -d + .10], .004, (1, 5, 1), c * .7) for x in (a, a + w - .045)]
