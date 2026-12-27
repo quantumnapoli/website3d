@@ -1525,11 +1525,11 @@
       "name": "SORDINA",
       "sector": "audio",
       "category": "cuffie · concept",
-      "concept": "Cuffie in 3D dello stesso colore dello sfondo. Tieni premuto: la strada tace, la linea del rumore si distende e lo schermo diventa scuro.",
+      "concept": "Cuffie che spengono il rumore. Tieni premuto e la folla, le frasi della gente e il titolo si assottigliano fino a sparire: resta solo chi le porta. Lasci, e tornano tutti.",
       "colors": {
-        "bg": "#ff5630",
-        "fg": "#170a06",
-        "accent": "#1c1512"
+        "bg": "#ff5533",
+        "fg": "#16110f",
+        "accent": "#cdec3a"
       },
       "netlify": "sordina-concept",
       "status": "live",

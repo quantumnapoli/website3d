@@ -2,65 +2,168 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sordina, cuffie che spengono il rumore</title>
-  <meta name="description" content="Cuffie senza fili con cancellazione del rumore. Tieni premuto e senti la differenza, poi scegli il colore.">
+  <meta name="description" content="Cuffie senza fili con cancellazione del rumore. Tieni premuto e la folla sparisce, poi scegli quanto mondo far rientrare.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ff5630">
+  <meta name="theme-color" content="#16110f">
   <meta property="og:title" content="Sordina, cuffie che spengono il rumore">
+  <meta property="og:description" content="Tieni premuto e la folla sparisce. Resta solo lei.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ff5630' d='M0 0h32v32H0z'/><path stroke='%23170a06' stroke-width='3' d='M5 16h22'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ff5533' d='M0 0h32v32H0z'/><path fill='none' stroke='%2316110f' stroke-width='3' stroke-linejoin='round' d='M3 16h11l2-7 3 14 3-11 2 4h5'/></svg>">
   <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#silenzio">Vai al contenuto</a>
-  <div id="fondo" aria-hidden="true"></div><div id="fondo2" aria-hidden="true"></div>
-  <canvas id="onda" aria-hidden="true"></canvas>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <a class="salta" href="#onde">Vai al contenuto</a>
 
   <header class="testa">
     <a href="#cima" class="nome">Sordina</a>
-    <nav aria-label="Sezioni"><a href="#dentro">Dentro</a><a href="#colori">Colori</a><a href="#prova">Prova</a></nav>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#onde">Come funziona</a><a href="#ufficio">Quanto mondo</a><a href="#pezzi">Dentro</a><a href="#colori">Colori</a><a href="#domande">Domande</a><a href="#avviso">Avvisami</a>
+    </nav>
   </header>
 
   <main>
-    <section id="cima" class="s s--cima">
-      <h1 data-t>Cuffie che spengono il rumore</h1>
-      <div class="premi" data-e>
-        <button id="premi" type="button" aria-pressed="false"><i></i><span>Tieni premuto</span></button>
-        <p id="stato" role="status">Con il volume acceso senti la strada sparire.</p>
+    <section id="cima" class="luogo" style="--alta:190" data-tono="bianco" data-quieto="nero">
+      <div class="scena">
+        <picture class="sotto pieno"><source media="(max-aspect-ratio:21/20)" srcset="media/kvp-p.webp 675w, media/kvp.webp 1235w" sizes="100vw"><img src="media/folla.webp" alt="Una donna con cuffie corallo, a occhi chiusi, ferma in mezzo alla folla di un incrocio."></picture>
+        <picture class="sotto vuoto"><source media="(max-aspect-ratio:21/20)" srcset="media/vuotap-p.webp 675w, media/vuotap.webp 1235w" sizes="100vw"><img src="media/vuota.webp" alt=""></picture>
+        <canvas aria-hidden="true"></canvas><div class="presa"></div>
+        <div class="detto pieno">
+          <h1><span class="rg">Cuffie che</span> <span class="rg">spengono</span> <span class="rg">il rumore.</span></h1>
+          <button class="tieni rg" id="tieni" type="button" aria-pressed="false">Tieni premuto</button>
+        </div>
+        <div class="detto vuoto"><p class="t2"><span class="rg">Resta</span> <span class="rg">solo lei.</span></p><p class="lascia"><span class="rg">Lascia<i class="largo">, e tornano tutti</i>.</span></p></div>
       </div>
     </section>
 
-    <section id="silenzio" class="s s--dx">
-      <div><h2 data-t>Il mondo resta fuori</h2><p data-e>Il cuscinetto chiude intorno all’orecchio. Quello che passa, lo cancellano i microfoni.</p></div>
-    </section>
-
-    <section id="dentro" class="s s--dentro">
-      <h2 data-t>Si apre, si ripara</h2>
-      <ul id="nomi" aria-label="Parti delle cuffie"><li data-p="belt">Archetto in tessuto</li><li data-p="left_speaker">Guscio</li><li data-p="left_speaker_filter">Filtro</li><li data-p="left_foam">Cuscinetto</li></ul>
-    </section>
-
-    <section id="colori" class="s s--colori">
-      <h2 id="nomecolore" aria-live="polite">Cielo</h2>
-      <div class="tinte" id="tinte" role="radiogroup" aria-label="Colore delle cuffie"></div>
-    </section>
-
-    <section id="prova" class="s s--prova">
-      <div>
-        <h2 data-t>Provale per trenta giorni</h2>
-        <form id="modulo" novalidate data-e><label for="mail">La tua email</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Prenota</button></div><p id="esito" role="status"></p></form>
+    <section id="metro" class="luogo" style="--alta:290" data-tono="bianco" data-quieto="bianco">
+      <div class="scena">
+        <img class="sotto pieno" src="media/metro.webp" alt="Un uomo con cuffie glicine seduto in un vagone della metropolitana pieno: chi telefona, chi porta una chitarra." loading="lazy">
+        <img class="sotto vuoto" src="media/metro-vuota.webp" alt="" loading="lazy">
+        <canvas aria-hidden="true"></canvas><div class="presa"></div>
+        <div class="detto pieno"><h2><span class="rg">In metro</span> <span class="rg">parlano tutti.</span></h2><p class="fianco"><span class="rg">Una telefonata, una chitarra,</span> <span class="rg">le porte che si chiudono.</span></p></div>
+        <div class="detto vuoto"><p class="t2"><span class="rg">Lui arriva</span> <span class="rg">riposato.</span></p></div>
       </div>
-      <footer>Sordina è un marchio di fantasia. Il modulo è una prova e non invia nulla.</footer>
     </section>
+
+    <section id="onde" class="lime" data-tono="nero">
+      <div class="testo"><h2>Ogni rumore ha il suo&nbsp;contrario.</h2>
+        <p>I microfoni ascoltano il rumore. Le cuffie suonano la stessa onda, capovolta. Quando arrivano insieme all’orecchio fanno&nbsp;zero.</p></div>
+      <div class="banco" id="banco"><canvas aria-hidden="true"></canvas><b class="una">Il rumore</b><b class="due">Le cuffie</b>
+        <div id="contraria" role="slider" tabindex="0" aria-label="Onda delle cuffie: spostala finché annulla il rumore" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+      <p class="esito" id="somma" aria-live="polite">Trascina l’onda rossa finché la riga in basso è&nbsp;piatta.</p>
+    </section>
+
+    <section id="ufficio" class="luogo" style="--alta:360" data-tono="nero" data-quieto="nero">
+      <div class="scena">
+        <img class="sotto pieno" src="media/ufficio-gente.webp" alt="Una donna con cuffie lime lavora al portatile in un ufficio pieno di gente." loading="lazy">
+        <img class="sotto vuoto" src="media/ufficio-vuoto.webp" alt="" loading="lazy">
+        <canvas aria-hidden="true"></canvas><div class="presa"></div>
+        <h2>Quanto <br class="largo">mondo <br>vuoi?</h2>
+        <p class="chi" id="chi" aria-live="polite"></p>
+        <p class="istr">Muovi la riga in basso. I colleghi rientrano uno alla&nbsp;volta.</p>
+      </div>
+    </section>
+
+    <section id="pezzi" class="lunga corallo" style="--alta:430" data-tono="nero">
+      <div class="scena">
+        <img class="sotto" src="media/corallo.webp" alt="Le cuffie Sordina color corallo." loading="lazy">
+        <canvas aria-hidden="true"></canvas>
+        <svg class="filo" aria-hidden="true"><path/><circle r="5"/></svg>
+        <h2>Si aprono e si&nbsp;riparano.</h2>
+        <ol class="nomi">
+          <li><b>Guscio</b><span>Fuori ha i microfoni che ascoltano la&nbsp;strada.</span></li>
+          <li><b>Scheda</b><span>Capovolge l’onda del&nbsp;rumore.</span></li>
+          <li><b>Altoparlante</b><span>Suona insieme la musica e l’onda&nbsp;contraria.</span></li>
+          <li><b>Cuscinetto</b><span>Chiude l’orecchio. Quando si consuma lo&nbsp;cambi.</span></li>
+          <li><b>Archetto</b><span>Un’imbottitura sola, dove la testa&nbsp;appoggia.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="cuscino" class="scena glicine" data-tono="nero">
+      <img class="sotto" src="media/padiglione-glicine.webp" alt="Il cuscinetto delle cuffie visto da vicino: schiuma morbida rivestita di maglia." loading="lazy">
+      <canvas aria-hidden="true"></canvas><div class="presa" role="button" tabindex="0" aria-label="Schiaccia il cuscinetto"></div>
+      <h2>Schiaccialo.</h2>
+      <p>La schiuma prende la forma della testa, poi torna su piano. La maglia lascia passare&nbsp;l’aria.</p>
+    </section>
+
+    <section id="cerniera" class="scena lime" data-tono="nero">
+      <img class="sotto" src="media/cerniera-lime.webp" alt="Il perno d’acciaio che unisce l’archetto al padiglione." loading="lazy">
+      <canvas aria-hidden="true"></canvas>
+      <h2>Si allunga quanto&nbsp;serve.</h2>
+      <p>Un perno per lato. Lo regoli una volta e resta&nbsp;lì.</p>
+    </section>
+
+    <section id="aereo" class="luogo" style="--alta:330" data-tono="bianco" data-quieto="bianco">
+      <div class="scena">
+        <img class="sotto pieno" src="media/aereo.webp" alt="Un uomo con cuffie corallo dorme in un aereo pieno." loading="lazy">
+        <img class="sotto vuoto" src="media/aereo-vuoto.webp" alt="" loading="lazy">
+        <canvas aria-hidden="true"></canvas><div class="presa"></div>
+        <div class="detto pieno"><h2><span class="rg">Uno russa,</span> <span class="rg">una mangia,</span> <span class="rg">uno cerca lo zaino.</span></h2></div>
+        <div class="detto vuoto"><p class="t2"><span class="rg">Lui dorme.</span></p></div>
+      </div>
+    </section>
+
+    <section id="fermo" class="scena silenzio" data-tono="nero">
+      <div><h2>Stai&nbsp;fermo.</h2><p id="regola">Niente mouse, niente tasti, niente scroll. Contiamo quanto&nbsp;dura.</p></div>
+      <p class="conta"><output id="conta" aria-live="off">0</output><span id="unita">secondi</span></p>
+    </section>
+
+    <section id="colori" class="scena" data-tono="nero">
+      <img class="sotto" src="media/corallo.webp" alt="" loading="lazy">
+      <canvas aria-hidden="true"></canvas>
+      <h2 class="solo-voce">Tre colori</h2>
+      <p id="chiporta" aria-live="polite">Le porta lei, all’incrocio.</p>
+      <div class="tinte" role="radiogroup" aria-label="Colore delle cuffie"></div>
+    </section>
+
+    <section id="borsa" class="scena" data-tono="bianco">
+      <picture class="sotto"><source media="(max-width:760px)" srcset="media/borsa-p.webp"><img src="media/borsa.webp" alt="Le cuffie corallo spuntano da una borsa di tela su una panchina, accanto a un libro, le chiavi e una sciarpa." loading="lazy"></picture>
+      <h2>Poi vanno in&nbsp;borsa.</h2>
+      <p>E il mondo riprende da dove l’avevi&nbsp;lasciato.</p>
+    </section>
+
+    <section id="domande" class="silenzio" data-tono="nero">
+      <h2>Domande</h2>
+      <div class="elenco">
+        <details><summary>Cancellano proprio tutto?</summary><p>No. I rumori continui, come un motore, spariscono quasi del tutto. Le voci e i colpi si abbassano molto, ma qualcosa passa.</p></details>
+        <details><summary>E se qualcuno mi parla?</summary><p>Decidi tu quanto mondo far entrare. Con un po’ di trasparenza senti chi hai davanti senza toglierle.</p></details>
+        <details><summary>Le uso anche senza musica?</summary><p>Sì. Le accendi, le metti e basta. Il silenzio funziona da solo.</p></details>
+        <details><summary>Per strada è una buona idea?</summary><p>Quando attraversi lascia rientrare tutto. Il tram è meglio sentirlo.</p></details>
+        <details><summary>I cuscinetti si rovinano?</summary><p>Con gli anni sì, come le suole. Si staccano con le dita e si cambiano.</p></details>
+      </div>
+    </section>
+
+    <section id="avviso" data-tono="nero">
+      <div class="scelte" aria-hidden="true"><picture><source media="(max-aspect-ratio:4/5)" srcset="media/corallo-p.webp"><img src="media/corallo.webp" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-aspect-ratio:4/5)" srcset="media/glicine-p.webp"><img src="media/glicine.webp" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-aspect-ratio:4/5)" srcset="media/lime-p.webp"><img src="media/lime.webp" alt="" loading="lazy" decoding="async"></picture></div>
+      <form id="modulo" novalidate>
+        <h2>Ti scriviamo quando&nbsp;escono.</h2>
+        <div class="tinte piccole" role="radiogroup" aria-label="Colore che preferisci"></div>
+        <p id="esito" role="status"></p>
+        <div class="riga"><label for="mail">La tua email</label><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="tu@posta.it" required aria-describedby="esito"><button type="submit">Avvisami</button></div>
+      </form>
+    </section>
+
+    <!-- la riga: è quello che senti. Resta in fondo allo schermo per tutto il sito e si stira con la mano -->
+    <div id="barra">
+      <canvas id="linea" aria-hidden="true"></canvas>
+      <div id="pista"><div id="pomo" role="slider" tabindex="0" aria-label="Trascina a destra per spegnere il rumore, a sinistra per farlo tornare" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+      <div class="capi"><span>Rumore</span><button id="audio" type="button" aria-pressed="false">Accendi l’audio</button><span>Silenzio</span></div>
+    </div>
   </main>
-  <div id="attesa" aria-hidden="true"><i></i></div>
+  <div id="brusio" aria-hidden="true"></div>
+  <footer data-tono="nero"><p>Sordina è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.</p></footer>
+
+  <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <noscript><style>.attesa body{overflow:auto!important}#attesa,canvas,#barra,.sotto.vuoto,.detto.vuoto,.istr{display:none!important}.nomi li{position:static!important;opacity:1!important}</style></noscript>
 </body>
 </html>
