@@ -1557,11 +1557,11 @@
       "name": "TINTAUNITA",
       "sector": "shoes",
       "category": "sneaker di tela · concept",
-      "concept": "Una sneaker in 3D tinta come tutta la pagina. Trascini la linea in basso e scarpa e sfondo cambiano colore insieme, poi si smonta in cinque pezzi.",
+      "concept": "Sneaker di tela di un colore solo. Scegli una tinta e la vernice sale, copre lo schermo e scende colando: sotto, scarpa, fondo, testi e modulo hanno già il colore nuovo. Oppure prendi la scarpa bianca e la immergi tu.",
       "colors": {
-        "bg": "#ff9ec4",
-        "fg": "#1b0c14",
-        "accent": "#74cfe8"
+        "bg": "#f97ba6",
+        "fg": "#43001c",
+        "accent": "#3fc9c6"
       },
       "netlify": "tintaunita-concept",
       "status": "live",

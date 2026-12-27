@@ -2,35 +2,158 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tintaunita, sneaker di tela di un colore solo</title>
-  <meta name="description" content="Sneaker di tela tinte in un colore solo, dalla suola ai lacci. Trascina e scegli la tua tinta.">
+  <meta name="description" content="Sneaker di tela tinte in un bagno solo: tela, gomma, lacci e cuciture dello stesso colore. Dieci tinte, scegli la tua.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ff9ec4">
-  <meta property="og:title" content="Tintaunita, sneaker di un colore solo">
+  <meta name="theme-color" content="#f77ba5">
+  <meta property="og:title" content="Tintaunita, sneaker di tela di un colore solo">
+  <meta property="og:description" content="Scegli una tinta: cambia la scarpa e cambia tutta la pagina.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ff9ec4' d='M0 0h32v32H0z'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f77ba5' d='M0 0h32v32H0z'/></svg>">
   <link rel="preload" href="fonts/wix-madefor-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#pezzi">Vai al contenuto</a>
-  <div id="fondo" aria-hidden="true"></div>
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <header class="testa"><a href="#cima" class="nome">tintaunita</a></header>
+  <a class="salta" href="#immergi">Vai al contenuto</a>
+  <canvas id="mondo" aria-hidden="true"></canvas>
+
+  <header class="testa">
+    <a href="#cima" class="nome">tintaunita</a>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#immergi">Il bagno</a><a href="#pezzi">I pezzi</a><a href="#scaffale">Le tinte</a><a href="#numero">Il numero</a><a href="#lavaggio">Il lavaggio</a><a href="#avviso">Il tuo paio</a>
+    </nav>
+  </header>
+
   <main>
-    <section class="s" id="cima"><h1 data-t>Sneaker di tela di un colore solo</h1></section>
-    <section class="s s--tela" id="tela"><div><h2 data-t>Anche il filo</h2><p data-e>Tela, cuciture e gomma prendono la stessa tinta.</p></div></section>
-    <section class="s s--pezzi" id="pezzi"><h2 data-t>Cinque pezzi, una tinta</h2><ul id="nomi"><li data-p="laces">Lacci</li><li data-p="tongue">Linguetta</li><li data-p="middle">Tomaia</li><li data-p="insole">Soletta</li><li data-p="outsole">Suola</li></ul></section>
-    <section class="s s--paio" id="paio"><div><h2 data-t>Il tuo paio</h2><form id="modulo" data-e><div class="num" id="num" role="radiogroup" aria-label="Numero"></div><button type="submit">Tingile così</button><p id="esito" role="status">Marchio di fantasia: il modulo non invia nulla.</p></form></div></section>
+    <section id="cima" style="--alta:230">
+      <div class="ferma">
+        <img class="riserva" src="media/kv.webp" alt="" loading="lazy">
+        <h1>Sneaker di tela di un colore solo.</h1>
+        <p class="adesso">Questa è <span data-agg>rosa</span>. Scegli un’altra tinta qui sotto: cambia tutta la&nbsp;pagina.</p>
+      </div>
+    </section>
+
+    <section id="immergi" style="--alta:210">
+      <div class="ferma">
+        <img class="riserva" src="media/vasca-fine.webp" alt="" loading="lazy">
+        <h2 aria-live="polite"><span>Nasce</span> <span>bianca.</span></h2>
+        <div class="istruzioni"><p>Prendila e portala giù nella&nbsp;tinta.</p><button type="button" id="tuffo">Immergila</button></div>
+        <div id="presa" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="pezzi" style="--alta:330">
+      <div class="ferma">
+        <img class="riserva" src="media/paio.webp" alt="" loading="lazy">
+        <h2>Cinque pezzi, un bagno solo.</h2>
+        <ol>
+          <li><h3>Lacci</h3><p>Piatti, di cotone. Il nodo&nbsp;tiene.</p></li>
+          <li><h3>Linguetta</h3><p>Cucita in fondo, non scivola di&nbsp;lato.</p></li>
+          <li><h3>Tomaia</h3><p>La tela, con sei occhielli per&nbsp;parte.</p></li>
+          <li><h3>Soletta</h3><p>Si sfila e si lava da&nbsp;sola.</p></li>
+          <li><h3>Suola</h3><p>Di gomma, cucita tutt’intorno alla&nbsp;tela.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="tela" style="--alta:250">
+      <div class="ferma">
+        <img class="riserva" src="media/tela.webp" alt="" loading="lazy">
+        <div class="detto">
+          <h2>La tinta entra nella tela.</h2>
+          <p>Non è stampata sopra: la scarpa si tinge quando è già cucita. <span class="tocca">Tocca dove è ancora&nbsp;bianca.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="lacci" style="--alta:170">
+      <div class="ferma">
+        <img class="riserva" src="media/lacci.webp" alt="" loading="lazy">
+        <div class="detto">
+          <h2>Anche i lacci.</h2>
+          <p>E gli occhielli, le cuciture, il bordo della suola. Da vicino non trovi un filo di un altro&nbsp;colore.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="passo" style="--alta:260">
+      <div class="ferma">
+        <img class="riserva" src="media/passo.webp" alt="" loading="lazy">
+        <div class="detto">
+          <h2>Da sola si nota.</h2>
+          <p>Con i pantaloni della stessa tinta, di&nbsp;più.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="scaffale">
+      <div class="scaffale-testo"><h2>Dieci tinte.</h2><p>Prendine una dallo&nbsp;scaffale.</p></div>
+      <div class="mobile">
+        <picture><source media="(max-width:760px),(max-aspect-ratio:21/20)" srcset="media/scaffale-m.webp" width="800" height="1970"><img src="media/scaffale.webp" alt="Uno scaffale con dieci scarpe, una per tinta: rosa, rosso, arancio, giallo, verde, acqua, blu, viola, marrone e nero." loading="lazy" width="2000" height="1081"></picture>
+        <div class="celle" role="group" aria-label="Scegli la tinta dallo scaffale"></div>
+      </div>
+    </section>
+
+    <section id="numero" style="--alta:180">
+      <div class="ferma">
+        <img class="riserva" src="media/suola.webp" alt="" loading="lazy">
+        <h2>Che numero porti?</h2>
+        <p>Se stai fra due numeri prendi il più grande: la tela si allarga, non si&nbsp;allunga.</p>
+        <div class="numeri" role="radiogroup" aria-label="Numero"></div>
+      </div>
+    </section>
+
+    <section id="lavaggio" style="--alta:180">
+      <div class="ferma">
+        <img class="riserva" src="media/lavaggio.webp" alt="" loading="lazy">
+        <div class="colonna">
+          <h2>Si lava a mano.</h2>
+          <ol>
+            <li>Sfila lacci e soletta.</li>
+            <li>Acqua fredda e sapone neutro.</li>
+            <li>Una spazzola morbida, senza premere.</li>
+            <li>All’ombra, con dentro un po’ di&nbsp;carta.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="domande">
+      <div class="spazio" aria-hidden="true"></div>
+      <div class="colonna">
+        <h2>Prima di chiedere.</h2>
+        <dl>
+          <div><dt>Stinge?</dt><dd>Al primo lavaggio un po’ sì, come i jeans nuovi. Lavala da sola e poi non ci pensi&nbsp;più.</dd></div>
+          <div><dt>Si può mettere in lavatrice?</dt><dd>Meglio di no. L’acqua calda e la centrifuga scollano la&nbsp;gomma.</dd></div>
+          <div><dt>Se la suola si consuma, sotto è bianca?</dt><dd>No. La gomma è colorata per tutto lo&nbsp;spessore.</dd></div>
+          <div><dt>Posso ritingerla?</dt><dd>Da una tinta chiara a una scura sì. Al contrario&nbsp;no.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="avviso">
+      <form id="modulo" novalidate>
+        <h2>Il tuo paio.</h2>
+        <p><span data-agg data-maiuscola>Rosa</span>, numero <span data-numero>39</span>. Lascia la tua email e ti scriviamo quando&nbsp;esce.</p>
+        <label for="mail">La tua email</label>
+        <input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito">
+        <button type="submit">Avvisami</button>
+        <p id="esito" role="status"></p>
+      </form>
+      <div class="spazio" aria-hidden="true"></div>
+      <footer>Tintaunita è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</footer>
+    </section>
   </main>
-  <div id="tinta" role="slider" tabindex="0" aria-label="Tinta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="nometinta">Rosa</span><i></i></div>
-  <div id="attesa" aria-hidden="true"><i></i></div>
+
+  <div id="tinte" role="group" aria-label="Tinta della scarpa e della pagina"></div>
+  <canvas id="bagno" aria-hidden="true"></canvas>
+  <noscript><style>.attesa body{overflow:auto}.attesa .ferma{visibility:visible;background:var(--base)}#tinte{display:none}#pezzi li{position:static;height:auto;opacity:1}#pezzi ol{padding:42vh var(--bordo) 0}.riserva{display:block!important}canvas{display:none}</style></noscript>
 </body>
 </html>
