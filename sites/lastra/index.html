@@ -2,52 +2,135 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lastra, il telefono visto da dentro</title>
-  <meta name="description" content="Un telefono in vetro e alluminio. Una lama di luce lo attraversa, resta solo il disegno, e si entra dall’obiettivo fino al processore.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lastra, un telefono bello anche dentro</title>
+  <meta name="description" content="Lastra è un telefono di vetro e alluminio che si apre in sei pezzi. Muovi la luce sulla scocca e guarda cosa c’è sotto.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1c3fdb">
-  <meta property="og:title" content="Lastra, il telefono visto da dentro">
+  <meta name="theme-color" content="#00014d">
+  <meta property="og:title" content="Lastra, un telefono bello anche dentro">
+  <meta property="og:description" content="Muovi la luce sul vetro e guarda cosa c’è sotto.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%231c3fdb' d='M0 0h32v32H0z'/><rect x='10' y='5' width='12' height='22' rx='3' fill='none' stroke='%23fff' stroke-width='2.5'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230a22d6' d='M0 0h32v32H0z'/><path stroke='%23fff' stroke-width='3.4' d='M10 26 22.500 6'/></svg>">
   <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
-  <link rel="stylesheet" href="_shared/engine/prodotto/prodotto.css">
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#lama">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <div id="vela" aria-hidden="true"></div>
+  <a class="salta" href="#dentro">Vai al contenuto</a>
+
   <header class="testa">
     <a href="#cima" class="nome">Lastra</a>
-    <nav aria-label="Sezioni"><a href="#lama" data-salto="0.9">Dentro</a><a href="#colori" data-salto="0.5">Colori</a><a href="#avviso">Avvisami</a></nav>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#dentro">Dentro</a><a href="#fotocamera">Fotocamera</a><a href="#schermo">Schermo</a><a href="#riparazione">Riparazione</a><a href="#colori">Colori</a><a href="#avviso" class="fine">Avvisami</a>
+    </nav>
   </header>
 
   <main>
-    <section id="cima" class="s" style="--h:1">
-      <div class="q" data-da="-1" data-a=".3"><h1>Un telefono bello anche dentro</h1><p class="nota">Trascinalo per girarlo.</p></div>
+    <!-- Un solo piano sequenza: il telefono chiuso, i sei pezzi, l'obiettivo, il sensore, la piazza -->
+    <div id="viaggio">
+      <span class="segno" id="cima"></span><span class="segno" id="dentro"></span><span class="segno" id="fotocamera"></span><span class="segno" id="piazza"></span>
+      <div class="scena">
+        <canvas id="tela" aria-hidden="true"></canvas>
+
+        <section class="atto a-cima" data-segno="cima" aria-label="Lastra">
+          <img class="riserva" src="media/dentro.webp" alt="Il telefono Lastra con la scocca trasparente: fotocamere, bobina di rame, scheda e batteria." hidden>
+          <h1 class="q alto">Un telefono bello anche dentro.</h1>
+          <p class="q basso" id="tocca" aria-live="polite"><span>Muovi la luce sul&nbsp;vetro.</span></p>
+          <label class="solo-tasti">Posizione della luce <input id="luce" type="range" min="0" max="100" value="44"></label>
+        </section>
+
+        <section class="atto a-pezzi" data-segno="dentro">
+          <img class="riserva" src="media/strati-aperto.webp" alt="Lastra smontato in sei pezzi, uno dietro l’altro." loading="lazy" hidden>
+          <h2 class="q alto">Si apre in sei&nbsp;pezzi.</h2>
+          <ol class="pezzi">
+            <li><b>Scocca</b><span>Vetro opaco. Non trattiene le&nbsp;impronte.</span></li>
+            <li><b>Bobina</b><span>Appoggi il telefono e si&nbsp;ricarica.</span></li>
+            <li><b>Scheda</b><span>Processore, memoria e fotocamere in un pezzo&nbsp;solo.</span></li>
+            <li><b>Batteria</b><span>È la parte più grande. Si stacca e si&nbsp;cambia.</span></li>
+            <li><b>Telaio</b><span>Alluminio. Tiene dritto tutto il&nbsp;resto.</span></li>
+            <li><b>Schermo</b><span>Se cade e si rompe, cambi solo&nbsp;questo.</span></li>
+          </ol>
+        </section>
+
+        <section class="atto a-lente" data-segno="fotocamera">
+          <img class="riserva" src="media/lenti.webp" alt="L’obiettivo visto da vicino, con i riflessi sulle lenti." loading="lazy" hidden>
+          <h2 class="frase"><span class="q alto">La luce entra da&nbsp;qui,</span> <span class="q mezzo">passa tra le&nbsp;lenti</span> <span class="q basso">e sul sensore diventa una&nbsp;foto.</span></h2>
+        </section>
+
+        <section class="atto a-piazza" data-segno="piazza">
+          <img class="riserva" src="media/piazza-notte.webp" alt="Una piazza di paese di notte: tre lampioni accesi, la fontana, il bar ancora aperto." loading="lazy" hidden>
+          <img class="riserva di-giorno" src="media/piazza-giorno.webp" alt="La stessa piazza a mezzogiorno, con una donna che attraversa e un cane che dorme." loading="lazy" hidden>
+          <h2 class="solo-voce">La stessa piazza, di notte e di giorno</h2>
+          <p class="q ora" aria-hidden="true"><span id="ora">00:00</span></p>
+          <p class="q basso didascalia"><span data-quando="notte">Tre lampioni, nessun flash. Si vedono anche le&nbsp;pietre.</span><span data-quando="alba">La stessa piazza, dallo stesso&nbsp;punto.</span><span data-quando="giorno">Sole a picco. Il cielo resta&nbsp;azzurro.</span></p>
+        </section>
+      </div>
+    </div>
+
+    <section id="bordo" class="scena">
+      <canvas id="filo" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/bordo.webp" alt="" loading="lazy" hidden>
+      <h2 class="alto" data-righe>Un bordo solo, tutto&nbsp;intorno.</h2>
+      <p class="basso">Alluminio satinato. Il tasto sporge quanto basta per trovarlo al&nbsp;buio.</p>
     </section>
-    <section id="lama" class="s solo3d" style="--h:3.4">
-      <div class="q" data-da="1" data-a="1.42"><h2>Vetro e alluminio</h2></div>
-      <div class="q" data-da="1.52" data-a="1.86"><h2>E tutto quello che non vedi</h2></div>
+
+    <section id="schermo">
+      <h2 class="solo-voce">Schermo</h2>
+      <p class="cifra ore" aria-hidden="true"></p>
+      <div class="telefono" id="telefono"></div>
+      <p class="cifra minuti" aria-hidden="true"></p>
+      <p class="nota">L’ora è quella vera. La torcia e la fotocamera&nbsp;funzionano.</p>
     </section>
-    <section id="tunnel" class="s solo3d" style="--h:3.6">
-      <div class="q" data-da="2.62" data-a="2.93"><h2>Ogni foto passa da qui</h2></div>
+
+    <section id="sera" class="scena">
+      <canvas id="viso" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/mano.webp" alt="Una donna guarda il telefono per strada, di sera. La luce dello schermo le arriva sul viso." loading="lazy" hidden>
+      <div class="lato">
+        <h2 data-righe>Di sera basta poca&nbsp;luce.</h2>
+        <label for="lume">Luminosità dello schermo</label>
+        <input id="lume" type="range" min="0" max="100" value="62">
+      </div>
     </section>
-    <section id="colori" class="s solo3d" style="--h:2.2">
-      <div class="q" data-da="3.12" data-a="3.9"><h2 id="nomecolore" aria-live="polite">Cobalto</h2><div class="tinte" id="tinte" role="radiogroup" aria-label="Colore del telefono"></div></div>
+
+    <section id="riparazione">
+      <svg class="banco" viewBox="0 0 2200 1235" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Lastra aperto sul banco di chi ripara, tra cacciaviti e pinzette.">
+        <defs><mask id="faro"><path fill="#fff" d="M0 0h2200v1235H0z"/><path id="buco" fill="#000" d=""/></mask></defs>
+        <image id="foto-banco" width="2200" height="1235" preserveAspectRatio="none"/>
+        <path class="buio" mask="url(#faro)" d="M0 0h2200v1235H0z"/>
+      </svg>
+      <div class="ripara">
+        <h2 data-righe>Si ripara con un&nbsp;cacciavite.</h2>
+        <div class="voci-ripara" id="ripara"></div>
+      </div>
     </section>
-    <section id="avviso" class="s" style="--h:1">
-      <div class="q" data-da="3.95" data-a="9"><h2>Esce in quattro colori</h2><form id="modulo" novalidate><label for="mail">Ti scriviamo quando esce</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form></div>
+
+    <section id="colori" class="scena">
+      <canvas id="tinte" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/kv.webp" alt="" loading="lazy" hidden>
+      <h2 class="alto" data-righe>Quattro colori, scegline&nbsp;uno.</h2>
+      <div class="scala" id="scala" role="radiogroup" aria-label="Colore del telefono"></div>
+    </section>
+
+    <section id="avviso">
+      <form id="modulo" novalidate>
+        <h2 data-righe>Ti avvisiamo quando&nbsp;esce.</h2>
+        <label for="mail">La tua email</label>
+        <div class="riga"><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><i aria-hidden="true"></i></div>
+        <fieldset><legend>Colore</legend><div class="scelte" id="scelte"></div></fieldset>
+        <button type="submit">Avvisami</button>
+        <p id="esito" role="status"></p>
+      </form>
+      <div class="telefono" id="avvisato" aria-hidden="true"></div>
+      <footer><p>Lastra è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia&nbsp;nulla.</p></footer>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><style>.attesa body{overflow:auto!important}#attesa,canvas{display:none!important}.riserva{display:block!important}#viaggio{height:auto!important}#viaggio .scena{position:static!important;height:auto!important}.atto{position:relative!important;height:100vh}.q{opacity:1!important;transform:none!important}</style></noscript>
 </body>
 </html>

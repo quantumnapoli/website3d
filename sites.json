@@ -1589,11 +1589,11 @@
       "name": "LASTRA",
       "sector": "tech",
       "category": "telefono · concept",
-      "concept": "Un telefono in 3D dello stesso blu della pagina. Una lama di luce lo attraversa e lascia solo il disegno, poi si entra dall’obiettivo in un tunnel di circuiti fino al processore.",
+      "concept": "Un telefono bello anche dentro. Muovi una lama di luce sul vetro e la scocca diventa trasparente; poi il telefono si apre in sei pezzi, si entra nell'obiettivo fino al sensore e le celle diventano la foto di una piazza che passa dalla notte a mezzogiorno. Quattro colori tagliati sulla stessa lama.",
       "colors": {
-        "bg": "#1c3fdb",
+        "bg": "#0a1fdc",
         "fg": "#ffffff",
-        "accent": "#6fe0ff"
+        "accent": "#e8483f"
       },
       "siteId": "ff8a8cd9-c097-4427-b839-017d526434d6",
       "url": "https://lastra-concept.netlify.app",

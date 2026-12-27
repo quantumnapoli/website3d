@@ -11,11 +11,11 @@ export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document)
 
 /* studio: x, y, z, larghezza, altezza, forza, 1 = tinta */
 export const LUCI = [[0, 7, 2, 9, 3.2, 9], [-7, 1.5, 3, 1.6, 8, 8], [7, 0, 2.5, 1.1, 9, 6], [0, -7, 2, 10, 5, 1.1, 1], [2.5, 3, 8, 5, 2.4, 1.5], [0, 2, -8, 12, 4, 2]];
-export function creaScena({ fov = 26, luci = LUCI, ombra = 3.6 }) {
+export function creaScena({ fov = 26, luci = LUCI, ombra = 3.6, alfa = false }) {
   const canvas = $('#gl'), tel = matchMedia('(max-width: 760px)').matches;
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: alfa, powerPreference: 'high-performance' });
   r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, 1, 0.02, 60); cam.position.z = 10; scene.background = new THREE.Color();
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, 1, 0.02, 60); cam.position.z = 10; scene.background = alfa ? null : new THREE.Color();
 
   /* studio: strisce nette, così il lucido disegna la forma */
   const studio = (tinta) => { const s = new THREE.Scene(), g = new THREE.PMREMGenerator(r), tc = new THREE.Color(tinta); s.background = tc.clone().multiplyScalar(0.45).addScalar(0.05); for (const [x, y, z, w, h, f, t] of luci) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.material.color.setScalar(f); if (t) m.material.color.copy(tc).multiplyScalar(f); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); } const t = g.fromScene(s, 0.012).texture; g.dispose(); return t; };
@@ -48,7 +48,7 @@ export function creaScena({ fov = 26, luci = LUCI, ombra = 3.6 }) {
   const S = { r, studio(h) { const v = scene.environment; scene.environment = studio(h); v?.dispose(); }, neutro: studio('#8d9096'), scene, cam, sole, U, um, spettro, tel, taglia, get W() { return W; }, get H() { return H; },
     /* x,y in pixel; raggio in frazione d'altezza */
     macchia(x, y, x0, y0, raggio, forza, dt) { um.b.value.set(x / W, 1 - y / H); um.a.value.set(x0 / W, 1 - y0 / H); um.R.value = raggio; um.su.value = forza; um.dt.value = Math.min(dt, 0.05); um.k.value += um.dt.value; um.t.value = A.texture; r.setRenderTarget(B); r.render(sq, oc); r.setRenderTarget(null); [A, B] = [B, A]; U.uM.value = A.texture; } };
-  let t0 = 0, q = 0, lenti = 0; S.ritmo = () => { const t = performance.now(), d = t - t0; t0 = t; if (d > 250) return; q++; if (d > 26) lenti++; if (q >= 50) { if (lenti > 25 && tetto > 1) { tetto = Math.max(1, tetto - 0.35); misura(); } q = lenti = 0; } };
+  let t0 = 0, q = 0, lenti = 0; S.ritmo = () => { const t = performance.now(), d = t - t0; t0 = t; if (d > 250) return; q++; if (d > 26) lenti++; if (q >= 50) { if (lenti > 25) { if (tetto > 1) { tetto = Math.max(1, tetto - 0.35); misura(); } else S.lento?.(); } q = lenti = 0; } };
   return S;
 }
 
