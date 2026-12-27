@@ -1573,11 +1573,11 @@
       "name": "TIMPANO",
       "sector": "audio",
       "category": "auricolari · concept",
-      "concept": "Auricolari in 3D dello stesso colore della pagina. Il guscio si scioglie sotto il dito, una lama di luce lo toglie, gli undici pezzi si separano e si entra dal gommino fino alla membrana.",
+      "concept": "Auricolari con una membrana di rame. Otto pezzi si montano allo scroll, poi trascini una nota e la sabbia sul disco di rame si dispone nella sua figura, calcolata davvero. Quella figura resta incisa sulla custodia, nella tinta che hai scelto.",
       "colors": {
-        "bg": "#06864f",
-        "fg": "#ffffff",
-        "accent": "#f3b877"
+        "bg": "#006a4e",
+        "fg": "#e9fff5",
+        "accent": "#c46a3c"
       },
       "netlify": "timpano-concept",
       "siteId": "39a08283-549d-4024-8dcc-310e0ef43d84",

@@ -2,64 +2,151 @@
 <html lang="it" class="attesa">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Timpano, auricolari senza fili</title>
-  <meta name="description" content="Auricolari senza fili in cinque colori. Passaci sopra il dito: il guscio si scioglie e vedi com’è fatto dentro.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Timpano, auricolari con una membrana di rame</title>
+  <meta name="description" content="Auricolari senza fili con una membrana di rame. Otto pezzi che si montano e si cambiano uno per uno. Suona il rame e guarda il disegno della tua nota.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#06864f">
-  <meta property="og:title" content="Timpano, auricolari senza fili">
+  <meta name="theme-color" content="#005541">
+  <meta property="og:title" content="Timpano, auricolari con una membrana di rame">
+  <meta property="og:description" content="Suona il rame e guarda la sabbia che si mette in ordine.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2306864f' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='3'/></svg>">
-  <link rel="preload" href="fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2300694c' d='M0 0h32v32H0z'/><circle cx='16' cy='16' r='11' fill='%23c4713f'/><path d='M16 5v22M6.5 10.500l19 11M6.500 21.500l19-11' stroke='%23fbe3c4' stroke-width='1.600'/><circle cx='16' cy='16' r='6' fill='none' stroke='%23fbe3c4' stroke-width='1.600'/></svg>">
+  <link rel="preload" href="fonts/mona.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/film/film.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="salta" href="#pezzi">Vai al contenuto</a>
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <div id="vela" aria-hidden="true"></div>
+  <a class="salta" href="#suona">Vai alla nota di rame</a>
 
   <header class="testa">
     <a href="#cima" class="nome">Timpano</a>
-    <nav aria-label="Sezioni"><a href="#pezzi" data-salto="1.5">Pezzi</a><a href="#colori" data-salto=".85">Colori</a><a href="#prenota">Prenota</a></nav>
+    <button class="apri" type="button" aria-expanded="false" aria-controls="voci">Menu</button>
+    <nav id="voci" aria-label="Sezioni">
+      <a href="#suona">Suona</a><a href="#rumore">Rumore</a><a href="#tinte">Tinte</a><a href="#custodia">Custodia</a><a href="#pezzi">Pezzi</a><a href="#domande">Domande</a><a href="#avviso">Avvisami</a>
+    </nav>
   </header>
 
   <main>
-    <section id="cima" class="s">
-      <div class="q" data-da="-1" data-a=".22">
-        <h1>Auricolari belli anche dentro</h1>
-        <p class="nota">Passaci sopra il dito.</p>
+    <section id="cima" class="lunga" data-tono="crema" style="--alta:430">
+      <div class="scena">
+        <canvas id="auricolare" role="img" aria-label="Otto pezzi in fila: guscio, circuito, batteria, bobina, anello, membrana, retina, gommino. Scorrendo entrano uno nell’altro e diventano un auricolare."></canvas>
+        <div class="riserva" hidden><img src="media/pezzi.webp" alt=""></div>
+        <canvas id="filo" aria-hidden="true"></canvas>
+        <h1><span>Auricolari</span> <span>con una membrana</span> <span>di rame</span></h1>
+        <ul class="nomi" aria-hidden="true"><li>Guscio</li><li>Circuito</li><li>Batteria</li><li>Bobina</li><li>Anello</li><li>Membrana</li><li>Retina</li><li>Gommino</li></ul>
+        <p class="piede a">Senza fili. Otto pezzi ciascuno.</p>
+        <p class="piede b">Scorri e si montano.</p>
+        <div class="finito">
+          <h2><span class="r">Otto pezzi,</span><span class="r">uno suona.</span></h2>
+          <p>È la membrana: un velo di rame così sottile che ci si vede attraverso. Gli altri sette servono a farla muovere.</p>
+        </div>
       </div>
     </section>
-    <section id="raggi" class="s">
-      <div class="q" data-da="1.02" data-a="1.62"><h2>Via il guscio</h2></div>
-    </section>
-    <section id="pezzi" class="s">
-      <div class="q q--dx" data-da="2.14" data-a="2.7"><h2>Undici pezzi per orecchio</h2></div>
-      <ol id="nomi" aria-label="Pezzi dell’auricolare"></ol>
-    </section>
-    <section id="suono" class="s">
-      <div class="q" data-da="3.52" data-a="3.84"><h2>Il suono nasce qui</h2></div>
-    </section>
-    <section id="colori" class="s">
-      <div class="q" data-da="4.2" data-a="4.92">
-        <h2 id="nomecolore" aria-live="polite">Smeraldo</h2>
-        <div class="tinte" id="tinte" role="radiogroup" aria-label="Colore degli auricolari"></div>
+
+    <section id="rame" class="lunga" data-tono="crema" style="--alta:560">
+      <span id="suona" class="quota"></span>
+      <div class="scena">
+        <canvas id="disco" aria-hidden="true"></canvas>
+        <div class="passo" data-passo="0">
+          <h2><span class="r">Ne abbiamo fatta</span> <span class="r">una grande.</span></h2>
+          <p>Una membrana di rame larga come un tavolo, con sopra un po’ di sabbia.</p>
+        </div>
+        <div class="passo" data-passo="1">
+          <h2><span class="r">Con una nota</span> <span class="r">si mette in ordine.</span></h2>
+          <p>Dove il rame vibra i granelli saltano. Si fermano solo dove sta fermo anche lui.</p>
+        </div>
+        <div id="leva" role="slider" tabindex="0" aria-label="Nota del disco di rame" aria-valuemin="84" aria-valuemax="2090" aria-valuenow="1394" aria-valuetext="Fa, 1394 hertz, quattro diametri e due cerchi" aria-orientation="horizontal"></div>
+        <div class="gesto">
+          <div class="invito"><h2><span class="r">Fai suonare</span> <span class="r">il rame.</span></h2><p>Trascina la linea. A sinistra le note basse, a destra le alte. Ognuna ha il suo disegno.</p></div>
+          <div class="lettura"><p id="nota"><b>Fa</b><i></i></p><p id="hz">1394 hertz</p><p id="figura">quattro diametri e due cerchi</p></div>
+          <canvas id="corda" aria-hidden="true"></canvas><i id="pomo" aria-hidden="true"></i>
+          <div class="capi"><span aria-hidden="true">basse</span><button type="button" class="parola" data-suono aria-pressed="true">Suono acceso</button><span aria-hidden="true">alte</span></div>
+        </div>
       </div>
     </section>
-    <section id="prenota" class="s">
-      <div class="q" data-da="4.97" data-a="9">
-        <h2>Si ricaricano nella custodia</h2>
-        <form id="modulo" novalidate><label for="mail">Ti scriviamo quando escono</label><div><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required><button type="submit">Avvisami</button></div><p id="esito" role="status"></p></form>
+
+    <section id="bobina" class="scena" data-tono="crema">
+      <img class="foto" src="media/bobina.webp" srcset="media/bobina-p.webp 1200w, media/bobina.webp 2200w" sizes="(max-width:760px) 200vw, 100vw" alt="La bobina: filo di rame arrotolato stretto attorno a un perno nero." loading="lazy" width="2200" height="1235">
+      <canvas id="segnale" aria-hidden="true"></canvas>
+      <h2 class="largo"><span class="r">La musica arriva</span><span class="r">da un filo.</span></h2>
+      <p>La corrente entra nella bobina e la fa andare avanti e indietro. La membrana è attaccata lì, e si muove con lei.</p>
+    </section>
+
+    <section id="rumore" class="lunga" data-tono="crema" style="--alta:470">
+      <div class="scena">
+        <div class="binario">
+          <figure><img src="media/orecchio.webp" srcset="media/orecchio-p.webp 1200w, media/orecchio.webp 2200w" sizes="(max-width:760px) 260vw, 110vw" alt="Un orecchio da vicino, con l’auricolare verde infilato." loading="lazy" width="2200" height="1235" style="--x:78%"></figure>
+          <figure><img src="media/pioggia.webp" srcset="media/pioggia-p.webp 1200w, media/pioggia.webp 2200w" sizes="(max-width:760px) 260vw, 110vw" alt="Un ragazzo alla fermata, di sera, sotto la pioggia, con gli occhi chiusi." loading="lazy" width="2200" height="1235" style="--x:72%"></figure>
+          <figure><img src="media/treno.webp" srcset="media/treno-p.webp 1200w, media/treno.webp 2200w" sizes="(max-width:760px) 260vw, 110vw" alt="Una donna dorme appoggiata al finestrino del treno." loading="lazy" width="2200" height="1235" style="--x:54%"></figure>
+          <figure><img src="media/sonno.webp" srcset="media/sonno-p.webp 1200w, media/sonno.webp 2200w" sizes="(max-width:760px) 260vw, 110vw" alt="Un uomo dorme a letto, con la luce del mattino sul cuscino." loading="lazy" width="2200" height="1235" style="--x:80%"></figure>
+        </div>
+        <canvas id="bordo" aria-hidden="true"></canvas>
+        <div class="posti">
+          <div class="vivo"><h2>Il gommino chiude fuori il resto.</h2><p>Quattro parlano insieme al tavolo accanto.</p></div>
+          <div><h3>Alla fermata</h3><p>Piove, passano le macchine, l’autobus no.</p></div>
+          <div><h3>In treno</h3><p>Ancora tre stazioni e nessuno che ti svegli.</p></div>
+          <div><h3>A letto</h3><p>Di là qualcuno russa.</p></div>
+        </div>
+        <button id="tappa" type="button" aria-describedby="tappa-dice"><i aria-hidden="true"></i><span id="tappa-dice">Tieni premuto e ascolta</span></button>
+        <button type="button" class="parola" data-suono aria-pressed="true">Suono acceso</button>
       </div>
+    </section>
+
+    <section id="tinte" class="scena" data-tono="crema">
+      <canvas id="tinta" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/chiuso.webp" alt="" loading="lazy" hidden>
+      <h2 class="largo"><span class="r">Quattro tinte,</span><span class="r">lo stesso rame.</span></h2>
+      <div class="scale" role="radiogroup" aria-label="Tinta">
+        <button type="button" role="radio" aria-checked="true">Smeraldo</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Corallo</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Notte</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Sabbia</button>
+      </div>
+    </section>
+
+    <section id="custodia" class="scena" data-tono="crema">
+      <canvas id="astuccio" aria-hidden="true"></canvas>
+      <img class="riserva" src="media/custodia-aperta.webp" alt="" loading="lazy" hidden>
+      <h2 class="largo"><span class="r">Si apre</span><span class="r">col pollice.</span></h2>
+      <p>Dentro c’è posto per due. Li appoggi e si caricano, chiudi e restano fermi anche in fondo alla borsa.</p>
+      <button id="coperchio" type="button" class="tasto" aria-pressed="false">Apri</button>
+    </section>
+
+    <section id="pezzi" class="scena" data-tono="crema">
+      <div class="corsa"><img src="media/pezzi-fondo.webp" alt="" loading="lazy" width="912" height="512"></div>
+      <h2 class="largo"><span class="r">Se si rompe un pezzo,</span><span class="r">cambi quello.</span></h2>
+      <div id="presa" aria-hidden="true"></div>
+      <div class="assi" role="tablist" aria-label="Pezzi dell’auricolare"></div>
+      <div class="scheda" role="tabpanel" id="scheda" aria-live="polite"><h3></h3><p></p></div>
+    </section>
+
+    <section id="domande" data-tono="scuro">
+      <h2>Domande</h2>
+      <canvas id="parola" aria-hidden="true"></canvas>
+      <dl>
+        <div><dt>Con che telefono vanno?</dt><dd>Con tutti quelli che hanno il Bluetooth. La prima volta apri la custodia vicino al telefono e aspetti che si trovino.</dd></div>
+        <div><dt>Posso usarne uno solo?</dt><dd>Sì, il destro o il sinistro. L’altro aspetta nella custodia e intanto si carica.</dd></div>
+        <div><dt>Il rame diventa verde?</dt><dd>Fuori, con gli anni, può scurirsi un po’: basta un panno asciutto. Dentro è al chiuso e non cambia.</dd></div>
+        <div><dt>E se piove?</dt><dd>Puoi tenerli. Sotto la doccia no.</dd></div>
+        <div><dt>Mi cadono sempre tutti.</dt><dd>Di solito è il gommino sbagliato. Ce ne sono tre misure nella scatola: parti dalla più piccola e sali.</dd></div>
+      </dl>
+    </section>
+
+    <section id="avviso" data-tono="crema">
+      <canvas id="inciso" role="img" aria-label="La custodia chiusa, con il disegno della tua nota inciso in rame sul coperchio."></canvas>
+      <img class="riserva" src="media/custodia-chiusa.webp" alt="" loading="lazy" hidden>
+      <form id="modulo" novalidate>
+        <h2 class="largo"><span class="r">Ti scriviamo</span> <span class="r">quando escono.</span></h2>
+        <div class="riga"><label for="mail">La tua email</label><input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" required aria-describedby="esito"><button type="submit">Avvisami</button><canvas id="sotto" aria-hidden="true"></canvas></div>
+        <p id="esito" role="status"></p>
+      </form>
+      <div class="tuo"><p><span id="riepilogo">Color smeraldo, con il disegno del Fa inciso sul coperchio.</span></p><p><a href="#suona">Cambia nota</a><a href="#tinte">Cambia tinta</a></p></div>
+      <footer><p>Timpano è un marchio di fantasia. Le immagini sono generate. Il modulo è una prova e non invia nulla.</p></footer>
     </section>
   </main>
+
   <div id="attesa" role="progressbar" aria-label="Caricamento"><i></i></div>
-  <noscript><style>.attesa main,.attesa .testa{visibility:visible!important}.q{position:static!important;opacity:1!important;visibility:visible!important}.s{height:auto!important;padding:30vh 24px 24px}#attesa{display:none}</style></noscript>
+  <noscript><style>.attesa body{overflow:auto}#attesa{display:none}.riserva{display:block!important}canvas{display:none}.largo{font-stretch:125%!important;opacity:1!important}</style></noscript>
 </body>
 </html>
