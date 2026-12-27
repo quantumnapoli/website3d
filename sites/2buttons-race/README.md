@@ -259,6 +259,7 @@ in `main.js`). Sul telefono niente riflessi planari né mosso. Gli shader dei mo
 ricompila niente. Fotogramma tipico in gara: 500-850 draw call, 1,2-2,5 milioni di triangoli contando tutti i passaggi.
 
 Per ricreare il motore delle particelle: `tools/2buttons-race/rust/build.sh`.
+Trailer: `tools/2buttons-race/trailer-riprese.js` (una ripresa per volta, fotogrammi in cartelle s1…s5), poi `trailer.sh`.
 Copertina: `python tools/2buttons-race/blender/keyart.py mustang-senza-draco.glb uscita.png` (bpy da pip non legge Draco: il GLB
 va prima decompresso, per esempio con gltf-transform).
 

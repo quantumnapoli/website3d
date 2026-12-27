@@ -160,19 +160,21 @@ export function createTilt() {
 // ---------------------------------------------------------------------------------------------
 export function createAdaptive(renderer, { min = 0.6, max = 1.5, steps = 3, onStep = () => {} } = {}) {
   // sotto la risoluzione minima si tolgono gli effetti, un gradino alla volta (onStep); non si torna indietro da soli
-  let step = 0, acc = 0, n = 0, ratio = Math.min(max, window.devicePixelRatio || 1), cool = 0;
+  let step = 0, bad = 0, acc = 0, n = 0, ratio = Math.min(max, window.devicePixelRatio || 1), cool = 0;
   return {
     get ratio() { return ratio; },
     /** qualità dalle impostazioni: limiti della risoluzione di rendering */
     get step() { return step; },
     setRange(lo, hi) { step = 0; min = lo; max = hi; ratio = Math.min(max, Math.max(min, ratio)); renderer.setPixelRatio(ratio); },
     frame(dtReal) {
-      if (dtReal > 0.25) return;   // scheda in secondo piano o caricamento
+      // un fotogramma lunghissimo è la scheda in secondo piano o un caricamento; sei di fila sono una scheda video in affanno
+      if (dtReal > 0.25) { if (++bad < 6) return; dtReal = 0.25; } else bad = 0;
       acc += dtReal; n++; cool -= dtReal;
       if (acc < 2) return;
       const avg = acc / n; acc = 0; n = 0;
       if (cool > 0) return;
       let r = ratio;
+      if (avg > 1 / 20 && step < steps) { step++; r = Math.max(min, ratio - 0.4); onStep(step); if (r !== ratio) { ratio = r; renderer.setPixelRatio(r); } cool = 1.5; return; }
       if (avg > 1 / 40 && ratio > min) r = Math.max(min, ratio - 0.2);
       else if (avg < 1 / 58 && ratio < Math.min(max, window.devicePixelRatio || 1)) r = Math.min(max, ratio + 0.1);
       else if (avg > 1 / 40 && step < steps) { step++; cool = 2.5; onStep(step); return; }
