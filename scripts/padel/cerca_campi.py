@@ -4,7 +4,7 @@
 Fasi:
   1. OpenStreetMap (Overpass): tutti gli elementi con sport=padel in Italia.
   2. Raggruppamento dei campi vicini in un unico circolo.
-  3. Comune, provincia e regione dai confini amministrativi (Overpass, a blocchi).
+  3. Comune, provincia e regione dalla località GeoNames più vicina (stima, in locale).
   4. Email dal sito web del circolo (home e pagine contatti, robots.txt rispettato).
   5. Export in CSV e, se c'è openpyxl, in Excel.
 
@@ -13,7 +13,7 @@ Uso:
   python3 scripts/padel/cerca_campi.py --limite 30     # prova veloce
   python3 scripts/padel/cerca_campi.py --extra miei.csv  # aggiunge circoli da un CSV
 
-Le risposte di Overpass restano in cache: rilanciando si riprende.
+I dati scaricati restano in cache nella cartella di output.
 """
 import argparse
 import csv
@@ -43,9 +43,20 @@ area["ISO3166-1"="IT"][admin_level=2]->.it;
 nwr["sport"~"(^|;) *padel *(;|$)"](area.it);
 out center tags;
 """
+GEONAMES = "https://cdn.jsdelivr.net/npm/cities.json@1"
+REGIONI = {
+    "01": "Abruzzo", "02": "Basilicata", "03": "Calabria", "04": "Campania", "05": "Emilia-Romagna",
+    "06": "Friuli-Venezia Giulia", "07": "Lazio", "08": "Liguria", "09": "Lombardia", "10": "Marche",
+    "11": "Molise", "12": "Piemonte", "13": "Puglia", "14": "Sardegna", "15": "Sicilia",
+    "16": "Toscana", "17": "Trentino-Alto Adige", "18": "Umbria", "19": "Valle d'Aosta", "20": "Veneto",
+}
+NOMI_PROVINCE = {
+    "Roma Capitale": "Roma", "Province of Florence": "Firenze",
+    "autonoma di Trento": "Trento", "autonoma di Bolzano": "Bolzano",
+}
 COLONNE = [
     "regione", "provincia", "comune", "nome", "indirizzo", "cap", "campi_mappati",
-    "email", "altre_email", "pec", "telefono", "sito", "social",
+    "localita", "email", "altre_email", "pec", "telefono", "sito", "social",
     "lat", "lon", "fonte", "consenso", "data_invio", "note",
 ]
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}")
@@ -168,34 +179,30 @@ def chiedi_overpass(query):
     return None
 
 
-def completa_localita(circoli, cache, blocco=20):
-    """Comune, provincia e regione dai confini amministrativi che contengono il punto."""
-    memoria = json.loads(cache.read_text()) if cache.exists() else {}
-    chiave = lambda c: f"{c['lat']:.4f},{c['lon']:.4f}"
-    mancanti = sorted({chiave(c) for c in circoli} - memoria.keys())
-    for inizio in range(0, len(mancanti), blocco):
-        parte = mancanti[inizio:inizio + blocco]
-        query = "[out:json][timeout:300];" + "".join(
-            f'make punto i={i}; out; is_in({punto})->.a; '
-            'area.a["boundary"="administrative"]["admin_level"~"^(4|6|8)$"]; out tags;'
-            for i, punto in enumerate(parte))
-        dati = chiedi_overpass(query)
-        if dati is None:
-            print("  Località incomplete: rilancia lo script per riprendere.", file=sys.stderr)
-            break
-        for elemento in dati["elements"]:
-            if elemento["type"] == "punto":
-                punto = memoria[parte[int(elemento["tags"]["i"])]] = {}
-            else:
-                punto[elemento["tags"]["admin_level"]] = elemento["tags"].get("name", "")
-        cache.write_text(json.dumps(memoria))
-        print(f"  località {inizio + len(parte)}/{len(mancanti)}")
-        time.sleep(3)
+def carica_localita(cartella):
+    """Località italiane di GeoNames (pacchetto npm cities.json, licenza CC BY 4.0)."""
+    tabelle = {}
+    for nome in ("cities", "admin2"):
+        copia = cartella / f"geo_{nome}.json"
+        if not copia.exists():
+            copia.write_bytes(scarica(f"{GEONAMES}/{nome}.json", timeout=120, massimo=60_000_000)[0])
+        tabelle[nome] = json.loads(copia.read_text(encoding="utf-8"))
+    province = {v["code"]: re.sub(r"^(Provincia( Autonoma)?|Citt[aà] [Mm]etropolitana|Libero [Cc]onsorzio [Cc]omunale)( di| del| della| dell')? ?", "", v["name"])
+                for v in tabelle["admin2"] if v["code"].startswith("IT.")}
+    luoghi = [{**v, "lat": float(v["lat"]), "lon": float(v["lng"])}
+              for v in tabelle["cities"] if v["country"] == "IT"]
+    return luoghi, province
+
+
+def completa_localita(circoli, luoghi, province):
+    """Assegna la località abitata più vicina: il comune è indicativo vicino ai confini."""
     for circolo in circoli:
-        confini = memoria.get(chiave(circolo), {})
-        circolo["comune"] = confini.get("8") or circolo["comune"]
-        circolo["provincia"] = confini.get("6", "")
-        circolo["regione"] = confini.get("4", "")
+        vicino = min(luoghi, key=lambda luogo: metri(circolo, luogo))
+        circolo["localita"] = "da OpenStreetMap" if circolo["comune"] else "stimata"
+        circolo["comune"] = circolo["comune"] or vicino["name"]
+        provincia = province.get(f"IT.{vicino['admin1']}.{vicino['admin2']}", vicino["admin2"])
+        circolo["provincia"] = NOMI_PROVINCE.get(provincia, provincia)
+        circolo["regione"] = REGIONI.get(vicino["admin1"], "")
 
 
 # ---------------------------------------------------------------- email
@@ -342,7 +349,7 @@ def main():
     print(f"  {len(elementi)} elementi, {len(circoli)} circoli")
 
     print("2/4 Comuni e province...")
-    completa_localita(circoli, args.output / "cache_confini.json")
+    completa_localita(circoli, *carica_localita(args.output))
 
     if args.extra:
         noti = {(c["nome"].lower(), c.get("comune", "").lower()) for c in circoli}
