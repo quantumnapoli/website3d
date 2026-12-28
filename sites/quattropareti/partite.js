@@ -278,7 +278,7 @@ export function partite({ lenis }) {
       if (tipo === 'iscrizione') { await chiama('POST', 'iscrizione', { ...v, consenso: !!v.consenso, foto }); return dopoAccesso(); }
       if (tipo === 'accesso') { await chiama('POST', 'accesso', v); return dopoAccesso(); }
       if (tipo === 'profilo') { ricevi(await chiama('PUT', 'io', { ...v, foto })); return dico('Profilo salvato.', true); }
-      if (tipo === 'cancella') { await spegniPush(); await chiama('DELETE', 'io', v); dlg.close(); mioLivello = false; await aggiorna(); }
+      if (tipo === 'cancella') { await chiama('DELETE', 'io', v); await spegniPush(); dlg.close(); mioLivello = false; await aggiorna(); }
     });
   });
 
