@@ -1,31 +1,10 @@
-// Le sezioni del club: prenotazione, lezioni, tabellone dei tornei, foto che si ricompone, contatti.
+// Le sezioni del club: partite (in partite.js), lezioni, tabellone dei tornei, foto che si ricompone, contatti.
 import { CORSI } from './dati.js';
+import { partite } from './partite.js';
 const $ = (s) => document.querySelector(s);
 
-export function sezioni({ gsap, ScrollTrigger, fermo }) {
-  prenota(gsap, fermo); lezioni(gsap, fermo); tornei(ScrollTrigger, fermo); club(gsap, ScrollTrigger, fermo); contatti(gsap, fermo);
-}
-
-/* ---------- prenotazione dimostrativa: calendario inventato ma stabile, giorni veri a partire da oggi */
-function prenota(gsap, fermo) {
-  const oggi = new Date(), G = Array.from({ length: 7 }, (_, i) => new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i + 1)), breve = new Intl.DateTimeFormat('it-IT', { weekday: 'short' }), lungo = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
-  const S = { g: 0, c: 1, o: null, d: 90 }, ORE = Array.from({ length: 15 }, (_, i) => 8 + i);
-  const caso = (g, c, o) => { const n = Math.sin((G[g].getDate() * 12.99 + c * 78.2 + o * 37.7) * 1.31) * 43758.5; return n - Math.floor(n) < (o >= 18 && o < 21 ? 0.5 : 0.24); };
-  const opz = (nome, v, ck, html, ex = '') => `<label><input type="radio" name="${nome}" value="${v}"${ck ? ' checked' : ''}${ex}>${html}</label>`;
-  $('#giorni').innerHTML = G.map((d, i) => opz('giorno', i, !i, `<span>${breve.format(d)}</span><b>${d.getDate()}</b>`, ` aria-label="${lungo.format(d)}"`)).join('');
-  $('#campi').innerHTML = [1, 2, 3].map((c) => opz('campo', c, c === 1, `<span class="vista"><img src="media/alto-giorno.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async"><img class="notte" src="media/alto-notte.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async"></span><span>Campo ${c}</span>`)).join('');
-  const conto = $('#conto'), sez = $('#prenota'), big = $('#biglietto'), ora = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-  const frase = () => `Campo ${S.c}, ${lungo.format(G[S.g])}, dalle ${ora(S.o * 60)} alle ${ora(S.o * 60 + S.d)}`;
-  function ore() {
-    if (S.o === null || caso(S.g, S.c, S.o)) S.o = ORE.find((o) => o >= (S.o ?? 17) && !caso(S.g, S.c, o)) ?? ORE.find((o) => !caso(S.g, S.c, o));
-    const attivo = document.activeElement?.name === 'ora' ? S.o : null;
-    $('#ore').innerHTML = ORE.map((o) => opz('ora', o, o === S.o, `<span>${o}:00</span>`, caso(S.g, S.c, o) ? ' disabled' : '')).join('');
-    if (attivo !== null) $(`#ore input[value="${attivo}"]`)?.focus();
-  }
-  function aggiorna() { sez.classList.toggle('sera', S.o >= 18); conto.textContent = frase(); big.hidden = true; }
-  $('#modulo').addEventListener('change', ({ target: t }) => { const v = +t.value; if (t.name === 'giorno') { S.g = v; ore(); } if (t.name === 'campo') { S.c = v; ore(); } if (t.name === 'ora') S.o = v; if (t.name === 'durata') S.d = v; aggiorna(); });
-  $('#modulo').addEventListener('submit', (e) => { e.preventDefault(); big.innerHTML = `<b>${frase()}</b>Prenotazione di prova riuscita. In un sito vero qui riceveresti la conferma; adesso non è stato inviato niente.`; big.hidden = false; big.focus({ preventScroll: true }); if (!fermo) gsap.fromTo(big, { y: 26, scale: 0.97, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.5)' }); big.scrollIntoView({ block: 'nearest', behavior: fermo ? 'auto' : 'smooth' }); });
-  ore(); aggiorna();
+export function sezioni({ gsap, ScrollTrigger, fermo, lenis }) {
+  partite({ lenis }); lezioni(gsap, fermo); tornei(ScrollTrigger, fermo); club(gsap, ScrollTrigger, fermo); contatti(gsap, fermo);
 }
 
 /* ---------- lezioni */

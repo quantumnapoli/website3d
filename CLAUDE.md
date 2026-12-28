@@ -55,6 +55,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   fotogrammi comandati da scroll o trascinamento), gesti, scroll. Un `Quadro` resta nascosto finché le sue foto non sono
   arrivate: sotto deve esserci il colore della sezione.
 - `scripts/provino.mjs` (schermate a vari punti, computer, tablet, telefono e movimento ridotto) e `scripts/griglia.py` (le unisce in un foglio).
+- `scripts/server-funzioni.mjs <slug>`: serve in locale un sito con funzioni Netlify e archivio Blobs di prova (finora solo `quattropareti`, le partite a quattro).
 - `scripts/salti.cjs`: con rete lenta salta a ogni voce del menu e segnala le schermate nere.
 - `scripts/pacchetto.py`: prepara la cartella da pubblicare lasciando fuori i file non usati.
 - `shared/engine/flat/`: motore della collezione Vol. 03 (puntatore con variante touch, piani `[data-depth]`, inclinazione,

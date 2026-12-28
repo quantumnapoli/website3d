@@ -72,43 +72,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .palco.gioco { cursor: crosshair; }
 .giallo { position: absolute; inset: 0; z-index: 9; background: var(--giallo); opacity: 0; pointer-events: none; }
 
-/* prenota */
-.prenota { background: var(--giallo); padding: clamp(84px, 12vh, 130px) var(--pad) 72px; min-height: 100vh; }
-.prenota__t { display: flex; justify-content: space-between; align-items: end; gap: 24px 60px; flex-wrap: wrap; margin-bottom: clamp(24px, 4vh, 44px); }
-.prenota__t p { max-width: 22em; font-size: 20px; }
-.prenota form { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 26px clamp(28px, 4vw, 72px); }
-.prenota legend { font-weight: 700; font-size: 19px; padding: 0; margin-bottom: 12px; }
-.prenota input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.prenota label { position: relative; cursor: pointer; }
-.prenota label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 14px; }
-.giorni { grid-column: 1; }
-.giorni > div { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 2px solid var(--ink); }
-.giorni label { padding: 8px 4px 12px; text-align: center; line-height: 1.1; }
-.giorni b { display: block; font-size: clamp(24px, 2.5vw, 38px); letter-spacing: -.03em; font-weight: 700; }
-.giorni span { font-size: 16px; }
-.giorni label:has(:checked) { background: var(--ink); color: #fff; border-radius: 14px 14px 0 0; }
-.campi { grid-column: 1; }
-.campi > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.4vw, 22px); }
-.campi label { display: block; text-align: center; }
-.campi .vista { position: relative; display: block; aspect-ratio: 13.2 / 23; border-radius: 10px; overflow: hidden; transition: transform .5s var(--curva), box-shadow .5s; background: #d5d8d8; }
-.campi .vista img { position: absolute; left: 50%; top: 50%; width: 187%; max-width: none; height: auto; transform: translate(-50%, -50%); transition: opacity .7s; }
-.campi .notte { opacity: 0; }
-.sera .campi .notte { opacity: 1; }
-.campi label > span:last-child { display: block; font-weight: 700; font-size: 18px; padding-top: 12px; }
-.campi label:has(:checked) .vista { transform: translateY(-8px); box-shadow: 0 0 0 5px var(--ink), 0 26px 34px -16px rgba(50, 60, 0, .6); }
-.ore { grid-column: 2; grid-row: 1 / 3; }
-.ore > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ore label span, .durata label span { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; border: 2px solid var(--ink); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; transition: background .2s, color .2s; }
-.ore label:hover span, .durata label:hover span { background: rgba(255, 255, 255, .55); }
-.ore :checked + span, .durata :checked + span { background: var(--ink); color: #fff; }
-.ore :disabled + span { border-color: transparent; background: rgba(10, 27, 61, .09); color: #4c5522; text-decoration: line-through; cursor: not-allowed; font-weight: 500; }
-.durata { grid-column: 2; }
-.durata > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.conto { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 20px 40px; padding-top: 24px; border-top: 2px solid var(--ink); flex-wrap: wrap; }
-.conto p { font-size: clamp(22px, 2.3vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; flex: 1 1 14em; }
-.biglietto { margin-top: 24px; background: #fff; border-radius: 18px; padding: 26px 28px; font-size: 20px; }
-.biglietto b { display: block; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -.02em; line-height: 1.1; margin-bottom: 8px; }
-.nota { margin-top: 22px; font-size: 16px; }
 
 /* lezioni: la sezione si alza come una lastra di vetro */
 .lezioni { background: var(--giallo); perspective: 1600px; overflow: clip; }
@@ -202,11 +165,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .passo h3 { font-size: 17vw; margin-bottom: 12px; }
   .passo p { font-size: 18px; }
   .colpo { top: 72px; } .colpo p { min-height: 2.9em; } .salto { top: calc(100svh - 72px - 62px); }
-  .prenota form { grid-template-columns: minmax(0, 1fr); }
-  .prenota form > * { grid-column: 1 !important; grid-row: auto !important; }
-  .giorni > div { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .giorni span { font-size: 15px; }
-  .campi .vista { aspect-ratio: 13.2 / 23; }
   .lezioni__p { grid-template-columns: 1fr; }
   .lezioni figure { height: 92vw; }
   .lezioni figure img { object-position: 60% 0; }
@@ -222,7 +180,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .contatti__b { width: 30vw; right: auto; left: 7vw; top: 40vw; bottom: auto; }
   .piede { grid-template-columns: 1fr; }
 }
-@media (max-width: 480px) { .contatti form { grid-template-columns: 1fr; } .contatti form .bott { justify-self: stretch; } .conto .bott { width: 100%; } }
+@media (max-width: 480px) { .contatti form { grid-template-columns: 1fr; } .contatti form .bott { justify-self: stretch; } }
 @media (min-width: 861px) and (max-height: 700px) { .colpo { top: 74px; } }
 
 /* movimento ridotto: tutto fermo, tutto leggibile */
@@ -245,10 +203,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* schermi grandi: anche i testi piccoli crescono */
 @media (min-width: 1700px) {
   .menu a, .bott, .salto, .contatti label, .tabellone .nodo, .tabellone button, .corso button span { font-size: 20px; }
-  .prenota p, .prenota legend, .ore button, .ore label, .lezioni p, .contatti p, .contatti input, .tornei p, .club__c li, .passi p { font-size: 22px; }
-  .giorni span, .nota { font-size: 19px !important; }
+  .lezioni p, .contatti p, .contatti input, .tornei p, .club__c li, .passi p { font-size: 22px; }
 }
-@media (min-width: 861px) { .ore label span { min-height: clamp(52px, 9.2vh, 104px); } }
 @media (min-width: 861px) and (max-height: 700px) { .contatti h2 { font-size: 72px; margin-bottom: 14px; } }
 .fisso { overflow: hidden; } .fisso img { width: 116%; max-width: 1400px; margin-left: -16%; }
 @media (max-width: 860px) { .fisso img { width: 158%; margin-left: -50%; } }

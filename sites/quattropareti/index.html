@@ -3,24 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Padel Quattropareti: campi da prenotare, lezioni e tornei</title>
-  <meta name="description" content="Club di padel: prenoti il campo a ore, impari con il maestro e giochi i tornei a coppie per ogni livello.">
+  <title>Padel Quattropareti: trova la partita, lezioni e tornei</title>
+  <meta name="description" content="Club di padel: vedi quanti posti sono liberi in ogni partita, entra con il tuo profilo, lezioni e tornei per ogni livello.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#a9dafa">
   <meta property="og:title" content="Padel Quattropareti">
-  <meta property="og:description" content="Campi da padel da prenotare, lezioni con il maestro e tornei a coppie.">
+  <meta property="og:description" content="Vedi dove manca un giocatore e prendi il posto. Lezioni con il maestro e tornei a coppie.">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23dfec2f'/><path d='M8 18c16 4 32 4 48 0M8 46c16-4 32-4 48 0' fill='none' stroke='white' stroke-width='5'/></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="media/icona-180.png">
   <link rel="preload" href="fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="partite.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body data-no-webgl>
-  <a class="salta" href="#prenota">Vai alla prenotazione</a>
+  <a class="salta" href="#prenota">Vai alle partite</a>
 
   <header class="testa" id="testa">
     <a class="logo" href="#cima">Quattropareti</a>
@@ -31,7 +34,7 @@
       <a href="#club">Il club</a>
       <a href="#contatti">Contatti</a>
     </nav>
-    <a class="bott bott--testa" href="#prenota">Prenota</a>
+    <a class="bott bott--testa" href="#prenota">Gioca</a>
     <button class="apri" id="apri" type="button" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><i></i><i></i></button>
   </header>
 
@@ -51,8 +54,8 @@
 
         <div class="apre" id="apre">
           <h1><span class="r"><span>Padel</span></span> <span class="r"><span>Quattropareti</span></span></h1>
-          <p>Campi da padel da prenotare a ore, lezioni con il maestro e tornei a coppie per ogni livello.</p>
-          <a class="bott" href="#prenota">Prenota un campo</a>
+          <p>Campi da padel: guarda dove manca un giocatore, prendi il posto e gioca. Lezioni e tornei per tutti.</p>
+          <a class="bott" href="#prenota">Trova una partita</a>
         </div>
         <div class="palle" id="palle" aria-hidden="true"></div>
 
@@ -60,7 +63,7 @@
           <h2 id="colpoT">Tocca a te: scegli dove mandarla</h2>
           <p id="colpoP"></p>
           <button class="mira" id="mira" type="button" aria-describedby="colpoP">Colpisci</button>
-          <a class="salto" href="#prenota">Vai alla prenotazione</a>
+          <a class="salto" href="#prenota">Vai alle partite</a>
         </div>
         <p class="sr-only" role="status" id="stato"></p>
         <div class="giallo" id="giallo" aria-hidden="true"></div>
@@ -70,21 +73,18 @@
 
     <section class="prenota" id="prenota" aria-labelledby="preT">
       <div class="prenota__t">
-        <h2 id="preT">Prenota un campo</h2>
-        <p>Scegli giorno, ora e campo. Dalle 18 si gioca con i fari accesi.</p>
+        <h2 id="preT">Trova la tua partita</h2>
+        <p>Si gioca in quattro. Guarda quanti posti sono liberi, chi c’è già e prendi quello che manca.</p>
       </div>
-      <form id="modulo" novalidate>
-        <fieldset class="giorni"><legend>Giorno</legend><div id="giorni"></div></fieldset>
-        <fieldset class="campi"><legend>Campo</legend><div id="campi"></div></fieldset>
-        <fieldset class="ore"><legend>Ora di inizio</legend><div id="ore"></div></fieldset>
-        <fieldset class="durata"><legend>Durata</legend><div><label><input type="radio" name="durata" value="60"><span>60 minuti</span></label><label><input type="radio" name="durata" value="90" checked><span>90 minuti</span></label></div></fieldset>
-        <div class="conto">
-          <p id="conto" aria-live="polite"></p>
-          <button class="bott bott--blu" type="submit">Prenota per prova</button>
-        </div>
-      </form>
-      <div class="biglietto" id="biglietto" role="status" tabindex="-1" hidden></div>
-      <p class="nota">Calendario dimostrativo: gli orari sono di esempio e nessuna prenotazione viene inviata.</p>
+      <div class="pr">
+        <div class="io" id="io"></div>
+        <div class="mie" id="mie" hidden></div>
+        <div class="giorni" id="giorni" role="group" aria-label="Giorno"></div>
+        <div class="filtri" id="filtri" role="group" aria-label="Quanti posti liberi"></div>
+        <div class="orari" id="orari"><p class="vuoto">Carico il calendario…</p></div>
+      </div>
+      <p class="nota">Club dimostrativo: i giocatori segnati «esempio» sono inventati e le loro foto generate al computer. I profili che crei vengono salvati davvero e li puoi cancellare quando vuoi. <button type="button" class="link" data-apri="dati">Come usiamo i dati</button></p>
+      <noscript><p class="vuoto">Per vedere i posti liberi serve JavaScript.</p></noscript>
     </section>
 
     <section class="lezioni" id="lezioni" aria-labelledby="lezT">
@@ -143,8 +143,10 @@
 
   <footer class="piede">
     <p class="logo">Padel Quattropareti</p>
-    <p class="concept-note">Progetto dimostrativo: Padel Quattropareti è un marchio di fantasia. Orari, campi e moduli sono esempi e non inviano dati. Il campo è un modello disegnato al computer con le misure di gioco reali. Fotografie con licenza Envato Elements.</p>
+    <p class="concept-note">Progetto dimostrativo: Padel Quattropareti è un marchio di fantasia. Orari, campi e giocatori segnati «esempio» sono inventati. Il modulo di contatto non invia nulla; profili e partite invece vengono salvati. Il campo è un modello disegnato al computer con le misure di gioco reali. Fotografie con licenza Envato Elements.</p>
     <a href="#cima">Torna all’inizio</a>
   </footer>
+
+  <dialog class="foglio" id="dlg" aria-labelledby="dlgT"></dialog>
 </body>
 </html>

@@ -118,7 +118,7 @@ function avvia() {
     g.scia.push([...g.p]); if (g.scia.length > 7) g.scia.shift();
     if (g.voto === 'buona' && ((g.tR && g.t > g.tR) || g.t > g.max)) risposta();
   }
-  function arriva() { gsap.to(st, { giallo: 1, duration: 0.24, ease: 'power2.in', onComplete() { const y = $('#prenota').offsetTop; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); gsap.from('#prenota .prenota__t > *, #modulo > *', { y: 46, opacity: 0, duration: 0.75, stagger: 0.06, ease: 'power3.out', clearProps: 'all' }); setTimeout(() => { rimetti(); scrivi(...TXT.base); }, 500); } }); }
+  function arriva() { gsap.to(st, { giallo: 1, duration: 0.24, ease: 'power2.in', onComplete() { const y = $('#prenota').offsetTop; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); gsap.from('#prenota .prenota__t > *, #prenota .pr > *', { y: 46, opacity: 0, duration: 0.75, stagger: 0.06, ease: 'power3.out', clearProps: 'all' }); setTimeout(() => { rimetti(); scrivi(...TXT.base); }, 500); } }); }
   const sopra = (e) => !e.target.closest('a, button, .testa');
   palco.addEventListener('pointermove', (e) => { if (inGioco() && e.pointerType === 'mouse') { const r = palco.getBoundingClientRect(); g.mira = [e.clientX - r.left, e.clientY - r.top]; } });
   palco.addEventListener('pointerleave', () => { g.mira = null; });

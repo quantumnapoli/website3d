@@ -1,0 +1,13 @@
+{
+  "name": "Padel Quattropareti",
+  "short_name": "Quattropareti",
+  "lang": "it",
+  "start_url": "/#prenota",
+  "display": "standalone",
+  "background_color": "#dfec2f",
+  "theme_color": "#a9dafa",
+  "icons": [
+    { "src": "media/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "media/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

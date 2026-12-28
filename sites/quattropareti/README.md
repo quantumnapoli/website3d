@@ -22,9 +22,36 @@ Riga della tabella (`docs/COLLECTION-VOL6.md`): «Club di padel. Il campo si mon
 - **Apertura**: racchetta in carbonio enorme e palla di feltro, sospese su più piani. Frase: «Campi da padel da prenotare a ore, lezioni con il maestro e tornei a coppie per ogni livello.»
 - **Scena forte**: il campo cresce da terra come un modello da vetrina (fondo, tappeto, sabbia, acciaio, vetri, rete, fari) con le quote in metri; poi si fa sera, si accendono i fari e si scende dentro, all'altezza della palla. Sempre in avanti.
 - **Gesto**: si sceglie il punto e si colpisce. La palla rimbalza davvero su tappeto, vetro, griglia e rete; il sito dice se il colpo è buono e perché («prima il tappeto, poi il vetro»). Se è buono, la palla torna indietro, riempie lo schermo di giallo e apre la prenotazione. Chi scorre senza giocare ottiene lo stesso passaggio.
-- **Sezioni**: prenotazione dimostrativa (giorno, campo, ora, durata; dalle 18 i campi si accendono), lezioni, tornei (il tabellone è disegnato con le righe di un campo, la finale è sulla rete), il club (le due metà della foto si incontrano e si danno la mano), contatti.
+- **Sezioni**: partite a quattro (vedi sotto; dalle 18 i mini campi sono di sera), lezioni, tornei (il tabellone è disegnato con le righe di un campo, la finale è sulla rete), il club (le due metà della foto si incontrano e si danno la mano), contatti.
 - **Carattere**: Urbanist (OFL), perché le sue «o» sono cerchi quasi perfetti, come la palla.
 - **Colori**: cielo `#a9dafa`, inchiostro `#0a1b3d`, palla `#dfec2f`, tappeto `#0a5bd0`, sera `#0c2a70`.
+
+## Partite a quattro (28/12/2026)
+
+Richiesta del committente (testuale):
+
+> Allora, prendi il sito del padel e dobbiamo fare le modifiche alla parte di prenotazione. L'idea è farlo funzionare proprio nella maniera di cui hanno bisogno i giocatori: io vado all'interno di quella schermata, clicco, e vedo se c'è disponibilità di un posto, 2 posti, 3 posti o 4 posti. Non prenoto e basta.
+> Quindi mi devi creare anche questa funzionalità. Mi devi dare la possibilità di fare un account, o comunque di far arrivare una notifica e così via. Però sistemami bene la parte delle prenotazioni, perché mi dice che per i campi che hanno L'intenzione di avere un proprio sito di prenotazione potrebbe essere quella di creare un bel sistema per il matching di comunità: quando si apre esce la foto con un nome, la posizione e se si è destri o mancini.
+
+Cosa fa:
+
+- Per ogni giorno (7), orario (10, da 90 minuti) e campo (3): quanti dei 4 posti sono liberi, con filtro «1, 2, 3 o 4 posti» e «solo il mio livello».
+- Toccando una partita: il campo dall'alto con le 4 posizioni (destra e sinistra per parte), foto, nome, lato, destro o mancino, livello.
+- Account con email e password; profilo con foto, lato preferito, mano e livello; modifica e cancellazione.
+- Si entra in un posto, ci si sposta, si porta un amico, si esce. Non si può stare in due campi alla stessa ora (massimo 6 partite a settimana).
+- Notifiche nella pagina (chi entra, chi esce, partita al completo, partite seguite) e push sul dispositivo (su iPhone solo se il sito è aggiunto alla Home).
+
+Come è fatto:
+
+- `netlify/functions/api.mjs` e `accesso.mjs` (quest'ultima con limite di tentativi per IP), logica in `netlify/lib/`.
+- Archivio **Netlify Blobs** (il piano gratuito in uso non include Netlify Database): un documento per giorno, scritto solo se nel frattempo nessuno l'ha cambiato (etag), così un posto non si prende due volte.
+- Password con scrypt, sessione in cookie HttpOnly, modifiche accettate solo dalle pagine del sito, foto ridotte a 256 px nel browser.
+- Chi non ha l'accesso vede lato, mano e livello degli iscritti, non nomi e foto.
+- `netlify/lib/circolo.mjs` è il file da cambiare per un altro circolo: campi, orari, durata, `esempi: false` quando apre davvero.
+- Giocatori di esempio: 12 persone inventate, foto generate con Higgsfield (Muse), sempre marcate «esempio».
+- Prove in locale: `npm install` nella cartella, poi `node scripts/server-funzioni.mjs quattropareti` (archivio emulato; `test-sites.mjs` da solo non avvia le funzioni).
+
+Da fare prima di usarlo con un circolo vero: recupero password (serve l'invio di email), pannello per il gestore (bloccare campi, togliere iscritti o foto inadatte), informativa privacy completa con i dati del titolare, eventuale pagamento.
 
 ## Misure
 
@@ -63,8 +90,9 @@ Fonti comparse nella ricerca (consultate solo come estratti):
 
 ## Limiti e cose da fare con un cliente vero
 
-- Orari, giorni occupati, corsi, servizi e tornei sono esempi: vanno sostituiti con quelli del club.
-- Prenotazione e contatti non inviano nulla e lo dicono.
+- Orari, giocatori di esempio, corsi, servizi e tornei sono esempi: vanno sostituiti con quelli del club.
+- Il modulo di contatto non invia nulla e lo dice. Profili e partite invece vengono salvati davvero.
+- Le notifiche push sono provate solo fino al server: la consegna su un telefono vero resta da provare.
 - Le due foto sono di repertorio: persone e campi non sono del club.
 - La palla in volo è ingrandita quando è lontana, altrimenti in fondo al campo sarebbe un puntino; traiettoria e rimbalzi non cambiano.
 - Col dito la mira sul tappeto lontano è aiutata, perché sul telefono quella striscia è molto sottile.
