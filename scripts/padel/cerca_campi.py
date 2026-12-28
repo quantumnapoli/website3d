@@ -4,7 +4,7 @@
 Fasi:
   1. OpenStreetMap (Overpass): tutti gli elementi con sport=padel in Italia.
   2. Raggruppamento dei campi vicini in un unico circolo.
-  3. Comune, provincia e regione mancanti via Nominatim (1 richiesta al secondo).
+  3. Comune, provincia e regione dai confini amministrativi (Overpass, a blocchi).
   4. Email dal sito web del circolo (home e pagine contatti, robots.txt rispettato).
   5. Export in CSV e, se c'è openpyxl, in Excel.
 
@@ -13,7 +13,7 @@ Uso:
   python3 scripts/padel/cerca_campi.py --limite 30     # prova veloce
   python3 scripts/padel/cerca_campi.py --extra miei.csv  # aggiunge circoli da un CSV
 
-Le risposte di Overpass e Nominatim restano in cache: rilanciando si riprende.
+Le risposte di Overpass restano in cache: rilanciando si riprende.
 """
 import argparse
 import csv
@@ -37,7 +37,6 @@ OVERPASS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
 ]
-NOMINATIM = "https://nominatim.openstreetmap.org/reverse"
 QUERY = """
 [out:json][timeout:300];
 area["ISO3166-1"="IT"][admin_level=2]->.it;
@@ -80,20 +79,11 @@ def url_pubblico(url):
 def interroga_overpass(cache):
     if cache.exists():
         return json.loads(cache.read_text())
-    corpo = urllib.parse.urlencode({"data": QUERY}).encode()
-    for tentativo in range(3):
-        for server in OVERPASS:
-            try:
-                testo, _ = scarica(server, corpo, timeout=330, massimo=60_000_000)
-                dati = json.loads(testo)
-                if dati.get("remark"):  # risultato parziale o timeout lato server
-                    raise ValueError(dati["remark"])
-                cache.write_text(json.dumps(dati))
-                return dati
-            except (OSError, ValueError) as errore:
-                print(f"  {server}: {errore}", file=sys.stderr)
-        time.sleep(30 * (tentativo + 1))
-    sys.exit("Overpass non raggiungibile: controlla la rete e riprova.")
+    dati = chiedi_overpass(QUERY)
+    if dati is None:
+        sys.exit("Overpass non raggiungibile: controlla la rete e riprova.")
+    cache.write_text(json.dumps(dati))
+    return dati
 
 
 # ---------------------------------------------------------------- circoli
@@ -163,35 +153,49 @@ def raggruppa(voci, raggio=150):
     return circoli
 
 
-def completa_localita(circoli, cache):
-    memoria = json.loads(cache.read_text()) if cache.exists() else {}
-    errori = 0
-    for n, circolo in enumerate(circoli, 1):
-        chiave = f"{circolo['lat']:.4f},{circolo['lon']:.4f}"
-        if chiave not in memoria:
-            if errori >= 5:
-                continue
-            parametri = urllib.parse.urlencode({
-                "format": "jsonv2", "lat": circolo["lat"], "lon": circolo["lon"],
-                "zoom": 18, "accept-language": "it"})
+def chiedi_overpass(query):
+    corpo = urllib.parse.urlencode({"data": query}).encode()
+    for tentativo in range(4):
+        for server in OVERPASS:
             try:
-                memoria[chiave] = json.loads(scarica(f"{NOMINATIM}?{parametri}")[0]).get("address", {})
-                errori = 0
+                dati = json.loads(scarica(server, corpo, timeout=330, massimo=60_000_000)[0])
+                if dati.get("remark"):  # risultato parziale o timeout lato server
+                    raise ValueError(dati["remark"])
+                return dati
             except (OSError, ValueError) as errore:
-                errori += 1
-                print(f"  Nominatim: {errore}", file=sys.stderr)
-            time.sleep(1.1)  # limite d'uso di Nominatim
-            if n % 25 == 0:
-                cache.write_text(json.dumps(memoria))
-                print(f"  località {n}/{len(circoli)}")
-        a = memoria.get(chiave, {})
-        circolo["comune"] = circolo["comune"] or primo(a, "city", "town", "village", "municipality")
-        circolo["provincia"] = primo(a, "county", "province", "state_district")
-        circolo["regione"] = primo(a, "state")
-        circolo["cap"] = circolo["cap"] or primo(a, "postcode")
-        if not circolo["indirizzo"]:
-            circolo["indirizzo"] = " ".join(filter(None, [a.get("road"), a.get("house_number")]))
-    cache.write_text(json.dumps(memoria))
+                print(f"  {server}: {errore}", file=sys.stderr)
+        time.sleep(30 * (tentativo + 1))
+    return None
+
+
+def completa_localita(circoli, cache, blocco=20):
+    """Comune, provincia e regione dai confini amministrativi che contengono il punto."""
+    memoria = json.loads(cache.read_text()) if cache.exists() else {}
+    chiave = lambda c: f"{c['lat']:.4f},{c['lon']:.4f}"
+    mancanti = sorted({chiave(c) for c in circoli} - memoria.keys())
+    for inizio in range(0, len(mancanti), blocco):
+        parte = mancanti[inizio:inizio + blocco]
+        query = "[out:json][timeout:300];" + "".join(
+            f'make punto i={i}; out; is_in({punto})->.a; '
+            'area.a["boundary"="administrative"]["admin_level"~"^(4|6|8)$"]; out tags;'
+            for i, punto in enumerate(parte))
+        dati = chiedi_overpass(query)
+        if dati is None:
+            print("  Località incomplete: rilancia lo script per riprendere.", file=sys.stderr)
+            break
+        for elemento in dati["elements"]:
+            if elemento["type"] == "punto":
+                punto = memoria[parte[int(elemento["tags"]["i"])]] = {}
+            else:
+                punto[elemento["tags"]["admin_level"]] = elemento["tags"].get("name", "")
+        cache.write_text(json.dumps(memoria))
+        print(f"  località {inizio + len(parte)}/{len(mancanti)}")
+        time.sleep(3)
+    for circolo in circoli:
+        confini = memoria.get(chiave(circolo), {})
+        circolo["comune"] = confini.get("8") or circolo["comune"]
+        circolo["provincia"] = confini.get("6", "")
+        circolo["regione"] = confini.get("4", "")
 
 
 # ---------------------------------------------------------------- email
@@ -338,7 +342,7 @@ def main():
     print(f"  {len(elementi)} elementi, {len(circoli)} circoli")
 
     print("2/4 Comuni e province...")
-    completa_localita(circoli, args.output / "cache_localita.json")
+    completa_localita(circoli, args.output / "cache_confini.json")
 
     if args.extra:
         noti = {(c["nome"].lower(), c.get("comune", "").lower()) for c in circoli}
