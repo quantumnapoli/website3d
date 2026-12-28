@@ -52,7 +52,9 @@ REGIONI = {
 }
 NOMI_PROVINCE = {
     "Roma Capitale": "Roma", "Province of Florence": "Firenze",
-    "autonoma di Trento": "Trento", "autonoma di Bolzano": "Bolzano",
+    "autonoma di Trento": "Trento", "autonoma di Bolzano": "Bolzano", "Province of Arezzo": "Arezzo",
+    "Province of Fermo": "Fermo", "Province of Pisa": "Pisa", "Metropolitan City of Sassari": "Sassari",
+    "l' Aquila": "L'Aquila",
 }
 COLONNE = [
     "regione", "provincia", "comune", "nome", "indirizzo", "cap", "campi_mappati",
