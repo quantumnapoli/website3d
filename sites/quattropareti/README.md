@@ -51,7 +51,9 @@ Come è fatto:
 - Giocatori di esempio: 12 persone inventate, foto generate con Higgsfield (Muse), sempre marcate «esempio».
 - Prove in locale: `npm install` nella cartella, poi `node scripts/server-funzioni.mjs quattropareti` (archivio emulato; `test-sites.mjs` da solo non avvia le funzioni).
 
-Da fare prima di usarlo con un circolo vero: recupero password (serve l'invio di email), pannello per il gestore (bloccare campi, togliere iscritti o foto inadatte), informativa privacy completa con i dati del titolare, eventuale pagamento.
+Verificato online il 28/12/2026: 10 richieste insieme sullo stesso posto, 1 accettata e 9 rifiutate; 4 posti diversi insieme, tutti salvati. Il limite di tentativi di Netlify scatta ma è approssimato (429 dopo circa 30 richieste invece di 15).
+
+Da fare prima di usarlo con un circolo vero: blocco dei tentativi per singolo account, recupero password (serve l'invio di email), pannello per il gestore (bloccare campi, togliere iscritti o foto inadatte), informativa privacy completa con i dati del titolare, eventuale pagamento.
 
 ## Misure
 
