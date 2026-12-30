@@ -70,8 +70,8 @@ Allegato: `videomk.mp4`, reel verticale 720×1280 di 21,5 s che mostra gli effet
 
 ## Stato e note
 
-- Stato: pronto in locale, non pubblicato.
-- URL: nessuno.
+- Stato: online.
+- URL: https://moto-2buttons.netlify.app
 - Autovalutazione: tutte le animazioni del video sono presenti e guidate dallo scroll. Punto aperto: la fluidità su GPU vera.
   Qui il rendering è software, quindi gli fps misurati non dicono nulla; il JavaScript costa al massimo 1,3 ms a fotogramma (p95).
 - La risoluzione si abbassa da sola (fino a 0,75) se i fotogrammi si allungano, vedi `Director._adapt`.

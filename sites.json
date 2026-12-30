@@ -861,7 +861,10 @@
       "slug": "moto",
       "sector": "agency",
       "name": "Moto, le animazioni di 2Buttons",
-      "status": "wip",
+      "netlify": "moto-2buttons",
+      "siteId": "0da0e298-f6f3-4e68-910c-f693c9e9694b",
+      "url": "https://moto-2buttons.netlify.app",
+      "status": "live",
       "category": "Showreel di animazioni",
       "concept": "La parola del visitatore diventa anelli, bandiera, toro e tunnel",
       "colors": {
