@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Moto, le animazioni di 2Buttons</title>
+  <meta name="description" content="Il repertorio di animazioni di 2Buttons: testo in 3D, nastri, caroselli e card che volano, guidati dallo scroll. Scrivi la tua parola e guardala muoversi.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060607">
+  <meta property="og:title" content="Moto, le animazioni di 2Buttons">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='18' cy='32' r='14' fill='%233461ff'/><circle cx='46' cy='32' r='14' fill='%23ff3b47'/></svg>">
+  <link rel="preload" href="fonts/MonaSans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="load" role="status" aria-label="Caricamento"><i class="load__b"></i><i class="load__r"></i></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#hero"><i class="dot dot--b"></i><i class="dot dot--r"></i>2Buttons</a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#lavori">Lavori</a>
+      <a href="#parola">La tua parola</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section id="hero" class="sec" data-scene="hero" data-ink="light" style="--len:200">
+      <div class="layer layer--hero">
+        <h1 class="hero__word">Moto</h1>
+        <p class="hero__text">Il repertorio di animazioni di 2Buttons. Ogni scena che vedi può entrare nel tuo sito.</p>
+      </div>
+    </section>
+
+    <section id="torre" class="sec" data-scene="tower" data-wipe="smear" data-ink="dark" style="--len:240">
+      <div class="layer">
+        <div class="cap cap--paper"><h2>Torre di nastro</h2><p>Un menu o una collezione intera su un nastro di testo che si avvolge mentre scorri.</p></div>
+      </div>
+    </section>
+
+    <section id="parola" class="sec" data-scene="word" data-wipe="blocks" data-accent="#3461ff" data-ink="light" style="--len:640">
+      <div class="layer" data-drag>
+        <form class="word" autocomplete="off">
+          <h2 class="word__title"><label for="w">Scrivi la tua parola</label></h2>
+          <input id="w" class="word__in" name="parola" type="text" maxlength="14" value="IN MOTO" spellcheck="false" autocapitalize="characters" enterkeyhint="done" aria-describedby="w-help">
+          <p id="w-help" class="word__help">Cambia in tutte le scene. Trascina per ruotare.</p>
+          <div class="word__shapes" role="group" aria-label="Forma del testo">
+            <button type="button" data-at="0.03">Anelli</button><button type="button" data-at="0.27">Bandiera</button><button type="button" data-at="0.5">Toro</button><button type="button" data-at="0.72">Barra</button><button type="button" data-at="0.92">Tunnel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="lavori" class="sec" data-scene="trail" data-wipe="iris" data-ink="light" style="--len:260">
+      <div class="layer poster">
+        <h2 class="poster__big" data-letters>Lavori</h2>
+        <p class="poster__year" data-letters aria-hidden="true">2026</p>
+        <p class="poster__foot">Siti veri e concept, uno dopo l’altro</p>
+      </div>
+    </section>
+
+    <section id="galleria" class="sec" data-scene="reel" data-wipe="push" data-ink="light" style="--len:640">
+      <div class="layer reel">
+        <h2 class="sr-only">Galleria dei lavori</h2>
+        <div class="reel__strip" role="group" aria-label="Scegli un lavoro"></div>
+        <div class="reel__info"><p class="reel__name" aria-live="polite"></p><a class="btn reel__link" target="_blank" rel="noopener">Apri il sito</a></div>
+      </div>
+    </section>
+
+    <section id="nastri" class="sec" data-scene="ribbons" data-wipe="smear" data-ink="light" style="--len:220">
+      <div class="layer">
+        <div class="cap cap--ink"><h2>Stelle filanti</h2><p>Una frase che attraversa lo schermo: un lancio, una data, uno slogan.</p></div>
+      </div>
+    </section>
+
+    <section id="orbita" class="sec" data-scene="button" data-wipe="blinds" data-ink="light" style="--len:320">
+      <div class="layer" data-press>
+        <div class="cap cap--ink"><h2>Testo in orbita</h2><p>Il nome del prodotto gli gira attorno. Tocca il bottone: si preme davvero.</p></div>
+      </div>
+    </section>
+
+    <section id="pillole" class="sec" data-scene="grid" data-wipe="blocks" data-accent="#060607" data-ink="dark" style="--len:300">
+      <div class="layer pills">
+        <h2 class="pills__type"><span class="sr-only">E ogni volta ne aggiungiamo una.</span><span aria-hidden="true" class="js-type"></span></h2>
+        <div class="pills__box" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="card" class="sec" data-scene="deck" data-wipe="push" data-ink="dark" style="--len:860">
+      <div class="layer">
+        <h2 class="sr-only">Quattro modi di muovere le card</h2>
+        <div class="caps">
+          <div class="cap cap--ink"><h3>Carosello</h3><p>I prodotti girano attorno al titolo, senza cambiare pagina.</p></div>
+          <div class="cap cap--ink"><h3>Coriandoli</h3><p>Un archivio grande si vede tutto insieme, e al centro c’è quello che conta.</p></div>
+          <div class="cap cap--ink"><h3>Tamburo</h3><p>Le schede si ribaltano una sull’altra, come in un vecchio tabellone.</p></div>
+          <div class="cap cap--ink"><h3>Volo</h3><p>Lo scroll diventa velocità: si attraversano le immagini e si esce dall’altra parte.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fine" class="sec" data-scene="hero" data-wipe="smear" data-ink="light" style="--len:150">
+      <div class="layer layer--end">
+        <div class="end">
+          <h2>Il prossimo sito che si muove è il tuo.</h2>
+          <a class="btn btn--big" href="https://duebuttons.netlify.app" target="_blank" rel="noopener">Vai a 2Buttons</a>
+        </div>
+        <footer class="concept-note">Showreel di 2Buttons. I concept sono dimostrativi e indipendenti, non affiliati né approvati dai brand: marchi e nomi appartengono ai rispettivi titolari.</footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

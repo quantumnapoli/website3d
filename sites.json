@@ -856,6 +856,19 @@
       "siteId": "1623cb2e-29be-49f5-bb5f-45d9370308fc",
       "url": "https://dariofoschini.com",
       "status": "live"
+    },
+    {
+      "slug": "moto",
+      "sector": "agency",
+      "name": "Moto, le animazioni di 2Buttons",
+      "status": "wip",
+      "category": "Showreel di animazioni",
+      "concept": "La parola del visitatore diventa anelli, bandiera, toro e tunnel",
+      "colors": {
+        "bg": "#060607",
+        "fg": "#f3f2ee",
+        "accent": "#3461ff"
+      }
     }
   ]
 }

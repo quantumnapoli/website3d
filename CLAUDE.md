@@ -38,6 +38,8 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
 - `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
   picking, DEMO PLAY, qualità adattiva). Usato solo dai siti Vol. 02; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
+- `shared/engine/motion/`: **motion kit**, il livello di animazione voluto dal committente per tutti i siti (testo 3D su nastri, anelli e
+  tunnel, card a centinaia, transizioni tra scene). Catalogo e uso in `docs/MOTION-KIT.md`; esempio completo in `sites/moto/`.
 
 ## Strumenti di design installati nella repo
 
@@ -64,6 +66,7 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 - Video sempre in **piano sequenza**: un'unica ripresa continua, niente tagli né dissolvenze tra una scena e l'altra.
   Li genera il subagente `regista-video` (`.claude/agents/regista-video.md`); ogni clip passa `scripts/check-video.sh`.
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).
+- Animazioni: ogni nuovo sito parte da `docs/MOTION-KIT.md` e sceglie 3 o 4 effetti adatti al concept, con testi e foto del cliente.
 - Effetti GSAP: prima di inventarne uno, cerca nel catalogo `docs/gsap/README.md`; per gli effetti solo mouse/hover/wheel
   prevedi la variante touch.
 - La call to action non è obbligatoria: la decide il concept nel README del progetto. Se c'è, segue `docs/BRIEF.md` §12.2.
