@@ -43,3 +43,12 @@ chiamalo compleanno e dammi il link nuovo, ma devi migliroar ela grafica, fa cag
 Applicale al compleanno (le 12 tecniche 3D del reel): schermata Regalo con tuk-tuk 3D (`tuktuk3d.js`).
 
 Dal telefono si vedeva ancora il gioco piatto: ora anche «Carica il tuk-tuk» è in 3D (`gioco3d.js`).
+
+## Rifacimento completo (versione attuale)
+
+Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di straordinario, togli quel giornale, fai il gioco full screen», con l'elenco delle 11 tecniche.
+
+- Concept: tre ruote, tre paesi, tre persone. Un solo mezzo, una sola scena 3D a schermo intero; niente foto né giornale.
+- Capitoli allo scorrimento: 49 (invito e RSVP), QUOSTRO (luogo), TE (zoom e controluce), TRE (esploso con etichette), VIA! (onde e IBAN).
+- `modello.js` tuk-tuk e bagagli, `luci.js` studio, `scena.js` camera, capitoli e disegno del gioco, `gioco.js` regole, `main.js` interfaccia.
+- Carattere: Anybody variabile (larghezza 50–150). Anteprima dei link: `media/anteprima.jpg`, ripresa dalla pagina.

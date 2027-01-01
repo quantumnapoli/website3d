@@ -1,17 +1,15 @@
-import {
-  THREE, gsap, createStage, boot, reducedMotion,
-  webglAvailable, noWebGLFallback, isMobile,
-} from './_shared/engine/core.js';
-import { createShowroom } from './tuktuk3d.js';
-import { createGame3D } from './gioco3d.js';
+import { gsap, boot, reducedMotion, webglAvailable } from './_shared/engine/core.js';
+import { createScene } from './scena.js';
+import { createGame } from './gioco.js';
 
-// ── Dati del regalo: per mettere l'IBAN vero si cambia solo qui ──
+// ── Dati del regalo ──
 const REGALO = {
   intestatario: 'Massimo Morgante',
   iban: 'IT27 Y030 5801 6041 0057 1615 701',
   causale: 'Buon compleanno Massimo! Viaggio Vietnam, Laos e Cambogia',
 };
 const $ = (id) => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* navigazione privata */ } } };
 
 // ── Suoni sintetizzati (nessun file) ──
 let audio, muted = false;
@@ -40,6 +38,7 @@ const sfx = {
   drop: () => tone(900, 300, 0.25, 'sine'),
   thud: (n) => { tone(150 + n * 14, 50, 0.16, 'square', 0, 0.25); tone(600 + n * 40, 900 + n * 40, 0.09, 'triangle', 0.08); },
   quack: () => { tone(520, 340, 0.12, 'sawtooth'); tone(500, 300, 0.16, 'sawtooth', 0.15); },
+  perfect: (n) => [784, 988, 1319].forEach((f, i) => tone(f + n * 12, f + n * 12, 0.18, 'triangle', 0.06 + i * 0.07, 0.2)),
   creak: () => tone(110, 190, 0.35, 'sawtooth', 0.1, 0.08),
   crash: () => {
     for (let i = 0; i < 10; i++) tone(120 + Math.random() * 500, 40, 0.2, i % 2 ? 'square' : 'sawtooth', i * 0.07, 0.18);
@@ -52,318 +51,190 @@ const sfx = {
 $('mute').addEventListener('click', () => {
   muted = !muted;
   $('mute').setAttribute('aria-pressed', String(muted));
-  $('mute').textContent = muted ? '🔇 Muto' : '🔊 Suoni';
+  $('mute').setAttribute('aria-label', muted ? 'Suoni spenti' : 'Suoni accesi');
   if (!muted) { wake(); sfx.click(); }
 });
 
-// ── Passi ──
-const journey = { p: 0 };
-function go(n) {
-  [1, 2, 3].forEach((i) => { $('s' + i).hidden = i !== n; });
-  document.querySelectorAll('.menu button').forEach((btn, i) => {
-    if (i === n - 1) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
-  });
-  if (n !== 2) stop();
-  gsap.to(journey, { p: (n - 1) / 2, duration: reducedMotion ? 0 : 1.6, ease: 'power2.inOut' });
-  gsap.fromTo('#s' + n, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: reducedMotion ? 0 : 0.5 });
-  window.scrollTo(0, 0);
+// ── Parole giganti: una lettera alla volta, sempre larghe quanto lo schermo ──
+const words = [...document.querySelectorAll('.word')];
+const split = (el, text) => el.replaceChildren(...[...text].map((c) => { const i = document.createElement('i'); i.textContent = c; return i; }));
+words.forEach((w) => split(w, w.textContent));
+function fit(w) {
+  const vw = innerWidth, vh = innerHeight, tall = vw < vh;
+  w.style.fontSize = '100px';
+  // più lo schermo è stretto, più il carattere si stringe e cresce in altezza
+  w.style.fontStretch = `${tall ? (w.children.length > 3 ? 50 : 62) : w.children.length > 3 ? 90 : 130}%`;
+  const wide = w.scrollWidth || 1;
+  w.style.fontSize = `${Math.min((vw * (tall ? 0.97 : 0.94)) / wide, (vh * (tall ? 0.46 : 0.84)) / 74) * 100}px`;
+  // le parole lunghe, in verticale, si allungano
+  w.style.scale = tall && w.children.length > 5 ? '1 1.9' : '';
+}
+const fitAll = () => { words.forEach(fit); view?.setRoom(copies.map((c) => c.offsetTop)); };
+addEventListener('resize', fitAll);
+
+// ── Scena ──
+const story = $('story'), copies = [...document.querySelectorAll('.copy')];
+const LAST = copies.length - 1;
+const view = webglAvailable() ? createScene($('gl'), { lines: $('lines') }) : null;
+let u = 0, mode = 'story', shownAt = -1;
+const target = () => Math.max(0, Math.min(1, scrollY / (story.offsetHeight - innerHeight))) * LAST;
+const luminance = (hex) => [1, 3, 5].reduce((n, i, k) => n + (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2 * [0.21, 0.72, 0.07][k], 0);
+const root = document.documentElement.style;
+const shade = (hex, by) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) + (255 - parseInt(hex.slice(i, i + 2), 16)) * by).toString(16).padStart(2, '0')).join('')}`;
+
+function paint(hex) {
+  const dark = luminance(hex) < 0.16;
+  root.setProperty('--bg', hex);
+  root.setProperty('--fg', dark ? '#fff4dc' : '#0d1f1a');
+  root.setProperty('--word', shade(hex, dark ? 0.2 : innerWidth < innerHeight ? 0.78 : 0.4));
 }
 
-document.querySelectorAll('.menu button').forEach((btn, i) => btn.addEventListener('click', () => { wake(); sfx.click(); go(i + 1); if (i === 1) loadBoard(); }));
+function tick(time, delta) {
+  const dt = Math.min(delta / 1000, 0.05);
+  u += (target() - u) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 7));
+  const playing = mode === 'game';
+  game.step(dt);
+  if (view) paint(view.frame(time, dt, u, playing ? game : null));
+  words.slice(0, LAST + 1).forEach((w, i) => {
+    const d = Math.abs(u - i), side = Math.sign(u - i) || 1, on = !playing && d < 0.62;
+    w.style.visibility = on ? 'visible' : 'hidden';
+    if (on) [...w.children].forEach((c, n) => { const t = Math.max(0, Math.min(1, (d - 0.2 - n * 0.022) / 0.26)); c.style.transform = `translateY(${-side * t * t * 108}%)`; });
+  });
+  copies.forEach((c, i) => {
+    const d = Math.abs(u - i), o = playing ? 0 : Math.max(0, Math.min(1, (0.4 - d) / 0.16));
+    c.style.opacity = o; c.style.visibility = o > 0.02 ? 'visible' : 'hidden';
+  });
+  const at = playing ? 1 : u > LAST - 0.5 ? 2 : u < 0.5 ? 0 : -1;
+  if (at !== shownAt) { shownAt = at; document.querySelectorAll('.bar nav button').forEach((b, i) => (i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); }
+}
 
+// dito o mouse sul mezzo: si gira; un tocco secco suona il clacson
+let from = null, moved = 0;
+story.addEventListener('pointerdown', (e) => { if (e.target.closest('button, a')) return; from = e.clientX; moved = 0; });
+addEventListener('pointermove', (e) => { if (from === null || !view) return; view.dragging = true; view.rotate((e.clientX - from) * 0.008); moved += Math.abs(e.clientX - from); from = e.clientX; });
+const release = (e) => { if (from === null) return; from = null; if (view) view.dragging = false; if (e.type === 'pointerup' && moved < 6) { wake(); sfx.horn(); view?.bounce(); } };
+addEventListener('pointerup', release); addEventListener('pointercancel', release);
+
+// ── Navigazione ──
 const dialog = $('rsvp');
-document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { wake(); sfx.click(); dialog.showModal(); }));
+function go(where) {
+  wake(); sfx.click();
+  if (dialog.open) dialog.close();
+  if (where === 'gioca') { enter(); return; }
+  if (mode === 'game') leave();
+  if (where === 'rsvp') { $('done').hidden = true; form.hidden = false; dialog.showModal(); }
+  if (where === 'regalo') scrollTo({ top: story.offsetHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 $('close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
-// ── 1. Presenza (Netlify Forms) ──
-const form = document.querySelector('form[name=presenza]');
-const people = $('people');
-const setPeople = (v) => { people.value = Math.max(1, Math.min(20, v || 1)); };
-$('minus').addEventListener('click', () => { wake(); sfx.click(); setPeople(+people.value - 1); });
-$('plus').addEventListener('click', () => { wake(); sfx.click(); setPeople(+people.value + 1); });
-form.addEventListener('change', () => {
-  const no = form.elements.presenza.value === 'No';
-  $('people-box').hidden = no;
-  people.disabled = no;
-});
-
+// ── Conferma (Netlify Forms) ──
+const form = document.querySelector('form[name=presenza]'), people = $('people');
+const setPeople = (v) => { wake(); sfx.click(); people.value = Math.max(1, Math.min(20, v || 1)); };
+$('minus').addEventListener('click', () => setPeople(+people.value - 1));
+$('plus').addEventListener('click', () => setPeople(+people.value + 1));
+form.addEventListener('change', () => { const no = form.elements.presenza.value === 'No'; $('people-box').hidden = no; people.disabled = no; });
 form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  wake();
-  $('send').disabled = true;
-  $('error').hidden = true;
-  const yes = form.elements.presenza.value === 'Sì';
-  const body = new URLSearchParams(new FormData(form));
+  e.preventDefault(); wake();
+  $('send').disabled = true; $('error').hidden = true;
+  const yes = form.elements.presenza.value === 'Sì', body = new URLSearchParams(new FormData(form));
   if (!yes) body.set('persone', '0');
   try {
     const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
     if (!res.ok) throw new Error(res.status);
     const n = +body.get('persone');
-    $('thanks').textContent = yes
-      ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}. Ci vediamo il 6 gennaio alle 11.30 da Quostro!`
-      : 'Peccato! Ti pensiamo. Almeno aiutaci a caricare il tuk-tuk.';
-    sfx.party();
-    dialog.close();
-    go(2);
-  } catch {
-    $('error').hidden = false;
-  }
+    $('thanks').textContent = yes ? 'Ci vediamo il 6 gennaio!' : 'Peccato, ci mancherai.';
+    $('thanks-more').textContent = yes ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}, alle 11.30 da Quostro. Intanto, ci aiuti con i bagagli?` : 'Puoi comunque aiutarci a caricare i bagagli.';
+    form.hidden = true; $('done').hidden = false; $('thanks').focus(); sfx.party();
+  } catch { $('error').hidden = false; }
   $('send').disabled = false;
 });
-$('anyway').addEventListener('click', () => { $('thanks').textContent = 'Attenzione: la presenza non risulta ancora confermata.'; dialog.close(); go(2); });
 
-// ── 2. Carica il tuk-tuk ──
-const cv = $('tuk');
-const W = 360, H = 460, ROOF = { x: W / 2, w: 140 }, ROOF_Y = 286, TARGET = 12;
-// [icona, nome, larghezza, altezza, colore]
-const CARGO = [
-  ['🧳', 'Valigia di Massimo', 124, 40, '#d8221c'],
-  ['🎒', 'Zaino di Alessia', 106, 40, '#1f7a6d'],
-  ['🎒', 'Zaino di Andrea', 100, 40, '#2d5bbd'],
-  ['🦆', 'La papera', 70, 40, '#ffd23f'],
-  ['🥥', 'Cocco', 66, 40, '#8a5a3c'],
-  ['🛏️', "L'amaca", 132, 30, '#ff9d2e'],
-  ['🌀', 'Ventilatore', 82, 48, '#7b6fb0'],
-  ['🍜', 'Scorte di noodles', 96, 36, '#c2410c'],
-  ['😎', 'Massimo', 104, 48, '#ffe6a3'],
-  ['🙂', 'Alessia', 100, 46, '#ffc2d1'],
-  ['🙂', 'Andrea', 98, 46, '#b8e0ff'],
-  ['🗿', 'Souvenir pesante', 72, 52, '#9a968c'],
-];
-const view = webglAvailable() ? createGame3D(cv, CARGO) : null;
-let serial = 0;
-
-let g = { playing: false, stack: [], item: null, falling: [], time: 0, cam: 0, deck: [] };
-let best = 0;
-try { best = +localStorage.getItem('tuktuk-record') || 0; } catch { /* navigazione privata */ }
-
-const hud = () => {
-  $('score').textContent = `${g.stack.length} ${g.stack.length === 1 ? 'caricato' : 'caricati'}`;
-  $('best').textContent = `record ${best}`;
-};
-
-// la torre dondola: più è alta e storta, più si muove
-const lean = () => g.stack.reduce((n, b) => n + Math.abs(b.x - ROOF.x), 0) / Math.max(1, g.stack.length);
-const sway = (level) => Math.sin(g.time * 2) * (level + 1) * Math.min(2.4, level * 0.07 + lean() * 0.03);
-const topY = () => ROOF_Y - g.stack.reduce((n, b) => n + b.h, 0);
-
-function nextItem() {
-  if (!g.deck.length) g.deck = CARGO.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map((c) => c[1]);
-  const [icon, name, w, h, color] = g.deck.pop();
-  g.item = { id: ++serial, icon, name, w, h, color, x: W / 2, y: 0, dropping: false, vy: 0, phase: Math.random() < 0.5 ? 0 : Math.PI };
+// ── Gioco a schermo intero ──
+const TARGET = 12, count = $('count');
+let best = +store.get('tuktuk-record') || 0, lastScore = 0, sheetTimer = 0;
+function score(n) {
+  split(count, String(n)); fit(count); count.style.visibility = 'visible';
+  if (!reducedMotion) gsap.fromTo(count.children, { yPercent: 70, scaleY: 0.6 }, { yPercent: 0, scaleY: 1, duration: 0.9, ease: 'elastic.out(1, 0.45)', stagger: 0.05 });
 }
-
-function start() {
-  wake();
-  $('sign').hidden = true;
-  g = { playing: true, stack: [], item: null, falling: [], time: 0, cam: 0, deck: [] };
-  nextItem();
-  $('over').hidden = true;
-  $('how').hidden = true;
-  $('drop').disabled = false;
-  sfx.horn();
-  hud();
-  $('arena').scrollIntoView({ block: 'nearest' });
+function flash(text) {
+  $('flash').textContent = text;
+  gsap.fromTo('#flash', { opacity: 1, scale: reducedMotion ? 1 : 0.5 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.5)', overwrite: true });
+  gsap.to('#flash', { opacity: 0, delay: 0.7, duration: 0.25 });
 }
-
-function stop() {
-  g.playing = false;
-  g.item = null;
-  $('over').hidden = false;
-  $('drop').disabled = true;
+const game = createGame({
+  cargo: view ? view.CARGO : [['', 1, 1]], rack: view ? view.RACK : { x: 0, y: 0, w: 1 }, sfx,
+  on: {
+    item(name) { $('item').textContent = name; },
+    land(n, perfect) {
+      score(n); view.bounce(0.9);
+      $('live').textContent = `${n} caricati`;
+      if (n > 1) $('tap').classList.add('quiet');
+      if (n === TARGET) { sfx.horn(); sfx.party(); flash('Si parte!'); } else if (perfect) flash('Perfetto');
+    },
+    over(n, culprit) {
+      view.shake(0.22); view.bounce(1.6);
+      $('item').textContent = ''; lastScore = n;
+      const record = n > best;
+      if (record) { best = n; store.set('tuktuk-record', n); }
+      $('verdict').textContent = `${n} ${n === 1 ? 'bagaglio' : 'bagagli'}${record ? ', è il tuo record' : ''}`;
+      $('blame').textContent = `Ha tradito: ${culprit}.${record ? '' : ` Il tuo record è ${best}.`}`;
+      $('sign').hidden = n < 1;
+      if (!$('player').value) $('player').value = store.get('tuktuk-nome') || form.elements.nome.value.trim().split(' ')[0].slice(0, 18);
+      loadBoard();
+      sheetTimer = setTimeout(() => {
+        $('result').hidden = false;
+        if (!reducedMotion) gsap.fromTo('#result', { yPercent: 100, xPercent: -50, x: 0 }, { yPercent: 0, duration: 0.9, ease: 'back.out(1.3)' });
+      }, 1700);
+    },
+  },
+});
+function start() { clearTimeout(sheetTimer); $('result').hidden = true; $('tap').classList.remove('quiet'); game.start(); score(0); sfx.horn(); $('tap').focus({ preventScroll: true }); }
+function enter() {
+  if (!view) return;
+  mode = 'game'; document.body.classList.add('locked'); $('game').hidden = false; $('mute').style.visibility = 'hidden';
+  view.warm(); view.enter(true); start();
 }
-
-function drop() {
-  if (!g.playing || !g.item || g.item.dropping) return;
-  g.item.dropping = true;
-  sfx.drop();
+function leave() {
+  clearTimeout(sheetTimer); mode = 'story'; game.clear(); view.enter(false);
+  $('game').hidden = true; $('result').hidden = true; count.style.visibility = 'hidden'; $('mute').style.visibility = '';
+  document.body.classList.remove('locked');
 }
-
-// primo piano che non regge il peso di tutto quello che ha sopra
-function weakLevel() {
-  for (let i = 0; i < g.stack.length; i++) {
-    const above = g.stack.slice(i);
-    const mass = above.reduce((n, b) => n + b.w * b.h, 0);
-    const centre = above.reduce((n, b) => n + b.x * b.w * b.h, 0) / mass;
-    const base = i ? g.stack[i - 1] : ROOF;
-    if (Math.abs(centre - base.x) > base.w / 2) return { level: i, side: Math.sign(centre - base.x) };
-  }
-  return null;
-}
-
-function land() {
-  const it = g.item;
-  const level = g.stack.length;
-  it.x -= sway(level);
-  g.stack.push(it);
-  g.item = null;
-  hud();
-  const weak = weakLevel();
-  if (weak) { collapse(weak); return; }
-  if (it.icon === '🦆') sfx.quack(); else sfx.thud(level);
-  if (lean() > 18) sfx.creak();
-  navigator.vibrate?.(25);
-  if (g.stack.length === TARGET) { sfx.horn(); sfx.party(); }
-  nextItem();
-}
+$('tap').addEventListener('pointerdown', (e) => { e.preventDefault(); wake(); game.drop(); });
+$('tap').addEventListener('keydown', (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); wake(); game.drop(); } });
+$('again').addEventListener('click', () => { wake(); start(); });
+$('quit').addEventListener('click', () => { sfx.click(); leave(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode === 'game') leave(); });
 
 // ── Classifica condivisa ──
-function showBoard(rows) {
+async function board(entry) {
+  const res = await fetch('/api/classifica', entry && { method: 'POST', body: JSON.stringify(entry) });
+  if (!res.ok) throw new Error(res.status);
+  const rows = await res.json();
   $('board').replaceChildren(...rows.map(({ nome, punti }) => {
-    const li = document.createElement('li');
-    const n = document.createElement('span'), p = document.createElement('b');
-    n.textContent = nome; p.textContent = punti;
-    li.append(n, p);
+    const li = document.createElement('li'), n = document.createElement('span'), p = document.createElement('b');
+    n.textContent = nome; p.textContent = punti; li.append(n, p);
     return li;
   }));
   $('board-msg').textContent = rows.length ? '' : 'Ancora nessun nome: il primo posto è tuo.';
 }
-async function board(entry) {
-  const res = await fetch('/api/classifica', entry && { method: 'POST', body: JSON.stringify(entry) });
-  if (!res.ok) throw new Error(res.status);
-  showBoard(await res.json());
-}
 const loadBoard = () => board().catch(() => { $('board-msg').textContent = 'Classifica non disponibile al momento.'; });
-let lastScore = 0;
 $('sign').addEventListener('submit', async (e) => {
   e.preventDefault();
   const nome = $('player').value.trim();
   if (!nome) return;
   $('save').disabled = true;
-  try {
-    await board({ nome, punti: lastScore });
-    try { localStorage.setItem('tuktuk-nome', nome); } catch { /* ignora */ }
-    $('sign').hidden = true;
-    $('result').textContent = `${nome}, ${lastScore} in classifica. Guarda qui sotto.`;
-    sfx.party();
-  } catch {
-    $('result').textContent = 'Punteggio non salvato. Riprova.';
-  }
+  try { await board({ nome, punti: lastScore }); store.set('tuktuk-nome', nome); $('sign').hidden = true; sfx.party(); } catch { $('board-msg').textContent = 'Punteggio non salvato. Riprova.'; }
   $('save').disabled = false;
 });
 
-function collapse({ level, side }) {
-  const score = g.stack.length - 1;
-  let y = ROOF_Y - g.stack.slice(0, level).reduce((n, b) => n + b.h, 0);
-  g.falling = g.stack.splice(level).map((b, i) => {
-    y -= b.h;
-    return { ...b, x: b.x + sway(level + i), y, vx: side * (60 + Math.random() * 120 + i * 14), vy: -80 - Math.random() * 160, a: 0, va: side * (1 + Math.random() * 4) };
-  });
-  g.playing = false;
-  sfx.crash();
-  navigator.vibrate?.([80, 40, 160]);
-  const record = score > best;
-  if (record) { best = score; try { localStorage.setItem('tuktuk-record', best); } catch { /* ignora */ } }
-  const last = g.falling.at(-1).name;
-  const verdict = score >= TARGET ? 'Il tuk-tuk era pronto a partire. Era.' : score >= 7 ? 'Mezzo trasloco riuscito.' : "Così in Cambogia ci arriva solo l'autista.";
-  $('result').textContent = `Patatrac! Colpa di: ${last}. ${score} caricati${record ? ', nuovo record!' : '.'} ${verdict}`;
-  $('play').textContent = 'Ricarica';
-  lastScore = score;
-  $('sign').hidden = score < 1;
-  if (!$('player').value) {
-    let saved = '';
-    try { saved = localStorage.getItem('tuktuk-nome') || ''; } catch { /* ignora */ }
-    $('player').value = saved || form.elements.nome.value.trim().split(' ')[0].slice(0, 18);
-  }
-  $('drop').disabled = true;
-  hud();
-  // lascia vedere il crollo prima di coprire la scena
-  setTimeout(() => { if (!g.playing) $('over').hidden = false; }, 1400);
-}
-
-function frame(dt) {
-  g.time += dt;
-  const it = g.item;
-  if (g.playing && it) {
-    if (!it.dropping) {
-      it.x = W / 2 + Math.sin(g.time * (1.7 + g.stack.length * 0.09) + it.phase) * (W / 2 - it.w / 2 - 8);
-      it.y = topY() - 120 - it.h;
-    } else {
-      it.vy += 1600 * dt;
-      it.y += it.vy * dt;
-      if (it.y >= topY() - it.h) { it.y = topY() - it.h; land(); }
-    }
-  }
-  g.cam += (Math.max(0, 250 - topY()) - g.cam) * Math.min(1, dt * 5);
-  g.falling.forEach((b) => { b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt; });
-
-  view?.render(g, sway, ROOF_Y);
-  const name = g.item?.name ?? '';
-  if ($('crane').textContent !== name) $('crane').textContent = name;
-}
-
-gsap.ticker.add((_, delta) => { if (!$('s2').hidden) frame(Math.min(delta / 1000, 0.05)); });
-cv.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
-$('drop').addEventListener('click', drop);
-addEventListener('keydown', (e) => { if (e.code === 'Space' && g.playing) { e.preventDefault(); drop(); } });
-$('drop').disabled = true;
-hud();
-loadBoard();
-document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.suspend(); else audio?.resume(); });
-$('play').addEventListener('click', start);
-$('to-gift').addEventListener('click', () => { wake(); sfx.party(); go(3); });
-$('again').addEventListener('click', () => go(2));
-
-// ── 3. Regalo: il tuk-tuk in 3D ──
-const CAPTIONS = [[0, 'Il nostro mezzo · scorri per girarlo ↓'], [0.22, 'Un faro per le notti a Luang Prabang'], [0.48, 'Si gira!'], [0.62, 'Cosa ci portiamo'], [0.93, 'Manca solo un pezzo di strada']];
-let showroom = null;
-if (webglAvailable()) {
-  showroom = createShowroom({ canvas: $('show3d'), track: $('track'), stage: $('stage'), onBounce: () => { wake(); sfx.horn(); } });
-  gsap.ticker.add((time) => {
-    if ($('s3').hidden || $('track').getBoundingClientRect().bottom < 0) return;
-    const p = showroom.frame(time);
-    const text = CAPTIONS.findLast(([from]) => p >= from)[1];
-    if ($('caption').textContent !== text) $('caption').textContent = text;
-  });
-} else $('track').hidden = true;
-document.querySelectorAll('.swatches button').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('.swatches button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-  showroom?.setColor(b.dataset.color);
-}));
-$('to-bank').addEventListener('click', () => $('bank-card').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' }));
-
 // ── Bonifico ──
-$('holder').textContent = REGALO.intestatario;
-$('iban').textContent = REGALO.iban;
-$('reason').textContent = REGALO.causale;
-$('warn').hidden = !REGALO.iban.startsWith('IT00');
-document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
-  const value = b.dataset.copy === 'iban' ? REGALO.iban.replace(/\s/g, '') : REGALO.causale;
-  try {
-    await navigator.clipboard.writeText(value);
-    $('copied').textContent = 'Copiato. Grazie di cuore!';
-    wake(); sfx.party();
-  } catch {
-    getSelection().selectAllChildren($(b.dataset.copy));
-    $('copied').textContent = 'Testo selezionato: copialo dal menu.';
-  }
+$('holder').textContent = REGALO.intestatario; $('iban').textContent = REGALO.iban; $('reason').textContent = REGALO.causale;
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  const iban = b.dataset.copy === 'iban';
+  try { await navigator.clipboard.writeText(iban ? REGALO.iban.replace(/\s/g, '') : REGALO.causale); $('copied').textContent = `${iban ? 'IBAN copiato' : 'Causale copiata'}. Grazie di cuore!`; wake(); sfx.party(); view?.bounce(); } catch { getSelection().selectAllChildren($(b.dataset.copy)); $('copied').textContent = 'Testo selezionato: copialo dal menu.'; }
 }));
 
-// ── Sfondo 3D: ritagli di carta che cadono al sole ──
-function buildScene() {
-  const stage = createStage({ fov: 40, cameraPosition: [0, 0, 14], toneMapping: THREE.NoToneMapping });
-  const { scene, camera } = stage;
-  const geo = new THREE.PlaneGeometry(0.34, 0.5);
-  const mats = [0xd8221c, 0xffe6a3, 0xece6da, 0x1c1a18].map((color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
-  const scraps = Array.from({ length: isMobile ? 14 : 40 }, (_, i) => {
-    const m = new THREE.Mesh(geo, mats[i % mats.length]);
-    m.position.set((Math.random() - 0.5) * (isMobile ? 9 : 24), Math.random() * 16 - 8, -Math.random() * 8 + 1);
-    m.scale.setScalar(0.4 + Math.random() * 0.8);
-    m.userData = { v: 0.4 + Math.random() * 0.9, r: Math.random() * 3 };
-    m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-    scene.add(m);
-    return m;
-  });
-  stage.onFrame((t, dt, pointer) => {
-    if (!reducedMotion) scraps.forEach((s) => {
-      s.position.y -= s.userData.v * dt;
-      s.rotation.x += s.userData.r * dt; s.rotation.y += dt;
-      if (s.position.y < -9) s.position.y = 9;
-    });
-    camera.position.set(pointer.sx * 0.5, journey.p * 1.5, 14 - journey.p * 2);
-    camera.lookAt(0, journey.p * 1.5, 0);
-  });
-}
-if (webglAvailable()) buildScene(); else noWebGLFallback();
-boot([]);
+document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.suspend(); else audio?.resume(); });
+history.scrollRestoration = 'manual';
+boot([document.fonts?.load("900 100px 'Anybody'")], { onReady: () => { fitAll(); gsap.ticker.add(tick); } });
