@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Missione Laos + Cambogia — il compleanno di Massimo</title>
-  <meta name="description" content="Per il mio compleanno vorrei un viaggio in Laos e Cambogia. Guida il tuk-tuk e scopri come contribuire.">
+  <meta name="description" content="Per il mio compleanno vorrei un viaggio in Laos e Cambogia. Scegli tu come farmi viaggiare e scopri come contribuire.">
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:title" content="Missione Laos + Cambogia">
-  <meta property="og:description" content="È il mio compleanno: sali sul tuk-tuk.">
+  <meta property="og:description" content="È il mio compleanno: scegli come farmi viaggiare.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23ff9d2e'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@
       <h1 data-split="words">Quest'anno niente calzini.</h1>
       <p data-reveal>È il mio compleanno e ho un desiderio preciso: Laos e Cambogia, zaino in spalla.</p>
       <div class="hero__go" data-reveal>
-        <a class="btn" href="#gioco">Sali sul tuk-tuk</a>
+        <a class="btn" href="#gioco">Fai viaggiare Massimo</a>
         <a class="link" href="#contributo">Vai al regalo</a>
       </div>
     </section>
@@ -51,27 +51,23 @@
     </section>
 
     <section class="game" id="gioco">
-      <h2 data-split="words">Guadagnati il viaggio</h2>
-      <p class="game__how">Guida il tuk-tuk fino a Phnom Penh: prendi le lanterne, schiva bufali e buche. Tocca a sinistra o a destra, oppure usa le frecce.</p>
-      <div class="game__hud">
-        <span id="hud-stop">Partenza</span>
-        <span id="hud-score">0 lanterne</span>
-        <span id="hud-lives">3 vite</span>
+      <h2 data-split="words">Come lo facciamo viaggiare?</h2>
+      <p class="game__how">Cinque tappe, cinque scelte. Decidi tu come si sposta Massimo: la sua schiena è nelle tue mani.</p>
+      <div class="trip">
+        <ul class="trip__meters">
+          <li>Comfort <i><b id="m-comfort"></b></i></li>
+          <li>Avventura <i><b id="m-fun"></b></i></li>
+          <li>Schiena <i><b id="m-back"></b></i></li>
+        </ul>
+        <div class="trip__road" aria-hidden="true"><span id="vehicle">🎒</span></div>
+        <p class="trip__step" id="step"></p>
+        <h3 id="leg"></h3>
+        <div class="trip__choices" id="choices"></div>
+        <p class="trip__out" id="outcome" role="status"></p>
+        <button class="btn" id="next" type="button" hidden></button>
+        <a class="btn" id="go-gift" href="#contributo" hidden>Regalagli un pezzo di strada</a>
       </div>
-      <div class="game__progress" aria-hidden="true"><i id="hud-bar"></i></div>
-      <div class="game__stage" data-lenis-prevent>
-        <canvas id="road" width="360" height="520" aria-label="Gioco del tuk-tuk"></canvas>
-        <div class="game__screen" id="screen" role="status">
-          <h3 id="screen-title">Motore acceso?</h3>
-          <p id="screen-text">Quaranta secondi, tre vite, cinque tappe.</p>
-          <button class="btn" id="start" type="button">Parti</button>
-        </div>
-      </div>
-      <div class="game__pad">
-        <button type="button" id="left" aria-label="Corsia a sinistra">←</button>
-        <button type="button" id="right" aria-label="Corsia a destra">→</button>
-      </div>
-      <a class="link" href="#richiesta">Soffro il mal di tuk-tuk, salto il gioco</a>
+      <a class="link" href="#richiesta">Salto il gioco</a>
     </section>
 
     <section class="ask" id="richiesta">
@@ -85,7 +81,7 @@
           <div><dt>Piano di rollback</dt><dd>Non previsto</dd></div>
           <div><dt>Downtime</dt><dd>Tutte le ferie</dd></div>
         </dl>
-        <p class="ticket__stamp" id="stamp" hidden>Approvata dal tuk-tuk</p>
+        <p class="ticket__stamp" id="stamp" hidden>Itinerario approvato</p>
       </div>
     </section>
 

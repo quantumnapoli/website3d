@@ -17,10 +17,14 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 
 - **Idea portante**: tramonto ad Angkor con le lanterne volanti; un tuk-tuk da guidare per "meritarsi" il viaggio
 - **3D**: Angkor Wat procedurale in controluce, riflesso, lanterne; la camera sale con lo scroll
-- **Gioco**: tuk-tuk a 3 corsie, cinque tappe, si raccolgono lanterne e si evitano bufali e buche (si può saltare)
+- **Gioco**: chi visita sceglie con che mezzo far viaggiare Massimo in cinque tappe; tre indicatori e un profilo finale (si può saltare)
 - **Processo raccontato**: le tappe del viaggio, una strada che si disegna con lo scroll
 - **Call to action**: copia IBAN e causale
 
 ## Deroghe
 
 - Nessun video generato (niente crediti Higgsfield spesi senza richiesta).
+
+## Richieste successive
+
+Ma un gioco di viaggi, tipo scegli come far andare massimo in viaggio

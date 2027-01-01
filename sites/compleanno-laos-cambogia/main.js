@@ -99,133 +99,112 @@ function buildScene() {
 }
 if (webglAvailable()) buildScene(); else noWebGLFallback();
 
-// ── Gioco del tuk-tuk ──
-const cv = document.querySelector('#road');
-const ctx = cv.getContext('2d');
-const W = 360, H = 520, LANES = [90, 180, 270], PLAYER_Y = 430, DURATION = 40;
-const STOPS = ['Luang Prabang', 'Vientiane', '4000 isole', 'Siem Reap', 'Phnom Penh'];
-const ui = Object.fromEntries(['screen', 'screen-title', 'screen-text', 'start', 'hud-stop', 'hud-score', 'hud-lives', 'hud-bar', 'stamp']
-  .map((id) => [id, document.getElementById(id)]));
+// ── Gioco: scegli come far viaggiare Massimo ──
+// ogni scelta: [icona, mezzo, cosa succede, comfort, avventura, schiena]
+const LEGS = [
+  ['Italia → Luang Prabang', [
+    ['✈️', 'Aereo con scali', 'Tre aeroporti e un panino triste. Ma arriva.', 0, 1, -1],
+    ['🥂', 'Business, è il suo compleanno', 'Massimo dorme disteso e ti considera il suo migliore amico.', 3, -1, 2],
+    ['👍', 'Autostop', 'Arriverà per il compleanno del 2031.', -3, 3, -2],
+  ]],
+  ['Luang Prabang → Vientiane', [
+    ['🚆', 'Treno Laos-Cina', 'Puntuale e comodo. Massimo è quasi deluso.', 2, 0, 1],
+    ['🚐', 'Minivan tra le curve', 'Ha visto le montagne. Anche il pranzo, due volte.', -1, 2, -1],
+    ['🚲', 'Bicicletta', 'Polpacci da professionista, umore da rivedere.', -2, 3, -2],
+  ]],
+  ['Vientiane → 4000 isole', [
+    ['🚌', 'Bus notturno a cuccette', 'Dorme accanto a uno sconosciuto che ora è suo cugino.', -1, 2, -1],
+    ['🛩️', 'Volo fino a Pakse', 'Veloce e riposato: l\'amaca lo aspetta.', 2, 0, 1],
+    ['🛵', 'Scooter', 'Libertà totale e abbronzatura a forma di casco.', -2, 3, -2],
+  ]],
+  ['4000 isole → Siem Reap', [
+    ['🚶', 'Frontiera a piedi e minivan', 'Un timbro in più sul passaporto e tanta polvere.', -2, 2, -1],
+    ['✈️', 'Volo comodo', 'Atterra fresco e pronto per Angkor.', 2, -1, 1],
+    ['🛺', 'Tuk-tuk fino in fondo', 'L\'autista ride da tre ore. Massimo no.', -2, 3, -3],
+  ]],
+  ['Siem Reap → Phnom Penh', [
+    ['🛶', 'Barca sul Tonle Sap', 'Villaggi galleggianti e zero fretta.', 0, 2, 0],
+    ['🚌', 'Bus con aria condizionata', 'Temperatura polare, schiena salva.', 2, 0, 1],
+    ['🏃', 'A piedi', 'Massimo ha smesso di rispondere ai messaggi.', -3, 3, -3],
+  ]],
+];
+const $ = (id) => document.getElementById(id);
+let leg = 0, totals = [0, 0, 0], picks = [];
 
-const ratio = Math.min(window.devicePixelRatio || 1, 2);
-cv.width = W * ratio; cv.height = H * ratio; ctx.scale(ratio, ratio);
-
-let g = { playing: false, lane: 1, x: LANES[1], items: [], time: 0, score: 0, lives: 3, spawn: 0, hurt: 0, road: 0 };
-
-function hud() {
-  const stop = Math.floor((g.time / DURATION) * STOPS.length);
-  ui['hud-stop'].textContent = g.time ? STOPS[Math.min(stop, STOPS.length - 1)] : 'Partenza';
-  ui['hud-score'].textContent = `${g.score} ${g.score === 1 ? 'lanterna' : 'lanterne'}`;
-  ui['hud-lives'].textContent = `${g.lives} ${g.lives === 1 ? 'vita' : 'vite'}`;
-  ui['hud-bar'].style.transform = `scaleX(${Math.min(g.time / DURATION, 1)})`;
-}
-
-function start() {
-  g = { ...g, playing: true, lane: 1, x: LANES[1], items: [], time: 0, score: 0, lives: 3, spawn: 0, hurt: 0 };
-  ui.screen.hidden = true;
-  hud();
-}
-
-function end(won) {
-  g.playing = false;
-  ui.screen.hidden = false;
-  ui['screen-title'].textContent = won ? 'Sei a Phnom Penh!' : 'Il bufalo ha vinto';
-  ui['screen-text'].textContent = won
-    ? `${g.score} lanterne raccolte. La mia richiesta di regalo è ufficialmente approvata: scorri in basso.`
-    : 'Capita anche ai migliori. Un altro giro?';
-  ui.start.textContent = 'Rigioca';
-  if (won) ui.stamp.hidden = false;
-}
-
-const move = (d) => { if (g.playing) g.lane = Math.max(0, Math.min(2, g.lane + d)); };
-ui.start.addEventListener('click', start);
-document.querySelector('#left').addEventListener('click', () => move(-1));
-document.querySelector('#right').addEventListener('click', () => move(1));
-cv.addEventListener('pointerdown', (e) => {
-  const r = cv.getBoundingClientRect();
-  move(e.clientX - r.left < r.width / 2 ? -1 : 1);
-});
-addEventListener('keydown', (e) => {
-  if (!g.playing) return;
-  if (e.key === 'ArrowLeft' || e.key === 'a') { move(-1); e.preventDefault(); }
-  if (e.key === 'ArrowRight' || e.key === 'd') { move(1); e.preventDefault(); }
-});
-
-const oval = (x, y, rx, ry, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
-const rect = (x, y, w, h, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
-
-const SPRITES = {
-  lantern(x, y) {
-    oval(x, y, 24, 24, 'rgba(255,157,46,.25)');
-    rect(x - 12, y - 15, 24, 30, 10, '#ff9d2e');
-    rect(x - 7, y - 19, 14, 5, 2, '#fff3dc'); rect(x - 7, y + 14, 14, 5, 2, '#fff3dc');
-  },
-  buffalo(x, y) {
-    ctx.strokeStyle = '#fff3dc'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(x, y + 2, 24, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
-    oval(x, y + 6, 19, 24, '#5b4a55');
-    oval(x, y + 21, 13, 9, '#a58b93');
-    oval(x - 8, y + 1, 3, 3, '#fff3dc'); oval(x + 8, y + 1, 3, 3, '#fff3dc');
-  },
-  hole(x, y) { oval(x, y, 30, 17, '#8a5a3c'); oval(x, y + 2, 22, 11, '#3a2430'); },
-};
-
-function tuktuk(x, y) {
-  rect(x - 27, y - 4, 10, 30, 5, '#0c0d26'); rect(x + 17, y - 4, 10, 30, 5, '#0c0d26');
-  rect(x - 5, y - 48, 10, 18, 5, '#0c0d26');
-  rect(x - 22, y - 36, 44, 68, 14, '#ff5470');
-  rect(x - 19, y - 12, 38, 40, 8, '#fff3dc');
-  for (let i = -19; i < 19; i += 13) rect(x + i, y - 12, 6, 40, 2, '#ff9d2e');
-  oval(x - 11, y - 30, 4, 4, '#ffe9a8'); oval(x + 11, y - 30, 4, 4, '#ffe9a8');
-}
-
-function draw() {
-  ctx.fillStyle = '#1f4d43'; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 8; i++) {
-    const y = ((i * 85 + g.road) % 680) - 60;
-    const x = i % 2 ? 20 : 340;
-    oval(x, y, 17, 17, '#2f6b52'); oval(x - 5, y - 5, 8, 8, '#3f8461');
-  }
-  ctx.fillStyle = '#6b4a52'; ctx.fillRect(45, 0, 270, H);
-  ctx.fillStyle = 'rgba(255,243,220,.5)';
-  for (let y = (g.road % 60) - 60; y < H; y += 60) { ctx.fillRect(133, y, 4, 30); ctx.fillRect(223, y, 4, 30); }
-  g.items.forEach((it) => SPRITES[it.type](LANES[it.lane], it.y));
-  if (g.hurt <= 0 || Math.floor(g.hurt * 10) % 2) tuktuk(g.x, PLAYER_Y);
-}
-
-function step(dt) {
-  g.time += dt;
-  g.hurt -= dt;
-  const speed = 190 + (g.time / DURATION) * 150;
-  g.road += speed * dt;
-  g.x += (LANES[g.lane] - g.x) * Math.min(1, dt * 16);
-  g.spawn -= dt;
-  if (g.spawn <= 0) {
-    const roll = Math.random();
-    // un solo elemento per riga: un varco libero c'è sempre
-    g.items.push({ type: roll < 0.5 ? 'lantern' : roll < 0.75 ? 'buffalo' : 'hole', lane: Math.floor(Math.random() * 3), y: -40 });
-    g.spawn = 0.75 - (g.time / DURATION) * 0.25;
-  }
-  g.items = g.items.filter((it) => {
-    it.y += speed * dt;
-    if (Math.abs(it.y - PLAYER_Y) < 38 && Math.abs(LANES[it.lane] - g.x) < 40) {
-      if (it.type === 'lantern') { g.score++; return false; }
-      if (g.hurt <= 0) { g.lives--; g.hurt = 1.2; return false; }
-    }
-    return it.y < H + 50;
+function meters() {
+  ['m-comfort', 'm-fun', 'm-back'].forEach((id, i) => {
+    $(id).style.transform = `scaleX(${Math.max(0.05, Math.min(1, 0.5 + totals[i] / 24))})`;
   });
-  hud();
-  if (g.lives <= 0) end(false);
-  else if (g.time >= DURATION) end(true);
 }
 
-// il gioco si ferma quando esce dallo schermo
-let visible = false;
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.35 }).observe(cv);
-gsap.ticker.add((time, delta) => {
-  if (!visible) return;
-  if (g.playing) step(Math.min(delta / 1000, 0.05));
-  draw();
+function drive(icon, done) {
+  const v = $('vehicle');
+  const end = v.parentElement.clientWidth - 64;
+  v.textContent = icon;
+  // le icone guardano a sinistra: si specchiano per andare avanti
+  gsap.fromTo(v, { x: 0, scaleX: -1 }, { x: end, duration: reducedMotion ? 0 : 1.4, ease: 'power1.inOut', onComplete: done });
+}
+
+function showLeg() {
+  const [name, options] = LEGS[leg];
+  $('step').textContent = `Tappa ${leg + 1} di ${LEGS.length}`;
+  $('leg').textContent = name;
+  $('outcome').textContent = '';
+  $('next').hidden = true;
+  $('choices').replaceChildren(...options.map((o) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    const icon = document.createElement('span');
+    icon.textContent = o[0];
+    icon.setAttribute('aria-hidden', 'true');
+    b.append(icon, o[1]);
+    b.addEventListener('click', () => choose(o, b));
+    return b;
+  }));
+}
+
+function choose([icon, means, text, ...score], button) {
+  $('choices').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  button.setAttribute('aria-pressed', 'true');
+  picks.push(means);
+  totals = totals.map((t, i) => t + score[i]);
+  meters();
+  drive(icon, () => {
+    $('outcome').textContent = text;
+    $('next').textContent = leg < LEGS.length - 1 ? 'Prossima tappa' : 'Vedi com\'è andata';
+    $('next').hidden = false;
+    ScrollTrigger.refresh();
+  });
+}
+
+function finale() {
+  const [comfort, fun, back] = totals;
+  const [title, text] = comfort >= 5 ? ['Massimo, viaggiatore di lusso', 'Torna riposato e convinto di meritarselo.']
+    : fun >= 10 ? ['Massimo l\'esploratore', 'Torna con mille storie e un fisioterapista.']
+      : ['Massimo zaino in spalla', 'Il giusto mix: un po\' di avventura e la schiena quasi intera.'];
+  $('step').textContent = 'Itinerario completato';
+  $('leg').textContent = title;
+  $('choices').replaceChildren();
+  $('outcome').textContent = `${text} Hai scelto: ${picks.join(', ')}.`;
+  $('next').textContent = 'Rifai il viaggio';
+  $('go-gift').hidden = false;
+  $('stamp').hidden = false;
+  ScrollTrigger.refresh();
+}
+
+$('next').addEventListener('click', () => {
+  if (leg === LEGS.length) {
+    leg = 0; totals = [0, 0, 0]; picks = [];
+    $('go-gift').hidden = true;
+    $('vehicle').textContent = '🎒';
+    gsap.set('#vehicle', { x: 0, scaleX: 1 });
+    meters(); showLeg();
+    return;
+  }
+  leg++;
+  if (leg === LEGS.length) finale(); else showLeg();
 });
+showLeg();
 
 boot([], { onReady: () => ScrollTrigger.refresh() });
