@@ -126,14 +126,18 @@
     <button type="button" class="close" id="lista-close">Vai all'invito</button>
     <div class="lista">
       <h2 id="lista-title">Chi viene</h2>
-      <p id="lista-msg" role="status">Carico le risposte…</p>
+      <form id="lista-login">
+        <label class="field">Password<input id="lista-password" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
+        <button type="submit" class="cta">Apri l'elenco</button>
+      </form>
+      <p id="lista-msg" role="status"></p>
       <div id="lista-body" hidden>
         <h3>Ci sono <b id="tot-si"></b></h3>
         <ul id="lista-si"></ul>
         <h3>Non riescono <b id="tot-no"></b></h3>
         <ul id="lista-no"></ul>
       </div>
-      <button type="button" class="cta" id="lista-refresh">Aggiorna</button>
+      <button type="button" class="cta" id="lista-refresh" hidden>Aggiorna</button>
     </div>
   </dialog>
 </body>

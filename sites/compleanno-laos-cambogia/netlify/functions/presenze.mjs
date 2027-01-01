@@ -1,8 +1,16 @@
 // Risposte all'invito, salvate su Netlify Blobs. Ogni risposta ha la sua chiave: nessuna ne cancella un'altra.
 // Nell'elenco, per ogni nome vale l'ultima risposta: chi cambia idea risponde di nuovo.
 import { getStore } from '@netlify/blobs';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+
+// La password dell'elenco sta solo nella variabile LISTA_PASSWORD su Netlify, mai nel codice.
+const digest = (v) => createHash('sha256').update(v).digest();
+function allowed(req) {
+  const secret = process.env.LISTA_PASSWORD, given = (req.headers.get('authorization') ?? '').replace(/^Bearer /, '');
+  return !!secret && timingSafeEqual(digest(given), digest(encodeURIComponent(secret)));
+}
 
 export default async (req) => {
   const store = getStore({ name: 'presenze', consistency: 'strong' });
@@ -18,6 +26,8 @@ export default async (req) => {
     return Response.json({ ok: true }, { headers });
   }
   if (req.method !== 'GET') return new Response('Metodo non ammesso', { status: 405, headers });
+
+  if (!allowed(req)) return new Response('Password errata', { status: 401, headers });
 
   const { blobs } = await store.list();
   const rows = (await Promise.all(blobs.map(({ key }) => store.get(key, { type: 'json' })))).filter(Boolean);

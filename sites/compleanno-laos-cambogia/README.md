@@ -53,4 +53,4 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - `modello.js` tuk-tuk e bagagli, `luci.js` studio, `scena.js` camera, capitoli e disegno del gioco, `gioco.js` regole, `main.js` interfaccia.
 - Carattere: Anybody variabile (larghezza 50–150). Anteprima dei link: `media/anteprima.jpg`, ripresa dalla pagina.
 
-- Risposte: `netlify/functions/presenze.mjs` (Netlify Blobs), copia nei moduli Netlify. Elenco dei sì e dei no: `/?partecipanti=1`.
+- Risposte: `netlify/functions/presenze.mjs` (Netlify Blobs), copia nei moduli Netlify. Elenco dei sì e dei no: `/?partecipanti=1`, con password nella variabile `LISTA_PASSWORD` del progetto Netlify.

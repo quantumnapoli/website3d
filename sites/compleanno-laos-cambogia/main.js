@@ -154,9 +154,13 @@ form.addEventListener('submit', async (e) => {
 
 // ── Elenco delle risposte: ?partecipanti=1 ──
 async function loadGuests() {
+  const password = $('lista-password').value.trim() || store.get('lista-password') || '';
+  const lock = (on) => { $('lista-login').hidden = !on; $('lista-body').hidden = on; $('lista-refresh').hidden = on; };
+  if (!password) { lock(true); $('lista-password').focus(); return; }
   $('lista-refresh').disabled = true; $('lista-msg').textContent = 'Carico le risposte…';
   try {
-    const res = await fetch('/api/presenze');
+    const res = await fetch('/api/presenze', { headers: { Authorization: `Bearer ${encodeURIComponent(password)}` } });
+    if (res.status === 401) { store.set('lista-password', ''); $('lista-password').value = ''; lock(true); $('lista-msg').textContent = 'Password errata. Riprova.'; $('lista-password').focus(); return; }
     if (!res.ok) throw new Error(res.status);
     const rows = await res.json(), yes = rows.filter((r) => r.viene), no = rows.filter((r) => !r.viene);
     const total = yes.reduce((n, r) => n + r.persone, 0), day = new Intl.DateTimeFormat('it', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -171,13 +175,13 @@ async function loadGuests() {
     fill('lista-si', yes); fill('lista-no', no);
     $('tot-si').textContent = yes.length; $('tot-no').textContent = no.length;
     $('lista-msg').textContent = `${total} ${total === 1 ? 'persona' : 'persone'} in tutto, da ${yes.length} ${yes.length === 1 ? 'conferma' : 'conferme'}.`;
-    $('lista-body').hidden = false;
-  } catch { $('lista-msg').textContent = 'Elenco non disponibile al momento. Premi Aggiorna per riprovare.'; }
-  $('lista-refresh').disabled = false;
+    store.set('lista-password', password); lock(false);
+  } catch { $('lista-msg').textContent = 'Elenco non disponibile al momento. Riprova.'; } finally { $('lista-refresh').disabled = false; }
 }
 const query = new URLSearchParams(location.search);
 if (['partecipanti', 'partecipante'].some((k) => query.get(k) === '1')) { $('lista').showModal(); loadGuests(); }
 $('lista-refresh').addEventListener('click', loadGuests);
+$('lista-login').addEventListener('submit', (e) => { e.preventDefault(); loadGuests(); });
 $('lista-close').addEventListener('click', () => $('lista').close());
 
 // ── Gioco a schermo intero ──
