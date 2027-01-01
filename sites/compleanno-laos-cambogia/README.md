@@ -41,3 +41,5 @@ chiamalo compleanno e dammi il link nuovo, ma devi migliroar ela grafica, fa cag
 - La prima schermata è il poster originale del committente (`media/poster.webp`). Sito: https://compleanno-massimo.netlify.app
 
 Applicale al compleanno (le 12 tecniche 3D del reel): schermata Regalo con tuk-tuk 3D (`tuktuk3d.js`).
+
+Dal telefono si vedeva ancora il gioco piatto: ora anche «Carica il tuk-tuk» è in 3D (`gioco3d.js`).

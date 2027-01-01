@@ -3,6 +3,7 @@ import {
   webglAvailable, noWebGLFallback, isMobile,
 } from './_shared/engine/core.js';
 import { createShowroom } from './tuktuk3d.js';
+import { createGame3D } from './gioco3d.js';
 
 // ── Dati del regalo: per mettere l'IBAN vero si cambia solo qui ──
 const REGALO = {
@@ -114,8 +115,7 @@ $('anyway').addEventListener('click', () => { $('thanks').textContent = 'Attenzi
 
 // ── 2. Carica il tuk-tuk ──
 const cv = $('tuk');
-const ctx = cv.getContext('2d');
-const W = 360, H = 460, ROOF = { x: W / 2, w: 140 }, ROOF_Y = 372, TARGET = 12;
+const W = 360, H = 460, ROOF = { x: W / 2, w: 140 }, ROOF_Y = 286, TARGET = 12;
 // [icona, nome, larghezza, altezza, colore]
 const CARGO = [
   ['🧳', 'Valigia di Massimo', 124, 40, '#d8221c'],
@@ -131,8 +131,8 @@ const CARGO = [
   ['🙂', 'Andrea', 98, 46, '#b8e0ff'],
   ['🗿', 'Souvenir pesante', 72, 52, '#9a968c'],
 ];
-const ratio = Math.min(window.devicePixelRatio || 1, 2);
-cv.width = W * ratio; cv.height = H * ratio; ctx.scale(ratio, ratio);
+const view = webglAvailable() ? createGame3D(cv, CARGO) : null;
+let serial = 0;
 
 let g = { playing: false, stack: [], item: null, falling: [], time: 0, cam: 0, deck: [] };
 let best = 0;
@@ -151,7 +151,7 @@ const topY = () => ROOF_Y - g.stack.reduce((n, b) => n + b.h, 0);
 function nextItem() {
   if (!g.deck.length) g.deck = CARGO.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map((c) => c[1]);
   const [icon, name, w, h, color] = g.deck.pop();
-  g.item = { icon, name, w, h, color, x: W / 2, y: 0, dropping: false, vy: 0, phase: Math.random() < 0.5 ? 0 : Math.PI };
+  g.item = { id: ++serial, icon, name, w, h, color, x: W / 2, y: 0, dropping: false, vy: 0, phase: Math.random() < 0.5 ? 0 : Math.PI };
 }
 
 function start() {
@@ -272,62 +272,6 @@ function collapse({ level, side }) {
   setTimeout(() => { if (!g.playing) $('over').hidden = false; }, 1400);
 }
 
-function block(b, x, y, angle = 0) {
-  ctx.save();
-  ctx.translate(x, y + b.h / 2);
-  ctx.rotate(angle);
-  ctx.fillStyle = b.color;
-  ctx.strokeStyle = '#1c1a18';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 10); ctx.fill();
-  const shine = ctx.createLinearGradient(0, -b.h / 2, 0, b.h / 2);
-  shine.addColorStop(0, 'rgba(255,255,255,.45)'); shine.addColorStop(0.35, 'rgba(255,255,255,0)'); shine.addColorStop(1, 'rgba(0,0,0,.28)');
-  ctx.fillStyle = shine; ctx.fill(); ctx.stroke();
-  // cinghie
-  ctx.fillStyle = 'rgba(28,26,24,.35)';
-  ctx.fillRect(-b.w / 2 + 11, -b.h / 2, 6, b.h); ctx.fillRect(b.w / 2 - 17, -b.h / 2, 6, b.h);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const person = ['Massimo', 'Alessia', 'Andrea'].includes(b.name);
-  ctx.font = person ? "700 17px 'Oswald', sans-serif" : `${Math.min(28, b.h - 8)}px sans-serif`;
-  ctx.fillStyle = '#1c1a18';
-  ctx.fillText(person ? `${b.icon} ${b.name}` : b.icon, 0, 1);
-  ctx.restore();
-}
-
-function backdrop() {
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#241a4d'); sky.addColorStop(0.45, '#b9456b'); sky.addColorStop(0.75, '#ff9d3d'); sky.addColorStop(1, '#ffd27a');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-  const shift = g.cam * 0.25;
-  ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(W / 2, 330 + shift, 62, 0, Math.PI * 2); ctx.fill();
-  // le torri di Angkor in controluce
-  ctx.fillStyle = '#2a1538';
-  [[180, 150, 30], [118, 112, 24], [242, 112, 24], [62, 78, 19], [298, 78, 19]].forEach(([x, h, w]) => {
-    const base = 428 + shift;
-    ctx.beginPath(); ctx.moveTo(x - w, base);
-    ctx.bezierCurveTo(x - w, base - h * 0.5, x - w * 0.5, base - h * 0.75, x, base - h);
-    ctx.bezierCurveTo(x + w * 0.5, base - h * 0.75, x + w, base - h * 0.5, x + w, base);
-    ctx.fill();
-  });
-  ctx.fillRect(0, 418 + shift, W, H);
-}
-
-function tuktuk() {
-  ctx.strokeStyle = '#1c1a18'; ctx.lineWidth = 3;
-  const box = (x, y, w, h, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke(); };
-  box(110, 381, 8, 36, 2, '#1c1a18'); box(236, 381, 8, 36, 2, '#1c1a18');
-  box(ROOF.x - ROOF.w / 2, ROOF_Y, ROOF.w, 12, 6, '#d8221c');
-  box(88, 410, 176, 30, 10, '#1f7a6d');
-  box(264, 400, 34, 40, 14, '#d8221c');
-  ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#1c1a18'; ctx.fillText('🧑‍✈️', 228, 398);
-  [120, 278].forEach((x) => {
-    ctx.fillStyle = '#1c1a18'; ctx.beginPath(); ctx.arc(x, 442, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffe6a3'; ctx.beginPath(); ctx.arc(x, 442, 6, 0, Math.PI * 2); ctx.fill();
-  });
-}
-
 function frame(dt) {
   g.time += dt;
   const it = g.item;
@@ -344,25 +288,9 @@ function frame(dt) {
   g.cam += (Math.max(0, 250 - topY()) - g.cam) * Math.min(1, dt * 5);
   g.falling.forEach((b) => { b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt; });
 
-  backdrop();
-  ctx.save();
-  ctx.translate(0, g.cam);
-  ctx.fillStyle = '#5a3a34'; ctx.fillRect(0, 452, W, 200);
-  tuktuk();
-  let y = ROOF_Y;
-  g.stack.forEach((b, i) => { y -= b.h; block(b, b.x + sway(i), y); });
-  g.falling.forEach((b) => block(b, b.x, b.y, b.a));
-  ctx.restore();
-  if (g.item) {
-    const iy = g.item.y + g.cam;
-    if (!g.item.dropping) {
-      ctx.strokeStyle = '#fff6e6'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(g.item.x, 0); ctx.lineTo(g.item.x, iy); ctx.stroke();
-    }
-    block(g.item, g.item.x, iy);
-    ctx.fillStyle = '#fff6e6'; ctx.textAlign = 'center'; ctx.font = "700 24px 'Caveat', cursive";
-    ctx.fillText(g.item.name, W / 2, 20);
-  }
+  view?.render(g, sway, ROOF_Y);
+  const name = g.item?.name ?? '';
+  if ($('crane').textContent !== name) $('crane').textContent = name;
 }
 
 gsap.ticker.add((_, delta) => { if (!$('s2').hidden) frame(Math.min(delta / 1000, 0.05)); });

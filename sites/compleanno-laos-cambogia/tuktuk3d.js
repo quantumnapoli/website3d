@@ -13,7 +13,7 @@ function keys(p, list) {
   return list.at(-1)[1];
 }
 
-function roundedBox(w, h, d, r = 0.1) {
+export function roundedBox(w, h, d, r = 0.1) {
   const s = new THREE.Shape(), x = -w / 2 + r, y = -h / 2 + r, iw = w - 2 * r, ih = h - 2 * r;
   s.absarc(x, y, r, Math.PI, Math.PI * 1.5);
   s.absarc(x + iw, y, r, Math.PI * 1.5, Math.PI * 2);
@@ -25,14 +25,10 @@ function roundedBox(w, h, d, r = 0.1) {
   return g;
 }
 
-export function createShowroom({ canvas, track, stage, onBounce }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+// luci e riflessi, uguali per il gioco e per la schermata regalo
+export function studio(renderer, scene) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 80);
-
   // ambiente per i riflessi: pannelli di luce calda e fredda
   const room = new THREE.Scene();
   room.background = new THREE.Color(0x2a1b3d);
@@ -48,6 +44,9 @@ export function createShowroom({ canvas, track, stage, onBounce }) {
   const rim2 = new THREE.DirectionalLight(0x62b0ff, 2.5); rim2.position.set(6, 2, -5);
   scene.add(key, rim, rim2);
 
+}
+
+export function buildTuktuk({ luggage = true } = {}) {
   const phys = (color, extra = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.4, ...extra });
   const paint = phys(0xd8221c, { roughness: 0.25, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 });
   const chrome = phys(0xdfe4ea, { metalness: 1, roughness: 0.14 });
@@ -55,7 +54,7 @@ export function createShowroom({ canvas, track, stage, onBounce }) {
   const leather = phys(0x5a3222, { roughness: 0.55, sheen: 0.5 });
   const cream = phys(0xffe6a3, { roughness: 0.5, clearcoat: 0.4 });
 
-  const tuk = new THREE.Group(); scene.add(tuk);
+  const tuk = new THREE.Group();
   const parts = [];
   // ogni pezzo sa dove andare quando il mezzo si scompone
   const part = (out) => { const g = new THREE.Group(); g.userData.out = new THREE.Vector3(...out); tuk.add(g); parts.push(g); return g; };
@@ -101,6 +100,9 @@ export function createShowroom({ canvas, track, stage, onBounce }) {
   wheel([-0.2, -0.1, 0.9], -0.95, 0.8);
   wheel([-0.2, -0.1, -0.9], -0.95, -0.8);
 
+  const spots = [];
+  const yellow = phys(0xffd23f, { roughness: 0.3, clearcoat: 1 });
+  if (luggage) {
   // i bagagli di famiglia sul tetto
   const bag = (out, color, w, h, d, x, y, z) => {
     const g = part(out);
@@ -111,18 +113,31 @@ export function createShowroom({ canvas, track, stage, onBounce }) {
     g.userData.spot = new THREE.Vector3(x, y, z);
     return g;
   };
-  const spots = [
+  spots.push(
     [bag([-1, 1.5, 0.3], 0x1f7a6d, 0.85, 0.46, 1.1, -1.05, 2.81, 0), 'Valigia di Massimo'],
     [bag([0.2, 2.15, 0], 0x2d5bbd, 0.7, 0.4, 0.9, -0.2, 2.78, 0), 'Zaino di Alessia'],
     [bag([1.2, 1.45, -0.3], 0xff9d2e, 0.62, 0.36, 0.8, 0.52, 2.76, 0), 'Zaino di Andrea'],
-  ];
+  );
   const duck = part([0, 2.9, 0.5]);
-  const yellow = phys(0xffd23f, { roughness: 0.3, clearcoat: 1 });
   add(duck, new THREE.SphereGeometry(0.22, 24, 18), yellow, -0.2, 3.18, 0).scale.set(1.2, 0.85, 1);
   add(duck, new THREE.SphereGeometry(0.14, 24, 18), yellow, -0.02, 3.4, 0);
   add(duck, new THREE.ConeGeometry(0.06, 0.16, 16), phys(0xff7a2d), 0.16, 3.39, 0).rotation.z = -Math.PI / 2;
   duck.userData.spot = new THREE.Vector3(-0.2, 3.25, 0);
   spots.push([duck, 'La papera']);
+
+  }
+  return { tuk, parts, spots, paint, phys, add, mats: { chrome, leather, yellow } };
+}
+
+export function createShowroom({ canvas, track, stage, onBounce }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 80);
+
+  studio(renderer, scene);
+  const { tuk, parts, spots, paint } = buildTuktuk();
+  scene.add(tuk);
 
   // onde sotto le ruote
   const waves = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({
