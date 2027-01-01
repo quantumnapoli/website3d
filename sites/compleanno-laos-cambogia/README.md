@@ -8,23 +8,19 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 
 ## Dati del progetto
 
-- **Brand**: pagina personale di compleanno di Massimo
-- **Settore**: `personal` · `"lab": false` (non compare nel portfolio)
-- **Obiettivo**: chiedere come regalo un viaggio in Laos e Cambogia, con contributo facoltativo via bonifico
-- **IBAN**: segnaposto non valido in `main.js` (`REGALO`), da sostituire con quello vero
-
-## Concept
-
-- **Idea portante**: tramonto ad Angkor con le lanterne volanti; un tuk-tuk da guidare per "meritarsi" il viaggio
-- **3D**: Angkor Wat procedurale in controluce, riflesso, lanterne; la camera sale con lo scroll
-- **Gioco**: chi visita sceglie con che mezzo far viaggiare Massimo in cinque tappe; tre indicatori e un profilo finale (si può saltare)
-- **Processo raccontato**: le tappe del viaggio, una strada che si disegna con lo scroll
-- **Call to action**: copia IBAN e causale
+- **Brand**: compleanno di Massimo · viaggio di famiglia con Alessia e Andrea
+- **Settore**: `personal` · `"lab": false`
+- **Flusso, in un'unica schermata**: 1) conferma presenza con numero di persone (Netlify Forms `presenza`),
+  2) gioco delle zanzare con suoni sintetizzati, 3) regalo con IBAN
+- **IBAN**: segnaposto non valido in `main.js` (`REGALO`)
+- **Data e luogo della festa**: non forniti
 
 ## Deroghe
 
-- Nessun video generato (niente crediti Higgsfield spesi senza richiesta).
+- Una sola schermata, senza scroll storytelling; nessun video generato.
 
 ## Richieste successive
 
 Ma un gioco di viaggi, tipo scegli come far andare massimo in viaggio
+
+fai tutto in un'unica pagina, il viaggio e di famiglia, con Alessia e Andrea , non so che senso abbiamo questa cosa che hai fatto ma non è nemmeno divertente, metti dei suoni, altra cosa, devi far confermare la presenza come prima cosa e con il numero di persone

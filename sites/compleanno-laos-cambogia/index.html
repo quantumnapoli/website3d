@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Missione Laos + Cambogia — il compleanno di Massimo</title>
-  <meta name="description" content="Per il mio compleanno vorrei un viaggio in Laos e Cambogia. Scegli tu come farmi viaggiare e scopri come contribuire.">
+  <title>Il compleanno di Massimo — si parte per Laos e Cambogia</title>
+  <meta name="description" content="Conferma la tua presenza, difendi la famiglia dalle zanzare e scopri il regalo.">
   <meta name="robots" content="noindex, nofollow">
-  <meta property="og:title" content="Missione Laos + Cambogia">
-  <meta property="og:description" content="È il mio compleanno: scegli come farmi viaggiare.">
+  <meta property="og:title" content="Il compleanno di Massimo">
+  <meta property="og:description" content="Ci sei? Confermalo e preparati alle zanzare.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23ff9d2e'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,85 +17,76 @@
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
-  <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
   <div class="loader"><div class="loader__inner"><span>Si parte</span><div class="loader__bar"><i></i></div></div></div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
-  <main id="top">
-    <section class="hero" id="hero">
-      <h1 data-split="words">Quest'anno niente calzini.</h1>
-      <p data-reveal>È il mio compleanno e ho un desiderio preciso: Laos e Cambogia, zaino in spalla.</p>
-      <div class="hero__go" data-reveal>
-        <a class="btn" href="#gioco">Fai viaggiare Massimo</a>
-        <a class="link" href="#contributo">Vai al regalo</a>
-      </div>
+  <main class="app">
+    <header class="top">
+      <ol class="steps"><li aria-current="step">Ci sei?</li><li>Zanzare!</li><li>Il regalo</li></ol>
+      <button type="button" id="mute" aria-pressed="false">🔊 Suoni</button>
+    </header>
+
+    <!-- 1. conferma presenza -->
+    <section class="card" id="s1">
+      <h1>Massimo compie gli anni. Ci sei?</h1>
+      <form name="presenza" method="POST" data-netlify="true" netlify-honeypot="sito">
+        <input type="hidden" name="form-name" value="presenza">
+        <p hidden><label>Lascia vuoto <input name="sito"></label></p>
+        <fieldset class="yesno">
+          <legend class="sr-only">Partecipi?</legend>
+          <label><input type="radio" name="presenza" value="Sì" checked><span>Ci sono!</span></label>
+          <label><input type="radio" name="presenza" value="No"><span>Non riesco</span></label>
+        </fieldset>
+        <label class="field">Nome e cognome<input name="nome" required maxlength="80" autocomplete="name"></label>
+        <div class="field" id="people-box">
+          <span id="people-label">In quante persone venite, compreso te?</span>
+          <div class="count">
+            <button type="button" id="minus" aria-label="Una persona in meno">−</button>
+            <input name="persone" id="people" type="number" min="1" max="20" value="1" inputmode="numeric" aria-labelledby="people-label">
+            <button type="button" id="plus" aria-label="Una persona in più">+</button>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="send">Conferma</button>
+        <p class="error" id="error" role="alert" hidden>Conferma non inviata. Controlla la connessione e riprova. <button type="button" id="anyway">Continua senza confermare</button></p>
+      </form>
     </section>
 
-    <section class="route" id="viaggio">
-      <h2 data-split="words">Il giro che sogno</h2>
-      <div class="route__body">
-        <svg class="route__line" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M20 0 C 45 120, -5 220, 20 340 S 45 560, 20 660 S -5 880, 20 1000"/>
-        </svg>
-        <ol>
-          <li data-reveal><h3>Luang Prabang</h3><p>Sveglia all'alba per la questua dei monaci. Giuro che stavolta non rimando la sveglia.</p></li>
-          <li data-reveal><h3>Vientiane</h3><p>Lo stupa dorato del Pha That Luang, e il Mekong al tramonto.</p></li>
-          <li data-reveal><h3>Le 4000 isole</h3><p>Si Phan Don: un'amaca, il fiume e zero notifiche di monitoraggio.</p></li>
-          <li data-reveal><h3>Siem Reap</h3><p>Angkor Wat all'alba. Il motivo per cui esiste questa pagina.</p></li>
-          <li data-reveal><h3>Phnom Penh</h3><p>Dove il Mekong incontra il Tonle Sap. Ultima cena e si torna a casa.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="game" id="gioco">
-      <h2 data-split="words">Come lo facciamo viaggiare?</h2>
-      <p class="game__how">Cinque tappe, cinque scelte. Decidi tu come si sposta Massimo: la sua schiena è nelle tue mani.</p>
-      <div class="trip">
-        <ul class="trip__meters">
-          <li>Comfort <i><b id="m-comfort"></b></i></li>
-          <li>Avventura <i><b id="m-fun"></b></i></li>
-          <li>Schiena <i><b id="m-back"></b></i></li>
+    <!-- 2. gioco -->
+    <section class="card" id="s2" hidden>
+      <p class="thanks" id="thanks" role="status"></p>
+      <h2>Salva la famiglia</h2>
+      <p id="how">Laos, di notte: le zanzare puntano Massimo, Alessia e Andrea. Schiacciale con il dito. Il geco no, lui è dei nostri.</p>
+      <div class="hud"><span id="time">20 s</span><span id="score">0 schiacciate</span></div>
+      <div class="arena" id="arena">
+        <ul class="family">
+          <li data-name="Massimo"><span>😴</span><b>Massimo</b><i></i></li>
+          <li data-name="Alessia"><span>😴</span><b>Alessia</b><i></i></li>
+          <li data-name="Andrea"><span>😴</span><b>Andrea</b><i></i></li>
         </ul>
-        <div class="trip__road" aria-hidden="true"><span id="vehicle">🎒</span></div>
-        <p class="trip__step" id="step"></p>
-        <h3 id="leg"></h3>
-        <div class="trip__choices" id="choices"></div>
-        <p class="trip__out" id="outcome" role="status"></p>
-        <button class="btn" id="next" type="button" hidden></button>
-        <a class="btn" id="go-gift" href="#contributo" hidden>Regalagli un pezzo di strada</a>
+        <div class="over" id="over">
+          <p id="result" role="status">Volume alto, dito pronto.</p>
+          <button type="button" class="btn" id="play">Via!</button>
+        </div>
       </div>
-      <a class="link" href="#richiesta">Salto il gioco</a>
+      <button type="button" class="link" id="to-gift">Vai al regalo</button>
     </section>
 
-    <section class="ask" id="richiesta">
-      <div class="ticket" data-reveal>
-        <p class="ticket__head">Richiesta ufficiale di regalo</p>
-        <h2>Un biglietto per<br>Laos e Cambogia</h2>
-        <p>Caro amico, cara amica, caro parente che stavi per comprarmi un profumo: fermati. Quello che vorrei davvero è vedere l'alba su Angkor e perdermi lungo il Mekong.</p>
-        <dl>
-          <div><dt>Priorità</dt><dd>Severity 1</dd></div>
-          <div><dt>Scadenza</dt><dd>Il mio compleanno</dd></div>
-          <div><dt>Piano di rollback</dt><dd>Non previsto</dd></div>
-          <div><dt>Downtime</dt><dd>Tutte le ferie</dd></div>
-        </dl>
-        <p class="ticket__stamp" id="stamp" hidden>Itinerario approvato</p>
-      </div>
-    </section>
-
-    <section class="gift" id="contributo">
-      <h2 data-split="words">Se vuoi contribuire</h2>
-      <p>Puoi fare un bonifico con la cifra che ti va. Ogni euro diventa un pezzo di strada.</p>
+    <!-- 3. regalo -->
+    <section class="card" id="s3" hidden>
+      <h2>Il regalo: un pezzo di viaggio</h2>
+      <p>Massimo, Alessia e Andrea sognano Laos e Cambogia. Tutti e tre: Luang Prabang, Vientiane, le 4000 isole, Angkor e Phnom Penh. Se vuoi contribuire, fai un bonifico con la cifra che ti va.</p>
       <dl class="bank">
         <div><dt>Intestatario</dt><dd id="holder"></dd></div>
         <div><dt>IBAN</dt><dd class="bank__iban" id="iban"></dd><button type="button" class="copy" data-copy="iban">Copia IBAN</button></div>
         <div><dt>Causale</dt><dd id="reason"></dd><button type="button" class="copy" data-copy="reason">Copia causale</button></div>
       </dl>
-      <p class="bank__warn" id="warn" hidden>IBAN di prova: non fare bonifici, quello vero arriva a breve.</p>
+      <p class="error" id="warn" hidden>IBAN di prova: non fare bonifici, quello vero arriva a breve.</p>
       <p id="copied" role="status"></p>
-      <p class="gift__end">Anche solo un messaggio di auguri va benissimo. La cartolina te la mando comunque.</p>
+      <p>Anche solo gli auguri vanno benissimo. Grazie!</p>
+      <button type="button" class="link" id="again">Torna alle zanzare</button>
     </section>
   </main>
 </body>
