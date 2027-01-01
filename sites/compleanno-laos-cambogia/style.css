@@ -62,14 +62,10 @@ fieldset { border: 0; margin: 0 0 12px; padding: 0; }
 
 .thanks { color: #a8120d; font: 700 1.4rem/1.15 var(--hand); }
 .hud { display: flex; justify-content: space-between; padding: 2px 12px; margin-bottom: 6px; background: var(--ink); color: var(--cream); font: 700 1.1rem var(--cond); text-transform: uppercase; font-variant-numeric: tabular-nums; }
-.arena { position: relative; height: clamp(320px, 50svh, 430px); overflow: hidden; border: 3px solid var(--ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .18 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"), #f6f1e4; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.family { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 4px 0; list-style: none; text-align: center; border-top: 2px solid var(--ink); }
-.family span { display: block; font-size: 48px; line-height: 1.15; }
-.family b { display: block; font: 700 1rem var(--cond); text-transform: uppercase; }
-.family i { display: block; min-height: 20px; color: #a8120d; font: 700 1.1rem/1 var(--hand); }
-.bug { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; font-size: 38px; line-height: 64px; }
-.splat { position: absolute; margin: -20px 0 0 -20px; font-size: 34px; pointer-events: none; }
-.over { position: absolute; inset: 0 0 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px; text-align: center; font-size: 1.1rem; }
+.arena { position: relative; width: min(100%, 40svh); min-width: min(100%, 300px); margin: 0 auto; border: 3px solid var(--ink); background: linear-gradient(#bfe3ee, #f6f1e4 75%); overflow: hidden; }
+#tuk { width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.drop { margin-top: 10px; background: var(--red); color: #fff6e6; touch-action: manipulation; }
+.over { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px; text-align: center; font-size: 1.1rem; background: rgba(236,230,218,.9); }
 .over .btn { width: auto; padding: 10px 44px; background: var(--red); color: #fff6e6; }
 
 .bank { margin: 0 0 12px; }

@@ -81,20 +81,17 @@
     <!-- 2. gioco -->
     <section class="card" id="s2" hidden>
       <p class="thanks" id="thanks" role="status"></p>
-      <h2>Salva la famiglia</h2>
-      <p id="how">Laos, di notte: le zanzare puntano Massimo, Alessia e Andrea. Schiacciale con il dito. Il geco no, lui è dei nostri.</p>
-      <div class="hud"><span id="time">20 s</span><span id="score">0 schiacciate</span></div>
+      <h2>Carica il tuk-tuk</h2>
+      <p id="how">Si parte per il Laos e c'è tutto da caricare. Tocca per mollare: se la torre perde l'equilibrio, crolla tutto.</p>
+      <div class="hud"><span id="score">0 caricati</span><span id="best">record 0</span></div>
       <div class="arena" id="arena">
-        <ul class="family">
-          <li data-name="Massimo"><span>😴</span><b>Massimo</b><i></i></li>
-          <li data-name="Alessia"><span>😴</span><b>Alessia</b><i></i></li>
-          <li data-name="Andrea"><span>😴</span><b>Andrea</b><i></i></li>
-        </ul>
+        <canvas id="tuk" width="360" height="460" aria-label="Gioco: carica il tuk-tuk"></canvas>
         <div class="over" id="over">
-          <p id="result" role="status">Volume alto, dito pronto.</p>
-          <button type="button" class="btn" id="play">Via!</button>
+          <p id="result" role="status">Arrivi a 12 e il tuk-tuk è pronto a partire.</p>
+          <button type="button" class="btn" id="play">Carica!</button>
         </div>
       </div>
+      <button type="button" class="btn drop" id="drop">Molla!</button>
       <button type="button" class="link" id="to-gift">Vai al regalo</button>
     </section>
 
@@ -110,7 +107,7 @@
       <p class="error" id="warn" hidden>IBAN di prova: non fare bonifici, quello vero arriva a breve.</p>
       <p id="copied" role="status"></p>
       <p>Anche solo gli auguri vanno benissimo. Grazie!</p>
-      <button type="button" class="link" id="again">Torna alle zanzare</button>
+      <button type="button" class="link" id="again">Torna al tuk-tuk</button>
     </section>
     <footer class="foot"><span>Massimo, Alessia e Andrea<br>Non si spiega. Si vive.</span><i class="barcode" aria-hidden="true"></i></footer>
     </div>

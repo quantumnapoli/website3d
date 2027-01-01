@@ -12,21 +12,12 @@ const REGALO = {
 const $ = (id) => document.getElementById(id);
 
 // ── Suoni sintetizzati (nessun file) ──
-let audio, muted = false, buzzGain;
+let audio, muted = false;
 function wake() {
   if (!audio) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     audio = new Ctx();
-    // ronzio continuo, muto finché non ci sono zanzare
-    const osc = audio.createOscillator(), lfo = audio.createOscillator(), depth = audio.createGain();
-    buzzGain = audio.createGain();
-    buzzGain.gain.value = 0;
-    osc.type = 'sawtooth'; osc.frequency.value = 520;
-    lfo.frequency.value = 11; depth.gain.value = 45;
-    lfo.connect(depth).connect(osc.frequency);
-    osc.connect(buzzGain).connect(audio.destination);
-    osc.start(); lfo.start();
   }
   audio.resume();
 }
@@ -44,18 +35,23 @@ function tone(from, to, dur, type = 'square', delay = 0, vol = 0.15) {
 }
 const sfx = {
   click: () => tone(500, 800, 0.08, 'triangle'),
-  splat: () => { tone(260, 40, 0.14, 'square', 0, 0.25); tone(1400, 200, 0.06, 'sawtooth'); },
-  ouch: () => tone(700, 180, 0.35, 'sawtooth', 0, 0.2),
-  gecko: () => { tone(300, 140, 0.2); tone(220, 90, 0.3, 'square', 0.2); },
+  drop: () => tone(900, 300, 0.25, 'sine'),
+  thud: (n) => { tone(150 + n * 14, 50, 0.16, 'square', 0, 0.25); tone(600 + n * 40, 900 + n * 40, 0.09, 'triangle', 0.08); },
+  quack: () => { tone(520, 340, 0.12, 'sawtooth'); tone(500, 300, 0.16, 'sawtooth', 0.15); },
+  creak: () => tone(110, 190, 0.35, 'sawtooth', 0.1, 0.08),
+  crash: () => {
+    for (let i = 0; i < 10; i++) tone(120 + Math.random() * 500, 40, 0.2, i % 2 ? 'square' : 'sawtooth', i * 0.07, 0.18);
+    tone(380, 130, 0.9, 'triangle', 0.6, 0.22);
+  },
+  horn: () => { tone(440, 440, 0.16, 'square'); tone(440, 440, 0.3, 'square', 0.22); },
   party: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, 0.22, 'triangle', i * 0.13, 0.22)),
 };
-const buzz = (n) => { if (buzzGain) buzzGain.gain.setTargetAtTime(muted ? 0 : Math.min(n, 5) * 0.012, audio.currentTime, 0.05); };
 
 $('mute').addEventListener('click', () => {
   muted = !muted;
   $('mute').setAttribute('aria-pressed', String(muted));
   $('mute').textContent = muted ? '🔇 Muto' : '🔊 Suoni';
-  if (muted) buzz(0); else { wake(); sfx.click(); }
+  if (!muted) { wake(); sfx.click(); }
 });
 
 // ── Passi ──
@@ -99,7 +95,7 @@ form.addEventListener('submit', async (e) => {
     const n = +body.get('persone');
     $('thanks').textContent = yes
       ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}. Ci vediamo il 6 gennaio alle 11.30 da Quostro!`
-      : 'Peccato! Ti pensiamo. Almeno salvaci dalle zanzare.';
+      : 'Peccato! Ti pensiamo. Almeno aiutaci a caricare il tuk-tuk.';
     sfx.party();
     go(2);
   } catch {
@@ -109,116 +105,198 @@ form.addEventListener('submit', async (e) => {
 });
 $('anyway').addEventListener('click', () => { $('thanks').textContent = 'Attenzione: la presenza non risulta ancora confermata.'; go(2); });
 
-// ── 2. Zanzare ──
-const arena = $('arena');
-const family = [...document.querySelectorAll('.family li')];
-const DURATION = 20;
-let bugs = [], playing = false, time = 0, next = 0, gecko = 0, score = 0;
+// ── 2. Carica il tuk-tuk ──
+const cv = $('tuk');
+const ctx = cv.getContext('2d');
+const W = 360, H = 460, ROOF = { x: W / 2, w: 140 }, ROOF_Y = 372, TARGET = 12;
+// [icona, nome, larghezza, altezza, colore]
+const CARGO = [
+  ['🧳', 'Valigia di Massimo', 124, 40, '#d8221c'],
+  ['🎒', 'Zaino di Alessia', 106, 40, '#1f7a6d'],
+  ['🎒', 'Zaino di Andrea', 100, 40, '#2d5bbd'],
+  ['🦆', 'La papera', 70, 40, '#ffd23f'],
+  ['🥥', 'Cocco', 66, 40, '#8a5a3c'],
+  ['🛏️', "L'amaca", 132, 30, '#ff9d2e'],
+  ['🌀', 'Ventilatore', 82, 48, '#7b6fb0'],
+  ['🍜', 'Scorte di noodles', 96, 36, '#c2410c'],
+  ['😎', 'Massimo', 104, 48, '#ffe6a3'],
+  ['🙂', 'Alessia', 100, 46, '#ffc2d1'],
+  ['🙂', 'Andrea', 98, 46, '#b8e0ff'],
+  ['🗿', 'Souvenir pesante', 72, 52, '#9a968c'],
+];
+const ratio = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = W * ratio; cv.height = H * ratio; ctx.scale(ratio, ratio);
+
+let g = { playing: false, stack: [], item: null, falling: [], time: 0, cam: 0, deck: [] };
+let best = 0;
+try { best = +localStorage.getItem('tuktuk-record') || 0; } catch { /* navigazione privata */ }
 
 const hud = () => {
-  $('time').textContent = `${Math.ceil(Math.max(0, DURATION - time))} s`;
-  $('score').textContent = `${score} ${score === 1 ? 'schiacciata' : 'schiacciate'}`;
+  $('score').textContent = `${g.stack.length} ${g.stack.length === 1 ? 'caricato' : 'caricati'}`;
+  $('best').textContent = `record ${best}`;
 };
 
-function spawn(isGecko) {
-  const w = arena.clientWidth, h = arena.clientHeight;
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = 'bug';
-  el.textContent = isGecko ? '🦎' : '🦟';
-  el.setAttribute('aria-label', isGecko ? 'Geco' : 'Zanzara');
-  const left = Math.random() < 0.5;
-  const target = Math.floor(Math.random() * 3);
-  const bug = isGecko
-    ? { el, gecko: true, x: left ? -20 : w + 20, y: h * 0.35, vx: left ? 90 : -90, vy: 0 }
-    : { el, target, x: Math.random() * w, y: -20, tx: (target + 0.5) * w / 3, ty: h - 70, speed: 60 + time * 5, ph: Math.random() * 6 };
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(bug); });
-  el.addEventListener('click', (e) => { if (e.detail === 0) hit(bug); }); // tastiera
-  arena.append(el);
-  bugs.push(bug);
-}
+// la torre dondola: più è alta e storta, più si muove
+const lean = () => g.stack.reduce((n, b) => n + Math.abs(b.x - ROOF.x), 0) / Math.max(1, g.stack.length);
+const sway = (level) => Math.sin(g.time * 2) * (level + 1) * Math.min(2.4, level * 0.07 + lean() * 0.03);
+const topY = () => ROOF_Y - g.stack.reduce((n, b) => n + b.h, 0);
 
-const remove = (bug) => { bug.el.remove(); bugs = bugs.filter((b) => b !== bug); };
-
-function hit(bug) {
-  if (!playing || !bugs.includes(bug)) return;
-  const s = document.createElement('span');
-  s.className = 'splat';
-  s.textContent = bug.gecko ? '😢' : '💥';
-  s.style.left = bug.x + 'px'; s.style.top = bug.y + 'px';
-  arena.append(s);
-  gsap.to(s, { scale: 1.6, autoAlpha: 0, duration: 0.5, onComplete: () => s.remove() });
-  if (bug.gecko) { score = Math.max(0, score - 3); sfx.gecko(); } else { score++; sfx.splat(); }
-  navigator.vibrate?.(30);
-  remove(bug);
-  hud();
-}
-
-function bite(bug) {
-  const li = family[bug.target];
-  li.bites = (li.bites || 0) + 1;
-  li.querySelector('span').textContent = li.bites > 2 ? '😭' : '😫';
-  li.querySelector('i').textContent = `${li.bites} ${li.bites === 1 ? 'puntura' : 'punture'}`;
-  gsap.fromTo(li, { x: -8 }, { x: 0, duration: 0.4, ease: 'elastic.out(2, 0.2)' });
-  sfx.ouch();
-  remove(bug);
+function nextItem() {
+  if (!g.deck.length) g.deck = CARGO.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map((c) => c[1]);
+  const [icon, name, w, h, color] = g.deck.pop();
+  g.item = { icon, name, w, h, color, x: W / 2, y: 0, dropping: false, vy: 0, phase: Math.random() < 0.5 ? 0 : Math.PI };
 }
 
 function start() {
   wake();
-  stop();
-  family.forEach((li) => { li.bites = 0; li.querySelector('span').textContent = '😴'; li.querySelector('i').textContent = ''; });
-  playing = true; time = 0; next = 0; gecko = 5; score = 0;
+  g = { playing: true, stack: [], item: null, falling: [], time: 0, cam: 0, deck: [] };
+  nextItem();
   $('over').hidden = true;
   $('how').hidden = true;
+  $('drop').disabled = false;
+  sfx.horn();
   hud();
-  arena.scrollIntoView({ block: 'nearest' });
+  $('arena').scrollIntoView({ block: 'nearest' });
 }
 
 function stop() {
-  playing = false;
-  bugs.forEach((b) => b.el.remove());
-  bugs = [];
-  buzz(0);
+  g.playing = false;
+  g.item = null;
   $('over').hidden = false;
+  $('drop').disabled = true;
 }
 
-function finish() {
-  stop();
-  const total = family.reduce((n, li) => n + li.bites, 0);
-  const worst = family.reduce((a, b) => (b.bites > a.bites ? b : a));
-  family.forEach((li) => { if (!li.bites) li.querySelector('span').textContent = '🥳'; });
-  $('result').textContent = total === 0
-    ? `Zero punture! ${score} zanzare spiaccicate: sei la guardia del corpo di famiglia.`
-    : total <= 4
-      ? `${score} schiacciate, ${total} a segno. ${worst.dataset.name} si gratta ma ti perdona.`
-      : `${total} punture. ${worst.dataset.name} vuole parlare con te.`;
-  $('play').textContent = 'Rivincita';
-  sfx.party();
+function drop() {
+  if (!g.playing || !g.item || g.item.dropping) return;
+  g.item.dropping = true;
+  sfx.drop();
 }
 
-gsap.ticker.add((_, delta) => {
-  if (!playing) return;
-  const dt = Math.min(delta / 1000, 0.05);
-  time += dt; next -= dt; gecko -= dt;
-  if (next <= 0) { spawn(false); next = 0.95 - (time / DURATION) * 0.55; }
-  if (gecko <= 0) { spawn(true); gecko = 6; }
-  [...bugs].forEach((b) => {
-    if (b.gecko) {
-      b.x += b.vx * dt;
-      if (b.x < -40 || b.x > arena.clientWidth + 40) remove(b);
-    } else {
-      const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy) || 1;
-      b.x += (dx / d) * b.speed * dt + Math.sin(time * 6 + b.ph) * 110 * dt;
-      b.y += (dy / d) * b.speed * dt;
-      if (d < 18) { bite(b); return; }
-    }
-    b.el.style.transform = `translate(${b.x}px, ${b.y}px)`;
-  });
-  buzz(bugs.filter((b) => !b.gecko).length);
+// primo piano che non regge il peso di tutto quello che ha sopra
+function weakLevel() {
+  for (let i = 0; i < g.stack.length; i++) {
+    const above = g.stack.slice(i);
+    const mass = above.reduce((n, b) => n + b.w * b.h, 0);
+    const centre = above.reduce((n, b) => n + b.x * b.w * b.h, 0) / mass;
+    const base = i ? g.stack[i - 1] : ROOF;
+    if (Math.abs(centre - base.x) > base.w / 2) return { level: i, side: Math.sign(centre - base.x) };
+  }
+  return null;
+}
+
+function land() {
+  const it = g.item;
+  const level = g.stack.length;
+  it.x -= sway(level);
+  g.stack.push(it);
+  g.item = null;
   hud();
-  if (time >= DURATION) finish();
-});
+  const weak = weakLevel();
+  if (weak) { collapse(weak); return; }
+  if (it.icon === '🦆') sfx.quack(); else sfx.thud(level);
+  if (lean() > 18) sfx.creak();
+  navigator.vibrate?.(25);
+  if (g.stack.length === TARGET) { sfx.horn(); sfx.party(); }
+  nextItem();
+}
+
+function collapse({ level, side }) {
+  const score = g.stack.length - 1;
+  let y = ROOF_Y - g.stack.slice(0, level).reduce((n, b) => n + b.h, 0);
+  g.falling = g.stack.splice(level).map((b, i) => {
+    y -= b.h;
+    return { ...b, x: b.x + sway(level + i), y, vx: side * (60 + Math.random() * 120 + i * 14), vy: -80 - Math.random() * 160, a: 0, va: side * (1 + Math.random() * 4) };
+  });
+  g.playing = false;
+  sfx.crash();
+  navigator.vibrate?.([80, 40, 160]);
+  const record = score > best;
+  if (record) { best = score; try { localStorage.setItem('tuktuk-record', best); } catch { /* ignora */ } }
+  const last = g.falling.at(-1).name;
+  const verdict = score >= TARGET ? 'Il tuk-tuk era pronto a partire. Era.' : score >= 7 ? 'Mezzo trasloco riuscito.' : "Così in Cambogia ci arriva solo l'autista.";
+  $('result').textContent = `Patatrac! Colpa di: ${last}. ${score} caricati${record ? ', nuovo record!' : '.'} ${verdict}`;
+  $('play').textContent = 'Ricarica';
+  $('drop').disabled = true;
+  hud();
+  // lascia vedere il crollo prima di coprire la scena
+  setTimeout(() => { if (!g.playing) $('over').hidden = false; }, 1400);
+}
+
+function block(b, x, y, angle = 0) {
+  ctx.save();
+  ctx.translate(x, y + b.h / 2);
+  ctx.rotate(angle);
+  ctx.fillStyle = b.color;
+  ctx.strokeStyle = '#1c1a18';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 7); ctx.fill(); ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const person = ['Massimo', 'Alessia', 'Andrea'].includes(b.name);
+  ctx.font = person ? "700 17px 'Oswald', sans-serif" : `${Math.min(28, b.h - 8)}px sans-serif`;
+  ctx.fillStyle = '#1c1a18';
+  ctx.fillText(person ? `${b.icon} ${b.name}` : b.icon, 0, 1);
+  ctx.restore();
+}
+
+function tuktuk() {
+  ctx.strokeStyle = '#1c1a18'; ctx.lineWidth = 3;
+  const box = (x, y, w, h, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke(); };
+  box(110, 381, 8, 36, 2, '#1c1a18'); box(236, 381, 8, 36, 2, '#1c1a18');
+  box(ROOF.x - ROOF.w / 2, ROOF_Y, ROOF.w, 12, 6, '#d8221c');
+  box(88, 410, 176, 30, 10, '#1f7a6d');
+  box(264, 400, 34, 40, 14, '#d8221c');
+  ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#1c1a18'; ctx.fillText('🧑‍✈️', 228, 398);
+  [120, 278].forEach((x) => {
+    ctx.fillStyle = '#1c1a18'; ctx.beginPath(); ctx.arc(x, 442, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffe6a3'; ctx.beginPath(); ctx.arc(x, 442, 6, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+function frame(dt) {
+  g.time += dt;
+  const it = g.item;
+  if (g.playing && it) {
+    if (!it.dropping) {
+      it.x = W / 2 + Math.sin(g.time * (1.7 + g.stack.length * 0.09) + it.phase) * (W / 2 - it.w / 2 - 8);
+      it.y = topY() - 120 - it.h;
+    } else {
+      it.vy += 1600 * dt;
+      it.y += it.vy * dt;
+      if (it.y >= topY() - it.h) { it.y = topY() - it.h; land(); }
+    }
+  }
+  g.cam += (Math.max(0, 250 - topY()) - g.cam) * Math.min(1, dt * 5);
+  g.falling.forEach((b) => { b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt; });
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(0, g.cam);
+  ctx.fillStyle = 'rgba(28,26,24,.15)'; ctx.fillRect(0, 456, W, 200);
+  tuktuk();
+  let y = ROOF_Y;
+  g.stack.forEach((b, i) => { y -= b.h; block(b, b.x + sway(i), y); });
+  g.falling.forEach((b) => block(b, b.x, b.y, b.a));
+  ctx.restore();
+  if (g.item) {
+    const iy = g.item.y + g.cam;
+    if (!g.item.dropping) {
+      ctx.strokeStyle = '#1c1a18'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(g.item.x, 0); ctx.lineTo(g.item.x, iy); ctx.stroke();
+    }
+    block(g.item, g.item.x, iy);
+    ctx.fillStyle = '#1c1a18'; ctx.textAlign = 'center'; ctx.font = "700 20px 'Caveat', cursive";
+    ctx.fillText(g.item.name, W / 2, 20);
+  }
+}
+
+gsap.ticker.add((_, delta) => { if (!$('s2').hidden) frame(Math.min(delta / 1000, 0.05)); });
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
+$('drop').addEventListener('click', drop);
+addEventListener('keydown', (e) => { if (e.code === 'Space' && g.playing) { e.preventDefault(); drop(); } });
+$('drop').disabled = true;
+hud();
 document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.suspend(); else audio?.resume(); });
 $('play').addEventListener('click', start);
 $('to-gift').addEventListener('click', () => { wake(); sfx.party(); go(3); });

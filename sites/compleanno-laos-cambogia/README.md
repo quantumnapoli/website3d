@@ -11,7 +11,7 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 - **Brand**: compleanno di Massimo · viaggio di famiglia con Alessia e Andrea
 - **Settore**: `personal` · `"lab": false`
 - **Flusso, in un'unica schermata**: 1) conferma presenza con numero di persone (Netlify Forms `presenza`),
-  2) gioco delle zanzare con suoni sintetizzati, 3) regalo con IBAN
+  2) gioco "Carica il tuk-tuk" (torre di bagagli in equilibrio, record sul telefono) con suoni sintetizzati, 3) regalo con IBAN
 - **IBAN**: segnaposto non valido in `main.js` (`REGALO`)
 - **Festa** (confermati dal committente): 6 gennaio, 11.30–16, Quostro, Fondazione FOQUS, Quartieri Spagnoli; 49 anni; conferma entro il 4 gennaio
 - **Indirizzo**: Via Portacarrese a Montecalvario 69 (fonte web: eroicafenice.com)
@@ -21,6 +21,8 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 - Una sola schermata, senza scroll storytelling; nessun video generato.
 
 ## Richieste successive
+
+Carica il tuk-tuk (scelto fra tre idee di gioco).
 
 Menu RSVP | GIOCA | REGALO (la pagina si apre su RSVP).
 
