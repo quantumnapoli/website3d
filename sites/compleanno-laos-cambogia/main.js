@@ -127,7 +127,11 @@ function go(where) {
   if (where === 'rsvp') { $('done').hidden = true; form.hidden = false; dialog.showModal(); }
   if (where === 'regalo') scrollTo({ top: story.offsetHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
 }
-document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+  // dalla prima schermata la risposta arriva già scelta
+  if (b.dataset.answer) { form.elements.presenza.value = b.dataset.answer; form.dispatchEvent(new Event('change')); }
+  go(b.dataset.go);
+}));
 $('close').addEventListener('click', () => dialog.close());
 
 // ── Conferma ──

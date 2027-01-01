@@ -58,3 +58,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Richiesta: "aggiungi il come arrivare e crea anche una specie di mappa". `mappa.js` disegna in 3D `mappa.json`: edifici e percorsi a piedi da OpenStreetMap (ODbL, attribuzione a schermo). Link diretto: `/?mappa=1`.
 
 - Richiesta: "metti il GIOCA mentre scorri da qualche parte, togli porta solo te". Il terzo capitolo ora invita al gioco, con i bagagli che si impilano scorrendo.
+
+- Richiesta: "metti già qui, ci sono e non riesco". I due pulsanti sono nella prima schermata e aprono il modulo con la risposta già scelta.
