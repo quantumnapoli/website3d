@@ -128,7 +128,7 @@ function go(where) {
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 $('close').addEventListener('click', () => dialog.close());
 
-// ── Conferma (Netlify Forms) ──
+// ── Conferma ──
 const form = document.querySelector('form[name=presenza]'), people = $('people');
 const setPeople = (v) => { wake(); sfx.click(); people.value = Math.max(1, Math.min(20, v || 1)); };
 $('minus').addEventListener('click', () => setPeople(+people.value - 1));
@@ -140,15 +140,45 @@ form.addEventListener('submit', async (e) => {
   const yes = form.elements.presenza.value === 'Sì', body = new URLSearchParams(new FormData(form));
   if (!yes) body.set('persone', '0');
   try {
-    const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-    if (!res.ok) throw new Error(res.status);
     const n = +body.get('persone');
+    const res = await fetch('/api/presenze', { method: 'POST', body: JSON.stringify({ nome: body.get('nome'), viene: yes, persone: n, sito: body.get('sito') }) });
+    if (!res.ok) throw new Error(res.status);
+    // copia di riserva nei moduli di Netlify
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).catch(() => {});
     $('thanks').textContent = yes ? 'Ci vediamo il 6 gennaio!' : 'Peccato, ci mancherai.';
     $('thanks-more').textContent = yes ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}, alle 11.30 da Quostro. Intanto, ci aiuti con i bagagli?` : 'Puoi comunque aiutarci a caricare i bagagli.';
     form.hidden = true; $('done').hidden = false; $('thanks').focus(); sfx.party();
   } catch { $('error').hidden = false; }
   $('send').disabled = false;
 });
+
+// ── Elenco delle risposte: ?partecipanti=1 ──
+async function loadGuests() {
+  $('lista-refresh').disabled = true; $('lista-msg').textContent = 'Carico le risposte…';
+  try {
+    const res = await fetch('/api/presenze');
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json(), yes = rows.filter((r) => r.viene), no = rows.filter((r) => !r.viene);
+    const total = yes.reduce((n, r) => n + r.persone, 0), day = new Intl.DateTimeFormat('it', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const fill = (id, list) => $(id).replaceChildren(...(list.length ? list : [null]).map((r) => {
+      const li = document.createElement('li');
+      if (!r) { li.textContent = 'Nessuno, per ora.'; return li; }
+      const who = document.createElement('span'), when = document.createElement('small');
+      who.textContent = r.nome; when.textContent = day.format(r.quando); who.append(when); li.append(who);
+      if (r.viene) { const n = document.createElement('b'); n.textContent = r.persone; n.setAttribute('aria-label', `${r.persone} ${r.persone === 1 ? 'persona' : 'persone'}`); li.append(n); }
+      return li;
+    }));
+    fill('lista-si', yes); fill('lista-no', no);
+    $('tot-si').textContent = yes.length; $('tot-no').textContent = no.length;
+    $('lista-msg').textContent = `${total} ${total === 1 ? 'persona' : 'persone'} in tutto, da ${yes.length} ${yes.length === 1 ? 'conferma' : 'conferme'}.`;
+    $('lista-body').hidden = false;
+  } catch { $('lista-msg').textContent = 'Elenco non disponibile al momento. Premi Aggiorna per riprovare.'; }
+  $('lista-refresh').disabled = false;
+}
+const query = new URLSearchParams(location.search);
+if (['partecipanti', 'partecipante'].some((k) => query.get(k) === '1')) { $('lista').showModal(); loadGuests(); }
+$('lista-refresh').addEventListener('click', loadGuests);
+$('lista-close').addEventListener('click', () => $('lista').close());
 
 // ── Gioco a schermo intero ──
 const TARGET = 12, count = $('count');

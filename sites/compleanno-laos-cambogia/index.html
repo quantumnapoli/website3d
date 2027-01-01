@@ -120,5 +120,21 @@
       <button type="button" class="cta cta--line" data-go="regalo">Vai al regalo</button>
     </div>
   </dialog>
+
+  <!-- elenco delle risposte: si apre con ?partecipanti=1 -->
+  <dialog id="lista" aria-labelledby="lista-title">
+    <button type="button" class="close" id="lista-close">Vai all'invito</button>
+    <div class="lista">
+      <h2 id="lista-title">Chi viene</h2>
+      <p id="lista-msg" role="status">Carico le risposte…</p>
+      <div id="lista-body" hidden>
+        <h3>Ci sono <b id="tot-si"></b></h3>
+        <ul id="lista-si"></ul>
+        <h3>Non riescono <b id="tot-no"></b></h3>
+        <ul id="lista-no"></ul>
+      </div>
+      <button type="button" class="cta" id="lista-refresh">Aggiorna</button>
+    </div>
+  </dialog>
 </body>
 </html>
