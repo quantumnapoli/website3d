@@ -39,3 +39,5 @@ metti anche il vietnam
 chiamalo compleanno e dammi il link nuovo, ma devi migliroar ela grafica, fa cagare questa
 
 - La prima schermata è il poster originale del committente (`media/poster.webp`). Sito: https://compleanno-massimo.netlify.app
+
+Applicale al compleanno (le 12 tecniche 3D del reel): schermata Regalo con tuk-tuk 3D (`tuktuk3d.js`).

@@ -95,7 +95,24 @@
     </section>
 
     <!-- 3. regalo -->
-    <section class="card" id="s3" hidden>
+    <section id="s3" hidden>
+      <div class="show" id="track">
+        <div class="show__stage" id="stage">
+          <p class="show__type" aria-hidden="true">Vietnam<br>Laos<br>Cambogia</p>
+          <canvas id="show3d" aria-label="Il tuk-tuk in 3D: scorri per girarlo, trascina per ruotarlo"></canvas>
+          <p class="show__caption" id="caption">Il nostro mezzo · scorri per girarlo ↓</p>
+          <div class="show__bar">
+            <div class="swatches" role="group" aria-label="Colore del tuk-tuk">
+              <button type="button" style="--c:#d8221c" data-color="#d8221c" aria-label="Rosso" aria-pressed="true"></button>
+              <button type="button" style="--c:#12806a" data-color="#12806a" aria-label="Verde" aria-pressed="false"></button>
+              <button type="button" style="--c:#f2a900" data-color="#f2a900" aria-label="Giallo" aria-pressed="false"></button>
+              <button type="button" style="--c:#2456c9" data-color="#2456c9" aria-label="Blu" aria-pressed="false"></button>
+            </div>
+            <button type="button" class="show__skip" id="to-bank">Vai all'IBAN ↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="bank-card">
       <h2>Il regalo: un pezzo di viaggio</h2>
       <p>Massimo, Alessia e Andrea sognano Vietnam, Laos e Cambogia. Tutti e tre: Luang Prabang, Vientiane, le 4000 isole, Angkor e Phnom Penh, più il Vietnam. Se vuoi contribuire, fai un bonifico con la cifra che ti va.</p>
       <dl class="bank">
@@ -106,7 +123,8 @@
       <p class="error" id="warn" hidden>IBAN di prova: non fare bonifici, quello vero arriva a breve.</p>
       <p id="copied" role="status"></p>
       <p>Anche solo gli auguri vanno benissimo. Grazie!</p>
-      <button type="button" class="link" id="again">Torna al tuk-tuk</button>
+      <button type="button" class="link" id="again">Torna al gioco</button>
+      </div>
     </section>
   </main>
 </body>

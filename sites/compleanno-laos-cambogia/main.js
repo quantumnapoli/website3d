@@ -2,6 +2,7 @@ import {
   THREE, gsap, createStage, boot, reducedMotion,
   webglAvailable, noWebGLFallback, isMobile,
 } from './_shared/engine/core.js';
+import { createShowroom } from './tuktuk3d.js';
 
 // ── Dati del regalo: per mettere l'IBAN vero si cambia solo qui ──
 const REGALO = {
@@ -376,7 +377,25 @@ $('play').addEventListener('click', start);
 $('to-gift').addEventListener('click', () => { wake(); sfx.party(); go(3); });
 $('again').addEventListener('click', () => go(2));
 
-// ── 3. Regalo ──
+// ── 3. Regalo: il tuk-tuk in 3D ──
+const CAPTIONS = [[0, 'Il nostro mezzo · scorri per girarlo ↓'], [0.22, 'Un faro per le notti a Luang Prabang'], [0.48, 'Si gira!'], [0.62, 'Cosa ci portiamo'], [0.93, 'Manca solo un pezzo di strada']];
+let showroom = null;
+if (webglAvailable()) {
+  showroom = createShowroom({ canvas: $('show3d'), track: $('track'), stage: $('stage'), onBounce: () => { wake(); sfx.horn(); } });
+  gsap.ticker.add((time) => {
+    if ($('s3').hidden || $('track').getBoundingClientRect().bottom < 0) return;
+    const p = showroom.frame(time);
+    const text = CAPTIONS.findLast(([from]) => p >= from)[1];
+    if ($('caption').textContent !== text) $('caption').textContent = text;
+  });
+} else $('track').hidden = true;
+document.querySelectorAll('.swatches button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.swatches button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  showroom?.setColor(b.dataset.color);
+}));
+$('to-bank').addEventListener('click', () => $('bank-card').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' }));
+
+// ── Bonifico ──
 $('holder').textContent = REGALO.intestatario;
 $('iban').textContent = REGALO.iban;
 $('reason').textContent = REGALO.causale;
