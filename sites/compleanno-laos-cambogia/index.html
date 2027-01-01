@@ -11,7 +11,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23ff9d2e'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Oswald:wght@500;700&family=Playfair+Display+SC:wght@900&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -24,14 +24,27 @@
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <main class="app">
-    <header class="top">
-      <ol class="steps"><li aria-current="step">Ci sei?</li><li>Zanzare!</li><li>Il regalo</li></ol>
+    <div class="sheet">
+    <i class="tape tape--l" aria-hidden="true"></i><i class="tape tape--r" aria-hidden="true"></i>
+    <div class="paper">
+    <div class="top">
+      <span>Pagina unica · festa privata</span>
       <button type="button" id="mute" aria-pressed="false">🔊 Suoni</button>
+    </div>
+    <header class="mast">
+      <p class="mast__title">Compleanno</p>
+      <p class="mast__red"><b>Massimo</b></p>
+      <p class="mast__strip">e si parte: Laos + Cambogia <em>di noi</em></p>
     </header>
+    <ol class="steps"><li aria-current="step">Ci sei?</li><li>Zanzare!</li><li>Il regalo</li></ol>
 
     <!-- 1. conferma presenza -->
     <section class="card" id="s1">
-      <h1>Massimo compie gli anni. Ci sei?</h1>
+      <div class="notes">
+        <p class="note">Niente calzini.<br>Niente profumi.<br>Solo un viaggio vero.</p>
+        <p class="hand">porta solo la tua presenza, al resto pensiamo noi!</p>
+      </div>
+      <h1 class="rsvp">RSVP <small>ci sei?</small></h1>
       <form name="presenza" method="POST" data-netlify="true" netlify-honeypot="sito">
         <input type="hidden" name="form-name" value="presenza">
         <p hidden><label>Lascia vuoto <input name="sito"></label></p>
@@ -88,6 +101,9 @@
       <p>Anche solo gli auguri vanno benissimo. Grazie!</p>
       <button type="button" class="link" id="again">Torna alle zanzare</button>
     </section>
+    <footer class="foot"><span>Massimo, Alessia e Andrea<br>Non si spiega. Si vive.</span><i class="barcode" aria-hidden="true"></i></footer>
+    </div>
+    </div>
   </main>
 </body>
 </html>

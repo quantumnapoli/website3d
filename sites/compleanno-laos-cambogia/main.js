@@ -1,6 +1,6 @@
 import {
   THREE, gsap, createStage, boot, reducedMotion,
-  webglAvailable, noWebGLFallback, particles, isMobile, dotTexture,
+  webglAvailable, noWebGLFallback, particles, isMobile,
 } from './_shared/engine/core.js';
 
 // ── Dati del regalo: per mettere l'IBAN vero si cambia solo qui ──
@@ -239,51 +239,31 @@ document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', as
   }
 }));
 
-// ── Sfondo 3D: Angkor in controluce e lanterne ──
+// ── Sfondo 3D: ritagli di carta che cadono al sole ──
 function buildScene() {
-  const stage = createStage({ fov: 40, cameraPosition: [0, 0.6, 14], toneMapping: THREE.NoToneMapping });
+  const stage = createStage({ fov: 40, cameraPosition: [0, 0, 14], toneMapping: THREE.NoToneMapping });
   const { scene, camera } = stage;
-  scene.fog = new THREE.Fog(0x2b1c4d, 14, 34);
-  const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: 0xff7a3d, transparent: true, depthWrite: false, fog: false }));
-  sun.scale.set(16, 16, 1); sun.position.set(0, -2.2, -8); scene.add(sun);
-
-  const stone = new THREE.MeshBasicMaterial({ color: 0x0c0d26 });
-  const temple = new THREE.Group();
-  const box = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1), stone); m.position.set(x, y, 0); temple.add(m); };
-  const profile = [[0.62, 0], [0.7, 0.35], [0.55, 0.45], [0.62, 0.8], [0.46, 0.9], [0.5, 1.2], [0.32, 1.35], [0.34, 1.55], [0.14, 1.75], [0, 2.15]]
-    .map(([x, y]) => new THREE.Vector2(x, y));
-  const tower = new THREE.LatheGeometry(profile, 12);
-  [[0, 1.25, 1], [-1.9, 0.85, 0.8], [1.9, 0.85, 0.8], [-3.5, 0.45, 0.62], [3.5, 0.45, 0.62]].forEach(([x, y, s]) => {
-    const t = new THREE.Mesh(tower, stone); t.position.set(x, y, 0); t.scale.set(s, s, s); temple.add(t);
-    box(1.4 * s, y, x, y / 2);
+  const geo = new THREE.PlaneGeometry(0.34, 0.5);
+  const mats = [0xd8221c, 0xffe6a3, 0xece6da, 0x1c1a18].map((color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+  const scraps = Array.from({ length: isMobile ? 40 : 110 }, (_, i) => {
+    const m = new THREE.Mesh(geo, mats[i % mats.length]);
+    m.position.set((Math.random() - 0.5) * (isMobile ? 9 : 24), Math.random() * 16 - 8, -Math.random() * 8 + 1);
+    m.scale.setScalar(0.4 + Math.random() * 0.8);
+    m.userData = { v: 0.4 + Math.random() * 0.9, r: Math.random() * 3 };
+    m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    scene.add(m);
+    return m;
   });
-  box(9.4, 0.5, 0, 0.25); box(11, 0.25, 0, 0);
-  temple.scale.setScalar(isMobile ? 0.55 : 1); temple.position.set(0, -4.6, 0); scene.add(temple);
-
-  const lanternGeo = new THREE.CylinderGeometry(0.2, 0.14, 0.38, 10, 1, true);
-  const lanternMat = new THREE.MeshBasicMaterial({ color: 0xffb04a, side: THREE.DoubleSide });
-  const glowMat = new THREE.SpriteMaterial({ map: dotTexture(), color: 0xff8a2a, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
-  const lanterns = Array.from({ length: isMobile ? 20 : 44 }, () => {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(lanternGeo, lanternMat));
-    const glow = new THREE.Sprite(glowMat); glow.scale.set(1.2, 1.2, 1); g.add(glow);
-    g.position.set((Math.random() - 0.5) * (isMobile ? 11 : 24), Math.random() * 18 - 6, -Math.random() * 10 + 3);
-    g.scale.setScalar(0.5 + Math.random() * 0.6);
-    g.userData = { v: 0.15 + Math.random() * 0.35, ph: Math.random() * 6 };
-    scene.add(g);
-    return g;
-  });
-  const stars = particles({ count: isMobile ? 200 : 500, spread: [40, 22, 6], size: 0.07, color: 0xfff3dc });
-  stars.position.set(0, 4, -12); scene.add(stars);
-
+  const sun = particles({ count: isMobile ? 60 : 160, spread: [26, 16, 6], size: 0.9, color: 0xfff2a8, opacity: 0.5 });
+  sun.position.z = -8; scene.add(sun);
   stage.onFrame((t, dt, pointer) => {
-    if (!reducedMotion) lanterns.forEach((l) => {
-      l.position.y += l.userData.v * dt;
-      l.position.x += Math.sin(t * 0.6 + l.userData.ph) * dt * 0.12;
-      if (l.position.y > 13) l.position.y = -7;
+    if (!reducedMotion) scraps.forEach((s) => {
+      s.position.y -= s.userData.v * dt;
+      s.rotation.x += s.userData.r * dt; s.rotation.y += dt;
+      if (s.position.y < -9) s.position.y = 9;
     });
-    camera.position.set(pointer.sx * 0.5, 0.6 + journey.p * 3, 14 - journey.p * 2);
-    camera.lookAt(0, journey.p * 2.4, 0);
+    camera.position.set(pointer.sx * 0.5, journey.p * 1.5, 14 - journey.p * 2);
+    camera.lookAt(0, journey.p * 1.5, 0);
   });
 }
 if (webglAvailable()) buildScene(); else noWebGLFallback();
