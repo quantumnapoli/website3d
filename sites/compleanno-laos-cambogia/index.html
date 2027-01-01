@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Missione Laos + Cambogia — il compleanno di Vincenzo</title>
+  <meta name="description" content="Per il mio compleanno vorrei un viaggio in Laos e Cambogia. Guida il tuk-tuk e scopri come contribuire.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:title" content="Missione Laos + Cambogia">
+  <meta property="og:description" content="È il mio compleanno: sali sul tuk-tuk.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23ff9d2e'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span>Si parte</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <main id="top">
+    <section class="hero" id="hero">
+      <h1 data-split="words">Quest'anno niente calzini.</h1>
+      <p data-reveal>È il mio compleanno e ho un desiderio preciso: Laos e Cambogia, zaino in spalla.</p>
+      <div class="hero__go" data-reveal>
+        <a class="btn" href="#gioco">Sali sul tuk-tuk</a>
+        <a class="link" href="#contributo">Vai al regalo</a>
+      </div>
+    </section>
+
+    <section class="route" id="viaggio">
+      <h2 data-split="words">Il giro che sogno</h2>
+      <div class="route__body">
+        <svg class="route__line" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M20 0 C 45 120, -5 220, 20 340 S 45 560, 20 660 S -5 880, 20 1000"/>
+        </svg>
+        <ol>
+          <li data-reveal><h3>Luang Prabang</h3><p>Sveglia all'alba per la questua dei monaci. Giuro che stavolta non rimando la sveglia.</p></li>
+          <li data-reveal><h3>Vientiane</h3><p>Lo stupa dorato del Pha That Luang, e il Mekong al tramonto.</p></li>
+          <li data-reveal><h3>Le 4000 isole</h3><p>Si Phan Don: un'amaca, il fiume e zero notifiche di monitoraggio.</p></li>
+          <li data-reveal><h3>Siem Reap</h3><p>Angkor Wat all'alba. Il motivo per cui esiste questa pagina.</p></li>
+          <li data-reveal><h3>Phnom Penh</h3><p>Dove il Mekong incontra il Tonle Sap. Ultima cena e si torna a casa.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="game" id="gioco">
+      <h2 data-split="words">Guadagnati il viaggio</h2>
+      <p class="game__how">Guida il tuk-tuk fino a Phnom Penh: prendi le lanterne, schiva bufali e buche. Tocca a sinistra o a destra, oppure usa le frecce.</p>
+      <div class="game__hud">
+        <span id="hud-stop">Partenza</span>
+        <span id="hud-score">0 lanterne</span>
+        <span id="hud-lives">3 vite</span>
+      </div>
+      <div class="game__progress" aria-hidden="true"><i id="hud-bar"></i></div>
+      <div class="game__stage" data-lenis-prevent>
+        <canvas id="road" width="360" height="520" aria-label="Gioco del tuk-tuk"></canvas>
+        <div class="game__screen" id="screen" role="status">
+          <h3 id="screen-title">Motore acceso?</h3>
+          <p id="screen-text">Quaranta secondi, tre vite, cinque tappe.</p>
+          <button class="btn" id="start" type="button">Parti</button>
+        </div>
+      </div>
+      <div class="game__pad">
+        <button type="button" id="left" aria-label="Corsia a sinistra">←</button>
+        <button type="button" id="right" aria-label="Corsia a destra">→</button>
+      </div>
+      <a class="link" href="#richiesta">Soffro il mal di tuk-tuk, salto il gioco</a>
+    </section>
+
+    <section class="ask" id="richiesta">
+      <div class="ticket" data-reveal>
+        <p class="ticket__head">Richiesta ufficiale di regalo</p>
+        <h2>Un biglietto per<br>Laos e Cambogia</h2>
+        <p>Caro amico, cara amica, caro parente che stavi per comprarmi un profumo: fermati. Quello che vorrei davvero è vedere l'alba su Angkor e perdermi lungo il Mekong.</p>
+        <dl>
+          <div><dt>Priorità</dt><dd>Severity 1</dd></div>
+          <div><dt>Scadenza</dt><dd>Il mio compleanno</dd></div>
+          <div><dt>Piano di rollback</dt><dd>Non previsto</dd></div>
+          <div><dt>Downtime</dt><dd>Tutte le ferie</dd></div>
+        </dl>
+        <p class="ticket__stamp" id="stamp" hidden>Approvata dal tuk-tuk</p>
+      </div>
+    </section>
+
+    <section class="gift" id="contributo">
+      <h2 data-split="words">Se vuoi contribuire</h2>
+      <p>Puoi fare un bonifico con la cifra che ti va. Ogni euro diventa un pezzo di strada.</p>
+      <dl class="bank">
+        <div><dt>Intestatario</dt><dd id="holder"></dd></div>
+        <div><dt>IBAN</dt><dd class="bank__iban" id="iban"></dd><button type="button" class="copy" data-copy="iban">Copia IBAN</button></div>
+        <div><dt>Causale</dt><dd id="reason"></dd><button type="button" class="copy" data-copy="reason">Copia causale</button></div>
+      </dl>
+      <p class="bank__warn" id="warn" hidden>IBAN di prova: non fare bonifici, quello vero arriva a breve.</p>
+      <p id="copied" role="status"></p>
+      <p class="gift__end">Anche solo un messaggio di auguri va benissimo. La cartolina te la mando comunque.</p>
+    </section>
+  </main>
+</body>
+</html>

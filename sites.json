@@ -856,6 +856,20 @@
       "siteId": "1623cb2e-29be-49f5-bb5f-45d9370308fc",
       "url": "https://dariofoschini.com",
       "status": "live"
+    },
+    {
+      "slug": "compleanno-laos-cambogia",
+      "name": "Missione Laos + Cambogia",
+      "sector": "personal",
+      "status": "draft",
+      "lab": false,
+      "category": "Pagina personale",
+      "concept": "Compleanno: tuk-tuk game e richiesta regalo",
+      "colors": {
+        "bg": "#14163a",
+        "fg": "#fff3dc",
+        "accent": "#ff9d2e"
+      }
     }
   ]
 }
