@@ -22,6 +22,8 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 
 ## Richieste successive
 
+Classifica condivisa (`netlify/functions/classifica.mjs`, Netlify Blobs) e prima pagina in una sola schermata di cellulare.
+
 Carica il tuk-tuk (scelto fra tre idee di gioco).
 
 Menu RSVP | GIOCA | REGALO (la pagina si apre su RSVP).

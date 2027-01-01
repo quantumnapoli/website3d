@@ -45,16 +45,11 @@
     <!-- 1. conferma presenza -->
     <section class="card" id="s1">
       <address class="where">
-        <span>Luogo:</span>
         <b>Quostro</b>
-        <strong>Fondazione FOQUS</strong>
-        <em>Quartieri Spagnoli</em>
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=Quostro+Fondazione+FOQUS+Via+Portacarrese+a+Montecalvario+69+Napoli" target="_blank" rel="noopener">Via Portacarrese a Montecalvario 69, Napoli · apri la mappa</a>
+        <strong>Fondazione FOQUS</strong> <em>Quartieri Spagnoli</em>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Quostro+Fondazione+FOQUS+Via+Portacarrese+a+Montecalvario+69+Napoli" target="_blank" rel="noopener">Via Portacarrese a Montecalvario 69 · mappa</a>
       </address>
-      <div class="notes">
-        <p class="note">Vestiti come ti pare.<br>Arriva come sei.</p>
-        <p class="hand">porta solo la tua presenza, il resto lo mettiamo noi!</p>
-      </div>
+      <p class="hand">Vieni come sei, porta solo te: al resto pensiamo noi!</p>
       <h1 class="rsvp">RSVP <small>entro il 4 gennaio</small></h1>
       <form name="presenza" method="POST" data-netlify="true" netlify-honeypot="sito">
         <input type="hidden" name="form-name" value="presenza">
@@ -66,7 +61,7 @@
         </fieldset>
         <label class="field">Nome e cognome<input name="nome" required maxlength="80" autocomplete="name"></label>
         <div class="field" id="people-box">
-          <span id="people-label">In quante persone venite, compreso te?</span>
+          <span id="people-label">Quanti siete, te compreso?</span>
           <div class="count">
             <button type="button" id="minus" aria-label="Una persona in meno">−</button>
             <input name="persone" id="people" type="number" min="1" max="20" value="1" inputmode="numeric" aria-labelledby="people-label">
@@ -88,10 +83,19 @@
         <canvas id="tuk" width="360" height="460" aria-label="Gioco: carica il tuk-tuk"></canvas>
         <div class="over" id="over">
           <p id="result" role="status">Arrivi a 12 e il tuk-tuk è pronto a partire.</p>
+          <form class="sign" id="sign" hidden>
+            <input id="player" maxlength="18" required placeholder="Il tuo nome" aria-label="Il tuo nome per la classifica" autocomplete="given-name">
+            <button type="submit" class="btn" id="save">In classifica</button>
+          </form>
           <button type="button" class="btn" id="play">Carica!</button>
         </div>
       </div>
       <button type="button" class="btn drop" id="drop">Molla!</button>
+      <div class="board">
+        <h3>Classifica</h3>
+        <ol id="board"></ol>
+        <p id="board-msg" role="status">Carico la classifica…</p>
+      </div>
       <button type="button" class="link" id="to-gift">Vai al regalo</button>
     </section>
 

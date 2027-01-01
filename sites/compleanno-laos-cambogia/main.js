@@ -67,7 +67,7 @@ function go(n) {
   window.scrollTo(0, 0);
 }
 
-document.querySelectorAll('.menu button').forEach((btn, i) => btn.addEventListener('click', () => { wake(); sfx.click(); go(i + 1); }));
+document.querySelectorAll('.menu button').forEach((btn, i) => btn.addEventListener('click', () => { wake(); sfx.click(); go(i + 1); if (i === 1) loadBoard(); }));
 
 // ── 1. Presenza (Netlify Forms) ──
 const form = document.querySelector('form');
@@ -149,6 +149,7 @@ function nextItem() {
 
 function start() {
   wake();
+  $('sign').hidden = true;
   g = { playing: true, stack: [], item: null, falling: [], time: 0, cam: 0, deck: [] };
   nextItem();
   $('over').hidden = true;
@@ -200,6 +201,41 @@ function land() {
   nextItem();
 }
 
+// ── Classifica condivisa ──
+function showBoard(rows) {
+  $('board').replaceChildren(...rows.map(({ nome, punti }) => {
+    const li = document.createElement('li');
+    const n = document.createElement('span'), p = document.createElement('b');
+    n.textContent = nome; p.textContent = punti;
+    li.append(n, p);
+    return li;
+  }));
+  $('board-msg').textContent = rows.length ? '' : 'Ancora nessun nome: il primo posto è tuo.';
+}
+async function board(entry) {
+  const res = await fetch('/api/classifica', entry && { method: 'POST', body: JSON.stringify(entry) });
+  if (!res.ok) throw new Error(res.status);
+  showBoard(await res.json());
+}
+const loadBoard = () => board().catch(() => { $('board-msg').textContent = 'Classifica non disponibile al momento.'; });
+let lastScore = 0;
+$('sign').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nome = $('player').value.trim();
+  if (!nome) return;
+  $('save').disabled = true;
+  try {
+    await board({ nome, punti: lastScore });
+    try { localStorage.setItem('tuktuk-nome', nome); } catch { /* ignora */ }
+    $('sign').hidden = true;
+    $('result').textContent = `${nome}, ${lastScore} in classifica. Guarda qui sotto.`;
+    sfx.party();
+  } catch {
+    $('result').textContent = 'Punteggio non salvato. Riprova.';
+  }
+  $('save').disabled = false;
+});
+
 function collapse({ level, side }) {
   const score = g.stack.length - 1;
   let y = ROOF_Y - g.stack.slice(0, level).reduce((n, b) => n + b.h, 0);
@@ -216,6 +252,13 @@ function collapse({ level, side }) {
   const verdict = score >= TARGET ? 'Il tuk-tuk era pronto a partire. Era.' : score >= 7 ? 'Mezzo trasloco riuscito.' : "Così in Cambogia ci arriva solo l'autista.";
   $('result').textContent = `Patatrac! Colpa di: ${last}. ${score} caricati${record ? ', nuovo record!' : '.'} ${verdict}`;
   $('play').textContent = 'Ricarica';
+  lastScore = score;
+  $('sign').hidden = score < 1;
+  if (!$('player').value) {
+    let saved = '';
+    try { saved = localStorage.getItem('tuktuk-nome') || ''; } catch { /* ignora */ }
+    $('player').value = saved || form.elements.nome.value.trim().split(' ')[0].slice(0, 18);
+  }
   $('drop').disabled = true;
   hud();
   // lascia vedere il crollo prima di coprire la scena
@@ -297,6 +340,7 @@ $('drop').addEventListener('click', drop);
 addEventListener('keydown', (e) => { if (e.code === 'Space' && g.playing) { e.preventDefault(); drop(); } });
 $('drop').disabled = true;
 hud();
+loadBoard();
 document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.suspend(); else audio?.resume(); });
 $('play').addEventListener('click', start);
 $('to-gift').addEventListener('click', () => { wake(); sfx.party(); go(3); });

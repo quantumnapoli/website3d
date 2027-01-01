@@ -78,3 +78,46 @@ dd { margin: 0; font-size: 1.05rem; }
 .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--ink); font: 500 .8rem/1.3 var(--cond); text-transform: uppercase; }
 .barcode { width: 110px; height: 30px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 9px, var(--ink) 9px 12px, transparent 12px 14px); }
 .mast__red b { font-size: clamp(2.6rem, 14.5vw, 4.8rem); white-space: nowrap; }
+
+.sign { display: grid; gap: 8px; width: min(240px, 100%); margin: 0 0 14px; }
+.sign input { padding: 9px 12px; border: 2px solid var(--ink); background: #fbf8f0; color: var(--ink); font: 400 1.05rem var(--type); text-align: center; }
+.sign .btn { width: 100%; }
+.over #play { margin: 0; }
+.board { margin-top: 16px; border-top: 2px solid var(--ink); padding-top: 8px; }
+.board h3 { margin: 0 0 4px; font: 700 1.4rem var(--cond); text-transform: uppercase; }
+.board ol { margin: 0; padding: 0; list-style: none; counter-reset: pos; }
+.board li { display: flex; gap: 10px; counter-increment: pos; padding: 4px 0; border-bottom: 1px dashed rgba(28,26,24,.4); }
+.board li::before { content: counter(pos) "."; font: 700 1.1rem var(--cond); }
+.board li span { flex: 1; overflow-wrap: anywhere; }
+.board li b { font: 700 1.2rem var(--cond); color: #a8120d; }
+
+/* ── la prima pagina sta in una schermata di telefono ── */
+.app:has(#s1:not([hidden])) { padding-block: 10px; }
+.app:has(#s1:not([hidden])) .paper { padding: 8px 14px 10px; }
+.app:has(#s1:not([hidden])) .foot { display: none; }
+.mast__title { font-size: clamp(2.2rem, min(12vw, 7svh), 3.9rem); line-height: 1.05; }
+.mast__red { padding-block: 0 4px; }
+.mast__red b { font-size: clamp(2.2rem, min(13vw, 7.4svh), 4.6rem); line-height: 1.15; }
+.mast__red span { font-size: 1.05rem; }
+.mast__strip { font-size: 1.05rem; line-height: 1.5; }
+.mast__strip em { font-size: 1.2rem; }
+.menu { margin: 2px 0 6px; }
+.menu button { padding: 4px 0; font-size: 1.05rem; }
+.where { margin: 0; line-height: 1.25; }
+.where b { font-size: clamp(1.9rem, min(10vw, 5.4svh), 3rem); line-height: 1.1; }
+.where strong, .where em { display: inline; font-size: 1.05rem; line-height: 1.2; }
+.where strong { padding: 0 4px; }
+.where em { font-size: 1.2rem; }
+.where a { font-size: .74rem; }
+#s1 .hand { margin: 2px 0; font-size: 1.1rem; text-align: center; transform: none; }
+.rsvp { margin-bottom: 6px; padding: 3px; font-size: 1.6rem; }
+.rsvp small { display: inline; font-size: 1rem; }
+#s1 fieldset { margin-bottom: 6px; }
+#s1 .yesno span { padding: 4px; font-size: 1.05rem; }
+#s1 .field { margin-bottom: 6px; font-size: .9rem; }
+#s1 .field input { margin-top: 2px; padding: 6px 10px; font-size: 1rem; }
+#s1 #people-box { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#s1 .count { margin: 0; gap: 4px; }
+#s1 .count button { width: 38px; }
+#s1 .count input { width: 56px; margin: 0; padding: 6px 2px; }
+#s1 .btn { padding: 7px; font-size: 1.2rem; }
