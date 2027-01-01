@@ -7,7 +7,7 @@ import {
 const REGALO = {
   intestatario: 'Massimo Morgante',
   iban: 'IT27 Y030 5801 6041 0057 1615 701',
-  causale: 'Buon compleanno Massimo! Viaggio Laos e Cambogia',
+  causale: 'Buon compleanno Massimo! Viaggio Vietnam, Laos e Cambogia',
 };
 const $ = (id) => document.getElementById(id);
 
