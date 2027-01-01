@@ -861,7 +861,7 @@
       "slug": "compleanno-laos-cambogia",
       "name": "Missione Laos + Cambogia",
       "sector": "personal",
-      "status": "draft",
+      "status": "live",
       "lab": false,
       "category": "Pagina personale",
       "concept": "Compleanno: tuk-tuk game e richiesta regalo",
@@ -869,7 +869,10 @@
         "bg": "#14163a",
         "fg": "#fff3dc",
         "accent": "#ff9d2e"
-      }
+      },
+      "netlify": "missione-laos-cambogia",
+      "siteId": "e2ea200e-7090-4c23-abb1-79cc81191d36",
+      "url": "https://missione-laos-cambogia.netlify.app"
     }
   ]
 }

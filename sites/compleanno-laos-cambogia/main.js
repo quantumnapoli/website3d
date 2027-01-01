@@ -5,7 +5,7 @@ import {
 
 // ── Dati del regalo: per mettere l'IBAN vero si cambia solo qui ──
 const REGALO = {
-  intestatario: 'Vincenzo Morgante',
+  intestatario: 'Massimo Morgante',
   iban: 'IT00 X000 0000 0000 0000 0000 000', // segnaposto volutamente non valido
   causale: 'Buon compleanno! Viaggio Laos e Cambogia',
 };

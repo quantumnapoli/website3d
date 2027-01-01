@@ -8,7 +8,7 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 
 ## Dati del progetto
 
-- **Brand**: pagina personale di compleanno di Vincenzo
+- **Brand**: pagina personale di compleanno di Massimo
 - **Settore**: `personal` · `"lab": false` (non compare nel portfolio)
 - **Obiettivo**: chiedere come regalo un viaggio in Laos e Cambogia, con contributo facoltativo via bonifico
 - **IBAN**: segnaposto non valido in `main.js` (`REGALO`), da sostituire con quello vero
