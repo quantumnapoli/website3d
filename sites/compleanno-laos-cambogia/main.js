@@ -62,14 +62,16 @@ $('mute').addEventListener('click', () => {
 const journey = { p: 0 };
 function go(n) {
   [1, 2, 3].forEach((i) => { $('s' + i).hidden = i !== n; });
-  document.querySelectorAll('.steps li').forEach((li, i) => {
-    if (i === n - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  document.querySelectorAll('.menu button').forEach((btn, i) => {
+    if (i === n - 1) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
   });
   if (n !== 2) stop();
   gsap.to(journey, { p: (n - 1) / 2, duration: reducedMotion ? 0 : 1.6, ease: 'power2.inOut' });
   gsap.fromTo('#s' + n, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: reducedMotion ? 0 : 0.5 });
   window.scrollTo(0, 0);
 }
+
+document.querySelectorAll('.menu button').forEach((btn, i) => btn.addEventListener('click', () => { wake(); sfx.click(); go(i + 1); }));
 
 // ── 1. Presenza (Netlify Forms) ──
 const form = document.querySelector('form');

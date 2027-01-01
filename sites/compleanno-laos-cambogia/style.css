@@ -27,8 +27,10 @@ p { margin: 0 0 12px; }
 .where a { font-size: .85rem; text-decoration: underline; }
 .mast__strip { font: 700 1.2rem/1.5 var(--cond); text-transform: uppercase; }
 .mast__strip em { display: inline-block; color: var(--red); font: 400 1.5rem 'Permanent Marker', cursive; text-transform: none; transform: rotate(-5deg); }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0 14px; padding: 0; list-style: none; border-block: 2px solid var(--ink); font: 700 .95rem/2.2 var(--cond); text-align: center; text-transform: uppercase; }
-.steps li[aria-current] { background: var(--ink); color: var(--cream); }
+.menu { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0 14px; border-block: 2px solid var(--ink); }
+.menu button { padding: 8px 0; font: 700 1.15rem var(--cond); text-transform: uppercase; }
+.menu button + button { border-left: 2px solid var(--ink); }
+.menu button[aria-current] { background: var(--ink); color: var(--cream); }
 /* a gioco e regalo la testata si stringe per lasciare spazio */
 .app:has(#s1[hidden]) .mast__red, .app:has(#s1[hidden]) .mast__strip { display: none; }
 

@@ -22,6 +22,8 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 
 ## Richieste successive
 
+Menu RSVP | GIOCA | REGALO (la pagina si apre su RSVP).
+
 Ma un gioco di viaggi, tipo scegli come far andare massimo in viaggio
 
 fai tutto in un'unica pagina, il viaggio e di famiglia, con Alessia e Andrea , non so che senso abbiamo questa cosa che hai fatto ma non è nemmeno divertente, metti dei suoni, altra cosa, devi far confermare la presenza come prima cosa e con il numero di persone
