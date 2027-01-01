@@ -147,3 +147,4 @@ body.locked .bar { visibility: hidden; }
   .osm { right: auto; left: 14px; bottom: 12px; }
 }
 @media (max-width: 380px) { .bar button { padding: 0 9px; font-size: 1rem; } }
+.copy[data-at="2"] .cta { background: #f7a600; color: var(--ink); min-width: 11rem; }

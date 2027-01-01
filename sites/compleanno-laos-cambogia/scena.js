@@ -11,7 +11,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 const SHOTS = [
   { yaw: 0.66, pitch: 0.13, at: [-0.28, 1.42, 0], lift: 0.135, w: 4.35, h: 4.9, wave: 0.35, rim: 1, env: 0.85, key: 2.6, color: '#f7a600' },
   { yaw: 2.5, pitch: 0.2, at: [-0.28, 1.42, 0], lift: 0.15, w: 4.5, h: 4.9, wave: 0.35, rim: 1, env: 0.85, key: 2.6, color: '#e9482b' },
-  { yaw: 0.95, pitch: 0.06, at: [1.22, 1.24, 0], lift: 0.2, side: 0.27, w: 1.75, h: 1.9, wave: 0, rim: 11, env: 0.07, key: 0.06, color: '#06110e' },
+  { yaw: 0.36, pitch: 0.1, at: [-0.28, 2.6, 0], lift: 0.13, w: 4.4, h: 6.6, wave: 0.35, rim: 1, env: 0.85, key: 2.6, color: '#2b6fb3' },
   { yaw: 0.72, pitch: 0.24, at: [-0.1, 2.0, 0], lift: 0.05, w: 6.2, h: 6.9, wave: 0.2, rim: 1, env: 0.9, key: 2.5, color: '#f4a6b8' },
   { yaw: 0.66 - Math.PI * 2, pitch: 0.13, at: [-0.28, 1.42, 0], lift: 0.2, w: 4.6, h: 5.2, wave: 1, rim: 1, env: 0.85, key: 2.6, color: '#f7a600' },
 ];
@@ -80,7 +80,22 @@ export function createScene(canvas, { lines }) {
     if (!game.protos.has(kind)) { const [, w, h, build] = CARGO[kind], g = new THREE.Group(); build(g, w, h); game.protos.set(kind, bake(g)); }
     return game.protos.get(kind);
   }
-  function drawGame(state, dt) {
+  // capitolo del gioco: scorrendo, i bagagli cadono sul tetto uno alla volta e poi volano via
+  const demo = [0, 3, 1, 2].map((kind, i) => ({ kind, h: CARGO[kind][2], dx: [0, 0.1, -0.08, 0.14, -0.04][i], down: false }));
+  demo.forEach((b) => proto(b.kind));
+  function drawDemo(u, put) {
+    let y = RACK.y;
+    demo.forEach((b, i) => {
+      const fall = clamp((u - 1.42 - i * 0.085) / 0.15), fly = clamp((u - 2.2 - (3 - i) * 0.03) / 0.16);
+      if (fall > 0 && fly < 1) {
+        if (fall === 1 && !b.down) b.hit = 2;
+        b.rz = (1 - fall) * 0.5 * (i % 2 ? 1 : -1) + fly * 0.6;
+        put(b, RACK.x + b.dx, y + b.h / 2 + (1 - fall * fall) * 6 + fly * fly * 7);
+      }
+      b.down = fall === 1; y += b.h;
+    });
+  }
+  function drawGame(state, dt, u) {
     const alive = new Set();
     const put = (b, x, y) => {
       let m = game.seen.get(b);
@@ -97,7 +112,7 @@ export function createScene(canvas, { lines }) {
       state.stack.forEach((b, i) => { const s = state.sway(i); b.rz = -s * 0.12; put(b, b.x + s, y + b.h / 2); y += b.h; });
       state.falling.forEach((b) => put(b, b.x, b.y));
       if (state.item) put(state.item, state.item.x, state.item.y);
-    }
+    } else drawDemo(u, put);
     game.seen.forEach((m, b) => { if (!alive.has(b)) { cargoRoot.remove(m); game.seen.delete(b); } });
     const it = state?.item, hung = !!it && !it.dropping;
     rope.visible = hook.visible = hung;
@@ -114,9 +129,9 @@ export function createScene(canvas, { lines }) {
   let room = [];
   function frameFor(n) {
     const c = SHOTS[n], tall = W < H;
-    if (!tall || n === 2 || !room[n]) return { dist: fit(c.w, c.h * (tall ? 1.25 : 1.12)), lift: c.lift };
+    if (!tall || !room[n]) return { dist: fit(c.w, c.h * (tall ? 1.25 : 1.12)), lift: c.lift };
     const free = Math.max(150, room[n] - 62);
-    return { dist: Math.max(fit(c.w, 0.1), ((n === 3 ? 5.9 : 3.7) * H) / free / (2 * tanV)), lift: 0.5 - (62 + free / 2) / H };
+    return { dist: Math.max(fit(c.w, 0.1), (([3.7, 3.7, 6, 5.9][n] ?? 3.7) * H) / free / (2 * tanV)), lift: 0.5 - (62 + free / 2) / H };
   }
   let drag = 0, last = 0, slow = 0, frames = 0, prevU = 0;
 
@@ -180,7 +195,7 @@ export function createScene(canvas, { lines }) {
       if (k > 0) tint.lerp(new THREE.Color(SKY[si]).lerp(tintB.set(SKY[si + 1]), sky - si), k);
       const wu = wave.material.uniforms; wu.t.value = reducedMotion ? 0 : time; wu.hit.value += dt; wu.power.value = mix(0.35, s('wave'), calm);
 
-      drawGame(state, dt);
+      drawGame(state, dt, u);
 
       // etichette
       const show = ease((x - 0.75) / 0.2) * (1 - k);

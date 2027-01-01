@@ -105,7 +105,7 @@ function tick(time, delta) {
     const d = Math.abs(u - i), o = playing ? 0 : Math.max(0, Math.min(1, (0.4 - d) / 0.16));
     c.style.opacity = o; c.style.visibility = o > 0.02 ? 'visible' : 'hidden';
   });
-  const at = playing ? 2 : u > LAST - 0.5 ? 3 : u < 0.5 ? 0 : -1;
+  const at = playing || Math.abs(u - 2) < 0.5 ? 2 : u > LAST - 0.5 ? 3 : u < 0.5 ? 0 : -1;
   if (at !== shownAt) { shownAt = at; document.querySelectorAll('.bar nav button').forEach((b, i) => (i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); }
 }
 

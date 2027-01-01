@@ -56,3 +56,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Risposte: `netlify/functions/presenze.mjs` (Netlify Blobs), copia nei moduli Netlify. Elenco dei sì e dei no: `/?partecipanti=1`, con password nella variabile `LISTA_PASSWORD` del progetto Netlify.
 
 - Richiesta: "aggiungi il come arrivare e crea anche una specie di mappa". `mappa.js` disegna in 3D `mappa.json`: edifici e percorsi a piedi da OpenStreetMap (ODbL, attribuzione a schermo). Link diretto: `/?mappa=1`.
+
+- Richiesta: "metti il GIOCA mentre scorri da qualche parte, togli porta solo te". Il terzo capitolo ora invita al gioco, con i bagagli che si impilano scorrendo.
