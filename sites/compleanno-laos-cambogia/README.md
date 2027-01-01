@@ -12,7 +12,7 @@ DObbiamo realizzare una landing carina con un giochino per il mio compleanno dov
 - **Settore**: `personal` · `"lab": false`
 - **Flusso, in un'unica schermata**: 1) conferma presenza con numero di persone (Netlify Forms `presenza`),
   2) gioco "Carica il tuk-tuk" (torre di bagagli in equilibrio, record sul telefono) con suoni sintetizzati, 3) regalo con IBAN
-- **IBAN**: segnaposto non valido in `main.js` (`REGALO`)
+- **IBAN**: fornito dal committente, in `main.js` (`REGALO`)
 - **Festa** (confermati dal committente): 6 gennaio, 11.30–16, Quostro, Fondazione FOQUS, Quartieri Spagnoli; 49 anni; conferma entro il 4 gennaio
 - **Indirizzo**: Via Portacarrese a Montecalvario 69 (fonte web: eroicafenice.com)
 

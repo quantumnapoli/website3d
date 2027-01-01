@@ -6,7 +6,7 @@ import {
 // ── Dati del regalo: per mettere l'IBAN vero si cambia solo qui ──
 const REGALO = {
   intestatario: 'Massimo Morgante',
-  iban: 'IT00 X000 0000 0000 0000 0000 000', // segnaposto volutamente non valido
+  iban: 'IT27 Y030 5801 6041 0057 1615 701',
   causale: 'Buon compleanno Massimo! Viaggio Laos e Cambogia',
 };
 const $ = (id) => document.getElementById(id);
