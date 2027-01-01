@@ -90,6 +90,7 @@ function paint(hex) {
 }
 
 function tick(time, delta) {
+  if ($('arrivo').open) return; // la mappa copre tutto: la scena sotto riposa
   const dt = Math.min(delta / 1000, 0.05);
   u += (target() - u) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 7));
   const playing = mode === 'game';
@@ -104,7 +105,7 @@ function tick(time, delta) {
     const d = Math.abs(u - i), o = playing ? 0 : Math.max(0, Math.min(1, (0.4 - d) / 0.16));
     c.style.opacity = o; c.style.visibility = o > 0.02 ? 'visible' : 'hidden';
   });
-  const at = playing ? 1 : u > LAST - 0.5 ? 2 : u < 0.5 ? 0 : -1;
+  const at = playing ? 2 : u > LAST - 0.5 ? 3 : u < 0.5 ? 0 : -1;
   if (at !== shownAt) { shownAt = at; document.querySelectorAll('.bar nav button').forEach((b, i) => (i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); }
 }
 
@@ -120,6 +121,7 @@ const dialog = $('rsvp');
 function go(where) {
   wake(); sfx.click();
   if (dialog.open) dialog.close();
+  if (where === 'arrivo') { openMap(); return; }
   if (where === 'gioca') { enter(); return; }
   if (mode === 'game') leave();
   if (where === 'rsvp') { $('done').hidden = true; form.hidden = false; dialog.showModal(); }
@@ -147,10 +149,42 @@ form.addEventListener('submit', async (e) => {
     fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).catch(() => {});
     $('thanks').textContent = yes ? 'Ci vediamo il 6 gennaio!' : 'Peccato, ci mancherai.';
     $('thanks-more').textContent = yes ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}, alle 11.30 da Quostro. Intanto, ci aiuti con i bagagli?` : 'Puoi comunque aiutarci a caricare i bagagli.';
+    $('done-map').hidden = !yes;
     form.hidden = true; $('done').hidden = false; $('thanks').focus(); sfx.party();
   } catch { $('error').hidden = false; }
   $('send').disabled = false;
 });
+
+// ── Come arrivare ──
+const LUOGO = 'FOQUS, Via Portacarrese a Montecalvario 69, Napoli';
+const VIE = {
+  toledo: { pin: 'Metro Toledo', title: 'Metro Linea 1, fermata Toledo', m: 360, steps: ['Esci su Via Toledo e scendi verso Piazza del Plebiscito per 70 metri.', 'Gira a destra in Via Portacarrese a Montecalvario.', 'Sali sempre dritto fino al civico 69.'], note: "L'uscita Montecalvario è più vicina, ma nei festivi può essere chiusa: conta su quella di Via Toledo." },
+  augusteo: { pin: 'Funicolare Augusteo', title: 'Funicolare Centrale, fermata Augusteo', m: 530, steps: ['Esci su Via Toledo e vai verso Piazza Dante per 250 metri.', 'Gira a sinistra in Via Portacarrese a Montecalvario.', 'Sali sempre dritto fino al civico 69.'], note: 'Controlla gli orari del 6 gennaio sul sito ANM.' },
+  montesanto: { pin: 'Montesanto', title: 'Cumana, Linea 2 o Funicolare, fermata Montesanto', m: 1050, steps: ['Da Piazza Montesanto prendi Via Portamedina e Via Pignasecca, fino a Piazza Carità.', 'Segui Via Toledo verso Piazza del Plebiscito per 275 metri.', 'Gira a destra in Via Portacarrese a Montecalvario e sali fino al civico 69.'], note: 'Controlla gli orari del 6 gennaio sui siti di EAV, Trenitalia e ANM.' },
+  garage: { pin: 'Super Garage', title: 'In auto, garage in Via Shelley 11', m: 400, to: 'Via Shelley 11, Napoli', steps: ['Lascia la macchina prima dei vicoli, per esempio al Super Garage.', 'Da Via San Giacomo sali su Via Toledo e gira a destra.', "Dopo 55 metri gira a sinistra in Via Portacarrese a Montecalvario e sali fino al civico 69."], note: 'Prima di partire verifica che il garage sia aperto il 6 gennaio e se la ZTL è attiva. In taxi, fatti lasciare su Via Toledo, angolo Via Portacarrese.' },
+};
+let map = null, via = 'toledo';
+function showRoute(name) {
+  via = name;
+  const r = VIE[name];
+  document.querySelectorAll('[data-via]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.via === name)));
+  $('pin-start').textContent = r.pin; $('via-title').textContent = r.title; $('via-note').textContent = r.note;
+  const total = document.createElement('li'); total.className = 'totale'; total.textContent = `${r.m >= 1000 ? `${(r.m / 1000).toFixed(1).replace('.', ',')} km` : `${r.m} metri`} a piedi, circa ${Math.round(r.m / 62)} minuti`;
+  $('via-steps').replaceChildren(...r.steps.map((s) => { const li = document.createElement('li'); li.textContent = s; return li; }), total);
+  $('via-link').href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r.to || LUOGO)}&travelmode=${r.to ? 'driving' : 'transit'}`;
+  map?.show(name);
+}
+async function openMap() {
+  $('arrivo').showModal(); showRoute(via);
+  if (!view) { $('arrivo').classList.add('senza'); return; }
+  try {
+    if (!map) { const { createMap } = await import('./mappa.js'); map = await createMap($('mappa-gl'), [$('pin-here'), $('pin-start'), $('nord')]); map.show(via); $('arrivo').classList.add('pronta'); }
+    if ($('arrivo').open) map.play(true);
+  } catch (e) { console.warn('Mappa non disponibile', e); $('arrivo').classList.add('senza'); }
+}
+document.querySelectorAll('[data-via]').forEach((b) => b.addEventListener('click', () => { wake(); sfx.click(); showRoute(b.dataset.via); }));
+$('arrivo').addEventListener('close', () => map?.play(false));
+$('arrivo-close').addEventListener('click', () => $('arrivo').close());
 
 // ── Elenco delle risposte: ?partecipanti=1 ──
 async function loadGuests() {
@@ -180,6 +214,7 @@ async function loadGuests() {
 }
 const query = new URLSearchParams(location.search);
 if (['partecipanti', 'partecipante'].some((k) => query.get(k) === '1')) { $('lista').showModal(); loadGuests(); }
+if (query.get('mappa') === '1') openMap();
 $('lista-refresh').addEventListener('click', loadGuests);
 $('lista-login').addEventListener('submit', (e) => { e.preventDefault(); loadGuests(); });
 $('lista-close').addEventListener('click', () => $('lista').close());

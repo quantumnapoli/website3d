@@ -54,3 +54,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Carattere: Anybody variabile (larghezza 50–150). Anteprima dei link: `media/anteprima.jpg`, ripresa dalla pagina.
 
 - Risposte: `netlify/functions/presenze.mjs` (Netlify Blobs), copia nei moduli Netlify. Elenco dei sì e dei no: `/?partecipanti=1`, con password nella variabile `LISTA_PASSWORD` del progetto Netlify.
+
+- Richiesta: "aggiungi il come arrivare e crea anche una specie di mappa". `mappa.js` disegna in 3D `mappa.json`: edifici e percorsi a piedi da OpenStreetMap (ODbL, attribuzione a schermo). Link diretto: `/?mappa=1`.

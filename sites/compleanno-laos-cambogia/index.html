@@ -33,6 +33,7 @@
   <header class="bar">
     <nav aria-label="Menu">
       <button type="button" data-go="rsvp">RSVP</button>
+      <button type="button" data-go="arrivo">Mappa</button>
       <button type="button" data-go="gioca">Gioca</button>
       <button type="button" data-go="regalo">Regalo</button>
     </nav>
@@ -51,7 +52,7 @@
     <section class="copy" data-at="1">
       <h2>Si festeggia da Quostro</h2>
       <p>Fondazione FOQUS, Via Portacarrese a Montecalvario 69. Il 6 gennaio, dalle 11.30 alle 16.</p>
-      <a class="cta cta--line" href="https://www.google.com/maps/search/?api=1&amp;query=Quostro+Fondazione+FOQUS+Via+Portacarrese+a+Montecalvario+69+Napoli" target="_blank" rel="noopener">Apri la mappa</a>
+      <button type="button" class="cta" data-go="arrivo">Come arrivare</button>
     </section>
     <section class="copy" data-at="2">
       <h2>Porta solo te</h2>
@@ -116,9 +117,37 @@
     <div id="done" hidden>
       <h2 id="thanks" tabindex="-1"></h2>
       <p id="thanks-more"></p>
+      <button type="button" class="cta cta--line" id="done-map" data-go="arrivo">Come arrivare</button>
       <button type="button" class="cta" data-go="gioca">Carica il tuk-tuk</button>
       <button type="button" class="cta cta--line" data-go="regalo">Vai al regalo</button>
     </div>
+  </dialog>
+
+  <!-- come arrivare: plastico 3D e indicazioni, si apre anche con ?mappa=1 -->
+  <dialog id="arrivo" aria-labelledby="arrivo-title">
+    <div class="mappa">
+      <canvas id="mappa-gl" aria-hidden="true"></canvas>
+      <div class="mappa__pins" aria-hidden="true"><span class="pin pin--here" id="pin-here">Quostro</span><span class="pin" id="pin-start"></span></div>
+      <svg class="nord" id="nord" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l6 15H14z"/><text x="20" y="34" text-anchor="middle">N</text></svg>
+      <small class="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></small>
+    </div>
+    <div class="strada">
+      <h2 id="arrivo-title">Come arrivare</h2>
+      <p>Via Portacarrese a Montecalvario 69. Sono i Quartieri Spagnoli: l'ultimo pezzo si fa a piedi, in salita e con qualche scalino.</p>
+      <div class="mezzi" role="group" aria-label="Da dove arrivi">
+        <button type="button" data-via="toledo">Metro</button>
+        <button type="button" data-via="augusteo">Funicolare</button>
+        <button type="button" data-via="montesanto">Montesanto</button>
+        <button type="button" data-via="garage">Auto</button>
+      </div>
+      <div aria-live="polite">
+        <h3 id="via-title"></h3>
+        <ol id="via-steps"></ol>
+        <p class="fine" id="via-note"></p>
+      </div>
+      <a class="cta" id="via-link" target="_blank" rel="noopener">Apri in Google Maps</a>
+    </div>
+    <button type="button" class="close" id="arrivo-close">Chiudi</button>
   </dialog>
 
   <!-- elenco delle risposte: si apre con ?partecipanti=1 -->

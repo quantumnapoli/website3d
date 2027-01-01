@@ -110,3 +110,40 @@ body.locked .bar { visibility: hidden; }
 .lista li small { display: block; font-size: .875rem; font-weight: 500; }
 .lista li b { font-size: 1.5rem; font-weight: 900; color: #ffc44d; }
 #lista-login { display: grid; gap: 18px; }
+
+/* ── come arrivare ── */
+#arrivo { padding: 0; background: #f7a600; color: var(--ink); }
+.mappa { position: sticky; top: 0; height: 54svh; overflow: hidden; }
+.mappa canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .6s; }
+.pronta .mappa canvas { opacity: 1; }
+.mappa__pins { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.pronta .mappa__pins { opacity: 1; }
+.pin { position: absolute; left: 0; top: 0; padding: 8px 13px; border-radius: 99px; background: var(--ink); color: var(--cream); font-weight: 800; font-size: .9375rem; line-height: 1.1; white-space: nowrap; }
+.pin--here { background: #b8321a; font-size: 1.125rem; }
+.nord { position: absolute; left: var(--pad); top: 14px; width: 40px; height: 40px; fill: var(--ink); font-weight: 900; font-size: 14px; }
+.osm { position: absolute; right: 10px; bottom: 26px; font-size: .75rem; }
+.osm a { color: inherit; }
+.strada { position: relative; z-index: 1; margin-top: -20px; padding: 24px var(--pad) 90px; border-radius: 24px 24px 0 0; background: var(--cream); }
+.strada > * + * { margin-top: 14px; }
+.strada h2 { font-size: clamp(1.9rem, 9vw, 3.25rem); font-stretch: 105%; }
+.strada h3 { font-size: 1.25rem; font-weight: 850; line-height: 1.15; }
+.mezzi { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mezzi button { min-height: 48px; padding: 0 12px; border-radius: 99px; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 800; font-size: 1rem; font-stretch: 85%; }
+.mezzi button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+#via-steps { margin-top: 10px; padding-left: 1.3em; }
+#via-steps li { padding: 4px 0; }
+#via-steps li::marker { font-weight: 900; }
+#via-steps .totale { list-style: none; margin-left: -1.3em; font-weight: 850; }
+#via-note { margin-top: 6px; }
+#arrivo .cta { width: 100%; background: var(--ink); color: var(--cream); }
+#arrivo .close { position: fixed; z-index: 2; border-radius: 99px; background: var(--ink); color: var(--cream); padding: 0 16px; right: 12px; }
+.senza .mappa { display: none; }
+.senza .strada { margin-top: 0; padding-top: 64px; }
+@media (min-width: 860px) and (min-aspect-ratio: 1/1) {
+  #arrivo[open] { display: grid; grid-template-columns: minmax(24rem, 30rem) 1fr; }
+  #arrivo.senza { display: block; }
+  .mappa { order: 2; height: 100svh; }
+  .strada { margin: 0; border-radius: 0; min-height: 100svh; padding-top: 48px; }
+  .osm { right: auto; left: 14px; bottom: 12px; }
+}
+@media (max-width: 380px) { .bar button { padding: 0 9px; font-size: 1rem; } }
