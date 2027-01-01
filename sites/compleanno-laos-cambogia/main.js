@@ -96,7 +96,7 @@ form.addEventListener('submit', async (e) => {
     if (!res.ok) throw new Error(res.status);
     const n = +body.get('persone');
     $('thanks').textContent = yes
-      ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}. Vi aspettiamo!`
+      ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}. Ci vediamo il 6 gennaio alle 11.30 da Quostro!`
       : 'Peccato! Ti pensiamo. Almeno salvaci dalle zanzare.';
     sfx.party();
     go(2);
