@@ -1,6 +1,6 @@
 import {
   THREE, gsap, createStage, boot, reducedMotion,
-  webglAvailable, noWebGLFallback, particles, isMobile,
+  webglAvailable, noWebGLFallback, isMobile,
 } from './_shared/engine/core.js';
 
 // ── Dati del regalo: per mettere l'IBAN vero si cambia solo qui ──
@@ -69,8 +69,13 @@ function go(n) {
 
 document.querySelectorAll('.menu button').forEach((btn, i) => btn.addEventListener('click', () => { wake(); sfx.click(); go(i + 1); if (i === 1) loadBoard(); }));
 
+const dialog = $('rsvp');
+document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { wake(); sfx.click(); dialog.showModal(); }));
+$('close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
 // ── 1. Presenza (Netlify Forms) ──
-const form = document.querySelector('form');
+const form = document.querySelector('form[name=presenza]');
 const people = $('people');
 const setPeople = (v) => { people.value = Math.max(1, Math.min(20, v || 1)); };
 $('minus').addEventListener('click', () => { wake(); sfx.click(); setPeople(+people.value - 1); });
@@ -97,13 +102,14 @@ form.addEventListener('submit', async (e) => {
       ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}. Ci vediamo il 6 gennaio alle 11.30 da Quostro!`
       : 'Peccato! Ti pensiamo. Almeno aiutaci a caricare il tuk-tuk.';
     sfx.party();
+    dialog.close();
     go(2);
   } catch {
     $('error').hidden = false;
   }
   $('send').disabled = false;
 });
-$('anyway').addEventListener('click', () => { $('thanks').textContent = 'Attenzione: la presenza non risulta ancora confermata.'; go(2); });
+$('anyway').addEventListener('click', () => { $('thanks').textContent = 'Attenzione: la presenza non risulta ancora confermata.'; dialog.close(); go(2); });
 
 // ── 2. Carica il tuk-tuk ──
 const cv = $('tuk');
@@ -272,7 +278,13 @@ function block(b, x, y, angle = 0) {
   ctx.fillStyle = b.color;
   ctx.strokeStyle = '#1c1a18';
   ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 10); ctx.fill();
+  const shine = ctx.createLinearGradient(0, -b.h / 2, 0, b.h / 2);
+  shine.addColorStop(0, 'rgba(255,255,255,.45)'); shine.addColorStop(0.35, 'rgba(255,255,255,0)'); shine.addColorStop(1, 'rgba(0,0,0,.28)');
+  ctx.fillStyle = shine; ctx.fill(); ctx.stroke();
+  // cinghie
+  ctx.fillStyle = 'rgba(28,26,24,.35)';
+  ctx.fillRect(-b.w / 2 + 11, -b.h / 2, 6, b.h); ctx.fillRect(b.w / 2 - 17, -b.h / 2, 6, b.h);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const person = ['Massimo', 'Alessia', 'Andrea'].includes(b.name);
@@ -280,6 +292,24 @@ function block(b, x, y, angle = 0) {
   ctx.fillStyle = '#1c1a18';
   ctx.fillText(person ? `${b.icon} ${b.name}` : b.icon, 0, 1);
   ctx.restore();
+}
+
+function backdrop() {
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#241a4d'); sky.addColorStop(0.45, '#b9456b'); sky.addColorStop(0.75, '#ff9d3d'); sky.addColorStop(1, '#ffd27a');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  const shift = g.cam * 0.25;
+  ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(W / 2, 330 + shift, 62, 0, Math.PI * 2); ctx.fill();
+  // le torri di Angkor in controluce
+  ctx.fillStyle = '#2a1538';
+  [[180, 150, 30], [118, 112, 24], [242, 112, 24], [62, 78, 19], [298, 78, 19]].forEach(([x, h, w]) => {
+    const base = 428 + shift;
+    ctx.beginPath(); ctx.moveTo(x - w, base);
+    ctx.bezierCurveTo(x - w, base - h * 0.5, x - w * 0.5, base - h * 0.75, x, base - h);
+    ctx.bezierCurveTo(x + w * 0.5, base - h * 0.75, x + w, base - h * 0.5, x + w, base);
+    ctx.fill();
+  });
+  ctx.fillRect(0, 418 + shift, W, H);
 }
 
 function tuktuk() {
@@ -313,10 +343,10 @@ function frame(dt) {
   g.cam += (Math.max(0, 250 - topY()) - g.cam) * Math.min(1, dt * 5);
   g.falling.forEach((b) => { b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt; });
 
-  ctx.clearRect(0, 0, W, H);
+  backdrop();
   ctx.save();
   ctx.translate(0, g.cam);
-  ctx.fillStyle = 'rgba(28,26,24,.15)'; ctx.fillRect(0, 456, W, 200);
+  ctx.fillStyle = '#5a3a34'; ctx.fillRect(0, 452, W, 200);
   tuktuk();
   let y = ROOF_Y;
   g.stack.forEach((b, i) => { y -= b.h; block(b, b.x + sway(i), y); });
@@ -325,11 +355,11 @@ function frame(dt) {
   if (g.item) {
     const iy = g.item.y + g.cam;
     if (!g.item.dropping) {
-      ctx.strokeStyle = '#1c1a18'; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fff6e6'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(g.item.x, 0); ctx.lineTo(g.item.x, iy); ctx.stroke();
     }
     block(g.item, g.item.x, iy);
-    ctx.fillStyle = '#1c1a18'; ctx.textAlign = 'center'; ctx.font = "700 20px 'Caveat', cursive";
+    ctx.fillStyle = '#fff6e6'; ctx.textAlign = 'center'; ctx.font = "700 24px 'Caveat', cursive";
     ctx.fillText(g.item.name, W / 2, 20);
   }
 }
@@ -369,7 +399,7 @@ function buildScene() {
   const { scene, camera } = stage;
   const geo = new THREE.PlaneGeometry(0.34, 0.5);
   const mats = [0xd8221c, 0xffe6a3, 0xece6da, 0x1c1a18].map((color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
-  const scraps = Array.from({ length: isMobile ? 40 : 110 }, (_, i) => {
+  const scraps = Array.from({ length: isMobile ? 14 : 40 }, (_, i) => {
     const m = new THREE.Mesh(geo, mats[i % mats.length]);
     m.position.set((Math.random() - 0.5) * (isMobile ? 9 : 24), Math.random() * 16 - 8, -Math.random() * 8 + 1);
     m.scale.setScalar(0.4 + Math.random() * 0.8);
@@ -378,8 +408,6 @@ function buildScene() {
     scene.add(m);
     return m;
   });
-  const sun = particles({ count: isMobile ? 60 : 160, spread: [26, 16, 6], size: 0.9, color: 0xfff2a8, opacity: 0.5 });
-  sun.position.z = -8; scene.add(sun);
   stage.onFrame((t, dt, pointer) => {
     if (!reducedMotion) scraps.forEach((s) => {
       s.position.y -= s.userData.v * dt;

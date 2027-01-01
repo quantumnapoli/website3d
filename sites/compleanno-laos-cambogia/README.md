@@ -35,3 +35,7 @@ fai tutto in un'unica pagina, il viaggio e di famiglia, con Alessia e Andrea , n
 fai la grafica cosi (allegato: poster collage stile giornale; si riprende solo lo stile, i dati del poster vanno confermati)
 
 metti anche il vietnam
+
+chiamalo compleanno e dammi il link nuovo, ma devi migliroar ela grafica, fa cagare questa
+
+- La prima schermata è il poster originale del committente (`media/poster.webp`). Sito: https://compleanno-massimo.netlify.app

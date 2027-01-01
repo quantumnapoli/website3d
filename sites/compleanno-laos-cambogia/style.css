@@ -91,33 +91,32 @@ dd { margin: 0; font-size: 1.05rem; }
 .board li span { flex: 1; overflow-wrap: anywhere; }
 .board li b { font: 700 1.2rem var(--cond); color: #a8120d; }
 
-/* ── la prima pagina sta in una schermata di telefono ── */
-.app:has(#s1:not([hidden])) { padding-block: 10px; }
-.app:has(#s1:not([hidden])) .paper { padding: 8px 14px 10px; }
-.app:has(#s1:not([hidden])) .foot { display: none; }
-.mast__title { font-size: clamp(2.2rem, min(12vw, 7svh), 3.9rem); line-height: 1.05; }
-.mast__red { padding-block: 0 4px; }
-.mast__red b { font-size: clamp(2.2rem, min(13vw, 7.4svh), 4.6rem); line-height: 1.15; }
-.mast__red span { font-size: 1.05rem; }
-.mast__strip { font-size: 1.05rem; line-height: 1.5; }
-.mast__strip em { font-size: 1.2rem; }
-.menu { margin: 2px 0 6px; }
-.menu button { padding: 4px 0; font-size: 1.05rem; }
-.where { margin: 0; line-height: 1.25; }
-.where b { font-size: clamp(1.9rem, min(10vw, 5.4svh), 3rem); line-height: 1.1; }
-.where strong, .where em { display: inline; font-size: 1.05rem; line-height: 1.2; }
-.where strong { padding: 0 4px; }
-.where em { font-size: 1.2rem; }
-.where a { font-size: .74rem; }
-#s1 .hand { margin: 2px 0; font-size: 1.1rem; text-align: center; transform: none; }
-.rsvp { margin-bottom: 6px; padding: 3px; font-size: 1.6rem; }
-.rsvp small { display: inline; font-size: 1rem; }
-#s1 fieldset { margin-bottom: 6px; }
-#s1 .yesno span { padding: 4px; font-size: 1.05rem; }
-#s1 .field { margin-bottom: 6px; font-size: .9rem; }
-#s1 .field input { margin-top: 2px; padding: 6px 10px; font-size: 1rem; }
-#s1 #people-box { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-#s1 .count { margin: 0; gap: 4px; }
-#s1 .count button { width: 38px; }
-#s1 .count input { width: 56px; margin: 0; padding: 6px 2px; }
-#s1 .btn { padding: 7px; font-size: 1.2rem; }
+/* ── il poster è la pagina: sullo sfondo la sua stessa luce, sfocata ── */
+body { background: #2c3a10 url(media/sfondo.jpg) center / cover fixed; }
+.app { padding-block: 8px 20px; justify-content: flex-start; gap: 8px; }
+.top { position: absolute; top: 8px; right: 10px; z-index: 5; margin: 0; padding: 0; border: 0; }
+#mute { padding: 5px 10px; border: 0; border-radius: 99px; background: var(--paper); }
+.menu { display: flex; gap: 6px; margin: 0; border: 0; padding-right: 92px; }
+.menu button { flex: 1; padding: 5px 0; background: var(--paper); font-size: 1.05rem; transform: rotate(-1.5deg); box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+.menu button + button { border: 0; }
+.menu button:nth-child(2) { transform: rotate(1.5deg); }
+.menu button[aria-current] { background: var(--red); color: #fff6e6; }
+.invite { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.poster { display: block; padding: 0; border: 0; line-height: 0; }
+.poster img { width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 150px); border-radius: 10px; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+.cta { max-width: 440px; padding: 12px; background: var(--red); color: #fff6e6; font-size: 1.5rem; animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.035); } }
+.map { color: #fff6e6; font: 500 .9rem var(--cond); text-align: center; text-shadow: 0 1px 4px #000; }
+
+dialog { width: min(420px, calc(100% - 20px)); max-height: calc(100svh - 20px); padding: 18px 16px; border: 0; color: var(--ink); background: var(--paper); box-shadow: 0 20px 60px rgba(0,0,0,.6); overflow: auto; }
+dialog::backdrop { background: rgba(12,14,6,.72); backdrop-filter: blur(4px); }
+.close { position: absolute; top: 8px; right: 10px; z-index: 2; font-size: 1.3rem; color: #fff6e6; }
+dialog .rsvp { margin: 0 0 12px; padding: 10px; font-size: 2.6rem; }
+dialog .rsvp small { display: block; font-size: 1.05rem; }
+
+.card { border: 0; border-radius: 12px; background: var(--paper); box-shadow: 0 18px 40px rgba(0,0,0,.5); padding: 16px; }
+.card h2 { padding: 4px 10px; background: var(--red); color: var(--cream); text-align: center; transform: rotate(-1.2deg); }
+.arena { border-radius: 14px; border-width: 4px; }
+.over { background: rgba(236,230,218,.93); }
+dialog { padding-top: 40px; }
+.close { color: var(--ink); top: 6px; }

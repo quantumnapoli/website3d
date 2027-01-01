@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compleanno di Massimo — 6 gennaio, 49 anni di noi</title>
   <meta name="description" content="6 gennaio, 11.30–16, Quostro, Fondazione FOQUS (Napoli). Conferma entro il 4 gennaio.">
+  <meta property="og:image" content="https://compleanno-massimo.netlify.app/media/thumb.jpg">
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:title" content="Compleanno di Massimo · 6 gennaio">
   <meta property="og:description" content="49 anni di noi. Ci sei? Conferma entro il 4 gennaio.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23ff9d2e'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="media/poster.webp">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Oswald:wght@500;700&family=Playfair+Display+SC:wght@900&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
@@ -24,33 +26,26 @@
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <main class="app">
-    <div class="sheet">
-    <i class="tape tape--l" aria-hidden="true"></i><i class="tape tape--r" aria-hidden="true"></i>
-    <div class="paper">
-    <div class="top">
-      <span>Pagina unica · festa privata</span>
-      <button type="button" id="mute" aria-pressed="false">🔊 Suoni</button>
-    </div>
-    <header class="mast">
-      <p class="mast__title">Compleanno</p>
-      <p class="mast__red"><b>6 Gennaio</b><span>dalle 11.30 alle 16</span></p>
-      <p class="mast__strip">Massimo: 49 anni <em>di noi</em></p>
-    </header>
+    <div class="top"><button type="button" id="mute" aria-pressed="false">🔊 Suoni</button></div>
     <nav class="menu" aria-label="Menu">
       <button type="button" aria-current="page">RSVP</button>
       <button type="button">Gioca</button>
       <button type="button">Regalo</button>
     </nav>
 
-    <!-- 1. conferma presenza -->
-    <section class="card" id="s1">
-      <address class="where">
-        <b>Quostro</b>
-        <strong>Fondazione FOQUS</strong> <em>Quartieri Spagnoli</em>
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=Quostro+Fondazione+FOQUS+Via+Portacarrese+a+Montecalvario+69+Napoli" target="_blank" rel="noopener">Via Portacarrese a Montecalvario 69 · mappa</a>
-      </address>
-      <p class="hand">Vieni come sei, porta solo te: al resto pensiamo noi!</p>
-      <h1 class="rsvp">RSVP <small>entro il 4 gennaio</small></h1>
+    <!-- 1. invito: il poster -->
+    <section class="invite" id="s1">
+      <h1 class="sr-only">Compleanno di Massimo: 6 gennaio dalle 11.30 alle 16, Quostro, Fondazione FOQUS, Quartieri Spagnoli. Conferma entro il 4 gennaio.</h1>
+      <button type="button" class="poster" data-open aria-label="Conferma la presenza">
+        <img src="media/poster.webp" width="1200" height="1600" alt="Il poster del compleanno: 6 gennaio, 49 anni di noi, al Quostro">
+      </button>
+      <button type="button" class="btn cta" data-open>Ci sono! Conferma</button>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Quostro+Fondazione+FOQUS+Via+Portacarrese+a+Montecalvario+69+Napoli" target="_blank" rel="noopener">📍 Via Portacarrese a Montecalvario 69 · apri la mappa</a>
+    </section>
+
+    <dialog id="rsvp" aria-labelledby="rsvp-title">
+      <button type="button" class="close" id="close" aria-label="Chiudi">✕</button>
+      <h2 class="rsvp" id="rsvp-title">RSVP <small>entro il 4 gennaio</small></h2>
       <form name="presenza" method="POST" data-netlify="true" netlify-honeypot="sito">
         <input type="hidden" name="form-name" value="presenza">
         <p hidden><label>Lascia vuoto <input name="sito"></label></p>
@@ -71,7 +66,7 @@
         <button class="btn" type="submit" id="send">Conferma</button>
         <p class="error" id="error" role="alert" hidden>Conferma non inviata. Controlla la connessione e riprova. <button type="button" id="anyway">Continua senza confermare</button></p>
       </form>
-    </section>
+    </dialog>
 
     <!-- 2. gioco -->
     <section class="card" id="s2" hidden>
@@ -113,9 +108,6 @@
       <p>Anche solo gli auguri vanno benissimo. Grazie!</p>
       <button type="button" class="link" id="again">Torna al tuk-tuk</button>
     </section>
-    <footer class="foot"><span>Massimo, Alessia e Andrea<br>Non si spiega. Si vive.</span><i class="barcode" aria-hidden="true"></i></footer>
-    </div>
-    </div>
   </main>
 </body>
 </html>
