@@ -51,7 +51,7 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Concept: tre ruote, tre paesi, tre persone. Un solo mezzo, una sola scena 3D a schermo intero; niente foto né giornale.
 - Capitoli allo scorrimento: 49 (invito e RSVP), QUOSTRO (luogo), TE (zoom e controluce), TRE (esploso con etichette), VIA! (onde e IBAN).
 - `modello.js` tuk-tuk e bagagli, `luci.js` studio, `scena.js` camera, capitoli e disegno del gioco, `gioco.js` regole, `main.js` interfaccia.
-- Carattere: Anybody variabile (larghezza 50–150). Anteprima dei link: `media/anteprima.jpg`, ripresa dalla pagina.
+- Carattere: Anybody variabile (larghezza 50–150). Anteprima dei link: `media/invito.jpg`, locandina 1200×630.
 
 - Risposte: `netlify/functions/presenze.mjs` (Netlify Blobs), copia nei moduli Netlify. Elenco dei sì e dei no: `/?partecipanti=1`, con password nella variabile `LISTA_PASSWORD` del progetto Netlify.
 
@@ -66,3 +66,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Conto del regalo aggiornato dal committente: The Best Italy, causale "Contributo Viaggio" (dati in `main.js`, `REGALO`).
 
 - Richiesta: luogo scritto come "Fondazione FOQUS, Quostro, Quartieri Spagnoli"; regalo con intestazione, IBAN e causale su righe separate, IBAN e causale copiabili.
+
+- Richiesta: titolo iniziale e foto di condivisione nuovi, frase scelta "Si parte per i 49. Sali a bordo?". Locandina in `media/invito.jpg` (1200×630).
