@@ -313,7 +313,7 @@ $('sign').addEventListener('submit', async (e) => {
 $('holder').textContent = REGALO.intestatario; $('iban').textContent = REGALO.iban; $('reason').textContent = REGALO.causale;
 document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   const iban = b.dataset.copy === 'iban';
-  try { await navigator.clipboard.writeText(iban ? REGALO.iban.replace(/\s/g, '') : REGALO.causale); $('copied').textContent = `${iban ? 'IBAN copiato' : 'Causale copiata'}. Grazie di cuore!`; wake(); sfx.party(); view?.bounce(); } catch { getSelection().selectAllChildren($(b.dataset.copy)); $('copied').textContent = 'Testo selezionato: copialo dal menu.'; }
+  try { await navigator.clipboard.writeText(iban ? REGALO.iban.replace(/\s/g, '') : REGALO.causale); $('copied').textContent = `${iban ? 'IBAN copiato' : 'Causale copiata'}. Grazie di cuore!`; b.textContent = 'Copiato'; setTimeout(() => { b.textContent = 'Copia'; }, 2000); wake(); sfx.party(); view?.bounce(); } catch { getSelection().selectAllChildren($(b.dataset.copy)); $('copied').textContent = 'Testo selezionato: copialo dal menu.'; }
 }));
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.suspend(); else audio?.resume(); });

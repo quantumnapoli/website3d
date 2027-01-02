@@ -46,10 +46,15 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
 .risposta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .copy .risposta { margin-top: 16px; }
 .risposta .cta { padding: 0 12px; white-space: nowrap; }
-.iban { display: grid; gap: 10px; }
-.iban span { font-weight: 800; font-size: clamp(1.05rem, 5.1vw, 1.5rem); font-stretch: 75%; white-space: nowrap; letter-spacing: .01em; }
+.conto { padding: 4px 16px; border-radius: 20px; background: var(--cream); color: var(--ink); }
+.conto div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 9px 0; }
+.conto div + div { border-top: 2px solid rgba(13, 31, 26, .14); }
+.conto dt { grid-column: 1; font-size: .875rem; line-height: 1.2; }
+.conto dd { grid-column: 1; font-weight: 800; font-size: 1.125rem; line-height: 1.2; }
+.conto dd:last-child:not(:nth-child(2)) { grid-column: 2; grid-row: 1 / 3; }
+.conto #iban { font-stretch: 62%; font-size: clamp(1.0625rem, 4.9vw, 1.25rem); white-space: nowrap; }
+.conto button { min-width: 96px; min-height: 44px; padding: 0 12px; border-radius: 99px; background: var(--ink); color: var(--cream); font-weight: 800; font-size: 1rem; }
 .fine { font-size: .9375rem; }
-.text { padding: 8px 0; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── gioco ── */
 .game { position: fixed; inset: 0; z-index: 8; color: var(--fg); }
@@ -151,3 +156,5 @@ body.locked .bar { visibility: hidden; }
 }
 @media (max-width: 380px) { .bar button { padding: 0 9px; font-size: 1rem; } }
 .copy[data-at="2"] .cta { background: #f7a600; color: var(--ink); min-width: 11rem; }
+#copied { min-height: 1.4em; }
+@media (min-width: 860px) { .conto #iban { font-stretch: 78%; } }

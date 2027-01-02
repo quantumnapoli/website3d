@@ -64,3 +64,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Richiesta: "quando parte il gioco, ripeti che si devono impilare, magari i primi 3 dai anche un aiutino". Istruzioni a ogni passo, sagoma e fascio guida, movimento più lento e presa più generosa per i primi tre bagagli.
 
 - Conto del regalo aggiornato dal committente: The Best Italy, causale "Contributo Viaggio" (dati in `main.js`, `REGALO`).
+
+- Richiesta: luogo scritto come "Fondazione FOQUS, Quostro, Quartieri Spagnoli"; regalo con intestazione, IBAN e causale su righe separate, IBAN e causale copiabili.

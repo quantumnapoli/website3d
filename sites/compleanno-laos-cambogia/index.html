@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Compleanno di Massimo: 6 gennaio, 49 anni</title>
-  <meta name="description" content="6 gennaio, dalle 11.30 alle 16, Quostro, Fondazione FOQUS, Napoli. Conferma entro il 4 gennaio.">
+  <meta name="description" content="6 gennaio, dalle 11.30 alle 16, Fondazione FOQUS, Quostro, Quartieri Spagnoli, Napoli. Conferma entro il 4 gennaio.">
   <meta name="theme-color" content="#f7a600">
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:title" content="Massimo fa 49. Ci sei?">
-  <meta property="og:description" content="6 gennaio, 11.30–16, Quostro, Napoli. Conferma entro il 4 gennaio.">
+  <meta property="og:description" content="6 gennaio, 11.30–16, Fondazione FOQUS, Quostro, Quartieri Spagnoli, Napoli. Conferma entro il 4 gennaio.">
   <meta property="og:image" content="https://compleanno-massimo.netlify.app/media/anteprima.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f7a600'/><circle cx='32' cy='32' r='17' fill='none' stroke='%2307604c' stroke-width='9'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +45,7 @@
   <main id="story">
     <section class="copy" data-at="0">
       <h1>Massimo fa 49 anni.<br>Ci sei?</h1>
-      <p>6 gennaio, dalle 11.30 alle 16<br>Quostro, Quartieri Spagnoli, Napoli</p>
+      <p>6 gennaio, dalle 11.30 alle 16<br>Fondazione FOQUS, Quostro<br>Quartieri Spagnoli, Napoli</p>
       <div class="risposta">
         <button type="button" class="cta" data-go="rsvp" data-answer="Sì">Ci sono</button>
         <button type="button" class="cta cta--line" data-go="rsvp" data-answer="No">Non riesco</button>
@@ -69,8 +69,11 @@
     <section class="copy copy--gift" data-at="4">
       <h2>Regalaci un pezzo di strada</h2>
       <p>Vietnam, Laos e Cambogia. La cifra la scegli tu.</p>
-      <div class="iban"><span id="iban"></span><button type="button" class="cta" data-copy="iban">Copia IBAN</button></div>
-      <p class="fine"><span id="holder"></span>. Causale: <span id="reason"></span> <button type="button" class="text" data-copy="reason">Copia causale</button></p>
+      <dl class="conto">
+        <div><dt>Intestazione</dt><dd id="holder"></dd></div>
+        <div><dt>IBAN</dt><dd id="iban"></dd><dd><button type="button" data-copy="iban" aria-label="Copia IBAN">Copia</button></dd></div>
+        <div><dt>Causale</dt><dd id="reason"></dd><dd><button type="button" data-copy="reason" aria-label="Copia causale">Copia</button></dd></div>
+      </dl>
       <p class="fine" id="copied" role="status"></p>
     </section>
   </main>
