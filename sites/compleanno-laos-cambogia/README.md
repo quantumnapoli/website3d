@@ -62,3 +62,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Richiesta: "metti già qui, ci sono e non riesco". I due pulsanti sono nella prima schermata e aprono il modulo con la risposta già scelta.
 
 - Richiesta: "quando parte il gioco, ripeti che si devono impilare, magari i primi 3 dai anche un aiutino". Istruzioni a ogni passo, sagoma e fascio guida, movimento più lento e presa più generosa per i primi tre bagagli.
+
+- Conto del regalo aggiornato dal committente: The Best Italy, causale "Contributo Viaggio" (dati in `main.js`, `REGALO`).

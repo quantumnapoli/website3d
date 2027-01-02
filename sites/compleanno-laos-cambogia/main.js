@@ -4,9 +4,9 @@ import { createGame } from './gioco.js';
 
 // ── Dati del regalo ──
 const REGALO = {
-  intestatario: 'Massimo Morgante',
-  iban: 'IT27 Y030 5801 6041 0057 1615 701',
-  causale: 'Buon compleanno Massimo! Viaggio Vietnam, Laos e Cambogia',
+  intestatario: 'The Best Italy',
+  iban: 'IT46 U030 6909 6061 0000 0411 651',
+  causale: 'Contributo Viaggio',
 };
 const $ = (id) => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* navigazione privata */ } } };
