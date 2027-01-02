@@ -98,9 +98,11 @@
         <input id="player" maxlength="18" required placeholder="Il tuo nome" aria-label="Il tuo nome per la classifica" autocomplete="given-name">
         <button type="submit" class="cta cta--line" id="save">In classifica</button>
       </form>
-      <ol id="board"></ol>
-      <p class="fine" id="board-msg" role="status"></p>
-      <button type="button" class="link" id="rename" hidden>Cambia nome</button>
+      <ol id="board" tabindex="0" aria-label="Classifica, primi venti"></ol>
+      <div class="esito">
+        <p class="fine" id="board-msg" role="status"></p>
+        <button type="button" class="link" id="rename" hidden>Cambia nome</button>
+      </div>
       <button type="button" class="cta" id="again">Ricarica</button>
     </div>
   </section>

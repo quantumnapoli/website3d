@@ -268,7 +268,7 @@ const game = createGame({
       // nome già noto: il punteggio parte da solo, mentre la torre sta ancora crollando
       if (n > 0 && nome) saveScore(); else { $('sign').hidden = n < 1; loadBoard(); }
       sheetTimer = setTimeout(() => {
-        $('result').hidden = false;
+        $('result').hidden = false; showMine();
         if (!reducedMotion) gsap.fromTo('#result', { yPercent: 100, xPercent: -50, x: 0 }, { yPercent: 0, duration: 0.9, ease: 'back.out(1.3)' });
       }, 1700);
     },
@@ -292,6 +292,8 @@ $('quit').addEventListener('click', () => { sfx.click(); leave(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode === 'game') leave(); });
 
 // ── Classifica condivisa ──
+// la lista scorre da sola fino alla riga di chi gioca
+const showMine = () => { const b = $('board'), li = b.querySelector('.io'); b.scrollTop = li ? li.offsetTop - b.offsetTop - b.clientHeight / 2 + li.offsetHeight / 2 : 0; };
 async function board(entry) {
   const id = gameId;
   const res = await fetch('/api/classifica', entry && { method: 'POST', body: JSON.stringify(entry) });
@@ -304,6 +306,7 @@ async function board(entry) {
     n.textContent = nome; p.textContent = punti; li.append(n, p); li.classList.toggle('io', !!me && nome.toLowerCase() === me);
     return li;
   }));
+  showMine();
   $('board-msg').textContent = rows.length ? '' : 'Ancora nessun nome: il primo posto è tuo.';
   return rows;
 }
@@ -316,7 +319,7 @@ async function saveScore() {
     if (!rows) return;
     store.set('tuktuk-nome', nome); $('sign').hidden = true; $('rename').hidden = false;
     const mine = rows.find((r) => r.nome.toLowerCase() === nome.toLowerCase());
-    $('board-msg').textContent = !mine ? `Salvato, ${nome}. Per entrare nei primi cinque ne servono ${rows.at(-1).punti + 1}.` : mine.punti > lastScore ? `${nome}, in classifica resta il tuo ${mine.punti}.` : `${nome}, sei in classifica!`;
+    $('board-msg').textContent = !mine ? `Salvato, ${nome}. Per entrare nei primi venti ne servono ${rows.at(-1).punti + 1}.` : mine.punti > lastScore ? `${nome}, in classifica resta il tuo ${mine.punti}.` : `${nome}, sei in classifica!`;
   } catch { if (id === gameId) { $('sign').hidden = false; $('board-msg').textContent = 'Punteggio non salvato. Riprova.'; } } finally { $('save').disabled = false; }
 }
 $('sign').addEventListener('submit', (e) => { e.preventDefault(); if ($('player').value.trim()) { wake(); sfx.click(); saveScore(); } });

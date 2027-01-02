@@ -3,6 +3,8 @@
 // La chiave inizia con (999 - punti), così l'ordine alfabetico è già la classifica.
 import { getStore } from '@netlify/blobs';
 
+const POSTI = 20;
+
 export default async (req) => {
   const store = getStore({ name: 'classifica', consistency: 'strong' });
 
@@ -24,10 +26,10 @@ export default async (req) => {
   const seen = new Set();
   // per ogni nome conta solo il punteggio migliore
   blobs.sort((a, b) => a.key.localeCompare(b.key));
-  for (let i = 0; i < blobs.length && top.length < 5; i += 20) {
-    const rows = await Promise.all(blobs.slice(i, i + 20).map(({ key }) => store.get(key, { type: 'json' })));
+  for (let i = 0; i < blobs.length && top.length < POSTI; i += 40) {
+    const rows = await Promise.all(blobs.slice(i, i + 40).map(({ key }) => store.get(key, { type: 'json' })));
     for (const row of rows) {
-      if (top.length === 5) break;
+      if (top.length === POSTI) break;
       if (!row || seen.has(row.nome.toLowerCase())) continue;
       seen.add(row.nome.toLowerCase());
       top.push(row);

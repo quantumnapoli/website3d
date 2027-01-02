@@ -70,3 +70,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Richiesta: titolo iniziale e foto di condivisione nuovi, frase scelta "Si parte per i 49. Sali a bordo?". Locandina in `media/invito.jpg` (1200×630).
 
 - Richiesta: "fai in modo che il punteggio carichi in classifica subito". Il nome si chiede una volta sola (o arriva dalla conferma), poi ogni punteggio si salva da solo a fine partita.
+
+- Richiesta: classifica dei primi 20 (`POSTI` in `netlify/functions/classifica.mjs`).
