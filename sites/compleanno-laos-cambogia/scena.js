@@ -76,6 +76,20 @@ export function createScene(canvas, { lines }) {
   const cargoRoot = new THREE.Group(); rig.add(cargoRoot);
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1, 8), M.black); rope.visible = false; scene.add(rope);
   const hook = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 10, 24), M.brass); hook.visible = false; scene.add(hook);
+  // aiuto dei primi bagagli: sagoma nel punto giusto e fascio che scende dal bagaglio
+  const ghostly = (opacity) => new THREE.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, toneMapped: false });
+  const ghost = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.9), ghostly(0.5)), beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ghostly(0.28));
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(ghost.geometry), new THREE.LineBasicMaterial({ color: '#0d1f1a', toneMapped: false }));
+  ghost.add(edge); ghost.visible = beam.visible = false; scene.add(ghost, beam);
+  function drawGuide(g, it, time) {
+    ghost.visible = !!g; beam.visible = !!g && !it.dropping;
+    if (!g) return;
+    const color = g.ready ? '#07604c' : '#fff4dc', p = 1 + (reducedMotion ? 0 : Math.sin(time * 6) * 0.025);
+    ghost.material.color.set(color); beam.material.color.set(color);
+    ghost.position.set(g.x, g.y, 0); ghost.scale.set(g.w * p, g.h * p, 1);
+    const y0 = g.y - g.h / 2, y1 = it.y - it.h / 2;
+    beam.position.set(it.x, (y0 + y1) / 2, 0); beam.scale.set(it.w, Math.max(0.01, y1 - y0), 1);
+  }
   function proto(kind) {
     if (!game.protos.has(kind)) { const [, w, h, build] = CARGO[kind], g = new THREE.Group(); build(g, w, h); game.protos.set(kind, bake(g)); }
     return game.protos.get(kind);
@@ -196,6 +210,7 @@ export function createScene(canvas, { lines }) {
       const wu = wave.material.uniforms; wu.t.value = reducedMotion ? 0 : time; wu.hit.value += dt; wu.power.value = mix(0.35, s('wave'), calm);
 
       drawGame(state, dt, u);
+      drawGuide(state?.guide, state?.item, time);
 
       // etichette
       const show = ease((x - 0.75) / 0.2) * (1 - k);

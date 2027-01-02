@@ -95,6 +95,7 @@ function tick(time, delta) {
   u += (target() - u) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 7));
   const playing = mode === 'game';
   game.step(dt);
+  if (playing) coach();
   if (view) paint(view.frame(time, dt, u, playing ? game : null));
   words.slice(0, LAST + 1).forEach((w, i) => {
     const d = Math.abs(u - i), side = Math.sign(u - i) || 1, on = !playing && d < 0.62;
@@ -230,10 +231,18 @@ function score(n) {
   split(count, String(n)); fit(count); count.style.visibility = 'visible';
   if (!reducedMotion) gsap.fromTo(count.children, { yPercent: 70, scaleY: 0.6 }, { yPercent: 0, scaleY: 1, duration: 0.9, ease: 'elastic.out(1, 0.45)', stagger: 0.05 });
 }
-function flash(text) {
+function flash(text, hold = 0.7) {
   $('flash').textContent = text;
   gsap.fromTo('#flash', { opacity: 1, scale: reducedMotion ? 1 : 0.5 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.5)', overwrite: true });
-  gsap.to('#flash', { opacity: 0, delay: 0.7, duration: 0.25 });
+  gsap.to('#flash', { opacity: 0, delay: hold, duration: 0.25 });
+}
+// istruzioni: guidano i primi tre bagagli, poi lasciano giocare
+const COACH = ['Impila i bagagli: tocca quando sono sopra la sagoma.', 'Così! Il prossimo va sopra, sulla sagoma.', 'Ultimo aiuto: centra la sagoma.', 'Adesso senza aiuto, più in alto che puoi!'];
+let coachText = '';
+function coach() {
+  const n = game.stack.length, g = game.guide, text = g?.ready ? 'Tocca ora!' : COACH[Math.min(n, 3)];
+  if (text !== coachText) { coachText = text; $('coach').textContent = text; $('coach').classList.toggle('ora', !!g?.ready); }
+  $('tap').classList.toggle('quiet', !game.playing || n > game.HELP);
 }
 const game = createGame({
   cargo: view ? view.CARGO : [['', 1, 1]], rack: view ? view.RACK : { x: 0, y: 0, w: 1 }, sfx,
@@ -242,7 +251,6 @@ const game = createGame({
     land(n, perfect) {
       score(n); view.bounce(0.9);
       $('live').textContent = `${n} caricati`;
-      if (n > 1) $('tap').classList.add('quiet');
       if (n === TARGET) { sfx.horn(); sfx.party(); flash('Si parte!'); } else if (perfect) flash('Perfetto');
     },
     over(n, culprit) {
@@ -262,7 +270,7 @@ const game = createGame({
     },
   },
 });
-function start() { clearTimeout(sheetTimer); $('result').hidden = true; $('tap').classList.remove('quiet'); game.start(); score(0); sfx.horn(); $('tap').focus({ preventScroll: true }); }
+function start() { clearTimeout(sheetTimer); $('result').hidden = true; game.start(); count.style.visibility = 'hidden'; flash('Impila!', 1.8); $('live').textContent = COACH[0]; sfx.horn(); $('tap').focus({ preventScroll: true }); }
 function enter() {
   if (!view) return;
   mode = 'game'; document.body.classList.add('locked'); $('game').hidden = false; $('mute').style.visibility = 'hidden';

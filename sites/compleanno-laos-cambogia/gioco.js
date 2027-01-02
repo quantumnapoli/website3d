@@ -1,4 +1,6 @@
 // "Carica il tuk-tuk": regole e fisica. Il disegno lo fa scena.js, le misure sono quelle del modello.
+const HELP = 3; // i primi tre bagagli sono guidati: più lenti, con la sagoma e una presa più generosa
+
 export function createGame({ cargo, rack, sfx, on }) {
   let stack = [], falling = [], item = null, deck = [], time = 0, playing = false;
 
@@ -9,7 +11,7 @@ export function createGame({ cargo, rack, sfx, on }) {
   function next() {
     if (!deck.length) deck = cargo.map((_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map((c) => c[1]);
     const kind = deck.pop(), [name, w, h] = cargo[kind];
-    item = { kind, name, w, h, x: rack.x, y: top() + 2.4, vy: 0, dropping: false, phase: Math.random() < 0.5 ? 0 : Math.PI, ry: 0 };
+    item = { kind, name, w, h, x: rack.x, y: top() + 2.4, vy: 0, dropping: false, t: 0, side: Math.random() < 0.5 ? 1 : -1, ry: 0 };
     on.item(name);
   }
 
@@ -41,6 +43,7 @@ export function createGame({ cargo, rack, sfx, on }) {
     it.x -= sway(level);
     const perfect = Math.abs(it.x - base.x) < 0.1;
     if (perfect) it.x = base.x;
+    else if (level < HELP && Math.abs(it.x - base.x) < 0.5) it.x = base.x + (it.x - base.x) * 0.35;
     it.y = 0; it.hit = 2.2;
     stack.push(it); item = null;
     const w = weak();
@@ -53,7 +56,13 @@ export function createGame({ cargo, rack, sfx, on }) {
   }
 
   return {
-    sway, top,
+    sway, top, HELP,
+    // dove deve atterrare il prossimo bagaglio, finché dura l'aiuto
+    get guide() {
+      if (!playing || !item || stack.length >= HELP) return null;
+      const x = (stack.length ? stack.at(-1).x : rack.x) + sway(stack.length);
+      return { x, y: top() + item.h / 2, w: item.w, h: item.h, ready: !item.dropping && Math.abs(item.x - x) < 0.32 };
+    },
     get stack() { return stack; }, get falling() { return falling; }, get item() { return item; }, get playing() { return playing; },
     start() { stack = []; falling = []; deck = []; time = 0; playing = true; next(); },
     clear() { stack = []; falling = []; item = null; playing = false; },
@@ -62,9 +71,10 @@ export function createGame({ cargo, rack, sfx, on }) {
       time += dt;
       if (playing && item) {
         if (!item.dropping) {
-          item.x = rack.x + Math.sin(time * (1.7 + stack.length * 0.09) + item.phase) * (2.75 - item.w / 2);
+          item.t += dt * (stack.length < HELP ? 1.15 : 1.7 + stack.length * 0.09);
+          item.x = rack.x + item.side * Math.cos(item.t) * (2.75 - item.w / 2); // entra sempre dal bordo
           item.y = top() + 2 + item.h / 2;
-          item.rz = Math.cos(time * (1.7 + stack.length * 0.09) + item.phase) * 0.07;
+          item.rz = -item.side * Math.sin(item.t) * 0.07;
         } else {
           item.vy += 26 * dt; item.y -= item.vy * dt; item.rz *= 0.85;
           if (item.y <= top() + item.h / 2) { item.rz = 0; land(); }
