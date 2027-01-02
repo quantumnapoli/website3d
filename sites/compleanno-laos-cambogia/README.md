@@ -68,3 +68,5 @@ Richiesta testuale: «il design è proprio da quinta elementare, fai qualcosa di
 - Richiesta: luogo scritto come "Fondazione FOQUS, Quostro, Quartieri Spagnoli"; regalo con intestazione, IBAN e causale su righe separate, IBAN e causale copiabili.
 
 - Richiesta: titolo iniziale e foto di condivisione nuovi, frase scelta "Si parte per i 49. Sali a bordo?". Locandina in `media/invito.jpg` (1200×630).
+
+- Richiesta: "fai in modo che il punteggio carichi in classifica subito". Il nome si chiede una volta sola (o arriva dalla conferma), poi ogni punteggio si salva da solo a fine partita.

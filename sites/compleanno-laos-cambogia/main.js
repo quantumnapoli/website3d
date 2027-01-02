@@ -154,6 +154,7 @@ form.addEventListener('submit', async (e) => {
     fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).catch(() => {});
     $('thanks').textContent = yes ? 'Ci vediamo il 6 gennaio!' : 'Peccato, ci mancherai.';
     $('thanks-more').textContent = yes ? `Confermato: ${n} ${n === 1 ? 'persona' : 'persone'}, alle 11.30 da Quostro. Intanto, ci aiuti con i bagagli?` : 'Puoi comunque aiutarci a caricare i bagagli.';
+    if (!store.get('tuktuk-nome')) { const primo = body.get('nome').trim().split(/\s+/)[0].slice(0, 18); store.set('tuktuk-nome', primo); $('player').value = primo; }
     $('done-map').hidden = !yes;
     form.hidden = true; $('done').hidden = false; $('thanks').focus(); sfx.party();
   } catch { $('error').hidden = false; }
@@ -226,7 +227,7 @@ $('lista-close').addEventListener('click', () => $('lista').close());
 
 // ── Gioco a schermo intero ──
 const TARGET = 12, count = $('count');
-let best = +store.get('tuktuk-record') || 0, lastScore = 0, sheetTimer = 0;
+let best = +store.get('tuktuk-record') || 0, lastScore = 0, sheetTimer = 0, gameId = '';
 function score(n) {
   split(count, String(n)); fit(count); count.style.visibility = 'visible';
   if (!reducedMotion) gsap.fromTo(count.children, { yPercent: 70, scaleY: 0.6 }, { yPercent: 0, scaleY: 1, duration: 0.9, ease: 'elastic.out(1, 0.45)', stagger: 0.05 });
@@ -260,9 +261,12 @@ const game = createGame({
       if (record) { best = n; store.set('tuktuk-record', n); }
       $('verdict').textContent = `${n} ${n === 1 ? 'bagaglio' : 'bagagli'}${record ? ', è il tuo record' : ''}`;
       $('blame').textContent = `Ha tradito: ${culprit}.${record ? '' : ` Il tuo record è ${best}.`}`;
-      $('sign').hidden = n < 1;
-      if (!$('player').value) $('player').value = store.get('tuktuk-nome') || form.elements.nome.value.trim().split(' ')[0].slice(0, 18);
-      loadBoard();
+      gameId = `${Date.now()}-${[...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+      $('sign').hidden = true; $('rename').hidden = true; $('board-msg').textContent = '';
+      const nome = store.get('tuktuk-nome') || $('player').value.trim();
+      $('player').value = nome;
+      // nome già noto: il punteggio parte da solo, mentre la torre sta ancora crollando
+      if (n > 0 && nome) saveScore(); else { $('sign').hidden = n < 1; loadBoard(); }
       sheetTimer = setTimeout(() => {
         $('result').hidden = false;
         if (!reducedMotion) gsap.fromTo('#result', { yPercent: 100, xPercent: -50, x: 0 }, { yPercent: 0, duration: 0.9, ease: 'back.out(1.3)' });
@@ -289,25 +293,34 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode === 'game') 
 
 // ── Classifica condivisa ──
 async function board(entry) {
+  const id = gameId;
   const res = await fetch('/api/classifica', entry && { method: 'POST', body: JSON.stringify(entry) });
   if (!res.ok) throw new Error(res.status);
   const rows = await res.json();
+  if (id !== gameId) return null; // nel frattempo è finita un'altra partita
+  const me = $('player').value.trim().toLowerCase();
   $('board').replaceChildren(...rows.map(({ nome, punti }) => {
     const li = document.createElement('li'), n = document.createElement('span'), p = document.createElement('b');
-    n.textContent = nome; p.textContent = punti; li.append(n, p);
+    n.textContent = nome; p.textContent = punti; li.append(n, p); li.classList.toggle('io', !!me && nome.toLowerCase() === me);
     return li;
   }));
   $('board-msg').textContent = rows.length ? '' : 'Ancora nessun nome: il primo posto è tuo.';
+  return rows;
 }
 const loadBoard = () => board().catch(() => { $('board-msg').textContent = 'Classifica non disponibile al momento.'; });
-$('sign').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const nome = $('player').value.trim();
-  if (!nome) return;
-  $('save').disabled = true;
-  try { await board({ nome, punti: lastScore }); store.set('tuktuk-nome', nome); $('sign').hidden = true; sfx.party(); } catch { $('board-msg').textContent = 'Punteggio non salvato. Riprova.'; }
-  $('save').disabled = false;
-});
+async function saveScore() {
+  const nome = $('player').value.trim(), id = gameId;
+  $('save').disabled = true; $('board-msg').textContent = 'Salvo il punteggio…';
+  try {
+    const rows = await board({ nome, punti: lastScore, id });
+    if (!rows) return;
+    store.set('tuktuk-nome', nome); $('sign').hidden = true; $('rename').hidden = false;
+    const mine = rows.find((r) => r.nome.toLowerCase() === nome.toLowerCase());
+    $('board-msg').textContent = !mine ? `Salvato, ${nome}. Per entrare nei primi cinque ne servono ${rows.at(-1).punti + 1}.` : mine.punti > lastScore ? `${nome}, in classifica resta il tuo ${mine.punti}.` : `${nome}, sei in classifica!`;
+  } catch { if (id === gameId) { $('sign').hidden = false; $('board-msg').textContent = 'Punteggio non salvato. Riprova.'; } } finally { $('save').disabled = false; }
+}
+$('sign').addEventListener('submit', (e) => { e.preventDefault(); if ($('player').value.trim()) { wake(); sfx.click(); saveScore(); } });
+$('rename').addEventListener('click', () => { $('rename').hidden = true; $('sign').hidden = false; $('player').focus(); $('player').select(); });
 
 // ── Bonifico ──
 $('holder').textContent = REGALO.intestatario; $('iban').textContent = REGALO.iban; $('reason').textContent = REGALO.causale;

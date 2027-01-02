@@ -11,7 +11,9 @@ export default async (req) => {
     const nome = String(body?.nome ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 18);
     const punti = Number(body?.punti);
     if (!nome || !Number.isInteger(punti) || punti < 1 || punti > 150) return new Response('Dati non validi', { status: 400 });
-    const key = `${String(999 - punti).padStart(3, '0')}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    // l'id della partita arriva dal gioco: rispedirla (nuovo tentativo o nome corretto) non crea doppioni
+    const id = /^\d{13}-[0-9a-f]{8}$/.test(body.id) ? body.id : `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    const key = `${String(999 - punti).padStart(3, '0')}-${id}`;
     await store.setJSON(key, { nome, punti });
   } else if (req.method !== 'GET') {
     return new Response('Metodo non ammesso', { status: 405 });
@@ -21,12 +23,15 @@ export default async (req) => {
   const top = [];
   const seen = new Set();
   // per ogni nome conta solo il punteggio migliore
-  for (const { key } of blobs.sort((a, b) => a.key.localeCompare(b.key))) {
-    if (top.length === 5) break;
-    const row = await store.get(key, { type: 'json' });
-    if (!row || seen.has(row.nome.toLowerCase())) continue;
-    seen.add(row.nome.toLowerCase());
-    top.push(row);
+  blobs.sort((a, b) => a.key.localeCompare(b.key));
+  for (let i = 0; i < blobs.length && top.length < 5; i += 20) {
+    const rows = await Promise.all(blobs.slice(i, i + 20).map(({ key }) => store.get(key, { type: 'json' })));
+    for (const row of rows) {
+      if (top.length === 5) break;
+      if (!row || seen.has(row.nome.toLowerCase())) continue;
+      seen.add(row.nome.toLowerCase());
+      top.push(row);
+    }
   }
   return Response.json(top, { headers: { 'Cache-Control': 'no-store' } });
 };

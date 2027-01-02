@@ -159,3 +159,5 @@ body.locked .bar { visibility: hidden; }
 #copied { min-height: 1.4em; }
 @media (min-width: 860px) { .conto #iban { font-stretch: 78%; } }
 @media (max-width: 350px) { .conto { padding-inline: 12px; } .conto div { column-gap: 8px; } .conto button { min-width: 78px; padding: 0 8px; font-size: .9375rem; } .conto #iban { font-stretch: 55%; } }
+#board li.io { margin-inline: -12px; padding-inline: 12px; border-radius: 12px; background: #ffd15c; }
+.link { min-height: 44px; padding: 0; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
