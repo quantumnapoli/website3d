@@ -158,3 +158,4 @@ body.locked .bar { visibility: hidden; }
 .copy[data-at="2"] .cta { background: #f7a600; color: var(--ink); min-width: 11rem; }
 #copied { min-height: 1.4em; }
 @media (min-width: 860px) { .conto #iban { font-stretch: 78%; } }
+@media (max-width: 350px) { .conto { padding-inline: 12px; } .conto div { column-gap: 8px; } .conto button { min-width: 78px; padding: 0 8px; font-size: .9375rem; } .conto #iban { font-stretch: 55%; } }
